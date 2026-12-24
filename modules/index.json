@@ -1,4 +1,4 @@
 {
   "schemaVersion": 1,
-  "modules": ["cannon-cat", "game-goals", "protect-the-king"]
+  "modules": ["cannon-cat", "game-goals", "sticky-notes", "protect-the-king"]
 }
