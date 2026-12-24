@@ -28,8 +28,10 @@
 
   var grid = null;
   var registry = new Map();
-  var mountedTiles = new Map(); // id -> { id, manifest, el, iframe, badgeEl, muteBtn, sleepBtn, muted, sleeping }
+  var mountedTiles = new Map(); // id -> tile state
   var savedDesktopLayout = []; // [{ id, x, y, w, h }]
+  var minimizedIds = new Set();
+  var focusedId = null;
   var globalMuted = true; // Always starts muted on load
   var isRestoring = false;
 
@@ -107,7 +109,7 @@
   function saveSettings() {
     var tileSleeping = {};
     mountedTiles.forEach(function (tile, id) {
-      if (tile.manifest.pauseWhenHidden && tile.sleeping) {
+      if (tile.manifest.pauseWhenHidden && tile.userSlept) {
         tileSleeping[id] = true;
       }
     });
@@ -218,8 +220,48 @@
     tile.iframe.contentWindow.postMessage(msg, targetOrigin);
   }
 
+  function isTileHiddenOnBoard(tileId) {
+    if (minimizedIds.has(tileId)) {
+      return true;
+    }
+    if (focusedId !== null && focusedId !== tileId) {
+      return true;
+    }
+    return false;
+  }
+
   function getEffectiveSleeping(tile) {
-    return Boolean(tile.manifest.pauseWhenHidden && (tile.sleeping || document.hidden));
+    return Boolean(
+      tile.manifest.pauseWhenHidden &&
+        (tile.userSlept || tile.autoSlept || document.hidden)
+    );
+  }
+
+  function syncTileSleepState(tile, forcePost) {
+    if (!tile) return;
+    var shouldAutoSleep = isTileHiddenOnBoard(tile.id);
+    tile.autoSlept = shouldAutoSleep;
+
+    if (tile.sleepBtn) {
+      tile.sleepBtn.setAttribute('aria-pressed', tile.userSlept ? 'true' : 'false');
+      tile.sleepBtn.textContent = tile.userSlept ? 'Wake' : 'Sleep';
+      tile.sleepBtn.classList.toggle('is-active', tile.userSlept);
+      tile.sleepBtn.title = tile.userSlept ? 'Wake this tile' : 'Put this tile to sleep';
+    }
+    tile.el.classList.toggle('is-sleeping', tile.userSlept);
+
+    if (!tile.manifest.pauseWhenHidden) return;
+    var effective = getEffectiveSleeping(tile);
+    if (forcePost || tile.lastSentSleeping !== effective) {
+      tile.lastSentSleeping = effective;
+      postToTile(tile, MSG.SLEEP, { sleeping: effective });
+    }
+  }
+
+  function syncAllSleepStates(forcePost) {
+    mountedTiles.forEach(function (tile) {
+      syncTileSleepState(tile, forcePost);
+    });
   }
 
   function syncGlobalMuteButton() {
@@ -246,15 +288,6 @@
     tile.muteBtn.title = tile.muted ? 'Unmute this tile' : 'Mute this tile';
   }
 
-  function updateTileSleepUI(tile) {
-    if (!tile.sleepBtn) return;
-    tile.sleepBtn.setAttribute('aria-pressed', tile.sleeping ? 'true' : 'false');
-    tile.sleepBtn.textContent = tile.sleeping ? 'Wake' : 'Sleep';
-    tile.sleepBtn.classList.toggle('is-active', tile.sleeping);
-    tile.sleepBtn.title = tile.sleeping ? 'Wake this tile' : 'Put this tile to sleep';
-    tile.el.classList.toggle('is-sleeping', tile.sleeping);
-  }
-
   function setTileMuted(tile, muted) {
     if (!tile.manifest.audio) return;
     tile.muted = Boolean(muted);
@@ -264,11 +297,11 @@
     saveSettings();
   }
 
-  function setTileSleeping(tile, sleeping) {
+  function setTileUserSlept(tile, slept) {
     if (!tile.manifest.pauseWhenHidden) return;
-    tile.sleeping = Boolean(sleeping);
-    updateTileSleepUI(tile);
-    postToTile(tile, MSG.SLEEP, { sleeping: getEffectiveSleeping(tile) });
+    tile.userSlept = Boolean(slept);
+    syncTileSleepState(tile, true);
+    renderDockTabs();
     saveSettings();
   }
 
@@ -287,7 +320,191 @@
   }
 
   function updateEmptyState() {
-    dom.emptyState.hidden = mountedTiles.size > 0;
+    var visibleCount = 0;
+    mountedTiles.forEach(function (_tile, id) {
+      if (!minimizedIds.has(id)) {
+        visibleCount += 1;
+      }
+    });
+
+    if (mountedTiles.size === 0) {
+      dom.emptyTitle.textContent = 'No modules mounted';
+      dom.emptyDesc.textContent = 'Open + Add Module to place a tile on your board, or click Reset Layout to restore the starter layout.';
+      dom.emptyState.hidden = false;
+    } else if (visibleCount === 0 && focusedId === null) {
+      dom.emptyTitle.textContent = 'All open tiles are minimized';
+      dom.emptyDesc.textContent = 'Click any tab in the bar above to restore a tile right where you left it.';
+      dom.emptyState.hidden = false;
+    } else {
+      dom.emptyState.hidden = true;
+    }
+  }
+
+  function syncWindowModeClasses() {
+    var inFocus = focusedId !== null && mountedTiles.has(focusedId);
+    if (!inFocus) {
+      focusedId = null;
+    }
+
+    document.body.classList.toggle('is-focus-mode', inFocus);
+    dom.dashboard.classList.toggle('workspace-focused', inFocus);
+
+    if (grid) {
+      grid.enableMove(!inFocus);
+      grid.enableResize(!inFocus);
+    }
+
+    mountedTiles.forEach(function (tile, id) {
+      var isFocused = inFocus && id === focusedId;
+      var isMinimized = !isFocused && minimizedIds.has(id);
+      var isHiddenByFocus = inFocus && !isFocused;
+
+      tile.el.classList.toggle('is-focused', isFocused);
+      tile.el.classList.toggle('is-minimized', isMinimized);
+      tile.el.classList.toggle('is-hidden-by-focus', isHiddenByFocus);
+      tile.el.setAttribute('aria-hidden', isMinimized || isHiddenByFocus ? 'true' : 'false');
+
+      if (tile.focusBtn) {
+        tile.focusBtn.textContent = isFocused ? '\u2921' : '\u2922';
+        tile.focusBtn.classList.toggle('is-active', isFocused);
+        tile.focusBtn.setAttribute('aria-pressed', isFocused ? 'true' : 'false');
+        tile.focusBtn.setAttribute(
+          'aria-label',
+          isFocused ? 'Exit focus mode' : 'Focus ' + tile.manifest.title
+        );
+        tile.focusBtn.title = isFocused ? 'Exit focus mode (Grid View)' : 'Focus / Fullscreen';
+      }
+    });
+
+    syncAllSleepStates(false);
+    renderDockTabs();
+    updateEmptyState();
+  }
+
+  function renderDockTabs() {
+    if (!dom.dockTabs) return;
+    var inFocus = focusedId !== null && mountedTiles.has(focusedId);
+    var hasMinimized = minimizedIds.size > 0;
+
+    if (!inFocus && !hasMinimized) {
+      dom.dockTabs.hidden = true;
+      dom.dockTabs.textContent = '';
+      return;
+    }
+
+    dom.dockTabs.textContent = '';
+    var listEl = document.createElement('div');
+    listEl.className = 'dock-tabs-list';
+
+    if (!inFocus && hasMinimized) {
+      var label = document.createElement('span');
+      label.className = 'dock-tabs-label';
+      label.textContent = 'Minimized:';
+      listEl.appendChild(label);
+    }
+
+    mountedTiles.forEach(function (tile, id) {
+      var isMin = minimizedIds.has(id);
+      var isAct = inFocus && id === focusedId;
+      if (!inFocus && !isMin) return;
+
+      var tab = document.createElement('button');
+      tab.type = 'button';
+      tab.className =
+        'dock-tab' +
+        (isAct ? ' is-active' : '') +
+        (isMin ? ' is-minimized' : '');
+      tab.setAttribute('role', 'tab');
+      tab.setAttribute('aria-selected', isAct ? 'true' : 'false');
+      tab.title = isMin
+        ? 'Restore ' + tile.manifest.title
+        : isAct
+        ? tile.manifest.title + ' (focused)'
+        : 'Switch focus to ' + tile.manifest.title;
+
+      var dot = document.createElement('span');
+      dot.className =
+        'dock-tab-dot' +
+        (isAct ? ' is-active' : '') +
+        (getEffectiveSleeping(tile) ? ' is-sleeping' : '');
+      tab.appendChild(dot);
+
+      var titleSpan = document.createElement('span');
+      titleSpan.className = 'dock-tab-title';
+      titleSpan.textContent = tile.manifest.title;
+      tab.appendChild(titleSpan);
+
+      if (tile.badgeText) {
+        var badgeSpan = document.createElement('span');
+        badgeSpan.className = 'dock-tab-badge';
+        badgeSpan.textContent = tile.badgeText;
+        tab.appendChild(badgeSpan);
+      }
+
+      tab.addEventListener('click', function () {
+        if (inFocus) {
+          focusModule(id);
+        } else {
+          restoreModule(id);
+        }
+      });
+
+      listEl.appendChild(tab);
+    });
+
+    dom.dockTabs.appendChild(listEl);
+
+    if (inFocus) {
+      var exitBtn = document.createElement('button');
+      exitBtn.type = 'button';
+      exitBtn.className = 'dock-btn dock-tabs-exit';
+      exitBtn.textContent = 'Grid View';
+      exitBtn.addEventListener('click', exitFocusMode);
+      dom.dockTabs.appendChild(exitBtn);
+    }
+
+    dom.dockTabs.hidden = false;
+  }
+
+  function minimizeModule(id) {
+    if (!mountedTiles.has(id)) return;
+    minimizedIds.add(id);
+    if (focusedId === id) {
+      focusedId = null;
+    }
+    syncWindowModeClasses();
+    saveLayout();
+  }
+
+  function restoreModule(id) {
+    if (!mountedTiles.has(id)) return;
+    minimizedIds.delete(id);
+    syncWindowModeClasses();
+    saveLayout();
+  }
+
+  function focusModule(id) {
+    if (!mountedTiles.has(id)) return;
+    minimizedIds.delete(id);
+    focusedId = id;
+    syncWindowModeClasses();
+    saveLayout();
+  }
+
+  function toggleFocusModule(id) {
+    if (!mountedTiles.has(id)) return;
+    if (focusedId === id) {
+      exitFocusMode();
+    } else {
+      focusModule(id);
+    }
+  }
+
+  function exitFocusMode() {
+    if (focusedId === null) return;
+    focusedId = null;
+    syncWindowModeClasses();
+    saveLayout();
   }
 
   function readCurrentDesktopLayout() {
@@ -310,11 +527,13 @@
   function saveLayout() {
     if (!grid || isRestoring) return;
 
-    var currentColumn = typeof grid.getColumn === 'function' ? grid.getColumn() : CONFIG.gridColumns;
-    if (currentColumn >= CONFIG.gridColumns) {
+    var currentColumn =
+      typeof grid.getColumn === 'function' ? grid.getColumn() : CONFIG.gridColumns;
+
+    // Never overwrite saved desktop coordinates while in Focus mode or narrow reflow.
+    if (focusedId === null && currentColumn >= CONFIG.gridColumns) {
       savedDesktopLayout = readCurrentDesktopLayout();
     } else {
-      // Preserve desktop coordinates while temporarily reflowed on a narrow side monitor.
       var byId = new Map();
       savedDesktopLayout.forEach(function (item) {
         byId.set(item.id, item);
@@ -336,10 +555,19 @@
       savedDesktopLayout = merged;
     }
 
-    saveEnvelope(CONFIG.storageLayoutKey, savedDesktopLayout);
+    var activeMin = [];
+    minimizedIds.forEach(function (id) {
+      if (mountedTiles.has(id)) activeMin.push(id);
+    });
+
+    saveEnvelope(CONFIG.storageLayoutKey, {
+      items: savedDesktopLayout,
+      minimizedIds: activeMin,
+      focusedId: focusedId && mountedTiles.has(focusedId) ? focusedId : null
+    });
   }
 
-  function buildTileElement(manifest, initialSleeping) {
+  function buildTileElement(manifest, initialUserSlept) {
     var itemEl = document.createElement('div');
     itemEl.className = 'grid-stack-item';
     itemEl.setAttribute('data-module-id', manifest.id);
@@ -372,10 +600,14 @@
       el: itemEl,
       iframe: null,
       badgeEl: badgeEl,
+      badgeText: '',
       muteBtn: null,
       sleepBtn: null,
+      focusBtn: null,
       muted: true,
-      sleeping: Boolean(manifest.pauseWhenHidden && initialSleeping)
+      userSlept: Boolean(manifest.pauseWhenHidden && initialUserSlept),
+      autoSlept: false,
+      lastSentSleeping: null
     };
 
     if (manifest.audio) {
@@ -396,23 +628,56 @@
       sleepBtn.className = 'tile-btn';
       sleepBtn.addEventListener('click', function (event) {
         event.stopPropagation();
-        setTileSleeping(tile, !tile.sleeping);
+        setTileUserSlept(tile, !tile.userSlept);
       });
       tile.sleepBtn = sleepBtn;
       controlsEl.appendChild(sleepBtn);
     }
+
+    var minBtn = document.createElement('button');
+    minBtn.type = 'button';
+    minBtn.className = 'tile-btn tile-btn-win';
+    minBtn.textContent = '\u2212';
+    minBtn.setAttribute('aria-label', 'Minimize ' + manifest.title);
+    minBtn.title = 'Minimize to bar';
+    minBtn.addEventListener('click', function (event) {
+      event.stopPropagation();
+      minimizeModule(manifest.id);
+    });
+    controlsEl.appendChild(minBtn);
+
+    var focusBtn = document.createElement('button');
+    focusBtn.type = 'button';
+    focusBtn.className = 'tile-btn tile-btn-win';
+    focusBtn.textContent = '\u2922';
+    focusBtn.setAttribute('aria-pressed', 'false');
+    focusBtn.setAttribute('aria-label', 'Focus ' + manifest.title);
+    focusBtn.title = 'Focus / Fullscreen';
+    focusBtn.addEventListener('click', function (event) {
+      event.stopPropagation();
+      toggleFocusModule(manifest.id);
+    });
+    tile.focusBtn = focusBtn;
+    controlsEl.appendChild(focusBtn);
 
     var removeBtn = document.createElement('button');
     removeBtn.type = 'button';
     removeBtn.className = 'tile-btn tile-btn-close';
     removeBtn.setAttribute('aria-label', 'Remove ' + manifest.title);
     removeBtn.title = 'Remove tile';
-    removeBtn.innerHTML = '&times;';
+    removeBtn.textContent = '\u00d7';
     removeBtn.addEventListener('click', function (event) {
       event.stopPropagation();
       unmountModule(manifest.id);
     });
     controlsEl.appendChild(removeBtn);
+
+    headerEl.addEventListener('dblclick', function (event) {
+      if (event.target && event.target.closest && event.target.closest('.tile-controls')) {
+        return;
+      }
+      toggleFocusModule(manifest.id);
+    });
 
     headerEl.appendChild(leftEl);
     headerEl.appendChild(controlsEl);
@@ -433,7 +698,7 @@
     itemEl.appendChild(contentEl);
 
     updateTileMuteUI(tile);
-    updateTileSleepUI(tile);
+    syncTileSleepState(tile, false);
 
     return tile;
   }
@@ -464,7 +729,13 @@
 
     mountedTiles.set(id, tile);
     grid.addWidget(widgetOpts);
-    updateEmptyState();
+
+    if (options.openFull) {
+      focusedId = id;
+      minimizedIds.delete(id);
+    }
+
+    syncWindowModeClasses();
     syncGlobalMuteButton();
     renderDrawer();
 
@@ -478,8 +749,12 @@
     var tile = mountedTiles.get(id);
     if (!tile) return;
     mountedTiles.delete(id);
+    minimizedIds.delete(id);
+    if (focusedId === id) {
+      focusedId = null;
+    }
     grid.removeWidget(tile.el, true);
-    updateEmptyState();
+    syncWindowModeClasses();
     syncGlobalMuteButton();
     renderDrawer();
     saveLayout();
@@ -505,22 +780,38 @@
     return starters;
   }
 
-  function applyLayout(items, tileSleepingMap) {
+  function applyLayout(items, tileSleepingMap, savedMinIds, savedFocusId) {
     isRestoring = true;
     try {
       grid.removeAll(true);
       mountedTiles.clear();
+      minimizedIds.clear();
+      focusedId = null;
+
       grid.batchUpdate();
       items.forEach(function (entry) {
         if (!entry || typeof entry.id !== 'string' || !registry.has(entry.id)) return;
-        var sleeping = Boolean(tileSleepingMap && tileSleepingMap[entry.id]);
-        mountModule(entry.id, entry, { sleeping: sleeping, silent: true });
+        var userSlept = Boolean(tileSleepingMap && tileSleepingMap[entry.id]);
+        mountModule(entry.id, entry, { sleeping: userSlept, silent: true });
       });
       grid.batchUpdate(false);
+
+      if (Array.isArray(savedMinIds)) {
+        savedMinIds.forEach(function (id) {
+          if (typeof id === 'string' && mountedTiles.has(id)) {
+            minimizedIds.add(id);
+          }
+        });
+      }
+      if (typeof savedFocusId === 'string' && mountedTiles.has(savedFocusId)) {
+        focusedId = savedFocusId;
+        minimizedIds.delete(savedFocusId);
+      }
     } finally {
       isRestoring = false;
     }
-    updateEmptyState();
+
+    syncWindowModeClasses();
     syncGlobalMuteButton();
     renderDrawer();
   }
@@ -534,9 +825,68 @@
     globalMuted = true;
     var starter = getStarterLayout();
     savedDesktopLayout = starter.slice();
-    applyLayout(starter, {});
+    applyLayout(starter, {}, [], null);
     saveLayout();
     saveSettings();
+  }
+
+  function setArrangeMenuOpen(open) {
+    var shouldOpen = Boolean(open);
+    dom.arrangeMenu.hidden = !shouldOpen;
+    dom.arrangeBtn.setAttribute('aria-expanded', shouldOpen ? 'true' : 'false');
+  }
+
+  function arrangeVisibleTiles(mode) {
+    setArrangeMenuOpen(false);
+    if (focusedId !== null) {
+      focusedId = null;
+      syncWindowModeClasses();
+    }
+
+    var visible = [];
+    mountedTiles.forEach(function (tile, id) {
+      if (!minimizedIds.has(id)) {
+        visible.push(tile);
+      }
+    });
+    if (visible.length === 0) return;
+
+    var count = visible.length;
+    var cols = 2;
+    if (mode === 'split' || mode === 'grid2x2') {
+      cols = 2;
+    } else if (mode === 'auto') {
+      if (count === 1) cols = 1;
+      else if (count <= 4) cols = 2;
+      else cols = 3;
+    }
+
+    var rows = Math.ceil(count / cols);
+    var tileW = Math.floor(CONFIG.gridColumns / cols);
+
+    var dockH = dom.dockBar ? dom.dockBar.offsetHeight : 52;
+    var tabsH = dom.dockTabs && !dom.dockTabs.hidden ? dom.dockTabs.offsetHeight : 0;
+    var availH = Math.max(280, window.innerHeight - dockH - tabsH - 20);
+    var totalGridRows = Math.max(4, Math.floor(availH / CONFIG.cellHeight));
+
+    var targetRows = mode === 'grid2x2' ? 2 : rows;
+    var tileH = Math.max(4, Math.floor(totalGridRows / Math.max(1, targetRows)));
+
+    grid.batchUpdate();
+    visible.forEach(function (tile, idx) {
+      var colIdx = idx % cols;
+      var rowIdx = Math.floor(idx / cols);
+      var w = Math.max(tile.manifest.minSize.w, tileW);
+      var h = Math.max(tile.manifest.minSize.h, tileH);
+      grid.update(tile.el, {
+        x: Math.min(CONFIG.gridColumns - w, colIdx * tileW),
+        y: rowIdx * tileH,
+        w: w,
+        h: h
+      });
+    });
+    grid.batchUpdate(false);
+    saveLayout();
   }
 
   function setDrawerOpen(open) {
@@ -547,6 +897,7 @@
     dom.drawerBackdrop.setAttribute('aria-hidden', shouldOpen ? 'false' : 'true');
     dom.addModuleBtn.setAttribute('aria-expanded', shouldOpen ? 'true' : 'false');
     if (shouldOpen) {
+      setArrangeMenuOpen(false);
       renderDrawer();
       dom.closeDrawerBtn.focus();
     }
@@ -577,19 +928,51 @@
       title.className = 'module-card-title';
       title.textContent = manifest.title;
 
-      var actionBtn = document.createElement('button');
-      actionBtn.type = 'button';
-      actionBtn.className = isMounted ? 'dock-btn' : 'dock-btn dock-btn-accent';
-      actionBtn.textContent = isMounted ? 'Mounted' : 'Add';
-      actionBtn.disabled = isMounted;
-      if (!isMounted) {
-        actionBtn.addEventListener('click', function () {
+      var actions = document.createElement('div');
+      actions.className = 'module-card-actions';
+
+      if (isMounted) {
+        var focusExistingBtn = document.createElement('button');
+        focusExistingBtn.type = 'button';
+        focusExistingBtn.className = 'dock-btn';
+        focusExistingBtn.style.height = '28px';
+        focusExistingBtn.style.padding = '0 9px';
+        focusExistingBtn.style.fontSize = '11.5px';
+        focusExistingBtn.textContent = 'Open Full';
+        focusExistingBtn.addEventListener('click', function () {
+          setDrawerOpen(false);
+          focusModule(manifest.id);
+        });
+        actions.appendChild(focusExistingBtn);
+      } else {
+        var fullBtn = document.createElement('button');
+        fullBtn.type = 'button';
+        fullBtn.className = 'dock-btn';
+        fullBtn.style.height = '28px';
+        fullBtn.style.padding = '0 9px';
+        fullBtn.style.fontSize = '11.5px';
+        fullBtn.textContent = 'Open Full';
+        fullBtn.addEventListener('click', function () {
+          setDrawerOpen(false);
+          mountModule(manifest.id, null, { openFull: true });
+        });
+        actions.appendChild(fullBtn);
+
+        var addBtn = document.createElement('button');
+        addBtn.type = 'button';
+        addBtn.className = 'dock-btn dock-btn-accent';
+        addBtn.style.height = '28px';
+        addBtn.style.padding = '0 10px';
+        addBtn.style.fontSize = '11.5px';
+        addBtn.textContent = 'Add';
+        addBtn.addEventListener('click', function () {
           mountModule(manifest.id, null);
         });
+        actions.appendChild(addBtn);
       }
 
       top.appendChild(title);
-      top.appendChild(actionBtn);
+      top.appendChild(actions);
       card.appendChild(top);
 
       if (manifest.description) {
@@ -655,9 +1038,11 @@
     }
 
     if (msg.type === MSG.READY) {
+      var effectiveSleeping = getEffectiveSleeping(tile);
+      tile.lastSentSleeping = effectiveSleeping;
       postToTile(tile, MSG.INIT, {
         muted: tile.manifest.audio ? tile.muted : true,
-        sleeping: getEffectiveSleeping(tile),
+        sleeping: effectiveSleeping,
         theme: CONFIG.defaultTheme,
         settings: {
           title: tile.manifest.title,
@@ -669,17 +1054,16 @@
     }
 
     if (msg.type === MSG.BADGE) {
-      var text = msg.text === null || msg.text === undefined ? '' : String(msg.text).trim();
-      tile.badgeEl.textContent = text.slice(0, 24);
+      var text = msg.text === null || msg.text === undefined ? '' : String(msg.text).trim().slice(0, 24);
+      tile.badgeText = text;
+      tile.badgeEl.textContent = text;
+      renderDockTabs();
     }
   }
 
   function handleVisibilityChange() {
-    mountedTiles.forEach(function (tile) {
-      if (tile.manifest.pauseWhenHidden) {
-        postToTile(tile, MSG.SLEEP, { sleeping: getEffectiveSleeping(tile) });
-      }
-    });
+    syncAllSleepStates(true);
+    renderDockTabs();
   }
 
   function initGrid() {
@@ -710,7 +1094,7 @@
     });
 
     grid.on('change', function () {
-      if (!isRestoring) {
+      if (!isRestoring && focusedId === null) {
         saveLayout();
       }
     });
@@ -721,6 +1105,23 @@
   }
 
   function bindEvents() {
+    dom.arrangeBtn.addEventListener('click', function (event) {
+      event.stopPropagation();
+      setArrangeMenuOpen(dom.arrangeMenu.hidden);
+    });
+
+    dom.arrangeMenu.addEventListener('click', function (event) {
+      var item = event.target && event.target.closest ? event.target.closest('[data-arrange]') : null;
+      if (!item) return;
+      arrangeVisibleTiles(item.getAttribute('data-arrange'));
+    });
+
+    document.addEventListener('click', function (event) {
+      if (!dom.arrangeMenu.hidden && !event.target.closest('.arrange-wrap')) {
+        setArrangeMenuOpen(false);
+      }
+    });
+
     dom.addModuleBtn.addEventListener('click', function () {
       setDrawerOpen(!dom.drawer.classList.contains('is-open'));
     });
@@ -736,16 +1137,33 @@
     window.addEventListener('message', handleMessage);
     document.addEventListener('visibilitychange', handleVisibilityChange);
     document.addEventListener('keydown', function (event) {
-      if (event.key === 'Escape' && dom.drawer.classList.contains('is-open')) {
+      if (event.key !== 'Escape') return;
+      var target = event.target;
+      var tag = target && target.tagName ? target.tagName.toUpperCase() : '';
+      if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || (target && target.isContentEditable)) {
+        return;
+      }
+      if (!dom.arrangeMenu.hidden) {
+        setArrangeMenuOpen(false);
+      } else if (dom.drawer.classList.contains('is-open')) {
         setDrawerOpen(false);
+      } else if (focusedId !== null) {
+        exitFocusMode();
       }
     });
   }
 
   function boot() {
+    dom.dockBar = document.querySelector('.dock-bar');
+    dom.dockTabs = document.getElementById('dock-tabs');
+    dom.dashboard = document.getElementById('dashboard');
     dom.grid = document.getElementById('grid');
     dom.emptyState = document.getElementById('empty-state');
+    dom.emptyTitle = document.getElementById('empty-title');
+    dom.emptyDesc = document.getElementById('empty-desc');
     dom.notice = document.getElementById('shell-notice');
+    dom.arrangeBtn = document.getElementById('btn-arrange');
+    dom.arrangeMenu = document.getElementById('arrange-menu');
     dom.addModuleBtn = document.getElementById('btn-add-module');
     dom.closeDrawerBtn = document.getElementById('btn-close-drawer');
     dom.globalMuteBtn = document.getElementById('btn-global-mute');
@@ -768,20 +1186,30 @@
     fetchRegistry()
       .then(function () {
         var saved = loadEnvelope(CONFIG.storageLayoutKey, null);
-        var layoutToApply;
+        var layoutItems;
+        var savedMinIds = [];
+        var savedFocusId = null;
 
         if (Array.isArray(saved)) {
-          layoutToApply = saved.filter(function (entry) {
+          // Backward compatibility with v1 array-only layout saves
+          layoutItems = saved.filter(function (entry) {
             return entry && typeof entry.id === 'string' && registry.has(entry.id);
           });
-          savedDesktopLayout = layoutToApply.slice();
+          savedDesktopLayout = layoutItems.slice();
+        } else if (saved && typeof saved === 'object' && Array.isArray(saved.items)) {
+          layoutItems = saved.items.filter(function (entry) {
+            return entry && typeof entry.id === 'string' && registry.has(entry.id);
+          });
+          savedDesktopLayout = layoutItems.slice();
+          savedMinIds = Array.isArray(saved.minimizedIds) ? saved.minimizedIds : [];
+          savedFocusId = typeof saved.focusedId === 'string' ? saved.focusedId : null;
         } else {
-          layoutToApply = getStarterLayout();
-          savedDesktopLayout = layoutToApply.slice();
+          layoutItems = getStarterLayout();
+          savedDesktopLayout = layoutItems.slice();
         }
 
-        applyLayout(layoutToApply, settings.tileSleeping);
-        if (!Array.isArray(saved) && layoutToApply.length > 0) {
+        applyLayout(layoutItems, settings.tileSleeping, savedMinIds, savedFocusId);
+        if (!saved && layoutItems.length > 0) {
           saveLayout();
         }
       })

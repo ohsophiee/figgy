@@ -1,0 +1,20 @@
+{
+  "schemaVersion": 1,
+  "id": "protect-the-king",
+  "title": "Protect the King",
+  "author": "sophie",
+  "status": "live",
+  "stack": "vanilla",
+  "entry": "index.html",
+  "description": "Barebones-to-royal castle wave defender. Pause anytime to buy defenses, gear, and absurd outfits for an underdressed king.",
+  "controls": "Pause/Play anytime (button, Space, or P when focused) to shop and upgrade mid-round. Click the king to poke him, or click an enemy to focus fire.",
+  "tags": ["game", "defense", "strategy"],
+  "defaultSize": { "w": 8, "h": 5 },
+  "minSize": { "w": 4, "h": 4 },
+  "maxSize": { "w": 12, "h": 12 },
+  "aspectHint": "landscape",
+  "audio": true,
+  "pauseWhenHidden": true,
+  "storagePrefix": "fidget.protect-the-king.v1.",
+  "hasExport": true
+}

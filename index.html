@@ -16,6 +16,30 @@
       </div>
 
       <nav class="dock-actions" aria-label="Dashboard controls">
+        <div class="arrange-wrap">
+          <button
+            type="button"
+            id="btn-arrange"
+            class="dock-btn"
+            aria-haspopup="menu"
+            aria-expanded="false"
+            aria-controls="arrange-menu"
+            title="Quick-size visible tiles to fill the board"
+          >
+            Arrange &#9662;
+          </button>
+          <div id="arrange-menu" class="arrange-menu" role="menu" hidden>
+            <button type="button" class="arrange-item" role="menuitem" data-arrange="split">
+              Split Side-by-Side
+            </button>
+            <button type="button" class="arrange-item" role="menuitem" data-arrange="grid2x2">
+              2&times;2 Grid
+            </button>
+            <button type="button" class="arrange-item" role="menuitem" data-arrange="auto">
+              Auto-Tile
+            </button>
+          </div>
+        </div>
         <button
           type="button"
           id="btn-add-module"
@@ -45,13 +69,14 @@
       </nav>
     </header>
 
+    <div id="dock-tabs" class="dock-tabs" role="tablist" aria-label="Open tiles" hidden></div>
     <div id="shell-notice" class="shell-notice" role="status" hidden></div>
 
-    <main class="dashboard">
+    <main id="dashboard" class="dashboard">
       <div id="grid" class="grid-stack" aria-label="Module dashboard grid"></div>
       <div id="empty-state" class="empty-state" hidden>
-        <h2>No modules mounted</h2>
-        <p>Open <strong>+ Add Module</strong> to place a tile on your board, or click <strong>Reset Layout</strong> to restore the starter layout.</p>
+        <h2 id="empty-title">No modules mounted</h2>
+        <p id="empty-desc">Open <strong>+ Add Module</strong> to place a tile on your board, or click <strong>Reset Layout</strong> to restore the starter layout.</p>
       </div>
     </main>
 
