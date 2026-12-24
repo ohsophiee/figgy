@@ -1,7 +1,8 @@
 {
   "id": "cannon-cat",
   "title": "Cannon Cat",
-  "description": "Verification stub: calm sleep-aware pulse, live mute status, and iframe-scoped Spacebar counter.",
+  "author": "sophie",
+  "description": "Temporary test stub for verifying iframe focus, sleep, mute, and localStorage persistence.",
   "stack": "vanilla",
   "entry": "index.html",
   "status": "active",
