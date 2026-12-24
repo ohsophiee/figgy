@@ -1,0 +1,13 @@
+{
+  "id": "game-goals",
+  "title": "Game Goals",
+  "description": "Verification stub: dark auto-saving scratchpad for testing keyboard isolation.",
+  "stack": "vanilla",
+  "entry": "index.html",
+  "status": "active",
+  "audio": false,
+  "pauseWhenHidden": false,
+  "storagePrefix": "fidget.game-goals.v1.",
+  "defaultSize": { "w": 6, "h": 6 },
+  "minSize": { "w": 3, "h": 3 }
+}

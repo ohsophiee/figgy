@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Game Goals Stub</title>
+    <link rel="stylesheet" href="../../shell/theme.css" />
+    <style>
+      .notes-wrap {
+        flex: 1;
+        min-height: 0;
+        display: flex;
+        flex-direction: column;
+        padding: 12px;
+        gap: 8px;
+      }
+
+      .notes-meta {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+        font-size: 11.5px;
+        color: var(--text-muted);
+      }
+
+      .notes-input {
+        flex: 1;
+        min-height: 0;
+        width: 100%;
+        resize: none;
+        padding: 12px;
+        border-radius: 10px;
+        border: 1px solid var(--border);
+        background: var(--surface);
+        color: var(--text);
+        font-family: var(--font-ui);
+        font-size: 13.5px;
+        line-height: 1.5;
+        outline: none;
+      }
+
+      .notes-input:focus {
+        border-color: var(--accent);
+        box-shadow: 0 0 0 2px var(--accent-soft);
+      }
+
+      .notes-input::placeholder {
+        color: var(--text-muted);
+      }
+    </style>
+  </head>
+  <body class="module-body">
+    <main class="notes-wrap">
+      <div class="notes-meta">
+        <span>Type spaces freely — should not trigger Cannon Cat</span>
+        <span id="save-status" class="status-pill is-ok">Saved</span>
+      </div>
+      <textarea
+        id="notes-input"
+        class="notes-input"
+        placeholder="Jot down goals or notes here. Changes auto-save locally..."
+        spellcheck="true"
+      ></textarea>
+    </main>
+
+    <script src="../../shell/bridge.js"></script>
+    <script>
+      (function () {
+        'use strict';
+
+        var CONFIG = {
+          moduleId: 'game-goals',
+          storageKey: 'fidget.game-goals.v1.notes',
+          saveDebounceMs: 150
+        };
+
+        var inputEl = document.getElementById('notes-input');
+        var statusEl = document.getElementById('save-status');
+        var saveTimer = null;
+
+        function setStatus(label, ok) {
+          statusEl.textContent = label;
+          statusEl.classList.toggle('is-ok', ok);
+        }
+
+        function persistNow() {
+          if (saveTimer !== null) {
+            window.clearTimeout(saveTimer);
+            saveTimer = null;
+          }
+          var ok = window.FiggyBridge.saveState(CONFIG.storageKey, inputEl.value);
+          setStatus(ok ? 'Saved' : 'Save failed', ok);
+        }
+
+        window.FiggyBridge.init({
+          id: CONFIG.moduleId
+        });
+
+        var savedNotes = window.FiggyBridge.loadState(CONFIG.storageKey, '');
+        if (typeof savedNotes === 'string') {
+          inputEl.value = savedNotes;
+        }
+
+        inputEl.addEventListener('input', function () {
+          setStatus('Saving...', false);
+          if (saveTimer !== null) {
+            window.clearTimeout(saveTimer);
+          }
+          saveTimer = window.setTimeout(persistNow, CONFIG.saveDebounceMs);
+        });
+
+        inputEl.addEventListener('blur', persistNow);
+      })();
+    </script>
+  </body>
+</html>

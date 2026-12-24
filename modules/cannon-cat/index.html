@@ -1,0 +1,267 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Cannon Cat Stub</title>
+    <link rel="stylesheet" href="../../shell/theme.css" />
+    <style>
+      .stub-main {
+        flex: 1;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 16px;
+        padding: 18px;
+        text-align: center;
+        outline: none;
+      }
+
+      .pulse-stage {
+        position: relative;
+        width: 84px;
+        height: 84px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+
+      .pulse-ring {
+        position: absolute;
+        width: 64px;
+        height: 64px;
+        border-radius: 50%;
+        border: 2px solid var(--accent);
+        background: var(--accent-soft);
+        transform: scale(1);
+        opacity: 0.5;
+        will-change: transform, opacity;
+      }
+
+      .pulse-core {
+        position: relative;
+        width: 24px;
+        height: 24px;
+        border-radius: 50%;
+        background: var(--accent);
+      }
+
+      .pulse-stage.is-paused .pulse-ring {
+        border-color: var(--text-muted);
+        background: rgba(139, 148, 158, 0.12);
+      }
+
+      .pulse-stage.is-paused .pulse-core {
+        background: var(--text-muted);
+      }
+
+      .status-row {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: center;
+        gap: 8px;
+      }
+
+      .counter-box {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 4px;
+        padding: 12px 20px;
+        border-radius: 10px;
+        border: 1px solid var(--border);
+        background: var(--surface);
+        min-width: 170px;
+      }
+
+      .counter-label {
+        font-size: 11px;
+        color: var(--text-muted);
+        letter-spacing: 0.04em;
+        text-transform: uppercase;
+      }
+
+      .counter-value {
+        font-family: var(--font-mono);
+        font-size: 28px;
+        font-weight: 700;
+        color: var(--text);
+        line-height: 1.1;
+      }
+
+      .hint {
+        margin: 0;
+        font-size: 12px;
+        color: var(--text-muted);
+      }
+
+      .reset-btn {
+        appearance: none;
+        padding: 4px 10px;
+        border-radius: 6px;
+        border: 1px solid var(--border);
+        background: transparent;
+        color: var(--text-muted);
+        font-family: var(--font-ui);
+        font-size: 11.5px;
+        cursor: pointer;
+      }
+
+      .reset-btn:hover {
+        color: var(--text);
+        border-color: #3a4453;
+      }
+    </style>
+  </head>
+  <body class="module-body">
+    <main class="stub-main" tabindex="0">
+      <div id="pulse-stage" class="pulse-stage" aria-hidden="true">
+        <div id="pulse-ring" class="pulse-ring"></div>
+        <div class="pulse-core"></div>
+      </div>
+
+      <div class="status-row">
+        <span id="mute-pill" class="status-pill">Muted</span>
+        <span id="sleep-pill" class="status-pill is-ok">Active</span>
+      </div>
+
+      <div class="counter-box">
+        <span class="counter-label">Spacebar Count</span>
+        <span id="counter-value" class="counter-value">0</span>
+      </div>
+
+      <p class="hint">Click inside this tile, then press <strong>Spacebar</strong>.</p>
+      <button type="button" id="btn-reset" class="reset-btn">Reset Count</button>
+    </main>
+
+    <script src="../../shell/bridge.js"></script>
+    <script>
+      (function () {
+        'use strict';
+
+        var CONFIG = {
+          moduleId: 'cannon-cat',
+          storageKey: 'fidget.cannon-cat.v1.counter',
+          pulseSpeedRadPerSec: 2.2,
+          minScale: 0.78,
+          maxScale: 1.24
+        };
+
+        var pulseStage = document.getElementById('pulse-stage');
+        var pulseRing = document.getElementById('pulse-ring');
+        var mutePill = document.getElementById('mute-pill');
+        var sleepPill = document.getElementById('sleep-pill');
+        var counterEl = document.getElementById('counter-value');
+        var resetBtn = document.getElementById('btn-reset');
+
+        var state = {
+          muted: true,
+          sleeping: false,
+          count: 0,
+          phase: 0
+        };
+
+        var rafId = null;
+        var lastTime = null;
+
+        function isPaused() {
+          return state.sleeping || document.hidden;
+        }
+
+        function updateStatusUI() {
+          mutePill.textContent = state.muted ? 'Muted' : 'Unmuted';
+          mutePill.classList.toggle('is-ok', !state.muted);
+
+          var paused = isPaused();
+          sleepPill.textContent = paused ? 'Paused (sleeping)' : 'Active';
+          sleepPill.classList.toggle('is-ok', !paused);
+          pulseStage.classList.toggle('is-paused', paused);
+        }
+
+        function updateCounterUI() {
+          counterEl.textContent = String(state.count);
+          window.FiggyBridge.sendBadge(state.count > 0 ? String(state.count) : '');
+        }
+
+        function stopLoop() {
+          if (rafId !== null) {
+            window.cancelAnimationFrame(rafId);
+            rafId = null;
+          }
+          lastTime = null;
+        }
+
+        function tick(now) {
+          if (isPaused()) {
+            stopLoop();
+            return;
+          }
+          if (lastTime === null) {
+            lastTime = now;
+          }
+          var dt = Math.min(0.1, (now - lastTime) / 1000);
+          lastTime = now;
+          state.phase += dt * CONFIG.pulseSpeedRadPerSec;
+
+          var wave = (Math.sin(state.phase) + 1) * 0.5;
+          var scale = CONFIG.minScale + wave * (CONFIG.maxScale - CONFIG.minScale);
+          var opacity = 0.25 + (1 - wave) * 0.55;
+          pulseRing.style.transform = 'scale(' + scale.toFixed(3) + ')';
+          pulseRing.style.opacity = opacity.toFixed(3);
+
+          rafId = window.requestAnimationFrame(tick);
+        }
+
+        function syncAnimation() {
+          updateStatusUI();
+          if (isPaused()) {
+            stopLoop();
+          } else if (rafId === null) {
+            rafId = window.requestAnimationFrame(tick);
+          }
+        }
+
+        window.FiggyBridge.init({
+          id: CONFIG.moduleId,
+          onInit: function (msg) {
+            state.muted = msg.muted !== false;
+            state.sleeping = Boolean(msg.sleeping);
+            syncAnimation();
+          },
+          onMute: function (muted) {
+            state.muted = Boolean(muted);
+            updateStatusUI();
+          },
+          onSleep: function (sleeping) {
+            state.sleeping = Boolean(sleeping);
+            syncAnimation();
+          }
+        });
+
+        var loaded = window.FiggyBridge.loadState(CONFIG.storageKey, 0);
+        state.count = typeof loaded === 'number' && Number.isFinite(loaded) ? loaded : 0;
+        updateCounterUI();
+
+        window.addEventListener('keydown', function (event) {
+          if (event.code !== 'Space' || event.repeat) {
+            return;
+          }
+          event.preventDefault();
+          state.count += 1;
+          window.FiggyBridge.saveState(CONFIG.storageKey, state.count);
+          updateCounterUI();
+        });
+
+        resetBtn.addEventListener('click', function () {
+          state.count = 0;
+          window.FiggyBridge.saveState(CONFIG.storageKey, state.count);
+          updateCounterUI();
+        });
+
+        document.addEventListener('visibilitychange', syncAnimation);
+        syncAnimation();
+      })();
+    </script>
+  </body>
+</html>

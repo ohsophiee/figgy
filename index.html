@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="color-scheme" content="dark" />
+    <title>Figgy</title>
+    <link rel="stylesheet" href="./shell/vendor/gridstack.min.css" />
+    <link rel="stylesheet" href="./shell/theme.css" />
+  </head>
+  <body class="shell-body">
+    <header class="dock-bar" role="banner">
+      <div class="dock-brand">
+        <span class="dock-dot" aria-hidden="true"></span>
+        <h1 class="dock-title">Figgy</h1>
+      </div>
+
+      <nav class="dock-actions" aria-label="Dashboard controls">
+        <button
+          type="button"
+          id="btn-add-module"
+          class="dock-btn dock-btn-accent"
+          aria-controls="module-drawer"
+          aria-expanded="false"
+        >
+          + Add Module
+        </button>
+        <button
+          type="button"
+          id="btn-global-mute"
+          class="dock-btn dock-btn-mute"
+          aria-pressed="true"
+          title="Toggle global audio mute (starts muted on load)"
+        >
+          Muted
+        </button>
+        <button
+          type="button"
+          id="btn-reset-layout"
+          class="dock-btn dock-btn-danger"
+          title="Restore default tile layout (keeps module save data)"
+        >
+          Reset Layout
+        </button>
+      </nav>
+    </header>
+
+    <div id="shell-notice" class="shell-notice" role="status" hidden></div>
+
+    <main class="dashboard">
+      <div id="grid" class="grid-stack" aria-label="Module dashboard grid"></div>
+      <div id="empty-state" class="empty-state" hidden>
+        <h2>No modules mounted</h2>
+        <p>Open <strong>+ Add Module</strong> to place a tile on your board, or click <strong>Reset Layout</strong> to restore the starter layout.</p>
+      </div>
+    </main>
+
+    <div id="drawer-backdrop" class="drawer-backdrop" aria-hidden="true"></div>
+    <aside
+      id="module-drawer"
+      class="drawer"
+      aria-label="Add Module"
+      aria-hidden="true"
+    >
+      <div class="drawer-header">
+        <h2 class="drawer-title">Add Module</h2>
+        <button
+          type="button"
+          id="btn-close-drawer"
+          class="tile-btn tile-btn-close"
+          aria-label="Close Add Module drawer"
+        >
+          &times;
+        </button>
+      </div>
+      <div id="drawer-list" class="drawer-body"></div>
+    </aside>
+
+    <script src="./shell/vendor/gridstack-all.min.js"></script>
+    <script src="./shell/app.js"></script>
+  </body>
+</html>

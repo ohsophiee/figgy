@@ -1,0 +1,13 @@
+{
+  "id": "cannon-cat",
+  "title": "Cannon Cat",
+  "description": "Verification stub: calm sleep-aware pulse, live mute status, and iframe-scoped Spacebar counter.",
+  "stack": "vanilla",
+  "entry": "index.html",
+  "status": "active",
+  "audio": true,
+  "pauseWhenHidden": true,
+  "storagePrefix": "fidget.cannon-cat.v1.",
+  "defaultSize": { "w": 6, "h": 6 },
+  "minSize": { "w": 3, "h": 3 }
+}

@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Figgy Module Template</title>
+    <link rel="stylesheet" href="../../shell/theme.css" />
+    <style>
+      .template-main {
+        flex: 1;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        align-items: center;
+        gap: 12px;
+        padding: 20px;
+        text-align: center;
+      }
+
+      .template-title {
+        margin: 0;
+        font-size: 16px;
+        font-weight: 600;
+        color: var(--text);
+      }
+
+      .template-sub {
+        margin: 0;
+        font-size: 12.5px;
+        color: var(--text-muted);
+        max-width: 300px;
+        line-height: 1.45;
+      }
+
+      .status-row {
+        display: flex;
+        gap: 8px;
+        flex-wrap: wrap;
+        justify-content: center;
+      }
+    </style>
+  </head>
+  <body class="module-body">
+    <main class="template-main">
+      <h1 class="template-title">Figgy Module Template</h1>
+      <p class="template-sub">
+        Copy <code>_template/</code> to <code>modules/&lt;new-id&gt;/</code>, update <code>toy.json</code>, and register it in <code>modules/index.json</code>.
+      </p>
+      <div class="status-row">
+        <span id="mute-status" class="status-pill">Audio: Muted</span>
+        <span id="sleep-status" class="status-pill is-ok">State: Active</span>
+      </div>
+    </main>
+
+    <script src="../../shell/bridge.js"></script>
+    <script>
+      (function () {
+        'use strict';
+
+        var CONFIG = {
+          moduleId: 'template'
+        };
+
+        var state = {
+          muted: true,
+          sleeping: false
+        };
+
+        var muteEl = document.getElementById('mute-status');
+        var sleepEl = document.getElementById('sleep-status');
+
+        function render() {
+          muteEl.textContent = state.muted ? 'Audio: Muted' : 'Audio: Unmuted';
+          muteEl.classList.toggle('is-ok', !state.muted);
+
+          var isSleeping = state.sleeping || document.hidden;
+          sleepEl.textContent = isSleeping ? 'State: Sleeping' : 'State: Active';
+          sleepEl.classList.toggle('is-ok', !isSleeping);
+        }
+
+        window.FiggyBridge.init({
+          id: CONFIG.moduleId,
+          onInit: function (msg) {
+            state.muted = msg.muted !== false;
+            state.sleeping = Boolean(msg.sleeping);
+            render();
+          },
+          onMute: function (muted) {
+            state.muted = Boolean(muted);
+            render();
+          },
+          onSleep: function (sleeping) {
+            state.sleeping = Boolean(sleeping);
+            render();
+          }
+        });
+
+        document.addEventListener('visibilitychange', render);
+        render();
+      })();
+    </script>
+  </body>
+</html>

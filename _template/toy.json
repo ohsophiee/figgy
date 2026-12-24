@@ -1,0 +1,13 @@
+{
+  "id": "template",
+  "title": "Module Template",
+  "description": "Reusable silent starter module wired to FiggyBridge.",
+  "stack": "vanilla",
+  "entry": "index.html",
+  "status": "idea",
+  "audio": false,
+  "pauseWhenHidden": true,
+  "storagePrefix": "fidget.template.v1.",
+  "defaultSize": { "w": 6, "h": 5 },
+  "minSize": { "w": 3, "h": 3 }
+}
