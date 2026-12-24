@@ -1,0 +1,17 @@
+# Dependencies (each bundled module installs its own locally)
+node_modules/
+**/node_modules/
+
+# Note: DO NOT ignore modules/*/dist/ — we intentionally commit dist/
+# so collaborators can run the dashboard without installing Node.js.
+
+# OS & editor files
+.DS_Store
+Thumbs.db
+*.log
+.vscode/
+.idea/
+
+# Local secrets (never commit API keys or tokens)
+.env
+.env.*
