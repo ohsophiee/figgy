@@ -1,0 +1,3051 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Protect the King</title>
+    <link rel="stylesheet" href="../../shell/theme.css" />
+    <style>
+      .ptk-topbar {
+        flex: 0 0 auto;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        flex-wrap: wrap;
+        gap: 6px;
+        padding: 6px 8px;
+        background: var(--surface-elevated);
+        border-bottom: 1px solid var(--border);
+      }
+
+      .ptk-group {
+        display: flex;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 5px;
+      }
+
+      .ptk-btn {
+        position: relative;
+        appearance: none;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 5px;
+        height: 26px;
+        padding: 0 9px;
+        border-radius: 7px;
+        border: 1px solid var(--border);
+        background: var(--surface);
+        color: var(--text);
+        font-family: var(--font-ui);
+        font-size: 11.5px;
+        font-weight: 500;
+        cursor: pointer;
+        white-space: nowrap;
+        transition: background-color 120ms ease, border-color 120ms ease, color 120ms ease;
+      }
+
+      .ptk-btn:hover:not(:disabled) {
+        background: #232a35;
+        border-color: #3a4453;
+      }
+
+      .ptk-btn:focus-visible {
+        outline: 2px solid var(--accent);
+        outline-offset: 1px;
+      }
+
+      .ptk-btn:disabled {
+        opacity: 0.42;
+        cursor: not-allowed;
+      }
+
+      .ptk-btn-play {
+        border-color: rgba(63, 185, 80, 0.45);
+        background: rgba(63, 185, 80, 0.14);
+        color: var(--success);
+        font-weight: 600;
+        min-width: 64px;
+      }
+
+      .ptk-btn-play.is-paused {
+        border-color: rgba(88, 166, 255, 0.5);
+        background: var(--accent-soft);
+        color: var(--accent);
+      }
+
+      .ptk-btn.is-on {
+        border-color: rgba(88, 166, 255, 0.45);
+        background: var(--accent-soft);
+        color: var(--accent);
+      }
+
+      .ptk-btn-danger {
+        color: var(--danger);
+        border-color: rgba(248, 81, 73, 0.4);
+        background: rgba(248, 81, 73, 0.08);
+      }
+
+      .ptk-btn-danger:hover:not(:disabled) {
+        background: rgba(248, 81, 73, 0.18);
+        border-color: rgba(248, 81, 73, 0.65);
+      }
+
+      .ptk-btn-danger-muted {
+        color: var(--danger);
+        border-color: rgba(248, 81, 73, 0.35);
+        background: transparent;
+      }
+
+      .ptk-btn-danger-muted:hover:not(:disabled) {
+        background: rgba(248, 81, 73, 0.15);
+        border-color: var(--danger);
+      }
+
+      .ptk-btn-buy {
+        border-color: rgba(88, 166, 255, 0.42);
+        background: var(--accent-soft);
+        color: var(--accent);
+        height: 24px;
+        padding: 0 8px;
+        font-size: 11px;
+      }
+
+      .ptk-shop-dot {
+        width: 7px;
+        height: 7px;
+        border-radius: 50%;
+        background: var(--success);
+        box-shadow: 0 0 6px var(--success);
+        display: inline-block;
+      }
+
+      .ptk-shop-dot[hidden] {
+        display: none;
+      }
+
+      .ptk-stat {
+        display: inline-flex;
+        align-items: center;
+        height: 26px;
+        padding: 0 8px;
+        border-radius: 7px;
+        border: 1px solid var(--border);
+        background: var(--bg);
+        color: var(--text);
+        font-family: var(--font-mono);
+        font-size: 11px;
+        white-space: nowrap;
+      }
+
+      .ptk-stat-buff {
+        border-color: rgba(88, 166, 255, 0.45);
+        background: var(--accent-soft);
+        color: var(--accent);
+      }
+
+      .ptk-file-input {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip: rect(0, 0, 0, 0);
+        border: 0;
+      }
+
+      .ptk-bar {
+        flex: 0 0 auto;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        flex-wrap: wrap;
+        gap: 8px;
+        padding: 6px 10px;
+        font-size: 11.5px;
+        background: var(--surface);
+        border-bottom: 1px solid var(--border);
+        color: var(--text);
+      }
+
+      .ptk-bar[hidden] {
+        display: none;
+      }
+
+      .ptk-bar-danger {
+        background: rgba(248, 81, 73, 0.1);
+        border-bottom-color: rgba(248, 81, 73, 0.4);
+      }
+
+      .ptk-bar-ok {
+        background: rgba(63, 185, 80, 0.09);
+        border-bottom-color: rgba(63, 185, 80, 0.35);
+        color: var(--success);
+      }
+
+      .ptk-bar-event {
+        background: var(--surface-elevated);
+        border-bottom-color: rgba(88, 166, 255, 0.38);
+      }
+
+      .ptk-event-copy {
+        flex: 1 1 200px;
+        min-width: 0;
+        line-height: 1.35;
+      }
+
+      .ptk-event-title {
+        font-weight: 600;
+        color: var(--accent);
+        margin-right: 6px;
+      }
+
+      .ptk-stage {
+        position: relative;
+        flex: 1 1 auto;
+        min-height: 120px;
+        min-width: 0;
+        background: var(--bg);
+        overflow: hidden;
+      }
+
+      .ptk-canvas {
+        display: block;
+        width: 100%;
+        height: 100%;
+        cursor: pointer;
+        touch-action: manipulation;
+      }
+
+      .ptk-pause-badge {
+        position: absolute;
+        top: 8px;
+        right: 8px;
+        padding: 4px 10px;
+        border-radius: 999px;
+        border: 1px solid rgba(88, 166, 255, 0.4);
+        background: rgba(22, 27, 34, 0.88);
+        color: var(--text);
+        font-size: 11px;
+        pointer-events: none;
+      }
+
+      .ptk-pause-badge[hidden] {
+        display: none;
+      }
+
+      /* Right-side Shop drawer (keeps King on the left visible) */
+      .ptk-shop {
+        position: absolute;
+        top: 0;
+        right: 0;
+        bottom: 0;
+        z-index: 22;
+        width: min(332px, 66%);
+        min-width: 240px;
+        max-width: 100%;
+        display: flex;
+        flex-direction: column;
+        background: rgba(22, 27, 34, 0.97);
+        border-left: 1px solid var(--border);
+        box-shadow: -10px 0 28px rgba(0, 0, 0, 0.48);
+      }
+
+      .ptk-shop[hidden] {
+        display: none;
+      }
+
+      .ptk-shop-head {
+        flex: 0 0 auto;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 6px;
+        padding: 8px 10px;
+        background: var(--surface-elevated);
+        border-bottom: 1px solid var(--border);
+      }
+
+      .ptk-shop-tabs {
+        display: flex;
+        gap: 4px;
+      }
+
+      .ptk-tab {
+        appearance: none;
+        padding: 4px 9px;
+        border-radius: 6px;
+        border: 1px solid var(--border);
+        background: var(--bg);
+        color: var(--text-muted);
+        font-family: var(--font-ui);
+        font-size: 11px;
+        font-weight: 500;
+        cursor: pointer;
+      }
+
+      .ptk-tab.is-active {
+        border-color: var(--accent);
+        background: var(--accent-soft);
+        color: var(--accent);
+      }
+
+      .ptk-shop-body {
+        flex: 1 1 auto;
+        min-height: 0;
+        overflow-y: auto;
+        padding: 8px 10px 12px;
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+      }
+
+      .ptk-section-head {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 6px;
+        font-size: 10.5px;
+        font-weight: 600;
+        letter-spacing: 0.04em;
+        text-transform: uppercase;
+        color: var(--text-muted);
+        margin-top: 2px;
+      }
+
+      .ptk-shop-card {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+        padding: 7px 8px;
+        border-radius: 8px;
+        border: 1px solid var(--border);
+        background: var(--bg);
+      }
+
+      .ptk-shop-card.is-equipped {
+        border-color: rgba(63, 185, 80, 0.45);
+        background: rgba(63, 185, 80, 0.06);
+      }
+
+      .ptk-shop-info {
+        display: flex;
+        flex-direction: column;
+        gap: 2px;
+        min-width: 0;
+      }
+
+      .ptk-shop-name {
+        font-size: 11.5px;
+        font-weight: 600;
+        color: var(--text);
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+
+      .ptk-shop-sub {
+        font-family: var(--font-mono);
+        font-size: 10px;
+        color: var(--text-muted);
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+
+      .ptk-name-box {
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+        padding: 8px;
+        border-radius: 8px;
+        border: 1px solid var(--border);
+        background: var(--bg);
+      }
+
+      .ptk-input {
+        width: 100%;
+        height: 28px;
+        padding: 0 8px;
+        border-radius: 7px;
+        border: 1px solid var(--border);
+        background: var(--surface);
+        color: var(--text);
+        font-family: var(--font-ui);
+        font-size: 12px;
+        outline: none;
+      }
+
+      .ptk-input:focus {
+        border-color: var(--accent);
+        box-shadow: 0 0 0 2px var(--accent-soft);
+      }
+
+      .ptk-overlay {
+        position: absolute;
+        inset: 0;
+        z-index: 30;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 12px;
+        background: rgba(14, 17, 22, 0.78);
+      }
+
+      .ptk-overlay[hidden] {
+        display: none;
+      }
+
+      .ptk-gameover-card {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        text-align: center;
+        gap: 8px;
+        max-width: 320px;
+        padding: 16px 20px;
+        border-radius: var(--radius);
+        border: 1px solid var(--border);
+        background: var(--surface);
+      }
+
+      .ptk-gameover-card h2 {
+        margin: 0;
+        font-size: 16px;
+        color: var(--danger);
+      }
+
+      .ptk-gameover-stats {
+        font-family: var(--font-mono);
+        font-size: 12px;
+        color: var(--text);
+      }
+
+      .ptk-gameover-quote {
+        margin: 0;
+        font-size: 12px;
+        color: var(--text-muted);
+        font-style: italic;
+        line-height: 1.4;
+      }
+
+      .ptk-dock {
+        flex: 0 0 auto;
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(118px, 1fr));
+        gap: 6px;
+        padding: 6px 8px;
+        background: var(--surface-elevated);
+        border-top: 1px solid var(--border);
+      }
+
+      .ptk-upgrade {
+        appearance: none;
+        display: flex;
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 2px;
+        padding: 6px 8px;
+        border-radius: 8px;
+        border: 1px solid var(--border);
+        background: var(--surface);
+        color: var(--text);
+        font-family: var(--font-ui);
+        text-align: left;
+        cursor: pointer;
+        min-width: 0;
+        transition: border-color 120ms ease, background-color 120ms ease, opacity 120ms ease;
+      }
+
+      .ptk-upgrade:hover:not(:disabled) {
+        border-color: var(--accent);
+        background: #1e2530;
+      }
+
+      .ptk-upgrade:focus-visible {
+        outline: 2px solid var(--accent);
+        outline-offset: 1px;
+      }
+
+      .ptk-upgrade:disabled {
+        opacity: 0.44;
+        cursor: not-allowed;
+      }
+
+      .ptk-up-top {
+        width: 100%;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 4px;
+        font-size: 11px;
+        font-weight: 600;
+      }
+
+      .ptk-up-name {
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+
+      .ptk-up-cost {
+        font-family: var(--font-mono);
+        font-size: 10.5px;
+        color: var(--accent);
+        white-space: nowrap;
+      }
+
+      .ptk-upgrade:disabled .ptk-up-cost {
+        color: var(--text-muted);
+      }
+
+      .ptk-up-meta {
+        width: 100%;
+        font-family: var(--font-mono);
+        font-size: 10px;
+        color: var(--text-muted);
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+
+      @media (max-width: 520px) {
+        .ptk-dock {
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+
+        .ptk-shop {
+          width: 100%;
+          min-width: 0;
+        }
+      }
+    </style>
+  </head>
+  <body class="module-body">
+    <header class="ptk-topbar">
+      <div class="ptk-group">
+        <button type="button" id="btn-play" class="ptk-btn ptk-btn-play is-paused">Play</button>
+        <button type="button" id="btn-speed" class="ptk-btn" title="Toggle simulation speed">1x</button>
+        <button type="button" id="btn-autonext" class="ptk-btn is-on" aria-pressed="true" title="Automatically start next wave">Auto-next</button>
+        <span id="stat-wave" class="ptk-stat">W1</span>
+        <span id="stat-gold" class="ptk-stat">Gold 10</span>
+        <span id="stat-hp" class="ptk-stat">HP 80/80</span>
+        <span id="stat-buff" class="ptk-stat ptk-stat-buff" hidden></span>
+      </div>
+      <div class="ptk-group">
+        <button type="button" id="btn-shop" class="ptk-btn" aria-expanded="false">
+          <span>Shop</span>
+          <span id="shop-dot" class="ptk-shop-dot" hidden></span>
+        </button>
+        <button type="button" id="btn-export" class="ptk-btn">Export</button>
+        <button type="button" id="btn-import" class="ptk-btn">Import</button>
+        <button type="button" id="btn-reset" class="ptk-btn ptk-btn-danger">Reset</button>
+        <input type="file" id="file-import" class="ptk-file-input" accept="application/json,.json" tabindex="-1" />
+      </div>
+    </header>
+
+    <div id="confirm-bar" class="ptk-bar ptk-bar-danger" role="alertdialog" aria-label="Confirm reset" hidden>
+      <span>Reset run? (Wardrobe stays unlocked)</span>
+      <div class="ptk-group">
+        <button type="button" id="btn-confirm-cancel" class="ptk-btn">Cancel</button>
+        <button type="button" id="btn-confirm-run" class="ptk-btn ptk-btn-play">Reset Run</button>
+        <button type="button" id="btn-confirm-wipe" class="ptk-btn ptk-btn-danger-muted">Wipe All</button>
+      </div>
+    </div>
+
+    <div id="event-bar" class="ptk-bar ptk-bar-event" role="region" aria-label="Royal dilemma" hidden>
+      <div class="ptk-event-copy">
+        <span id="event-title" class="ptk-event-title"></span>
+        <span id="event-desc"></span>
+      </div>
+      <div class="ptk-group">
+        <button type="button" id="btn-event-a" class="ptk-btn"></button>
+        <button type="button" id="btn-event-b" class="ptk-btn"></button>
+        <button type="button" id="btn-event-dismiss" class="ptk-btn" aria-label="Dismiss event">&times;</button>
+      </div>
+    </div>
+
+    <div id="notice-bar" class="ptk-bar" role="status" hidden></div>
+
+    <main id="stage" class="ptk-stage">
+      <canvas id="game-canvas" class="ptk-canvas" aria-label="Protect the King defense arena"></canvas>
+      <div id="pause-badge" class="ptk-pause-badge" hidden></div>
+
+      <aside id="shop-drawer" class="ptk-shop" aria-label="Shop" hidden>
+        <div class="ptk-shop-head">
+          <div class="ptk-shop-tabs">
+            <button type="button" id="tab-defenses" class="ptk-tab is-active">Defenses</button>
+            <button type="button" id="tab-wardrobe" class="ptk-tab">Royal Wardrobe</button>
+          </div>
+          <button type="button" id="btn-shop-close" class="ptk-btn" aria-label="Close Shop">&times;</button>
+        </div>
+        <div id="shop-body" class="ptk-shop-body"></div>
+      </aside>
+
+      <div id="gameover-overlay" class="ptk-overlay" hidden>
+        <div class="ptk-gameover-card">
+          <h2>The Fence Fell!</h2>
+          <div id="gameover-stats" class="ptk-gameover-stats"></div>
+          <p id="gameover-quote" class="ptk-gameover-quote"></p>
+          <button type="button" id="btn-try-again" class="ptk-btn ptk-btn-play">Try Again</button>
+        </div>
+      </div>
+    </main>
+
+    <footer class="ptk-dock" aria-label="Quick defense upgrades">
+      <button type="button" id="up-weapon" class="ptk-upgrade"></button>
+      <button type="button" id="up-wall" class="ptk-upgrade"></button>
+      <button type="button" id="up-repair" class="ptk-upgrade"></button>
+      <button type="button" id="up-archer" class="ptk-upgrade"></button>
+      <button type="button" id="up-tar" class="ptk-upgrade"></button>
+    </footer>
+
+    <script src="../../shell/bridge.js"></script>
+    <script>
+      (function () {
+        'use strict';
+
+        var CONFIG = Object.freeze({
+          moduleId: 'protect-the-king',
+          schemaVersion: 1,
+          storageKey: 'fidget.protect-the-king.v1.state',
+          exportFilename: 'figgy-protect-the-king.json',
+          defaultName: 'Reginald',
+          maxNameLength: 20,
+          nameTagCost: 40,
+          world: {
+            width: 640,
+            height: 280,
+            groundY: 228,
+            castleX: 12,
+            castleW: 112,
+            wallFrontX: 124,
+            parapetY: 148,
+            kingX: 68,
+            kingY: 148,
+            spawnX: 656
+          },
+          economy: {
+            startGold: 10,
+            waveBonusBase: 14,
+            waveBonusPerWave: 6,
+            repairFraction: 0.38,
+            repairCostPerHp: 0.38,
+            repairMinCost: 6
+          },
+          weapons: [
+            { name: 'Thrown Pebbles', cost: 0, damage: 6, fireCooldown: 1.02, projectileSpeed: 235, splashRadius: 0, color: '#9ea7b3', style: 'pebble' },
+            { name: 'Twine Slingshot', cost: 20, damage: 10, fireCooldown: 0.86, projectileSpeed: 300, splashRadius: 0, color: '#d4b483', style: 'stone' },
+            { name: 'Wooden Crossbow', cost: 50, damage: 16, fireCooldown: 0.72, projectileSpeed: 405, splashRadius: 0, color: '#8cb4d9', style: 'bolt' },
+            { name: 'Heavy Ballista', cost: 105, damage: 28, fireCooldown: 0.66, projectileSpeed: 450, splashRadius: 16, color: '#a5d6ff', style: 'spear' },
+            { name: 'Iron Cannon', cost: 185, damage: 46, fireCooldown: 0.85, projectileSpeed: 335, splashRadius: 44, color: '#f0b866', style: 'cannon' },
+            { name: 'Arcane Spire', cost: 300, damage: 74, fireCooldown: 0.6, projectileSpeed: 495, splashRadius: 56, color: '#b695ff', style: 'arcane' }
+          ],
+          walls: [
+            { name: 'Rickety Plank Fence', cost: 0, maxHp: 80, armor: 0.0, style: 'plank', wallColor: '#7a5c41', trimColor: '#9e7a56', merlons: 0 },
+            { name: 'Timber Palisade', cost: 25, maxHp: 125, armor: 0.08, style: 'timber', wallColor: '#6d5139', trimColor: '#997553', merlons: 4 },
+            { name: 'Stone Rampart', cost: 65, maxHp: 190, armor: 0.18, style: 'stone', wallColor: '#606d7a', trimColor: '#8d9ba8', merlons: 5 },
+            { name: 'Reinforced Keep', cost: 130, maxHp: 275, armor: 0.28, style: 'keep', wallColor: '#4e5b6a', trimColor: '#7f91a6', merlons: 6 },
+            { name: 'Iron Citadel', cost: 230, maxHp: 390, armor: 0.38, style: 'citadel', wallColor: '#3d4756', trimColor: '#7588a3', merlons: 7 }
+          ],
+          archerLevels: [
+            { name: 'Locked', cost: 0, damage: 0, cooldown: 99, volleys: 0 },
+            { name: 'Watch Post', cost: 40, damage: 7, cooldown: 1.05, volleys: 1 },
+            { name: 'Archer Loft', cost: 75, damage: 11, cooldown: 0.86, volleys: 1 },
+            { name: 'Twin Quiver', cost: 130, damage: 16, cooldown: 0.72, volleys: 2 },
+            { name: 'Sky Barrage', cost: 210, damage: 23, cooldown: 0.58, volleys: 2 }
+          ],
+          tarLevels: [
+            { name: 'Locked', cost: 0, slow: 0, dps: 0, radius: 0, duration: 0, cooldown: 99 },
+            { name: 'Tar Pot', cost: 50, slow: 0.34, dps: 5, radius: 38, duration: 4.2, cooldown: 4.6 },
+            { name: 'Pitch Cauldron', cost: 85, slow: 0.44, dps: 9, radius: 44, duration: 4.8, cooldown: 4.2 },
+            { name: 'Ember Brazier', cost: 145, slow: 0.52, dps: 14, radius: 50, duration: 5.4, cooldown: 3.8 },
+            { name: 'Dragon Oil', cost: 230, slow: 0.6, dps: 20, radius: 56, duration: 6.0, cooldown: 3.4 }
+          ],
+          enemies: {
+            footman: { name: 'Footman', hp: 18, speed: 34, damage: 6, attackCd: 1.1, gold: 6, armor: 0, radius: 10, color: '#c46f6a', accent: '#8e423e' },
+            runner: { name: 'Runner', hp: 12, speed: 56, damage: 5, attackCd: 0.88, gold: 7, armor: 0, radius: 8, color: '#e2a45c', accent: '#9e682a' },
+            brute: { name: 'Brute', hp: 48, speed: 22, damage: 12, attackCd: 1.45, gold: 13, armor: 0.22, radius: 13, color: '#8f6aa8', accent: '#5a3d70' },
+            ram: { name: 'Siege Ram', hp: 88, speed: 17, damage: 22, attackCd: 1.9, gold: 22, armor: 0.18, radius: 16, color: '#8f6f51', accent: '#59422e' },
+            boss: { name: 'Warlord', hp: 205, speed: 16, damage: 28, attackCd: 1.7, gold: 65, armor: 0.25, radius: 21, color: '#d85757', accent: '#f0c46c' }
+          },
+          bubbleDurationSec: 4.5,
+          autosaveIntervalSec: 1.2,
+          maxDtSec: 0.05,
+          WARDROBE_CATALOG: {
+            head: [
+              { id: 'none', name: 'Messy Bedhead', cost: 0, tier: 0 },
+              { id: 'paper-hat', name: 'Crumpled Paper Hat', cost: 15, tier: 1 },
+              { id: 'tin-pot', name: 'Dented Tin Pot', cost: 35, tier: 2 },
+              { id: 'plastic-tiara', name: 'Tiny Plastic Tiara', cost: 60, tier: 3 },
+              { id: 'beanie', name: 'Cozy Knit Beanie', cost: 85, tier: 4 },
+              { id: 'classic-crown', name: 'Classic Gold Crown', cost: 140, tier: 5 },
+              { id: 'tall-spire', name: 'Tall Royal Spire', cost: 240, tier: 6 }
+            ],
+            outfit: [
+              { id: 'boring-tunic', name: 'Baggy Gray Tunic', cost: 0, tier: 0, color: '#7d838d' },
+              { id: 'bathrobe', name: 'Faded Bathrobe', cost: 25, tier: 1, color: '#6b7e8c' },
+              { id: 'apron', name: 'Suspiciously Clean Apron', cost: 50, tier: 2, color: '#8a8579' },
+              { id: 'forest-tunic', name: 'Forest Noble Tunic', cost: 90, tier: 3, color: '#2d6a4f' },
+              { id: 'crimson-robe', name: 'Royal Crimson Robe', cost: 150, tier: 4, color: '#a62c3f' },
+              { id: 'plum-mantle', name: 'Midnight Plum Mantle', cost: 220, tier: 5, color: '#6b4587' },
+              { id: 'gilded-cape', name: 'Gilded Overkill Cape', cost: 320, tier: 6, color: '#b08926' }
+            ],
+            face: [
+              { id: 'none', name: 'Plain Face', cost: 0, tier: 0 },
+              { id: 'penciled-stache', name: 'Penciled Mustache', cost: 20, tier: 1 },
+              { id: 'stubble', name: 'Scruffy Stubble', cost: 40, tier: 2 },
+              { id: 'handlebar', name: 'Curly Handlebar', cost: 75, tier: 3 },
+              { id: 'royal-trim', name: 'Neat Royal Trim', cost: 120, tier: 4 },
+              { id: 'wizard-beard', name: 'Giant Wizard Beard', cost: 200, tier: 5 }
+            ],
+            prop: [
+              { id: 'twig', name: 'Boring Twig', cost: 0, tier: 0 },
+              { id: 'spoon', name: 'Wooden Spoon', cost: 20, tier: 1 },
+              { id: 'mug', name: 'Lukewarm Tea Mug', cost: 45, tier: 2 },
+              { id: 'rubber-chicken', name: 'Rubber Chicken', cost: 90, tier: 3 },
+              { id: 'megaphone', name: 'Brass Megaphone', cost: 150, tier: 4 },
+              { id: 'scepter', name: 'Jeweled Scepter', cost: 260, tier: 5 }
+            ]
+          },
+          KING_LINES: {
+            start: {
+              humble: ['Uh, I found some pebbles.', 'Please hold, this fence leans a little.'],
+              smug: ['Alright, now we look slightly official.', 'Commence the moderately regal defense!'],
+              royal: ['BEHOLD MY SPLENDOR! Also stop them!', 'Sound the trumpets! Guard the tapestry!']
+            },
+            paused: {
+              humble: ['I am literally just standing behind scrap wood.', 'Good time to buy a better rock.'],
+              smug: ['Tactical breather. Very respectable.', 'Shop is open. Hint hint.'],
+              royal: ['Time halts at my glorious decree!', 'A monarch requires intermissions.']
+            },
+            poke: {
+              humble: ['Ow. I do not even have armor yet.', 'Yes, it is a real twig.'],
+              smug: ['Hey, watch the outfit.', 'That poke costs extra once I get a crown.'],
+              royal: ['HOW DARE— oh, it is you. Proceed.', 'Polishing the legend, I see.']
+            },
+            upgrade: {
+              humble: ['Ooh! Real nails and everything!', 'Finally, something stronger than wet cardboard.'],
+              smug: ['Now the neighbors will be jealous.', 'Smooth castle upgrade, friend.'],
+              royal: ['MAGNIFICENT! Carve my name on every brick!', 'An engineering marvel worthy of me!']
+            },
+            buyCheapItem: [
+              'Honestly? Big improvement.',
+              'I feel 12% more employable already.',
+              'Budget fashion hits different.'
+            ],
+            buyFancyItem: [
+              'Oh, I am SO insufferable now.',
+              'Cancel my humble backstory!',
+              'Quick, somebody paint me!'
+            ],
+            drabOnFancyCastle: [
+              'Stone citadel, baggy tunic. It is called minimalism.',
+              'Spent the entire budget on bricks. I respect it.'
+            ],
+            crownOnPlankFence: [
+              'Solid gold crown, duct-taped fence. Priorities!',
+              'Please do not sneeze near my rickety barricade.'
+            ],
+            wallDamaged: {
+              humble: ['Hey, that was my favorite plank!', 'Splinters! So many splinters!'],
+              smug: ['Rude. We just fixed that corner.', 'Note to self: buy mortar.'],
+              royal: ['They dare scuff MY masonry?!', 'Bring the royal spackle!']
+            },
+            lowHp: {
+              humble: ['It is basically a picket gate now.', 'A stiff breeze could knock this over.'],
+              smug: ['Getting a bit drafty up here.', 'Repair button is glowing in spirit.'],
+              royal: ['ALARM! My dramatic exit slippers are ready!', 'Reinforce the ramparts at once!']
+            },
+            waveClear: {
+              humble: ['Wait... we survived with pebbles?', 'Cool! Can we buy a hat now?'],
+              smug: ['Clean sweep. Pretty classy.', 'Not a single smudge on me.'],
+              royal: ['VICTORY! Throw confetti immediately!', 'Another legendary triumph!']
+            },
+            boss: {
+              humble: ['Um... he is significantly bigger than my twig.', 'We are going to need bigger pebbles.'],
+              smug: ['Whoa, extra shoulder pads over there.', 'Focus fire on the big fella!'],
+              royal: ['A worthy foe for my immaculate attire!', 'Aim squarely for his oversized ego!']
+            },
+            gameOver: {
+              humble: ['Well, at least the fence was cheap.', 'Next time: two planks.'],
+              smug: ['I blame the contractor.', 'My wardrobe survived, so I call it a tie.'],
+              royal: ['Alas! Fetch the gilded escape wheelbarrow!', 'We rebuild... right after tea.']
+            }
+          },
+          KING_EVENTS: [
+            {
+              id: 'baker',
+              title: 'Passing Baker',
+              desc: 'Sells questionable soup or overly caffeinated muffins.',
+              a: { label: 'Soup (+25 HP)', gold: 0, heal: 25, buffSec: 0, buffMult: 1, line: 'Weirdly chunky, weirdly great for wall morale.' },
+              b: { label: 'Muffins (-10g, Haste 12s)', gold: -10, heal: 0, buffSec: 12, buffMult: 1.32, line: 'Jitters achieved! Firing much faster!' }
+            },
+            {
+              id: 'goblin-coupon',
+              title: 'Expired Coupon Goblin',
+              desc: 'Offers a sketchy trade or flees if you stare hard.',
+              a: { label: 'Trade (-10g → +26g)', gold: 16, heal: 0, buffSec: 0, buffMult: 1, line: 'Somehow honored the coupon. +16g net!' },
+              b: { label: 'Stare (+18 HP)', gold: 0, heal: 18, buffSec: 0, buffMult: 1, line: 'He panicked and dropped sturdy planks.' }
+            },
+            {
+              id: 'archer-hats',
+              title: 'Archer Hat Petition',
+              desc: 'Imaginary or real, the guards want fancy hats.',
+              a: { label: 'Fund hats (-15g, Haste 15s)', gold: -15, heal: 0, buffSec: 15, buffMult: 1.38, line: 'Morale skyrockets! Stylish aiming!' },
+              b: { label: 'Decline (+12g)', gold: 12, heal: 0, buffSec: 0, buffMult: 1, line: 'Saved the hat budget for my own head.' }
+            },
+            {
+              id: 'goose',
+              title: 'Tax-Collecting Goose',
+              desc: 'Honks loudly demanding crumbs or respect.',
+              a: { label: 'Crumbs (-8g, Haste 14s)', gold: -8, heal: 0, buffSec: 14, buffMult: 1.34, line: 'The goose now intimidates invaders!' },
+              b: { label: 'Charge fee (+18g)', gold: 18, heal: 0, buffSec: 0, buffMult: 1, line: 'Sold tickets for the goose standoff.' }
+            },
+            {
+              id: 'painter',
+              title: 'Street Painter',
+              desc: 'Promises a heroic portrait of your posture.',
+              a: { label: 'Free sketch (+15 HP, +8g)', gold: 8, heal: 15, buffSec: 0, buffMult: 1, line: 'Stick figures are very in right now.' },
+              b: { label: 'Gold frame (-14g → +34g)', gold: 20, heal: 0, buffSec: 0, buffMult: 1, line: 'Sold to an art snob immediately!' }
+            },
+            {
+              id: 'bards',
+              title: 'Off-Key Bards',
+              desc: 'Will play either frantic drum solo or soft hum.',
+              a: { label: 'Drum solo (-12g, Haste 16s)', gold: -12, heal: 0, buffSec: 16, buffMult: 1.4, line: 'Chaotic energy! Rapid fire engaged!' },
+              b: { label: 'Soft hum (+28 HP)', gold: 0, heal: 28, buffSec: 0, buffMult: 1, line: 'Very calming. Even the fence stood straighter.' }
+            },
+            {
+              id: 'smith',
+              title: 'Drowsy Carpenter',
+              desc: 'Offers quick fixes or a nap-savings tip.',
+              a: { label: 'Coffee (-8g, +24 HP, Haste 8s)', gold: -8, heal: 24, buffSec: 8, buffMult: 1.26, line: 'Triple-shot nail gun speed!' },
+              b: { label: 'Take tip (+14g)', gold: 14, heal: 0, buffSec: 0, buffMult: 1, line: 'Stopped buying decorative nails.' }
+            }
+          ]
+        });
+
+        var SLOT_ORDER = ['head', 'outfit', 'face', 'prop'];
+        var SLOT_LABELS = { head: 'Head', outfit: 'Outfit', face: 'Face', prop: 'Prop' };
+
+        var el = {
+          playBtn: document.getElementById('btn-play'),
+          speedBtn: document.getElementById('btn-speed'),
+          autoNextBtn: document.getElementById('btn-autonext'),
+          statWave: document.getElementById('stat-wave'),
+          statGold: document.getElementById('stat-gold'),
+          statHp: document.getElementById('stat-hp'),
+          statBuff: document.getElementById('stat-buff'),
+          shopBtn: document.getElementById('btn-shop'),
+          shopDot: document.getElementById('shop-dot'),
+          exportBtn: document.getElementById('btn-export'),
+          importBtn: document.getElementById('btn-import'),
+          resetBtn: document.getElementById('btn-reset'),
+          fileImport: document.getElementById('file-import'),
+          confirmBar: document.getElementById('confirm-bar'),
+          confirmCancel: document.getElementById('btn-confirm-cancel'),
+          confirmRun: document.getElementById('btn-confirm-run'),
+          confirmWipe: document.getElementById('btn-confirm-wipe'),
+          eventBar: document.getElementById('event-bar'),
+          eventTitle: document.getElementById('event-title'),
+          eventDesc: document.getElementById('event-desc'),
+          eventA: document.getElementById('btn-event-a'),
+          eventB: document.getElementById('btn-event-b'),
+          eventDismiss: document.getElementById('btn-event-dismiss'),
+          noticeBar: document.getElementById('notice-bar'),
+          stage: document.getElementById('stage'),
+          canvas: document.getElementById('game-canvas'),
+          pauseBadge: document.getElementById('pause-badge'),
+          shopDrawer: document.getElementById('shop-drawer'),
+          shopClose: document.getElementById('btn-shop-close'),
+          tabDefenses: document.getElementById('tab-defenses'),
+          tabWardrobe: document.getElementById('tab-wardrobe'),
+          shopBody: document.getElementById('shop-body'),
+          gameoverOverlay: document.getElementById('gameover-overlay'),
+          gameoverStats: document.getElementById('gameover-stats'),
+          gameoverQuote: document.getElementById('gameover-quote'),
+          tryAgainBtn: document.getElementById('btn-try-again'),
+          upWeapon: document.getElementById('up-weapon'),
+          upWall: document.getElementById('up-wall'),
+          upRepair: document.getElementById('up-repair'),
+          upArcher: document.getElementById('up-archer'),
+          upTar: document.getElementById('up-tar')
+        };
+
+        var ctx = el.canvas.getContext('2d');
+        var bridge = null;
+        var rafId = null;
+        var lastFrameMs = null;
+        var noticeTimer = null;
+        var autosaveTimer = 0;
+
+        var shellSleeping = false;
+        var isMuted = true;
+        var audioCtx = null;
+        var activeShopTab = 'defenses';
+        var lastShopRenderKey = '';
+
+        var viewTransform = { scale: 1, offsetX: 0, offsetY: 0 };
+        var theme = readThemeTokens();
+        var anim = { bounce: 0, hitFlash: 0, waveClearTimer: 0, time: 0, blinkTimer: 3.2, blinkOpen: 1 };
+        var particles = [];
+        var floatTexts = [];
+        var lastLowHpWarned = false;
+        var wallHitLineCooldown = 0;
+
+        function defaultOwnedItems() {
+          return {
+            head: ['none'],
+            outfit: ['boring-tunic'],
+            face: ['none'],
+            prop: ['twig']
+          };
+        }
+
+        function defaultEquipped() {
+          return {
+            head: 'none',
+            outfit: 'boring-tunic',
+            face: 'none',
+            prop: 'twig'
+          };
+        }
+
+        function createDefaultState(keepMeta) {
+          var meta = keepMeta || {};
+          return {
+            wave: 1,
+            bestWave: typeof meta.bestWave === 'number' && meta.bestWave >= 1 ? meta.bestWave : 1,
+            gold: CONFIG.economy.startGold,
+            wallHp: CONFIG.walls[0].maxHp,
+            weaponLevel: 0,
+            wallLevel: 0,
+            archerLevel: 0,
+            tarLevel: 0,
+            speed: 1,
+            userPaused: true,
+            autoNextWave: true,
+            waveInProgress: false,
+            activeBuff: null,
+            pendingEvent: null,
+            lastEventWave: 0,
+            ownedItems: meta.ownedItems ? sanitizeOwnedItems(meta.ownedItems) : defaultOwnedItems(),
+            equipped: meta.equipped ? sanitizeEquipped(meta.equipped, meta.ownedItems || defaultOwnedItems()) : defaultEquipped(),
+            nameUnlocked: Boolean(meta.nameUnlocked),
+            kingName: meta.nameUnlocked ? sanitizeName(meta.kingName) : CONFIG.defaultName,
+            enemies: [],
+            projectiles: [],
+            tarZones: [],
+            spawnQueue: [],
+            spawnTimer: 0,
+            weaponCooldown: 0.3,
+            archerCooldown: 0.4,
+            tarCooldown: 1.0,
+            focusEnemyId: null,
+            nextEntityId: 1,
+            gameOver: false,
+            bubble: null
+          };
+        }
+
+        var state = createDefaultState();
+
+        function readThemeTokens() {
+          var cs = window.getComputedStyle(document.documentElement);
+          function tok(name, fallback) {
+            var val = cs.getPropertyValue(name);
+            return val && val.trim() ? val.trim() : fallback;
+          }
+          return {
+            bg: tok('--bg', '#0e1116'),
+            surface: tok('--surface', '#161b22'),
+            surfaceElevated: tok('--surface-elevated', '#1c222b'),
+            border: tok('--border', '#2a313c'),
+            text: tok('--text', '#e6edf3'),
+            textMuted: tok('--text-muted', '#8b949e'),
+            accent: tok('--accent', '#58a6ff'),
+            success: tok('--success', '#3fb950'),
+            danger: tok('--danger', '#f85149'),
+            fontUi: tok('--font-ui', 'system-ui, -apple-system, sans-serif'),
+            fontMono: tok('--font-mono', 'ui-monospace, SFMono-Regular, monospace')
+          };
+        }
+
+        function clamp(num, min, max, fallback) {
+          if (typeof num !== 'number' || !Number.isFinite(num)) return fallback;
+          return Math.max(min, Math.min(max, num));
+        }
+
+        function findCatalogItem(slot, id) {
+          var list = CONFIG.WARDROBE_CATALOG[slot] || [];
+          for (var i = 0; i < list.length; i++) {
+            if (list[i].id === id) return list[i];
+          }
+          return null;
+        }
+
+        function sanitizeName(raw) {
+          if (typeof raw !== 'string') return CONFIG.defaultName;
+          var cleaned = raw.replace(/\s+/g, ' ').trim().slice(0, CONFIG.maxNameLength);
+          return cleaned || CONFIG.defaultName;
+        }
+
+        function sanitizeOwnedItems(raw) {
+          var base = defaultOwnedItems();
+          if (!raw || typeof raw !== 'object') return base;
+          SLOT_ORDER.forEach(function (slot) {
+            var arr = Array.isArray(raw[slot]) ? raw[slot] : [];
+            var starter = base[slot][0];
+            var set = [starter];
+            arr.forEach(function (id) {
+              if (id !== starter && findCatalogItem(slot, id) && set.indexOf(id) === -1) {
+                set.push(id);
+              }
+            });
+            base[slot] = set;
+          });
+          return base;
+        }
+
+        function sanitizeEquipped(raw, owned) {
+          var def = defaultEquipped();
+          var safeOwned = sanitizeOwnedItems(owned);
+          if (!raw || typeof raw !== 'object') return def;
+          SLOT_ORDER.forEach(function (slot) {
+            var id = raw[slot];
+            if (typeof id === 'string' && safeOwned[slot].indexOf(id) !== -1 && findCatalogItem(slot, id)) {
+              def[slot] = id;
+            }
+          });
+          return def;
+        }
+
+        function sanitizeEnemy(raw) {
+          if (!raw || typeof raw !== 'object') return null;
+          var type = CONFIG.enemies[raw.type] ? raw.type : 'footman';
+          var spec = CONFIG.enemies[type];
+          var maxHp = clamp(raw.maxHp, 1, 50000, spec.hp);
+          return {
+            id: Math.max(1, Math.floor(clamp(raw.id, 1, 1e9, 1))),
+            type: type,
+            x: clamp(raw.x, CONFIG.world.wallFrontX - 4, CONFIG.world.spawnX + 120, CONFIG.world.spawnX),
+            y: CONFIG.world.groundY,
+            hp: clamp(raw.hp, 1, maxHp, maxHp),
+            maxHp: maxHp,
+            speed: clamp(raw.speed, 6, 150, spec.speed),
+            damage: clamp(raw.damage, 1, 500, spec.damage),
+            attackCd: clamp(raw.attackCd, 0.2, 5, spec.attackCd),
+            attackTimer: clamp(raw.attackTimer, 0, 5, 0.4),
+            gold: Math.max(1, Math.floor(clamp(raw.gold, 1, 5000, spec.gold))),
+            armor: clamp(raw.armor, 0, 0.75, spec.armor),
+            radius: spec.radius,
+            slowTimer: clamp(raw.slowTimer, 0, 10, 0),
+            slowFactor: clamp(raw.slowFactor, 0, 0.75, 0),
+            hitFlash: 0,
+            bobPhase: clamp(raw.bobPhase, 0, 100, Math.random() * 6.28)
+          };
+        }
+
+        function sanitizeProjectile(raw) {
+          if (!raw || typeof raw !== 'object') return null;
+          return {
+            x: clamp(raw.x, -40, CONFIG.world.width + 80, CONFIG.world.wallFrontX),
+            y: clamp(raw.y, -40, CONFIG.world.height + 40, CONFIG.world.parapetY),
+            vx: clamp(raw.vx, -800, 800, 260),
+            vy: clamp(raw.vy, -800, 800, 0),
+            gravity: clamp(raw.gravity, 0, 600, 0),
+            damage: clamp(raw.damage, 0, 5000, 8),
+            splashRadius: clamp(raw.splashRadius, 0, 120, 0),
+            color: typeof raw.color === 'string' && /^#[0-9a-fA-F]{6}$/.test(raw.color) ? raw.color : '#8cb4d9',
+            style: typeof raw.style === 'string' ? raw.style : 'bolt',
+            tarSpec: raw.tarSpec && typeof raw.tarSpec === 'object' ? {
+              slow: clamp(raw.tarSpec.slow, 0.1, 0.75, 0.34),
+              dps: clamp(raw.tarSpec.dps, 1, 100, 5),
+              radius: clamp(raw.tarSpec.radius, 20, 90, 38),
+              duration: clamp(raw.tarSpec.duration, 1, 12, 4)
+            } : null,
+            life: clamp(raw.life, 0.05, 8, 3)
+          };
+        }
+
+        function sanitizeTarZone(raw) {
+          if (!raw || typeof raw !== 'object') return null;
+          return {
+            x: clamp(raw.x, CONFIG.world.wallFrontX + 10, CONFIG.world.width - 10, 300),
+            radius: clamp(raw.radius, 20, 90, 38),
+            slow: clamp(raw.slow, 0.1, 0.75, 0.34),
+            dps: clamp(raw.dps, 1, 120, 5),
+            remaining: clamp(raw.remaining, 0.1, 15, 3)
+          };
+        }
+
+        function sanitizeState(raw) {
+          if (!raw || typeof raw !== 'object') return createDefaultState();
+          var wallLevel = Math.floor(clamp(raw.wallLevel, 0, CONFIG.walls.length - 1, 0));
+          var maxHp = CONFIG.walls[wallLevel].maxHp;
+          var wave = Math.floor(clamp(raw.wave, 1, 9999, 1));
+          var bestWave = Math.floor(clamp(raw.bestWave, wave, 9999, wave));
+          var owned = sanitizeOwnedItems(raw.ownedItems);
+          var equipped = sanitizeEquipped(raw.equipped, owned);
+          var nameUnlocked = Boolean(raw.nameUnlocked);
+          var validEventIds = CONFIG.KING_EVENTS.map(function (ev) { return ev.id; });
+
+          var clean = {
+            wave: wave,
+            bestWave: bestWave,
+            gold: Math.floor(clamp(raw.gold, 0, 999999, CONFIG.economy.startGold)),
+            wallHp: clamp(raw.wallHp, 0, maxHp, maxHp),
+            weaponLevel: Math.floor(clamp(raw.weaponLevel, 0, CONFIG.weapons.length - 1, 0)),
+            wallLevel: wallLevel,
+            archerLevel: Math.floor(clamp(raw.archerLevel, 0, CONFIG.archerLevels.length - 1, 0)),
+            tarLevel: Math.floor(clamp(raw.tarLevel, 0, CONFIG.tarLevels.length - 1, 0)),
+            speed: raw.speed === 2 ? 2 : 1,
+            userPaused: raw.userPaused !== false,
+            autoNextWave: raw.autoNextWave !== false,
+            waveInProgress: Boolean(raw.waveInProgress),
+            activeBuff: raw.activeBuff && typeof raw.activeBuff === 'object' && raw.activeBuff.remaining > 0 ? {
+              label: typeof raw.activeBuff.label === 'string' ? raw.activeBuff.label.slice(0, 16) : 'Haste',
+              mult: clamp(raw.activeBuff.mult, 1.05, 2.0, 1.3),
+              remaining: clamp(raw.activeBuff.remaining, 0.1, 60, 8)
+            } : null,
+            pendingEvent: validEventIds.indexOf(raw.pendingEvent) !== -1 ? raw.pendingEvent : null,
+            lastEventWave: Math.floor(clamp(raw.lastEventWave, 0, 9999, 0)),
+            ownedItems: owned,
+            equipped: equipped,
+            nameUnlocked: nameUnlocked,
+            kingName: nameUnlocked ? sanitizeName(raw.kingName) : CONFIG.defaultName,
+            enemies: Array.isArray(raw.enemies) ? raw.enemies.map(sanitizeEnemy).filter(Boolean) : [],
+            projectiles: Array.isArray(raw.projectiles) ? raw.projectiles.map(sanitizeProjectile).filter(Boolean) : [],
+            tarZones: Array.isArray(raw.tarZones) ? raw.tarZones.map(sanitizeTarZone).filter(Boolean) : [],
+            spawnQueue: Array.isArray(raw.spawnQueue) ? raw.spawnQueue.filter(function (t) { return Boolean(CONFIG.enemies[t]); }).slice(0, 120) : [],
+            spawnTimer: clamp(raw.spawnTimer, 0, 10, 0),
+            weaponCooldown: clamp(raw.weaponCooldown, 0, 5, 0.3),
+            archerCooldown: clamp(raw.archerCooldown, 0, 5, 0.4),
+            tarCooldown: clamp(raw.tarCooldown, 0, 10, 1.0),
+            focusEnemyId: typeof raw.focusEnemyId === 'number' ? raw.focusEnemyId : null,
+            nextEntityId: Math.max(1, Math.floor(clamp(raw.nextEntityId, 1, 1e9, 1))),
+            gameOver: Boolean(raw.gameOver) || clamp(raw.wallHp, 0, maxHp, maxHp) <= 0,
+            bubble: raw.bubble && typeof raw.bubble === 'object' && typeof raw.bubble.text === 'string' ? {
+              text: raw.bubble.text.slice(0, 140),
+              remaining: clamp(raw.bubble.remaining, 0, 10, CONFIG.bubbleDurationSec),
+              sticky: Boolean(raw.bubble.sticky)
+            } : null
+          };
+
+          if (clean.gameOver) clean.wallHp = 0;
+          if (clean.focusEnemyId !== null && !clean.enemies.some(function (e) { return e.id === clean.focusEnemyId; })) {
+            clean.focusEnemyId = null;
+          }
+          return clean;
+        }
+
+        function isSimPaused() {
+          return state.userPaused || shellSleeping || document.hidden;
+        }
+
+        function getWallSpec() {
+          return CONFIG.walls[state.wallLevel];
+        }
+
+        function getRepairInfo() {
+          var maxHp = getWallSpec().maxHp;
+          var missing = Math.max(0, maxHp - state.wallHp);
+          if (missing < 1) return { missing: 0, heal: 0, cost: 0 };
+          var heal = Math.min(missing, Math.max(1, Math.round(maxHp * CONFIG.economy.repairFraction)));
+          var cost = Math.max(CONFIG.economy.repairMinCost, Math.round(heal * CONFIG.economy.repairCostPerHp));
+          return { missing: Math.round(missing), heal: Math.round(heal), cost: cost };
+        }
+
+        function getFireRateMult() {
+          return state.activeBuff && state.activeBuff.remaining > 0 ? state.activeBuff.mult : 1;
+        }
+
+        function getEquippedItem(slot) {
+          return findCatalogItem(slot, state.equipped[slot]) || CONFIG.WARDROBE_CATALOG[slot][0];
+        }
+
+        function getDripTierScore() {
+          return (
+            getEquippedItem('head').tier +
+            getEquippedItem('outfit').tier +
+            getEquippedItem('face').tier +
+            getEquippedItem('prop').tier
+          );
+        }
+
+        function getAutoPersonality() {
+          var score = getDripTierScore();
+          if (score >= 10) return 'royal';
+          if (score >= 4) return 'smug';
+          return 'humble';
+        }
+
+        function countExtraOwnedItems() {
+          var extras = 0;
+          SLOT_ORDER.forEach(function (slot) {
+            extras += Math.max(0, state.ownedItems[slot].length - 1);
+          });
+          return extras;
+        }
+
+        function canAffordAnythingNew() {
+          var nextW = CONFIG.weapons[state.weaponLevel + 1];
+          if (nextW && state.gold >= nextW.cost) return true;
+          var nextWall = CONFIG.walls[state.wallLevel + 1];
+          if (nextWall && state.gold >= nextWall.cost) return true;
+          var nextA = CONFIG.archerLevels[state.archerLevel + 1];
+          if (nextA && state.gold >= nextA.cost) return true;
+          var nextT = CONFIG.tarLevels[state.tarLevel + 1];
+          if (nextT && state.gold >= nextT.cost) return true;
+          if (!state.nameUnlocked && state.gold >= CONFIG.nameTagCost) return true;
+          for (var s = 0; s < SLOT_ORDER.length; s++) {
+            var slot = SLOT_ORDER[s];
+            var list = CONFIG.WARDROBE_CATALOG[slot];
+            for (var i = 0; i < list.length; i++) {
+              if (state.ownedItems[slot].indexOf(list[i].id) === -1 && state.gold >= list[i].cost) {
+                return true;
+              }
+            }
+          }
+          return false;
+        }
+
+        // Silent-by-default Web Audio
+        function ensureAudio() {
+          if (isMuted) return null;
+          if (!audioCtx) {
+            var AC = window.AudioContext || window.webkitAudioContext;
+            if (!AC) return null;
+            try { audioCtx = new AC(); } catch (_err) { return null; }
+          }
+          if (audioCtx.state === 'suspended') {
+            audioCtx.resume().catch(function () {});
+          }
+          return audioCtx;
+        }
+
+        function playTone(f1, f2, dur, type, vol) {
+          var ac = ensureAudio();
+          if (!ac) return;
+          try {
+            var now = ac.currentTime;
+            var osc = ac.createOscillator();
+            var gain = ac.createGain();
+            osc.type = type || 'sine';
+            osc.frequency.setValueAtTime(f1, now);
+            osc.frequency.exponentialRampToValueAtTime(Math.max(40, f2), now + dur);
+            gain.gain.setValueAtTime(vol || 0.045, now);
+            gain.gain.exponentialRampToValueAtTime(0.0001, now + dur);
+            osc.connect(gain);
+            gain.connect(ac.destination);
+            osc.start(now);
+            osc.stop(now + dur + 0.01);
+          } catch (_err) {}
+        }
+
+        function sfxShoot(style) {
+          if (style === 'cannon') playTone(125, 48, 0.16, 'triangle', 0.07);
+          else if (style === 'arcane') playTone(560, 290, 0.12, 'sine', 0.045);
+          else if (style === 'pebble') playTone(260, 140, 0.055, 'sine', 0.024);
+          else playTone(320, 150, 0.07, 'triangle', 0.032);
+        }
+
+        function sfxCoin() { playTone(760, 1080, 0.08, 'sine', 0.032); }
+        function sfxClick() { playTone(440, 320, 0.04, 'triangle', 0.028); }
+        function sfxBuyWardrobe() {
+          playTone(523, 659, 0.09, 'sine', 0.045);
+          window.setTimeout(function () { playTone(659, 880, 0.12, 'sine', 0.04); }, 70);
+        }
+        function sfxTalk() {
+          var p = getAutoPersonality();
+          var base = p === 'royal' ? 320 : (p === 'smug' ? 280 : 220);
+          playTone(base, base * 1.15, 0.06, 'sine', 0.028);
+        }
+        function sfxWallHit() { playTone(105, 52, 0.1, 'square', 0.024); }
+
+        // Dialogue helper (with mismatched-drip bonus jokes!)
+        function pickLine(trigger) {
+          var headTier = getEquippedItem('head').tier;
+          var outfitTier = getEquippedItem('outfit').tier;
+
+          if ((trigger === 'poke' || trigger === 'waveClear') && outfitTier <= 1 && state.wallLevel >= 3 && Math.random() < 0.45) {
+            var drabList = CONFIG.KING_LINES.drabOnFancyCastle;
+            return drabList[Math.floor(Math.random() * drabList.length)].trim();
+          }
+          if ((trigger === 'poke' || trigger === 'start' || trigger === 'waveClear') && headTier >= 5 && state.wallLevel <= 1 && Math.random() < 0.45) {
+            var crownList = CONFIG.KING_LINES.crownOnPlankFence;
+            return crownList[Math.floor(Math.random() * crownList.length)];
+          }
+
+          var bucket = CONFIG.KING_LINES[trigger];
+          if (!bucket) return '';
+          if (Array.isArray(bucket)) {
+            return bucket[Math.floor(Math.random() * bucket.length)];
+          }
+          var mood = getAutoPersonality();
+          var list = bucket[mood] || bucket.humble || [];
+          return list.length ? list[Math.floor(Math.random() * list.length)] : '';
+        }
+
+        function say(text, opts) {
+          if (!text) return;
+          var options = opts || {};
+          state.bubble = {
+            text: text,
+            remaining: CONFIG.bubbleDurationSec,
+            sticky: Boolean(options.sticky || isSimPaused())
+          };
+          if (options.bounce !== false) anim.bounce = 1;
+          if (options.sound !== false) sfxTalk();
+        }
+
+        function sayTrigger(trigger, opts) {
+          say(pickLine(trigger), opts);
+        }
+
+        function showNotice(msg, isOk) {
+          if (noticeTimer !== null) {
+            window.clearTimeout(noticeTimer);
+            noticeTimer = null;
+          }
+          if (!msg) {
+            el.noticeBar.hidden = true;
+            el.noticeBar.textContent = '';
+            return;
+          }
+          el.noticeBar.textContent = msg;
+          el.noticeBar.classList.toggle('ptk-bar-ok', Boolean(isOk));
+          el.noticeBar.classList.toggle('ptk-bar-danger', !isOk);
+          el.noticeBar.hidden = false;
+          noticeTimer = window.setTimeout(function () {
+            el.noticeBar.hidden = true;
+            el.noticeBar.textContent = '';
+            noticeTimer = null;
+          }, 3400);
+        }
+
+        function saveState() {
+          window.FiggyBridge.saveState(CONFIG.storageKey, state);
+          updateBadge();
+        }
+
+        function updateBadge() {
+          if (!bridge || typeof bridge.sendBadge !== 'function') return;
+          bridge.sendBadge('W' + state.wave + (state.userPaused ? ' \u00b7 \u23f8' : ''));
+        }
+
+        // Wave & combat
+        function buildWaveQueue(waveNum) {
+          var queue = [];
+          var count = 5 + Math.floor(waveNum * 1.8);
+          for (var i = 0; i < count; i++) {
+            var roll = (waveNum * 13 + i * 7) % 10;
+            if (waveNum >= 4 && i === count - 1 && roll >= 6) queue.push('ram');
+            else if (waveNum >= 3 && roll >= 8) queue.push('brute');
+            else if (waveNum >= 2 && roll >= 5 && roll <= 6) queue.push('runner');
+            else queue.push('footman');
+          }
+          if (waveNum % 5 === 0) queue.push('boss');
+          return queue;
+        }
+
+        function beginWave() {
+          if (state.waveInProgress || state.gameOver) return;
+          state.spawnQueue = buildWaveQueue(state.wave);
+          state.spawnTimer = 0.25;
+          state.waveInProgress = true;
+          sayTrigger(state.wave % 5 === 0 ? 'boss' : 'start', { sticky: false });
+          saveState();
+        }
+
+        function spawnEnemy(type) {
+          var spec = CONFIG.enemies[type] || CONFIG.enemies.footman;
+          var hpScale = 1 + (state.wave - 1) * 0.16;
+          var dmgScale = 1 + (state.wave - 1) * 0.08;
+          var goldScale = 1 + (state.wave - 1) * 0.08;
+          state.enemies.push({
+            id: state.nextEntityId++,
+            type: type,
+            x: CONFIG.world.spawnX,
+            y: CONFIG.world.groundY,
+            hp: Math.round(spec.hp * hpScale),
+            maxHp: Math.round(spec.hp * hpScale),
+            speed: spec.speed,
+            damage: Math.max(1, Math.round(spec.damage * dmgScale)),
+            attackCd: spec.attackCd,
+            attackTimer: 0.35,
+            gold: Math.max(1, Math.round(spec.gold * goldScale)),
+            armor: spec.armor,
+            radius: spec.radius,
+            slowTimer: 0,
+            slowFactor: 0,
+            hitFlash: 0,
+            bobPhase: (state.nextEntityId * 1.1) % (Math.PI * 2)
+          });
+        }
+
+        function pickTargetEnemy() {
+          if (!state.enemies.length) return null;
+          if (state.focusEnemyId !== null) {
+            for (var i = 0; i < state.enemies.length; i++) {
+              if (state.enemies[i].id === state.focusEnemyId) return state.enemies[i];
+            }
+            state.focusEnemyId = null;
+          }
+          var closest = state.enemies[0];
+          for (var j = 1; j < state.enemies.length; j++) {
+            if (state.enemies[j].x < closest.x) closest = state.enemies[j];
+          }
+          return closest;
+        }
+
+        function addFloatText(x, y, text, color) {
+          floatTexts.push({ x: x, y: y, text: text, color: color, life: 0.9, maxLife: 0.9 });
+          if (floatTexts.length > 26) floatTexts.shift();
+        }
+
+        function addBurst(x, y, color, count) {
+          for (var i = 0; i < count; i++) {
+            var angle = Math.random() * Math.PI * 2;
+            var spd = 28 + Math.random() * 68;
+            particles.push({
+              x: x, y: y,
+              vx: Math.cos(angle) * spd,
+              vy: Math.sin(angle) * spd - 24,
+              color: color,
+              size: 2 + Math.random() * 2.5,
+              life: 0.28 + Math.random() * 0.25,
+              maxLife: 0.53
+            });
+          }
+          if (particles.length > 90) particles.splice(0, particles.length - 90);
+        }
+
+        function damageEnemy(enemy, rawDmg, color) {
+          var dmg = Math.max(1, Math.round(rawDmg * (1 - enemy.armor)));
+          enemy.hp -= dmg;
+          enemy.hitFlash = 0.14;
+          addBurst(enemy.x, enemy.y - enemy.radius, color || '#f5d08a', 4);
+          if (enemy.hp <= 0) {
+            state.gold += enemy.gold;
+            addFloatText(enemy.x, enemy.y - enemy.radius * 2 - 4, '+' + enemy.gold + 'g', '#f6d365');
+            addBurst(enemy.x, enemy.y - enemy.radius, CONFIG.enemies[enemy.type].color, 10);
+            sfxCoin();
+            if (state.focusEnemyId === enemy.id) state.focusEnemyId = null;
+            return true;
+          }
+          return false;
+        }
+
+        function fireMainWeapon(target) {
+          var spec = CONFIG.weapons[state.weaponLevel];
+          var startX = CONFIG.world.wallFrontX - 4;
+          var startY = CONFIG.world.parapetY + 12;
+          var targetY = target.y - target.radius * 0.9;
+          var dx = target.x - startX;
+          var dy = targetY - startY;
+          var dist = Math.max(1, Math.hypot(dx, dy));
+          var speed = spec.projectileSpeed;
+          var gravity = (spec.style === 'cannon' || spec.style === 'stone' || spec.style === 'pebble') ? 170 : 0;
+          var flightTime = dist / speed;
+          var vy = (dy / flightTime) - 0.5 * gravity * flightTime;
+
+          state.projectiles.push({
+            x: startX, y: startY,
+            vx: (dx / dist) * speed, vy: vy,
+            gravity: gravity,
+            damage: spec.damage,
+            splashRadius: spec.splashRadius,
+            color: spec.color,
+            style: spec.style,
+            tarSpec: null,
+            life: 3.0
+          });
+          sfxShoot(spec.style);
+        }
+
+        function fireArcherTower(target) {
+          var spec = CONFIG.archerLevels[state.archerLevel];
+          if (!spec || spec.volleys <= 0) return;
+          for (var i = 0; i < spec.volleys; i++) {
+            var startX = CONFIG.world.castleX + 26 + i * 10;
+            var startY = CONFIG.world.parapetY - 26;
+            var dx = target.x - startX + (i === 1 ? 8 : 0);
+            var dy = (target.y - target.radius) - startY;
+            var dist = Math.max(1, Math.hypot(dx, dy));
+            var speed = 445;
+            state.projectiles.push({
+              x: startX, y: startY,
+              vx: (dx / dist) * speed, vy: (dy / dist) * speed - 18,
+              gravity: 40,
+              damage: spec.damage,
+              splashRadius: 0,
+              color: '#dbeafe',
+              style: 'arrow',
+              tarSpec: null,
+              life: 2.5
+            });
+          }
+          sfxShoot('bolt');
+        }
+
+        function fireTarBrazier(target) {
+          var spec = CONFIG.tarLevels[state.tarLevel];
+          if (!spec || spec.radius <= 0) return;
+          var startX = CONFIG.world.wallFrontX - 10;
+          var startY = CONFIG.world.parapetY - 2;
+          var landX = clamp(target.x - 10, CONFIG.world.wallFrontX + 28, CONFIG.world.width - 40, 280);
+          var ft = 0.72;
+          var g = 320;
+          state.projectiles.push({
+            x: startX, y: startY,
+            vx: (landX - startX) / ft,
+            vy: (CONFIG.world.groundY - startY - 0.5 * g * ft * ft) / ft,
+            gravity: g,
+            damage: Math.round(spec.dps * 0.8),
+            splashRadius: spec.radius,
+            color: '#f59e0b',
+            style: 'tar',
+            tarSpec: { slow: spec.slow, dps: spec.dps, radius: spec.radius, duration: spec.duration },
+            life: 2.5
+          });
+        }
+
+        function completeWave() {
+          state.waveInProgress = false;
+          var bonus = CONFIG.economy.waveBonusBase + state.wave * CONFIG.economy.waveBonusPerWave;
+          state.gold += bonus;
+          addFloatText(CONFIG.world.kingX, CONFIG.world.parapetY - 42, 'Wave +' + bonus + 'g', '#3fb950');
+          anim.waveClearTimer = 1.4;
+          anim.bounce = 1;
+          sfxCoin();
+
+          var cleared = state.wave;
+          state.wave += 1;
+          if (state.wave > state.bestWave) state.bestWave = state.wave;
+          sayTrigger('waveClear', { sticky: !state.autoNextWave });
+
+          if (cleared % 2 === 0 && !state.pendingEvent && state.lastEventWave !== cleared) {
+            var idx = Math.floor((cleared / 2 - 1) % CONFIG.KING_EVENTS.length);
+            state.pendingEvent = CONFIG.KING_EVENTS[idx].id;
+            state.lastEventWave = cleared;
+            state.userPaused = true;
+          } else if (!state.autoNextWave) {
+            state.userPaused = true;
+          } else {
+            beginWave();
+          }
+          saveState();
+          syncUI();
+        }
+
+        function stepSim(dt) {
+          anim.time += dt;
+          if (anim.bounce > 0) anim.bounce = Math.max(0, anim.bounce - dt * 2.8);
+          if (anim.hitFlash > 0) anim.hitFlash = Math.max(0, anim.hitFlash - dt * 3.5);
+          if (anim.waveClearTimer > 0) anim.waveClearTimer = Math.max(0, anim.waveClearTimer - dt);
+          if (wallHitLineCooldown > 0) wallHitLineCooldown -= dt;
+
+          anim.blinkTimer -= dt;
+          if (anim.blinkTimer <= 0) {
+            anim.blinkOpen = 0;
+            if (anim.blinkTimer <= -0.14) {
+              anim.blinkOpen = 1;
+              anim.blinkTimer = 2.6 + Math.random() * 2.8;
+            }
+          }
+
+          if (state.bubble && !state.bubble.sticky) {
+            state.bubble.remaining -= dt;
+            if (state.bubble.remaining <= 0) state.bubble = null;
+          }
+
+          if (state.activeBuff) {
+            state.activeBuff.remaining -= dt;
+            if (state.activeBuff.remaining <= 0) state.activeBuff = null;
+          }
+
+          for (var p = particles.length - 1; p >= 0; p--) {
+            var pt = particles[p];
+            pt.x += pt.vx * dt; pt.y += pt.vy * dt; pt.vy += 170 * dt; pt.life -= dt;
+            if (pt.life <= 0) particles.splice(p, 1);
+          }
+          for (var f = floatTexts.length - 1; f >= 0; f--) {
+            var ft = floatTexts[f];
+            ft.y -= 26 * dt; ft.life -= dt;
+            if (ft.life <= 0) floatTexts.splice(f, 1);
+          }
+
+          if (state.gameOver) return;
+          if (!state.waveInProgress) beginWave();
+
+          if (state.spawnQueue.length > 0) {
+            state.spawnTimer -= dt;
+            if (state.spawnTimer <= 0) {
+              spawnEnemy(state.spawnQueue.shift());
+              state.spawnTimer = Math.max(0.45, 1.25 - Math.min(0.65, state.wave * 0.04));
+            }
+          }
+
+          for (var z = state.tarZones.length - 1; z >= 0; z--) {
+            var zone = state.tarZones[z];
+            zone.remaining -= dt;
+            if (zone.remaining <= 0) { state.tarZones.splice(z, 1); continue; }
+            for (var ei = state.enemies.length - 1; ei >= 0; ei--) {
+              var en = state.enemies[ei];
+              if (Math.abs(en.x - zone.x) <= zone.radius) {
+                en.slowTimer = Math.max(en.slowTimer, 0.25);
+                en.slowFactor = Math.max(en.slowFactor, zone.slow);
+                en.hp -= zone.dps * dt;
+                if (en.hp <= 0) {
+                  state.gold += en.gold;
+                  addFloatText(en.x, en.y - en.radius * 2, '+' + en.gold + 'g', '#f6d365');
+                  addBurst(en.x, en.y - en.radius, CONFIG.enemies[en.type].color, 8);
+                  if (state.focusEnemyId === en.id) state.focusEnemyId = null;
+                  state.enemies.splice(ei, 1);
+                }
+              }
+            }
+          }
+
+          var rateMult = getFireRateMult();
+          var target = pickTargetEnemy();
+          state.weaponCooldown -= dt * rateMult;
+          if (target && state.weaponCooldown <= 0) {
+            fireMainWeapon(target);
+            state.weaponCooldown = CONFIG.weapons[state.weaponLevel].fireCooldown;
+          }
+
+          if (state.archerLevel > 0) {
+            state.archerCooldown -= dt * rateMult;
+            if (target && state.archerCooldown <= 0) {
+              fireArcherTower(target);
+              state.archerCooldown = CONFIG.archerLevels[state.archerLevel].cooldown;
+            }
+          }
+
+          if (state.tarLevel > 0) {
+            state.tarCooldown -= dt * rateMult;
+            if (target && state.tarCooldown <= 0 && target.x < CONFIG.world.width - 20) {
+              fireTarBrazier(target);
+              state.tarCooldown = CONFIG.tarLevels[state.tarLevel].cooldown;
+            }
+          }
+
+          for (var pr = state.projectiles.length - 1; pr >= 0; pr--) {
+            var proj = state.projectiles[pr];
+            proj.x += proj.vx * dt; proj.y += proj.vy * dt; proj.vy += proj.gravity * dt; proj.life -= dt;
+            var remove = proj.life <= 0 || proj.x > CONFIG.world.width + 60 || proj.x < -30;
+
+            if (proj.style === 'tar' && proj.y >= CONFIG.world.groundY - 2) {
+              state.tarZones.push({
+                x: clamp(proj.x, CONFIG.world.wallFrontX + 20, CONFIG.world.width - 24, 300),
+                radius: proj.tarSpec.radius,
+                slow: proj.tarSpec.slow,
+                dps: proj.tarSpec.dps,
+                remaining: proj.tarSpec.duration
+              });
+              addBurst(proj.x, CONFIG.world.groundY - 4, '#f59e0b', 9);
+              for (var ti = state.enemies.length - 1; ti >= 0; ti--) {
+                if (Math.abs(state.enemies[ti].x - proj.x) <= proj.tarSpec.radius) {
+                  if (damageEnemy(state.enemies[ti], proj.damage, '#f59e0b')) state.enemies.splice(ti, 1);
+                }
+              }
+              remove = true;
+            } else if (!remove && proj.style !== 'tar') {
+              for (var hi = state.enemies.length - 1; hi >= 0; hi--) {
+                var cand = state.enemies[hi];
+                if (Math.hypot(proj.x - cand.x, proj.y - (cand.y - cand.radius)) <= cand.radius + 7) {
+                  if (proj.splashRadius > 0) {
+                    addBurst(proj.x, proj.y, proj.color, 12);
+                    for (var si = state.enemies.length - 1; si >= 0; si--) {
+                      var other = state.enemies[si];
+                      if (Math.abs(other.x - proj.x) <= proj.splashRadius) {
+                        if (damageEnemy(other, proj.damage * (other === cand ? 1 : 0.72), proj.color)) {
+                          state.enemies.splice(si, 1);
+                        }
+                      }
+                    }
+                  } else if (damageEnemy(cand, proj.damage, proj.color)) {
+                    state.enemies.splice(hi, 1);
+                  }
+                  remove = true;
+                  break;
+                }
+              }
+              if (proj.y >= CONFIG.world.groundY + 6) remove = true;
+            }
+            if (remove) state.projectiles.splice(pr, 1);
+          }
+
+          var wallArmor = getWallSpec().armor;
+          for (var e = 0; e < state.enemies.length; e++) {
+            var mob = state.enemies[e];
+            if (mob.hitFlash > 0) mob.hitFlash = Math.max(0, mob.hitFlash - dt * 4);
+            if (mob.slowTimer > 0) {
+              mob.slowTimer = Math.max(0, mob.slowTimer - dt);
+              if (mob.slowTimer === 0) mob.slowFactor = 0;
+            }
+            var stopX = CONFIG.world.wallFrontX + mob.radius * 0.75;
+            if (mob.x > stopX) {
+              var spd = mob.speed * (1 - mob.slowFactor);
+              mob.x = Math.max(stopX, mob.x - spd * dt);
+              mob.bobPhase += dt * (spd * 0.16);
+            } else {
+              mob.attackTimer -= dt;
+              if (mob.attackTimer <= 0) {
+                mob.attackTimer = mob.attackCd;
+                var dmgTaken = Math.max(1, Math.round(mob.damage * (1 - wallArmor)));
+                state.wallHp = Math.max(0, state.wallHp - dmgTaken);
+                anim.hitFlash = 1;
+                sfxWallHit();
+                addBurst(CONFIG.world.wallFrontX + 2, CONFIG.world.groundY - 22, '#f85149', 4);
+                addFloatText(CONFIG.world.wallFrontX + 12, CONFIG.world.groundY - 46, '-' + dmgTaken, '#f85149');
+
+                var hpPct = state.wallHp / getWallSpec().maxHp;
+                if (hpPct <= 0.3 && state.wallHp > 0 && !lastLowHpWarned) {
+                  lastLowHpWarned = true;
+                  sayTrigger('lowHp', { sticky: false });
+                } else if (wallHitLineCooldown <= 0 && state.wallHp > 0) {
+                  wallHitLineCooldown = 7;
+                  sayTrigger('wallDamaged', { sticky: false });
+                }
+
+                if (state.wallHp <= 0) {
+                  state.gameOver = true;
+                  state.userPaused = true;
+                  sayTrigger('gameOver', { sticky: true });
+                  saveState();
+                  syncUI();
+                  break;
+                }
+              }
+            }
+          }
+
+          if (state.wallHp / getWallSpec().maxHp > 0.35) lastLowHpWarned = false;
+          if (!state.gameOver && state.waveInProgress && state.spawnQueue.length === 0 && state.enemies.length === 0) {
+            completeWave();
+          }
+
+          autosaveTimer += dt;
+          if (autosaveTimer >= CONFIG.autosaveIntervalSec) {
+            autosaveTimer = 0;
+            saveState();
+          }
+        }
+
+        // Drawing helpers
+        function roundRectPath(c, x, y, w, h, r) {
+          c.beginPath();
+          c.moveTo(x + r, y);
+          c.arcTo(x + w, y, x + w, y + h, r);
+          c.arcTo(x + w, y + h, x, y + h, r);
+          c.arcTo(x, y + h, x, y, r);
+          c.arcTo(x, y, x + w, y, r);
+          c.closePath();
+        }
+
+        function wrapText(text, maxWidth) {
+          var words = text.split(' ');
+          var lines = [];
+          var current = '';
+          for (var i = 0; i < words.length; i++) {
+            var test = current ? current + ' ' + words[i] : words[i];
+            if (ctx.measureText(test).width > maxWidth && current) {
+              lines.push(current);
+              current = words[i];
+            } else {
+              current = test;
+            }
+          }
+          if (current) lines.push(current);
+          return lines;
+        }
+
+        function drawKing(c) {
+          var outfit = getEquippedItem('outfit');
+          var headId = state.equipped.head;
+          var faceId = state.equipped.face;
+          var propId = state.equipped.prop;
+          var mood = getAutoPersonality();
+          var paused = isSimPaused() && !state.gameOver;
+          var hpRatio = state.wallHp / Math.max(1, getWallSpec().maxHp);
+          var panicked = hpRatio <= 0.3 && !state.gameOver;
+
+          // Comical slump when underdressed; straighter & smugger as gear improves
+          var slumpTilt = outfit.tier === 0 ? 0.1 : (outfit.tier <= 2 ? 0.04 : 0);
+          var bob = Math.sin(anim.time * 2.2) * (paused ? 0.5 : 1.7);
+          var jump = Math.sin(anim.bounce * Math.PI) * 9;
+          var y = CONFIG.world.kingY - 11 + bob - jump + (outfit.tier === 0 ? 3 : 0);
+
+          c.save();
+          c.translate(CONFIG.world.kingX, y);
+          c.rotate(slumpTilt);
+
+          // Outfit body
+          c.fillStyle = outfit.color;
+          roundRectPath(c, -15, -2, 30, 26, 7);
+          c.fill();
+          c.strokeStyle = 'rgba(0,0,0,0.28)';
+          c.lineWidth = 1.1;
+          c.stroke();
+
+          if (outfit.id === 'boring-tunic') {
+            // Tiny sewn patch on starter tunic
+            c.fillStyle = '#5e646d';
+            c.fillRect(4, 6, 7, 6);
+            c.strokeStyle = '#3d4249';
+            c.lineWidth = 0.8;
+            c.strokeRect(4, 6, 7, 6);
+          } else if (outfit.id === 'bathrobe') {
+            // Robe tie belt & soft collar
+            c.fillStyle = '#d3dbe2';
+            c.fillRect(-15, 9, 30, 3);
+            c.beginPath();
+            c.moveTo(-7, -2); c.lineTo(0, 8); c.lineTo(7, -2);
+            c.strokeStyle = '#d3dbe2'; c.lineWidth = 2.4; c.stroke();
+          } else if (outfit.id === 'apron') {
+            // Clean white apron overlay
+            c.fillStyle = '#eceff4';
+            c.fillRect(-9, 1, 18, 22);
+            c.fillStyle = '#8a8579';
+            c.fillRect(-10, -2, 20, 3);
+          } else if (outfit.id === 'forest-tunic') {
+            c.fillStyle = '#d4b483';
+            c.fillRect(-15, 10, 30, 3);
+            c.fillStyle = '#e6c86e';
+            c.fillRect(-3, 9, 6, 5);
+          } else if (outfit.id === 'crimson-robe' || outfit.id === 'plum-mantle') {
+            c.fillStyle = '#f2f4f7';
+            c.fillRect(-15, -3, 30, 5);
+            c.fillStyle = '#22262d';
+            c.fillRect(-8, -1, 2, 2); c.fillRect(0, -1, 2, 2); c.fillRect(8, -1, 2, 2);
+          } else if (outfit.id === 'gilded-cape') {
+            c.fillStyle = '#f6d365';
+            roundRectPath(c, -18, -3, 36, 26, 8);
+            c.fill();
+            c.fillStyle = '#f2f4f7';
+            c.fillRect(-16, -4, 32, 6);
+            c.fillStyle = '#22262d';
+            c.fillRect(-9, -2, 2, 2); c.fillRect(0, -2, 2, 2); c.fillRect(9, -2, 2, 2);
+            c.fillStyle = '#a62c3f';
+            c.fillRect(-7, 2, 14, 18);
+          }
+
+          // Head
+          c.fillStyle = '#f2c9a5';
+          c.beginPath();
+          c.arc(0, -13, 12, 0, Math.PI * 2);
+          c.fill();
+          c.strokeStyle = 'rgba(0,0,0,0.22)';
+          c.lineWidth = 1;
+          c.stroke();
+
+          // Soft blush when smug or royal
+          if (mood !== 'humble') {
+            c.fillStyle = 'rgba(240, 128, 128, 0.28)';
+            c.beginPath();
+            c.arc(-6, -10, 2.2, 0, Math.PI * 2);
+            c.arc(6, -10, 2.2, 0, Math.PI * 2);
+            c.fill();
+          }
+
+          // Eyes (blinking / unimpressed / relaxed paused / panicked)
+          c.fillStyle = '#1f2328';
+          if (paused || anim.blinkOpen === 0) {
+            c.fillRect(-6, -14.5, 4.2, 1.8);
+            c.fillRect(2, -14.5, 4.2, 1.8);
+          } else if (panicked) {
+            c.beginPath();
+            c.arc(-4.2, -14.5, 2.1, 0, Math.PI * 2);
+            c.arc(4.2, -14.5, 2.1, 0, Math.PI * 2);
+            c.fill();
+            c.strokeStyle = '#3a2d24';
+            c.lineWidth = 1.4;
+            c.beginPath();
+            c.moveTo(-7, -18.5); c.lineTo(-2, -20.5);
+            c.moveTo(7, -18.5); c.lineTo(2, -20.5);
+            c.stroke();
+          } else if (mood === 'humble') {
+            // Goofy half-lidded unimpressed eyes
+            c.beginPath();
+            c.arc(-4.2, -14, 1.5, 0, Math.PI * 2);
+            c.arc(4.2, -14, 1.5, 0, Math.PI * 2);
+            c.fill();
+            c.fillStyle = '#e5b892';
+            c.fillRect(-6.5, -16.2, 4.6, 2);
+            c.fillRect(1.9, -16.2, 4.6, 2);
+          } else {
+            c.beginPath();
+            c.arc(-4.2, -14.5, 1.7, 0, Math.PI * 2);
+            c.arc(4.2, -14.5, 1.7, 0, Math.PI * 2);
+            c.fill();
+          }
+
+          // Facial hair
+          if (faceId === 'penciled-stache') {
+            c.strokeStyle = '#38302b';
+            c.lineWidth = 1.4;
+            c.beginPath();
+            c.moveTo(-5.5, -7.5); c.lineTo(0, -9); c.lineTo(5.5, -7.5);
+            c.stroke();
+          } else if (faceId === 'stubble') {
+            c.fillStyle = 'rgba(70, 62, 56, 0.55)';
+            for (var sx = -7; sx <= 7; sx += 3.5) {
+              c.fillRect(sx, -5.5, 1.4, 1.4);
+              c.fillRect(sx + 1, -3.5, 1.4, 1.4);
+            }
+          } else if (faceId === 'handlebar') {
+            c.strokeStyle = '#d9dee6';
+            c.lineWidth = 2.6;
+            c.lineCap = 'round';
+            c.beginPath();
+            c.moveTo(-8, -7);
+            c.quadraticCurveTo(-4, -11, 0, -8);
+            c.quadraticCurveTo(4, -11, 8, -7);
+            c.stroke();
+          } else if (faceId === 'royal-trim') {
+            c.fillStyle = '#d9dee6';
+            c.beginPath();
+            c.arc(0, -8, 9, 0.15, Math.PI - 0.15);
+            c.lineTo(0, -1);
+            c.closePath();
+            c.fill();
+          } else if (faceId === 'wizard-beard') {
+            c.fillStyle = '#dfe4ec';
+            c.beginPath();
+            c.moveTo(-10, -10);
+            c.quadraticCurveTo(0, 18, 10, -10);
+            c.quadraticCurveTo(0, -6, -10, -10);
+            c.closePath();
+            c.fill();
+          }
+
+          // Mouth
+          c.strokeStyle = '#4a352c';
+          c.lineWidth = 1.3;
+          c.beginPath();
+          if (panicked) c.arc(0, -5.5, 2.7, Math.PI, 0);
+          else if (anim.waveClearTimer > 0 || anim.bounce > 0.2 || mood === 'royal') c.arc(0, -9, 3.4, 0.18, Math.PI - 0.18);
+          else { c.moveTo(-3, -7.2); c.lineTo(3, -7.2); }
+          c.stroke();
+
+          // Headgear
+          if (headId === 'none') {
+            // Messy bedhead hair tufts
+            c.fillStyle = '#5c4636';
+            c.beginPath();
+            c.arc(0, -21, 9.5, Math.PI, 0);
+            c.fill();
+            c.strokeStyle = '#5c4636';
+            c.lineWidth = 2.4;
+            c.beginPath();
+            c.moveTo(-6, -24); c.lineTo(-9, -30);
+            c.moveTo(0, -25); c.lineTo(2, -32);
+            c.moveTo(5, -24); c.lineTo(10, -29);
+            c.stroke();
+          } else if (headId === 'paper-hat') {
+            c.fillStyle = '#e8e4da';
+            c.beginPath();
+            c.moveTo(-13, -22); c.lineTo(0, -35); c.lineTo(13, -22);
+            c.closePath();
+            c.fill();
+            c.strokeStyle = '#999284'; c.lineWidth = 1; c.stroke();
+            c.fillRect(-13, -24, 26, 3);
+          } else if (headId === 'tin-pot') {
+            c.fillStyle = '#7e8894';
+            roundRectPath(c, -11, -33, 22, 12, 3);
+            c.fill();
+            c.fillRect(-15, -24, 6, 3);
+            c.strokeStyle = '#4f5761'; c.lineWidth = 1.1; c.strokeRect(-11, -33, 22, 12);
+          } else if (headId === 'plastic-tiara') {
+            c.strokeStyle = '#e5eef9';
+            c.lineWidth = 2;
+            c.beginPath();
+            c.moveTo(-7, -23); c.lineTo(-4, -29); c.lineTo(0, -32); c.lineTo(4, -29); c.lineTo(7, -23);
+            c.stroke();
+            c.fillStyle = '#f5a9d0';
+            c.beginPath(); c.arc(0, -29, 2.2, 0, Math.PI * 2); c.fill();
+          } else if (headId === 'beanie') {
+            c.fillStyle = '#58a6ff';
+            c.beginPath(); c.arc(0, -21, 11.5, Math.PI, 0); c.closePath(); c.fill();
+            c.fillStyle = '#8cc2ff';
+            c.fillRect(-12, -24, 24, 5);
+            c.beginPath(); c.arc(0, -34, 4, 0, Math.PI * 2); c.fill();
+          } else if (headId === 'classic-crown') {
+            c.fillStyle = '#f2c94c';
+            c.beginPath();
+            c.moveTo(-10, -23); c.lineTo(-11, -33); c.lineTo(-4, -27); c.lineTo(0, -36);
+            c.lineTo(4, -27); c.lineTo(11, -33); c.lineTo(10, -23);
+            c.closePath(); c.fill();
+            c.strokeStyle = '#9c7316'; c.lineWidth = 1; c.stroke();
+            c.fillStyle = '#f85149';
+            c.beginPath(); c.arc(0, -26.5, 1.8, 0, Math.PI * 2); c.fill();
+          } else if (headId === 'tall-spire') {
+            c.fillStyle = '#f6d365';
+            c.beginPath();
+            c.moveTo(-9, -23); c.lineTo(-9, -40); c.lineTo(-4, -32); c.lineTo(0, -47);
+            c.lineTo(4, -32); c.lineTo(9, -40); c.lineTo(9, -23);
+            c.closePath(); c.fill();
+            c.strokeStyle = '#9c7316'; c.lineWidth = 1; c.stroke();
+            c.fillStyle = '#58a6ff';
+            c.beginPath(); c.arc(0, -30, 2, 0, Math.PI * 2); c.fill();
+          }
+
+          // Held prop (animated subtly)
+          var sway = Math.sin(anim.time * 3) * (paused ? 0.05 : 0.12);
+          c.save();
+          c.translate(15, 6);
+          c.rotate(sway);
+          if (propId === 'twig') {
+            c.strokeStyle = '#7c5d3d'; c.lineWidth = 2.4; c.lineCap = 'round';
+            c.beginPath(); c.moveTo(0, 6); c.lineTo(4, -14); c.moveTo(2.5, -5); c.lineTo(8, -9); c.stroke();
+          } else if (propId === 'spoon') {
+            c.strokeStyle = '#b08962'; c.lineWidth = 2.4;
+            c.beginPath(); c.moveTo(0, 6); c.lineTo(3, -12); c.stroke();
+            c.fillStyle = '#c8a27a';
+            c.beginPath(); c.ellipse(3.5, -14, 3.6, 5, 0.2, 0, Math.PI * 2); c.fill();
+          } else if (propId === 'mug') {
+            c.fillStyle = '#e6edf3'; c.fillRect(-3, -4, 8, 9);
+            c.strokeStyle = '#e6edf3'; c.lineWidth = 1.3;
+            c.beginPath(); c.arc(5, 0.5, 2.3, -Math.PI / 2, Math.PI / 2); c.stroke();
+            c.strokeStyle = 'rgba(230,237,243,0.45)'; c.lineWidth = 1;
+            c.beginPath(); c.moveTo(-0.5, -6); c.quadraticCurveTo(-2, -10, 0, -13); c.stroke();
+          } else if (propId === 'rubber-chicken') {
+            c.fillStyle = '#f2c94c';
+            c.beginPath(); c.ellipse(2, -6, 3.5, 7, 0.1, 0, Math.PI * 2); c.fill();
+            c.beginPath(); c.arc(3, -14, 3.2, 0, Math.PI * 2); c.fill();
+            c.fillStyle = '#f85149'; c.fillRect(5, -15, 4, 2.5);
+          } else if (propId === 'megaphone') {
+            c.fillStyle = '#d4a348';
+            c.beginPath(); c.moveTo(-2, -2); c.lineTo(12, -11); c.lineTo(12, 3); c.closePath(); c.fill();
+            c.strokeStyle = '#8d6a22'; c.lineWidth = 1; c.stroke();
+          } else if (propId === 'scepter') {
+            c.strokeStyle = '#f2c94c'; c.lineWidth = 2.6;
+            c.beginPath(); c.moveTo(0, 8); c.lineTo(4, -18); c.stroke();
+            c.fillStyle = '#b695ff';
+            c.beginPath(); c.arc(4.5, -20, 4.4, 0, Math.PI * 2); c.fill();
+            c.strokeStyle = '#f6d365'; c.lineWidth = 1.2; c.stroke();
+          }
+          c.restore();
+
+          c.restore();
+        }
+
+        function drawSpeechBubble(c) {
+          if (!state.bubble || !state.bubble.text) return;
+          var alpha = (!state.bubble.sticky && state.bubble.remaining < 0.8) ? Math.max(0, state.bubble.remaining / 0.8) : 1;
+          c.save();
+          c.globalAlpha = alpha;
+          c.font = '500 11.5px ' + theme.fontUi;
+          var lines = wrapText(state.bubble.text, 198).slice(0, 3);
+          var textW = 0;
+          lines.forEach(function (l) { textW = Math.max(textW, c.measureText(l).width); });
+          var padX = 10, padY = 7, lineH = 14.5;
+          var bw = Math.max(70, textW + padX * 2);
+          var bh = lines.length * lineH + padY * 2;
+          var bx = clamp(CONFIG.world.kingX - bw * 0.35, 8, CONFIG.world.width - bw - 8, 12);
+          var by = clamp(CONFIG.world.kingY - 68 - bh, 8, CONFIG.world.height - bh - 8, 10);
+
+          c.fillStyle = theme.surfaceElevated;
+          c.strokeStyle = state.bubble.sticky ? theme.accent : theme.border;
+          c.lineWidth = 1.4;
+          roundRectPath(c, bx, by, bw, bh, 9);
+          c.fill();
+          c.stroke();
+
+          var tailX = clamp(CONFIG.world.kingX + 2, bx + 14, bx + bw - 14, bx + 22);
+          c.beginPath();
+          c.moveTo(tailX - 5, by + bh);
+          c.lineTo(tailX, by + bh + 7);
+          c.lineTo(tailX + 5, by + bh);
+          c.closePath();
+          c.fill();
+          c.stroke();
+          c.fillStyle = theme.surfaceElevated;
+          c.fillRect(tailX - 4.5, by + bh - 1.5, 9, 2.5);
+
+          c.fillStyle = theme.text;
+          c.textBaseline = 'top';
+          lines.forEach(function (l, i) { c.fillText(l, bx + padX, by + padY + i * lineH); });
+          c.restore();
+        }
+
+        function drawCastle(c) {
+          var wSpec = getWallSpec();
+          var x = CONFIG.world.castleX;
+          var w = CONFIG.world.castleW;
+          var topY = CONFIG.world.parapetY;
+          var bottomY = CONFIG.world.groundY;
+
+          // Archer tower (only when bought!)
+          if (state.archerLevel > 0) {
+            var tx = x + 10, tw = 34, th = 28 + state.archerLevel * 4;
+            c.fillStyle = wSpec.wallColor;
+            c.fillRect(tx, topY - th, tw, th + 6);
+            c.strokeStyle = wSpec.trimColor; c.lineWidth = 1.5;
+            c.strokeRect(tx, topY - th, tw, th + 6);
+            c.fillStyle = state.archerLevel >= 3 ? theme.accent : '#3e526b';
+            c.beginPath();
+            c.moveTo(tx - 4, topY - th); c.lineTo(tx + tw / 2, topY - th - 14); c.lineTo(tx + tw + 4, topY - th);
+            c.closePath(); c.fill();
+            c.fillStyle = theme.text;
+            c.beginPath(); c.arc(tx + tw - 8, topY - th + 10, 3.2, 0, Math.PI * 2); c.fill();
+          }
+
+          if (wSpec.style === 'plank') {
+            // Barebones leaning scrap-wood plank fence with gaps
+            var planks = [
+              { dx: 6, pw: 14, h: 66, tilt: -0.05 },
+              { dx: 25, pw: 16, h: 76, tilt: 0.04 },
+              { dx: 47, pw: 14, h: 72, tilt: -0.03 },
+              { dx: 66, pw: 17, h: 80, tilt: 0.06 },
+              { dx: 89, pw: 15, h: 70, tilt: -0.04 }
+            ];
+            planks.forEach(function (pk) {
+              c.save();
+              c.translate(x + pk.dx + pk.pw / 2, bottomY);
+              c.rotate(pk.tilt);
+              c.fillStyle = anim.hitFlash > 0.25 ? '#914949' : wSpec.wallColor;
+              c.fillRect(-pk.pw / 2, -pk.h, pk.pw, pk.h);
+              c.strokeStyle = wSpec.trimColor; c.lineWidth = 1;
+              c.strokeRect(-pk.pw / 2, -pk.h, pk.pw, pk.h);
+              c.fillStyle = '#31363f';
+              c.fillRect(-2, -pk.h + 10, 2, 2);
+              c.fillRect(1, -18, 2, 2);
+              c.restore();
+            });
+            // Crooked crossbars
+            c.fillStyle = '#664a32';
+            c.save();
+            c.translate(x + 6, bottomY - 22); c.rotate(-0.02);
+            c.fillRect(0, 0, w - 12, 8);
+            c.restore();
+            c.save();
+            c.translate(x + 8, bottomY - 52); c.rotate(0.025);
+            c.fillRect(0, 0, w - 18, 7);
+            c.restore();
+          } else {
+            // Fortified wall / castle
+            c.fillStyle = anim.hitFlash > 0.25 ? '#7d3b42' : wSpec.wallColor;
+            roundRectPath(c, x, topY, w, bottomY - topY, 4);
+            c.fill();
+            c.strokeStyle = wSpec.trimColor; c.lineWidth = 1.6; c.stroke();
+
+            c.strokeStyle = 'rgba(0,0,0,0.22)'; c.lineWidth = 1;
+            for (var ry = topY + 20; ry < bottomY; ry += 16) {
+              c.beginPath(); c.moveTo(x + 2, ry); c.lineTo(x + w - 2, ry); c.stroke();
+            }
+
+            if (wSpec.merlons > 0) {
+              var mw = Math.floor(w / (wSpec.merlons * 2 - 1));
+              for (var m = 0; m < wSpec.merlons; m++) {
+                c.fillStyle = wSpec.trimColor;
+                c.fillRect(x + m * mw * 2, topY - 10, mw, 12);
+              }
+            }
+
+            c.fillStyle = '#1f242c';
+            c.beginPath();
+            c.arc(x + w - 26, bottomY - 22, 14, Math.PI, 0);
+            c.lineTo(x + w - 12, bottomY); c.lineTo(x + w - 40, bottomY);
+            c.closePath(); c.fill();
+            c.strokeStyle = wSpec.trimColor; c.lineWidth = 2; c.stroke();
+          }
+
+          // Weapon turret visual (skip giant turret for bare pebbles)
+          var wp = CONFIG.weapons[state.weaponLevel];
+          if (state.weaponLevel > 0) {
+            c.fillStyle = wp.color;
+            if (wp.style === 'cannon') {
+              c.fillRect(CONFIG.world.wallFrontX - 18, topY + 8, 22, 9);
+              c.beginPath(); c.arc(CONFIG.world.wallFrontX - 15, topY + 18, 6, 0, Math.PI * 2); c.fill();
+            } else if (wp.style === 'arcane') {
+              c.beginPath(); c.arc(CONFIG.world.wallFrontX - 8, topY + 12, 8, 0, Math.PI * 2); c.fill();
+              c.strokeStyle = 'rgba(182, 149, 255, 0.5)'; c.lineWidth = 2;
+              c.beginPath(); c.arc(CONFIG.world.wallFrontX - 8, topY + 12, 13, 0, Math.PI * 2); c.stroke();
+            } else {
+              c.fillRect(CONFIG.world.wallFrontX - 14, topY + 11, 16, 4);
+              c.beginPath();
+              c.moveTo(CONFIG.world.wallFrontX - 8, topY + 6);
+              c.lineTo(CONFIG.world.wallFrontX - 2, topY + 13);
+              c.lineTo(CONFIG.world.wallFrontX - 8, topY + 20);
+              c.strokeStyle = wp.color; c.lineWidth = 2; c.stroke();
+            }
+          }
+
+          if (state.tarLevel > 0) {
+            c.fillStyle = '#2d333b';
+            c.beginPath(); c.arc(CONFIG.world.wallFrontX - 14, topY - 4, 8, 0, Math.PI); c.fill();
+            c.fillStyle = '#f59e0b';
+            c.fillRect(CONFIG.world.wallFrontX - 20, topY - 6, 12, 3);
+          }
+
+          // Wall HP bar under base
+          var hpPct = Math.max(0, Math.min(1, state.wallHp / Math.max(1, wSpec.maxHp)));
+          c.fillStyle = theme.surfaceElevated;
+          c.fillRect(x, bottomY + 12, w, 8);
+          c.fillStyle = hpPct > 0.5 ? theme.success : (hpPct > 0.25 ? '#d29922' : theme.danger);
+          c.fillRect(x, bottomY + 12, w * hpPct, 8);
+          c.strokeStyle = theme.border; c.lineWidth = 1;
+          c.strokeRect(x, bottomY + 12, w, 8);
+        }
+
+        function drawEnemies(c) {
+          state.enemies.forEach(function (mob) {
+            var spec = CONFIG.enemies[mob.type];
+            var hop = mob.x > CONFIG.world.wallFrontX + mob.radius * 0.8 ? Math.abs(Math.sin(mob.bobPhase)) * 3.5 : 0;
+            var cy = mob.y - mob.radius - hop;
+
+            c.fillStyle = 'rgba(0,0,0,0.28)';
+            c.beginPath(); c.ellipse(mob.x, mob.y + 1, mob.radius * 0.9, 3.2, 0, 0, Math.PI * 2); c.fill();
+
+            if (state.focusEnemyId === mob.id) {
+              c.strokeStyle = theme.accent; c.lineWidth = 2;
+              c.beginPath(); c.arc(mob.x, cy, mob.radius + 5, 0, Math.PI * 2); c.stroke();
+            }
+
+            c.fillStyle = mob.hitFlash > 0 ? '#ffffff' : (mob.slowTimer > 0 ? '#79a8d8' : spec.color);
+            if (mob.type === 'ram') {
+              roundRectPath(c, mob.x - mob.radius, cy - 8, mob.radius * 2, 18, 4);
+              c.fill();
+              c.fillStyle = spec.accent;
+              c.fillRect(mob.x - mob.radius - 4, cy - 3, 14, 7);
+            } else {
+              c.beginPath(); c.arc(mob.x, cy, mob.radius, 0, Math.PI * 2); c.fill();
+              c.fillStyle = spec.accent;
+              c.beginPath(); c.arc(mob.x - 2, cy - mob.radius * 0.35, mob.radius * 0.48, Math.PI, 0); c.fill();
+            }
+
+            if (mob.type === 'boss') {
+              c.fillStyle = '#f2c94c';
+              c.beginPath();
+              c.moveTo(mob.x - 8, cy - mob.radius); c.lineTo(mob.x - 6, cy - mob.radius - 9);
+              c.lineTo(mob.x, cy - mob.radius - 4); c.lineTo(mob.x + 6, cy - mob.radius - 9);
+              c.lineTo(mob.x + 8, cy - mob.radius); c.closePath(); c.fill();
+            }
+
+            var bw = Math.max(20, mob.radius * 2.1);
+            var bx = mob.x - bw / 2;
+            var by = cy - mob.radius - (mob.type === 'boss' ? 15 : 8);
+            var pct = Math.max(0, mob.hp / Math.max(1, mob.maxHp));
+            c.fillStyle = 'rgba(14,17,22,0.85)'; c.fillRect(bx, by, bw, 4);
+            c.fillStyle = pct > 0.45 ? theme.danger : '#f0b866'; c.fillRect(bx, by, bw * pct, 4);
+          });
+        }
+
+        function render() {
+          var rect = el.stage.getBoundingClientRect();
+          var dpr = Math.max(1, Math.min(2, window.devicePixelRatio || 1));
+          var cw = Math.max(1, Math.floor(rect.width));
+          var ch = Math.max(1, Math.floor(rect.height));
+
+          if (el.canvas.width !== Math.floor(cw * dpr) || el.canvas.height !== Math.floor(ch * dpr)) {
+            el.canvas.width = Math.floor(cw * dpr);
+            el.canvas.height = Math.floor(ch * dpr);
+          }
+
+          ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+          ctx.fillStyle = theme.bg;
+          ctx.fillRect(0, 0, cw, ch);
+
+          var scale = Math.min(cw / CONFIG.world.width, ch / CONFIG.world.height);
+          var ox = (cw - CONFIG.world.width * scale) * 0.5;
+          var oy = (ch - CONFIG.world.height * scale) * 0.5;
+          viewTransform.scale = scale;
+          viewTransform.offsetX = ox;
+          viewTransform.offsetY = oy;
+
+          ctx.save();
+          ctx.translate(ox, oy);
+          ctx.scale(scale, scale);
+
+          var skyGrad = ctx.createLinearGradient(0, 0, 0, CONFIG.world.groundY);
+          skyGrad.addColorStop(0, theme.bg);
+          skyGrad.addColorStop(1, theme.surface);
+          ctx.fillStyle = skyGrad;
+          ctx.fillRect(0, 0, CONFIG.world.width, CONFIG.world.groundY);
+
+          ctx.fillStyle = theme.surfaceElevated;
+          ctx.beginPath();
+          ctx.moveTo(0, CONFIG.world.groundY);
+          ctx.quadraticCurveTo(180, 178, 360, 206);
+          ctx.quadraticCurveTo(510, 166, CONFIG.world.width, 204);
+          ctx.lineTo(CONFIG.world.width, CONFIG.world.groundY);
+          ctx.closePath();
+          ctx.fill();
+
+          ctx.fillStyle = 'rgba(230, 237, 243, 0.08)';
+          ctx.beginPath(); ctx.arc(548, 56, 20, 0, Math.PI * 2); ctx.fill();
+
+          ctx.fillStyle = '#1f2630';
+          ctx.fillRect(0, CONFIG.world.groundY, CONFIG.world.width, CONFIG.world.height - CONFIG.world.groundY);
+          ctx.strokeStyle = theme.border; ctx.lineWidth = 2;
+          ctx.beginPath(); ctx.moveTo(0, CONFIG.world.groundY); ctx.lineTo(CONFIG.world.width, CONFIG.world.groundY); ctx.stroke();
+
+          state.tarZones.forEach(function (zone) {
+            ctx.fillStyle = 'rgba(245, 158, 11, 0.25)';
+            ctx.beginPath(); ctx.ellipse(zone.x, CONFIG.world.groundY + 2, zone.radius, 6, 0, 0, Math.PI * 2); ctx.fill();
+            ctx.strokeStyle = 'rgba(245, 158, 11, 0.65)'; ctx.lineWidth = 1.2; ctx.stroke();
+          });
+
+          drawKing(ctx);
+          drawCastle(ctx);
+          drawEnemies(ctx);
+
+          state.projectiles.forEach(function (proj) {
+            ctx.save();
+            ctx.translate(proj.x, proj.y);
+            ctx.rotate(Math.atan2(proj.vy, proj.vx));
+            ctx.fillStyle = proj.color;
+            if (proj.style === 'cannon' || proj.style === 'stone' || proj.style === 'pebble' || proj.style === 'tar' || proj.style === 'arcane') {
+              ctx.beginPath();
+              ctx.arc(0, 0, proj.style === 'cannon' ? 5 : (proj.style === 'pebble' ? 3 : 4), 0, Math.PI * 2);
+              ctx.fill();
+            } else {
+              ctx.fillRect(-7, -1.2, 14, 2.4);
+            }
+            ctx.restore();
+          });
+
+          particles.forEach(function (pt) {
+            ctx.globalAlpha = Math.max(0, pt.life / pt.maxLife);
+            ctx.fillStyle = pt.color;
+            ctx.fillRect(pt.x - pt.size / 2, pt.y - pt.size / 2, pt.size, pt.size);
+          });
+          ctx.globalAlpha = 1;
+
+          ctx.font = '600 11px ' + theme.fontMono;
+          ctx.textAlign = 'center';
+          floatTexts.forEach(function (ft) {
+            ctx.globalAlpha = Math.max(0, ft.life / ft.maxLife);
+            ctx.fillStyle = ft.color;
+            ctx.fillText(ft.text, ft.x, ft.y);
+          });
+          ctx.globalAlpha = 1;
+
+          ctx.font = '500 10px ' + theme.fontUi;
+          ctx.fillStyle = theme.textMuted;
+          ctx.fillText(state.kingName, CONFIG.world.kingX, CONFIG.world.groundY + 34);
+          ctx.textAlign = 'left';
+
+          drawSpeechBubble(ctx);
+          ctx.restore();
+        }
+
+        // Animation loop (fully stopped while paused, sleeping, hidden, or game over)
+        function stopLoop() {
+          if (rafId !== null) {
+            window.cancelAnimationFrame(rafId);
+            rafId = null;
+          }
+          lastFrameMs = null;
+        }
+
+        function tick(nowMs) {
+          if (isSimPaused() || state.gameOver) {
+            stopLoop();
+            render();
+            return;
+          }
+          if (lastFrameMs === null) lastFrameMs = nowMs;
+          var dt = Math.min(CONFIG.maxDtSec, Math.max(0, (nowMs - lastFrameMs) / 1000)) * state.speed;
+          lastFrameMs = nowMs;
+          stepSim(dt);
+          syncUI();
+          render();
+          if (!isSimPaused() && !state.gameOver) {
+            rafId = window.requestAnimationFrame(tick);
+          } else {
+            stopLoop();
+          }
+        }
+
+        function syncLoop() {
+          if (isSimPaused() || state.gameOver) {
+            stopLoop();
+            render();
+          } else if (rafId === null) {
+            lastFrameMs = null;
+            rafId = window.requestAnimationFrame(tick);
+          }
+        }
+
+        // Shop rendering (pure DOM construction — zero innerHTML)
+        function makeShopCard(title, sub, actionLabel, disabled, isEquipped, onClick) {
+          var card = document.createElement('div');
+          card.className = 'ptk-shop-card' + (isEquipped ? ' is-equipped' : '');
+          var info = document.createElement('div');
+          info.className = 'ptk-shop-info';
+          var n = document.createElement('span');
+          n.className = 'ptk-shop-name';
+          n.textContent = title;
+          var s = document.createElement('span');
+          s.className = 'ptk-shop-sub';
+          s.textContent = sub;
+          info.appendChild(n);
+          info.appendChild(s);
+
+          var btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'ptk-btn' + (!disabled && !isEquipped ? ' ptk-btn-buy' : '');
+          btn.textContent = actionLabel;
+          btn.disabled = disabled;
+          if (onClick && !disabled) {
+            btn.addEventListener('click', onClick);
+          }
+          card.appendChild(info);
+          card.appendChild(btn);
+          return card;
+        }
+
+        function getShopRenderKey() {
+          var rep = getRepairInfo();
+          var affordFlags =
+            (state.gold >= (CONFIG.weapons[state.weaponLevel + 1] ? CONFIG.weapons[state.weaponLevel + 1].cost : 1e9) ? 'W' : '') +
+            (state.gold >= (CONFIG.walls[state.wallLevel + 1] ? CONFIG.walls[state.wallLevel + 1].cost : 1e9) ? 'L' : '') +
+            (rep.missing > 0 && state.gold >= rep.cost ? 'R' : '') +
+            (state.gold >= (CONFIG.archerLevels[state.archerLevel + 1] ? CONFIG.archerLevels[state.archerLevel + 1].cost : 1e9) ? 'A' : '') +
+            (state.gold >= (CONFIG.tarLevels[state.tarLevel + 1] ? CONFIG.tarLevels[state.tarLevel + 1].cost : 1e9) ? 'T' : '') +
+            (!state.nameUnlocked && state.gold >= CONFIG.nameTagCost ? 'N' : '');
+          return [
+            activeShopTab,
+            state.gold,
+            state.weaponLevel,
+            state.wallLevel,
+            state.archerLevel,
+            state.tarLevel,
+            rep.missing,
+            rep.cost,
+            state.nameUnlocked ? 1 : 0,
+            state.gameOver ? 1 : 0,
+            state.ownedItems.head.length,
+            state.ownedItems.outfit.length,
+            state.ownedItems.face.length,
+            state.ownedItems.prop.length,
+            state.equipped.head,
+            state.equipped.outfit,
+            state.equipped.face,
+            state.equipped.prop,
+            affordFlags
+          ].join('|');
+        }
+
+        function renderShop(force) {
+          if (el.shopDrawer.hidden) return;
+          var key = getShopRenderKey();
+          if (!force && key === lastShopRenderKey) return;
+          if (!force && el.shopBody.contains(document.activeElement) && document.activeElement.tagName === 'INPUT') {
+            return;
+          }
+          lastShopRenderKey = key;
+          el.tabDefenses.classList.toggle('is-active', activeShopTab === 'defenses');
+          el.tabWardrobe.classList.toggle('is-active', activeShopTab === 'wardrobe');
+          el.shopBody.textContent = '';
+
+          if (activeShopTab === 'defenses') {
+            var curW = CONFIG.weapons[state.weaponLevel];
+            var nextW = CONFIG.weapons[state.weaponLevel + 1];
+            el.shopBody.appendChild(makeShopCard(
+              'Weapon: ' + curW.name,
+              nextW ? 'Next: ' + nextW.name + ' (' + curW.damage + '\u2192' + nextW.damage + ' dmg)' : 'Maxed (' + curW.damage + ' dmg)',
+              nextW ? 'Buy ' + nextW.cost + 'g' : 'MAX',
+              !nextW || state.gold < nextW.cost || state.gameOver,
+              !nextW,
+              upgradeWeapon
+            ));
+
+            var curWall = CONFIG.walls[state.wallLevel];
+            var nextWall = CONFIG.walls[state.wallLevel + 1];
+            el.shopBody.appendChild(makeShopCard(
+              'Wall: ' + curWall.name,
+              nextWall ? 'Next: ' + nextWall.name + ' (+' + (nextWall.maxHp - curWall.maxHp) + ' HP)' : 'Maxed (' + Math.round(curWall.armor * 100) + '% ARM)',
+              nextWall ? 'Buy ' + nextWall.cost + 'g' : 'MAX',
+              !nextWall || state.gold < nextWall.cost || state.gameOver,
+              !nextWall,
+              upgradeWall
+            ));
+
+            var rep = getRepairInfo();
+            el.shopBody.appendChild(makeShopCard(
+              'Repair Wall',
+              rep.missing > 0 ? 'Heal +' + rep.heal + ' HP (' + rep.missing + ' missing)' : 'Wall is at full HP',
+              rep.missing > 0 ? rep.cost + 'g' : 'Full',
+              rep.missing <= 0 || state.gold < rep.cost || state.gameOver,
+              rep.missing <= 0,
+              repairWall
+            ));
+
+            var curA = CONFIG.archerLevels[state.archerLevel];
+            var nextA = CONFIG.archerLevels[state.archerLevel + 1];
+            el.shopBody.appendChild(makeShopCard(
+              'Archer Tower Lv' + state.archerLevel,
+              nextA ? 'Next: ' + nextA.name + ' (' + nextA.volleys + 'x' + nextA.damage + ' dmg)' : 'Maxed (' + curA.volleys + 'x' + curA.damage + ' dmg)',
+              nextA ? 'Buy ' + nextA.cost + 'g' : 'MAX',
+              !nextA || state.gold < nextA.cost || state.gameOver,
+              !nextA,
+              upgradeArcher
+            ));
+
+            var curT = CONFIG.tarLevels[state.tarLevel];
+            var nextT = CONFIG.tarLevels[state.tarLevel + 1];
+            el.shopBody.appendChild(makeShopCard(
+              'Tar Brazier Lv' + state.tarLevel,
+              nextT ? 'Next: ' + nextT.name + ' (' + Math.round(nextT.slow * 100) + '% slow)' : 'Maxed (' + Math.round(curT.slow * 100) + '% slow)',
+              nextT ? 'Buy ' + nextT.cost + 'g' : 'MAX',
+              !nextT || state.gold < nextT.cost || state.gameOver,
+              !nextT,
+              upgradeTar
+            ));
+          } else {
+            // Official Name Tag unlock
+            if (!state.nameUnlocked) {
+              el.shopBody.appendChild(makeShopCard(
+                'Official Name Tag',
+                'Unlocks custom king name',
+                'Buy ' + CONFIG.nameTagCost + 'g',
+                state.gold < CONFIG.nameTagCost,
+                false,
+                buyNameTag
+              ));
+            } else {
+              var box = document.createElement('div');
+              box.className = 'ptk-name-box';
+              var lbl = document.createElement('label');
+              lbl.className = 'ptk-section-head';
+              lbl.textContent = 'Official Name Tag (Owned)';
+              var inp = document.createElement('input');
+              inp.type = 'text';
+              inp.className = 'ptk-input';
+              inp.maxLength = CONFIG.maxNameLength;
+              inp.value = state.kingName;
+              inp.placeholder = CONFIG.defaultName;
+              inp.addEventListener('input', function () {
+                var raw = inp.value.replace(/\s+/g, ' ').slice(0, CONFIG.maxNameLength);
+                state.kingName = raw.trim() || CONFIG.defaultName;
+                saveState();
+                render();
+              });
+              box.appendChild(lbl);
+              box.appendChild(inp);
+              el.shopBody.appendChild(box);
+            }
+
+            if (countExtraOwnedItems() >= 2) {
+              var shufHead = document.createElement('div');
+              shufHead.className = 'ptk-section-head';
+              var shufLbl = document.createElement('span');
+              shufLbl.textContent = 'Style';
+              var shufBtn = document.createElement('button');
+              shufBtn.type = 'button';
+              shufBtn.className = 'ptk-btn';
+              shufBtn.textContent = 'Shuffle Owned';
+              shufBtn.addEventListener('click', shuffleOwnedWardrobe);
+              shufHead.appendChild(shufLbl);
+              shufHead.appendChild(shufBtn);
+              el.shopBody.appendChild(shufHead);
+            }
+
+            SLOT_ORDER.forEach(function (slot) {
+              var head = document.createElement('div');
+              head.className = 'ptk-section-head';
+              head.textContent = SLOT_LABELS[slot];
+              el.shopBody.appendChild(head);
+
+              CONFIG.WARDROBE_CATALOG[slot].forEach(function (item) {
+                var isOwned = state.ownedItems[slot].indexOf(item.id) !== -1;
+                var isEq = state.equipped[slot] === item.id;
+                var label = isEq ? 'Equipped' : (isOwned ? 'Equip' : 'Buy ' + item.cost + 'g');
+                var disabled = isEq || (!isOwned && state.gold < item.cost);
+                var sub = item.cost === 0 ? 'Starter item' : (isOwned ? 'Owned' : item.cost + 'g \u00b7 Tier ' + item.tier);
+                el.shopBody.appendChild(makeShopCard(
+                  item.name,
+                  sub,
+                  label,
+                  disabled,
+                  isEq,
+                  function () {
+                    if (isOwned) equipWardrobeItem(slot, item.id);
+                    else buyWardrobeItem(slot, item.id);
+                  }
+                ));
+              });
+            });
+          }
+        }
+
+        function setShopOpen(open) {
+          el.shopDrawer.hidden = !open;
+          el.shopBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
+          el.shopBtn.classList.toggle('is-on', open);
+          if (open) renderShop(true);
+        }
+
+        // UI syncing
+        function setUpgradeButton(btn, title, costText, metaText, disabled) {
+          btn.textContent = '';
+          var top = document.createElement('div');
+          top.className = 'ptk-up-top';
+          var n = document.createElement('span');
+          n.className = 'ptk-up-name';
+          n.textContent = title;
+          var c = document.createElement('span');
+          c.className = 'ptk-up-cost';
+          c.textContent = costText;
+          top.appendChild(n);
+          top.appendChild(c);
+          var m = document.createElement('div');
+          m.className = 'ptk-up-meta';
+          m.textContent = metaText;
+          btn.appendChild(top);
+          btn.appendChild(m);
+          btn.disabled = disabled;
+        }
+
+        function syncEventBar() {
+          if (!state.pendingEvent || state.gameOver) {
+            el.eventBar.hidden = true;
+            return;
+          }
+          var ev = null;
+          for (var i = 0; i < CONFIG.KING_EVENTS.length; i++) {
+            if (CONFIG.KING_EVENTS[i].id === state.pendingEvent) { ev = CONFIG.KING_EVENTS[i]; break; }
+          }
+          if (!ev) { state.pendingEvent = null; el.eventBar.hidden = true; return; }
+          el.eventTitle.textContent = ev.title;
+          el.eventDesc.textContent = ev.desc;
+          el.eventA.textContent = ev.a.label;
+          el.eventB.textContent = ev.b.label;
+          el.eventA.disabled = ev.a.gold < 0 && state.gold < Math.abs(ev.a.gold);
+          el.eventB.disabled = ev.b.gold < 0 && state.gold < Math.abs(ev.b.gold);
+          el.eventBar.hidden = false;
+        }
+
+        function syncUI() {
+          el.playBtn.textContent = state.userPaused ? 'Play' : 'Pause';
+          el.playBtn.classList.toggle('is-paused', state.userPaused);
+          el.playBtn.disabled = state.gameOver;
+
+          el.speedBtn.textContent = state.speed + 'x';
+          el.speedBtn.classList.toggle('is-on', state.speed === 2);
+
+          el.autoNextBtn.classList.toggle('is-on', state.autoNextWave);
+          el.autoNextBtn.setAttribute('aria-pressed', state.autoNextWave ? 'true' : 'false');
+
+          var maxHp = getWallSpec().maxHp;
+          el.statWave.textContent = 'W' + state.wave;
+          el.statGold.textContent = 'Gold ' + state.gold;
+          el.statHp.textContent = 'HP ' + Math.round(state.wallHp) + '/' + maxHp;
+
+          if (state.activeBuff && state.activeBuff.remaining > 0) {
+            el.statBuff.textContent = state.activeBuff.label + ' ' + Math.ceil(state.activeBuff.remaining) + 's';
+            el.statBuff.hidden = false;
+          } else {
+            el.statBuff.hidden = true;
+          }
+
+          el.shopDot.hidden = !canAffordAnythingNew();
+
+          if (state.gameOver) el.pauseBadge.hidden = true;
+          else if (state.userPaused && !state.waveInProgress && state.wave === 1) {
+            el.pauseBadge.textContent = 'Paused \u2014 press Play to start Wave 1';
+            el.pauseBadge.hidden = false;
+          } else if (state.userPaused) {
+            el.pauseBadge.textContent = 'Paused';
+            el.pauseBadge.hidden = false;
+          } else if (shellSleeping) {
+            el.pauseBadge.textContent = 'Sleeping';
+            el.pauseBadge.hidden = false;
+          } else {
+            el.pauseBadge.hidden = true;
+          }
+
+          var curW = CONFIG.weapons[state.weaponLevel];
+          var nextW = CONFIG.weapons[state.weaponLevel + 1];
+          setUpgradeButton(
+            el.upWeapon,
+            nextW ? 'Weapon Lv' + (state.weaponLevel + 1) : 'Weapon MAX',
+            nextW ? nextW.cost + 'g' : 'Done',
+            nextW ? nextW.name : curW.name,
+            !nextW || state.gold < nextW.cost || state.gameOver
+          );
+
+          var curWall = CONFIG.walls[state.wallLevel];
+          var nextWall = CONFIG.walls[state.wallLevel + 1];
+          setUpgradeButton(
+            el.upWall,
+            nextWall ? 'Wall Lv' + (state.wallLevel + 1) : 'Wall MAX',
+            nextWall ? nextWall.cost + 'g' : 'Done',
+            nextWall ? nextWall.name : curWall.name,
+            !nextWall || state.gold < nextWall.cost || state.gameOver
+          );
+
+          var rep = getRepairInfo();
+          setUpgradeButton(
+            el.upRepair,
+            'Repair Wall',
+            rep.missing > 0 ? rep.cost + 'g' : 'Full',
+            rep.missing > 0 ? '+' + rep.heal + ' HP' : maxHp + '/' + maxHp + ' HP',
+            rep.missing <= 0 || state.gold < rep.cost || state.gameOver
+          );
+
+          var nextA = CONFIG.archerLevels[state.archerLevel + 1];
+          setUpgradeButton(
+            el.upArcher,
+            nextA ? 'Archer Lv' + (state.archerLevel + 1) : 'Archer MAX',
+            nextA ? nextA.cost + 'g' : 'Done',
+            nextA ? nextA.name : 'Maxed',
+            !nextA || state.gold < nextA.cost || state.gameOver
+          );
+
+          var nextT = CONFIG.tarLevels[state.tarLevel + 1];
+          setUpgradeButton(
+            el.upTar,
+            nextT ? 'Tar Lv' + (state.tarLevel + 1) : 'Tar MAX',
+            nextT ? nextT.cost + 'g' : 'Done',
+            nextT ? nextT.name : 'Maxed',
+            !nextT || state.gold < nextT.cost || state.gameOver
+          );
+
+          if (state.gameOver) {
+            el.gameoverStats.textContent = 'Wave ' + state.wave + '  \u00b7  Best Wave ' + state.bestWave;
+            el.gameoverQuote.textContent = '"' + (state.bubble ? state.bubble.text : pickLine('gameOver')) + '"';
+            el.gameoverOverlay.hidden = false;
+          } else {
+            el.gameoverOverlay.hidden = true;
+          }
+
+          syncEventBar();
+          renderShop();
+          updateBadge();
+        }
+
+        // Actions
+        function togglePlayPause() {
+          if (state.gameOver) return;
+          state.userPaused = !state.userPaused;
+          if (state.userPaused) {
+            sayTrigger('paused', { sticky: true });
+          } else {
+            if (state.bubble && state.bubble.sticky) {
+              state.bubble.sticky = false;
+              state.bubble.remaining = Math.min(state.bubble.remaining, 2.0);
+            }
+            if (!state.waveInProgress) beginWave();
+          }
+          sfxClick();
+          saveState();
+          syncUI();
+          syncLoop();
+        }
+
+        function upgradeWeapon() {
+          var next = CONFIG.weapons[state.weaponLevel + 1];
+          if (!next || state.gold < next.cost || state.gameOver) return;
+          state.gold -= next.cost;
+          state.weaponLevel += 1;
+          sfxClick();
+          sayTrigger('upgrade', { sticky: isSimPaused() });
+          saveState(); syncUI(); render();
+        }
+
+        function upgradeWall() {
+          var prevMax = getWallSpec().maxHp;
+          var next = CONFIG.walls[state.wallLevel + 1];
+          if (!next || state.gold < next.cost || state.gameOver) return;
+          state.gold -= next.cost;
+          state.wallLevel += 1;
+          state.wallHp = Math.min(next.maxHp, state.wallHp + (next.maxHp - prevMax));
+          sfxClick();
+          sayTrigger('upgrade', { sticky: isSimPaused() });
+          saveState(); syncUI(); render();
+        }
+
+        function repairWall() {
+          var rep = getRepairInfo();
+          if (rep.missing <= 0 || state.gold < rep.cost || state.gameOver) return;
+          state.gold -= rep.cost;
+          state.wallHp = Math.min(getWallSpec().maxHp, state.wallHp + rep.heal);
+          sfxClick();
+          addFloatText(CONFIG.world.castleX + 56, CONFIG.world.groundY - 40, '+' + rep.heal + ' HP', '#3fb950');
+          saveState(); syncUI(); render();
+        }
+
+        function upgradeArcher() {
+          var next = CONFIG.archerLevels[state.archerLevel + 1];
+          if (!next || state.gold < next.cost || state.gameOver) return;
+          state.gold -= next.cost;
+          state.archerLevel += 1;
+          sfxClick();
+          sayTrigger('upgrade', { sticky: isSimPaused() });
+          saveState(); syncUI(); render();
+        }
+
+        function upgradeTar() {
+          var next = CONFIG.tarLevels[state.tarLevel + 1];
+          if (!next || state.gold < next.cost || state.gameOver) return;
+          state.gold -= next.cost;
+          state.tarLevel += 1;
+          sfxClick();
+          sayTrigger('upgrade', { sticky: isSimPaused() });
+          saveState(); syncUI(); render();
+        }
+
+        function buyNameTag() {
+          if (state.nameUnlocked || state.gold < CONFIG.nameTagCost) return;
+          state.gold -= CONFIG.nameTagCost;
+          state.nameUnlocked = true;
+          sfxBuyWardrobe();
+          say('Official paperwork! Pick my name wisely.', { sticky: isSimPaused(), sound: false });
+          saveState(); syncUI(); render();
+        }
+
+        function buyWardrobeItem(slot, id) {
+          var item = findCatalogItem(slot, id);
+          if (!item || state.ownedItems[slot].indexOf(id) !== -1 || state.gold < item.cost) return;
+          state.gold -= item.cost;
+          state.ownedItems[slot].push(id);
+          state.equipped[slot] = id;
+          sfxBuyWardrobe();
+          sayTrigger(item.tier >= 4 ? 'buyFancyItem' : 'buyCheapItem', { sticky: isSimPaused(), sound: false });
+          saveState(); syncUI(); render();
+        }
+
+        function equipWardrobeItem(slot, id) {
+          if (state.ownedItems[slot].indexOf(id) === -1) return;
+          state.equipped[slot] = id;
+          sfxClick();
+          anim.bounce = 1;
+          saveState(); syncUI(); render();
+        }
+
+        function shuffleOwnedWardrobe() {
+          SLOT_ORDER.forEach(function (slot) {
+            var pool = state.ownedItems[slot];
+            state.equipped[slot] = pool[Math.floor(Math.random() * pool.length)];
+          });
+          sfxClick();
+          sayTrigger('poke', { sticky: isSimPaused() });
+          saveState(); syncUI(); render();
+        }
+
+        function chooseEventOption(slot) {
+          var ev = null;
+          for (var i = 0; i < CONFIG.KING_EVENTS.length; i++) {
+            if (CONFIG.KING_EVENTS[i].id === state.pendingEvent) { ev = CONFIG.KING_EVENTS[i]; break; }
+          }
+          if (!ev) return;
+          var ch = slot === 'a' ? ev.a : ev.b;
+          if (ch.gold < 0 && state.gold < Math.abs(ch.gold)) return;
+          state.gold = Math.max(0, state.gold + ch.gold);
+          if (ch.heal > 0) state.wallHp = Math.min(getWallSpec().maxHp, state.wallHp + ch.heal);
+          if (ch.buffSec > 0 && ch.buffMult > 1) {
+            state.activeBuff = { label: 'Haste', mult: ch.buffMult, remaining: ch.buffSec };
+          }
+          state.pendingEvent = null;
+          say(ch.line, { sticky: isSimPaused() });
+          sfxCoin();
+          saveState(); syncUI(); render();
+        }
+
+        function resetRunKeepWardrobe() {
+          el.confirmBar.hidden = true;
+          state = createDefaultState({
+            bestWave: state.bestWave,
+            ownedItems: state.ownedItems,
+            equipped: state.equipped,
+            nameUnlocked: state.nameUnlocked,
+            kingName: state.kingName
+          });
+          particles = [];
+          floatTexts = [];
+          lastLowHpWarned = false;
+          sayTrigger('paused', { sticky: true });
+          saveState(); syncUI(); syncLoop();
+        }
+
+        function wipeAll() {
+          el.confirmBar.hidden = true;
+          state = createDefaultState();
+          particles = [];
+          floatTexts = [];
+          lastLowHpWarned = false;
+          sayTrigger('paused', { sticky: true });
+          saveState(); syncUI(); syncLoop();
+          showNotice('Wiped all progress and wardrobe.', true);
+        }
+
+        function exportSave() {
+          var payload = {
+            moduleId: CONFIG.moduleId,
+            schemaVersion: CONFIG.schemaVersion,
+            exportedAt: new Date().toISOString(),
+            data: state
+          };
+          try {
+            var blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+            var url = URL.createObjectURL(blob);
+            var a = document.createElement('a');
+            a.href = url;
+            a.download = CONFIG.exportFilename;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            window.setTimeout(function () { URL.revokeObjectURL(url); }, 0);
+            showNotice('Exported save backup.', true);
+          } catch (_err) {
+            showNotice('Export failed.', false);
+          }
+        }
+
+        function importSave(file) {
+          if (!file) return;
+          var reader = new FileReader();
+          reader.onerror = function () { showNotice('Import failed: could not read file.', false); };
+          reader.onload = function () {
+            var parsed;
+            try { parsed = JSON.parse(String(reader.result || '')); }
+            catch (_err) { showNotice('Import rejected: invalid JSON file.', false); return; }
+            if (!parsed || typeof parsed !== 'object' || parsed.moduleId !== CONFIG.moduleId || parsed.schemaVersion !== CONFIG.schemaVersion || !parsed.data) {
+              showNotice('Import rejected: expected a Protect the King v1 backup.', false);
+              return;
+            }
+            state = sanitizeState(parsed.data);
+            particles = [];
+            floatTexts = [];
+            saveState(); syncUI(); syncLoop();
+            showNotice('Imported save at Wave ' + state.wave + '.', true);
+          };
+          reader.readAsText(file);
+        }
+
+        function handleCanvasPointer(event) {
+          var rect = el.canvas.getBoundingClientRect();
+          var lx = (event.clientX - rect.left - viewTransform.offsetX) / viewTransform.scale;
+          var ly = (event.clientY - rect.top - viewTransform.offsetY) / viewTransform.scale;
+
+          if (
+            lx >= CONFIG.world.kingX - 24 && lx <= CONFIG.world.kingX + 26 &&
+            ly >= CONFIG.world.kingY - 58 && ly <= CONFIG.world.kingY + 18
+          ) {
+            sayTrigger('poke', { sticky: isSimPaused() });
+            saveState(); render();
+            return;
+          }
+
+          var hit = null, best = Infinity;
+          for (var i = 0; i < state.enemies.length; i++) {
+            var mob = state.enemies[i];
+            var d = Math.hypot(lx - mob.x, ly - (mob.y - mob.radius));
+            if (d <= mob.radius + 12 && d < best) { best = d; hit = mob; }
+          }
+          if (hit) {
+            state.focusEnemyId = state.focusEnemyId === hit.id ? null : hit.id;
+            sfxClick();
+            saveState(); render();
+          }
+        }
+
+        // Events
+        el.playBtn.addEventListener('click', togglePlayPause);
+        el.speedBtn.addEventListener('click', function () {
+          state.speed = state.speed === 1 ? 2 : 1;
+          sfxClick(); saveState(); syncUI();
+        });
+        el.autoNextBtn.addEventListener('click', function () {
+          state.autoNextWave = !state.autoNextWave;
+          sfxClick(); saveState(); syncUI();
+        });
+        el.shopBtn.addEventListener('click', function () { setShopOpen(el.shopDrawer.hidden); });
+        el.shopClose.addEventListener('click', function () { setShopOpen(false); });
+        el.tabDefenses.addEventListener('click', function () { activeShopTab = 'defenses'; renderShop(true); });
+        el.tabWardrobe.addEventListener('click', function () { activeShopTab = 'wardrobe'; renderShop(true); });
+
+        el.exportBtn.addEventListener('click', exportSave);
+        el.importBtn.addEventListener('click', function () { el.fileImport.click(); });
+        el.fileImport.addEventListener('change', function () {
+          var f = el.fileImport.files && el.fileImport.files[0];
+          el.fileImport.value = '';
+          importSave(f);
+        });
+
+        el.resetBtn.addEventListener('click', function () { el.confirmBar.hidden = !el.confirmBar.hidden; });
+        el.confirmCancel.addEventListener('click', function () { el.confirmBar.hidden = true; });
+        el.confirmRun.addEventListener('click', resetRunKeepWardrobe);
+        el.confirmWipe.addEventListener('click', wipeAll);
+        el.tryAgainBtn.addEventListener('click', resetRunKeepWardrobe);
+
+        el.eventA.addEventListener('click', function () { chooseEventOption('a'); });
+        el.eventB.addEventListener('click', function () { chooseEventOption('b'); });
+        el.eventDismiss.addEventListener('click', function () {
+          state.pendingEvent = null; saveState(); syncUI(); render();
+        });
+
+        el.upWeapon.addEventListener('click', upgradeWeapon);
+        el.upWall.addEventListener('click', upgradeWall);
+        el.upRepair.addEventListener('click', repairWall);
+        el.upArcher.addEventListener('click', upgradeArcher);
+        el.upTar.addEventListener('click', upgradeTar);
+
+        el.canvas.addEventListener('pointerdown', handleCanvasPointer);
+
+        window.addEventListener('keydown', function (event) {
+          if (event.repeat) return;
+          var target = event.target;
+          var tag = target && target.tagName ? target.tagName.toUpperCase() : '';
+          if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || tag === 'BUTTON' || (target && target.isContentEditable)) return;
+          if (event.code === 'Space' || event.key === 'p' || event.key === 'P') {
+            event.preventDefault();
+            togglePlayPause();
+          }
+        });
+
+        document.addEventListener('visibilitychange', function () {
+          if (document.hidden) saveState();
+          syncUI(); syncLoop();
+        });
+        window.addEventListener('beforeunload', saveState);
+
+        if (typeof window.ResizeObserver === 'function') {
+          new window.ResizeObserver(function () { render(); }).observe(el.stage);
+        } else {
+          window.addEventListener('resize', render);
+        }
+
+        bridge = window.FiggyBridge.init({
+          id: CONFIG.moduleId,
+          onInit: function (msg) {
+            isMuted = msg.muted !== false;
+            shellSleeping = Boolean(msg.sleeping);
+            theme = readThemeTokens();
+            syncUI(); syncLoop();
+          },
+          onMute: function (muted) { isMuted = Boolean(muted); },
+          onSleep: function (sleeping) {
+            shellSleeping = Boolean(sleeping);
+            if (shellSleeping) saveState();
+            syncUI(); syncLoop();
+          },
+          onTheme: function () {
+            theme = readThemeTokens();
+            render();
+          }
+        });
+
+        var loaded = window.FiggyBridge.loadState(CONFIG.storageKey, null);
+        if (loaded) {
+          state = sanitizeState(loaded);
+        } else {
+          state = createDefaultState();
+          sayTrigger('paused', { sticky: true, sound: false });
+        }
+
+        syncUI();
+        syncLoop();
+      })();
+    </script>
+  </body>
+</html>
