@@ -45,6 +45,8 @@ Current v1 modules:
 - Never ignore `modules/*/dist/` in `.gitignore` — compiled `dist/` output MUST be committed so collaborators do not need Node.js installed.
 - Never generate Phaser 3 syntax when working on a Phaser 4 module; verify against current Phaser 4 APIs.
 - Never commit secrets, API keys, or `.env` files.
+- Never inject user-typed or imported text with raw `innerHTML` — use `textContent` (or safe DOM construction) to prevent script injection (XSS).
+- Never allow unvalidated URL schemes (such as `javascript:`) in bookmark or link modules — allow `http://` or `https://` only and open external links with `target="_blank" rel="noopener noreferrer"`.
 
 ### ASK First (Human-in-the-Loop)
 - Ask before installing any new npm dependency inside a module, or graduating a vanilla module to `"stack": "bundled"` (Vite + TypeScript + optional Phaser 4).
@@ -58,6 +60,7 @@ Current v1 modules:
 - When editing a `"bundled"` module, rebuild `dist/` (and run typecheck if TypeScript is present) and confirm the change compiles before finishing.
 - Update `toy.json` whenever controls, size limits, audio capability, or entry path change.
 - Remind the user what to test in the browser at `http://127.0.0.1:8000` after finishing an edit.
+- Include Export/Import JSON backup controls on modules holding data users want to keep, and compute idle/timer background progress from a saved `lastSavedAt` timestamp rather than running hidden loops.
 
 ## 6. Creating a New Module
 1. Copy `_template/` to `modules/<new-id>/` (lowercase kebab-case).
