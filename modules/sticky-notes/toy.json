@@ -1,0 +1,20 @@
+{
+  "schemaVersion": 1,
+  "id": "sticky-notes",
+  "title": "Sticky Notes",
+  "author": "sophie",
+  "status": "live",
+  "stack": "vanilla",
+  "entry": "index.html",
+  "description": "Quick pastel sticky-note board with color picker and JSON backup.",
+  "controls": "Click + Note to add. Pick a color swatch or custom color per note. Auto-saves locally.",
+  "tags": ["utility", "notes"],
+  "defaultSize": { "w": 4, "h": 6 },
+  "minSize": { "w": 3, "h": 4 },
+  "maxSize": { "w": 12, "h": 12 },
+  "aspectHint": "portrait",
+  "audio": false,
+  "pauseWhenHidden": false,
+  "storagePrefix": "fidget.sticky-notes.v1.",
+  "hasExport": true
+}
