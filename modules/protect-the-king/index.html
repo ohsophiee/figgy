@@ -1475,7 +1475,9 @@
               effect: 'Main weapon fires 3 smaller projectiles in a tight fan (55% base DMG each).',
               count: 3,
               dmgMult: 0.55,
-              spreadVy: 28
+              spreadX: 22,
+              speedMults: [0.94, 1.0, 1.06],
+              jitterY: 4
             },
             {
               id: 'heavy-rock',
@@ -1488,7 +1490,7 @@
               effect: 'Main weapon deals +35% DMG (+12% slower cooldown) and knocks non-boss enemies back.',
               dmgMult: 1.35,
               cdMult: 1.12,
-              knockback: 22
+              knockback: 9
             },
             {
               id: 'yeet-cutlery',
@@ -1599,7 +1601,7 @@
               id: 'chunky-gravy',
               tree: 'masonry',
               tier: 1,
-              code: 'GRV',
+              code: 'GVY',
               name: 'Chunky Gravy',
               cost: 220,
               flavor: 'Leftover banquet gravy thickened to industrial road-tar specs.',
@@ -2645,7 +2647,11 @@
           spawnParticles(enemy.x, enemy.y - enemy.radius, color || '#f5d08a', o.isCrit ? 7 : 4, style === 'arcane' || o.isDiamond ? 'spark' : 'dust');
 
           if (o.knockback && o.knockback > 0 && enemy.type !== 'boss') {
-            enemy.x = Math.min(getActiveLaneWidth() + 10, enemy.x + o.knockback);
+            var heavyKbMult = (enemy.type === 'brute' || enemy.type === 'ram') ? 0.45 : 1;
+            var appliedKb = o.knockback * (1 - (enemy.slowResist || 0)) * heavyKbMult;
+            if (appliedKb > 0) {
+              enemy.x = Math.min(getActiveLaneWidth() + 10, enemy.x + appliedKb);
+            }
           }
           if (o.isCrit && hasTalent('royal-heckling')) {
             var hSpec = TALENT_BY_ID['royal-heckling'];
@@ -2707,12 +2713,22 @@
           var projColor = hasDiamond ? '#7dd3fc' : spec.color;
           if (hasGravel) {
             var gSpec = TALENT_BY_ID['pocket-gravel'];
-            var offsets = [-gSpec.spreadVy, 0, gSpec.spreadVy];
+            var xOffsets = [-gSpec.spreadX, 0, gSpec.spreadX];
+            var laneMinX = CONFIG.world.wallFrontX + 8;
+            var laneMaxX = getActiveLaneWidth() + 10;
             for (var gi = 0; gi < gSpec.count; gi++) {
+              var aimX = clamp(target.x + xOffsets[gi], laneMinX, laneMaxX, target.x);
+              var aimY = (target.y - target.radius * 0.9) + (Math.random() * 2 - 1) * gSpec.jitterY;
+              var gdx = aimX - startX;
+              var gdy = aimY - startY;
+              var gdist = Math.max(1, Math.hypot(gdx, gdy));
+              var gspeed = speed * gSpec.speedMults[gi];
+              var gft = gdist / gspeed;
+              var gvy = (gdy / gft) - 0.5 * gravity * gft;
               state.projectiles.push({
-                x: startX, y: startY + (gi - 1) * 2,
-                vx: (dx / dist) * speed * (gi === 1 ? 1 : 0.96),
-                vy: vy + offsets[gi],
+                x: startX, y: startY,
+                vx: (gdx / gdist) * gspeed,
+                vy: gvy,
                 gravity: gravity,
                 damage: Math.max(1, Math.round(baseDmg * gSpec.dmgMult)),
                 splashRadius: Math.round(spec.splashRadius * 0.65),
@@ -2916,9 +2932,9 @@
           combat.hypemanCd = hSpec.cooldown;
           combat.hypemanBuffRemaining = hSpec.duration;
           combat.hypemanNoteTimer = hSpec.duration;
-          var hx = CONFIG.world.keepX + CONFIG.world.keepW + 10;
-          addFloatText(hx, CONFIG.world.groundY - 38, 'HYPE +25%!', '#7dd3fc', false);
-          spawnParticles(hx + 6, CONFIG.world.groundY - 22, '#f5c94c', 6, 'spark', 0.6);
+          var hx = CONFIG.world.keepX + CONFIG.world.keepW - 14;
+          addFloatText(hx, CONFIG.world.groundY - 96, 'HYPE +25%!', '#7dd3fc', false);
+          spawnParticles(hx + 6, CONFIG.world.groundY - 82, '#f5c94c', 6, 'spark', 0.6);
           playTone(523, 784, 0.11, 'triangle', 0.036);
         }
 
@@ -3277,7 +3293,11 @@
                     for (var si = state.enemies.length - 1; si >= 0; si--) {
                       var other = state.enemies[si];
                       if (Math.abs(other.x - proj.x) <= proj.splashRadius) {
-                        var hitOpts = { knockback: proj.knockback, isCrit: other === cand && proj.isCrit, isDiamond: proj.isDiamond };
+                        var hitOpts = {
+                          knockback: other === cand ? proj.knockback : proj.knockback * 0.35,
+                          isCrit: other === cand && proj.isCrit,
+                          isDiamond: proj.isDiamond
+                        };
                         if (damageEnemy(other, proj.damage * (other === cand ? 1 : 0.72), proj.color, proj.style, projSrc, hitOpts)) {
                           state.enemies.splice(si, 1);
                         }
@@ -3999,12 +4019,15 @@
 
         function drawHypeman(c) {
           if (!hasTreasury('hired-hypeman')) return;
-          var hx = wxToPx(CONFIG.world.keepX) + Math.round(CONFIG.world.keepW * WORLD_TO_PX) - 3;
-          var hy = BUF_GY - 11;
+          var kx = wxToPx(CONFIG.world.keepX);
+          var lvl = state.wallLevel;
+          var footY = lvl === 0 ? BUF_GY - 40 : (lvl === 1 ? BUF_GY - 44 : BUF_GY - (lvl === 4 ? 52 : (lvl === 3 ? 48 : 44)));
+          var hx = kx + 39;
+          var hy = footY - 11;
           var playing = combat.hypemanNoteTimer > 0;
           var bob = playing ? (Math.floor(anim.time * 8) % 2 === 0 ? -1 : 0) : 0;
-          // Tiny pixel trumpeter standing beside the Keep
-          pxRect(c, hx + 1, BUF_GY, 5, 1, PAL.ink);
+          // Tiny pixel trumpeter perched atop the Keep roof/battlement
+          pxRect(c, hx + 1, footY, 5, 1, PAL.ink);
           pxRect(c, hx + 1, hy + bob, 5, 4, PAL.ink);
           pxRect(c, hx + 2, hy + 1 + bob, 3, 2, PAL.skin);
           pxRect(c, hx + 2, hy - 1 + bob, 3, 1, PAL.red);
@@ -4437,7 +4460,6 @@
           drawKeepBack(pxCtx);
           drawKingInKeep(pxCtx);
           drawKeepFrontArch(pxCtx);
-          drawHypeman(pxCtx);
 
           // Pixel tar zones on ground (gleaming gold with Solid Gold Moat)
           var goldMoat = hasTreasury('gold-moat');
@@ -4455,6 +4477,7 @@
           });
 
           drawFrontWall(pxCtx);
+          drawHypeman(pxCtx);
           drawEnemies(pxCtx);
 
           // Pixel projectiles & stepped trails
@@ -4625,36 +4648,42 @@
 
         function getShopRenderKey() {
           var rep = getRepairInfo();
-          var affTal = false;
+          var upgBits =
+            (CONFIG.weapons[state.weaponLevel + 1] && state.gold >= CONFIG.weapons[state.weaponLevel + 1].cost ? '1' : '0') +
+            (CONFIG.walls[state.wallLevel + 1] && state.gold >= CONFIG.walls[state.wallLevel + 1].cost ? '1' : '0') +
+            (rep.missing > 0 && state.gold >= rep.cost ? '1' : '0') +
+            (CONFIG.archerLevels[state.archerLevel + 1] && state.gold >= CONFIG.archerLevels[state.archerLevel + 1].cost ? '1' : '0') +
+            (CONFIG.tarLevels[state.tarLevel + 1] && state.gold >= CONFIG.tarLevels[state.tarLevel + 1].cost ? '1' : '0') +
+            (!state.nameUnlocked && state.gold >= CONFIG.nameTagCost ? '1' : '0');
+          var talBits = '';
           for (var ti = 0; ti < CONFIG.talents.length; ti++) {
             var tal = CONFIG.talents[ti];
-            if (!hasTalent(tal.id) && isTalentUnlocked(tal) && state.gold >= tal.cost) { affTal = true; break; }
+            talBits += (!hasTalent(tal.id) && isTalentUnlocked(tal) && state.gold >= tal.cost) ? '1' : '0';
           }
-          var affTr = false;
+          var trBits = '';
           for (var tri = 0; tri < CONFIG.treasury.length; tri++) {
             var tr = CONFIG.treasury[tri];
-            if (!hasTreasury(tr.id) && state.gold >= tr.cost) { affTr = true; break; }
+            trBits += (!hasTreasury(tr.id) && state.gold >= tr.cost) ? '1' : '0';
           }
-          var flags =
-            (state.gold >= (CONFIG.weapons[state.weaponLevel + 1] ? CONFIG.weapons[state.weaponLevel + 1].cost : 1e9) ? 'W' : '') +
-            (state.gold >= (CONFIG.walls[state.wallLevel + 1] ? CONFIG.walls[state.wallLevel + 1].cost : 1e9) ? 'L' : '') +
-            (rep.missing > 0 && state.gold >= rep.cost ? 'R' : '') +
-            (state.gold >= (CONFIG.archerLevels[state.archerLevel + 1] ? CONFIG.archerLevels[state.archerLevel + 1].cost : 1e9) ? 'A' : '') +
-            (state.gold >= (CONFIG.tarLevels[state.tarLevel + 1] ? CONFIG.tarLevels[state.tarLevel + 1].cost : 1e9) ? 'T' : '') +
-            (!state.nameUnlocked && state.gold >= CONFIG.nameTagCost ? 'N' : '') +
-            (affTal ? 'K' : '') +
-            (affTr ? 'Y' : '');
+          var wardBits = '';
+          for (var si = 0; si < SLOT_ORDER.length; si++) {
+            var slot = SLOT_ORDER[si];
+            var list = CONFIG.WARDROBE_CATALOG[slot];
+            for (var wi = 0; wi < list.length; wi++) {
+              wardBits += (state.ownedItems[slot].indexOf(list[wi].id) === -1 && state.gold >= list[wi].cost) ? '1' : '0';
+            }
+          }
           var talentKey = Object.keys(state.talents || {}).sort().join(',');
           var treasuryKey = Object.keys(state.treasury || {}).sort().join(',');
           return [
             activeShopTab, activeTalentTree, selectedTalentId,
-            state.gold, state.weaponLevel, state.wallLevel,
+            state.weaponLevel, state.wallLevel,
             state.archerLevel, state.tarLevel, rep.missing, rep.cost,
             state.nameUnlocked ? 1 : 0, state.gameOver ? 1 : 0,
             state.ownedItems.head.length, state.ownedItems.outfit.length,
             state.ownedItems.face.length, state.ownedItems.prop.length,
             state.equipped.head, state.equipped.outfit, state.equipped.face, state.equipped.prop,
-            talentKey, treasuryKey, flags
+            talentKey, treasuryKey, upgBits, talBits, trBits, wardBits
           ].join('|');
         }
 
@@ -4875,6 +4904,12 @@
             warnEl.className = 'ptk-talent-req is-warn';
             warnEl.textContent = 'Note: Requires Archer Tower Lv1+ (Towers tab) to fire.';
             detail.appendChild(warnEl);
+          }
+          if ((selTal.id === 'chunky-gravy' || selTal.id === 'flaming-croutons') && state.tarLevel === 0) {
+            var tarWarnEl = document.createElement('div');
+            tarWarnEl.className = 'ptk-talent-req is-warn';
+            tarWarnEl.textContent = 'Note: Requires Tar Brazier Lv1+ (Towers tab) to deploy tar.';
+            detail.appendChild(tarWarnEl);
           }
 
           el.shopBody.appendChild(detail);
