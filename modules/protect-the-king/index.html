@@ -633,79 +633,6 @@
         box-shadow: 0 0 0 2px var(--accent-soft);
       }
 
-      .ptk-overlay {
-        position: absolute;
-        inset: 0;
-        z-index: 30;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        padding: 12px;
-        background: rgba(10, 12, 18, 0.78);
-      }
-
-      .ptk-overlay[hidden] {
-        display: none;
-      }
-
-      .ptk-gameover-card {
-        display: flex;
-        flex-direction: column;
-        align-items: center;
-        text-align: center;
-        gap: 10px;
-        max-width: 330px;
-        padding: 20px 24px;
-        border-radius: var(--radius);
-        border: 1px solid rgba(248, 81, 73, 0.42);
-        background: rgba(20, 24, 31, 0.96);
-        box-shadow: 0 18px 42px rgba(0, 0, 0, 0.6);
-      }
-
-      .ptk-gameover-card h2 {
-        margin: 0;
-        font-size: 18px;
-        color: var(--danger);
-        letter-spacing: 0.02em;
-      }
-
-      .ptk-gameover-stats {
-        font-family: var(--font-mono);
-        font-size: 12px;
-        color: var(--text);
-      }
-
-      .ptk-gameover-quote {
-        margin: 0;
-        font-size: 12.5px;
-        color: var(--text-muted);
-        font-style: italic;
-        line-height: 1.45;
-      }
-
-      .ptk-overlay-actions {
-        display: flex;
-        flex-wrap: wrap;
-        justify-content: center;
-        gap: 6px;
-        margin-top: 2px;
-      }
-
-      .ptk-victory-card {
-        border-color: rgba(245, 201, 76, 0.5);
-      }
-
-      .ptk-victory-card h2 {
-        color: #f5c94c;
-      }
-
-      .ptk-farm-note {
-        font-size: 11px;
-        color: var(--text-muted);
-        margin: 0;
-        line-height: 1.35;
-      }
-
       @media (max-width: 480px) {
         .ptk-hud {
           top: 6px;
@@ -849,31 +776,6 @@
           <div id="shop-body" class="ptk-shop-body"></div>
         </div>
       </div>
-
-      <div id="gameover-overlay" class="ptk-overlay" hidden>
-        <div class="ptk-gameover-card">
-          <h2>The Fence Fell!</h2>
-          <div id="gameover-stats" class="ptk-gameover-stats"></div>
-          <p id="gameover-quote" class="ptk-gameover-quote"></p>
-          <p class="ptk-farm-note">Your gold, upgrades, and wardrobe are safe.</p>
-          <div class="ptk-overlay-actions">
-            <button type="button" id="btn-farm-prev" class="ptk-btn ptk-btn-play">Farm Prev Wave</button>
-            <button type="button" id="btn-try-again" class="ptk-btn">Reset Run</button>
-          </div>
-        </div>
-      </div>
-
-      <div id="victory-overlay" class="ptk-overlay" hidden>
-        <div class="ptk-gameover-card ptk-victory-card">
-          <h2>Campaign Cleared!</h2>
-          <div id="victory-stats" class="ptk-gameover-stats"></div>
-          <p id="victory-quote" class="ptk-gameover-quote"></p>
-          <div class="ptk-overlay-actions">
-            <button type="button" id="btn-enter-endless" class="ptk-btn ptk-btn-play">Endless Mode (W21+)</button>
-            <button type="button" id="btn-victory-shop" class="ptk-btn">Pause &amp; Shop</button>
-          </div>
-        </div>
-      </div>
     </main>
 
     <script src="../../shell/bridge.js"></script>
@@ -960,9 +862,10 @@
           },
           economy: {
             startGold: 15,
-            goldScalePerWave: 1.12,
-            hpScalePerWave: 1.19,
-            dmgScalePerWave: 1.07,
+            goldScalePerWave: 1.07,
+            hpScalePerWave: 1.135,
+            endlessHpScalePerWave: 1.19,
+            dmgScalePerWave: 1.055,
             endlessCountPerWave: 0.7,
             waveBonusRatio: 0.20,
             tarSlowCap: 0.45,
@@ -1119,11 +1022,11 @@
             'boss'
           ],
           enemies: {
-            footman: { name: 'Footman', hp: 24, speed: 28, damage: 6, attackCd: 1.20, gold: 3, armor: 0.0, slowResist: 0.0, radius: 10, color: '#cf6f68', accent: '#8c3f3b' },
+            footman: { name: 'Footman', hp: 24, speed: 28, damage: 6, attackCd: 1.20, gold: 2, armor: 0.0, slowResist: 0.0, radius: 10, color: '#cf6f68', accent: '#8c3f3b' },
             runner:  { name: 'Runner',  hp: 11, speed: 53, damage: 3, attackCd: 0.95, gold: 2, armor: 0.0, slowResist: 0.0, radius: 8,  color: '#e8a656', accent: '#9c6324' },
-            brute:   { name: 'Brute',   hp: 108, speed: 13, damage: 11, attackCd: 1.50, gold: 8, armor: 0.15, slowResist: 0.0, radius: 14, color: '#976cb5', accent: '#56376b' },
-            ram:     { name: 'Siege Ram', hp: 156, speed: 10, damage: 21, attackCd: 2.00, gold: 14, armor: 0.15, slowResist: 0.50, radius: 16, color: '#946f4c', accent: '#543b24' },
-            boss:    { name: 'Warlord', hp: 480, speed: 8.5, damage: 22, attackCd: 1.85, gold: 36, armor: 0.20, slowResist: 0.50, radius: 21, color: '#df5555', accent: '#f5c94c' }
+            brute:   { name: 'Brute',   hp: 108, speed: 13, damage: 11, attackCd: 1.50, gold: 9, armor: 0.15, slowResist: 0.0, radius: 14, color: '#976cb5', accent: '#56376b' },
+            ram:     { name: 'Siege Ram', hp: 156, speed: 10, damage: 21, attackCd: 2.00, gold: 15, armor: 0.15, slowResist: 0.50, radius: 16, color: '#946f4c', accent: '#543b24' },
+            boss:    { name: 'Warlord', hp: 480, speed: 8.5, damage: 22, attackCd: 1.85, gold: 35, armor: 0.20, slowResist: 0.50, radius: 21, color: '#df5555', accent: '#f5c94c' }
           },
           bubbleDurationSec: 4.5,
           autosaveIntervalSec: 1.5,
@@ -1381,17 +1284,7 @@
           tabDefenses: document.getElementById('tab-defenses'),
           tabTowers: document.getElementById('tab-towers'),
           tabWardrobe: document.getElementById('tab-wardrobe'),
-          shopBody: document.getElementById('shop-body'),
-          gameoverOverlay: document.getElementById('gameover-overlay'),
-          gameoverStats: document.getElementById('gameover-stats'),
-          gameoverQuote: document.getElementById('gameover-quote'),
-          farmPrevBtn: document.getElementById('btn-farm-prev'),
-          tryAgainBtn: document.getElementById('btn-try-again'),
-          victoryOverlay: document.getElementById('victory-overlay'),
-          victoryStats: document.getElementById('victory-stats'),
-          victoryQuote: document.getElementById('victory-quote'),
-          enterEndlessBtn: document.getElementById('btn-enter-endless'),
-          victoryShopBtn: document.getElementById('btn-victory-shop')
+          shopBody: document.getElementById('shop-body')
         };
 
         var ctx = el.canvas.getContext('2d');
@@ -1574,7 +1467,7 @@
           if (!raw || typeof raw !== 'object') return null;
           var type = CONFIG.enemies[raw.type] ? raw.type : 'footman';
           var spec = CONFIG.enemies[type];
-          var maxHp = clamp(raw.maxHp, 1, 50000, spec.hp);
+          var maxHp = clamp(raw.maxHp, 1, 1000000000, spec.hp);
           return {
             id: Math.max(1, Math.floor(clamp(raw.id, 1, 1e9, 1))),
             type: type,
@@ -1583,10 +1476,10 @@
             hp: clamp(raw.hp, 1, maxHp, maxHp),
             maxHp: maxHp,
             speed: clamp(raw.speed, 4, 150, spec.speed),
-            damage: clamp(raw.damage, 1, 500, spec.damage),
+            damage: clamp(raw.damage, 1, 1000000, spec.damage),
             attackCd: clamp(raw.attackCd, 0.2, 5, spec.attackCd),
             attackTimer: clamp(raw.attackTimer, 0, 5, 0.4),
-            gold: Math.max(1, Math.floor(clamp(raw.gold, 1, 5000, spec.gold))),
+            gold: Math.max(1, Math.floor(clamp(raw.gold, 1, 10000000, spec.gold))),
             armor: clamp(raw.armor, 0, 0.75, spec.armor),
             slowResist: clamp(typeof raw.slowResist === 'number' ? raw.slowResist : spec.slowResist, 0, 0.9, spec.slowResist || 0),
             radius: spec.radius,
@@ -1661,7 +1554,7 @@
           var clean = {
             wave: wave,
             bestWave: bestWave,
-            gold: Math.floor(clamp(raw.gold, 0, 999999, CONFIG.economy.startGold)),
+            gold: Math.floor(clamp(raw.gold, 0, 999999999, CONFIG.economy.startGold)),
             wallHp: wasDefeated ? maxHp : migratedWallHp,
             weaponLevel: Math.floor(clamp(raw.weaponLevel, 0, CONFIG.weapons.length - 1, 0)),
             wallLevel: wallLevel,
@@ -1674,7 +1567,7 @@
             respawnTimer: clamp(raw.respawnTimer, 0, CONFIG.economy.farmRespawnSec, 0),
             waveInProgress: wasDefeated ? false : Boolean(raw.waveInProgress),
             waveArchetype: CONFIG.waveArchetypes[raw.waveArchetype] ? raw.waveArchetype : defaultArch,
-            waveEnemyGold: Math.max(1, Math.floor(clamp(raw.waveEnemyGold, 1, 999999, 15))),
+            waveEnemyGold: Math.max(1, Math.floor(clamp(raw.waveEnemyGold, 1, 999999999, 15))),
             campaignCleared: Boolean(raw.campaignCleared) || bestWave > CONFIG.campaignWaves,
             endlessMode: Boolean(raw.endlessMode) || wave > CONFIG.campaignWaves,
             victoryBanner: Boolean(raw.victoryBanner),
@@ -1991,7 +1884,8 @@
           var spec = CONFIG.enemies[type] || CONFIG.enemies.footman;
           var arch = CONFIG.waveArchetypes[state.waveArchetype] || getWaveArchetype(state.wave);
           var w = Math.max(1, state.wave);
-          var hpScale = Math.pow(CONFIG.economy.hpScalePerWave, w - 1);
+          var hpScale = Math.pow(CONFIG.economy.hpScalePerWave, Math.min(w, CONFIG.campaignWaves) - 1)
+            * Math.pow(CONFIG.economy.endlessHpScalePerWave, Math.max(0, w - CONFIG.campaignWaves));
           if (type === 'boss' && typeof arch.bossHpMult === 'number') {
             hpScale *= arch.bossHpMult;
           }
@@ -2186,8 +2080,8 @@
             var idx = Math.floor((cleared / 2 - 1) % CONFIG.KING_EVENTS.length);
             state.pendingEvent = CONFIG.KING_EVENTS[idx].id;
             state.lastEventWave = cleared;
-            state.userPaused = true;
-          } else if (!state.autoNextWave) {
+          }
+          if (!state.autoNextWave) {
             state.userPaused = true;
           } else {
             beginWave();
@@ -2308,24 +2202,36 @@
           }
 
           for (var z = state.tarZones.length - 1; z >= 0; z--) {
-            var zone = state.tarZones[z];
-            zone.remaining -= dt;
-            if (zone.remaining <= 0) { state.tarZones.splice(z, 1); continue; }
+            state.tarZones[z].remaining -= dt;
+            if (state.tarZones[z].remaining <= 0) state.tarZones.splice(z, 1);
+          }
+          if (state.tarZones.length > 0) {
             for (var ei = state.enemies.length - 1; ei >= 0; ei--) {
               var en = state.enemies[ei];
-              if (Math.abs(en.x - zone.x) <= zone.radius) {
-                var effectiveSlow = Math.min(CONFIG.economy.tarSlowCap, zone.slow) * (1 - (en.slowResist || 0));
+              var maxDps = 0;
+              var maxSlow = 0;
+              for (var zi = 0; zi < state.tarZones.length; zi++) {
+                var zone = state.tarZones[zi];
+                if (Math.abs(en.x - zone.x) <= zone.radius) {
+                  var effectiveSlow = Math.min(CONFIG.economy.tarSlowCap, zone.slow) * (1 - (en.slowResist || 0));
+                  if (effectiveSlow > maxSlow) maxSlow = effectiveSlow;
+                  if (zone.dps > maxDps) maxDps = zone.dps;
+                }
+              }
+              if (maxDps > 0 || maxSlow > 0) {
                 en.slowTimer = Math.max(en.slowTimer, 0.25);
-                en.slowFactor = Math.max(en.slowFactor, effectiveSlow);
-                en.hp -= zone.dps * dt;
-                if (en.hp <= 0) {
-                  state.gold += en.gold;
-                  addFloatText(en.x, en.y - en.radius * 2, '+' + en.gold + 'g', '#f5c94c', true);
-                  spawnParticles(en.x, en.y - en.radius, CONFIG.enemies[en.type].color, en.type === 'boss' ? 22 : 9, 'splinter');
-                  if (en.type === 'boss') addShake(5.5);
-                  sfxCoin();
-                  if (state.focusEnemyId === en.id) state.focusEnemyId = null;
-                  state.enemies.splice(ei, 1);
+                en.slowFactor = Math.max(en.slowFactor, maxSlow);
+                if (maxDps > 0) {
+                  en.hp -= maxDps * (1 - (en.armor || 0)) * dt;
+                  if (en.hp <= 0) {
+                    state.gold += en.gold;
+                    addFloatText(en.x, en.y - en.radius * 2, '+' + en.gold + 'g', '#f5c94c', true);
+                    spawnParticles(en.x, en.y - en.radius, CONFIG.enemies[en.type].color, en.type === 'boss' ? 22 : 9, 'splinter');
+                    if (en.type === 'boss') addShake(5.5);
+                    sfxCoin();
+                    if (state.focusEnemyId === en.id) state.focusEnemyId = null;
+                    state.enemies.splice(ei, 1);
+                  }
                 }
               }
             }
@@ -3192,32 +3098,53 @@
             'oo...oo'
           ],
           brute: [
-            '..oooooooo..',
-            '.oAAAAAAAAo.',
-            'oACCeeCCAACo',
-            'oCCCCCCCCCCo',
-            'oCCAAAAAACC' + 'o',
-            'oCCCCCCCCCCo',
-            '.oCCC..CCCo.',
-            '.oooo..oooo.'
+            '....ooooooo....',
+            '...oAAAAAAAo...',
+            '..oACCCCCCCAo..',
+            '..oACeCCeCCAo..',
+            '.ooACCCCCCCCAoo',
+            'oAAoCCCCCCCCoAo',
+            'oACoCCCCCCCCoCo',
+            'oACoAAAAAAAAoCo',
+            'oCCoCCCCCCCCoCo',
+            '.ooACCCCCCCCAoo',
+            '..oCCCC..CCCCo.',
+            '..oAAAA..AAAAo.',
+            '..ooooo..ooooo.'
           ],
           ram: [
-            'ooooooooooooo',
-            'oAAAAACCCCCCo',
-            'oAAAAACCCCCCo',
-            'ooowwCCCwwwoo',
-            '...oo...oo...'
+            '.....ooooooooooooo...',
+            '....oCCCCCCCCCCCCCo..',
+            '...oCCAAAAAAAAAAACCo.',
+            '..oCCCCCCCCCCCCCCCCCo',
+            'ooowwAAAAAAAAAAAAAAAo',
+            'ogowwCCCCCCCCCCCCCCCo',
+            'ooowwAAAAAAAAAAAAAAAo',
+            '..oowwooooooooooowwoo',
+            '...oAAo.........oAAo.',
+            '...owwo.........owwo.',
+            '....oo...........oo..'
           ],
           boss: [
-            '.o.o..o.o..',
-            '.ogoggggo..',
-            '.oCCCCCCo..',
-            'oACeCCeCAo.',
-            'oCCCCCCCCo.',
-            'oCCAAAACCo.',
-            'oCCCCCCCCo.',
-            '.oCC..CCo..',
-            '.ooo..ooo..'
+            '..oo...o..oo..o...oo..',
+            '.oAAo.ogooggoggo.oAAo.',
+            '.oCAo.oggggggggo.oACo.',
+            '..oCCoogggAAgggooCCo..',
+            '...oCCoCCCCCCCCoCCo...',
+            '...oCCoCeeCCeeCoCCo...',
+            '...oCCoCCCCCCCCoCCo...',
+            '..ooCCoCAAAAACCoCCoo..',
+            '.oAAAAoCCCCCCCCoAAAAo.',
+            'oACCCCooCCCCCCooCCCCAo',
+            'oACCCCooAAAAAAooCCCCAo',
+            'oACCCCoCCCCCCCCoCCCCAo',
+            'oACCCCoggggggggoCCCCAo',
+            '.oAAAAoCCCCCCCCoAAAAo.',
+            '..oooo.oCCooCCo.oooo..',
+            '.......oCCooCCo.......',
+            '.......oAAooAAo.......',
+            '.......oAAooAAo.......',
+            '.......ooo..ooo.......'
           ]
         };
 
@@ -3727,9 +3654,6 @@
             el.pauseBadge.hidden = false;
           } else el.pauseBadge.hidden = true;
 
-          el.gameoverOverlay.hidden = true;
-          el.victoryOverlay.hidden = true;
-
           syncEventBar();
           renderShop(false);
           updateBadge();
@@ -3830,28 +3754,6 @@
           say(ch.line, { sticky: isSimPaused() });
           sfxCoin(); saveState(); syncUI(); render(true);
         }
-        function farmPrevWave(autoTriggered) {
-          var prevWave = Math.max(1, state.wave - 1);
-          state.wave = prevWave;
-          state.wallHp = getWallSpec().maxHp;
-          state.enemies = [];
-          state.projectiles = [];
-          state.tarZones = [];
-          state.spawnQueue = [];
-          state.focusEnemyId = null;
-          state.waveInProgress = false;
-          state.gameOver = false;
-          state.farmLoops = (state.farmLoops || 0) + 1;
-          lastLowHpWarned = false;
-          particles = []; floatTexts = []; anim.shakeMag = 0;
-          state.userPaused = false;
-          say(autoTriggered
-            ? 'Tactical retreat to W' + prevWave + '! Farming gold safely.'
-            : 'Stepped back to W' + prevWave + '. Wall patched, upgrades intact!', { sticky: false });
-          beginWave();
-          if (!autoTriggered) sfxClick();
-          saveState(); syncUI(); syncLoop();
-        }
         function pushHighestWave() {
           if (state.wave >= state.bestWave) return;
           state.wave = state.bestWave;
@@ -3866,17 +3768,11 @@
           state.waveInProgress = false;
           lastLowHpWarned = false;
           if (state.wave > CONFIG.campaignWaves) state.endlessMode = true;
+          state.userPaused = false;
           say('Pushing forward to Wave ' + state.wave + '! Wish me luck!', { sticky: false });
           beginWave();
           sfxClick();
           saveState(); syncUI(); syncLoop();
-        }
-        function enterEndlessMode(shouldPause) {
-          state.victoryBanner = false;
-          state.endlessMode = true;
-          state.userPaused = Boolean(shouldPause);
-          if (!shouldPause && !state.waveInProgress) beginWave();
-          sfxClick(); saveState(); syncUI(); syncLoop();
         }
         function resetRunKeepWardrobe() {
           el.confirmBar.hidden = true;
@@ -3969,10 +3865,6 @@
         el.confirmCancel.addEventListener('click', function () { el.confirmBar.hidden = true; });
         el.confirmRun.addEventListener('click', resetRunKeepWardrobe);
         el.confirmWipe.addEventListener('click', wipeAll);
-        el.farmPrevBtn.addEventListener('click', function () { farmPrevWave(false); });
-        el.tryAgainBtn.addEventListener('click', resetRunKeepWardrobe);
-        el.enterEndlessBtn.addEventListener('click', function () { enterEndlessMode(false); });
-        el.victoryShopBtn.addEventListener('click', function () { enterEndlessMode(true); setShopOpen(true); });
         el.eventA.addEventListener('click', function () { chooseEventOption('a'); });
         el.eventB.addEventListener('click', function () { chooseEventOption('b'); });
         el.eventDismiss.addEventListener('click', function () { state.pendingEvent = null; saveState(); syncUI(); render(true); });
