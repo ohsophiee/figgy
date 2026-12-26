@@ -61,11 +61,19 @@ assets/
     base.png              # 24×28 — right-facing, uncrowned base The King (wired)
   towers/                 # All 6 tower types × 4 levels, 32×48 transparent PNGs (wired)
     alchemist-lvl1.png .. alchemist-lvl4.png
-    archer-lvl1.png    .. archer-lvl4.png
     ballista-lvl1.png  .. ballista-lvl4.png
     frost-lvl1.png     .. frost-lvl4.png
     mortar-lvl1.png    .. mortar-lvl4.png
     tar-lvl1.png       .. tar-lvl4.png
+    songbird_perch/       # Wired for internal tower key 'archer' (Lv1–Lv4 static + animated strips)
+      idle/
+        songbird_perch_lv1.png .. songbird_perch_lv4.png           # 32×48 static perch (thumbnails, talent icons, paused/silenced fallback)
+        songbird_perch_lv1_idle_4f.png .. songbird_perch_lv4_idle_4f.png # 128×48 (4× 32×48) horizontal idle bob strip
+      animations/
+        songbird_lv1_bird_anim_6f.png .. songbird_lv4_bird_anim_6f.png   # 288×48 (6× 48×48) ambient fluttering bird strip (facing right)
+        attack/
+          songbird_lv1_attack_6f.png .. songbird_lv4_attack_6f.png       # 288×48 (6× 48×48) swooping attack bird strip (facing right)
+          songbird_lv1_projectile_4f.png .. songbird_lv4_projectile_4f.png # 128×32 (4× 32×32) dropped projectile orb strip
 ```
 
 ## 4. Layout, Layering & Projectile Conventions
@@ -97,8 +105,12 @@ assets/
   - `yeet-a-goose` (*Secret P2*, `???` silhouette until unlocked): Furious flapping smaller white goose piercing down the lane (`SLAP!` + white feather bursts).
   - `orbital-toast` (*Secret P4*, `???` silhouette until unlocked): Thick vertical glowing golden sky toaster beam scorching the target cluster (`DING!`), leaving a brief charred toast ground patch (triggers `TOASTED!` on `inTar` enemies).
   - `destiny-cart` (*Secret P6*, `???` silhouette until unlocked): Glittering golden grocery cart rolling along the entire road (`pierce: 99`, knockback + golden sparks), bowling over the wave like pins.
+- **Songbird Perch (`archer` Tower) Animated Sprites & Swooping Birds:**
+  - **Perch Idle (`drawTowerSlot`):** Active, unsilenced `archer` towers animate through the 4-frame `songbird_perch_lv{1..4}_idle_4f.png` strip (`32×48` per frame, slot-offset phase) anchored bottom-center flush to `BUF_GY` (scaled cleanly on `wall` bastion slots), pausing on static `songbird_perch_lv{1..4}.png` when paused, sleeping, hidden, or silenced by HOA President Gerald (with procedural fallback if unloaded). Shop thumbnails (`makeTowerThumb`) and talent icons (`panic-volley`) use `songbird_perch_lv{1..4}.png` via `drawSpriteFitted()`.
+  - **Ambient & Swooping Songbirds (`drawAmbientSongbirds`, `drawSwoopingSongbirds`):** Each placed perch flutters 1 (Lv1–2) to 2 (Lv3–4) ambient birds (`songbird_lv{1..4}_bird_anim_6f.png`, `48×48` cells scaled crisply at integer coordinates, halting when paused/silenced). On every volley/burst/Panic Volley, transient swooping attack birds (`songbirds = []`, capped at 24, never saved) launch from the perch using `songbird_lv{1..4}_attack_6f.png` (horizontally flipped via `ctx.scale(-1, 1)` when an Outpost shoots left), arc above the target enemy, and flutter back or exit high.
+  - **Animated Dropped Payloads:** `archer` projectiles (including Ricochet Feathers and Panic Volley shots) render through the 4-frame `songbird_lv{1..4}_projectile_4f.png` strip (`32×32` cells) with a golden glint trail and an extra stepped golden feather-beam/sparkle aura at Rank 50+ (`mutated50`).
 - **Rank 50+ Absurd Tower Projectile Mutations (Purely Visual, Zero Math Change):**
-  - `archer`: Glowing golden feather-beam bolts with tiny sparkle trails.
+  - `archer`: Radiant golden feather-beam & sparkle aura framing the 4-frame Songbird payload (falling back to golden feather-beam bolts if PNGs fail to load).
   - `mortar`: Giant flaming pixel bowling balls with 3 finger holes & fire trails (also triggers `GLACIAL QUACK!` on chilled/frozen enemies).
   - `frost`: Tumbling miniature pixel refrigerators with freezer seams & frost puffs.
   - `ballista`: Spinning wooden park benches with iron armrests.
