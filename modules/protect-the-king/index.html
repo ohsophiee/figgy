@@ -351,13 +351,14 @@
         display: inline-flex;
         align-items: center;
         justify-content: center;
-        gap: 5px;
-        height: 38px;
-        padding: 0 13px;
-        border: 1.5px solid #2f3b54;
-        border-radius: 10px;
-        background: linear-gradient(180deg, rgba(38, 46, 82, 0.96) 0%, rgba(22, 28, 52, 0.96) 100%);
-        box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.11), 0 3px 8px rgba(0, 0, 0, 0.38);
+        gap: 6px;
+        height: 42px;
+        padding: 0 14px;
+        border: 1.5px solid #3c4a6b;
+        border-bottom: 3px solid #161c32;
+        border-radius: 11px;
+        background: linear-gradient(180deg, rgba(42, 51, 88, 0.97) 0%, rgba(24, 30, 56, 0.97) 100%);
+        box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14), 0 3px 8px rgba(0, 0, 0, 0.38);
         color: var(--text);
         font-family: var(--font-ui);
         font-size: 13px;
@@ -369,14 +370,16 @@
       }
 
       .ptk-hud-btn:hover:not(:disabled) {
-        background: linear-gradient(180deg, rgba(48, 58, 102, 0.98) 0%, rgba(30, 38, 70, 0.98) 100%);
+        background: linear-gradient(180deg, rgba(52, 63, 108, 0.98) 0%, rgba(32, 40, 74, 0.98) 100%);
         border-color: #f5c94c;
-        box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.16), 0 4px 10px rgba(0, 0, 0, 0.45);
+        border-bottom-color: #8f671e;
+        box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.18), 0 4px 10px rgba(0, 0, 0, 0.45);
       }
 
       .ptk-hud-btn:active:not(:disabled) {
-        transform: translateY(1px);
-        box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.4);
+        transform: translateY(2px);
+        border-bottom-width: 1px;
+        box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.42);
       }
 
       .ptk-hud-btn:focus-visible {
@@ -390,64 +393,191 @@
       }
 
       .ptk-hud-btn.ptk-btn-play {
-        min-width: 84px;
-        border-color: rgba(63, 185, 80, 0.72);
-        background: linear-gradient(180deg, rgba(28, 72, 46, 0.96) 0%, rgba(18, 46, 30, 0.96) 100%);
-        color: #6ee787;
+        min-width: 88px;
+        border-color: #46a85c;
+        border-bottom: 3px solid #1e5229;
+        background: linear-gradient(180deg, #245c38 0%, #153822 100%);
+        color: #7ee787;
       }
 
       .ptk-hud-btn.ptk-btn-play:hover:not(:disabled) {
-        background: linear-gradient(180deg, rgba(36, 92, 58, 0.98) 0%, rgba(22, 60, 38, 0.98) 100%);
+        background: linear-gradient(180deg, #2d7045 0%, #1b472b 100%);
         border-color: #7ee787;
+        border-bottom-color: #276634;
       }
 
       .ptk-hud-btn.ptk-btn-play.is-paused {
-        border-color: rgba(88, 166, 255, 0.75);
-        background: linear-gradient(180deg, rgba(28, 56, 98, 0.96) 0%, rgba(18, 36, 66, 0.96) 100%);
-        color: #79c0ff;
+        border-color: #58a6ff;
+        border-bottom: 3px solid #1f4c85;
+        background: linear-gradient(180deg, #21447a 0%, #142a4d 100%);
+        color: #8cc4ff;
+      }
+
+      .ptk-hud-btn.ptk-btn-play.is-paused:hover:not(:disabled) {
+        background: linear-gradient(180deg, #2a5699 0%, #1a3763 100%);
+        border-color: #8cc4ff;
+        border-bottom-color: #2a60a6;
       }
 
       .ptk-hud-btn.is-on {
         border-color: #79c0ff;
-        background: linear-gradient(180deg, rgba(36, 54, 96, 0.96) 0%, rgba(22, 34, 66, 0.96) 100%);
-        color: #79c0ff;
+        border-bottom: 3px solid #2b5d99;
+        background: linear-gradient(180deg, rgba(38, 58, 104, 0.97) 0%, rgba(22, 36, 68, 0.97) 100%);
+        color: #8cc4ff;
       }
 
       .ptk-hud-btn.ptk-btn-repair {
-        border-color: rgba(63, 185, 80, 0.72);
-        background: linear-gradient(180deg, rgba(24, 68, 44, 0.96) 0%, rgba(16, 44, 28, 0.96) 100%);
+        border-color: #46a85c;
+        border-bottom: 3px solid #1e5229;
+        background: linear-gradient(180deg, #215735 0%, #143620 100%);
         color: #7ee787;
       }
 
       .ptk-hud-btn.ptk-btn-repair:hover:not(:disabled) {
-        background: linear-gradient(180deg, rgba(34, 90, 58, 0.98) 0%, rgba(22, 58, 38, 0.98) 100%);
+        background: linear-gradient(180deg, #2c7045 0%, #1b472b 100%);
         border-color: #9be9a8;
+        border-bottom-color: #276634;
       }
 
       .ptk-hud-btn.ptk-btn-push {
         border-color: #f5c94c;
-        background: linear-gradient(180deg, rgba(96, 72, 20, 0.97) 0%, rgba(58, 42, 12, 0.97) 100%);
-        box-shadow: inset 0 1px 0 rgba(255, 232, 154, 0.25), 0 0 12px rgba(245, 201, 76, 0.25);
+        border-bottom: 3px solid #966b1e;
+        background: linear-gradient(180deg, #5e4714 0%, #3a2a0b 100%);
+        box-shadow: inset 0 1px 0 rgba(255, 232, 154, 0.28), 0 0 12px rgba(245, 201, 76, 0.25);
         color: #ffe89a;
       }
 
       .ptk-hud-btn.ptk-btn-push:hover:not(:disabled) {
-        background: linear-gradient(180deg, rgba(122, 92, 26, 0.98) 0%, rgba(76, 56, 16, 0.98) 100%);
+        background: linear-gradient(180deg, #755818 0%, #4a3610 100%);
         border-color: #ffe89a;
+        border-bottom-color: #a67822;
         color: #fff6d6;
+      }
+
+      .ptk-bottom-left {
+        position: absolute;
+        bottom: 10px;
+        left: 12px;
+        right: 62px;
+        z-index: 16;
+        display: flex;
+        align-items: center;
+        flex-wrap: nowrap;
+        gap: 6px;
+        pointer-events: none;
+      }
+
+      .ptk-bottom-left .ptk-hud-pill {
+        pointer-events: none;
+        max-width: 100%;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+
+      .ptk-bottom-right {
+        position: absolute;
+        bottom: 10px;
+        right: 12px;
+        z-index: 16;
+        display: flex;
+        align-items: center;
+        pointer-events: none;
+      }
+
+      .ptk-bottom-right .ptk-hud-shop {
+        pointer-events: auto;
+      }
+
+      .ptk-options-full-btn {
+        width: 100%;
+        justify-content: center;
+        height: 36px;
+        font-size: 12.5px;
+        font-weight: 700;
+      }
+
+      @keyframes ptk-farm-pulse {
+        0%, 100% {
+          opacity: 0.22;
+        }
+        50% {
+          opacity: 0.85;
+        }
+      }
+
+      @keyframes ptk-farm-dots {
+        0%, 24% {
+          content: '';
+        }
+        25%, 49% {
+          content: '.';
+        }
+        50%, 74% {
+          content: '..';
+        }
+        75%, 100% {
+          content: '...';
+        }
+      }
+
+      .ptk-farming-overlay {
+        position: absolute;
+        top: 24%;
+        left: 50%;
+        transform: translateX(-50%);
+        z-index: 14;
+        text-align: center;
+        pointer-events: none;
+        user-select: none;
+        animation: ptk-farm-pulse 3.6s ease-in-out infinite;
+      }
+
+      .ptk-farming-overlay[hidden] {
+        display: none !important;
+      }
+
+      .ptk-farming-title {
+        display: inline-block;
+        font-family: var(--font-ui);
+        font-size: 20px;
+        font-weight: 800;
+        letter-spacing: 0.04em;
+        color: #f5c94c;
+        text-shadow: 0 2px 6px rgba(10, 8, 18, 0.92), 0 0 12px rgba(10, 8, 18, 0.72);
+        white-space: nowrap;
+      }
+
+      .ptk-farming-title::after {
+        content: '...';
+        display: inline-block;
+        width: 1.2em;
+        text-align: left;
+        animation: ptk-farm-dots 2.4s steps(1, end) infinite;
+      }
+
+      .ptk-farming-sub {
+        margin-top: 3px;
+        font-family: var(--font-ui);
+        font-size: 11.5px;
+        font-weight: 600;
+        color: #e8d8b0;
+        opacity: 0.9;
+        text-shadow: 0 1px 4px rgba(10, 8, 18, 0.95);
+        white-space: nowrap;
       }
 
       .ptk-hud-pill {
         pointer-events: auto;
         display: inline-flex;
         align-items: center;
-        gap: 5px;
-        height: 38px;
-        padding: 0 12px;
+        gap: 6px;
+        height: 42px;
+        padding: 0 13px;
         border: 1.5px solid #2b354b;
-        border-radius: 10px;
+        border-bottom: 3px solid #151b2b;
+        border-radius: 11px;
         background: rgba(13, 19, 36, 0.92);
-        box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06), 0 2px 6px rgba(0, 0, 0, 0.35);
+        box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08), 0 3px 8px rgba(0, 0, 0, 0.36);
         color: var(--text);
         font-family: var(--font-mono);
         font-size: 12.5px;
@@ -456,19 +586,27 @@
         white-space: nowrap;
       }
 
+      .ptk-hud-pill.ptk-stat-wave {
+        background: rgba(16, 14, 28, 0.92);
+        border: 1.5px solid #4e3929;
+        border-bottom: 3px solid #2b1e14;
+        box-shadow: inset 0 1px 0 rgba(232, 216, 176, 0.14), 0 3px 8px rgba(0, 0, 0, 0.42);
+        color: #e8d8b0;
+        font-family: var(--font-ui);
+        font-size: 12.5px;
+        font-weight: 700;
+        letter-spacing: 0.01em;
+      }
+
       .ptk-hud-pill.ptk-stat-buff {
         background: rgba(20, 38, 68, 0.94);
         border-color: rgba(88, 166, 255, 0.65);
+        border-bottom-color: #1c3a66;
         color: #79c0ff;
       }
 
       .ptk-hud-pill.ptk-stat-farm {
-        background: rgba(62, 44, 14, 0.95);
-        border-color: #f59e0b;
-        color: #f5c94c;
-        font-size: 11.5px;
-        font-weight: 700;
-        letter-spacing: 0.04em;
+        display: none !important;
       }
 
       .ptk-hud-btn[hidden],
@@ -480,18 +618,30 @@
         display: inline-flex;
         align-items: center;
         gap: 6px;
-        height: 38px;
-        padding: 0 12px;
-        border: 1.5px solid rgba(245, 201, 76, 0.45);
-        border-radius: 10px;
-        background: rgba(13, 19, 36, 0.94);
-        box-shadow: inset 0 1px 0 rgba(255, 232, 154, 0.1), 0 2px 6px rgba(0, 0, 0, 0.35);
+        height: 42px;
+        padding: 0 13px;
+        border: 1.5px solid #a67822;
+        border-bottom: 3px solid #6d4e16;
+        border-radius: 11px;
+        background: #141122;
+        box-shadow: inset 0 1px 0 rgba(255, 232, 154, 0.16), inset 0 0 8px rgba(245, 201, 76, 0.14), 0 3px 8px rgba(0, 0, 0, 0.36);
         color: #f5c94c;
         font-family: var(--font-mono);
         font-size: 13px;
         font-weight: 700;
         line-height: 1;
         white-space: nowrap;
+      }
+
+      @keyframes ptk-shop-glow {
+        0%, 100% {
+          box-shadow: inset 0 1px 0 rgba(255, 232, 154, 0.24), 0 0 0 0 rgba(245, 201, 76, 0.0), 0 3px 8px rgba(0, 0, 0, 0.4);
+          border-color: #f5c94c;
+        }
+        50% {
+          box-shadow: inset 0 1px 0 rgba(255, 232, 154, 0.38), 0 0 14px 1px rgba(245, 201, 76, 0.55), 0 3px 8px rgba(0, 0, 0, 0.4);
+          border-color: #ffe89a;
+        }
       }
 
       .ptk-hud-shop {
@@ -501,30 +651,73 @@
         display: inline-flex;
         align-items: center;
         justify-content: center;
-        width: 40px;
-        height: 38px;
+        width: 42px;
+        height: 42px;
         padding: 0;
-        border: 1.5px solid #2f3b54;
-        border-radius: 10px;
-        background: linear-gradient(180deg, rgba(38, 46, 82, 0.96) 0%, rgba(22, 28, 52, 0.96) 100%);
-        box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.11), 0 3px 8px rgba(0, 0, 0, 0.38);
+        border: 1.5px solid #3c4a6b;
+        border-bottom: 3px solid #161c32;
+        border-radius: 11px;
+        background: linear-gradient(180deg, rgba(42, 51, 88, 0.97) 0%, rgba(24, 30, 56, 0.97) 100%);
+        box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14), 0 3px 8px rgba(0, 0, 0, 0.38);
+        color: var(--text);
+        font-family: var(--font-ui);
         cursor: pointer;
-        transition: background-color 110ms ease, border-color 110ms ease, box-shadow 110ms ease, transform 80ms ease;
+        white-space: nowrap;
+        transition: background-color 110ms ease, border-color 110ms ease, box-shadow 110ms ease, color 110ms ease, transform 80ms ease;
       }
 
-      .ptk-hud-shop:hover {
-        background: linear-gradient(180deg, rgba(48, 58, 102, 0.98) 0%, rgba(30, 38, 70, 0.98) 100%);
+      .ptk-hud-shop:hover:not(:disabled) {
+        background: linear-gradient(180deg, rgba(52, 63, 108, 0.98) 0%, rgba(32, 40, 74, 0.98) 100%);
         border-color: #f5c94c;
-        box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.16), 0 4px 10px rgba(0, 0, 0, 0.45);
+        border-bottom-color: #8f671e;
+        box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.18), 0 4px 10px rgba(0, 0, 0, 0.45);
       }
 
-      .ptk-hud-shop:active {
-        transform: translateY(1px);
+      .ptk-hud-shop:active:not(:disabled) {
+        transform: translateY(2px);
+        border-bottom-width: 1px;
+        box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.42);
       }
 
       .ptk-hud-shop.is-on {
-        background: linear-gradient(180deg, rgba(48, 58, 102, 0.98) 0%, rgba(30, 38, 70, 0.98) 100%);
+        background: linear-gradient(180deg, rgba(52, 63, 108, 0.98) 0%, rgba(32, 40, 74, 0.98) 100%);
         border-color: #f5c94c;
+        border-bottom-color: #a67822;
+      }
+
+      .ptk-hud-shop.ptk-hud-shop-primary {
+        width: auto;
+        padding: 0 15px;
+        gap: 7px;
+        font-size: 13.5px;
+        font-weight: 800;
+        letter-spacing: 0.01em;
+        color: #ffe89a;
+        border: 1.5px solid #f5c94c;
+        border-bottom: 3px solid #a67822;
+        background: linear-gradient(180deg, #3c3118 0%, #241c10 100%);
+        box-shadow: inset 0 1px 0 rgba(255, 232, 154, 0.24), 0 3px 8px rgba(0, 0, 0, 0.42);
+      }
+
+      .ptk-hud-shop.ptk-hud-shop-primary:hover:not(:disabled) {
+        background: linear-gradient(180deg, #4f3f1d 0%, #302514 100%);
+        border-color: #ffe89a;
+        border-bottom-color: #b58529;
+        color: #fff6d6;
+      }
+
+      .ptk-hud-shop.ptk-hud-shop-primary.is-on {
+        background: linear-gradient(180deg, #57451f 0%, #342815 100%);
+        border-color: #ffe89a;
+        border-bottom-color: #a67822;
+      }
+
+      .ptk-hud-shop.ptk-hud-shop-primary.has-afford {
+        animation: ptk-shop-glow 2s ease-in-out infinite;
+      }
+
+      .ptk-hud-shop-label {
+        line-height: 1;
       }
 
       .ptk-hud-shop:focus-visible {
@@ -4181,27 +4374,63 @@
 
         .ptk-hud-btn,
         .ptk-hud-pill {
-          height: 32px;
-          padding: 0 9px;
-          border-radius: 9px;
+          height: 36px;
+          padding: 0 10px;
+          border-radius: 10px;
           font-size: 11.5px;
         }
 
         .ptk-hud-btn.ptk-btn-play {
-          min-width: 70px;
+          min-width: 72px;
         }
 
         .ptk-hud-gold {
-          height: 32px;
-          padding: 0 9px;
-          border-radius: 9px;
+          height: 36px;
+          padding: 0 10px;
+          border-radius: 10px;
           font-size: 11.5px;
         }
 
         .ptk-hud-shop {
-          width: 34px;
+          width: 36px;
+          height: 36px;
+          border-radius: 10px;
+        }
+
+        .ptk-hud-shop.ptk-hud-shop-primary {
+          width: 38px;
+          padding: 0;
+          gap: 0;
+        }
+
+        .ptk-hud-shop-label {
+          display: none;
+        }
+
+        .ptk-bottom-left {
+          bottom: 8px;
+          left: 8px;
+          right: 52px;
+          gap: 5px;
+        }
+
+        .ptk-bottom-right {
+          bottom: 8px;
+          right: 8px;
+        }
+
+        .ptk-hud-pill.ptk-stat-wave {
           height: 32px;
-          border-radius: 9px;
+          padding: 0 10px;
+          font-size: 11.5px;
+        }
+
+        .ptk-farming-title {
+          font-size: 17px;
+        }
+
+        .ptk-farming-sub {
+          font-size: 10.5px;
         }
 
         .ptk-shop-backdrop {
@@ -4216,17 +4445,16 @@
 
       <div class="ptk-top-layer">
         <div class="ptk-hud-row">
-          <div class="ptk-hud-left" aria-label="Wave controls and status">
+          <div class="ptk-hud-left" aria-label="Playback and wave actions">
             <button type="button" id="btn-play" class="ptk-hud-btn ptk-btn-play is-paused">Play</button>
             <button type="button" id="btn-speed" class="ptk-hud-btn" title="Toggle simulation speed (1x / 2x / 3x Dev)">1x</button>
-            <span id="stat-wave" class="ptk-hud-pill">W1 · Scout</span>
             <button type="button" id="btn-repair-hud" class="ptk-hud-btn ptk-btn-repair" hidden></button>
-            <span id="stat-farm" class="ptk-hud-pill ptk-stat-farm" title="Farming Mode: loops this wave until you exit and advance." hidden>FARMING</span>
             <button type="button" id="btn-push" class="ptk-hud-btn ptk-btn-push" hidden></button>
             <span id="stat-buff" class="ptk-hud-pill ptk-stat-buff" hidden></span>
+            <span id="stat-farm" class="ptk-hud-pill ptk-stat-farm" hidden>FARMING</span>
           </div>
 
-          <div class="ptk-hud" aria-label="Gold, Shop, and Options">
+          <div class="ptk-hud" aria-label="Gold and Shop">
             <div id="hud-gold" class="ptk-hud-gold" aria-live="polite">
               <svg class="ptk-px-icon" viewBox="0 0 8 8" width="15" height="15" shape-rendering="crispEdges" aria-hidden="true">
                 <rect x="2" y="0" width="4" height="1" fill="#14161f" />
@@ -4246,19 +4474,8 @@
               </svg>
               <span id="stat-gold">10g</span>
             </div>
-            <button type="button" id="btn-bestiary" class="ptk-hud-shop" aria-label="Open Wanted Posters Bestiary" title="Wanted Posters" aria-expanded="false">
-              <svg class="ptk-px-icon" viewBox="0 0 12 12" width="20" height="20" shape-rendering="crispEdges" aria-hidden="true">
-                <rect x="1" y="1" width="10" height="10" fill="#14161f" />
-                <rect x="2" y="2" width="8" height="8" fill="#d9c298" />
-                <rect x="2" y="2" width="8" height="1" fill="#f0dfb8" />
-                <rect x="3" y="3" width="6" height="1" fill="#9c3b36" />
-                <rect x="4" y="5" width="4" height="3" fill="#14161f" />
-                <rect x="5" y="6" width="2" height="1" fill="#f5c94c" />
-                <rect x="3" y="9" width="6" height="1" fill="#7b5b3e" />
-              </svg>
-            </button>
-            <button type="button" id="btn-shop" class="ptk-hud-shop" aria-label="Open Shop" title="Shop" aria-expanded="false">
-              <svg class="ptk-px-icon" viewBox="0 0 12 12" width="20" height="20" shape-rendering="crispEdges" aria-hidden="true">
+            <button type="button" id="btn-shop" class="ptk-hud-shop ptk-hud-shop-primary" aria-label="Open Shop" title="Shop" aria-expanded="false">
+              <svg class="ptk-px-icon" viewBox="0 0 12 12" width="22" height="22" shape-rendering="crispEdges" aria-hidden="true">
                 <rect x="1" y="1" width="10" height="1" fill="#14161f" />
                 <rect x="0" y="2" width="1" height="3" fill="#14161f" />
                 <rect x="11" y="2" width="1" height="3" fill="#14161f" />
@@ -4277,28 +4494,8 @@
                 <rect x="2" y="8" width="8" height="1" fill="#a67f5a" />
                 <rect x="1" y="10" width="10" height="1" fill="#14161f" />
               </svg>
+              <span class="ptk-hud-shop-label">Shop</span>
               <span id="shop-dot" class="ptk-shop-dot" hidden></span>
-            </button>
-            <button type="button" id="btn-options" class="ptk-hud-shop" aria-label="Open Options" title="Options" aria-expanded="false">
-              <svg class="ptk-px-icon" viewBox="0 0 12 12" width="20" height="20" shape-rendering="crispEdges" aria-hidden="true">
-                <rect x="5" y="0" width="2" height="2" fill="#14161f" />
-                <rect x="5" y="10" width="2" height="2" fill="#14161f" />
-                <rect x="0" y="5" width="2" height="2" fill="#14161f" />
-                <rect x="10" y="5" width="2" height="2" fill="#14161f" />
-                <rect x="2" y="2" width="8" height="8" fill="#14161f" />
-                <rect x="1" y="4" width="10" height="4" fill="#14161f" />
-                <rect x="4" y="1" width="4" height="10" fill="#14161f" />
-                <rect x="5" y="1" width="2" height="10" fill="#93a2b3" />
-                <rect x="1" y="5" width="10" height="2" fill="#93a2b3" />
-                <rect x="3" y="3" width="6" height="6" fill="#93a2b3" />
-                <rect x="3" y="3" width="2" height="1" fill="#d3dce6" />
-                <rect x="5" y="1" width="2" height="1" fill="#d3dce6" />
-                <rect x="1" y="5" width="1" height="1" fill="#d3dce6" />
-                <rect x="3" y="8" width="6" height="1" fill="#606d7d" />
-                <rect x="8" y="4" width="1" height="4" fill="#606d7d" />
-                <rect x="4" y="4" width="4" height="4" fill="#14161f" />
-                <rect x="5" y="5" width="2" height="2" fill="#0b1122" />
-              </svg>
             </button>
           </div>
         </div>
@@ -4319,6 +4516,54 @@
         </div>
 
         <div id="pause-badge" class="ptk-pause-badge" hidden></div>
+      </div>
+
+      <div id="farming-overlay" class="ptk-farming-overlay" aria-live="polite" hidden>
+        <div class="ptk-farming-title">Farming Mode</div>
+        <div class="ptk-farming-sub">Exit using the button at the top</div>
+      </div>
+
+      <div class="ptk-bottom-left" aria-label="Wave status">
+        <span id="stat-wave" class="ptk-hud-pill ptk-stat-wave">Wave 1 — Squirrel Scouts</span>
+      </div>
+
+      <div class="ptk-bottom-right" aria-label="Settings">
+        <button type="button" id="btn-options" class="ptk-hud-shop" aria-label="Open Options" title="Options" aria-expanded="false">
+          <svg class="ptk-px-icon" viewBox="0 0 16 16" width="20" height="20" shape-rendering="crispEdges" aria-hidden="true">
+            <!-- 8 separated teeth (cardinal + diagonal) -->
+            <rect x="7" y="0" width="2" height="3" fill="#93a2b3" />
+            <rect x="7" y="0" width="2" height="1" fill="#d3dce6" />
+            <rect x="7" y="13" width="2" height="3" fill="#606d7d" />
+            <rect x="7" y="13" width="2" height="1" fill="#93a2b3" />
+            <rect x="0" y="7" width="3" height="2" fill="#93a2b3" />
+            <rect x="0" y="7" width="2" height="1" fill="#d3dce6" />
+            <rect x="13" y="7" width="3" height="2" fill="#606d7d" />
+            <rect x="13" y="7" width="2" height="1" fill="#93a2b3" />
+            <rect x="2" y="2" width="2" height="2" fill="#d3dce6" />
+            <rect x="3" y="3" width="2" height="2" fill="#93a2b3" />
+            <rect x="12" y="2" width="2" height="2" fill="#93a2b3" />
+            <rect x="11" y="3" width="2" height="2" fill="#606d7d" />
+            <rect x="2" y="12" width="2" height="2" fill="#93a2b3" />
+            <rect x="3" y="11" width="2" height="2" fill="#606d7d" />
+            <rect x="12" y="12" width="2" height="2" fill="#606d7d" />
+            <rect x="11" y="11" width="2" height="2" fill="#606d7d" />
+            <!-- Circular gear ring -->
+            <rect x="6" y="3" width="4" height="10" fill="#93a2b3" />
+            <rect x="3" y="6" width="10" height="4" fill="#93a2b3" />
+            <rect x="4" y="4" width="8" height="8" fill="#93a2b3" />
+            <!-- Subtle top-left bevel & bottom-right shade -->
+            <rect x="6" y="3" width="4" height="1" fill="#d3dce6" />
+            <rect x="4" y="4" width="3" height="1" fill="#d3dce6" />
+            <rect x="3" y="6" width="1" height="2" fill="#d3dce6" />
+            <rect x="6" y="12" width="4" height="1" fill="#606d7d" />
+            <rect x="9" y="11" width="3" height="1" fill="#606d7d" />
+            <rect x="12" y="8" width="1" height="2" fill="#606d7d" />
+            <!-- Crisp center hole -->
+            <rect x="6" y="6" width="4" height="4" fill="#14161f" />
+            <rect x="7" y="6" width="2" height="4" fill="#0b1122" />
+            <rect x="6" y="7" width="4" height="2" fill="#0b1122" />
+          </svg>
+        </button>
       </div>
 
       <div id="options-backdrop" class="ptk-shop-backdrop" hidden>
@@ -4345,6 +4590,11 @@
                 <button type="button" id="btn-autobuy" class="ptk-btn" aria-pressed="false" title="Automatically buy +1 rank of the cheapest pinned Tower, King weapon, or Wall every 0.5s">Auto-Buy: OFF</button>
               </div>
               <div class="ptk-options-note">Farming Mode loops the safe wave even when Auto-next is ON. When Auto-farm is ON, breaches skip the defeat popup and enter Farming Mode automatically. Pin items with ★ Auto in the Shop for AFK Auto-Buy.</div>
+            </div>
+
+            <div class="ptk-options-section">
+              <span class="ptk-options-section-title">Collection</span>
+              <button type="button" id="btn-bestiary" class="ptk-btn ptk-options-full-btn" aria-label="Open Wanted Posters Bestiary" aria-expanded="false">Wanted Posters (Bestiary)</button>
             </div>
 
             <div class="ptk-options-section">
@@ -6663,6 +6913,7 @@
           pushBtn: document.getElementById('btn-push'),
           statWave: document.getElementById('stat-wave'),
           statFarm: document.getElementById('stat-farm'),
+          farmingOverlay: document.getElementById('farming-overlay'),
           statGold: document.getElementById('stat-gold'),
           statBuff: document.getElementById('stat-buff'),
           bestiaryBtn: document.getElementById('btn-bestiary'),
@@ -18910,6 +19161,18 @@
           el.bestiaryBody.appendChild(grid);
         }
 
+        function syncFarmingOverlay() {
+          if (!el.farmingOverlay) return;
+          var modalOpen = Boolean(
+            defeatModalOpen ||
+            offlineModalOpen ||
+            (el.shopBackdrop && !el.shopBackdrop.hidden) ||
+            (el.optionsBackdrop && !el.optionsBackdrop.hidden) ||
+            (el.bestiaryBackdrop && !el.bestiaryBackdrop.hidden)
+          );
+          el.farmingOverlay.hidden = !state.farmingMode || modalOpen;
+        }
+
         function setBestiaryOpen(open) {
           if (!el.bestiaryBackdrop || !el.bestiaryBtn) return;
           if (open) {
@@ -18920,6 +19183,7 @@
           el.bestiaryBackdrop.hidden = !open;
           el.bestiaryBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
           el.bestiaryBtn.classList.toggle('is-on', open);
+          syncFarmingOverlay();
         }
 
         function setOptionsOpen(open) {
@@ -18931,6 +19195,7 @@
             if (!el.shopBackdrop.hidden) setShopOpen(false);
             if (el.bestiaryBackdrop && !el.bestiaryBackdrop.hidden) setBestiaryOpen(false);
           }
+          syncFarmingOverlay();
         }
 
         function setShopOpen(open) {
@@ -18943,6 +19208,7 @@
           el.shopBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
           el.shopBtn.classList.toggle('is-on', open);
           if (open) renderShop(true);
+          syncFarmingOverlay();
           render(true);
         }
 
@@ -18970,10 +19236,11 @@
           syncShopControls();
 
           var arch = CONFIG.waveArchetypes[state.waveArchetype] || getWaveArchetype(state.wave);
-          var waveLabel = 'W' + state.wave + ' \u00b7 ' + arch.label + (state.wave > CONFIG.campaignWaves ? ' \u221e' : '');
+          var waveLabel = 'Wave ' + state.wave + ' \u2014 ' + arch.name + (state.wave > CONFIG.campaignWaves ? ' \u221e' : '');
           el.statWave.textContent = waveLabel;
           el.statWave.title = arch.name + (state.farmingMode ? ' (Farming)' : '') + (state.wave > CONFIG.campaignWaves ? ' \u00b7 Endless Mode' : ' \u00b7 Campaign');
-          el.statFarm.hidden = !state.farmingMode;
+          if (el.statFarm) el.statFarm.hidden = true;
+          syncFarmingOverlay();
           el.statGold.textContent = formatGold(state.gold);
           el.shopGold.textContent = formatGold(state.gold);
 
@@ -19020,7 +19287,9 @@
             el.statBuff.hidden = false;
           } else el.statBuff.hidden = true;
 
-          el.shopDot.hidden = !canAffordAnythingNew();
+          var shopCanAfford = canAffordAnythingNew();
+          el.shopDot.hidden = !shopCanAfford;
+          if (el.shopBtn) el.shopBtn.classList.toggle('has-afford', shopCanAfford);
 
           if (state.respawnTimer > 0) {
             el.respawnBarText.textContent = 'Wall breached! Recovering in ' + Math.ceil(state.respawnTimer) + 's \u2192 Farming W' + Math.max(1, state.wave - 1) + ' (gold & upgrades kept).';
@@ -19072,7 +19341,9 @@
           sfxClick();
           syncShopControls();
           renderShop(true);
-          el.shopDot.hidden = !canAffordAnythingNew();
+          var shopCanAfford = canAffordAnythingNew();
+          el.shopDot.hidden = !shopCanAfford;
+          if (el.shopBtn) el.shopBtn.classList.toggle('has-afford', shopCanAfford);
         }
 
         function toggleGlobalAutoBuy() {
