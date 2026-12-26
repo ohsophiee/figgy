@@ -3204,16 +3204,6 @@
         color: #fde68a;
         margin-top: 1px;
       }
-      .ptk-mastery-placeholder-banner {
-        padding: 18px 12px;
-        border-radius: 10px;
-        border: 1px dashed #334155;
-        background: rgba(15, 23, 42, 0.5);
-        color: #cbd5e1;
-        text-align: center;
-        font-size: 11px;
-        font-weight: 600;
-      }
 
       .ptk-talent-lock-banner {
         padding: 5px 8px;
@@ -4860,7 +4850,7 @@
               </div>
               <div class="ptk-options-row">
                 <span class="ptk-options-label">AFK Auto-Buy</span>
-                <button type="button" id="btn-autobuy" class="ptk-btn" aria-pressed="false" title="Automatically buy +1 rank of the cheapest pinned Tower, King weapon, or Wall every 0.5s">Auto-Buy: OFF</button>
+                <button type="button" id="btn-autobuy" class="ptk-btn" aria-pressed="false" title="Automatically buy +1 rank of the cheapest pinned Tower, King Mastery, or Wall every 0.5s">Auto-Buy: OFF</button>
               </div>
               <div class="ptk-options-note">Farming Mode loops the safe wave even when Auto-next is ON. When Auto-farm is ON, breaches skip the defeat popup and enter Farming Mode automatically. Pin items with ★ Auto in the Shop for AFK Auto-Buy.</div>
             </div>
@@ -5129,7 +5119,7 @@
             { id: 'honk-armada', name: 'Honk Armada', desc: 'Land 500 Yeet-a-Goose Cannon slaps on squirrels.', secret: false, clue: '', progressKey: 'gooseSlaps', target: 500, iconCode: 'goose' },
             { id: 'glacial-quack-chef', name: 'Glacial Quack Chef', desc: 'Trigger 25 GLACIAL QUACK! elemental combos.', secret: false, clue: '', progressKey: 'glacialQuacks', target: 25, iconCode: 'ice' },
             { id: 'toasted-perfection', name: 'Toasted to Perfection', desc: 'Trigger 25 TOASTED! elemental combos.', secret: false, clue: '', progressKey: 'toastedBursts', target: 25, iconCode: 'toast' },
-            { id: 'chain-reaction', name: 'Chain Reaction', desc: 'Chain a 5-enemy Overkill Spill from a single shot.', secret: false, clue: '', progressKey: 'maxOverkillChain', target: 5, iconCode: 'bolt' },
+            { id: 'chain-reaction', name: 'Chain Reaction', desc: 'Chain a 2-enemy Overkill Spill from a single shot.', secret: false, clue: '', progressKey: 'maxOverkillChain', target: 2, iconCode: 'bolt' },
             { id: 'barely-standing', name: 'Barely Standing', desc: 'Defeat a Boss while your Wall HP is under 5%.', secret: false, clue: '', progressKey: 'bossLowHpKills', target: 1, iconCode: 'shield' },
             { id: 'first-abdication', name: 'First Abdication', desc: 'Abdicate and claim your first Prestige Crown (P1).', secret: false, clue: '', progressKey: 'prestigeLevel', target: 1, iconCode: 'crown' },
             { id: 'dual-path-scholar', name: 'Dual-Path Scholar', desc: 'Learn both sibling talents in the same tier (P1+).', secret: false, clue: '', progressKey: 'dualPathCount', target: 1, iconCode: 'book' },
@@ -5236,13 +5226,13 @@
             parapetY: 162
           },
           economy: {
-            startGold: 110,
-            goldScalePerWave: 1.105,
-            hpScalePerWave: 1.20,
+            startGold: 60,
+            goldScalePerWave: 1.095,
+            hpScalePerWave: 1.19,
             endlessHpScalePerWave: 1.22,
-            dmgScalePerWave: 1.07,
+            dmgScalePerWave: 1.085,
             endlessCountPerWave: 0.7,
-            waveBonusRatio: 0.15,
+            waveBonusRatio: 0.12,
             tarSlowCap: 0.45,
             tarSlowTalentCap: 0.60,
             farmRespawnSec: 4.0,
@@ -5261,7 +5251,7 @@
             goldMultBase: 1.85,
             rankCostDiscountBase: 0.88,
             rankCostDiscountFloor: 0.20,
-            startGoldBase: 110,
+            startGoldBase: 60,
             startGoldMultBase: 3.0,
             crowns: [
               { minP: 0,  title: 'Uncrowned Waterfowl',    flavor: 'No prestige crown yet. Just pure goose audacity and a butter knife.' },
@@ -5374,8 +5364,8 @@
               name: 'Tactical Butter Knife',
               animTag: 'Wing-Slash + Butter Pats',
               unlockCost: 0,
-              baseDamage: 9,
-              baseCooldown: 0.88,
+              baseDamage: 6,
+              baseCooldown: 1.02,
               projectileSpeed: 295,
               splashRadius: 0,
               gravity: 40,
@@ -5388,12 +5378,12 @@
               augment: {
                 name: 'Heated Butter Knife',
                 cost: 2500,
-                dmgMult: 2.25,
+                dmgMult: 1.65,
                 popText: 'SIZZLE!',
                 dotDpsRatio: 0.45,
                 dotSec: 3.0,
                 flavor: 'Spread at 400 degrees of sheer waterfowl hostility.',
-                desc: '2.25x DMG, orange-gold glowing blade, and applies sizzling butter burn DoT (SIZZLE!).'
+                desc: '1.65x DMG, orange-gold glowing blade, and applies sizzling butter burn DoT (SIZZLE!).'
               }
             },
             {
@@ -5401,7 +5391,7 @@
               name: 'Sonic Honk Megaphone',
               animTag: 'Piercing HONK! Rings',
               unlockCost: 750,
-              baseDamage: 18,
+              baseDamage: 11,
               baseCooldown: 1.05,
               projectileSpeed: 315,
               splashRadius: 0,
@@ -5415,11 +5405,11 @@
               augment: {
                 name: 'Feedback Loop Megaphone',
                 cost: 4500,
-                dmgMult: 2.25,
+                dmgMult: 1.65,
                 popText: 'HONK!!',
                 bonusPierce: 2,
                 flavor: 'Now audible from three HOA districts away.',
-                desc: '2.25x DMG, double concentric golden sound rings, and +2 pierce (HONK!!).'
+                desc: '1.65x DMG, double concentric golden sound rings, and +2 pierce (HONK!!).'
               }
             },
             {
@@ -5427,7 +5417,7 @@
               name: 'Bread Slingshot',
               animTag: 'Tumbling Loaf + Crumbs',
               unlockCost: 4500,
-              baseDamage: 36,
+              baseDamage: 22,
               baseCooldown: 0.72,
               projectileSpeed: 355,
               splashRadius: 16,
@@ -5441,13 +5431,13 @@
               augment: {
                 name: 'Garlic Bread Catapult',
                 cost: 22000,
-                dmgMult: 2.25,
+                dmgMult: 1.65,
                 popText: 'CRUNCH!',
                 bonusSplash: 14,
                 slowFactor: 0.20,
                 slowSec: 2.0,
                 flavor: 'Vampires and squirrels alike fear the herb butter.',
-                desc: '2.25x DMG, wider garlic-crumb splash that slows hit foes 20% for 2s (CRUNCH!).'
+                desc: '1.65x DMG, wider garlic-crumb splash that slows hit foes 20% for 2s (CRUNCH!).'
               }
             },
             {
@@ -5455,7 +5445,7 @@
               name: 'Brass Chaos Bell',
               animTag: 'CLANG! AoE Notes',
               unlockCost: 25000,
-              baseDamage: 72,
+              baseDamage: 42,
               baseCooldown: 1.12,
               projectileSpeed: 270,
               splashRadius: 34,
@@ -5471,13 +5461,13 @@
               augment: {
                 name: 'Cathedral Doom Bell',
                 cost: 120000,
-                dmgMult: 2.25,
+                dmgMult: 1.65,
                 popText: 'BONG!!',
                 splashMult: 1.40,
                 stunSec: 0.55,
                 bossStunSec: 0.20,
                 flavor: 'Subtlety was never in the royal budget.',
-                desc: '2.25x DMG, +40% AoE radius, and longer micro-stun shockwaves (BONG!!).'
+                desc: '1.65x DMG, +40% AoE radius, and longer micro-stun shockwaves (BONG!!).'
               }
             },
             {
@@ -5485,7 +5475,7 @@
               name: 'Baguette Launcher',
               animTag: 'Heavy Crust Artillery',
               unlockCost: 150000,
-              baseDamage: 155,
+              baseDamage: 90,
               baseCooldown: 1.18,
               projectileSpeed: 335,
               splashRadius: 42,
@@ -5500,13 +5490,13 @@
               augment: {
                 name: 'Artisan Sourdough Cannon',
                 cost: 650000,
-                dmgMult: 2.25,
+                dmgMult: 1.65,
                 popText: 'CRUST!',
                 bonusKnockback: 8,
                 shrapnelCount: 3,
                 shrapnelDmgRatio: 0.40,
                 flavor: 'Certified organic, locally sourced, structurally lethal.',
-                desc: '2.25x DMG, impact bursts into 3 crusty shrapnel sparks + heavier knockback (CRUST!).'
+                desc: '1.65x DMG, impact bursts into 3 crusty shrapnel sparks + heavier knockback (CRUST!).'
               }
             },
             {
@@ -5514,7 +5504,7 @@
               name: 'Plunger Crossbow',
               animTag: 'Sticky Head Plunger',
               unlockCost: 900000,
-              baseDamage: 340,
+              baseDamage: 195,
               baseCooldown: 0.92,
               projectileSpeed: 430,
               splashRadius: 0,
@@ -5531,14 +5521,14 @@
               augment: {
                 name: 'Industrial Suction Crossbow',
                 cost: 3800000,
-                dmgMult: 2.25,
+                dmgMult: 1.65,
                 popText: 'THWOP!',
                 stunSec: 1.1,
                 bossStunSec: 0.40,
                 plungerSec: 6.0,
                 wallDmgReduction: 0.45,
                 flavor: 'Commercial-grade grip for maximum rodent embarrassment.',
-                desc: '2.25x DMG, oversized red plunger, -45% wall DMG debuff + 1.1s stun (THWOP!).'
+                desc: '1.65x DMG, oversized red plunger, -45% wall DMG debuff + 1.1s stun (THWOP!).'
               }
             },
             {
@@ -5546,7 +5536,7 @@
               name: 'Explosive Rubber Duck Trebuchet',
               animTag: 'SQUEAK! Confetti Bomb',
               unlockCost: 6000000,
-              baseDamage: 760,
+              baseDamage: 420,
               baseCooldown: 1.32,
               projectileSpeed: 300,
               splashRadius: 58,
@@ -5561,13 +5551,13 @@
               augment: {
                 name: 'Bath-Bomb Duck Trebuchet',
                 cost: 25000000,
-                dmgMult: 2.25,
+                dmgMult: 1.65,
                 popText: 'SQUEAK!!',
                 bonusSplash: 16,
                 slowFactor: 0.25,
                 slowSec: 2.5,
                 flavor: 'Lavender-scented devastation at terminal velocity.',
-                desc: '2.25x DMG, foamy bath-bomb splash slows 25% + bigger confetti blast (SQUEAK!!).'
+                desc: '1.65x DMG, foamy bath-bomb splash slows 25% + bigger confetti blast (SQUEAK!!).'
               }
             },
             {
@@ -5575,7 +5565,7 @@
               name: 'The Royal Rake',
               animTag: 'Bouncing Chaos Rake',
               unlockCost: 45000000,
-              baseDamage: 1750,
+              baseDamage: 950,
               baseCooldown: 0.96,
               projectileSpeed: 390,
               splashRadius: 20,
@@ -5590,11 +5580,11 @@
               augment: {
                 name: 'Golden Lawn-Care Rake',
                 cost: 180000000,
-                dmgMult: 2.25,
+                dmgMult: 1.65,
                 popText: 'CHAOS!',
                 bonusBounce: 2,
                 flavor: 'Solid 24-karat tines for premium yard carnage.',
-                desc: '2.25x DMG, +2 extra bounces, and golden glint trails (CHAOS!).'
+                desc: '1.65x DMG, +2 extra bounces, and golden glint trails (CHAOS!).'
               }
             },
             {
@@ -5603,7 +5593,7 @@
               animTag: 'Flapping SLAP! Pierce',
               requiresPrestige: 2,
               unlockCost: 250000000,
-              baseDamage: 4200,
+              baseDamage: 2200,
               baseCooldown: 1.02,
               projectileSpeed: 375,
               splashRadius: 0,
@@ -5618,11 +5608,11 @@
               augment: {
                 name: 'Cobra-Chicken Squadron',
                 cost: 1000000000,
-                dmgMult: 2.25,
+                dmgMult: 1.65,
                 popText: 'DOUBLE SLAP!',
                 extraGeese: 1,
                 flavor: 'Two geese enter, zero acorns leave.',
-                desc: '2.25x DMG and launches 2 flapping geese in tight formation (DOUBLE SLAP!).'
+                desc: '1.65x DMG and launches 2 flapping geese in tight formation (DOUBLE SLAP!).'
               }
             },
             {
@@ -5631,7 +5621,7 @@
               animTag: 'Sky Toaster Beam',
               requiresPrestige: 4,
               unlockCost: 2500000000,
-              baseDamage: 11000,
+              baseDamage: 5800,
               baseCooldown: 1.24,
               projectileSpeed: 420,
               splashRadius: 58,
@@ -5647,13 +5637,13 @@
               augment: {
                 name: 'Dark-Roast Orbital Array',
                 cost: 10000000000,
-                dmgMult: 2.25,
+                dmgMult: 1.65,
                 popText: 'CHARRED!',
                 bonusSplash: 20,
                 dotDpsRatio: 0.55,
                 dotSec: 3.6,
                 flavor: 'Burned to a crisp from geosynchronous brunch orbit.',
-                desc: '2.25x DMG, wider beam + stronger lingering charred-toast DoT (CHARRED!).'
+                desc: '1.65x DMG, wider beam + stronger lingering charred-toast DoT (CHARRED!).'
               }
             },
             {
@@ -5662,7 +5652,7 @@
               animTag: 'Lane-Bowling Cart',
               requiresPrestige: 6,
               unlockCost: 25000000000,
-              baseDamage: 28000,
+              baseDamage: 15000,
               baseCooldown: 1.38,
               projectileSpeed: 345,
               splashRadius: 0,
@@ -5678,11 +5668,11 @@
               augment: {
                 name: 'Turbo Costco Cart',
                 cost: 100000000000,
-                dmgMult: 2.25,
+                dmgMult: 1.65,
                 popText: 'CLEANUP!',
                 bonusKnockback: 18,
                 flavor: 'Bulk-sized momentum with zero brakes and a squeaky wheel.',
-                desc: '2.25x DMG, blazing gold wheel trails + massive knockback (CLEANUP!).'
+                desc: '1.65x DMG, blazing gold wheel trails + massive knockback (CLEANUP!).'
               }
             }
           ],
@@ -5712,7 +5702,7 @@
               wallRange: 480,
               levels: [
                 null,
-                { name: 'Watch Post', cost: 90, damage: 6, cooldown: 1.10, volleys: 1 },
+                { name: 'Watch Post', cost: 85, damage: 7, cooldown: 1.00, volleys: 1 },
                 { name: 'Archer Loft', cost: 185, damage: 10, cooldown: 0.94, volleys: 1 },
                 { name: 'Twin Quiver', cost: 370, damage: 14, cooldown: 0.82, volleys: 2 },
                 { name: 'Sky Barrage', cost: 690, damage: 21, cooldown: 0.70, volleys: 2 }
@@ -5728,7 +5718,7 @@
               wallRange: 360,
               levels: [
                 null,
-                { name: 'Tar Pot', cost: 110, slow: 0.26, dps: 4, radius: 38, duration: 4.2, cooldown: 4.6 },
+                { name: 'Tar Pot', cost: 100, slow: 0.26, dps: 4, radius: 38, duration: 4.2, cooldown: 4.6 },
                 { name: 'Pitch Cauldron', cost: 225, slow: 0.33, dps: 7, radius: 44, duration: 4.8, cooldown: 4.2 },
                 { name: 'Ember Brazier', cost: 410, slow: 0.39, dps: 10, radius: 50, duration: 5.2, cooldown: 3.8 },
                 { name: 'Dragon Oil', cost: 710, slow: 0.45, dps: 14, radius: 56, duration: 5.8, cooldown: 3.4 }
@@ -5746,7 +5736,7 @@
               heavyBonus: 1.25,
               levels: [
                 null,
-                { name: 'Stone Mortar', cost: 150, damage: 22, cooldown: 2.35, splashRadius: 34 },
+                { name: 'Stone Mortar', cost: 135, damage: 22, cooldown: 2.35, splashRadius: 34 },
                 { name: 'Iron Bombard', cost: 290, damage: 36, cooldown: 2.15, splashRadius: 40 },
                 { name: 'Siege Howitzer', cost: 530, damage: 58, cooldown: 1.95, splashRadius: 46 },
                 { name: 'Royal Earthshaker', cost: 920, damage: 90, cooldown: 1.75, splashRadius: 54 }
@@ -5762,7 +5752,7 @@
               wallRange: 420,
               levels: [
                 null,
-                { name: 'Ice Obelisk', cost: 120, damage: 7, cooldown: 1.55, slow: 0.22, slowDur: 2.5 },
+                { name: 'Ice Obelisk', cost: 110, damage: 7, cooldown: 1.55, slow: 0.22, slowDur: 2.5 },
                 { name: 'Frost Spire', cost: 245, damage: 12, cooldown: 1.40, slow: 0.22, slowDur: 2.5 }
               ],
               branches: {
@@ -5800,7 +5790,7 @@
               wallRange: 360,
               levels: [
                 null,
-                { name: 'Apothecary Bench', cost: 135, damage: 5, cooldown: 2.40, acidShred: 0.10, acidDur: 4.0, acidMaxStacks: 1, hasteBonus: 0.12, hasteDur: 3.0 },
+                { name: 'Apothecary Bench', cost: 125, damage: 5, cooldown: 2.40, acidShred: 0.10, acidDur: 4.0, acidMaxStacks: 1, hasteBonus: 0.12, hasteDur: 3.0 },
                 { name: 'Bubbling Lab', cost: 270, damage: 8, cooldown: 2.15, acidShred: 0.12, acidDur: 4.5, acidMaxStacks: 2, hasteBonus: 0.16, hasteDur: 3.5 }
               ],
               branches: {
@@ -5838,7 +5828,7 @@
               wallRange: 500,
               levels: [
                 null,
-                { name: 'Wood Ballista', cost: 110, damage: 11, cooldown: 1.45, pierce: 3, knockback: 0, critChance: 0, critMult: 1.8, heavyBonus: 1 },
+                { name: 'Wood Ballista', cost: 100, damage: 11, cooldown: 1.45, pierce: 3, knockback: 0, critChance: 0, critMult: 1.8, heavyBonus: 1 },
                 { name: 'Iron Ballista', cost: 225, damage: 17, cooldown: 1.30, pierce: 3, knockback: 0, critChance: 0, critMult: 1.8, heavyBonus: 1 }
               ],
               branches: {
@@ -5984,30 +5974,30 @@
             'boss'
           ],
           enemies: {
-            footman:  { name: 'Squirrel',             hp: 45,  speed: 28,  damage: 6,  attackCd: 1.20, gold: 2,  armor: 0.0,  slowResist: 0.0,  radius: 13, color: '#b5673b', accent: '#753c1e', moveStyle: 'march', unlockWave: 1, crime: 'Petty birdseed larceny & aggressive chittering.' },
-            runner:   { name: 'Zippy Squirrel',       hp: 22,  speed: 53,  damage: 3,  attackCd: 0.95, gold: 2,  armor: 0.0,  slowResist: 0.0,  radius: 10, color: '#d99b4e', accent: '#945f22', moveStyle: 'march', unlockWave: 2, crime: '14 counts of espresso-fueled jaywalking.' },
-            hopper:   { name: 'Springy Squirrel',     hp: 41,  speed: 29,  damage: 5,  attackCd: 1.15, gold: 3,  armor: 0.0,  slowResist: 0.15, radius: 12, color: '#e07a38', accent: '#994314', moveStyle: 'hop', unlockWave: 3, crime: 'Unlicensed pogo-sticking over royal tar.' },
-            shielder: { name: 'Acorn-Shell Squirrel', hp: 115, speed: 17,  damage: 8,  attackCd: 1.35, gold: 6,  armor: 0.42, slowResist: 0.25, radius: 15, color: '#6e472b', accent: '#3e2412', moveStyle: 'march', unlockWave: 4, crime: 'Illegal possession of military-grade nutwear.' },
-            brute:    { name: 'Chonky Squirrel',      hp: 144, speed: 13,  damage: 11, attackCd: 1.50, gold: 9,  armor: 0.15, slowResist: 0.0,  radius: 18, color: '#8f8b96', accent: '#55525e', moveStyle: 'march', unlockWave: 4, crime: 'Ate an entire picnic basket (including the basket).' },
-            burrower: { name: 'Tunnel Squirrel',      hp: 62,  speed: 25,  damage: 7,  attackCd: 1.15, gold: 5,  armor: 0.10, slowResist: 0.20, radius: 12, color: '#9a7f67', accent: '#5e4938', moveStyle: 'burrow', unlockWave: 6, crime: 'Digging beneath the royal lawn without a permit.' },
-            ram:      { name: 'Flying Squirrel',      hp: 188, speed: 10,  damage: 21, attackCd: 2.00, gold: 15, armor: 0.15, slowResist: 0.50, radius: 17, color: '#a37b56', accent: '#61452d', flying: true, moveStyle: 'glide', unlockWave: 7, crime: 'Violating castle airspace without a tail-beacon.' },
-            swooper:  { name: 'Acrobat Squirrel',     hp: 86,  speed: 24,  damage: 11, attackCd: 1.35, gold: 8,  armor: 0.05, slowResist: 0.35, radius: 14, color: '#5f8f96', accent: '#35555b', flying: true, moveStyle: 'swoop', unlockWave: 7, crime: 'Showboating & reckless aerial corkscrewing.' },
-            sapper:   { name: 'Pine-Cone Sapper',     hp: 55,  speed: 31,  damage: 24, attackCd: 1.00, gold: 7,  armor: 0.0,  slowResist: 0.10, radius: 13, color: '#c94d3b', accent: '#7a2318', moveStyle: 'dash', sapper: true, unlockWave: 8, crime: 'Sparkling pine-cone pyrotechnics near dry timber.' },
-            boss:     { name: 'Mega Squirrel',        hp: 580, speed: 8.5, damage: 22, attackCd: 1.85, gold: 35, armor: 0.20, slowResist: 0.50, radius: 26, color: '#9c5230', accent: '#5c2b16', ranged: true, throwRange: 135, projStyle: 'acorn', boss: true, moveStyle: 'march', unlockWave: 5, crime: 'Grand acorn artillery & general monarch intimidation.' },
+            footman:  { name: 'Squirrel',             hp: 45,  speed: 28,  damage: 6,  attackCd: 1.20, gold: 1,  armor: 0.0,  slowResist: 0.0,  radius: 13, color: '#b5673b', accent: '#753c1e', moveStyle: 'march', unlockWave: 1, crime: 'Petty birdseed larceny & aggressive chittering.' },
+            runner:   { name: 'Zippy Squirrel',       hp: 22,  speed: 53,  damage: 3,  attackCd: 0.95, gold: 1,  armor: 0.0,  slowResist: 0.0,  radius: 10, color: '#d99b4e', accent: '#945f22', moveStyle: 'march', unlockWave: 2, crime: '14 counts of espresso-fueled jaywalking.' },
+            hopper:   { name: 'Springy Squirrel',     hp: 41,  speed: 29,  damage: 5,  attackCd: 1.15, gold: 2,  armor: 0.0,  slowResist: 0.15, radius: 12, color: '#e07a38', accent: '#994314', moveStyle: 'hop', unlockWave: 3, crime: 'Unlicensed pogo-sticking over royal tar.' },
+            shielder: { name: 'Acorn-Shell Squirrel', hp: 115, speed: 17,  damage: 8,  attackCd: 1.35, gold: 3,  armor: 0.42, slowResist: 0.25, radius: 15, color: '#6e472b', accent: '#3e2412', moveStyle: 'march', unlockWave: 4, crime: 'Illegal possession of military-grade nutwear.' },
+            brute:    { name: 'Chonky Squirrel',      hp: 144, speed: 13,  damage: 11, attackCd: 1.50, gold: 4,  armor: 0.15, slowResist: 0.0,  radius: 18, color: '#8f8b96', accent: '#55525e', moveStyle: 'march', unlockWave: 4, crime: 'Ate an entire picnic basket (including the basket).' },
+            burrower: { name: 'Tunnel Squirrel',      hp: 62,  speed: 25,  damage: 7,  attackCd: 1.15, gold: 2,  armor: 0.10, slowResist: 0.20, radius: 12, color: '#9a7f67', accent: '#5e4938', moveStyle: 'burrow', unlockWave: 6, crime: 'Digging beneath the royal lawn without a permit.' },
+            ram:      { name: 'Flying Squirrel',      hp: 188, speed: 10,  damage: 21, attackCd: 2.00, gold: 6,  armor: 0.15, slowResist: 0.50, radius: 17, color: '#a37b56', accent: '#61452d', flying: true, moveStyle: 'glide', unlockWave: 7, crime: 'Violating castle airspace without a tail-beacon.' },
+            swooper:  { name: 'Acrobat Squirrel',     hp: 86,  speed: 24,  damage: 11, attackCd: 1.35, gold: 4,  armor: 0.05, slowResist: 0.35, radius: 14, color: '#5f8f96', accent: '#35555b', flying: true, moveStyle: 'swoop', unlockWave: 7, crime: 'Showboating & reckless aerial corkscrewing.' },
+            sapper:   { name: 'Pine-Cone Sapper',     hp: 55,  speed: 31,  damage: 24, attackCd: 1.00, gold: 3,  armor: 0.0,  slowResist: 0.10, radius: 13, color: '#c94d3b', accent: '#7a2318', moveStyle: 'dash', sapper: true, unlockWave: 8, crime: 'Sparkling pine-cone pyrotechnics near dry timber.' },
+            boss:     { name: 'Mega Squirrel',        hp: 580, speed: 8.5, damage: 22, attackCd: 1.85, gold: 18, armor: 0.20, slowResist: 0.50, radius: 26, color: '#9c5230', accent: '#5c2b16', ranged: true, throwRange: 135, projStyle: 'acorn', boss: true, moveStyle: 'march', unlockWave: 5, crime: 'Grand acorn artillery & general monarch intimidation.' },
             // 8 New Comedy Escalation Enemies (W12+)
-            trenchcoat:    { name: 'Three Squirrels in a Trenchcoat', hp: 98,  speed: 22,  damage: 9,  attackCd: 1.25, gold: 10, armor: 0.05, slowResist: 0.10, radius: 16, color: '#a89274', accent: '#6e5c45', moveStyle: 'march', splitInto: 'runner', splitCount: 3, unlockWave: 12, crime: 'Impersonating a tall adult to buy R-rated acorns.' },
-            skater:        { name: 'Kickflip Squirrel',               hp: 70,  speed: 44,  damage: 7,  attackCd: 1.05, gold: 8,  armor: 0.0,  slowResist: 0.30, radius: 13, color: '#4ea8de', accent: '#276591', moveStyle: 'skate', unlockWave: 14, crime: 'Tax evasion & reckless skateboarding over wet tar.' },
-            balloonist:    { name: 'Party Balloon Squirrel',          hp: 92,  speed: 19,  damage: 10, attackCd: 1.30, gold: 10, armor: 0.0,  slowResist: 0.25, radius: 14, color: '#e06c9f', accent: '#8c355c', flying: true, hoverHeight: 38, moveStyle: 'balloon', unlockWave: 16, crime: 'Stole 3 helium balloons from a toddler birthday party.' },
-            bard:          { name: 'Acorn Lute Squirrel',             hp: 84,  speed: 23,  damage: 6,  attackCd: 1.30, gold: 11, armor: 0.05, slowResist: 0.15, radius: 13, color: '#d49a3a', accent: '#7c5318', moveStyle: 'march', bardAuraCd: 2.5, bardRadius: 92, bardSpeedMult: 1.20, bardBuffDur: 2.0, unlockWave: 18, crime: 'Playing Wonderwall on an acorn lute at 3 AM.' },
-            'cart-rush':   { name: 'Runaway Shopping Cart',           hp: 174, speed: 34,  damage: 16, attackCd: 1.25, gold: 16, armor: 0.18, slowResist: 0.65, radius: 17, color: '#94a3b8', accent: '#475569', moveStyle: 'dash', confettiKill: true, unlockWave: 24, crime: 'Squeaky-wheel grand theft & aisle-seven drifting.' },
-            'raccoon-tank':{ name: 'Trash-Panda Tank',                hp: 288, speed: 12,  damage: 18, attackCd: 1.65, gold: 24, armor: 0.48, slowResist: 0.45, radius: 19, color: '#7c8594', accent: '#434a54', moveStyle: 'march', spawnYell: 'MY GARBAGE!', unlockWave: 28, crime: 'Operating an unregistered duct-taped cardboard tank.' },
-            'traitor-goose':{ name: 'Canada Goose Defector',          hp: 132, speed: 22,  damage: 14, attackCd: 1.45, gold: 18, armor: 0.10, slowResist: 0.20, radius: 15, color: '#8d7b68', accent: '#272a34', ranged: true, throwRange: 115, projStyle: 'bread', kingBonusMult: 1.5, moveStyle: 'march', unlockWave: 32, crime: 'High treason, sunglasses indoors, & weaponized sourdough.' },
-            drone:         { name: 'Delivery-Drone Squirrel',         hp: 150, speed: 30,  damage: 15, attackCd: 1.35, gold: 19, armor: 0.12, slowResist: 0.40, radius: 15, color: '#38bdf8', accent: '#1e5b82', flying: true, hoverHeight: 28, moveStyle: 'glide', unlockWave: 36, crime: 'Same-day air-dropping contraband acorns onto the wall.' },
+            trenchcoat:    { name: 'Three Squirrels in a Trenchcoat', hp: 98,  speed: 22,  damage: 9,  attackCd: 1.25, gold: 5,  armor: 0.05, slowResist: 0.10, radius: 16, color: '#a89274', accent: '#6e5c45', moveStyle: 'march', splitInto: 'runner', splitCount: 3, unlockWave: 12, crime: 'Impersonating a tall adult to buy R-rated acorns.' },
+            skater:        { name: 'Kickflip Squirrel',               hp: 70,  speed: 44,  damage: 7,  attackCd: 1.05, gold: 4,  armor: 0.0,  slowResist: 0.30, radius: 13, color: '#4ea8de', accent: '#276591', moveStyle: 'skate', unlockWave: 14, crime: 'Tax evasion & reckless skateboarding over wet tar.' },
+            balloonist:    { name: 'Party Balloon Squirrel',          hp: 92,  speed: 19,  damage: 10, attackCd: 1.30, gold: 5,  armor: 0.0,  slowResist: 0.25, radius: 14, color: '#e06c9f', accent: '#8c355c', flying: true, hoverHeight: 38, moveStyle: 'balloon', unlockWave: 16, crime: 'Stole 3 helium balloons from a toddler birthday party.' },
+            bard:          { name: 'Acorn Lute Squirrel',             hp: 84,  speed: 23,  damage: 6,  attackCd: 1.30, gold: 5,  armor: 0.05, slowResist: 0.15, radius: 13, color: '#d49a3a', accent: '#7c5318', moveStyle: 'march', bardAuraCd: 2.5, bardRadius: 92, bardSpeedMult: 1.20, bardBuffDur: 2.0, unlockWave: 18, crime: 'Playing Wonderwall on an acorn lute at 3 AM.' },
+            'cart-rush':   { name: 'Runaway Shopping Cart',           hp: 174, speed: 34,  damage: 16, attackCd: 1.25, gold: 7,  armor: 0.18, slowResist: 0.65, radius: 17, color: '#94a3b8', accent: '#475569', moveStyle: 'dash', confettiKill: true, unlockWave: 24, crime: 'Squeaky-wheel grand theft & aisle-seven drifting.' },
+            'raccoon-tank':{ name: 'Trash-Panda Tank',                hp: 288, speed: 12,  damage: 18, attackCd: 1.65, gold: 11, armor: 0.48, slowResist: 0.45, radius: 19, color: '#7c8594', accent: '#434a54', moveStyle: 'march', spawnYell: 'MY GARBAGE!', unlockWave: 28, crime: 'Operating an unregistered duct-taped cardboard tank.' },
+            'traitor-goose':{ name: 'Canada Goose Defector',          hp: 132, speed: 22,  damage: 14, attackCd: 1.45, gold: 8,  armor: 0.10, slowResist: 0.20, radius: 15, color: '#8d7b68', accent: '#272a34', ranged: true, throwRange: 115, projStyle: 'bread', kingBonusMult: 1.5, moveStyle: 'march', unlockWave: 32, crime: 'High treason, sunglasses indoors, & weaponized sourdough.' },
+            drone:         { name: 'Delivery-Drone Squirrel',         hp: 150, speed: 30,  damage: 15, attackCd: 1.35, gold: 8,  armor: 0.12, slowResist: 0.40, radius: 15, color: '#38bdf8', accent: '#1e5b82', flying: true, hoverHeight: 28, moveStyle: 'glide', unlockWave: 36, crime: 'Same-day air-dropping contraband acorns onto the wall.' },
             // 4 Rotating Milestone Bosses
-            'birdfeeder-mech': { name: 'The Bird-Feeder Mech', hp: 745, speed: 9.0,  damage: 14, attackCd: 2.10, gold: 52, armor: 0.26, slowResist: 0.60, radius: 26, color: '#b5885a', accent: '#6b4a2b', ranged: true, throwRange: 145, projStyle: 'seed', burstCount: 3, boss: true, moveStyle: 'march', unlockWave: 20, crime: 'Weaponized suet-cake chassis & rapid sunflower-seed barrage.' },
-            'hoa-president':   { name: 'HOA President Gerald', hp: 936, speed: 9.5,  damage: 20, attackCd: 2.40, gold: 70, armor: 0.22, slowResist: 0.60, radius: 25, color: '#5c7ea8', accent: '#2b405c', ranged: true, throwRange: 150, projStyle: 'fine', silenceDur: 2.5, boss: true, moveStyle: 'march', unlockWave: 40, crime: 'Measuring castle grass with a ruler & fining defense towers.' },
-            'roomba-bear':     { name: 'Roomba-Riding Bear Cub', hp: 1152, speed: 12.5, damage: 28, attackCd: 1.65, gold: 92, armor: 0.30, slowResist: 0.70, radius: 26, color: '#8a5a3c', accent: '#4a2d1b', boss: true, slurpsTar: true, moveStyle: 'roomba', unlockWave: 60, crime: 'Vacuums up royal tar puddles while vibing at 2 MPH.' },
-            'biblically-accurate-squirrel': { name: 'Biblically Accurate Squirrel', hp: 1660, speed: 8.0, damage: 34, attackCd: 1.75, gold: 140, armor: 0.32, slowResist: 0.75, radius: 28, color: '#f5c94c', accent: '#a87518', flying: true, hoverHeight: 34, ranged: true, throwRange: 155, projStyle: 'divine-acorn', boss: true, moveStyle: 'glide', unlockWave: 100, crime: 'BE NOT AFRAID (of 18 orbiting googly eyes & golden acorns).' }
+            'birdfeeder-mech': { name: 'The Bird-Feeder Mech', hp: 745, speed: 9.0,  damage: 14, attackCd: 2.10, gold: 25, armor: 0.26, slowResist: 0.60, radius: 26, color: '#b5885a', accent: '#6b4a2b', ranged: true, throwRange: 145, projStyle: 'seed', burstCount: 3, boss: true, moveStyle: 'march', unlockWave: 20, crime: 'Weaponized suet-cake chassis & rapid sunflower-seed barrage.' },
+            'hoa-president':   { name: 'HOA President Gerald', hp: 936, speed: 9.5,  damage: 20, attackCd: 2.40, gold: 34, armor: 0.22, slowResist: 0.60, radius: 25, color: '#5c7ea8', accent: '#2b405c', ranged: true, throwRange: 150, projStyle: 'fine', silenceDur: 2.5, boss: true, moveStyle: 'march', unlockWave: 40, crime: 'Measuring castle grass with a ruler & fining defense towers.' },
+            'roomba-bear':     { name: 'Roomba-Riding Bear Cub', hp: 1152, speed: 12.5, damage: 28, attackCd: 1.65, gold: 45, armor: 0.30, slowResist: 0.70, radius: 26, color: '#8a5a3c', accent: '#4a2d1b', boss: true, slurpsTar: true, moveStyle: 'roomba', unlockWave: 60, crime: 'Vacuums up royal tar puddles while vibing at 2 MPH.' },
+            'biblically-accurate-squirrel': { name: 'Biblically Accurate Squirrel', hp: 1660, speed: 8.0, damage: 34, attackCd: 1.75, gold: 65, armor: 0.32, slowResist: 0.75, radius: 28, color: '#f5c94c', accent: '#a87518', flying: true, hoverHeight: 34, ranged: true, throwRange: 155, projStyle: 'divine-acorn', boss: true, moveStyle: 'glide', unlockWave: 100, crime: 'BE NOT AFRAID (of 18 orbiting googly eyes & golden acorns).' }
           },
           bestiaryOrder: [
             'footman', 'runner', 'hopper', 'shielder', 'brute',
@@ -6212,49 +6202,49 @@
               key: 'dmg',
               id: 'mastery-dmg',
               name: 'Sharpened Honk',
-              shortStat: '1.18x DMG/R',
-              cost: 120,
-              costGrowth: 1.18,
+              shortStat: '1.11x DMG/R',
+              cost: 450,
+              costGrowth: 1.24,
               maxRank: 999,
               global: false,
               flavor: 'Honed daily on the royal whetstone and sheer audacity.',
-              effect: 'Multiplicative 1.18^rank King Damage for this weapon.'
+              effect: 'Multiplicative 1.11^rank King Damage for this weapon.'
             },
             {
               key: 'spd',
               id: 'mastery-spd',
               name: 'Frantic Flapping',
-              shortStat: '+15% Spd/R',
-              cost: 100,
-              costGrowth: 1.18,
+              shortStat: '+8% Spd/R',
+              cost: 400,
+              costGrowth: 1.24,
               maxRank: 999,
               global: false,
               flavor: 'Cardio fuelled entirely by stolen park breadcrumbs.',
-              effect: '+15% Attack Speed per rank (cooldown cap overflows into DMG).'
+              effect: '+8% Attack Speed per rank (cooldown cap overflows into DMG).'
             },
             {
               key: 'crit',
               id: 'mastery-crit',
               name: 'Crumb Crits',
-              shortStat: '+12% Crit/R',
-              cost: 220,
-              costGrowth: 1.20,
+              shortStat: '+8% Crit/R',
+              cost: 650,
+              costGrowth: 1.24,
               maxRank: 999,
               global: false,
               flavor: 'Aimed straight for the shins and dignity.',
-              effect: '+12% Crit Chance/rank (1.75x); past 100% unlocks Super Crits & +0.25x Crit DMG/rank.'
+              effect: '+8% Crit Chance/rank (1.75x); past R12 unlocks Super Crits & +0.20x Crit DMG/rank.'
             },
             {
               key: 'gold',
               id: 'mastery-gold',
               name: 'Bread Fund',
-              shortStat: '1.12x Gold/R',
-              cost: 210,
-              costGrowth: 1.22,
+              shortStat: '1.09x Gold/R',
+              cost: 850,
+              costGrowth: 1.28,
               maxRank: 999,
               global: true,
               flavor: 'Every defeated invader contributes to the royal bakery.',
-              effect: 'Global 1.12^rank gold boost on all enemy kills and offline earnings (shared across all weapons).'
+              effect: 'Global 1.09^rank gold boost on all enemy kills and offline earnings (shared across all weapons).'
             }
           ],
           kingWeaponTalents: {
@@ -6628,6 +6618,316 @@
                 maxRank: 1,
                 flavor: '24-karat plumbing equipment for VIP emergencies.',
                 effect: 'Capstone: Every 5th shot fires a Giant Golden Plunger pinning its target (1.8s stun / 0.6s boss) & shoving nearby foes back (FLUSHED!).'
+              }
+            ],
+            'rubber-duck-trebuchet': [
+              {
+                id: 'rd-bubble-bath',
+                tree: 'arsenal',
+                weaponId: 'rubber-duck-trebuchet',
+                tier: 1,
+                code: 'SUD',
+                name: 'Bubble-Bath Barrage',
+                cost: 3500000,
+                maxRank: 1,
+                flavor: 'Scrub-a-dub-dub, three rodents in a tactical tub.',
+                effect: 'Impact leaves a foamy blue-white soap zone for 3.5s that slows foes 30% and deals bubbly DoT (SUDS!).'
+              },
+              {
+                id: 'rd-duckling-cluster',
+                tree: 'arsenal',
+                weaponId: 'rubber-duck-trebuchet',
+                tier: 1,
+                code: 'PEP',
+                name: 'Duckling Cluster',
+                cost: 3500000,
+                maxRank: 1,
+                flavor: 'Adorable, buoyant, and wildly non-compliant with peace treaties.',
+                effect: 'Main duck splits on impact into 3 tiny bouncing yellow ducklings that each pop for 45% AoE DMG (PEEP!).'
+              },
+              {
+                id: 'rd-squeaker-wave',
+                tree: 'arsenal',
+                weaponId: 'rubber-duck-trebuchet',
+                tier: 2,
+                code: 'SQK',
+                name: 'Squeaker Shockwave',
+                cost: 11000000,
+                maxRank: 1,
+                flavor: 'One resonant rubber squeak ruins every lute solo on the road.',
+                effect: 'Confetti blast knocks non-bosses noticeably backward and strips enemy Bard speed buffs (SQUEAK!).'
+              },
+              {
+                id: 'rd-bath-salts',
+                tree: 'arsenal',
+                weaponId: 'rubber-duck-trebuchet',
+                tier: 2,
+                code: 'FIZ',
+                name: 'Bath-Salt Overcharge',
+                cost: 11000000,
+                maxRank: 1,
+                flavor: 'Eucalyptus-scented chemical warfare at spa temperatures.',
+                effect: '+55% splash radius and deals +50% bonus DMG against tarred or chilled enemies (FIZZ!).'
+              },
+              {
+                id: 'rd-mega-duck',
+                tree: 'arsenal',
+                weaponId: 'rubber-duck-trebuchet',
+                tier: 3,
+                code: 'QKZ',
+                name: 'Release the Mega-Duck',
+                cost: 32000000,
+                maxRank: 1,
+                flavor: 'History shows again and again how bath time points out the folly of squirrels.',
+                effect: 'Capstone: Every 4th lob launches a giant crowned Bathzilla Duck dealing 2.5x AoE DMG in a rainbow confetti storm (QUACKZILLA!).'
+              }
+            ],
+            'royal-rake': [
+              {
+                id: 'rr-slapstick',
+                tree: 'arsenal',
+                weaponId: 'royal-rake',
+                tier: 1,
+                code: 'WHK',
+                name: 'Stepped-On Slapstick',
+                cost: 25000000,
+                maxRank: 1,
+                flavor: 'Classic cartoon physics. Works every single time.',
+                effect: 'Rake gains +3 extra bounces and stuns every enemy it smacks in the face for 0.55s (WHACK!).'
+              },
+              {
+                id: 'rr-leaf-cyclone',
+                tree: 'arsenal',
+                weaponId: 'royal-rake',
+                tier: 1,
+                code: 'SWS',
+                name: 'Leaf-Blower Cyclone',
+                cost: 25000000,
+                maxRank: 1,
+                flavor: 'Sunday morning lawn care at 7:01 AM sharp.',
+                effect: 'Every bounce spawns a spinning green grass-and-leaf vortex dealing 65% AoE slash DMG around the target (SWOOSH!).'
+              },
+              {
+                id: 'rr-into-lake',
+                tree: 'arsenal',
+                weaponId: 'royal-rake',
+                tier: 2,
+                code: 'LAK',
+                name: 'Lake-Bound Drag',
+                cost: 78000000,
+                maxRank: 1,
+                flavor: 'Check item four off the list: drag trespassers into the lake.',
+                effect: 'Each hit drags non-boss squirrels noticeably backward away from the wall (INTO THE LAKE!).'
+              },
+              {
+                id: 'rr-garden-sabotage',
+                tree: 'arsenal',
+                weaponId: 'royal-rake',
+                tier: 2,
+                code: 'STL',
+                name: 'Garden Sabotage',
+                cost: 78000000,
+                maxRank: 1,
+                flavor: 'Your keys, your sandwich, and your lunch money are now royal property.',
+                effect: 'Enemies struck by the rake drop +35% bonus gold on death and take +25% Crit DMG (STOLEN!).'
+              },
+              {
+                id: 'rr-task-list',
+                tree: 'arsenal',
+                weaponId: 'royal-rake',
+                tier: 3,
+                code: 'TSK',
+                name: 'Task List Complete',
+                cost: 240000000,
+                maxRank: 1,
+                flavor: 'Every box is crossed out in bold goose ink.',
+                effect: 'Capstone: Every 5th throw launches 3 chaotic crisscrossed rakes tearing through the swarm (PEACE DENIED!).'
+              }
+            ],
+            'yeet-a-goose': [
+              {
+                id: 'yg-v-formation',
+                tree: 'arsenal',
+                weaponId: 'yeet-a-goose',
+                tier: 1,
+                code: 'VFM',
+                name: 'V-Formation Squadron',
+                cost: 150000000,
+                maxRank: 1,
+                flavor: 'Aerodynamic fury migrating directly through their front line.',
+                effect: 'Launches 3 smaller angry geese in a tight flying V (60% DMG each, HONK SQUAD!).'
+              },
+              {
+                id: 'yg-heavy-gander',
+                tree: 'arsenal',
+                weaponId: 'yeet-a-goose',
+                tier: 1,
+                code: 'GND',
+                name: 'Heavyweight Gander',
+                cost: 150000000,
+                maxRank: 1,
+                flavor: 'Twelve pounds of solid muscle, feathers, and zero self-preservation.',
+                effect: 'Oversized fearless gander with unlimited pierce, +50% DMG, and double knockback (GET OUT!).'
+              },
+              {
+                id: 'yg-feather-molt',
+                tree: 'arsenal',
+                weaponId: 'yeet-a-goose',
+                tier: 2,
+                code: 'MLT',
+                name: 'Feather-Storm Molt',
+                cost: 480000000,
+                maxRank: 1,
+                flavor: 'Good luck climbing a castle wall with pillow stuffing in your eyes.',
+                effect: 'Slapped enemies get buried in blinding white feathers (-35% speed and +22% DMG taken for 3s, MOLT!).'
+              },
+              {
+                id: 'yg-dive-bomb',
+                tree: 'arsenal',
+                weaponId: 'yeet-a-goose',
+                tier: 2,
+                code: 'CMP',
+                name: 'Biting Dive-Bomb',
+                cost: 480000000,
+                maxRank: 1,
+                flavor: 'Thought it flew past you? Rookie mistake.',
+                effect: 'Each launched goose snaps back at the strongest enemy it pierced for an extra 90% DMG beak-bite (CHOMP!).'
+              },
+              {
+                id: 'yg-unleashed-flock',
+                tree: 'arsenal',
+                weaponId: 'yeet-a-goose',
+                tier: 3,
+                code: 'FLK',
+                name: 'Unleashed Flock',
+                cost: 1500000000,
+                maxRank: 1,
+                flavor: 'Someone opened the park gate and forgot to bring bread.',
+                effect: 'Capstone: Every 4th cannon shot blasts a chaotic 5-goose stampede across the entire lane (FLOCK OFF!).'
+              }
+            ],
+            'orbital-toast': [
+              {
+                id: 'ot-twin-slot',
+                tree: 'arsenal',
+                weaponId: 'orbital-toast',
+                tier: 1,
+                code: 'TWN',
+                name: 'Twin-Slot Toaster',
+                cost: 1500000000,
+                maxRank: 1,
+                flavor: 'Two slices pop up, two squirrel squads evaporate.',
+                effect: 'Calls down 2 simultaneous narrower orbital beams on separate enemy clusters (70% DMG each, POP-UP!).'
+              },
+              {
+                id: 'ot-setting-ten',
+                tree: 'arsenal',
+                weaponId: 'orbital-toast',
+                tier: 1,
+                code: 'BRN',
+                name: 'Setting 10: Burnt',
+                cost: 1500000000,
+                maxRank: 1,
+                flavor: 'Who even uses setting ten? The King does.',
+                effect: 'Widens the beam by +45% and leaves blazing 4s charred-toast fire patches dealing heavy DoT (BURNT!).'
+              },
+              {
+                id: 'ot-jam-drip',
+                tree: 'arsenal',
+                weaponId: 'orbital-toast',
+                tier: 2,
+                code: 'JAM',
+                name: 'Jam & Marmalade Drip',
+                cost: 4800000000,
+                maxRank: 1,
+                flavor: 'Sticky artisanal preserves deployed from low Earth orbit.',
+                effect: 'Scorched ground coats enemies in sticky berry jam (40% slow + +25% DMG taken for 3.5s, JAMMED!).'
+              },
+              {
+                id: 'ot-solar-crumb',
+                tree: 'arsenal',
+                weaponId: 'orbital-toast',
+                tier: 2,
+                code: 'CRS',
+                name: 'Solar Crumb Focusing',
+                cost: 4800000000,
+                maxRank: 1,
+                flavor: 'Concentrated brunch photons calibrated for big armored targets.',
+                effect: 'Orbital beam deals +85% bonus DMG to Heavy enemies and Bosses (EXTRA CRISPY!).'
+              },
+              {
+                id: 'ot-brunch-laser',
+                tree: 'arsenal',
+                weaponId: 'orbital-toast',
+                tier: 3,
+                code: 'BRL',
+                name: 'Orbital Brunch Strike',
+                cost: 15000000000,
+                maxRank: 1,
+                flavor: 'Bottomless mimosas not included. Scorched earth is.',
+                effect: 'Capstone: Every 4th strike sweeps a creeping golden toaster laser horizontally across the road scorching everything in its path (BRUNCH LASER!).'
+              }
+            ],
+            'destiny-cart': [
+              {
+                id: 'dc-squeaky-drift',
+                tree: 'arsenal',
+                weaponId: 'destiny-cart',
+                tier: 1,
+                code: 'DRF',
+                name: 'Squeaky Wheel Drift',
+                cost: 15000000000,
+                maxRank: 1,
+                flavor: 'Front-left caster wheel has a mind of its own and zero respect for airspace.',
+                effect: 'Cart zig-zags wildly across the lane, hitting flying enemies too and stunning hit foes for 0.6s (SQUEEEAK!).'
+              },
+              {
+                id: 'dc-bulk-payload',
+                tree: 'arsenal',
+                weaponId: 'destiny-cart',
+                tier: 1,
+                code: 'BLK',
+                name: 'Bulk-Buy Payload',
+                cost: 15000000000,
+                maxRank: 1,
+                flavor: 'Came in for one loaf, left with four hundred pounds of canned beans.',
+                effect: 'Cart overflows with giant sourdough & cans—+75% base DMG and massive bowling knockback (BULK DEAL!).'
+              },
+              {
+                id: 'dc-aisle-spill',
+                tree: 'arsenal',
+                weaponId: 'destiny-cart',
+                tier: 2,
+                code: 'SPL',
+                name: 'Aisle-Seven Spill',
+                cost: 48000000000,
+                maxRank: 1,
+                flavor: 'Caution: wet floor, spilled milk, and rolling soup cans.',
+                effect: 'Rolling cart leaves a slick trail of spilled groceries behind it slowing the lane 30% for 3.5s (SPILL!).'
+              },
+              {
+                id: 'dc-checkout-tax',
+                tree: 'arsenal',
+                weaponId: 'destiny-cart',
+                tier: 2,
+                code: 'TAX',
+                name: 'Checkout Lane Tax',
+                cost: 48000000000,
+                maxRank: 1,
+                flavor: 'Unexpected item in the bagging area. Please deposit coins immediately.',
+                effect: 'Every enemy bowled over by the cart sprays instant bonus coins on hit (5% of enemy kill bounty, capped per enemy, CHA-CHING!).'
+              },
+              {
+                id: 'dc-parking-corral',
+                tree: 'arsenal',
+                weaponId: 'destiny-cart',
+                tier: 3,
+                code: 'CRL',
+                name: 'Parking Lot Corral',
+                cost: 150000000000,
+                maxRank: 1,
+                flavor: 'Nobody returned their carts and now they are everyone\'s problem.',
+                effect: 'Capstone: Every 4th launch sends a linked train of 3 golden shopping carts barreling down the road (CLEANUP ON AISLE 1!).'
               }
             ]
           },
@@ -8333,7 +8633,9 @@
           parachuteDucks: [],
           toastBeams: [],
           toastPatches: [],
-          comboBursts: []
+          comboBursts: [],
+          leafVortices: [],
+          brunchLasers: []
         };
         function resetPrestigeFx() {
           prestigeFx.goldRain.length = 0;
@@ -8342,6 +8644,17 @@
           prestigeFx.toastBeams.length = 0;
           prestigeFx.toastPatches.length = 0;
           prestigeFx.comboBursts.length = 0;
+          prestigeFx.leafVortices.length = 0;
+          prestigeFx.brunchLasers.length = 0;
+        }
+        function pushCappedTarZone(zone) {
+          if (state.tarZones.length >= 24) state.tarZones.shift();
+          state.tarZones.push(zone);
+        }
+        function pushCappedProjectile(proj) {
+          if (state.projectiles.length >= 150) return false;
+          state.projectiles.push(proj);
+          return true;
         }
 
         // Static viewport transform (no zoom or pan)
@@ -8620,17 +8933,6 @@
         function getTowerRankFirstCost(type, currentRank) {
           var r = Math.max(1, Math.floor(currentRank || 1));
           return Math.max(1, getTowerBaseRankCost(type) * Math.pow(CONFIG.ranking.costGrowth, r - 1) * getPrestigeRankCostDiscount());
-        }
-
-        function getKingWeaponBaseRankCost(weaponId) {
-          var spec = KING_WEAPON_BY_ID[weaponId];
-          var unlockBase = spec ? (spec.unlockCost || 0) : 0;
-          return Math.max(CONFIG.ranking.minBaseRankCost, Math.round(unlockBase * CONFIG.ranking.towerBaseCostRatio));
-        }
-
-        function getKingWeaponRankFirstCost(weaponId, currentRank) {
-          var r = Math.max(1, Math.floor(currentRank || 1));
-          return Math.max(1, getKingWeaponBaseRankCost(weaponId) * Math.pow(CONFIG.ranking.costGrowth, r - 1) * getPrestigeRankCostDiscount());
         }
 
         function getWallRankFirstCost(currentRank) {
@@ -9117,7 +9419,7 @@
           if (raw && typeof raw === 'object' && CONFIG.enemies[raw.type]) {
             return {
               type: raw.type,
-              delay: clamp(raw.delay, 0.4, 20, 3.0)
+              delay: clamp(raw.delay, 0.15, 20, 3.0)
             };
           }
           return null;
@@ -9416,32 +9718,6 @@
           var r = typeof rankOverride === 'number' ? Math.max(0, Math.floor(rankOverride)) : getTalentRank(id);
           if (!tal || r <= 0) return null;
           switch (id) {
-            // King Talents
-            case 'fast-flapping': return { atkSpd: tal.atkSpdPerRank * r };
-            case 'extra-honk': return { dmgMult: Math.pow(tal.dmgMultBase, r) };
-            case 'pocket-gravel': return { projSpd: tal.projSpdPerRank * r, dmgBonus: Math.max(0, r - 10) * tal.dmgAfter10PerRank };
-            case 'aggressive-waddle': return { atkSpd: tal.atkSpdPerRank * r };
-            case 'crumb-crit': {
-              var rawCrit = tal.critChancePerRank * r;
-              var excessRanks = Math.max(0, r - 8);
-              return {
-                rawCrit: rawCrit,
-                critChance: Math.min(1.0, rawCrit),
-                superCritChance: Math.min(1.0, Math.max(0, rawCrit - 1.0)),
-                critMult: tal.baseCritMult + excessRanks * tal.excessCritMultPerRank
-              };
-            }
-            case 'bread-fund': return { goldMult: Math.pow(tal.goldMultBase, r) };
-            case 'feather-fury': return { atkSpd: tal.atkSpdPerRank * r };
-            case 'royal-anger': return { dmgMult: Math.pow(tal.dmgMultBase, r) };
-            case 'quack-stun': return {
-              stunChance: Math.min(tal.stunChanceCap, tal.stunChancePerRank * r),
-              stunSec: Math.min(tal.stunCapSec, tal.stunBaseSec + tal.stunPerRankSec * r),
-              bossStunSec: Math.min(tal.bossStunCapSec, tal.bossStunBaseSec + tal.bossStunPerRankSec * r)
-            };
-            case 'max-honk': return { atkSpd: tal.atkSpdPerRank * r };
-            case 'apocalyptic-bread': return { dmgMult: Math.pow(tal.dmgMultBase, r) };
-            case 'peace-never-option': return { globalMult: Math.pow(tal.globalMultBase, r) };
             // Archer
             case 'caffeinated-archers': return {
               burstCount: tal.baseBurstCount + r,
@@ -9705,11 +9981,19 @@
           var entry = state.kingMastery && state.kingMastery[wid];
           return entry && typeof entry[statKey] === 'number' ? Math.max(0, Math.floor(entry[statKey])) : 0;
         }
-        function getKingMasteryNextCost(statKey, fromRank) {
+        function getKingMasteryNextCost(statKey, fromRank, weaponId) {
           var spec = KING_MASTERY_BY_KEY[statKey];
           if (!spec) return Infinity;
           var r = Math.max(0, Math.floor(fromRank || 0));
-          return spec.cost * Math.pow(spec.costGrowth || 1.18, r);
+          var baseCost = spec.cost;
+          if (!spec.global) {
+            var wid = weaponId || (state && state.equippedKingWeapon) || 'butter-knife';
+            var weaponSpec = KING_WEAPON_BY_ID[wid];
+            if (weaponSpec) {
+              baseCost = Math.max(spec.cost, Math.round((weaponSpec.unlockCost || 0) * 0.30));
+            }
+          }
+          return baseCost * Math.pow(spec.costGrowth || 1.24, r);
         }
         function getKingMasteryBuyBundle(statKey, mode, gold, weaponId) {
           var spec = KING_MASTERY_BY_KEY[statKey];
@@ -9720,8 +10004,8 @@
           if (remaining <= 0) {
             return { qty: 0, cost: 0, affordable: false, isMax: mode === 'max', capped: true, nextRank: curRank };
           }
-          var firstCost = getKingMasteryNextCost(statKey, curRank);
-          var growth = spec.costGrowth || 1.18;
+          var firstCost = getKingMasteryNextCost(statKey, curRank, weaponId);
+          var growth = spec.costGrowth || 1.24;
           if (mode === 'max') {
             var afford = Math.min(remaining, getMaxAffordableRanks(gold, firstCost, growth));
             if (afford >= 1) {
@@ -9736,20 +10020,20 @@
         }
         function getKingMasteryStatSummary(statKey, rank) {
           var r = Math.max(0, Math.floor(rank || 0));
-          if (statKey === 'dmg') return formatMultShort(Math.pow(1.18, r)) + ' DMG';
-          if (statKey === 'spd') return '+' + Math.round(r * 15) + '% Spd';
+          if (statKey === 'dmg') return formatMultShort(Math.pow(1.11, r)) + ' DMG';
+          if (statKey === 'spd') return '+' + Math.round(r * 8) + '% Spd';
           if (statKey === 'crit') {
-            var raw = r * 12;
+            var raw = r * 8;
             var sc = Math.max(0, raw - 100);
-            var cm = 1.75 + Math.max(0, r - 8) * 0.25;
+            var cm = 1.75 + Math.max(0, r - 12) * 0.20;
             return Math.min(100, raw) + '% (' + cm.toFixed(2) + 'x)' + (sc > 0 ? ' +' + Math.min(100, sc) + '% SC' : '');
           }
-          if (statKey === 'gold') return formatMultShort(Math.pow(1.12, r)) + ' Gold';
+          if (statKey === 'gold') return formatMultShort(Math.pow(1.09, r)) + ' Gold';
           return '';
         }
         function getBreadFundGoldMult() {
           var r = Math.max(0, Math.floor(state.kingMasteryGold || 0));
-          return r > 0 ? Math.pow(1.12, r) : 1;
+          return r > 0 ? Math.pow(1.09, r) : 1;
         }
         function buyKingMastery(statKey, opts) {
           var o = opts || {};
@@ -9780,23 +10064,25 @@
           var tier = typeof tierOverride === 'number' ? Math.max(1, Math.min(2, Math.floor(tierOverride))) : Math.max(1, getKingWeaponRank(spec.id) || 1);
           var isAugmented = tier >= 2 && Boolean(spec.augment);
           var aug = isAugmented ? spec.augment : null;
-          var augDmgMult = aug ? (aug.dmgMult || 2.25) : 1;
+          var augDmgMult = aug ? (aug.dmgMult || 1.65) : 1;
 
           var rDmg = getKingMasteryRank('dmg', spec.id);
           var rSpd = getKingMasteryRank('spd', spec.id);
           var rCrit = getKingMasteryRank('crit', spec.id);
           var goldMult = getBreadFundGoldMult();
 
-          var tDmgMult = Math.pow(1.18, rDmg);
+          var tDmgMult = Math.pow(1.11, rDmg);
           if (hasWeaponTalentFor(spec.id, 'bk-cold-butter')) tDmgMult *= 1.45;
           if (hasWeaponTalentFor(spec.id, 'hm-subwoofer')) tDmgMult *= 1.40;
+          if (hasWeaponTalentFor(spec.id, 'yg-heavy-gander')) tDmgMult *= 1.50;
+          if (hasWeaponTalentFor(spec.id, 'dc-bulk-payload')) tDmgMult *= 1.75;
 
-          var tAtkSpdBonus = rSpd * 0.15;
-          var rawCrit = rCrit * 0.12;
+          var tAtkSpdBonus = rSpd * 0.08;
+          var rawCrit = rCrit * 0.08;
           if (hasWeaponTalentFor(spec.id, 'pc-drain-clearer')) rawCrit += 0.30;
           var critChance = Math.min(1.0, rawCrit);
           var superCritChance = Math.min(1.0, Math.max(0, rawCrit - 1.0));
-          var critMult = 1.75 + Math.max(0, rCrit - 8) * 0.25;
+          var critMult = 1.75 + Math.max(0, rCrit - 12) * 0.20;
           if (hasWeaponTalentFor(spec.id, 'pc-drain-clearer')) critMult = Math.max(critMult, 2.20);
 
           var atkSpdMult = 1 + tAtkSpdBonus;
@@ -9813,19 +10099,35 @@
           var splashMult = (aug && aug.splashMult ? aug.splashMult : 1);
           if (hasWeaponTalentFor(spec.id, 'cb-liberty-bell')) splashMult *= 1.50;
           if (hasWeaponTalentFor(spec.id, 'bl-crust-frag')) splashMult *= 1.45;
+          if (hasWeaponTalentFor(spec.id, 'rd-bath-salts')) splashMult *= 1.55;
+          if (hasWeaponTalentFor(spec.id, 'ot-setting-ten')) splashMult *= 1.45;
           var splashRadius = Math.round((baseSplash + (aug && aug.bonusSplash ? aug.bonusSplash : 0)) * splashMult);
           var pierce = (spec.pierce || 0) + (aug && aug.bonusPierce ? aug.bonusPierce : 0);
+          if (hasWeaponTalentFor(spec.id, 'yg-heavy-gander')) pierce = 99;
           var bounceCount = (spec.bounceCount || 0) + (aug && aug.bonusBounce ? aug.bonusBounce : 0);
+          if (hasWeaponTalentFor(spec.id, 'rr-slapstick')) bounceCount += 3;
           var knockback = (spec.knockback || 0) + (aug && aug.bonusKnockback ? aug.bonusKnockback : 0);
           if (hasWeaponTalentFor(spec.id, 'bk-cold-butter')) knockback += 10;
           if (hasWeaponTalentFor(spec.id, 'hm-subwoofer')) knockback += 14;
           if (hasWeaponTalentFor(spec.id, 'bl-heavy-shell')) knockback += 12;
           if (hasWeaponTalentFor(spec.id, 'pc-blindfolded')) knockback += 8;
+          if (hasWeaponTalentFor(spec.id, 'rd-squeaker-wave')) knockback += 16;
+          if (hasWeaponTalentFor(spec.id, 'rr-into-lake')) knockback += 22;
+          if (hasWeaponTalentFor(spec.id, 'yg-heavy-gander')) knockback = Math.max(22, knockback * 2);
+          if (hasWeaponTalentFor(spec.id, 'dc-bulk-payload')) knockback += 24;
           var weaponStunSec = (aug && typeof aug.stunSec === 'number') ? aug.stunSec : (spec.stunSec || 0);
           var weaponBossStunSec = (aug && typeof aug.bossStunSec === 'number') ? aug.bossStunSec : (spec.bossStunSec || 0);
           if (hasWeaponTalentFor(spec.id, 'cb-liberty-bell')) {
             weaponStunSec += 0.35;
             weaponBossStunSec += 0.12;
+          }
+          if (hasWeaponTalentFor(spec.id, 'rr-slapstick')) {
+            weaponStunSec = Math.max(weaponStunSec, 0.55);
+            weaponBossStunSec = Math.max(weaponBossStunSec, 0.20);
+          }
+          if (hasWeaponTalentFor(spec.id, 'dc-squeaky-drift')) {
+            weaponStunSec = Math.max(weaponStunSec, 0.60);
+            weaponBossStunSec = Math.max(weaponBossStunSec, 0.22);
           }
           var plungerSec = (aug && typeof aug.plungerSec === 'number') ? aug.plungerSec : (spec.plungerSec || 0);
 
@@ -10690,11 +10992,14 @@
         }
 
         function computeWaveEnemyGold(queue, waveNum) {
-          var goldScale = Math.pow(CONFIG.economy.goldScalePerWave, Math.max(0, waveNum - 1));
+          var w = Math.max(1, waveNum || 1);
+          var goldScale = Math.pow(CONFIG.economy.goldScalePerWave, w - 1);
+          var densityMult = 1 + Math.floor((w - 1) / 3) * 0.24;
+          var densityDiv = Math.pow(densityMult, 0.72);
           var total = 0;
           for (var i = 0; i < queue.length; i++) {
             var spec = CONFIG.enemies[queue[i].type] || CONFIG.enemies.footman;
-            total += Math.max(1, cleanNum(spec.gold * goldScale));
+            total += Math.max(1, cleanNum((spec.gold * goldScale) / densityDiv));
           }
           return Math.min(CONFIG.ranking.maxStatClamp, Math.max(1, cleanNum(total)));
         }
@@ -10749,6 +11054,8 @@
           }
           var dmgScale = Math.pow(CONFIG.economy.dmgScalePerWave, w - 1);
           var goldScale = Math.pow(CONFIG.economy.goldScalePerWave, w - 1);
+          var densityMult = 1 + Math.floor((w - 1) / 3) * 0.24;
+          var densityDiv = Math.pow(densityMult, 0.72);
           var maxClamp = CONFIG.ranking.maxStatClamp;
           var maxHp = Math.min(maxClamp, Math.max(1, cleanNum(spec.hp * hpScale)));
           var isFlying = Boolean(spec.flying);
@@ -10769,7 +11076,7 @@
             damage: Math.min(maxClamp, Math.max(1, cleanNum(spec.damage * dmgScale))),
             attackCd: spec.attackCd,
             attackTimer: 0.35,
-            gold: Math.min(maxClamp, Math.max(1, cleanNum(spec.gold * goldScale * (o.splitChild ? 0.25 : 1)))),
+            gold: Math.min(maxClamp, Math.max(1, cleanNum(((spec.gold * goldScale) / densityDiv) * (o.splitChild ? 0.25 : 1)))),
             armor: spec.armor,
             slowResist: spec.slowResist || 0,
             radius: spec.radius,
@@ -10841,6 +11148,9 @@
             flatBonus += TREASURY_BY_ID['gold-moat'].goldBonus;
           }
           var total = Math.max(1, cleanNum(base * mult * flatBonus * getTrophyGoldMult()));
+          if (enemy.rakeSabotaged) {
+            total = Math.max(1, cleanNum(total * 1.35));
+          }
           if (source === 'arrow') {
             var taxEff = getTalentEffect('tax-collection');
             if (taxEff) {
@@ -10946,14 +11256,35 @@
           if (o.heavyBonus && o.heavyBonus > 1 && heavyFlag) {
             effectiveRaw *= o.heavyBonus;
           }
+          if (o.heavyOrBossBonus && o.heavyOrBossBonus > 1 && (heavyFlag || bossFlag)) {
+            effectiveRaw *= o.heavyOrBossBonus;
+          }
           if (o.armoredOrBossBonus && o.armoredOrBossBonus > 1 && (bossFlag || (enemy.armor || 0) > 0)) {
             effectiveRaw *= o.armoredOrBossBonus;
+          }
+          if (o.bathSaltsBonus && (enemy.inTar || (enemy.chillTimer || 0) > 0 || (enemy.freezeTimer || 0) > 0)) {
+            effectiveRaw *= 1.50;
+          }
+          if (o.rakeSabotage) {
+            enemy.rakeSabotaged = true;
+          }
+          if (enemy.rakeSabotaged && (o.isCrit || o.isSuperCrit)) {
+            effectiveRaw *= 1.25;
+          }
+          if (o.stripBardBuff && (enemy.bardBuffTimer || 0) > 0) {
+            enemy.bardBuffTimer = 0;
           }
           if ((enemy.earRingingTimer || 0) > 0 && (enemy.earRingingVuln || 0) > 0) {
             effectiveRaw *= (1 + enemy.earRingingVuln);
           }
           if ((enemy.migraineTimer || 0) > 0 && (enemy.migraineVuln || 0) > 0 && source !== 'main' && source !== 'sapper' && source !== 'duck-drop') {
             effectiveRaw *= (1 + enemy.migraineVuln);
+          }
+          if ((enemy.featherMoltTimer || 0) > 0 && (enemy.featherMoltVuln || 0) > 0) {
+            effectiveRaw *= (1 + enemy.featherMoltVuln);
+          }
+          if ((enemy.jamTimer || 0) > 0 && (enemy.jamVuln || 0) > 0) {
+            effectiveRaw *= (1 + enemy.jamVuln);
           }
           if (enemy.chillTimer > 0) {
             if (enemy.chillVuln > 0 && style !== 'tar' && style !== 'shard') {
@@ -11005,6 +11336,20 @@
           if (o.migraineDur && o.migraineDur > 0) {
             enemy.migraineTimer = Math.max(enemy.migraineTimer || 0, o.migraineDur);
             enemy.migraineVuln = Math.max(enemy.migraineVuln || 0, o.migraineVuln || 0.22);
+          }
+          if (o.featherMoltDur && o.featherMoltDur > 0) {
+            enemy.featherMoltTimer = Math.max(enemy.featherMoltTimer || 0, o.featherMoltDur);
+            enemy.featherMoltVuln = Math.max(enemy.featherMoltVuln || 0, o.featherMoltVuln || 0.22);
+            var fmSlow = 0.35 * (1 - (enemy.slowResist || 0));
+            enemy.slowFactor = Math.max(enemy.slowFactor || 0, fmSlow);
+            enemy.slowTimer = Math.max(enemy.slowTimer || 0, o.featherMoltDur);
+          }
+          if (o.jamDur && o.jamDur > 0) {
+            enemy.jamTimer = Math.max(enemy.jamTimer || 0, o.jamDur);
+            enemy.jamVuln = Math.max(enemy.jamVuln || 0, o.jamVuln || 0.25);
+            var jmSlow = 0.40 * (1 - (enemy.slowResist || 0));
+            enemy.slowFactor = Math.max(enemy.slowFactor || 0, jmSlow);
+            enemy.slowTimer = Math.max(enemy.slowTimer || 0, o.jamDur);
           }
           if (o.burnDps && o.burnDps > 0 && o.burnDur > 0) {
             enemy.burnDps = Math.max(enemy.burnDps || 0, o.burnDps);
@@ -11235,39 +11580,107 @@
 
           // Secret P4 Weapon: Orbital Toast Satellite calls down a thick golden sky toaster beam onto the target cluster
           if (spec.orbitalBeam) {
+            var otTwin = hasEquippedKingTalent('ot-twin-slot');
+            var otSettingTen = hasEquippedKingTalent('ot-setting-ten');
+            var otJamDrip = hasEquippedKingTalent('ot-jam-drip');
+            var otSolarCrumb = hasEquippedKingTalent('ot-solar-crumb');
+            var otBrunchLaser = hasEquippedKingTalent('ot-brunch-laser') && (combat.mainShotCount % 4 === 0);
+
             var beamX = clamp(target.x, CONFIG.world.wallFrontX + 18, getActiveLaneWidth() - 16, target.x);
             var beamSplash = stats.splashRadius || 58;
-            if (prestigeFx.toastBeams.length >= 6) prestigeFx.toastBeams.shift();
-            prestigeFx.toastBeams.push({ x: beamX, radius: beamSplash, life: isAug ? 0.52 : 0.42, maxLife: isAug ? 0.52 : 0.42, isEcho: false });
-            if (prestigeFx.toastPatches.length >= 8) prestigeFx.toastPatches.shift();
-            prestigeFx.toastPatches.push({ x: beamX, radius: Math.round(beamSplash * (isAug ? 0.78 : 0.65)), life: isAug ? 4.2 : 3.2, maxLife: isAug ? 4.2 : 3.2 });
-            spawnParticles(beamX, CONFIG.world.groundY - 12, isAug ? '#f97316' : '#fde047', isAug ? 16 : 12, 'spark', 1.05);
-            spawnParticles(beamX, CONFIG.world.groundY - 6, '#f97316', isAug ? 12 : 8, 'smoke', 0.9);
-            addFloatText(beamX, CONFIG.world.groundY - 34, isAug ? 'CHARRED!' : 'DING!', isAug ? '#fb923c' : '#fde047', isAug);
             var orbitalExistingIds = {};
             for (var oei = 0; oei < state.enemies.length; oei++) {
               orbitalExistingIds[state.enemies[oei].id] = true;
             }
-            for (var obi = state.enemies.length - 1; obi >= 0; obi--) {
-              var oen = state.enemies[obi];
-              if (!orbitalExistingIds[oen.id]) continue;
-              if (Math.abs(oen.x - beamX) <= beamSplash) {
-                var oHitOpts = {
-                  knockback: oen === target ? (stats.knockback || 8) : (stats.knockback || 8) * 0.4,
-                  armorPierce: 0,
-                  heavyBonus: 1,
-                  isCrit: oen === target && isCrit,
-                  isSuperCrit: oen === target && isSuperCrit,
-                  isDiamond: hasDiamond,
-                  quackStun: oen === target && stats.stunChance > 0,
-                  burnDps: isAug && aug ? Math.max(1, cleanNum(baseDmg * (aug.dotDpsRatio || 0.55))) : 0,
-                  burnDur: isAug && aug ? (aug.dotSec || 3.6) : 0
-                };
-                if (damageEnemy(oen, baseDmg * (oen === target ? 1 : 0.82), '#fbbf24', 'orbital-toast', 'main', oHitOpts)) {
-                  state.enemies.splice(obi, 1);
+
+            var strikeOrbitalBeamAt = function (bx, bRad, bDmg, popLabel, popCol, allowCrit) {
+              if (prestigeFx.toastBeams.length >= 6) prestigeFx.toastBeams.shift();
+              prestigeFx.toastBeams.push({ x: bx, radius: bRad, life: isAug ? 0.52 : 0.42, maxLife: isAug ? 0.52 : 0.42, isEcho: false, narrow: otTwin });
+              if (prestigeFx.toastPatches.length >= 8) prestigeFx.toastPatches.shift();
+              var patchLife = otSettingTen ? 4.0 : (isAug ? 4.2 : 3.2);
+              prestigeFx.toastPatches.push({
+                x: bx,
+                radius: Math.round(bRad * (isAug || otSettingTen ? 0.80 : 0.65)),
+                life: patchLife,
+                maxLife: patchLife,
+                blazing: otSettingTen,
+                dps: otSettingTen ? Math.max(1, cleanNum(bDmg * 0.42)) : 0,
+                jamDrip: otJamDrip
+              });
+              spawnParticles(bx, CONFIG.world.groundY - 12, isAug || otSettingTen ? '#f97316' : '#fde047', isAug ? 14 : 10, 'spark', 1.0);
+              spawnParticles(bx, CONFIG.world.groundY - 6, otJamDrip ? '#a855f7' : '#f97316', isAug ? 9 : 6, 'smoke', 0.85);
+              addFloatText(bx, CONFIG.world.groundY - 34, popLabel, popCol, isAug || otSettingTen);
+              var hitHeavyOrBoss = false;
+              for (var obi = state.enemies.length - 1; obi >= 0; obi--) {
+                var oen = state.enemies[obi];
+                if (!orbitalExistingIds[oen.id]) continue;
+                if (Math.abs(oen.x - bx) <= bRad) {
+                  if (otSolarCrumb && (isHeavyEnemy(oen) || isBossEnemy(oen))) hitHeavyOrBoss = true;
+                  var oHitOpts = {
+                    knockback: oen === target ? (stats.knockback || 8) : (stats.knockback || 8) * 0.4,
+                    armorPierce: 0,
+                    heavyBonus: 1,
+                    heavyOrBossBonus: otSolarCrumb ? 1.85 : 1,
+                    isCrit: allowCrit && oen === target && isCrit,
+                    isSuperCrit: allowCrit && oen === target && isSuperCrit,
+                    isDiamond: hasDiamond,
+                    quackStun: oen === target && stats.stunChance > 0,
+                    burnDps: isAug && aug ? Math.max(1, cleanNum(bDmg * (aug.dotDpsRatio || 0.55))) : 0,
+                    burnDur: isAug && aug ? (aug.dotSec || 3.6) : 0,
+                    jamDur: otJamDrip ? 3.5 : 0,
+                    jamVuln: otJamDrip ? 0.25 : 0
+                  };
+                  if (damageEnemy(oen, bDmg * (oen === target ? 1 : 0.82), '#fbbf24', 'orbital-toast', 'main', oHitOpts)) {
+                    state.enemies.splice(obi, 1);
+                  }
                 }
               }
+              if (hitHeavyOrBoss) {
+                addFloatText(bx, CONFIG.world.groundY - 48, 'EXTRA CRISPY!', '#fde047', false);
+              } else if (otJamDrip && Math.random() < 0.65) {
+                addFloatText(bx, CONFIG.world.groundY - 46, 'JAMMED!', '#d8b4fe', false);
+              }
+            };
+
+            if (otTwin) {
+              var twinRad = Math.max(26, Math.round(beamSplash * 0.72));
+              var twinDmg = Math.max(1, cleanNum(baseDmg * 0.70));
+              var secondBeamX = clamp(beamX + 54, CONFIG.world.wallFrontX + 20, getActiveLaneWidth() - 16, beamX);
+              var bestSepDist = 28;
+              for (var twi = 0; twi < state.enemies.length; twi++) {
+                var twd = Math.abs(state.enemies[twi].x - beamX);
+                if (twd > bestSepDist) {
+                  bestSepDist = twd;
+                  secondBeamX = clamp(state.enemies[twi].x, CONFIG.world.wallFrontX + 20, getActiveLaneWidth() - 16, secondBeamX);
+                }
+              }
+              strikeOrbitalBeamAt(beamX, twinRad, twinDmg, 'POP-UP!', '#fde047', true);
+              strikeOrbitalBeamAt(secondBeamX, twinRad, twinDmg, otSettingTen ? 'BURNT!' : 'POP-UP!', otSettingTen ? '#fb923c' : '#fde047', false);
+            } else {
+              var mainBeamPop = otSettingTen ? 'BURNT!' : (isAug ? 'CHARRED!' : 'DING!');
+              var mainBeamCol = (otSettingTen || isAug) ? '#fb923c' : '#fde047';
+              strikeOrbitalBeamAt(beamX, beamSplash, baseDmg, mainBeamPop, mainBeamCol, true);
             }
+
+            // Orbital Toast T3 (Orbital Brunch Strike): creeping golden toaster laser sweeping horizontally across the road
+            if (otBrunchLaser) {
+              addFloatText(CONFIG.world.wallFrontX + 56, CONFIG.world.groundY - 56, 'BRUNCH LASER!', '#fef08a', true);
+              addShake(3.8);
+              if (prestigeFx.brunchLasers.length >= 2) prestigeFx.brunchLasers.shift();
+              prestigeFx.brunchLasers.push({
+                x: CONFIG.world.wallFrontX + 18,
+                endX: getActiveLaneWidth() - 12,
+                speed: Math.max(210, (getActiveLaneWidth() - CONFIG.world.wallFrontX) / 1.35),
+                damage: Math.min(CONFIG.ranking.maxStatClamp, Math.max(1, cleanNum(baseDmg * 1.35))),
+                hitIds: [],
+                otSolarCrumb: otSolarCrumb,
+                otJamDrip: otJamDrip,
+                otSettingTen: otSettingTen,
+                isDiamond: hasDiamond,
+                life: 1.6
+              });
+            }
+
             if (isCrit || isSuperCrit) {
               triggerPrestigeLaserEyes(baseDmg, isSuperCrit);
             }
@@ -11276,6 +11689,7 @@
               var echoBeamX = clamp(beamX + 18, CONFIG.world.wallFrontX + 18, getActiveLaneWidth() - 16, beamX);
               var echoBeamDmg = Math.min(CONFIG.ranking.maxStatClamp, Math.max(1, cleanNum(baseDmg * CONFIG.prestigeRewards.echoGooseDmgMult)));
               var echoBeamRad = Math.max(24, Math.round(beamSplash * 0.65));
+              if (prestigeFx.toastBeams.length >= 6) prestigeFx.toastBeams.shift();
               prestigeFx.toastBeams.push({ x: echoBeamX, radius: echoBeamRad, life: 0.30, maxLife: 0.30, isEcho: true });
               for (var ebi = state.enemies.length - 1; ebi >= 0; ebi--) {
                 var eben = state.enemies[ebi];
@@ -11334,6 +11748,30 @@
           var pcBlind = wid === 'plunger-crossbow' && hasEquippedKingTalent('pc-blindfolded');
           var pcToilet = wid === 'plunger-crossbow' && hasEquippedKingTalent('pc-toilet-siege') && (combat.mainShotCount % 5 === 0);
 
+          var rdBubble = wid === 'rubber-duck-trebuchet' && hasEquippedKingTalent('rd-bubble-bath');
+          var rdDucklings = wid === 'rubber-duck-trebuchet' && hasEquippedKingTalent('rd-duckling-cluster');
+          var rdSqueaker = wid === 'rubber-duck-trebuchet' && hasEquippedKingTalent('rd-squeaker-wave');
+          var rdBathSalts = wid === 'rubber-duck-trebuchet' && hasEquippedKingTalent('rd-bath-salts');
+          var rdMegaDuck = wid === 'rubber-duck-trebuchet' && hasEquippedKingTalent('rd-mega-duck') && (combat.mainShotCount % 4 === 0);
+
+          var rrSlapstick = wid === 'royal-rake' && hasEquippedKingTalent('rr-slapstick');
+          var rrCyclone = wid === 'royal-rake' && hasEquippedKingTalent('rr-leaf-cyclone');
+          var rrIntoLake = wid === 'royal-rake' && hasEquippedKingTalent('rr-into-lake');
+          var rrSabotage = wid === 'royal-rake' && hasEquippedKingTalent('rr-garden-sabotage');
+          var rrTaskList = wid === 'royal-rake' && hasEquippedKingTalent('rr-task-list') && (combat.mainShotCount % 5 === 0);
+
+          var ygVForm = wid === 'yeet-a-goose' && hasEquippedKingTalent('yg-v-formation');
+          var ygHeavy = wid === 'yeet-a-goose' && hasEquippedKingTalent('yg-heavy-gander');
+          var ygMolt = wid === 'yeet-a-goose' && hasEquippedKingTalent('yg-feather-molt');
+          var ygDive = wid === 'yeet-a-goose' && hasEquippedKingTalent('yg-dive-bomb');
+          var ygFlock = wid === 'yeet-a-goose' && hasEquippedKingTalent('yg-unleashed-flock') && (combat.mainShotCount % 4 === 0);
+
+          var dcDrift = wid === 'destiny-cart' && hasEquippedKingTalent('dc-squeaky-drift');
+          var dcBulk = wid === 'destiny-cart' && hasEquippedKingTalent('dc-bulk-payload');
+          var dcSpill = wid === 'destiny-cart' && hasEquippedKingTalent('dc-aisle-spill');
+          var dcTax = wid === 'destiny-cart' && hasEquippedKingTalent('dc-checkout-tax');
+          var dcCorral = wid === 'destiny-cart' && hasEquippedKingTalent('dc-parking-corral') && (combat.mainShotCount % 4 === 0);
+
           var makeKingProj = function (overrides) {
             var ov = overrides || {};
             return {
@@ -11390,6 +11828,27 @@
               blHeavy: blHeavy,
               pcDrain: pcDrain,
               giantPlunger: Boolean(ov.giantPlunger),
+              rdBubble: rdBubble,
+              rdDucklings: rdDucklings,
+              rdSqueaker: rdSqueaker,
+              rdBathSalts: rdBathSalts,
+              megaDuck: Boolean(ov.megaDuck),
+              rrSlapstick: rrSlapstick,
+              rrCyclone: rrCyclone,
+              rrIntoLake: rrIntoLake,
+              rrSabotage: rrSabotage,
+              smallGoose: Boolean(ov.smallGoose),
+              heavyGander: ygHeavy && !ov.smallGoose,
+              ygMolt: ygMolt,
+              ygDive: ygDive,
+              strongestHitId: null,
+              strongestHitMaxHp: 0,
+              dcDrift: dcDrift,
+              dcBulk: dcBulk,
+              dcSpill: dcSpill,
+              dcTax: dcTax,
+              lastSpillX: typeof ov.x === 'number' ? ov.x : projStartX,
+              spillPopped: false,
               spin: ov.spin || 0,
               trail: [],
               tarSpec: null,
@@ -11532,7 +11991,7 @@
             }
           } else if (blLance) {
             addFloatText(startX + 18, startY - 14, 'HON HON!', '#fde68a', false);
-            state.projectiles.push(makeKingProj({
+            pushCappedProjectile(makeKingProj({
               vx: speed * 1.25,
               vy: (dy / dist) * speed * 0.45,
               gravity: 16,
@@ -11540,10 +11999,81 @@
               pierceLeft: 4,
               blLance: true
             }));
+          } else if (rdMegaDuck) {
+            addFloatText(startX + 20, startY - 18, 'QUACKZILLA!', '#fde047', true);
+            addShake(3.6);
+            spawnParticles(startX + 6, startY - 4, '#fde047', 10, 'firework', 0.95);
+            pushCappedProjectile(makeKingProj({
+              damage: Math.min(CONFIG.ranking.maxStatClamp, Math.max(1, cleanNum(baseDmg * 2.5))),
+              splashRadius: Math.round((stats.splashRadius || 58) * 1.45),
+              megaDuck: true
+            }));
+          } else if (rrTaskList) {
+            addFloatText(startX + 22, startY - 16, 'PEACE DENIED!', '#6ee787', true);
+            addShake(2.8);
+            var rkAng = Math.atan2(projVy, projVx);
+            var rkMag = Math.hypot(projVx, projVy);
+            [-0.14, 0, 0.14].forEach(function (da, idx) {
+              var a = rkAng + da;
+              pushCappedProjectile(makeKingProj({
+                x: projStartX - idx * 7,
+                y: projStartY + (idx - 1) * 5,
+                vx: Math.cos(a) * rkMag,
+                vy: Math.sin(a) * rkMag,
+                damage: Math.max(1, cleanNum(baseDmg * 0.85)),
+                isCrit: idx === 1 ? isCrit : false,
+                isSuperCrit: idx === 1 ? isSuperCrit : false
+              }));
+            });
+          } else if (ygFlock) {
+            addFloatText(startX + 24, startY - 16, 'FLOCK OFF!', '#f8fafc', true);
+            addShake(3.2);
+            spawnParticles(startX + 10, startY, '#f8fafc', 12, 'splinter', 0.9);
+            [-14, -7, 0, 7, 14].forEach(function (yOff, idx) {
+              pushCappedProjectile(makeKingProj({
+                x: projStartX - idx * 8,
+                y: projStartY + yOff,
+                vx: projVx * (0.94 + idx * 0.03),
+                vy: projVy + yOff * 1.4,
+                damage: Math.max(1, cleanNum(baseDmg * 0.78)),
+                smallGoose: ygVForm && !ygHeavy,
+                isCrit: idx === 2 ? isCrit : false,
+                isSuperCrit: idx === 2 ? isSuperCrit : false
+              }));
+            });
+          } else if (ygVForm) {
+            addFloatText(startX + 20, startY - 14, 'HONK SQUAD!', '#f8fafc', false);
+            var vOffsets = [{ dx: 0, dy: 0, dv: 0 }, { dx: -12, dy: -9, dv: -14 }, { dx: -12, dy: 9, dv: 14 }];
+            vOffsets.forEach(function (vo, idx) {
+              pushCappedProjectile(makeKingProj({
+                x: projStartX + vo.dx,
+                y: projStartY + vo.dy,
+                vy: projVy + vo.dv,
+                damage: Math.max(1, cleanNum(baseDmg * 0.60)),
+                smallGoose: true,
+                isCrit: idx === 0 ? isCrit : false,
+                isSuperCrit: idx === 0 ? isSuperCrit : false
+              }));
+            });
+          } else if (dcCorral) {
+            addFloatText(CONFIG.world.wallFrontX + 36, CONFIG.world.groundY - 30, 'CLEANUP ON AISLE 1!', '#fde047', true);
+            addShake(3.4);
+            [0, -24, -48].forEach(function (xOff, idx) {
+              pushCappedProjectile(makeKingProj({
+                x: projStartX + xOff,
+                damage: Math.max(1, cleanNum(baseDmg * 0.82)),
+                spin: idx * 1.4,
+                isCrit: idx === 0 ? isCrit : false,
+                isSuperCrit: idx === 0 ? isSuperCrit : false
+              }));
+            });
           } else {
             if (hmWide && Math.random() < 0.45) addFloatText(startX + 20, startY - 14, 'EEEE!', '#fef08a', false);
             if (hmSub && Math.random() < 0.45) addFloatText(startX + 20, startY - 14, 'BWOMP!', '#fbbf24', false);
-            state.projectiles.push(makeKingProj({}));
+            if (ygHeavy && Math.random() < 0.6) addFloatText(startX + 22, startY - 14, 'GET OUT!', '#fef08a', false);
+            if (dcDrift && Math.random() < 0.6) addFloatText(CONFIG.world.wallFrontX + 32, CONFIG.world.groundY - 26, 'SQUEEEAK!', '#fde047', false);
+            else if (dcBulk && Math.random() < 0.6) addFloatText(CONFIG.world.wallFrontX + 32, CONFIG.world.groundY - 26, 'BULK DEAL!', '#fde68a', false);
+            pushCappedProjectile(makeKingProj({}));
           }
 
           // Honk Megaphone T2A: Echo Chamber schedules a delayed ghost echo ring 0.35s later for 75% DMG
@@ -11592,41 +12122,16 @@
           }
 
           // Royal Augment: Cobra-Chicken Squadron launches a 2nd flapping goose in tight formation
-          if (isAug && spec.id === 'yeet-a-goose') {
-            state.projectiles.push({
-              x: projStartX - 10, y: projStartY - 8,
+          if (isAug && spec.id === 'yeet-a-goose' && !ygFlock) {
+            pushCappedProjectile(makeKingProj({
+              x: projStartX - 10,
+              y: projStartY - 8,
               vx: projVx * 0.96,
               vy: projVy - 6,
-              gravity: gravity,
-              damage: baseDmg,
-              splashRadius: stats.splashRadius,
-              color: projColor,
-              style: spec.animStyle,
-              weaponId: spec.id,
-              augmented: true,
-              source: 'main',
-              pierceLeft: stats.pierce || 0,
-              piercedCount: 0,
-              bounceLeft: 0,
-              hitIds: [],
-              knockback: stats.knockback || 0,
-              armorPierce: 0,
-              heavyBonus: 1,
               isCrit: false,
               isSuperCrit: false,
-              critMult: stats.critMult,
-              canRicochet: false,
-              ricochetLeft: 0,
-              isDiamond: hasDiamond,
-              plungerSec: 0,
-              stunDur: 0,
-              bossStunDur: 0,
-              quackStun: stats.stunChance > 0,
-              spin: 1,
-              trail: [],
-              tarSpec: null,
-              life: 4.0
-            });
+              spin: 1
+            }));
           }
 
           // P6: Satellite Echo-Goose fires a smaller 35% DMG golden echo copy of every King shot
@@ -12325,14 +12830,72 @@
           updateCameos(dt);
           checkLateNightEgg();
 
-          // Tick transient Orbital Toast Satellite beams & charred toast patches
+          // Tick transient Orbital Toast Satellite beams, charred toast patches, leaf vortices & brunch lasers
           for (var tbi = prestigeFx.toastBeams.length - 1; tbi >= 0; tbi--) {
             prestigeFx.toastBeams[tbi].life -= dt;
             if (prestigeFx.toastBeams[tbi].life <= 0) prestigeFx.toastBeams.splice(tbi, 1);
           }
           for (var tpi = prestigeFx.toastPatches.length - 1; tpi >= 0; tpi--) {
-            prestigeFx.toastPatches[tpi].life -= dt;
-            if (prestigeFx.toastPatches[tpi].life <= 0) prestigeFx.toastPatches.splice(tpi, 1);
+            var tPatch = prestigeFx.toastPatches[tpi];
+            tPatch.life -= dt;
+            if ((tPatch.blazing && tPatch.dps > 0) || tPatch.jamDrip) {
+              for (var tpe = state.enemies.length - 1; tpe >= 0; tpe--) {
+                var tpMob = state.enemies[tpe];
+                if (tpMob.flying || tpMob.burrowed) continue;
+                if (Math.abs(tpMob.x - tPatch.x) <= tPatch.radius) {
+                  if (tPatch.jamDrip) {
+                    tpMob.jamTimer = Math.max(tpMob.jamTimer || 0, 3.5);
+                    tpMob.jamVuln = Math.max(tpMob.jamVuln || 0, 0.25);
+                    var pJamSlow = 0.40 * (1 - (tpMob.slowResist || 0));
+                    tpMob.slowFactor = Math.max(tpMob.slowFactor || 0, pJamSlow);
+                    tpMob.slowTimer = Math.max(tpMob.slowTimer || 0, 0.35);
+                  }
+                  if (tPatch.blazing && tPatch.dps > 0) {
+                    tpMob.hp -= tPatch.dps * (1 - (tpMob.armor || 0)) * dt;
+                    if (Math.random() < dt * 4) {
+                      spawnParticles(tpMob.x, tpMob.y - tpMob.radius, '#f97316', 1, 'spark', 0.45);
+                    }
+                    if (tpMob.hp <= 0) {
+                      awardEnemyKill(tpMob, 'main');
+                      state.enemies.splice(tpe, 1);
+                    }
+                  }
+                }
+              }
+            }
+            if (tPatch.life <= 0) prestigeFx.toastPatches.splice(tpi, 1);
+          }
+          for (var lvi = prestigeFx.leafVortices.length - 1; lvi >= 0; lvi--) {
+            prestigeFx.leafVortices[lvi].life -= dt;
+            if (prestigeFx.leafVortices[lvi].life <= 0) prestigeFx.leafVortices.splice(lvi, 1);
+          }
+          for (var bli = prestigeFx.brunchLasers.length - 1; bli >= 0; bli--) {
+            var bls = prestigeFx.brunchLasers[bli];
+            bls.x += bls.speed * dt;
+            bls.life -= dt;
+            if (Math.random() < dt * 28) {
+              spawnParticles(bls.x, CONFIG.world.groundY - 8, '#fde047', 1, 'spark', 0.65);
+            }
+            for (var ble = state.enemies.length - 1; ble >= 0; ble--) {
+              var blMob = state.enemies[ble];
+              if (bls.hitIds.indexOf(blMob.id) !== -1) continue;
+              if (Math.abs(blMob.x - bls.x) <= 22) {
+                bls.hitIds.push(blMob.id);
+                spawnParticles(blMob.x, blMob.y - blMob.radius, '#f97316', 5, 'spark', 0.8);
+                var blOpts = {
+                  heavyOrBossBonus: bls.otSolarCrumb ? 1.85 : 1,
+                  isDiamond: Boolean(bls.isDiamond),
+                  jamDur: bls.otJamDrip ? 3.5 : 0,
+                  jamVuln: bls.otJamDrip ? 0.25 : 0,
+                  burnDps: bls.otSettingTen ? Math.max(1, cleanNum(bls.damage * 0.35)) : 0,
+                  burnDur: bls.otSettingTen ? 3.5 : 0
+                };
+                if (damageEnemy(blMob, bls.damage, '#fde047', 'orbital-toast', 'main', blOpts)) {
+                  state.enemies.splice(ble, 1);
+                }
+              }
+            }
+            if (bls.x >= bls.endX || bls.life <= 0) prestigeFx.brunchLasers.splice(bli, 1);
           }
 
           // P4+: Gentle falling golden confetti / breadcrumb flecks across the twilight sky (transient & capped)
@@ -12881,6 +13444,24 @@
             proj.x += proj.vx * dt;
             proj.y += proj.vy * dt;
             proj.vy += proj.gravity * dt;
+            if (proj.style === 'destiny-cart' && proj.dcDrift) {
+              proj.y = CONFIG.world.groundY - 12 - Math.abs(Math.sin(anim.time * 15 + (proj.spin || 0))) * 26;
+            }
+            if (proj.style === 'destiny-cart' && proj.dcSpill && (proj.x - (proj.lastSpillX || 0)) >= 52 && proj.x >= CONFIG.world.wallFrontX + 18 && proj.x <= laneW - 20) {
+              proj.lastSpillX = proj.x;
+              if (!proj.spillPopped) {
+                proj.spillPopped = true;
+                addFloatText(proj.x, CONFIG.world.groundY - 22, 'SPILL!', '#bae6fd', false);
+              }
+              pushCappedTarZone({
+                x: clamp(proj.x, CONFIG.world.wallFrontX + 20, laneW - 24, proj.x),
+                radius: 30,
+                slow: 0.30,
+                dps: 0,
+                remaining: 3.5,
+                aisleSpill: true
+              });
+            }
             if (proj.style === 'spoon' || proj.style === 'butter-knife' || proj.style === 'bread-slingshot' || proj.style === 'rubber-duck-trebuchet' || proj.style === 'royal-rake' || (proj.mutated50 && (proj.style === 'frost' || proj.style === 'bolt'))) {
               proj.spin = (proj.spin || 0) + dt * (proj.style === 'butter-knife' || proj.style === 'royal-rake' || (proj.mutated50 && proj.style === 'bolt') ? 20 : 14);
             }
@@ -12950,6 +13531,8 @@
                   hitMatched = Math.abs(proj.x - cand.x) <= hitRad + 16;
                 } else if (proj.hmWide) {
                   hitMatched = Math.abs(proj.x - cand.x) <= hitRad + 10 && Math.abs(proj.y - hitCenterY) <= (hitRad + 22) * 1.25;
+                } else if (proj.style === 'destiny-cart' && proj.dcDrift) {
+                  hitMatched = Math.abs(proj.x - cand.x) <= hitRad + 12 && Math.abs(proj.y - hitCenterY) <= hitRad + 28;
                 } else {
                   hitMatched = Math.hypot(proj.x - cand.x, proj.y - hitCenterY) <= hitRad + 7;
                 }
@@ -13021,16 +13604,93 @@
                       }
                       addShake(proj.augmented ? 3.4 : 2.8);
                     } else if (proj.style === 'rubber-duck-trebuchet') {
-                      var duckCols = proj.augmented ? ['#fde047', '#f472b6', '#38bdf8', '#4ade80', '#e879f9'] : ['#fde047', '#f472b6', '#38bdf8', '#4ade80'];
+                      var duckCols = proj.megaDuck
+                        ? ['#fde047', '#f472b6', '#38bdf8', '#4ade80', '#e879f9', '#fb923c']
+                        : (proj.augmented ? ['#fde047', '#f472b6', '#38bdf8', '#4ade80', '#e879f9'] : ['#fde047', '#f472b6', '#38bdf8', '#4ade80']);
+                      var duckPCount = proj.isDuckling ? 2 : (proj.megaDuck ? 5 : (proj.augmented ? 4 : 3));
                       duckCols.forEach(function (cc) {
-                        spawnParticles(proj.x, proj.y, cc, proj.augmented ? 5 : 4, 'firework', 1.0);
+                        spawnParticles(proj.x, proj.y, cc, duckPCount, 'firework', proj.megaDuck ? 1.15 : 0.95);
                       });
-                      addFloatText(proj.x, proj.y - 14, proj.augmented ? 'SQUEAK!!' : 'SQUEAK!', proj.augmented ? '#f0abfc' : '#fde047', Boolean(proj.augmented));
-                      addShake(proj.augmented ? 3.8 : 3.2);
+                      if (proj.megaDuck) {
+                        addFloatText(proj.x, proj.y - 18, 'QUACKZILLA!', '#fde047', true);
+                      } else if (proj.isDuckling) {
+                        addFloatText(proj.x, proj.y - 10, 'PEEP!', '#fef08a', false);
+                      } else if (proj.rdBathSalts && (cand.inTar || (cand.chillTimer || 0) > 0 || (cand.freezeTimer || 0) > 0)) {
+                        addFloatText(proj.x, proj.y - 16, 'FIZZ!', '#67e8f9', false);
+                      } else {
+                        addFloatText(proj.x, proj.y - 14, proj.augmented ? 'SQUEAK!!' : 'SQUEAK!', proj.augmented ? '#f0abfc' : '#fde047', Boolean(proj.augmented));
+                      }
+                      if (proj.rdBubble && !proj.isDuckling) {
+                        addFloatText(proj.x, CONFIG.world.groundY - 22, 'SUDS!', '#bae6fd', false);
+                        pushCappedTarZone({
+                          x: clamp(proj.x, CONFIG.world.wallFrontX + 20, laneW - 24, proj.x),
+                          radius: 44,
+                          slow: 0.30,
+                          dps: Math.max(1, cleanNum(proj.damage * 0.28)),
+                          remaining: 3.5,
+                          soapZone: true
+                        });
+                      }
+                      if (proj.rdDucklings && !proj.isDuckling) {
+                        addFloatText(proj.x, proj.y - 22, 'PEEP!', '#fde047', false);
+                        [-95, 0, 95].forEach(function (dvx, didx) {
+                          pushCappedProjectile({
+                            x: proj.x, y: Math.min(proj.y, CONFIG.world.groundY - 12),
+                            vx: dvx,
+                            vy: -135 - (didx === 1 ? 30 : 0),
+                            gravity: 340,
+                            damage: Math.max(1, cleanNum(proj.damage * 0.45)),
+                            splashRadius: 28,
+                            color: '#fde047',
+                            style: 'rubber-duck-trebuchet',
+                            weaponId: 'rubber-duck-trebuchet',
+                            source: 'main',
+                            isDuckling: true,
+                            rdSqueaker: Boolean(proj.rdSqueaker),
+                            rdBathSalts: Boolean(proj.rdBathSalts),
+                            pierceLeft: 0,
+                            piercedCount: 0,
+                            hitIds: [],
+                            knockback: proj.rdSqueaker ? 10 : 4,
+                            armorPierce: 0,
+                            heavyBonus: 1,
+                            isCrit: false,
+                            isSuperCrit: false,
+                            critMult: 1,
+                            canRicochet: false,
+                            ricochetLeft: 0,
+                            isDiamond: false,
+                            spin: didx,
+                            trail: [],
+                            tarSpec: null,
+                            life: 1.15
+                          });
+                        });
+                      }
+                      addShake(proj.megaDuck ? 4.4 : (proj.isDuckling ? 1.2 : (proj.augmented ? 3.8 : 3.2)));
                     } else if (proj.style === 'royal-rake') {
                       spawnParticles(proj.x, proj.y, proj.augmented ? '#f5c94c' : '#4ade80', proj.augmented ? 10 : 8, 'splinter', 0.9);
                       spawnParticles(proj.x, proj.y, '#fde047', proj.augmented ? 7 : 4, 'spark', 0.85);
-                      if (proj.augmented) addFloatText(proj.x, proj.y - 12, 'CHAOS!', '#fef08a', false);
+                      if (proj.rrSlapstick && Math.random() < 0.7) {
+                        addFloatText(proj.x, proj.y - 14, 'WHACK!', '#fef08a', false);
+                      } else if (proj.rrIntoLake && Math.random() < 0.65) {
+                        addFloatText(proj.x, proj.y - 16, 'INTO THE LAKE!', '#7dd3fc', false);
+                      } else if (proj.rrSabotage && Math.random() < 0.65) {
+                        addFloatText(proj.x, proj.y - 14, 'STOLEN!', '#f5c94c', false);
+                      } else if (proj.augmented) {
+                        addFloatText(proj.x, proj.y - 12, 'CHAOS!', '#fef08a', false);
+                      }
+                      if (proj.rrCyclone) {
+                        addFloatText(proj.x, proj.y - 22, 'SWOOSH!', '#4ade80', false);
+                        if (prestigeFx.leafVortices.length >= 8) prestigeFx.leafVortices.shift();
+                        prestigeFx.leafVortices.push({ x: proj.x, y: Math.min(proj.y, CONFIG.world.groundY - 12), life: 0.45, maxLife: 0.45 });
+                        prestigeFx.comboBursts.push({
+                          x: proj.x,
+                          radius: 46,
+                          dmg: Math.max(1, cleanNum(proj.damage * 0.65)),
+                          color: '#4ade80'
+                        });
+                      }
                     } else {
                       spawnParticles(proj.x, proj.y, proj.style === 'mortar' ? '#f97316' : proj.color, proj.style === 'cannon' || proj.style === 'boulder' || proj.style === 'mortar' ? 14 : 10, 'spark', 1.1);
                       if (proj.style === 'cannon' || proj.style === 'boulder' || proj.style === 'mortar') {
@@ -13064,6 +13724,9 @@
                           burnDur: proj.bsOven ? 3.0 : 0,
                           migraineDur: proj.cbMigraine ? 3.5 : 0,
                           migraineVuln: proj.cbMigraine ? 0.22 : 0,
+                          stripBardBuff: Boolean(proj.rdSqueaker),
+                          bathSaltsBonus: Boolean(proj.rdBathSalts),
+                          rakeSabotage: Boolean(proj.rrSabotage),
                           augSlowFactor: proj.giantChallah ? 0.35 : ((proj.augmented && proj.style === 'bread-slingshot') ? 0.20 : ((proj.augmented && proj.style === 'rubber-duck-trebuchet') ? 0.25 : (proj.bkCold ? 0.25 : 0))),
                           augSlowDur: proj.giantChallah ? 3.5 : ((proj.augmented && proj.style === 'bread-slingshot') ? 2.0 : ((proj.augmented && proj.style === 'rubber-duck-trebuchet') ? 2.5 : (proj.bkCold ? 2.5 : 0))),
                           acidShred: proj.acidShred || 0,
@@ -13151,7 +13814,7 @@
                         var rdy = (rBounceTarget.y - rBounceTarget.radius) - hitCandY;
                         var rdist = Math.max(1, Math.hypot(rdx, rdy));
                         var rspd = 360;
-                        state.projectiles.push({
+                        pushCappedProjectile({
                           x: hitCandX, y: hitCandY,
                           vx: (rdx / rdist) * rspd,
                           vy: (rdy / rdist) * rspd - 24,
@@ -13167,7 +13830,7 @@
                           piercedCount: 0,
                           bounceLeft: proj.bounceLeft - 1,
                           hitIds: nextHitIds,
-                          knockback: Math.round((proj.knockback || 0) * 0.65),
+                          knockback: proj.rrIntoLake ? Math.max(16, Math.round((proj.knockback || 0) * 0.82)) : Math.round((proj.knockback || 0) * 0.65),
                           armorPierce: 0,
                           heavyBonus: 1,
                           isCrit: false,
@@ -13175,9 +13838,13 @@
                           canRicochet: false,
                           isDiamond: proj.isDiamond,
                           plungerSec: 0,
-                          stunDur: 0,
-                          bossStunDur: 0,
+                          stunDur: proj.stunDur || 0,
+                          bossStunDur: proj.bossStunDur || 0,
                           quackStun: Boolean(proj.quackStun),
+                          rrSlapstick: Boolean(proj.rrSlapstick),
+                          rrCyclone: Boolean(proj.rrCyclone),
+                          rrIntoLake: Boolean(proj.rrIntoLake),
+                          rrSabotage: Boolean(proj.rrSabotage),
                           spin: proj.spin || 0,
                           trail: [],
                           tarSpec: null,
@@ -13231,12 +13898,30 @@
                       }
                     } else if (proj.style === 'yeet-a-goose') {
                       incStat('gooseSlaps', 1);
-                      spawnParticles(hitX, hitY, '#f8fafc', 7, 'splinter', 0.85);
-                      addFloatText(hitX, hitY - 12, proj.augmented ? 'DOUBLE SLAP!' : 'SLAP!', '#f8fafc', false);
+                      spawnParticles(hitX, hitY, '#f8fafc', proj.ygMolt ? 10 : 7, 'splinter', 0.85);
+                      if (proj.ygMolt && Math.random() < 0.6) addFloatText(hitX, hitY - 14, 'MOLT!', '#f8fafc', false);
+                      else if (proj.heavyGander && Math.random() < 0.55) addFloatText(hitX, hitY - 14, 'GET OUT!', '#fef08a', false);
+                      else addFloatText(hitX, hitY - 12, proj.augmented ? 'DOUBLE SLAP!' : 'SLAP!', '#f8fafc', false);
+                      if (proj.ygDive && (cand.maxHp || 0) >= (proj.strongestHitMaxHp || 0)) {
+                        proj.strongestHitMaxHp = cand.maxHp || 0;
+                        proj.strongestHitId = cand.id;
+                      }
                     } else if (proj.style === 'destiny-cart') {
-                      spawnParticles(hitX, hitY, '#fde047', proj.augmented ? 10 : 7, 'spark', 0.95);
-                      spawnParticles(hitX, hitY, '#f97316', proj.augmented ? 6 : 4, 'spark', 0.85);
-                      if (proj.augmented && Math.random() < 0.35) addFloatText(hitX, hitY - 14, 'CLEANUP!', '#fef08a', false);
+                      spawnParticles(hitX, hitY, '#fde047', proj.augmented ? 9 : 6, 'spark', 0.9);
+                      spawnParticles(hitX, hitY, '#f97316', proj.augmented ? 5 : 3, 'spark', 0.8);
+                      if (proj.dcTax && (cand.checkoutTaxHits || 0) < 3) {
+                        cand.checkoutTaxHits = (cand.checkoutTaxHits || 0) + 1;
+                        var taxGold = Math.max(1, cleanNum(computeKillGold(cand, 'main') * 0.05));
+                        state.gold = Math.min(CONFIG.ranking.maxStatClamp, state.gold + taxGold);
+                        spawnParticles(hitX, hitY - 6, '#f5c94c', 4, 'spark', 0.7);
+                        if (Math.random() < 0.6) addFloatText(hitX, hitY - 16, 'CHA-CHING!', '#fde047', false);
+                      } else if (proj.dcDrift && Math.random() < 0.45) {
+                        addFloatText(hitX, hitY - 14, 'SQUEEEAK!', '#fde047', false);
+                      } else if (proj.dcBulk && Math.random() < 0.45) {
+                        addFloatText(hitX, hitY - 14, 'BULK DEAL!', '#fde68a', false);
+                      } else if (proj.augmented && Math.random() < 0.35) {
+                        addFloatText(hitX, hitY - 14, 'CLEANUP!', '#fef08a', false);
+                      }
                     }
                     var hitOptsSingle = {
                       knockback: proj.knockback,
@@ -13258,6 +13943,8 @@
                       plungerBlind: Boolean(proj.plungerBlind),
                       earRingingDur: proj.hmEarRing ? 2.5 : 0,
                       earRingingVuln: proj.hmEarRing ? 0.15 : 0,
+                      featherMoltDur: proj.ygMolt ? 3.0 : 0,
+                      featherMoltVuln: proj.ygMolt ? 0.22 : 0,
                       augSlowFactor: proj.bkCold ? 0.25 : 0,
                       augSlowDur: proj.bkCold ? 2.5 : 0,
                       burnDps: (proj.augmented && proj.style === 'butter-knife') ? Math.max(1, cleanNum(hitDmg * 0.45)) : 0,
@@ -13447,15 +14134,61 @@
                 remove = true;
               } else if (!remove && proj.y >= CONFIG.world.groundY + 6) {
                 if (proj.style === 'rubber-duck-trebuchet' && proj.splashRadius > 0) {
-                  ['#fde047', '#f472b6', '#38bdf8', '#4ade80'].forEach(function (cc) {
-                    spawnParticles(proj.x, CONFIG.world.groundY - 4, cc, 4, 'firework', 0.95);
+                  var gdCols = proj.megaDuck ? ['#fde047', '#f472b6', '#38bdf8', '#4ade80', '#e879f9', '#fb923c'] : ['#fde047', '#f472b6', '#38bdf8', '#4ade80'];
+                  gdCols.forEach(function (cc) {
+                    spawnParticles(proj.x, CONFIG.world.groundY - 4, cc, proj.isDuckling ? 2 : (proj.megaDuck ? 5 : 3), 'firework', 0.95);
                   });
-                  addFloatText(proj.x, CONFIG.world.groundY - 18, 'SQUEAK!', '#fde047', false);
-                  addShake(3.2);
+                  addFloatText(proj.x, CONFIG.world.groundY - 18, proj.megaDuck ? 'QUACKZILLA!' : (proj.isDuckling ? 'PEEP!' : 'SQUEAK!'), '#fde047', Boolean(proj.megaDuck));
+                  addShake(proj.megaDuck ? 4.2 : (proj.isDuckling ? 1.2 : 3.0));
+                  if (proj.rdBubble && !proj.isDuckling) {
+                    addFloatText(proj.x, CONFIG.world.groundY - 26, 'SUDS!', '#bae6fd', false);
+                    pushCappedTarZone({
+                      x: clamp(proj.x, CONFIG.world.wallFrontX + 20, laneW - 24, proj.x),
+                      radius: 44,
+                      slow: 0.30,
+                      dps: Math.max(1, cleanNum(proj.damage * 0.28)),
+                      remaining: 3.5,
+                      soapZone: true
+                    });
+                  }
+                  if (proj.rdDucklings && !proj.isDuckling) {
+                    [-95, 0, 95].forEach(function (dvx, didx) {
+                      pushCappedProjectile({
+                        x: proj.x, y: CONFIG.world.groundY - 10,
+                        vx: dvx, vy: -135 - (didx === 1 ? 30 : 0),
+                        gravity: 340,
+                        damage: Math.max(1, cleanNum(proj.damage * 0.45)),
+                        splashRadius: 28,
+                        color: '#fde047',
+                        style: 'rubber-duck-trebuchet',
+                        weaponId: 'rubber-duck-trebuchet',
+                        source: 'main',
+                        isDuckling: true,
+                        rdSqueaker: Boolean(proj.rdSqueaker),
+                        rdBathSalts: Boolean(proj.rdBathSalts),
+                        pierceLeft: 0,
+                        piercedCount: 0,
+                        hitIds: [],
+                        knockback: proj.rdSqueaker ? 10 : 4,
+                        armorPierce: 0,
+                        heavyBonus: 1,
+                        isCrit: false,
+                        isSuperCrit: false,
+                        critMult: 1,
+                        canRicochet: false,
+                        ricochetLeft: 0,
+                        isDiamond: false,
+                        spin: didx,
+                        trail: [],
+                        tarSpec: null,
+                        life: 1.15
+                      });
+                    });
+                  }
                   for (var di = state.enemies.length - 1; di >= 0; di--) {
                     var den = state.enemies[di];
                     if (Math.abs(den.x - proj.x) <= proj.splashRadius) {
-                      if (damageEnemy(den, proj.damage * 0.85, '#fde047', 'rubber-duck-trebuchet', 'main', { knockback: proj.knockback, quackStun: Boolean(proj.quackStun) })) {
+                      if (damageEnemy(den, proj.damage * 0.85, '#fde047', 'rubber-duck-trebuchet', 'main', { knockback: proj.knockback, quackStun: Boolean(proj.quackStun), stripBardBuff: Boolean(proj.rdSqueaker), bathSaltsBonus: Boolean(proj.rdBathSalts) })) {
                         state.enemies.splice(di, 1);
                       }
                     }
@@ -13490,7 +14223,25 @@
                 remove = true;
               }
             }
-            if (remove) state.projectiles.splice(pr, 1);
+            if (remove) {
+              // Yeet-a-Goose T2B (Biting Dive-Bomb): snap back at the strongest pierced enemy for 90% DMG beak-bite
+              if (proj.style === 'yeet-a-goose' && proj.ygDive && proj.strongestHitId && !proj.diveTriggered) {
+                proj.diveTriggered = true;
+                for (var dbi = state.enemies.length - 1; dbi >= 0; dbi--) {
+                  var dben = state.enemies[dbi];
+                  if (dben.id === proj.strongestHitId) {
+                    addFloatText(dben.x, dben.y - dben.radius * 2 - 14, 'CHOMP!', '#fb923c', false);
+                    spawnParticles(dben.x, dben.y - dben.radius, '#f8fafc', 7, 'splinter', 0.85);
+                    spawnParticles(dben.x, dben.y - dben.radius, '#f97316', 5, 'spark', 0.8);
+                    if (damageEnemy(dben, Math.max(1, cleanNum(proj.damage * 0.90)), '#fb923c', 'yeet-a-goose', 'main', { isDiamond: proj.isDiamond })) {
+                      state.enemies.splice(dbi, 1);
+                    }
+                    break;
+                  }
+                }
+              }
+              state.projectiles.splice(pr, 1);
+            }
           }
 
           // Resolve queued Elemental Combo AoE bursts safely outside projectile/enemy loops
@@ -13654,6 +14405,14 @@
             if (mob.migraineTimer > 0) {
               mob.migraineTimer = Math.max(0, mob.migraineTimer - dt);
               if (mob.migraineTimer === 0) mob.migraineVuln = 0;
+            }
+            if (mob.featherMoltTimer > 0) {
+              mob.featherMoltTimer = Math.max(0, mob.featherMoltTimer - dt);
+              if (mob.featherMoltTimer === 0) mob.featherMoltVuln = 0;
+            }
+            if (mob.jamTimer > 0) {
+              mob.jamTimer = Math.max(0, mob.jamTimer - dt);
+              if (mob.jamTimer === 0) mob.jamVuln = 0;
             }
             if (mob.burnTimer > 0) {
               mob.burnTimer = Math.max(0, mob.burnTimer - dt);
@@ -13930,7 +14689,7 @@
               var mSpec = CONFIG.kingMastery[mi];
               var mCur = getKingMasteryRank(mSpec.key, widAuto);
               if (mCur >= (mSpec.maxRank || 999)) continue;
-              var mCost = getKingMasteryNextCost(mSpec.key, mCur);
+              var mCost = getKingMasteryNextCost(mSpec.key, mCur, widAuto);
               if (Number.isFinite(mCost) && mCost < cheapestCost) {
                 cheapestCost = mCost;
                 cheapestKey = mSpec.key;
@@ -16716,8 +17475,25 @@
             var zr = Math.max(8, Math.round(zone.radius * WORLD_TO_PX));
             var isLava50 = Boolean(zone.mutated50);
             var isGarlicButter = Boolean(zone.garlicButter);
+            var isSoapZone = Boolean(zone.soapZone);
+            var isAisleSpill = Boolean(zone.aisleSpill);
             pxRect(pxCtx, zx - zr, BUF_GY + 1, zr * 2, 4, PAL.ink);
-            if (isGarlicButter) {
+            if (isSoapZone) {
+              pxRect(pxCtx, zx - zr + 1, BUF_GY + 2, zr * 2 - 2, 2, '#38bdf8');
+              pxRect(pxCtx, zx - zr + 2, BUF_GY + 1, zr * 2 - 4, 1, '#e0f2fe');
+              var sPhase = Math.floor(anim.time * 8 + zx);
+              for (var sx = -zr + 3; sx <= zr - 4; sx += 5) {
+                var sbPop = ((sPhase + sx) % 3 === 0);
+                pxRect(pxCtx, zx + sx, BUF_GY + (sbPop ? -1 : 0), 2, 2, sbPop ? PAL.white : '#bae6fd');
+              }
+            } else if (isAisleSpill) {
+              pxRect(pxCtx, zx - zr + 1, BUF_GY + 2, zr * 2 - 2, 2, '#e0f2fe');
+              pxRect(pxCtx, zx - zr + 2, BUF_GY + 1, zr * 2 - 4, 1, PAL.white);
+              var spillCols = ['#ef4444', '#4ade80', '#fde047', '#f97316'];
+              for (var ax = -zr + 3; ax <= zr - 4; ax += 6) {
+                pxRect(pxCtx, zx + ax, BUF_GY + 1, 2, 2, spillCols[Math.abs(ax) % spillCols.length]);
+              }
+            } else if (isGarlicButter) {
               pxRect(pxCtx, zx - zr + 1, BUF_GY + 2, zr * 2 - 2, 2, '#eab308');
               pxRect(pxCtx, zx - zr + 2, BUF_GY + 1, zr * 2 - 4, 1, '#fef08a');
               var gPhase = Math.floor(anim.time * 7 + zx);
@@ -16751,8 +17527,19 @@
               pxCtx.save();
               pxCtx.globalAlpha = Math.min(0.9, (tp.life / Math.max(0.01, tp.maxLife)) * 1.4);
               pxRect(pxCtx, tpx - tpr, BUF_GY + 1, tpr * 2, 3, '#291a10');
-              pxRect(pxCtx, tpx - tpr + 2, BUF_GY + 1, tpr * 2 - 4, 1, '#92400e');
-              if (Math.floor(anim.time * 10 + tpi) % 2 === 0) {
+              pxRect(pxCtx, tpx - tpr + 2, BUF_GY + 1, tpr * 2 - 4, 1, tp.jamDrip ? '#a855f7' : '#92400e');
+              if (tp.jamDrip) {
+                for (var jx = -tpr + 3; jx <= tpr - 4; jx += 6) {
+                  pxRect(pxCtx, tpx + jx, BUF_GY + 2, 2, 1, (Math.abs(jx) % 2 === 0) ? '#c084fc' : '#fb923c');
+                }
+              }
+              if (tp.blazing) {
+                var flPh = Math.floor(anim.time * 12 + tpi);
+                for (var fx = -tpr + 3; fx <= tpr - 4; fx += 5) {
+                  var fTall = ((flPh + fx) % 2 === 0);
+                  pxRect(pxCtx, tpx + fx, BUF_GY - (fTall ? 2 : 1), 2, fTall ? 3 : 2, fTall ? '#f97316' : '#fde047');
+                }
+              } else if (Math.floor(anim.time * 10 + tpi) % 2 === 0) {
                 pxRect(pxCtx, tpx - Math.floor(tpr * 0.4), BUF_GY, 1, 1, '#f97316');
                 pxRect(pxCtx, tpx + Math.floor(tpr * 0.3), BUF_GY, 1, 1, '#fde047');
               }
@@ -16899,16 +17686,35 @@
                 pxRect(pxCtx, px + 2, py - 1, 1, 1, '#fca5a5');
               }
             } else if (proj.style === 'rubber-duck-trebuchet') {
-              // Chunky bright yellow pixel rubber duck spinning end-over-end
+              // Chunky bright yellow pixel rubber duck (tiny duckling, standard, or giant crowned Bathzilla Duck)
               var df = Math.floor(proj.spin || 0) % 2;
-              pxRect(pxCtx, px - 3, py - 2, 6, 5, PAL.ink);
-              pxRect(pxCtx, px - 2, py - 1, 4, 3, '#fde047');
-              if (df === 0) {
-                pxRect(pxCtx, px + 2, py - 1, 2, 2, '#f97316');
-                pxRect(pxCtx, px + 1, py - 1, 1, 1, PAL.ink);
+              if (proj.megaDuck) {
+                pxRect(pxCtx, px - 6, py - 4, 11, 8, PAL.ink);
+                pxRect(pxCtx, px - 5, py - 3, 9, 6, '#fde047');
+                pxRect(pxCtx, px - 4, py - 3, 5, 2, '#fef9c3');
+                // Tiny royal crown on Bathzilla Duck
+                pxRect(pxCtx, px - 3, py - 7, 7, 3, PAL.ink);
+                pxRect(pxCtx, px - 2, py - 6, 5, 2, PAL.goldMid);
+                pxRect(pxCtx, px - 2, py - 7, 1, 1, PAL.goldLit);
+                pxRect(pxCtx, px, py - 7, 1, 1, PAL.goldLit);
+                pxRect(pxCtx, px + 2, py - 7, 1, 1, PAL.goldLit);
+                pxRect(pxCtx, px + 5, py - 2, 3, 3, PAL.ink);
+                pxRect(pxCtx, px + 5, py - 1, 2, 1, '#f97316');
+                pxRect(pxCtx, px + 2, py - 2, 1, 1, PAL.ink);
+              } else if (proj.isDuckling) {
+                pxRect(pxCtx, px - 2, py - 1, 4, 3, PAL.ink);
+                pxRect(pxCtx, px - 1, py, 2, 1, '#fde047');
+                pxRect(pxCtx, px + 2, py, 1, 1, '#f97316');
               } else {
-                pxRect(pxCtx, px - 4, py, 2, 2, '#f97316');
-                pxRect(pxCtx, px - 1, py + 1, 1, 1, PAL.ink);
+                pxRect(pxCtx, px - 3, py - 2, 6, 5, PAL.ink);
+                pxRect(pxCtx, px - 2, py - 1, 4, 3, '#fde047');
+                if (df === 0) {
+                  pxRect(pxCtx, px + 2, py - 1, 2, 2, '#f97316');
+                  pxRect(pxCtx, px + 1, py - 1, 1, 1, PAL.ink);
+                } else {
+                  pxRect(pxCtx, px - 4, py, 2, 2, '#f97316');
+                  pxRect(pxCtx, px - 1, py + 1, 1, 1, PAL.ink);
+                }
               }
             } else if (proj.style === 'royal-rake') {
               // Spinning garden rake (golden glint tines if Golden Lawn-Care Rake)
@@ -16929,22 +17735,47 @@
                 pxRect(pxCtx, px - 2, py + 3, 5, 1, tineCol);
               }
             } else if (proj.style === 'yeet-a-goose') {
-              // Furious smaller white goose flapping down the lane
+              // Furious white goose flapping down the lane (Heavyweight Gander, V-Formation small goose, or standard)
               var flapUp = Math.floor(anim.time * 18 + px) % 2 === 0;
-              pxRect(pxCtx, px - 4, py - 2, 8, 5, PAL.ink);
-              pxRect(pxCtx, px - 3, py - 1, 6, 3, PAL.white);
-              pxRect(pxCtx, px + 2, py - 4, 4, 4, PAL.ink);
-              pxRect(pxCtx, px + 3, py - 3, 2, 2, PAL.white);
-              pxRect(pxCtx, px + 5, py - 2, 3, 2, PAL.flame);
-              pxRect(pxCtx, px + 4, py - 3, 1, 1, PAL.ink);
-              if (flapUp) {
-                pxRect(pxCtx, px - 2, py - 5, 4, 3, '#e2e8f0');
+              if (proj.heavyGander) {
+                pxRect(pxCtx, px - 6, py - 3, 11, 7, PAL.ink);
+                pxRect(pxCtx, px - 5, py - 2, 9, 5, PAL.white);
+                pxRect(pxCtx, px + 3, py - 6, 5, 5, PAL.ink);
+                pxRect(pxCtx, px + 4, py - 5, 3, 3, PAL.white);
+                pxRect(pxCtx, px + 7, py - 4, 4, 2, PAL.flame);
+                pxRect(pxCtx, px + 6, py - 5, 1, 1, PAL.ink);
+                if (flapUp) pxRect(pxCtx, px - 3, py - 7, 5, 4, '#e2e8f0');
+                else pxRect(pxCtx, px - 3, py + 4, 5, 4, '#e2e8f0');
+              } else if (proj.smallGoose) {
+                pxRect(pxCtx, px - 3, py - 1, 6, 3, PAL.ink);
+                pxRect(pxCtx, px - 2, py, 4, 1, PAL.white);
+                pxRect(pxCtx, px + 2, py - 2, 3, 2, PAL.ink);
+                pxRect(pxCtx, px + 4, py - 1, 2, 1, PAL.flame);
+                pxRect(pxCtx, px - 1, flapUp ? (py - 3) : (py + 2), 3, 2, '#e2e8f0');
               } else {
-                pxRect(pxCtx, px - 2, py + 2, 4, 3, '#e2e8f0');
+                pxRect(pxCtx, px - 4, py - 2, 8, 5, PAL.ink);
+                pxRect(pxCtx, px - 3, py - 1, 6, 3, PAL.white);
+                pxRect(pxCtx, px + 2, py - 4, 4, 4, PAL.ink);
+                pxRect(pxCtx, px + 3, py - 3, 2, 2, PAL.white);
+                pxRect(pxCtx, px + 5, py - 2, 3, 2, PAL.flame);
+                pxRect(pxCtx, px + 4, py - 3, 1, 1, PAL.ink);
+                if (flapUp) {
+                  pxRect(pxCtx, px - 2, py - 5, 4, 3, '#e2e8f0');
+                } else {
+                  pxRect(pxCtx, px - 2, py + 2, 4, 3, '#e2e8f0');
+                }
               }
             } else if (proj.style === 'destiny-cart') {
               // Glittering golden grocery cart rolling along the road
               var cPhase = Math.floor(anim.time * 18) % 2;
+              if (proj.dcBulk) {
+                // Overflowing giant sourdough loaf & stacked colorful grocery cans
+                pxRect(pxCtx, px - 5, py - 9, 7, 5, PAL.ink);
+                pxRect(pxCtx, px - 4, py - 8, 5, 3, '#d99b52');
+                pxRect(pxCtx, px - 3, py - 8, 3, 1, '#fde68a');
+                pxRect(pxCtx, px + 1, py - 8, 4, 4, PAL.ink);
+                pxRect(pxCtx, px + 2, py - 7, 2, 2, '#ef4444');
+              }
               pxRect(pxCtx, px - 7, py - 5, 13, 8, PAL.ink);
               pxRect(pxCtx, px - 6, py - 4, 11, 6, PAL.goldMid);
               pxRect(pxCtx, px - 5, py - 3, 2, 4, '#fef08a');
@@ -17181,7 +18012,8 @@
               var tb = prestigeFx.toastBeams[tbi];
               var tbRatio = clamp(tb.life / Math.max(0.01, tb.maxLife), 0, 1, 0);
               var tbx = wxToPx(tb.x);
-              var tbHalf = Math.max(4, Math.round((tb.isEcho ? 6 : 11) * (0.45 + 0.55 * tbRatio)));
+              var tbBase = tb.isEcho ? 6 : (tb.narrow ? 8 : 11);
+              var tbHalf = Math.max(4, Math.round(tbBase * (0.45 + 0.55 * tbRatio)));
               pxCtx.save();
               pxCtx.globalAlpha = Math.min(1, tbRatio * 1.35);
               pxRect(pxCtx, tbx - tbHalf, 0, tbHalf * 2, BUF_GY + 2, '#f59e0b');
@@ -17191,6 +18023,44 @@
               }
               // Ground scorch flare ring
               pxRect(pxCtx, tbx - tbHalf - 4, BUF_GY - 2, (tbHalf + 4) * 2, 4, '#fbbf24');
+              pxCtx.restore();
+            }
+          }
+
+          // Orbital Toast T3 (Orbital Brunch Strike): sweeping golden toaster laser across the road
+          if (prestigeFx.brunchLasers.length > 0) {
+            for (var bli = 0; bli < prestigeFx.brunchLasers.length; bli++) {
+              var bls = prestigeFx.brunchLasers[bli];
+              var blx = wxToPx(bls.x);
+              var pulse = Math.floor(anim.time * 24) % 2;
+              pxCtx.save();
+              pxCtx.globalAlpha = 0.94;
+              pxRect(pxCtx, blx - 7 - pulse, 0, 14 + pulse * 2, BUF_GY + 2, '#f97316');
+              pxRect(pxCtx, blx - 4, 0, 8, BUF_GY + 2, '#fde047');
+              pxRect(pxCtx, blx - 1, 0, 2, BUF_GY + 1, '#fef9c3');
+              pxRect(pxCtx, blx - 11, BUF_GY - 3, 22, 5, '#fbbf24');
+              pxRect(pxCtx, blx - 6, BUF_GY - 2, 12, 3, PAL.white);
+              pxCtx.restore();
+            }
+          }
+
+          // Royal Rake T1B (Leaf-Blower Cyclone): spinning green grass-and-leaf vortices
+          if (prestigeFx.leafVortices.length > 0) {
+            for (var lvi = 0; lvi < prestigeFx.leafVortices.length; lvi++) {
+              var lv = prestigeFx.leafVortices[lvi];
+              var lvx = wxToPx(lv.x);
+              var lvy = wyToPx(lv.y);
+              var lvRatio = clamp(lv.life / Math.max(0.01, lv.maxLife), 0, 1, 0);
+              var spinPh = Math.floor(anim.time * 22 + lvi * 3);
+              pxCtx.save();
+              pxCtx.globalAlpha = Math.min(1, lvRatio * 1.4);
+              for (var ring = 0; ring < 3; ring++) {
+                var rw = 4 + ring * 4;
+                var ry = lvy + 4 - ring * 5;
+                var rxOff = ((spinPh + ring) % 2 === 0) ? -1 : 1;
+                pxRect(pxCtx, lvx - rw + rxOff, ry, rw * 2, 2, PAL.ink);
+                pxRect(pxCtx, lvx - rw + 1 + rxOff, ry, rw * 2 - 2, 1, ring === 1 ? '#bbf7d0' : '#4ade80');
+              }
               pxCtx.restore();
             }
           }
@@ -18750,6 +19620,171 @@
               p(13, 6, 3, 8, '#fef9c3'); p(17, 7, 2, 10, PAL.goldMid);
               p(4, 3, 3, 3, PAL.white); p(4, 18, 3, 3, '#fde047');
               break;
+            // Explosive Rubber Duck Trebuchet (5 custom 24x24 pixel icons)
+            case 'rd-bubble-bath':
+              // Foamy blue-white soap puddle + floating bubbles
+              p(2, 14, 20, 7, PAL.ink); p(3, 15, 18, 5, '#38bdf8'); p(4, 15, 16, 2, '#e0f2fe');
+              p(5, 8, 6, 6, PAL.ink); p(6, 9, 4, 4, '#bae6fd'); p(7, 10, 1, 1, PAL.white);
+              p(12, 4, 7, 7, PAL.ink); p(13, 5, 5, 5, '#e0f2fe'); p(14, 6, 2, 2, PAL.white);
+              p(3, 4, 4, 4, PAL.ink); p(4, 5, 2, 2, '#7dd3fc');
+              break;
+            case 'rd-duckling-cluster':
+              // 3 tiny bouncing yellow ducklings
+              p(2, 13, 7, 6, PAL.ink); p(3, 14, 5, 4, '#fde047'); p(8, 15, 2, 2, '#f97316');
+              p(9, 4, 7, 6, PAL.ink); p(10, 5, 5, 4, '#fde047'); p(15, 6, 2, 2, '#f97316');
+              p(14, 13, 7, 6, PAL.ink); p(15, 14, 5, 4, '#fde047'); p(20, 15, 2, 2, '#f97316');
+              break;
+            case 'rd-squeaker-wave':
+              // Rubber duck + expanding pink/cyan squeak shockwaves
+              p(3, 9, 10, 9, PAL.ink); p(4, 10, 8, 7, '#fde047'); p(12, 12, 3, 3, '#f97316');
+              p(15, 6, 3, 12, PAL.ink); p(16, 7, 1, 10, '#f472b6');
+              p(19, 3, 3, 18, PAL.ink); p(20, 4, 1, 16, '#38bdf8');
+              break;
+            case 'rd-bath-salts':
+              // Fizzy purple-cyan bath bomb bursting sparkles
+              p(6, 6, 12, 12, PAL.ink); p(7, 7, 10, 10, '#c084fc'); p(8, 8, 5, 5, '#67e8f9');
+              p(10, 10, 4, 4, PAL.white);
+              p(3, 3, 4, 4, '#e879f9'); p(17, 3, 4, 4, '#67e8f9');
+              p(3, 17, 4, 4, '#67e8f9'); p(17, 17, 4, 4, '#fde047');
+              break;
+            case 'rd-mega-duck':
+              // Giant crowned Bathzilla Duck + rainbow sparks
+              p(4, 10, 15, 11, PAL.ink); p(5, 11, 13, 9, '#fde047'); p(6, 12, 7, 3, '#fef9c3');
+              p(6, 3, 10, 7, PAL.ink); p(7, 4, 8, 5, PAL.goldMid); p(8, 5, 6, 2, PAL.goldLit);
+              p(17, 13, 5, 4, PAL.ink); p(18, 14, 3, 2, '#f97316');
+              p(15, 12, 2, 2, PAL.ink);
+              p(2, 4, 3, 3, '#f472b6'); p(19, 4, 3, 3, '#38bdf8');
+              break;
+            // The Royal Rake (5 custom 24x24 pixel icons)
+            case 'rr-slapstick':
+              // Upright rake bonking stars!
+              p(9, 11, 5, 11, PAL.ink); p(10, 12, 3, 9, PAL.woodLit);
+              p(5, 6, 13, 6, PAL.ink); p(6, 7, 11, 4, PAL.stoneHi);
+              p(3, 2, 4, 4, '#fde047'); p(17, 2, 4, 4, '#fde047'); p(10, 1, 4, 4, '#f97316');
+              break;
+            case 'rr-leaf-cyclone':
+              // Spinning green grass-and-leaf tornado
+              p(3, 4, 18, 4, PAL.ink); p(4, 5, 16, 2, '#4ade80');
+              p(5, 9, 14, 4, PAL.ink); p(6, 10, 12, 2, '#bbf7d0');
+              p(7, 14, 10, 4, PAL.ink); p(8, 15, 8, 2, '#22c55e');
+              p(9, 19, 6, 3, PAL.ink); p(10, 20, 4, 1, '#4ade80');
+              break;
+            case 'rr-into-lake':
+              // Rake dragging target into blue lake waves
+              p(2, 14, 20, 7, PAL.ink); p(3, 15, 18, 5, '#0284c7'); p(4, 15, 16, 2, '#7dd3fc');
+              p(4, 6, 12, 4, PAL.ink); p(5, 7, 10, 2, PAL.woodLit);
+              p(14, 3, 6, 10, PAL.ink); p(15, 4, 4, 8, PAL.stoneHi);
+              break;
+            case 'rr-garden-sabotage':
+              // Stolen gold coin + shiny rake tines
+              p(4, 6, 12, 12, PAL.ink); p(5, 7, 10, 10, PAL.goldMid); p(7, 9, 6, 6, PAL.goldLit);
+              p(14, 4, 7, 15, PAL.ink); p(15, 5, 5, 13, '#4ade80'); p(16, 7, 3, 9, PAL.white);
+              break;
+            case 'rr-task-list':
+              // Checked-off goose clipboard + crossed rakes
+              p(4, 3, 16, 18, PAL.ink); p(5, 4, 14, 16, '#f8fafc');
+              p(8, 2, 8, 3, PAL.ink); p(9, 3, 6, 1, PAL.woodMid);
+              p(7, 8, 10, 2, '#22c55e'); p(7, 12, 10, 2, '#22c55e'); p(7, 16, 10, 2, '#ef4444');
+              break;
+            // Yeet-a-Goose Cannon (5 custom 24x24 pixel icons)
+            case 'yg-v-formation':
+              // 3 small angry geese in a tight flying V
+              p(13, 9, 8, 5, PAL.ink); p(14, 10, 6, 3, PAL.white); p(19, 11, 3, 2, PAL.flame);
+              p(4, 3, 8, 5, PAL.ink); p(5, 4, 6, 3, PAL.white); p(10, 5, 3, 2, PAL.flame);
+              p(4, 15, 8, 5, PAL.ink); p(5, 16, 6, 3, PAL.white); p(10, 17, 3, 2, PAL.flame);
+              break;
+            case 'yg-heavy-gander':
+              // Giant bulky fearless gander head + angry brow
+              p(3, 6, 15, 13, PAL.ink); p(4, 7, 13, 11, PAL.white); p(5, 8, 11, 4, '#e2e8f0');
+              p(16, 10, 6, 5, PAL.ink); p(17, 11, 4, 3, PAL.flame);
+              p(11, 9, 4, 2, PAL.ink); p(12, 11, 2, 2, PAL.red);
+              break;
+            case 'yg-feather-molt':
+              // Blinding white feather storm swirl
+              p(3, 5, 8, 5, PAL.ink); p(4, 6, 6, 3, PAL.white);
+              p(12, 3, 9, 5, PAL.ink); p(13, 4, 7, 3, '#e2e8f0');
+              p(8, 11, 10, 5, PAL.ink); p(9, 12, 8, 3, PAL.white);
+              p(4, 16, 9, 5, PAL.ink); p(5, 17, 7, 3, '#cbd5e1');
+              break;
+            case 'yg-dive-bomb':
+              // Snapping orange beak CHOMP!
+              p(3, 5, 10, 14, PAL.ink); p(4, 6, 8, 12, PAL.white); p(8, 8, 2, 2, PAL.ink);
+              p(12, 5, 9, 6, PAL.ink); p(13, 6, 7, 4, PAL.flame);
+              p(12, 13, 9, 6, PAL.ink); p(13, 14, 7, 4, '#f59e0b');
+              p(16, 10, 4, 4, '#fde047');
+              break;
+            case 'yg-unleashed-flock':
+              // Chaotic 5-goose stampede wave
+              p(2, 3, 7, 4, PAL.ink); p(3, 4, 5, 2, PAL.white);
+              p(11, 2, 7, 4, PAL.ink); p(12, 3, 5, 2, PAL.white);
+              p(6, 9, 9, 5, PAL.ink); p(7, 10, 7, 3, PAL.white); p(14, 11, 3, 2, PAL.flame);
+              p(2, 16, 7, 4, PAL.ink); p(3, 17, 5, 2, PAL.white);
+              p(13, 16, 8, 4, PAL.ink); p(14, 17, 6, 2, PAL.white);
+              break;
+            // Orbital Toast Satellite (5 custom 24x24 pixel icons)
+            case 'ot-twin-slot':
+              // Dual parallel golden sky toaster beams
+              p(4, 2, 6, 19, PAL.ink); p(5, 3, 4, 17, '#fde047'); p(6, 3, 2, 17, PAL.white);
+              p(14, 2, 6, 19, PAL.ink); p(15, 3, 4, 17, '#fde047'); p(16, 3, 2, 17, PAL.white);
+              p(2, 18, 20, 4, PAL.ink); p(3, 19, 18, 2, '#f97316');
+              break;
+            case 'ot-setting-ten':
+              // Charred blazing slice of toast on fire
+              p(5, 9, 14, 12, PAL.ink); p(6, 10, 12, 10, '#291a10'); p(7, 11, 10, 8, '#451a03');
+              p(6, 3, 5, 8, PAL.ink); p(7, 4, 3, 6, '#f97316');
+              p(12, 2, 6, 9, PAL.ink); p(13, 3, 4, 7, '#fde047');
+              break;
+            case 'ot-jam-drip':
+              // Dripping purple berry jam + orange marmalade on toast
+              p(4, 4, 16, 16, PAL.ink); p(5, 5, 14, 14, '#d99b52');
+              p(6, 6, 12, 7, '#a855f7'); p(8, 12, 3, 5, '#c084fc'); p(13, 11, 3, 6, '#fb923c');
+              break;
+            case 'ot-solar-crumb':
+              // Focused solar crosshair beam magnifying toast
+              p(9, 2, 6, 20, '#f59e0b'); p(11, 2, 2, 20, '#fef9c3');
+              p(3, 9, 18, 6, PAL.ink); p(4, 10, 16, 4, '#ef4444'); p(9, 9, 6, 6, '#fde047');
+              break;
+            case 'ot-brunch-laser':
+              // Sweeping golden orbital brunch laser scorching road
+              p(2, 17, 20, 5, PAL.ink); p(3, 18, 18, 3, '#f97316');
+              p(7, 2, 10, 16, PAL.ink); p(8, 3, 8, 14, '#f59e0b');
+              p(10, 3, 4, 14, '#fde047'); p(11, 3, 2, 14, PAL.white);
+              p(17, 11, 4, 4, '#fde047');
+              break;
+            // Shopping Cart of Destiny (5 custom 24x24 pixel icons)
+            case 'dc-squeaky-drift':
+              // Zig-zagging golden cart with drift lightning sparks
+              p(3, 16, 6, 3, '#fde047'); p(8, 12, 5, 3, '#f97316');
+              p(9, 5, 12, 9, PAL.ink); p(10, 6, 10, 7, PAL.goldMid); p(12, 7, 6, 4, '#fef08a');
+              p(11, 14, 3, 3, PAL.ink); p(17, 14, 3, 3, PAL.ink);
+              break;
+            case 'dc-bulk-payload':
+              // Overflowing cart piled high with sourdough & red cans
+              p(5, 3, 8, 6, PAL.ink); p(6, 4, 6, 4, '#d99b52');
+              p(13, 4, 6, 5, PAL.ink); p(14, 5, 4, 3, '#ef4444');
+              p(4, 9, 16, 9, PAL.ink); p(5, 10, 14, 7, PAL.goldMid); p(7, 11, 10, 4, '#fef08a');
+              p(6, 18, 4, 4, PAL.ink); p(14, 18, 4, 4, PAL.ink);
+              break;
+            case 'dc-aisle-spill':
+              // Spilled milk puddle + tumbling colorful cans
+              p(2, 13, 20, 7, PAL.ink); p(3, 14, 18, 5, '#e0f2fe'); p(4, 14, 16, 2, PAL.white);
+              p(5, 7, 5, 7, PAL.ink); p(6, 8, 3, 5, '#ef4444');
+              p(12, 9, 6, 5, PAL.ink); p(13, 10, 4, 3, '#4ade80');
+              break;
+            case 'dc-checkout-tax':
+              // Golden shopping cart spraying bonus coins
+              p(3, 10, 13, 8, PAL.ink); p(4, 11, 11, 6, PAL.goldMid);
+              p(5, 18, 3, 3, PAL.ink); p(11, 18, 3, 3, PAL.ink);
+              p(14, 3, 6, 6, PAL.ink); p(15, 4, 4, 4, '#fde047');
+              p(17, 10, 5, 5, PAL.ink); p(18, 11, 3, 3, PAL.goldLit);
+              break;
+            case 'dc-parking-corral':
+              // Linked train of 3 golden shopping carts
+              p(2, 9, 7, 7, PAL.ink); p(3, 10, 5, 5, PAL.goldMid);
+              p(8, 9, 7, 7, PAL.ink); p(9, 10, 5, 5, PAL.goldLit);
+              p(14, 9, 8, 7, PAL.ink); p(15, 10, 6, 5, '#fef08a');
+              p(3, 16, 3, 3, PAL.ink); p(9, 16, 3, 3, PAL.ink); p(16, 16, 3, 3, PAL.ink);
+              break;
             case 'caffeinated-archers':
               // Coffee mug with steam
               p(7, 3, 2, 4, '#cfd6df'); p(12, 2, 2, 4, '#cfd6df');
@@ -19579,7 +20614,7 @@
             var countEl = document.createElement('span');
             countEl.className = 'ptk-talent-tab-count';
             if (tree.id === 'arsenal') {
-              countEl.textContent = eqWeaponTals.length > 0 ? (ownedInTree + '/' + eqWeaponTals.length) : '\u221e';
+              countEl.textContent = ownedInTree + '/' + eqWeaponTals.length;
             } else {
               countEl.textContent = ownedInTree + '/' + (getPrestigeLevel() >= 1 ? 5 : 3);
             }
@@ -19632,9 +20667,7 @@
           var stSub = document.createElement('span');
           stSub.className = 'ptk-talent-stage-sub';
           if (isKingTree) {
-            stSub.textContent = eqWeaponTals.length > 0
-              ? ('(' + countOwnedKingTalents(eqWeaponId) + '/' + eqWeaponTals.length + ' Learned' + (getPrestigeLevel() >= 1 ? ' \u00b7 Dual-Path' : '') + ')')
-              : '(Endless Mastery Ready)';
+            stSub.textContent = '(' + countOwnedKingTalents(eqWeaponId) + '/' + eqWeaponTals.length + ' Learned' + (getPrestigeLevel() >= 1 ? ' \u00b7 Dual-Path' : '') + ')';
           } else {
             stSub.textContent = '(' + countOwnedTalents(activeTree.id) + '/' + (getPrestigeLevel() >= 1 ? 5 : 3) + ' Learned)';
           }
@@ -19676,109 +20709,102 @@
             ? eqWeaponTals
             : CONFIG.talents.filter(function (t) { return t.tree === activeTree.id; });
 
-          if (isKingTree && eqWeaponTals.length === 0) {
-            var placeholder = document.createElement('div');
-            placeholder.className = 'ptk-mastery-placeholder-banner';
-            placeholder.textContent = 'Unique 2 \u2192 2 \u2192 1 weapon talent tree for ' + eqWeaponSpec.name + ' coming next pass \u2014 Endless Mastery unlocked below!';
-            stage.appendChild(placeholder);
-          } else {
-            var byTier = { 1: [], 2: [], 3: [] };
-            treeNodesSource.forEach(function (t) {
-              if (byTier[t.tier]) byTier[t.tier].push(t);
-            });
-            var t1Owned = byTier[1].some(function (t) { return hasTalent(t.id); });
-            var t2Owned = byTier[2].some(function (t) { return hasTalent(t.id); });
-            var dualPath = getPrestigeLevel() >= 1;
+          var byTier = { 1: [], 2: [], 3: [] };
+          treeNodesSource.forEach(function (t) {
+            if (byTier[t.tier]) byTier[t.tier].push(t);
+          });
+          var t1Owned = byTier[1].some(function (t) { return hasTalent(t.id); });
+          var t2Owned = byTier[2].some(function (t) { return hasTalent(t.id); });
+          var dualPath = getPrestigeLevel() >= 1;
 
-            var tierHeaders = document.createElement('div');
-            tierHeaders.className = 'ptk-talent-tier-headers';
-            [
-              dualPath ? 'TIER 1 (DUAL)' : 'TIER 1 (PICK 1)',
-              '',
-              dualPath ? 'TIER 2 (DUAL)' : 'TIER 2 (PICK 1)',
-              '',
-              'TIER 3 (CAPSTONE)'
-            ].forEach(function (label) {
-              var h = document.createElement('div');
-              h.className = 'ptk-talent-tier-head';
-              h.textContent = label;
-              tierHeaders.appendChild(h);
-            });
-            stage.appendChild(tierHeaders);
+          var tierHeaders = document.createElement('div');
+          tierHeaders.className = 'ptk-talent-tier-headers';
+          [
+            dualPath ? 'TIER 1 (DUAL)' : 'TIER 1 (PICK 1)',
+            '',
+            dualPath ? 'TIER 2 (DUAL)' : 'TIER 2 (PICK 1)',
+            '',
+            'TIER 3 (CAPSTONE)'
+          ].forEach(function (label) {
+            var h = document.createElement('div');
+            h.className = 'ptk-talent-tier-head';
+            h.textContent = label;
+            tierHeaders.appendChild(h);
+          });
+          stage.appendChild(tierHeaders);
 
-            var flow = document.createElement('div');
-            flow.className = 'ptk-talent-tree-flow';
+          var flow = document.createElement('div');
+          flow.className = 'ptk-talent-tree-flow';
 
-            [1, 2, 3].forEach(function (tierNum) {
-              if (tierNum === 2) {
-                var conn1 = document.createElement('div');
-                conn1.className = 'ptk-hconn ptk-hconn-branch' + (t1Owned ? ' is-unlocked' : '');
-                flow.appendChild(conn1);
-              } else if (tierNum === 3) {
-                var conn2 = document.createElement('div');
-                conn2.className = 'ptk-hconn ptk-hconn-merge' + (t2Owned ? ' is-unlocked' : '');
-                flow.appendChild(conn2);
+          [1, 2, 3].forEach(function (tierNum) {
+            if (tierNum === 2) {
+              var conn1 = document.createElement('div');
+              conn1.className = 'ptk-hconn ptk-hconn-branch' + (t1Owned ? ' is-unlocked' : '');
+              flow.appendChild(conn1);
+            } else if (tierNum === 3) {
+              var conn2 = document.createElement('div');
+              conn2.className = 'ptk-hconn ptk-hconn-merge' + (t2Owned ? ' is-unlocked' : '');
+              flow.appendChild(conn2);
+            }
+
+            var col = document.createElement('div');
+            col.className = 'ptk-talent-tier-col' + (tierNum === 3 ? ' is-capstone' : '');
+
+            byTier[tierNum].forEach(function (tal) {
+              var rank = getTalentRank(tal.id);
+              var maxR = getTalentMaxRank(tal);
+              var owned = rank > 0;
+              var maxed = rank >= maxR;
+              var excluded = !owned && hasSiblingTalentInTier(tal);
+              var unlocked = isTalentUnlocked(tal);
+              var bundle = getTalentBuyBundle(tal, buyQty, state.gold);
+              var canBuy = !maxed && unlocked && bundle.affordable && bundle.qty >= 1 && !state.gameOver;
+              var unaffordable = !owned && unlocked && !bundle.affordable;
+              var selected = selectedTalentId === tal.id;
+
+              var node = document.createElement('button');
+              node.type = 'button';
+              node.className = 'ptk-talent-node'
+                + (maxed ? ' is-maxed' : (owned ? (' is-owned' + (!canBuy ? ' is-unaffordable-next' : '')) : (excluded ? ' is-excluded' : (!unlocked ? ' is-locked' : (unaffordable ? ' is-unaffordable' : (canBuy ? ' is-affordable' : ''))))))
+                + (selected ? ' is-selected' : '');
+
+              var iconBox = document.createElement('div');
+              iconBox.className = 'ptk-talent-node-icon';
+              iconBox.appendChild(makeTalentIcon(tal.id));
+
+              var body = document.createElement('div');
+              body.className = 'ptk-talent-node-body';
+              var nameEl = document.createElement('span');
+              nameEl.className = 'ptk-talent-node-name';
+              nameEl.textContent = tal.name;
+              var costEl = document.createElement('span');
+              costEl.className = 'ptk-talent-node-cost';
+              costEl.textContent = maxed ? (isKingTree ? 'LEARNED' : 'MAXED') : formatGold(bundle.cost);
+              body.appendChild(nameEl);
+              body.appendChild(costEl);
+
+              node.appendChild(iconBox);
+              node.appendChild(body);
+
+              if (owned || excluded || !unlocked) {
+                var badge = document.createElement('span');
+                badge.className = 'ptk-talent-node-badge';
+                badge.textContent = owned ? (isKingTree ? '\u2713' : formatTalentRankBadge(tal, rank)) : (excluded ? '\u00d7' : '\uD83D\uDD12');
+                node.appendChild(badge);
               }
 
-              var col = document.createElement('div');
-              col.className = 'ptk-talent-tier-col' + (tierNum === 3 ? ' is-capstone' : '');
-
-              byTier[tierNum].forEach(function (tal) {
-                var rank = getTalentRank(tal.id);
-                var maxR = getTalentMaxRank(tal);
-                var owned = rank > 0;
-                var maxed = rank >= maxR;
-                var excluded = !owned && hasSiblingTalentInTier(tal);
-                var unlocked = isTalentUnlocked(tal);
-                var bundle = getTalentBuyBundle(tal, buyQty, state.gold);
-                var canBuy = !maxed && unlocked && bundle.affordable && bundle.qty >= 1 && !state.gameOver;
-                var unaffordable = !owned && unlocked && !bundle.affordable;
-                var selected = selectedTalentId === tal.id;
-
-                var node = document.createElement('button');
-                node.type = 'button';
-                node.className = 'ptk-talent-node'
-                  + (maxed ? ' is-maxed' : (owned ? (' is-owned' + (!canBuy ? ' is-unaffordable-next' : '')) : (excluded ? ' is-excluded' : (!unlocked ? ' is-locked' : (unaffordable ? ' is-unaffordable' : (canBuy ? ' is-affordable' : ''))))))
-                  + (selected ? ' is-selected' : '');
-
-                var iconBox = document.createElement('div');
-                iconBox.className = 'ptk-talent-node-icon';
-                iconBox.appendChild(makeTalentIcon(tal.id));
-
-                var body = document.createElement('div');
-                body.className = 'ptk-talent-node-body';
-                var nameEl = document.createElement('span');
-                nameEl.className = 'ptk-talent-node-name';
-                nameEl.textContent = tal.name;
-                var costEl = document.createElement('span');
-                costEl.className = 'ptk-talent-node-cost';
-                costEl.textContent = maxed ? (isKingTree ? 'LEARNED' : 'MAXED') : formatGold(bundle.cost);
-                body.appendChild(nameEl);
-                body.appendChild(costEl);
-
-                node.appendChild(iconBox);
-                node.appendChild(body);
-
-                if (owned || excluded || !unlocked) {
-                  var badge = document.createElement('span');
-                  badge.className = 'ptk-talent-node-badge';
-                  badge.textContent = owned ? (isKingTree ? '\u2713' : formatTalentRankBadge(tal, rank)) : (excluded ? '\u00d7' : '\uD83D\uDD12');
-                  node.appendChild(badge);
-                }
-
-                node.addEventListener('click', function () {
-                  selectedTalentId = tal.id;
-                  activeTalentTree = tal.tree;
-                  renderShop(true);
-                });
-                col.appendChild(node);
+              node.addEventListener('click', function () {
+                selectedTalentId = tal.id;
+                activeTalentTree = tal.tree;
+                renderShop(true);
               });
-
-              flow.appendChild(col);
+              col.appendChild(node);
             });
 
-            stage.appendChild(flow);
-          }
+            flow.appendChild(col);
+          });
+
+          stage.appendChild(flow);
 
           if (isKingTree) {
             stage.appendChild(buildKingMasteryStripElement(eqWeaponId));
