@@ -126,17 +126,36 @@
 
       .ptk-btn-buy {
         border-color: #f5c94c;
-        background: linear-gradient(180deg, rgba(245, 201, 76, 0.26) 0%, rgba(138, 100, 22, 0.4) 100%);
+        border-bottom: 3px solid #a67822;
+        background: linear-gradient(180deg, rgba(245, 201, 76, 0.28) 0%, rgba(138, 100, 22, 0.44) 100%);
+        box-shadow: inset 0 1px 0 rgba(255, 232, 154, 0.45), 0 2px 6px rgba(0, 0, 0, 0.38);
         color: #ffe89a;
         height: 32px;
         padding: 0 12px;
         font-size: 12px;
         font-weight: 700;
+        transition: background-color 110ms ease, border-color 110ms ease, box-shadow 110ms ease, transform 70ms ease;
       }
 
       .ptk-btn-buy:hover:not(:disabled) {
-        background: linear-gradient(180deg, rgba(245, 201, 76, 0.38) 0%, rgba(168, 122, 28, 0.52) 100%);
+        background: linear-gradient(180deg, rgba(245, 201, 76, 0.4) 0%, rgba(168, 122, 28, 0.56) 100%);
         border-color: #ffe89a;
+        border-bottom-color: #a67822;
+      }
+
+      .ptk-btn-buy:active:not(:disabled) {
+        transform: translateY(2px);
+        border-bottom-width: 1px;
+        box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.38);
+      }
+
+      .ptk-btn-buy:disabled {
+        border-color: #2f384c;
+        border-bottom: 1.5px solid #262e40;
+        background: #1a2135;
+        color: #7d889c;
+        box-shadow: none;
+        opacity: 0.65;
       }
 
       .ptk-shop-dot {
@@ -932,10 +951,10 @@
         max-height: 100%;
         display: flex;
         flex-direction: column;
-        background: #0b1122;
-        border: 1.5px solid #2f3b54;
+        background: #0d1224;
+        border: 2px solid #4e3929;
         border-radius: 14px;
-        box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08), 0 14px 32px rgba(0, 0, 0, 0.65);
+        box-shadow: inset 0 0 0 1px rgba(245, 201, 76, 0.22), 0 18px 42px rgba(0, 0, 0, 0.72);
         overflow: hidden;
       }
 
@@ -1006,8 +1025,9 @@
         gap: 8px;
         padding: 10px;
         border-radius: 12px;
-        border: 1px solid #2f3b54;
-        background: #11172c;
+        border: 1.5px solid #3c3448;
+        background: linear-gradient(180deg, #141a31 0%, #0f1427 100%);
+        box-shadow: inset 0 1px 0 rgba(245, 201, 76, 0.08);
         min-width: 0;
       }
 
@@ -1016,6 +1036,8 @@
         align-items: center;
         justify-content: space-between;
         gap: 8px;
+        padding-bottom: 5px;
+        border-bottom: 1px dashed rgba(245, 201, 76, 0.24);
       }
 
       .ptk-arsenal-panel-title {
@@ -1072,20 +1094,40 @@
       }
 
       .ptk-weapon-card.is-secret-locked {
-        opacity: 0.82;
-        background: #0a0e1d;
-        border-color: #2a2448;
+        opacity: 0.94;
+        background: linear-gradient(135deg, #16112d 0%, #0b0e1d 100%);
+        border-color: rgba(167, 139, 250, 0.5);
         border-style: dashed;
       }
 
+      .ptk-weapon-card.is-secret-locked:hover {
+        background: linear-gradient(135deg, #1d163b 0%, #10142a 100%);
+        border-color: rgba(196, 181, 253, 0.72);
+      }
+
       .ptk-weapon-card.is-secret-locked .ptk-weapon-name {
-        color: #a78bfa;
-        letter-spacing: 0.08em;
+        color: #c4b5fd;
+        letter-spacing: 0.1em;
+      }
+
+      .ptk-weapon-card.is-secret-locked .ptk-weapon-tag {
+        color: #b8a6e8;
+        font-style: italic;
       }
 
       .ptk-weapon-card.is-secret-locked .ptk-weapon-icon {
-        background: #060914;
-        border-color: #362c5c;
+        background: radial-gradient(circle at 50% 50%, rgba(167, 139, 250, 0.22) 0%, #090c1a 78%);
+        border-color: rgba(167, 139, 250, 0.48);
+      }
+
+      .ptk-secret-glyph {
+        font-family: var(--font-mono);
+        font-size: 22px;
+        font-weight: 900;
+        line-height: 1;
+        color: #e9d5ff;
+        text-shadow: 0 0 8px rgba(245, 201, 76, 0.45), 0 1px 0 #1e1638;
+        user-select: none;
       }
 
       .ptk-weapon-badge.is-prestige {
@@ -1098,7 +1140,7 @@
         opacity: 1;
         border-color: #f5c94c;
         background: #1c2444;
-        box-shadow: 0 0 8px rgba(245, 201, 76, 0.22);
+        box-shadow: 0 0 10px rgba(245, 201, 76, 0.22);
       }
 
       .ptk-weapon-card.is-affordable-lock .ptk-weapon-badge.is-cost {
@@ -1118,20 +1160,21 @@
       }
 
       .ptk-weapon-icon {
-        flex: 0 0 36px;
-        width: 36px;
-        height: 36px;
+        flex: 0 0 42px;
+        width: 42px;
+        height: 42px;
         display: flex;
         align-items: center;
         justify-content: center;
-        border-radius: 8px;
-        border: 1px solid #2c3752;
-        background: #0b1122;
+        border-radius: 9px;
+        border: 1px solid #35415e;
+        background: radial-gradient(circle at 50% 60%, rgba(245, 201, 76, 0.14) 0%, #0b1122 76%);
+        box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05);
       }
 
       .ptk-weapon-icon canvas {
-        width: 32px;
-        height: 32px;
+        width: 36px;
+        height: 36px;
         image-rendering: pixelated;
         image-rendering: crisp-edges;
       }
@@ -1468,8 +1511,9 @@
         gap: 10px;
         padding: 12px;
         border-radius: 12px;
-        border: 1.5px solid #2f3b54;
-        background: #151b32;
+        border: 1.5px solid rgba(245, 201, 76, 0.45);
+        background: linear-gradient(180deg, #1f2240 0%, #121528 100%);
+        box-shadow: inset 0 1px 0 rgba(255, 232, 154, 0.12), 0 4px 12px rgba(0, 0, 0, 0.34);
         min-width: 0;
       }
 
@@ -1503,32 +1547,52 @@
       }
 
       .ptk-showcase-pedestal {
+        position: relative;
         display: flex;
         align-items: center;
         justify-content: center;
-        width: 64px;
-        height: 64px;
+        width: 80px;
+        height: 80px;
         margin: 2px auto 0;
         border-radius: 12px;
-        border: 1.5px solid #35415e;
-        background: radial-gradient(circle at 50% 45%, #202a4b 0%, #0d1326 100%);
-        box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06);
+        border: 1.5px solid rgba(245, 201, 76, 0.34);
+        background: radial-gradient(circle at 50% 58%, rgba(245, 201, 76, 0.16) 0%, #101528 74%);
+        box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.07);
+        overflow: hidden;
+      }
+
+      .ptk-showcase-pedestal::after {
+        content: '';
+        position: absolute;
+        left: 11px;
+        right: 11px;
+        bottom: 6px;
+        height: 5px;
+        border-radius: 999px;
+        background: rgba(245, 201, 76, 0.24);
+        border: 1px solid rgba(245, 201, 76, 0.38);
       }
 
       .ptk-showcase-pedestal canvas {
-        width: 48px;
-        height: 48px;
+        position: relative;
+        z-index: 1;
+        width: 64px;
+        height: 64px;
         image-rendering: pixelated;
         image-rendering: crisp-edges;
       }
 
       .ptk-showcase-flavor {
-        font-size: 11px;
+        padding: 6px 10px;
+        border-radius: 8px;
+        border: 1px solid rgba(232, 216, 176, 0.24);
+        background: rgba(232, 216, 176, 0.06);
+        font-size: 12px;
         font-style: italic;
-        color: #ffe89a;
+        font-weight: 500;
+        color: #e8d8b0;
         text-align: center;
-        line-height: 1.35;
-        opacity: 0.92;
+        line-height: 1.38;
       }
 
       .ptk-showcase-desc {
@@ -1538,14 +1602,34 @@
       }
 
       .ptk-showcase-stats {
-        padding: 7px 9px;
+        display: flex;
+        flex-wrap: wrap;
+        gap: 5px;
+        padding: 7px 8px;
         border-radius: 8px;
         border: 1px solid #2a344c;
         background: #0e1427;
+      }
+
+      .ptk-showcase-stat-pill {
+        display: inline-flex;
+        align-items: center;
+        padding: 2px 7px;
+        border-radius: 999px;
+        border: 1px solid #35415e;
+        background: #161d36;
         font-family: var(--font-mono);
-        font-size: 10.5px;
-        color: #b7c4d6;
-        line-height: 1.45;
+        font-size: 10px;
+        font-weight: 700;
+        color: #d6e0ee;
+        line-height: 1.25;
+        white-space: nowrap;
+      }
+
+      .ptk-showcase-stat-pill.is-milestone {
+        border-color: rgba(245, 201, 76, 0.45);
+        background: rgba(245, 201, 76, 0.12);
+        color: #ffe89a;
       }
 
       .ptk-showcase-actions {
@@ -1616,25 +1700,36 @@
         padding: 0 13px;
         border-radius: 10px;
         border: 1.5px solid #f5c94c;
+        border-bottom: 3px solid #a67822;
         background: linear-gradient(180deg, rgba(245, 201, 76, 0.34) 0%, rgba(146, 106, 22, 0.52) 100%);
+        box-shadow: inset 0 1px 0 rgba(255, 232, 154, 0.45), 0 2px 6px rgba(0, 0, 0, 0.38);
         color: #fff3c4;
         font-family: var(--font-ui);
         font-size: 11px;
         font-weight: 800;
         cursor: pointer;
         white-space: nowrap;
+        transition: filter 110ms ease, transform 70ms ease, box-shadow 110ms ease;
       }
 
       .ptk-arsenal-btn-gold:hover:not(:disabled) {
         filter: brightness(1.1);
       }
 
+      .ptk-arsenal-btn-gold:active:not(:disabled) {
+        transform: translateY(2px);
+        border-bottom-width: 1px;
+        box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.38);
+      }
+
       .ptk-arsenal-btn-gold:disabled {
-        opacity: 0.45;
+        opacity: 0.52;
         cursor: not-allowed;
         border-color: #353e4c;
+        border-bottom: 1.5px solid #262e40;
         background: #1a2135;
         color: #8c96a6;
+        box-shadow: none;
       }
 
       .ptk-arsenal-btn-equip {
@@ -1643,30 +1738,43 @@
         padding: 0 13px;
         border-radius: 10px;
         border: 1.5px solid #3fb950;
+        border-bottom: 3px solid #1b5e2d;
         background: linear-gradient(180deg, #2ea043 0%, #238636 100%);
+        box-shadow: inset 0 1px 0 rgba(210, 255, 220, 0.3), 0 2px 6px rgba(0, 0, 0, 0.38);
         color: #f4fff6;
         font-family: var(--font-ui);
         font-size: 11px;
         font-weight: 800;
         cursor: pointer;
         white-space: nowrap;
+        transition: filter 110ms ease, transform 70ms ease, box-shadow 110ms ease;
       }
 
       .ptk-arsenal-btn-equip:hover:not(:disabled) {
         filter: brightness(1.08);
       }
 
+      .ptk-arsenal-btn-equip:active:not(:disabled) {
+        transform: translateY(2px);
+        border-bottom-width: 1px;
+        box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.38);
+      }
+
       .ptk-arsenal-btn-equip:disabled {
         border-color: rgba(63, 185, 80, 0.45);
+        border-bottom: 1.5px solid rgba(27, 94, 45, 0.5);
         background: rgba(63, 185, 80, 0.14);
         color: #6ee787;
+        box-shadow: none;
         cursor: default;
       }
 
       .ptk-arsenal-btn-equip.is-locked-btn:disabled {
         border-color: #2f384c;
+        border-bottom: 1.5px solid #262e40;
         background: #1a2135;
         color: #7d889c;
+        box-shadow: none;
         cursor: not-allowed;
       }
 
@@ -1703,8 +1811,8 @@
         justify-content: space-between;
         gap: 8px;
         padding: 9px 12px;
-        background: #1d2240;
-        border-bottom: 1px solid #353e4c;
+        background: linear-gradient(180deg, #27223e 0%, #19182e 100%);
+        border-bottom: 2px solid #6d4e34;
       }
 
       .ptk-shop-title-wrap {
@@ -1712,6 +1820,52 @@
         align-items: center;
         gap: 8px;
         min-width: 0;
+        flex: 1 1 auto;
+      }
+
+      .ptk-shopkeeper-avatar {
+        flex: 0 0 34px;
+        width: 34px;
+        height: 34px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: 8px;
+        border: 1.5px solid #f5c94c;
+        background: #0b1122;
+        box-shadow: inset 0 1px 0 rgba(245, 201, 76, 0.22), 0 0 8px rgba(245, 201, 76, 0.14);
+        overflow: hidden;
+      }
+
+      .ptk-shopkeeper-avatar canvas {
+        width: 32px;
+        height: 32px;
+        display: block;
+        image-rendering: pixelated;
+        image-rendering: crisp-edges;
+      }
+
+      .ptk-shopkeeper-quip {
+        position: relative;
+        min-width: 0;
+        max-width: 340px;
+        padding: 3px 9px;
+        border-radius: 999px;
+        border: 1px solid rgba(245, 201, 76, 0.32);
+        background: #0f152a;
+        color: #e8d8b0;
+        font-size: 11px;
+        font-style: italic;
+        line-height: 1.25;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+
+      @media (max-width: 480px) {
+        .ptk-shopkeeper-quip {
+          display: none;
+        }
       }
 
       .ptk-shop-heading {
@@ -1725,10 +1879,11 @@
         display: inline-flex;
         align-items: center;
         gap: 4px;
-        padding: 3px 9px;
+        padding: 3px 10px;
         border-radius: 9px;
-        border: 1px solid rgba(245, 201, 76, 0.4);
-        background: #0b1122;
+        border: 1.5px solid #a67822;
+        background: #141122;
+        box-shadow: inset 0 1px 0 rgba(255, 232, 154, 0.18), inset 0 0 8px rgba(245, 201, 76, 0.14);
         color: #f5c94c;
         font-family: var(--font-mono);
         font-size: 11.5px;
@@ -1742,7 +1897,7 @@
         gap: 6px;
         padding: 8px 12px;
         background: #13182e;
-        border-bottom: 1px solid #353e4c;
+        border-bottom: 1px solid rgba(109, 78, 52, 0.55);
       }
 
       .ptk-tab {
@@ -1755,29 +1910,34 @@
         padding: 0 12px;
         border-radius: 10px;
         border: 1.5px solid #353e4c;
-        background: #0b1122;
+        border-bottom: 3px solid #2b354b;
+        background: #0d1224;
         box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05);
-        color: #93a2b3;
+        color: #a9b4c4;
         font-family: var(--font-ui);
         font-size: 12px;
-        font-weight: 600;
+        font-weight: 700;
         cursor: pointer;
-        transition: background-color 110ms ease, border-color 110ms ease, color 110ms ease, transform 80ms ease;
+        transition: background-color 110ms ease, border-color 110ms ease, color 110ms ease, transform 70ms ease;
       }
 
       .ptk-tab:hover {
-        border-color: #606d7d;
-        color: var(--text);
+        border-color: #6d5a47;
+        border-bottom-color: #4e3929;
+        color: #e8d8b0;
       }
 
       .ptk-tab:active {
-        transform: translateY(1px);
+        transform: translateY(2px);
+        border-bottom-width: 1px;
       }
 
       .ptk-tab.is-active {
         border-color: #f5c94c;
-        background: linear-gradient(180deg, #272f56 0%, #1a213d 100%);
-        color: #f5c94c;
+        border-bottom: 3px solid #a67822;
+        background: linear-gradient(180deg, #2d2948 0%, #1d1c34 100%);
+        box-shadow: inset 0 1px 0 rgba(255, 232, 154, 0.25), 0 2px 6px rgba(0, 0, 0, 0.3);
+        color: #ffe89a;
       }
 
       .ptk-shop-body {
@@ -1795,11 +1955,13 @@
         align-items: center;
         justify-content: space-between;
         gap: 6px;
+        padding-bottom: 4px;
+        border-bottom: 1px dashed rgba(245, 201, 76, 0.24);
         font-size: 10.5px;
-        font-weight: 600;
-        letter-spacing: 0.05em;
+        font-weight: 700;
+        letter-spacing: 0.06em;
         text-transform: uppercase;
-        color: #93a2b3;
+        color: #d9c298;
         margin-top: 4px;
       }
 
@@ -1809,14 +1971,15 @@
         gap: 9px;
         padding: 8px 10px;
         border-radius: 10px;
-        border: 1px solid #353e4c;
+        border: 1.5px solid #30364c;
         background: #151b32;
-        transition: border-color 120ms ease, background-color 120ms ease;
+        transition: border-color 120ms ease, background-color 120ms ease, box-shadow 120ms ease;
       }
 
       .ptk-shop-card.is-affordable {
         border-color: #f5c94c;
         background: #1d2240;
+        box-shadow: 0 0 10px rgba(245, 201, 76, 0.22);
       }
 
       .ptk-shop-card.is-equipped {
@@ -1910,9 +2073,9 @@
         gap: 12px;
         padding: 10px 12px;
         border-radius: 12px;
-        border: 1.5px solid rgba(245, 201, 76, 0.38);
-        background: linear-gradient(180deg, #1d2442 0%, #13182e 100%);
-        box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06);
+        border: 1.5px solid rgba(245, 201, 76, 0.45);
+        background: linear-gradient(180deg, #1f2240 0%, #121528 100%);
+        box-shadow: inset 0 1px 0 rgba(255, 232, 154, 0.12), 0 4px 12px rgba(0, 0, 0, 0.32);
       }
 
       .ptk-goose-pedestal {
@@ -1959,9 +2122,9 @@
         gap: 12px;
         padding: 10px 12px;
         border-radius: 12px;
-        border: 1.5px solid rgba(245, 201, 76, 0.5);
-        background: linear-gradient(180deg, #21274a 0%, #13182e 100%);
-        box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08);
+        border: 1.5px solid rgba(245, 201, 76, 0.45);
+        background: linear-gradient(180deg, #1f2240 0%, #121528 100%);
+        box-shadow: inset 0 1px 0 rgba(255, 232, 154, 0.12), 0 4px 12px rgba(0, 0, 0, 0.32);
       }
 
       .ptk-crown-pedestal {
@@ -2903,6 +3066,7 @@
         padding: 0 12px;
         border-radius: 10px;
         border: 1.5px solid #3fb950;
+        border-bottom: 3px solid #1b5e2d;
         background: linear-gradient(180deg, #2ea043 0%, #238636 100%);
         color: #f4fff6;
         font-family: var(--font-ui);
@@ -2910,8 +3074,8 @@
         font-weight: 800;
         letter-spacing: 0.02em;
         cursor: pointer;
-        box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.2);
-        transition: filter 110ms ease, transform 80ms ease;
+        box-shadow: inset 0 1px 0 rgba(210, 255, 220, 0.3), 0 2px 6px rgba(0, 0, 0, 0.38);
+        transition: filter 110ms ease, transform 70ms ease, box-shadow 110ms ease;
       }
 
       .ptk-talent-learn-btn:hover:not(:disabled) {
@@ -2919,11 +3083,14 @@
       }
 
       .ptk-talent-learn-btn:active:not(:disabled) {
-        transform: translateY(1px);
+        transform: translateY(2px);
+        border-bottom-width: 1px;
+        box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.38);
       }
 
       .ptk-talent-learn-btn:disabled {
         border-color: #2f384c;
+        border-bottom: 1.5px solid #262e40;
         background: #1a2135;
         color: #7d889c;
         box-shadow: none;
@@ -2932,6 +3099,7 @@
 
       .ptk-talent-learn-btn.is-owned-btn:disabled {
         border-color: rgba(63, 185, 80, 0.45);
+        border-bottom: 1.5px solid rgba(27, 94, 45, 0.5);
         background: rgba(63, 185, 80, 0.14);
         color: #3fb950;
       }
@@ -3270,23 +3438,30 @@
         padding: 0 8px;
         border-radius: 7px;
         border: 1px solid #353e4c;
-        background: #0b1122;
+        border-bottom: 2px solid #262e40;
+        background: #0d1224;
         color: #9fb0c8;
         font-family: var(--font-mono);
         font-size: 10.5px;
         font-weight: 700;
         cursor: pointer;
-        transition: background-color 100ms ease, border-color 100ms ease, color 100ms ease;
+        transition: background-color 100ms ease, border-color 100ms ease, color 100ms ease, transform 60ms ease;
       }
 
       .ptk-qty-pill:hover {
-        border-color: #606d7d;
-        color: var(--text);
+        border-color: #6d5a47;
+        color: #e8d8b0;
+      }
+
+      .ptk-qty-pill:active {
+        transform: translateY(1px);
+        border-bottom-width: 1px;
       }
 
       .ptk-qty-pill.is-active {
         border-color: #f5c94c;
-        background: linear-gradient(180deg, #323c6c 0%, #1d2444 100%);
+        border-bottom: 2px solid #a67822;
+        background: linear-gradient(180deg, #322f56 0%, #1d1e3a 100%);
         color: #ffe89a;
       }
 
@@ -3296,22 +3471,29 @@
         padding: 0 9px;
         border-radius: 7px;
         border: 1px solid #353e4c;
-        background: #0b1122;
+        border-bottom: 2px solid #262e40;
+        background: #0d1224;
         color: #93a2b3;
         font-family: var(--font-ui);
         font-size: 10.5px;
         font-weight: 700;
         cursor: pointer;
-        transition: background-color 100ms ease, border-color 100ms ease, color 100ms ease;
+        transition: background-color 100ms ease, border-color 100ms ease, color 100ms ease, transform 60ms ease;
       }
 
       .ptk-autobuy-pill:hover {
-        border-color: #606d7d;
-        color: var(--text);
+        border-color: #6d5a47;
+        color: #e8d8b0;
+      }
+
+      .ptk-autobuy-pill:active {
+        transform: translateY(1px);
+        border-bottom-width: 1px;
       }
 
       .ptk-autobuy-pill.is-on {
         border-color: #3fb950;
+        border-bottom: 2px solid #1b5e2d;
         background: rgba(63, 185, 80, 0.16);
         color: #6ee787;
       }
@@ -4011,8 +4193,10 @@
         <div id="shop-drawer" class="ptk-shop-modal" role="dialog" aria-modal="true" aria-label="Royal Shop">
           <div class="ptk-shop-head">
             <div class="ptk-shop-title-wrap">
+              <div id="shopkeeper-avatar" class="ptk-shopkeeper-avatar" aria-hidden="true"></div>
               <span class="ptk-shop-heading">Shop</span>
               <span id="shop-gold" class="ptk-shop-gold">10g</span>
+              <span id="shopkeeper-quip" class="ptk-shopkeeper-quip" aria-live="polite">Outsource the bonking.</span>
             </div>
             <button type="button" id="btn-shop-close" class="ptk-btn" aria-label="Close Shop">&times;</button>
           </div>
@@ -6339,6 +6523,8 @@
           shopBackdrop: document.getElementById('shop-backdrop'),
           shopDrawer: document.getElementById('shop-drawer'),
           shopGold: document.getElementById('shop-gold'),
+          shopkeeperAvatar: document.getElementById('shopkeeper-avatar'),
+          shopkeeperQuip: document.getElementById('shopkeeper-quip'),
           shopClose: document.getElementById('btn-shop-close'),
           shopQtyBar: document.getElementById('shop-qty-bar'),
           shopAutoBuyBtn: document.getElementById('btn-shop-autobuy'),
@@ -16511,6 +16697,41 @@
           return treeEl;
         }
 
+        var SHOPKEEPER_QUIPS = {
+          arsenal: 'Choose your kitchen utensil of mass destruction.',
+          towers: 'Outsource the bonking.',
+          defenses: 'More nails. Fewer squirrels.',
+          talents: 'Scientifically proven to make my honk louder.',
+          wardrobe: 'Finally, the real endgame.',
+          treasury: 'Why fight them when we can buy them?',
+          crown: 'Abdicating gets me a taller hat.',
+          trophies: 'Proof of my immaculate audacity.'
+        };
+
+        var SECRET_WEAPON_TEASERS = {
+          'yeet-a-goose': 'Angrier waterfowl artillery',
+          'orbital-toast': 'Sky-beam breakfast',
+          'destiny-cart': 'One squeaky wheel'
+        };
+
+        function makeShopkeeperAvatarCanvas() {
+          var buf = document.createElement('canvas');
+          buf.width = 32;
+          buf.height = 32;
+          var bc = buf.getContext('2d');
+          bc.imageSmoothingEnabled = false;
+          var outfit = getEquippedItem('outfit');
+          drawKingPixel(bc, outfit, state.equipped.face, state.equipped.head, state.equipped.prop, 4, 4, {
+            time: 0,
+            blinkOpen: 1,
+            mood: getAutoPersonality(),
+            paused: true,
+            prestigeLevel: 0,
+            secondCrown: false
+          });
+          return buf;
+        }
+
         function renderArsenalTab() {
           if (!KING_WEAPON_BY_ID[selectedKingWeapon]) {
             selectedKingWeapon = state.equippedKingWeapon || 'butter-knife';
@@ -16562,7 +16783,14 @@
 
             var iconWrap = document.createElement('div');
             iconWrap.className = 'ptk-weapon-icon';
-            iconWrap.appendChild(makeKingWeaponIcon(prestigeUnlocked ? weapon.id : 'secret-locked'));
+            if (!prestigeUnlocked) {
+              var qGlyph = document.createElement('span');
+              qGlyph.className = 'ptk-secret-glyph';
+              qGlyph.textContent = '?';
+              iconWrap.appendChild(qGlyph);
+            } else {
+              iconWrap.appendChild(makeKingWeaponIcon(weapon.id));
+            }
             card.appendChild(iconWrap);
 
             var meta = document.createElement('div');
@@ -16575,7 +16803,7 @@
 
             var tagEl = document.createElement('span');
             tagEl.className = 'ptk-weapon-tag';
-            tagEl.textContent = prestigeUnlocked ? weapon.animTag : 'Secret Prestige Weapon';
+            tagEl.textContent = prestigeUnlocked ? weapon.animTag : (SECRET_WEAPON_TEASERS[weapon.id] || 'Secret Prestige Weapon');
             meta.appendChild(tagEl);
 
             var badges = document.createElement('div');
@@ -16672,22 +16900,28 @@
 
           var scStats = document.createElement('div');
           scStats.className = 'ptk-showcase-stats';
+          var addStatPill = function (label, isMilestone) {
+            var pill = document.createElement('span');
+            pill.className = 'ptk-showcase-stat-pill' + (isMilestone ? ' is-milestone' : '');
+            pill.textContent = label;
+            scStats.appendChild(pill);
+          };
           if (!selPrestigeUnlocked) {
-            scStats.textContent = 'Current Prestige: P' + getPrestigeLevel() + ' / P' + selWeapon.requiresPrestige;
+            addStatPill('Prestige P' + getPrestigeLevel() + ' / P' + selWeapon.requiresPrestige, true);
+            if (SECRET_WEAPON_TEASERS[selWeapon.id]) {
+              addStatPill(SECRET_WEAPON_TEASERS[selWeapon.id], false);
+            }
           } else {
             var atkPerSec = (1 / Math.max(0.05, effStats.cooldown)).toFixed(2);
-            var statParts = [
-              'DMG ' + formatNum(effStats.damage),
-              atkPerSec + '/s',
-              'Spd ' + effStats.projectileSpeed
-            ];
-            if (effStats.splashRadius > 0) statParts.push('Splash ' + effStats.splashRadius);
-            if (effStats.critChance > 0) statParts.push('Crit ' + Math.round(effStats.critChance * 100) + '%');
-            if (effStats.stunChance > 0) statParts.push('Stun ' + Math.round(effStats.stunChance * 100) + '%');
+            addStatPill('DMG ' + formatNum(effStats.damage), false);
+            addStatPill(atkPerSec + '/s', false);
+            addStatPill('Spd ' + effStats.projectileSpeed, false);
+            if (effStats.splashRadius > 0) addStatPill('Splash ' + effStats.splashRadius, false);
+            if (effStats.critChance > 0) addStatPill('Crit ' + Math.round(effStats.critChance * 100) + '%', false);
+            if (effStats.stunChance > 0) addStatPill('Stun ' + Math.round(effStats.stunChance * 100) + '%', false);
             if (selUnlocked) {
-              statParts.push('2x Spike @ R' + nextMilestone);
+              addStatPill('2x @ R' + nextMilestone, true);
             }
-            scStats.textContent = statParts.join(' \u00b7 ');
           }
           showcase.appendChild(scStats);
 
@@ -18079,6 +18313,13 @@
 
           el.shopDrawer.classList.toggle('is-talents', activeShopTab === 'talents');
           el.shopDrawer.classList.toggle('is-arsenal', activeShopTab === 'arsenal');
+          if (el.shopkeeperQuip) {
+            el.shopkeeperQuip.textContent = SHOPKEEPER_QUIPS[activeShopTab] || 'Welcome to the royal armory.';
+          }
+          if (el.shopkeeperAvatar) {
+            el.shopkeeperAvatar.textContent = '';
+            el.shopkeeperAvatar.appendChild(makeShopkeeperAvatarCanvas());
+          }
           if (el.shopQtyBar) {
             el.shopQtyBar.hidden = (activeShopTab === 'wardrobe' || activeShopTab === 'treasury' || activeShopTab === 'crown' || activeShopTab === 'trophies');
           }
