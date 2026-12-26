@@ -1,6 +1,6 @@
 # CONTEXT.md — Protect the King
 
-**Current Bug / Next Task:** Buffed starting gold to `startGold: 110` (`CONFIG.prestige.startGoldBase: 110`) for an immediate starter tower choice on Wave 1 (`Archer 85g`, `Tar 100g`, `Ballista 100g`, or `Frost 110g`), added the one-time First-Defeat Farming Tutorial (`state.seenFarmTutorial`) inside `#defeat-modal`, and smoothed Wave 1 farming loops (auto-recover on repeated breach while already farming, `Exit Farming (Push W1)` when `wave === 1 && bestWave === 1`); next: playtest W1 fresh run, first breach tutorial, and Wave 1 farming exit at `http://127.0.0.1:8000` (`Ctrl+Shift+R`).
+**Current Bug / Next Task:** Reordered `#defeat-modal` actions (green primary **Enter Farming Mode** on top, red **Restart** below with an inline `Cancel` / `Confirm Restart` bar) and added a one-time **Auto-farm on defeat** tip popup (`state.seenAutoFarmTip`) that pauses behind the modal until dismissed. Next: playtest defeat modal order, restart confirmation, and first-time tip popup at `http://127.0.0.1:8000` (`Ctrl+Shift+R`).
 
 ## Snapshot (Where Things Stand)
 - **Module Path:** `modules/protect-the-king/index.html` (vanilla HTML/CSS/JS, zero build step).
