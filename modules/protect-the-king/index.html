@@ -5887,9 +5887,9 @@
             },
             mortar: {
               id: 'mortar',
-              name: 'Siege Mortar',
-              shortName: 'Mortar',
-              role: 'Heavy anti-armor & anti-boss AoE',
+              name: 'Toadstool Bombardier',
+              shortName: 'Toadstool',
+              role: 'Explosive woodland mushroom artillery vs armor & bosses',
               repeatBuildMult: 1.35,
               range: 340,
               wallRange: 480,
@@ -5897,24 +5897,24 @@
               heavyBonus: 1.25,
               levels: [
                 null,
-                { name: 'Stone Mortar', cost: 135, damage: 22, cooldown: 2.35, splashRadius: 34 },
-                { name: 'Iron Bombard', cost: 290, damage: 36, cooldown: 2.15, splashRadius: 40 },
-                { name: 'Siege Howitzer', cost: 530, damage: 58, cooldown: 1.95, splashRadius: 46 },
-                { name: 'Royal Earthshaker', cost: 920, damage: 90, cooldown: 1.75, splashRadius: 54 }
+                { name: 'Fawn & Log', cost: 135, damage: 22, cooldown: 2.35, splashRadius: 34 },
+                { name: 'Basket Buck', cost: 290, damage: 36, cooldown: 2.15, splashRadius: 40 },
+                { name: 'Moss-Log Stag', cost: 530, damage: 58, cooldown: 1.95, splashRadius: 46 },
+                { name: 'Crowned Truffle Stag', cost: 920, damage: 90, cooldown: 1.75, splashRadius: 54 }
               ]
             },
             frost: {
               id: 'frost',
-              name: 'Frost Obelisk',
-              shortName: 'Frost',
-              role: 'Chilling shards & freeze control',
+              name: 'Seal Sentry',
+              shortName: 'Seal',
+              role: 'Chilling snowballs, freeze control & cozy arctic vibes',
               repeatBuildMult: 1.35,
               range: 280,
               wallRange: 420,
               levels: [
                 null,
-                { name: 'Ice Obelisk', cost: 110, damage: 7, cooldown: 1.55, slow: 0.22, slowDur: 2.5 },
-                { name: 'Frost Spire', cost: 245, damage: 12, cooldown: 1.40, slow: 0.22, slowDur: 2.5 }
+                { name: 'Snow Pup', cost: 110, damage: 7, cooldown: 1.55, slow: 0.22, slowDur: 2.5 },
+                { name: 'Scarf Sentry', cost: 245, damage: 12, cooldown: 1.40, slow: 0.22, slowDur: 2.5 }
               ],
               branches: {
                 a: {
@@ -5924,8 +5924,8 @@
                   shortTag: 'Spike',
                   summary: 'Heavy single-target shard; freezes non-bosses 1.0s',
                   levels: {
-                    3: { name: 'Glacial Spike', cost: 430, damage: 24, cooldown: 1.50, slow: 0.22, slowDur: 2.5, freezeDur: 1.0 },
-                    4: { name: 'Permafrost Lance', cost: 760, damage: 40, cooldown: 1.30, slow: 0.28, slowDur: 3.0, freezeDur: 1.35 }
+                    3: { name: 'Beanie Spike', cost: 430, damage: 24, cooldown: 1.50, slow: 0.22, slowDur: 2.5, freezeDur: 1.0 },
+                    4: { name: 'Royal Ice Seal', cost: 760, damage: 40, cooldown: 1.30, slow: 0.28, slowDur: 3.0, freezeDur: 1.35 }
                   }
                 },
                 b: {
@@ -5935,84 +5935,84 @@
                   shortTag: 'Blizzard',
                   summary: 'Wide AoE chill aura; +15% projectile DMG on chilled foes',
                   levels: {
-                    3: { name: 'Blizzard Totem', cost: 440, damage: 10, cooldown: 1.50, slow: 0.24, slowDur: 2.8, chillAuraRadius: 72, chillVuln: 0.15 },
-                    4: { name: 'Rime Cyclone', cost: 780, damage: 16, cooldown: 1.30, slow: 0.30, slowDur: 3.2, chillAuraRadius: 96, chillVuln: 0.20 }
+                    3: { name: 'Beanie Blizzard', cost: 440, damage: 10, cooldown: 1.50, slow: 0.24, slowDur: 2.8, chillAuraRadius: 72, chillVuln: 0.15 },
+                    4: { name: 'Royal Ice Seal', cost: 780, damage: 16, cooldown: 1.30, slow: 0.30, slowDur: 3.2, chillAuraRadius: 96, chillVuln: 0.20 }
                   }
                 }
               }
             },
             alchemist: {
               id: 'alchemist',
-              name: 'Alchemist Lab',
-              shortName: 'Alchem',
-              role: 'Armor shred & tower haste support',
+              name: 'Badger Barista',
+              shortName: 'Badger',
+              role: 'Armor-melting dark roast & ally espresso haste',
               repeatBuildMult: 1.35,
               range: 260,
               wallRange: 360,
               levels: [
                 null,
-                { name: 'Apothecary Bench', cost: 125, damage: 5, cooldown: 2.40, acidShred: 0.10, acidDur: 4.0, acidMaxStacks: 1, hasteBonus: 0.12, hasteDur: 3.0 },
-                { name: 'Bubbling Lab', cost: 270, damage: 8, cooldown: 2.15, acidShred: 0.12, acidDur: 4.5, acidMaxStacks: 2, hasteBonus: 0.16, hasteDur: 3.5 }
+                { name: 'Apprentice Badger', cost: 125, damage: 5, cooldown: 2.40, acidShred: 0.10, acidDur: 4.0, acidMaxStacks: 1, hasteBonus: 0.12, hasteDur: 3.0 },
+                { name: 'Flat-Cap Barista', cost: 270, damage: 8, cooldown: 2.15, acidShred: 0.12, acidDur: 4.5, acidMaxStacks: 2, hasteBonus: 0.16, hasteDur: 3.5 }
               ],
               branches: {
                 a: {
                   id: 'a',
                   label: 'Path A',
-                  name: 'Acid Flask',
-                  shortTag: 'Acid',
+                  name: 'Sour Dark Roast',
+                  shortTag: 'Roast',
                   summary: 'Shreds -15% armor per hit (stacks 3x, max -45%)',
                   levels: {
-                    3: { name: 'Acid Flask', cost: 460, damage: 12, cooldown: 1.95, acidShred: 0.15, acidDur: 5.0, acidMaxStacks: 3, hasteBonus: 0, hasteDur: 0 },
-                    4: { name: 'Vitriol Alembic', cost: 800, damage: 18, cooldown: 1.70, acidShred: 0.15, acidDur: 6.0, acidMaxStacks: 3, splashRadius: 34, hasteBonus: 0, hasteDur: 0 }
+                    3: { name: 'Sour Dark Roast', cost: 460, damage: 12, cooldown: 1.95, acidShred: 0.15, acidDur: 5.0, acidMaxStacks: 3, hasteBonus: 0, hasteDur: 0 },
+                    4: { name: 'Acid Espresso Rig', cost: 800, damage: 18, cooldown: 1.70, acidShred: 0.15, acidDur: 6.0, acidMaxStacks: 3, splashRadius: 34, hasteBonus: 0, hasteDur: 0 }
                   }
                 },
                 b: {
                   id: 'b',
                   label: 'Path B',
-                  name: 'Haste Elixir',
+                  name: 'Triple-Shot Haste',
                   shortTag: 'Haste',
                   summary: 'Buffs nearest tower +25% fire rate for 4s',
                   levels: {
-                    3: { name: 'Haste Elixir', cost: 460, damage: 6, cooldown: 3.80, acidShred: 0, acidDur: 0, acidMaxStacks: 0, hasteBonus: 0.25, hasteDur: 4.0 },
-                    4: { name: 'Quicksilver Vat', cost: 800, damage: 9, cooldown: 3.40, acidShred: 0, acidDur: 0, acidMaxStacks: 0, hasteBonus: 0.35, hasteDur: 5.0 }
+                    3: { name: 'Triple-Shot Haste', cost: 460, damage: 6, cooldown: 3.80, acidShred: 0, acidDur: 0, acidMaxStacks: 0, hasteBonus: 0.25, hasteDur: 4.0 },
+                    4: { name: 'Master Roaster', cost: 800, damage: 9, cooldown: 3.40, acidShred: 0, acidDur: 0, acidMaxStacks: 0, hasteBonus: 0.35, hasteDur: 5.0 }
                   }
                 }
               }
             },
             ballista: {
               id: 'ballista',
-              name: 'Ballista Turret',
-              shortName: 'Ballista',
-              role: 'Fast flat-line piercing bolts',
+              name: 'Quill Marksman',
+              shortName: 'Marksman',
+              role: 'Long-range piercing quills & boss-hunting crits',
               repeatBuildMult: 1.35,
               range: 360,
               wallRange: 500,
               levels: [
                 null,
-                { name: 'Wood Ballista', cost: 100, damage: 11, cooldown: 1.45, pierce: 3, knockback: 0, critChance: 0, critMult: 1.8, heavyBonus: 1 },
-                { name: 'Iron Ballista', cost: 225, damage: 17, cooldown: 1.30, pierce: 3, knockback: 0, critChance: 0, critMult: 1.8, heavyBonus: 1 }
+                { name: 'Quill Scout', cost: 100, damage: 11, cooldown: 1.45, pierce: 3, knockback: 0, critChance: 0, critMult: 1.8, heavyBonus: 1 },
+                { name: 'Quiver Quiller', cost: 225, damage: 17, cooldown: 1.30, pierce: 3, knockback: 0, critChance: 0, critMult: 1.8, heavyBonus: 1 }
               ],
               branches: {
                 a: {
                   id: 'a',
                   label: 'Path A',
-                  name: 'Skewering Bolts',
+                  name: 'Skewer Quills',
                   shortTag: 'Skewer',
                   summary: 'Pierce up to 6 enemies + light knockback',
                   levels: {
-                    3: { name: 'Skewering Bolts', cost: 410, damage: 24, cooldown: 1.22, pierce: 6, knockback: 8, critChance: 0, critMult: 1.8, heavyBonus: 1 },
-                    4: { name: 'Impaling Lance', cost: 720, damage: 34, cooldown: 1.10, pierce: 7, knockback: 11, critChance: 0, critMult: 1.8, heavyBonus: 1 }
+                    3: { name: 'Lantern Skewer', cost: 410, damage: 24, cooldown: 1.22, pierce: 6, knockback: 8, critChance: 0, critMult: 1.8, heavyBonus: 1 },
+                    4: { name: 'Crown Skewer', cost: 720, damage: 34, cooldown: 1.10, pierce: 7, knockback: 11, critChance: 0, critMult: 1.8, heavyBonus: 1 }
                   }
                 },
                 b: {
                   id: 'b',
                   label: 'Path B',
-                  name: 'Boss Hunter',
+                  name: 'Big-Game Hunter',
                   shortTag: 'Hunter',
                   summary: 'Pierce 1, 25% crit (1.8x), +30% vs heavy/boss',
                   levels: {
-                    3: { name: 'Boss Hunter', cost: 420, damage: 30, cooldown: 1.25, pierce: 1, knockback: 0, critChance: 0.25, critMult: 1.8, heavyBonus: 1.30 },
-                    4: { name: 'Wyrmslayer', cost: 740, damage: 46, cooldown: 1.10, pierce: 1, knockback: 0, critChance: 0.30, critMult: 1.9, heavyBonus: 1.40 }
+                    3: { name: 'Lantern Ranger', cost: 420, damage: 30, cooldown: 1.25, pierce: 1, knockback: 0, critChance: 0.25, critMult: 1.8, heavyBonus: 1.30 },
+                    4: { name: 'Crown Marksman', cost: 740, damage: 46, cooldown: 1.10, pierce: 1, knockback: 0, critChance: 0.30, critMult: 1.9, heavyBonus: 1.40 }
                   }
                 }
               }
@@ -6340,10 +6340,10 @@
             { id: 'arsenal', label: "King's Talents", title: "King's Weapon Talents", towerType: null, subtitle: 'Weapon Tree' },
             { id: 'archer', label: 'Songbird Perch', title: 'Songbird Perch', towerType: 'archer', subtitle: 'Flocks & Swoops' },
             { id: 'tar', label: 'Caustic Toad', title: 'Caustic Toad', towerType: 'tar', subtitle: 'Drool & Wall' },
-            { id: 'mortar', label: 'Siege Mortar', title: 'Siege Mortar', towerType: 'mortar', subtitle: 'Explosives & Shelling' },
-            { id: 'frost', label: 'Frost Obelisk', title: 'Frost Obelisk', towerType: 'frost', subtitle: 'Chill & Shatter' },
-            { id: 'alchemist', label: 'Alchemist Lab', title: 'Alchemist Lab', towerType: 'alchemist', subtitle: 'Acid & Elixirs' },
-            { id: 'ballista', label: 'Ballista Turret', title: 'Ballista Turret', towerType: 'ballista', subtitle: 'Piercing Bolts' }
+            { id: 'mortar', label: 'Toadstool Bombardier', title: 'Toadstool Bombardier', towerType: 'mortar', subtitle: 'Spores & Boom-Logs' },
+            { id: 'frost', label: 'Seal Sentry', title: 'Seal Sentry', towerType: 'frost', subtitle: 'Snowballs & Chills' },
+            { id: 'alchemist', label: 'Badger Barista', title: 'Badger Barista', towerType: 'alchemist', subtitle: 'Roasts & Espressos' },
+            { id: 'ballista', label: 'Quill Marksman', title: 'Quill Marksman', towerType: 'ballista', subtitle: 'Quills & Crits' }
           ],
           kingWeaponShortNames: {
             'butter-knife': 'Butter Knife',
@@ -7257,18 +7257,18 @@
               dmgMultBase: 1.25,
               knockback: 36
             },
-            // Tree 4: Siege Mortar
+            // Tree 4: Toadstool Bombardier
             {
               id: 'extra-gunpowder',
               tree: 'mortar',
               tier: 1,
               code: 'PWD',
-              name: 'Extra Gunpowder',
+              name: 'Overripe Puffballs',
               cost: 230,
               maxRank: 15,
               costGrowth: 1.22,
-              flavor: 'The manual said one scoop. We used the royal soup ladle.',
-              effect: '+18% Mortar splash radius/rank (soft-cap 110px; excess converts into Mortar DMG).',
+              flavor: 'Packed way past the safe harvest date. Stand back.',
+              effect: '+18% Toadstool splash radius/rank (soft-cap 110px; excess converts into Toadstool DMG).',
               splashPerRank: 0.18,
               splashSoftCap: 110
             },
@@ -7277,12 +7277,12 @@
               tree: 'mortar',
               tier: 1,
               code: 'SHP',
-              name: 'Shrapnel Shells',
+              name: 'Hard-Cap Toadstools',
               cost: 260,
               maxRank: 999,
               costGrowth: 1.22,
-              flavor: 'Stuffed with old forks, bent nails, and royal parking tickets.',
-              effect: 'Mortar deals +22% bonus DMG per rank against heavy enemies and bosses.',
+              flavor: 'Foraged under a full moon. Practically made of oak.',
+              effect: 'Toadstool deals +22% bonus DMG per rank against heavy enemies and bosses.',
               heavyBonusPerRank: 0.22
             },
             {
@@ -7290,12 +7290,12 @@
               tree: 'mortar',
               tier: 2,
               code: 'CNC',
-              name: 'Concussive Blast',
+              name: 'Dizzying Spore Cloud',
               cost: 580,
               maxRank: 10,
               costGrowth: 1.24,
-              flavor: 'Rings their helmets like a dinner bell.',
-              effect: 'Mortar hits stun non-boss enemies for 0.6s + 0.11s/rank (up to 1.6s).',
+              flavor: 'One big whiff and they forget which castle they were robbing.',
+              effect: 'Toadstool hits stun non-boss enemies for 0.6s + 0.11s/rank (up to 1.6s).',
               baseStunDur: 0.49,
               stunPerRank: 0.111,
               stunCap: 1.6
@@ -7305,12 +7305,12 @@
               tree: 'mortar',
               tier: 2,
               code: 'RLD',
-              name: 'Rapid Loader',
+              name: 'Two-Hoof Loading',
               cost: 640,
               maxRank: 20,
               costGrowth: 1.24,
-              flavor: 'Two interns and a very risky grease bucket.',
-              effect: 'Siege Mortar cooldown reduced per rank (soft-cap 55% at R20).',
+              flavor: 'No opposable thumbs, just pure woodland determination.',
+              effect: 'Toadstool Bombardier cooldown reduced per rank (soft-cap 55% at R20).',
               baseCdRed: 0.15,
               cdRedCap: 0.55
             },
@@ -7319,29 +7319,29 @@
               tree: 'mortar',
               tier: 3,
               code: 'CLB',
-              name: 'Cluster Bombard',
+              name: 'Truffle Cluster Burst',
               cost: 1450,
               maxRank: 10,
               costGrowth: 1.26,
-              flavor: 'Because one explosion per shell is frankly stingy.',
-              effect: 'Spawns +1 mini-bomblet/rank (3..12) dealing +5% stronger AoE DMG per rank.',
+              flavor: 'Because one giant exploding mushroom per log is frankly stingy.',
+              effect: 'Spawns +1 mini-shroom/rank (3..12) dealing +5% stronger AoE DMG per rank.',
               baseBombletCount: 2,
               baseBombletDmgMult: 0.35,
               bombletDmgPerRank: 0.05,
               bombletSplashMult: 0.55
             },
-            // Tree 5: Frost Obelisk
+            // Tree 5: Seal Sentry
             {
               id: 'cryo-brittle',
               tree: 'frost',
               tier: 1,
               code: 'BRV',
-              name: 'Cryo Brittle',
+              name: 'Frozen Solid',
               cost: 230,
               maxRank: 999,
               costGrowth: 1.22,
-              flavor: 'Frozen armor cracks like cheap pottery.',
-              effect: 'Chilled enemies take +20% bonus DMG per rank from Mortars and Ballistas.',
+              flavor: 'Chilled armor cracks like cheap lawn furniture.',
+              effect: 'Chilled enemies take +20% bonus DMG per rank from Toadstools and Marksmen.',
               bonusPerRank: 0.20
             },
             {
@@ -7349,12 +7349,12 @@
               tree: 'frost',
               tier: 1,
               code: 'DCH',
-              name: 'Deep Chill',
+              name: 'Extra Scarf Weather',
               cost: 260,
               maxRank: 10,
               costGrowth: 1.22,
               flavor: 'Imported straight from the royal walk-in freezer.',
-              effect: 'Frost chill lasts +0.5s longer/rank and slows +4% more/rank (soft-cap 60%).',
+              effect: 'Seal chill lasts +0.5s longer/rank and slows +4% more/rank (soft-cap 60%).',
               baseBonusDur: 1.0,
               durPerRank: 0.5,
               slowPerRank: 0.04,
@@ -7365,7 +7365,7 @@
               tree: 'frost',
               tier: 2,
               code: 'FRB',
-              name: 'Frostbite Bite',
+              name: 'Cold Nose Boop',
               cost: 560,
               maxRank: 999,
               costGrowth: 1.24,
@@ -7380,12 +7380,12 @@
               tree: 'frost',
               tier: 2,
               code: 'FFZ',
-              name: 'Flash Freeze',
+              name: 'Brain Freeze',
               cost: 650,
               maxRank: 12,
               costGrowth: 1.24,
-              flavor: 'Instant ice-cube statue, zero assembly required.',
-              effect: 'Frost hits freeze non-bosses: chance up to 60% & freeze duration up to 1.6s.',
+              flavor: 'One rapid snowball straight to the forehead.',
+              effect: 'Seal hits freeze non-bosses: chance up to 60% & freeze duration up to 1.6s.',
               baseChance: 0.14,
               chancePerRank: 0.04,
               chanceCap: 0.60,
@@ -7398,11 +7398,11 @@
               tree: 'frost',
               tier: 3,
               code: 'SHZ',
-              name: 'Shatter Storm',
+              name: 'Belly-Slide Blizzard',
               cost: 1450,
               maxRank: 15,
               costGrowth: 1.25,
-              flavor: 'When a chilled foe breaks, everybody gets a souvenir.',
+              flavor: 'When a frozen squirrel pops, everybody gets a snowy souvenir.',
               effect: 'Chilled kills burst into +1 ice shard/rank (cap 12) with higher shard DMG %.',
               baseShardCount: 3,
               maxShardCount: 12,
@@ -7413,18 +7413,18 @@
               chillSlow: 0.22,
               chillDur: 2.5
             },
-            // Tree 6: Alchemist Lab
+            // Tree 6: Badger Barista
             {
               id: 'double-corked',
               tree: 'alchemist',
               tier: 1,
               code: 'CRK',
-              name: 'Double-Corked',
+              name: 'Extra-Large Thermos',
               cost: 260,
               maxRank: 15,
               costGrowth: 1.22,
-              flavor: 'Twice the cork, twice the questionable fumes.',
-              effect: 'Alchemist effects last +0.5s longer/rank & boost haste buff +5%/rank (soft-cap +85%).',
+              flavor: 'Twice the caffeine, zero decaf in the entire forest.',
+              effect: 'Barista effects last +0.5s longer/rank & boost haste buff +5%/rank (soft-cap +85%).',
               baseBonusDur: 1.5,
               durPerRank: 0.5,
               buffPerRank: 0.05
@@ -7434,12 +7434,12 @@
               tree: 'alchemist',
               tier: 1,
               code: 'COR',
-              name: 'Corrosive Mix',
+              name: 'Over-Extracted Brew',
               cost: 240,
               maxRank: 999,
               costGrowth: 1.24,
-              flavor: 'Melts iron, leather, and most royal dinnerware.',
-              effect: 'Acid flasks deal 1.25^rank exponential DMG & shred extra armor (cap -65%).',
+              flavor: 'So bitter it dissolves chainmail and morning grumpiness.',
+              effect: 'Dark-roast splashes deal 1.25^rank exponential DMG & shred extra armor (cap -65%).',
               dmgMultBase: 1.25,
               shredPerRank: 0.05,
               shredBonusCap: 0.40
@@ -7449,12 +7449,12 @@
               tree: 'alchemist',
               tier: 2,
               code: 'CRG',
-              name: 'Liquid Courage',
+              name: 'Jittery Crit-Shots',
               cost: 660,
               maxRank: 15,
               costGrowth: 1.24,
-              flavor: 'Tastes like lime soda and reckless optimism.',
-              effect: 'Alchemist haste buffs grant affected towers +6% crit chance per rank.',
+              flavor: 'Tastes like burnt hazelnut and reckless optimism.',
+              effect: 'Barista haste buffs grant affected towers +6% crit chance per rank.',
               critPerRank: 0.06
             },
             {
@@ -7462,11 +7462,11 @@
               tree: 'alchemist',
               tier: 2,
               code: 'SPB',
-              name: 'Splash Brew',
+              name: 'Round for the Table',
               cost: 600,
               maxRank: 5,
               costGrowth: 1.30,
-              flavor: 'Overspray is a feature, not a lab violation.',
+              flavor: 'Free refills are a feature, not a health-code violation.',
               effect: 'Haste Elixir buffs +1 additional nearest tower per rank (up to all 6 slots at R5).',
               baseTargets: 1,
               maxTargets: 6
@@ -7476,28 +7476,28 @@
               tree: 'alchemist',
               tier: 3,
               code: 'KEG',
-              name: "Philosopher's Keg",
+              name: 'Bottomless Cold-Brew Keg',
               cost: 1450,
               maxRank: 5,
               costGrowth: 1.35,
-              flavor: 'Two taps, zero safety goggles.',
+              flavor: 'Two taps, zero sleep, maximum woodland productivity.',
               effect: 'Fires both Acid Flask + Haste Elixir every 4 -> 3 -> 2 -> 1 shots (R5 boosts haste).',
               fallbackHaste: 0.20,
               fallbackHastePerRank: 0.08,
               fallbackHasteDur: 3.0
             },
-            // Tree 7: Ballista Turret
+            // Tree 7: Quill Marksman
             {
               id: 'barbed-tips',
               tree: 'ballista',
               tier: 1,
               code: 'BRB',
-              name: 'Barbed Tips',
+              name: 'Extra-Pointy Quills',
               cost: 220,
               maxRank: 999,
               costGrowth: 1.22,
-              flavor: 'Guaranteed to snag on chainmail and pride.',
-              effect: 'Ballista bolts deal multiplicative 1.20^rank base DMG.',
+              flavor: 'Freshly shed and mildly rude to chainmail.',
+              effect: 'Marksman quills deal multiplicative 1.20^rank base DMG.',
               dmgMultBase: 1.20
             },
             {
@@ -7505,12 +7505,12 @@
               tree: 'ballista',
               tier: 1,
               code: 'CRN',
-              name: 'Quick Crank',
+              name: 'Speedy Reload',
               cost: 250,
               maxRank: 20,
               costGrowth: 1.24,
-              flavor: 'Ratcheted with royal butter for silky-smooth tension.',
-              effect: 'Ballista Turret cooldown reduced per rank (soft-cap 55% at R20).',
+              flavor: 'Plucks faster after two sips of Badger espresso.',
+              effect: 'Quill Marksman cooldown reduced per rank (soft-cap 55% at R20).',
               baseCdRed: 0.15,
               cdRedCap: 0.55
             },
@@ -7519,12 +7519,12 @@
               tree: 'ballista',
               tier: 2,
               code: 'SKW',
-              name: 'Piercing Momentum',
+              name: 'Combo Kebabs',
               cost: 580,
               maxRank: 999,
               costGrowth: 1.24,
-              flavor: 'Each foe simply sharpens the bolt for the next one.',
-              effect: 'Ballista bolts deal +12% more DMG per rank for each enemy already pierced.',
+              flavor: 'Each squirrel simply polishes the quill for the next one.',
+              effect: 'Quills deal +12% more DMG per rank for each enemy already pierced.',
               perPiercePerRank: 0.12
             },
             {
@@ -7532,11 +7532,11 @@
               tree: 'ballista',
               tier: 2,
               code: 'HBL',
-              name: 'Heavy Bolts',
+              name: 'Jumbo Quills',
               cost: 640,
               maxRank: 15,
               costGrowth: 1.24,
-              flavor: 'Basically fence posts with fletching.',
+              flavor: 'Basically sharpened fence posts wearing royal-blue stripes.',
               effect: '+1 pierce per rank (excess past cap adds DMG) & stronger knockback up to cap.',
               baseKnockback: 6,
               kbPerRank: 2,
@@ -7547,12 +7547,12 @@
               tree: 'ballista',
               tier: 3,
               code: 'SKR',
-              name: 'Siege Skewer',
+              name: 'Golden Rail-Quill',
               cost: 1450,
               maxRank: 10,
               costGrowth: 1.28,
-              flavor: 'Lines up the whole wave like a royal kebab.',
-              effect: 'Golden rail-bolt triggers every 4 -> 3 -> 2 shots with 2x * 1.25^(rank-1) DMG.',
+              flavor: 'Lines up the whole squirrel wave like a royal snack skewer.',
+              effect: 'Golden rail-quill triggers every 4 -> 3 -> 2 shots with 2x * 1.25^(rank-1) DMG.',
               baseDmgMult: 2.0,
               dmgMultGrowth: 1.25,
               pierce: 99,
@@ -7614,10 +7614,10 @@
 
         var TOWER_SPRITE_SOURCES = {
           alchemist: {
-            1: './assets/towers/alchemist-lvl1.png',
-            2: './assets/towers/alchemist-lvl2.png',
-            3: './assets/towers/alchemist-lvl3.png',
-            4: './assets/towers/alchemist-lvl4.png'
+            1: './assets/towers/badger_barista/badger_barista_lv1.png',
+            2: './assets/towers/badger_barista/badger_barista_lv2.png',
+            3: './assets/towers/badger_barista/badger_barista_lv3.png',
+            4: './assets/towers/badger_barista/badger_barista_lv4.png'
           },
           archer: {
             1: './assets/towers/songbird_perch/idle/songbird_perch_lv1.png',
@@ -7626,22 +7626,22 @@
             4: './assets/towers/songbird_perch/idle/songbird_perch_lv4.png'
           },
           ballista: {
-            1: './assets/towers/ballista-lvl1.png',
-            2: './assets/towers/ballista-lvl2.png',
-            3: './assets/towers/ballista-lvl3.png',
-            4: './assets/towers/ballista-lvl4.png'
+            1: './assets/towers/porcupine/porcupine_sniper_lv1.png',
+            2: './assets/towers/porcupine/porcupine_sniper_lv2.png',
+            3: './assets/towers/porcupine/porcupine_sniper_lv3.png',
+            4: './assets/towers/porcupine/porcupine_sniper_lv4.png'
           },
           frost: {
-            1: './assets/towers/frost-lvl1.png',
-            2: './assets/towers/frost-lvl2.png',
-            3: './assets/towers/frost-lvl3.png',
-            4: './assets/towers/frost-lvl4.png'
+            1: './assets/towers/seal_sentry/snow_seal_lv1.png',
+            2: './assets/towers/seal_sentry/snow_seal_lv2.png',
+            3: './assets/towers/seal_sentry/snow_seal_lv3.png',
+            4: './assets/towers/seal_sentry/snow_seal_lv4.png'
           },
           mortar: {
-            1: './assets/towers/mortar-lvl1.png',
-            2: './assets/towers/mortar-lvl2.png',
-            3: './assets/towers/mortar-lvl3.png',
-            4: './assets/towers/mortar-lvl4.png'
+            1: './assets/towers/toadstool_bombardier/mushroom_deer_lv1.png',
+            2: './assets/towers/toadstool_bombardier/mushroom_deer_lv2.png',
+            3: './assets/towers/toadstool_bombardier/mushroom_deer_lv3.png',
+            4: './assets/towers/toadstool_bombardier/mushroom_deer_lv4.png'
           },
           tar: {
             1: './assets/towers/caustic_toad/caustic_toad_lv1.png',
@@ -7694,6 +7694,26 @@
           attackFrames: 2,
           projectileFrames: 4
         };
+        var TOADSTOOL_SPRITE_META = {
+          idleFrames: 4,
+          attackFrames: 2,
+          projectileFrames: 4
+        };
+        var SEAL_SENTRY_SPRITE_META = {
+          idleFrames: 4,
+          attackFrames: 2,
+          projectileFrames: 4
+        };
+        var BADGER_BARISTA_SPRITE_META = {
+          idleFrames: 4,
+          attackFrames: 2,
+          projectileFrames: 4
+        };
+        var QUILL_MARKSMAN_SPRITE_META = {
+          idleFrames: 4,
+          attackFrames: 2,
+          projectileFrames: 4
+        };
         var TOWER_SPRITES = {};
         var WORLD_SPRITES = {};
         var SONGBIRD_SPRITES = {
@@ -7703,6 +7723,26 @@
           projectile: {}
         };
         var CAUSTIC_TOAD_SPRITES = {
+          idle: {},
+          attack: {},
+          projectile: {}
+        };
+        var TOADSTOOL_SPRITES = {
+          idle: {},
+          attack: {},
+          projectile: {}
+        };
+        var SEAL_SENTRY_SPRITES = {
+          idle: {},
+          attack: {},
+          projectile: {}
+        };
+        var BADGER_BARISTA_SPRITES = {
+          idle: {},
+          attack: {},
+          projectile: {}
+        };
+        var QUILL_MARKSMAN_SPRITES = {
           idle: {},
           attack: {},
           projectile: {}
@@ -7822,6 +7862,38 @@
             CAUSTIC_TOAD_SPRITES.attack[ctLvl] = loadSpriteEntry('./assets/towers/caustic_toad/caustic_toad_lv' + ctLvl + '_attack_2f.png');
             CAUSTIC_TOAD_SPRITES.projectile[ctLvl] = loadSpriteEntry('./assets/towers/caustic_toad/caustic_toad_lv' + ctLvl + '_projectile_4f.png');
           }
+          TOADSTOOL_SPRITES.idle = {};
+          TOADSTOOL_SPRITES.attack = {};
+          TOADSTOOL_SPRITES.projectile = {};
+          for (var tsLvl = 1; tsLvl <= 4; tsLvl++) {
+            TOADSTOOL_SPRITES.idle[tsLvl] = loadSpriteEntry('./assets/towers/toadstool_bombardier/mushroom_deer_lv' + tsLvl + '_idle_4f.png');
+            TOADSTOOL_SPRITES.attack[tsLvl] = loadSpriteEntry('./assets/towers/toadstool_bombardier/mushroom_deer_lv' + tsLvl + '_attack_2f.png');
+            TOADSTOOL_SPRITES.projectile[tsLvl] = loadSpriteEntry('./assets/towers/toadstool_bombardier/mushroom_deer_lv' + tsLvl + '_projectile_4f.png');
+          }
+          SEAL_SENTRY_SPRITES.idle = {};
+          SEAL_SENTRY_SPRITES.attack = {};
+          SEAL_SENTRY_SPRITES.projectile = {};
+          for (var ssLvl = 1; ssLvl <= 4; ssLvl++) {
+            SEAL_SENTRY_SPRITES.idle[ssLvl] = loadSpriteEntry('./assets/towers/seal_sentry/snow_seal_lv' + ssLvl + '_idle_4f.png');
+            SEAL_SENTRY_SPRITES.attack[ssLvl] = loadSpriteEntry('./assets/towers/seal_sentry/snow_seal_lv' + ssLvl + '_attack_2f.png');
+            SEAL_SENTRY_SPRITES.projectile[ssLvl] = loadSpriteEntry('./assets/towers/seal_sentry/snow_seal_lv' + ssLvl + '_snowball_4f.png');
+          }
+          BADGER_BARISTA_SPRITES.idle = {};
+          BADGER_BARISTA_SPRITES.attack = {};
+          BADGER_BARISTA_SPRITES.projectile = {};
+          for (var bbLvl = 1; bbLvl <= 4; bbLvl++) {
+            BADGER_BARISTA_SPRITES.idle[bbLvl] = loadSpriteEntry('./assets/towers/badger_barista/badger_barista_lv' + bbLvl + '_idle_4f.png');
+            BADGER_BARISTA_SPRITES.attack[bbLvl] = loadSpriteEntry('./assets/towers/badger_barista/badger_barista_lv' + bbLvl + '_attack_2f.png');
+            BADGER_BARISTA_SPRITES.projectile[bbLvl] = loadSpriteEntry('./assets/towers/badger_barista/badger_barista_lv' + bbLvl + '_coffee_4f.png');
+          }
+          QUILL_MARKSMAN_SPRITES.idle = {};
+          QUILL_MARKSMAN_SPRITES.attack = {};
+          QUILL_MARKSMAN_SPRITES.projectile = {};
+          for (var qmLvl = 1; qmLvl <= 4; qmLvl++) {
+            QUILL_MARKSMAN_SPRITES.idle[qmLvl] = loadSpriteEntry('./assets/towers/porcupine/porcupine_sniper_lv' + qmLvl + '_idle_4f.png');
+            QUILL_MARKSMAN_SPRITES.attack[qmLvl] = loadSpriteEntry('./assets/towers/porcupine/porcupine_sniper_lv' + qmLvl + '_attack_2f.png');
+            QUILL_MARKSMAN_SPRITES.projectile[qmLvl] = loadSpriteEntry('./assets/towers/porcupine/porcupine_sniper_lv' + qmLvl + '_quill_4f.png');
+          }
         }
 
         function isSpriteEntryReady(entry) {
@@ -7856,6 +7928,38 @@
 
         function getLoadedCausticToadSpriteEntry(category, level) {
           var byCat = CAUSTIC_TOAD_SPRITES[category];
+          if (!byCat) return null;
+          var lvl = Math.min(4, Math.max(1, Math.floor(level || 1)));
+          var entry = byCat[lvl];
+          return isSpriteEntryReady(entry) ? entry : null;
+        }
+
+        function getLoadedToadstoolSpriteEntry(category, level) {
+          var byCat = TOADSTOOL_SPRITES[category];
+          if (!byCat) return null;
+          var lvl = Math.min(4, Math.max(1, Math.floor(level || 1)));
+          var entry = byCat[lvl];
+          return isSpriteEntryReady(entry) ? entry : null;
+        }
+
+        function getLoadedSealSentrySpriteEntry(category, level) {
+          var byCat = SEAL_SENTRY_SPRITES[category];
+          if (!byCat) return null;
+          var lvl = Math.min(4, Math.max(1, Math.floor(level || 1)));
+          var entry = byCat[lvl];
+          return isSpriteEntryReady(entry) ? entry : null;
+        }
+
+        function getLoadedBadgerBaristaSpriteEntry(category, level) {
+          var byCat = BADGER_BARISTA_SPRITES[category];
+          if (!byCat) return null;
+          var lvl = Math.min(4, Math.max(1, Math.floor(level || 1)));
+          var entry = byCat[lvl];
+          return isSpriteEntryReady(entry) ? entry : null;
+        }
+
+        function getLoadedQuillMarksmanSpriteEntry(category, level) {
+          var byCat = QUILL_MARKSMAN_SPRITES[category];
           if (!byCat) return null;
           var lvl = Math.min(4, Math.max(1, Math.floor(level || 1)));
           var entry = byCat[lvl];
@@ -8230,12 +8334,13 @@
         function spawnCameo(forceType) {
           var pool = ['baguette-snail', 'crown-duck', 'coin-raccoon'];
           var type = (forceType && pool.indexOf(forceType) !== -1) ? forceType : pool[Math.floor(Math.random() * pool.length)];
+          var rightEdgePx = getVisibleRightPx();
           var dir = Math.random() < 0.5 ? 1 : -1;
-          var startX = dir > 0 ? 112 : (BUF_W + 8);
+          var startX = dir > 0 ? 112 : (rightEdgePx + 8);
           var speed = type === 'baguette-snail' ? 5.5 : (type === 'crown-duck' ? 11 : 16);
           if (type === 'coin-raccoon') {
             dir = -1;
-            startX = BUF_W + 6;
+            startX = rightEdgePx + 6;
           }
           cameos.push({
             type: type,
@@ -8275,7 +8380,7 @@
               cm.dir = 1;
               cm.speed = 26;
             }
-            if (cm.x < 102 || cm.x > BUF_W + 18) {
+            if (cm.x < 102 || cm.x > getVisibleRightPx() + 18) {
               cameos.splice(i, 1);
             }
           }
@@ -8947,8 +9052,16 @@
           return CONFIG.world.baseWidth;
         }
 
+        function getVisibleRightPx() {
+          if (!cam.cw || !cam.scale) return BUF_W;
+          return Math.max(BUF_W, Math.ceil((cam.cw - cam.offsetX) / cam.scale));
+        }
+
         function getSpawnX() {
-          return getActiveLaneWidth() + 20;
+          var baseLane = getActiveLaneWidth();
+          if (!cam.cw || !cam.scale) return baseLane + 20;
+          var rightWorldX = (cam.cw - cam.offsetX) / (cam.scale * WORLD_TO_PX);
+          return Math.max(baseLane, rightWorldX) + 36;
         }
 
         function defaultOwnedItems() {
@@ -9424,7 +9537,7 @@
           return {
             id: Math.max(1, Math.floor(clamp(raw.id, 1, 1e9, 1))),
             type: type,
-            x: clamp(raw.x, CONFIG.world.wallFrontX - 4, CONFIG.world.maxLaneWidth + 120, CONFIG.world.baseWidth + 20),
+            x: clamp(raw.x, CONFIG.world.wallFrontX - 4, Math.max(CONFIG.world.maxLaneWidth + 120, getSpawnX() + 40), CONFIG.world.baseWidth + 20),
             y: isFlying ? CONFIG.world.groundY - hoverHeight : CONFIG.world.groundY,
             hp: clamp(raw.hp, 1, maxHp, maxHp),
             maxHp: maxHp,
@@ -10114,15 +10227,15 @@
             case 'concussive-blast':
               return eff.stunDur.toFixed(2) + 's non-boss stun';
             case 'rapid-loader':
-              return '-' + Math.round(eff.cdRed * 100) + '% Mortar CD';
+              return '-' + Math.round(eff.cdRed * 100) + '% Bombardier CD';
             case 'cluster-bombard':
-              return eff.bombletCount + ' bomblets @ ' + Math.round(eff.bombletDmgMult * 100) + '% DMG';
+              return eff.bombletCount + ' mini-shrooms @ ' + Math.round(eff.bombletDmgMult * 100) + '% DMG';
             case 'cryo-brittle':
-              return '+' + Math.round((eff.bonusMult - 1) * 100) + '% Mortar/Ballista DMG';
+              return '+' + Math.round((eff.bonusMult - 1) * 100) + '% Toadstool/Marksman DMG';
             case 'deep-chill':
               return '+' + eff.bonusDur.toFixed(1) + 's chill & +' + Math.round(eff.bonusSlow * 100) + '% slow (60% cap)';
             case 'frostbite-bite':
-              return formatNum(eff.dps) + ' base DPS (scales w/ Frost, 50% AP)';
+              return formatNum(eff.dps) + ' base DPS (scales w/ Seal, 50% AP)';
             case 'flash-freeze':
               return Math.round(eff.chance * 100) + '% freeze (' + eff.freezeDur.toFixed(2) + 's)';
             case 'shatter-storm':
@@ -10130,23 +10243,23 @@
             case 'double-corked':
               return '+' + eff.bonusDur.toFixed(1) + 's dur & +' + Math.round(eff.bonusBuff * 100) + '% haste (85% cap)';
             case 'corrosive-mix':
-              return formatMultShort(eff.dmgMult) + ' Acid DMG & -' + Math.round(eff.bonusShred * 100) + '% shred (65% cap)';
+              return formatMultShort(eff.dmgMult) + ' Roast DMG & -' + Math.round(eff.bonusShred * 100) + '% shred (65% cap)';
             case 'liquid-courage':
               return '+' + Math.round(eff.critBonus * 100) + '% Haste Crit Chance';
             case 'splash-brew':
               return 'Buffs ' + eff.buffTargets + ' tower' + (eff.buffTargets === 1 ? '' : 's');
             case 'philosophers-keg':
-              return (eff.everyN === 1 ? 'Every shot' : ('Every ' + eff.everyN + ' shots')) + ' Acid+Haste (+' + Math.round(eff.fallbackHaste * 100) + '%)';
+              return (eff.everyN === 1 ? 'Every shot' : ('Every ' + eff.everyN + ' shots')) + ' Roast+Haste (+' + Math.round(eff.fallbackHaste * 100) + '%)';
             case 'barbed-tips':
-              return formatMultShort(eff.dmgMult) + ' Ballista DMG';
+              return formatMultShort(eff.dmgMult) + ' Marksman DMG';
             case 'quick-crank':
-              return '-' + Math.round(eff.cdRed * 100) + '% Ballista CD';
+              return '-' + Math.round(eff.cdRed * 100) + '% Marksman CD';
             case 'piercing-momentum':
               return '+' + Math.round(eff.perPierceBonus * 100) + '% DMG per pierce';
             case 'heavy-bolts':
               return '+' + eff.bonusPierce + ' pierce & +' + eff.bonusKnockback + ' KB';
             case 'siege-skewer':
-              return 'Every ' + eff.everyN + ' shots: ' + formatMultShort(eff.dmgMult) + ' rail-bolt';
+              return 'Every ' + eff.everyN + ' shots: ' + formatMultShort(eff.dmgMult) + ' rail-quill';
             default:
               return '';
           }
@@ -11298,7 +11411,7 @@
           var hoverHeight = typeof spec.hoverHeight === 'number' ? spec.hoverHeight : 19;
           var moveStyle = spec.moveStyle || (isFlying ? 'glide' : 'march');
           var spawnX = typeof o.x === 'number'
-            ? clamp(o.x, CONFIG.world.wallFrontX + 16, getActiveLaneWidth() + 20, getSpawnX())
+            ? clamp(o.x, CONFIG.world.wallFrontX + 16, getSpawnX(), getSpawnX())
             : getSpawnX();
           recordBestiarySeen(safeType);
           var spawned = {
@@ -11541,7 +11654,8 @@
           }
           if (o.freezeDur && o.freezeDur > 0 && !bossFlag) {
             enemy.freezeTimer = Math.max(enemy.freezeTimer || 0, o.freezeDur);
-            addFloatText(enemy.x, enemy.y - enemy.radius * 2 - 14, 'FROZEN!', '#a5f3fc', false);
+            var freezePop = (getTalentEffect('flash-freeze') && Math.random() < 0.45) ? 'BRRR!' : 'FROZEN!';
+            addFloatText(enemy.x, enemy.y - enemy.radius * 2 - 14, freezePop, '#a5f3fc', false);
           }
           if (o.stunDur && o.stunDur > 0) {
             var appliedStun = bossFlag ? (o.bossStunDur || 0) : o.stunDur;
@@ -11693,6 +11807,9 @@
             }
             var ssEff = (wasChilled && style !== 'shard') ? getTalentEffect('shatter-storm') : null;
             if (ssEff) {
+              if (Math.random() < 0.35) {
+                addFloatText(dieX, dieY - 14, Math.random() < 0.5 ? 'BRRR!' : 'ARF!', '#67e8f9', false);
+              }
               var frostScale = getRankPowerMult(Math.max(1, getMaxTowerRank('frost')));
               var sDmg = Math.min(CONFIG.ranking.maxStatClamp, Math.max(cleanNum(ssEff.shardBaseDmg * frostScale), cleanNum(dieMaxHp * ssEff.shardDmgFrac)));
               for (var si = 0; si < ssEff.shardCount; si++) {
@@ -12654,6 +12771,9 @@
           var totalCount = (cbEff ? cbEff.bombletCount : 0) + extraB;
           if (totalCount <= 0) return;
           totalCount = Math.min(12, totalCount);
+          if (Math.random() < 0.45 && floatTexts.length < 24) {
+            addFloatText(x, Math.min(y, CONFIG.world.groundY - 12), Math.random() < 0.5 ? 'SPORE!' : 'POOF!', '#fb923c', false);
+          }
           var dmgFrac = cbEff ? cbEff.bombletDmgMult : 0.30;
           var splashFrac = cbEff ? cbEff.bombletSplashMult : 0.50;
           var bDmg = Math.min(CONFIG.ranking.maxStatClamp, Math.max(1, cleanNum(parentProj.damage * dmgFrac)));
@@ -12670,6 +12790,7 @@
               color: '#fb923c',
               style: 'mortar',
               source: 'mortar',
+              towerLvl: Math.min(4, Math.max(1, Math.floor(parentProj.towerLvl || 1))),
               mutated50: Boolean(parentProj.mutated50),
               isBomblet: true,
               extraBomblets: 0,
@@ -12724,6 +12845,7 @@
             color: '#f59e0b',
             style: 'mortar',
             source: 'mortar',
+            towerLvl: Math.min(4, Math.max(1, Math.floor(getRankVisualLevel(tower.rank || 1)))),
             mutated50: (tower.rank || 1) >= 50,
             isBomblet: false,
             extraBomblets: spec.extraBomblets || 0,
@@ -12768,6 +12890,7 @@
           if (ffEff && Math.random() < ffEff.chance) {
             freezeDur = Math.max(freezeDur, ffEff.freezeDur);
           }
+          var frostLvl = Math.min(4, Math.max(1, getRankVisualLevel(tower.rank || 1)));
           spawnParticles(startX, startY - 2, '#a5f3fc', 4, 'spark', 0.45);
           state.projectiles.push({
             x: startX, y: startY,
@@ -12779,6 +12902,7 @@
             color: freezeDur ? '#e0f2fe' : '#67e8f9',
             style: 'frost',
             source: 'frost',
+            towerLvl: frostLvl,
             mutated50: (tower.rank || 1) >= 50,
             pierceLeft: 0,
             piercedCount: 0,
@@ -12845,7 +12969,8 @@
               adj.hasteBonus = Math.max(adj.hasteBonus || 0, cappedHaste);
               adj.hasteCrit = courageEff ? Math.max(adj.hasteCrit || 0, courageEff.critBonus) : (adj.hasteCrit || 0);
               spawnParticles(adjSlot.x, adjSlot.y - 18, '#86efac', 7, 'spark', 0.65);
-              addFloatText(adjSlot.x, adjSlot.y - 26, isKegProc ? 'KEG HASTE!' : 'HASTE!', '#86efac', false);
+              spawnParticles(adjSlot.x, adjSlot.y - 22, '#fde047', 4, 'spark', 0.55);
+              addFloatText(adjSlot.x, adjSlot.y - 26, isKegProc ? 'KEG HASTE!' : 'ESPRESSO!', isKegProc ? '#fde047' : '#86efac', false);
             }
           }
 
@@ -12878,6 +13003,7 @@
               color: '#4ade80',
               style: 'acid',
               source: 'alchemist',
+              towerLvl: Math.min(4, Math.max(1, getRankVisualLevel(tower.rank || 1))),
               mutated50: (tower.rank || 1) >= 50,
               pierceLeft: 0,
               piercedCount: 0,
@@ -12937,7 +13063,9 @@
           var momEff = getTalentEffect('piercing-momentum');
           if (isRail) {
             spawnParticles(startX + 4, startY, '#f5c94c', 8, 'spark', 0.7);
-            addFloatText(slot.x, startY - 10, 'SKEWER!', '#f5c94c', false);
+            if (Math.random() < 0.55) {
+              addFloatText(slot.x, startY - 10, Math.random() < 0.5 ? 'KEBAB!' : 'ZIP!', '#f5c94c', false);
+            }
           }
           state.projectiles.push({
             x: startX, y: startY,
@@ -12949,6 +13077,7 @@
             color: isRail ? '#f5c94c' : (tower.branch === 'b' ? '#fde047' : '#cbd5e1'),
             style: 'bolt',
             source: 'ballista',
+            towerLvl: Math.min(4, Math.max(1, getRankVisualLevel(tower.rank || 1))),
             mutated50: (tower.rank || 1) >= 50,
             pierceLeft: Math.max(0, pierceCount - 1),
             piercedCount: 0,
@@ -14004,6 +14133,11 @@
                       }
                     } else {
                       spawnParticles(proj.x, proj.y, proj.style === 'mortar' ? '#f97316' : proj.color, proj.style === 'cannon' || proj.style === 'boulder' || proj.style === 'mortar' ? 14 : 10, 'spark', 1.1);
+                      if (proj.style === 'mortar') {
+                        spawnParticles(proj.x, proj.y, '#ef4444', 4, 'spark', 0.9);
+                        spawnParticles(proj.x, proj.y, '#fef3c7', 4, 'spark', 0.85);
+                        spawnParticles(proj.x, proj.y, '#f5c94c', 3, 'spark', 0.9);
+                      }
                       if (proj.style === 'cannon' || proj.style === 'boulder' || proj.style === 'mortar') {
                         spawnParticles(proj.x, proj.y, '#cfd6df', 7, 'smoke', 0.8);
                         addShake(proj.style === 'boulder' ? 4.4 : (proj.style === 'mortar' ? 2.1 : 3.6));
@@ -14430,7 +14564,10 @@
                 }
               }
               if (!remove && proj.style === 'mortar' && proj.y >= CONFIG.world.groundY - 2) {
-                spawnParticles(proj.x, CONFIG.world.groundY - 4, '#f97316', 12, 'spark', 1.05);
+                spawnParticles(proj.x, CONFIG.world.groundY - 4, '#f97316', 10, 'spark', 1.05);
+                spawnParticles(proj.x, CONFIG.world.groundY - 4, '#ef4444', 4, 'spark', 0.9);
+                spawnParticles(proj.x, CONFIG.world.groundY - 4, '#fef3c7', 4, 'spark', 0.85);
+                spawnParticles(proj.x, CONFIG.world.groundY - 4, '#f5c94c', 3, 'spark', 0.9);
                 spawnParticles(proj.x, CONFIG.world.groundY - 4, '#cfd6df', 7, 'smoke', 0.8);
                 addShake(2.0);
                 for (var mi = state.enemies.length - 1; mi >= 0; mi--) {
@@ -17602,10 +17739,217 @@
               var tBottomRatio = Math.min(1, Math.max(0.5, (tBounds.y + tBounds.h) / tfh));
               var tBottomPx = Math.round(tSize * tBottomRatio);
               var tdx = Math.round(sx - tSize * 0.5);
-              var tdy = Math.round(sy - (slot.zone === 'wall' ? 1 : 0) - tBottomPx);
+              var tdy = Math.round(sy - (slot.zone === 'wall' ? 1 : 0) - tBottomPx) + 1;
               c.save();
               c.imageSmoothingEnabled = false;
               c.drawImage(toadDrawEntry.img, toadFrameIdx * tfw, 0, tfw, tfh, tdx, tdy, tSize, tSize);
+              c.restore();
+            }
+          } else if (tower.type === 'mortar' && (towerSprite || getLoadedToadstoolSpriteEntry('idle', getRankVisualLevel(tower.rank || 1)) || getLoadedToadstoolSpriteEntry('attack', getRankVisualLevel(tower.rank || 1)))) {
+            // Grounded Toadstool Bombardier: baked-in outlines (no double-outline), zero vertical bounce or recoil hop, flush to BUF_GY
+            var tsLvl = Math.min(4, Math.max(1, getRankVisualLevel(tower.rank || 1)));
+            var tsSilenced = (tower.silenceTimer || 0) > 0;
+            var tsPaused = isSimPaused();
+            var tsAttackEntry = getLoadedToadstoolSpriteEntry('attack', tsLvl);
+            var tsIdleEntry = getLoadedToadstoolSpriteEntry('idle', tsLvl);
+            var tsStaticEntry = getLoadedTowerSpriteEntry('mortar', tsLvl) || towerSpriteEntry;
+            var tsDrawEntry = null;
+            var tsFrameCount = 1;
+            var tsFrameIdx = 0;
+
+            if (!tsSilenced && !tsPaused && tower.recoil > 0.15 && tsAttackEntry && tsAttackEntry.img) {
+              tsDrawEntry = tsAttackEntry;
+              tsFrameCount = TOADSTOOL_SPRITE_META.attackFrames;
+              // Frame 1 = firing/alert pose (mouth open + boom sparks), Frame 0 = ready pose
+              tsFrameIdx = tower.recoil > 0.40 ? 1 : 0;
+            } else if (!tsSilenced && !tsPaused && tsIdleEntry && tsIdleEntry.img) {
+              tsDrawEntry = tsIdleEntry;
+              tsFrameCount = TOADSTOOL_SPRITE_META.idleFrames;
+              tsFrameIdx = Math.floor(anim.time * 4.5 + slotIdx * 1.7) % tsFrameCount;
+            } else if (tsStaticEntry && tsStaticEntry.img) {
+              tsDrawEntry = tsStaticEntry;
+              tsFrameCount = 1;
+              tsFrameIdx = 0;
+            } else if (tsIdleEntry && tsIdleEntry.img) {
+              tsDrawEntry = tsIdleEntry;
+              tsFrameCount = TOADSTOOL_SPRITE_META.idleFrames;
+              tsFrameIdx = 0;
+            } else if (tsAttackEntry && tsAttackEntry.img) {
+              tsDrawEntry = tsAttackEntry;
+              tsFrameCount = TOADSTOOL_SPRITE_META.attackFrames;
+              tsFrameIdx = 0;
+            }
+
+            if (tsDrawEntry && tsDrawEntry.img) {
+              var tsfW = Math.max(1, Math.floor(tsDrawEntry.img.naturalWidth / tsFrameCount));
+              var tsfH = Math.max(1, tsDrawEntry.img.naturalHeight);
+              var tsSize = slot.zone === 'wall' ? 24 : 34;
+              var tsBounds = tsDrawEntry.bounds || { x: 0, y: 0, w: tsfW, h: tsfH };
+              var tsBottomRatio = Math.min(1, Math.max(0.5, (tsBounds.y + tsBounds.h) / tsfH));
+              var tsBottomPx = Math.round(tsSize * tsBottomRatio);
+              var tsdx = Math.round(sx - tsSize * 0.5);
+              var tsdy = Math.round(sy - (slot.zone === 'wall' ? 1 : 0) - tsBottomPx) + 1;
+              c.save();
+              c.imageSmoothingEnabled = false;
+              c.drawImage(tsDrawEntry.img, tsFrameIdx * tsfW, 0, tsfW, tsfH, tsdx, tsdy, tsSize, tsSize);
+              c.restore();
+            }
+          } else if (tower.type === 'frost' && (towerSprite || getLoadedSealSentrySpriteEntry('idle', getRankVisualLevel(tower.rank || 1)) || getLoadedSealSentrySpriteEntry('attack', getRankVisualLevel(tower.rank || 1)))) {
+            // Grounded Seal Sentry: baked-in outlines (no double-outline), zero vertical bounce or recoil hop, flush to BUF_GY
+            var ssLvl = Math.min(4, Math.max(1, getRankVisualLevel(tower.rank || 1)));
+            var ssSilenced = (tower.silenceTimer || 0) > 0;
+            var ssPaused = isSimPaused();
+            var ssAttackEntry = getLoadedSealSentrySpriteEntry('attack', ssLvl);
+            var ssIdleEntry = getLoadedSealSentrySpriteEntry('idle', ssLvl);
+            var ssStaticEntry = getLoadedTowerSpriteEntry('frost', ssLvl) || towerSpriteEntry;
+            var ssDrawEntry = null;
+            var ssFrameCount = 1;
+            var ssFrameIdx = 0;
+
+            if (!ssSilenced && !ssPaused && tower.recoil > 0.15 && ssAttackEntry && ssAttackEntry.img) {
+              ssDrawEntry = ssAttackEntry;
+              ssFrameCount = SEAL_SENTRY_SPRITE_META.attackFrames;
+              // Frame 1 = snowball-flick pose, Frame 0 = resting pose
+              ssFrameIdx = tower.recoil > 0.40 ? 1 : 0;
+            } else if (!ssSilenced && !ssPaused && ssIdleEntry && ssIdleEntry.img) {
+              ssDrawEntry = ssIdleEntry;
+              ssFrameCount = SEAL_SENTRY_SPRITE_META.idleFrames;
+              ssFrameIdx = Math.floor(anim.time * 4.0 + slotIdx * 1.7) % ssFrameCount;
+            } else if (ssStaticEntry && ssStaticEntry.img) {
+              ssDrawEntry = ssStaticEntry;
+              ssFrameCount = 1;
+              ssFrameIdx = 0;
+            } else if (ssIdleEntry && ssIdleEntry.img) {
+              ssDrawEntry = ssIdleEntry;
+              ssFrameCount = SEAL_SENTRY_SPRITE_META.idleFrames;
+              ssFrameIdx = 0;
+            } else if (ssAttackEntry && ssAttackEntry.img) {
+              ssDrawEntry = ssAttackEntry;
+              ssFrameCount = SEAL_SENTRY_SPRITE_META.attackFrames;
+              ssFrameIdx = 0;
+            }
+
+            if (ssDrawEntry && ssDrawEntry.img) {
+              var ssfW = Math.max(1, Math.floor(ssDrawEntry.img.naturalWidth / ssFrameCount));
+              var ssfH = Math.max(1, ssDrawEntry.img.naturalHeight);
+              var ssSize = slot.zone === 'wall' ? 22 : 30;
+              var ssBounds = ssDrawEntry.bounds || { x: 0, y: 0, w: ssfW, h: ssfH };
+              var ssBottomRatio = Math.min(1, Math.max(0.5, (ssBounds.y + ssBounds.h) / ssfH));
+              var ssBottomPx = Math.round(ssSize * ssBottomRatio);
+              var ssdx = Math.round(sx - ssSize * 0.5);
+              var ssdy = Math.round(sy - (slot.zone === 'wall' ? 1 : 0) - ssBottomPx) + 1;
+              c.save();
+              c.imageSmoothingEnabled = false;
+              c.drawImage(ssDrawEntry.img, ssFrameIdx * ssfW, 0, ssfW, ssfH, ssdx, ssdy, ssSize, ssSize);
+              c.restore();
+            }
+            // Keep Frost Blizzard Totem (Path B) subtle ground chill-aura ticks visible
+            if (tower.branch === 'b') {
+              var ssAura = getTowerLevelSpec(tower);
+              if (ssAura && ssAura.chillAuraRadius) {
+                var ssAMin = Math.max(2, Math.min(BUF_W - 3, wxToPx(slot.x - ssAura.chillAuraRadius)));
+                var ssAMax = Math.max(2, Math.min(BUF_W - 3, wxToPx(slot.x + ssAura.chillAuraRadius)));
+                for (var ssAx = ssAMin; ssAx <= ssAMax; ssAx += 6) {
+                  pxRect(c, ssAx, BUF_GY, 2, 1, '#67e8f9');
+                }
+              }
+            }
+          } else if (tower.type === 'alchemist' && (towerSprite || getLoadedBadgerBaristaSpriteEntry('idle', getRankVisualLevel(tower.rank || 1)) || getLoadedBadgerBaristaSpriteEntry('attack', getRankVisualLevel(tower.rank || 1)))) {
+            // Grounded Badger Barista: baked-in outlines (no double-outline), zero vertical bounce or recoil hop, flush to BUF_GY
+            var bbLvl = Math.min(4, Math.max(1, getRankVisualLevel(tower.rank || 1)));
+            var bbSilenced = (tower.silenceTimer || 0) > 0;
+            var bbPaused = isSimPaused();
+            var bbAttackEntry = getLoadedBadgerBaristaSpriteEntry('attack', bbLvl);
+            var bbIdleEntry = getLoadedBadgerBaristaSpriteEntry('idle', bbLvl);
+            var bbStaticEntry = getLoadedTowerSpriteEntry('alchemist', bbLvl) || towerSpriteEntry;
+            var bbDrawEntry = null;
+            var bbFrameCount = 1;
+            var bbFrameIdx = 0;
+
+            if (!bbSilenced && !bbPaused && tower.recoil > 0.15 && bbAttackEntry && bbAttackEntry.img) {
+              bbDrawEntry = bbAttackEntry;
+              bbFrameCount = BADGER_BARISTA_SPRITE_META.attackFrames;
+              // Frame 1 = coffee-flick attack pose, Frame 0 = resting pose
+              bbFrameIdx = tower.recoil > 0.40 ? 1 : 0;
+            } else if (!bbSilenced && !bbPaused && bbIdleEntry && bbIdleEntry.img) {
+              bbDrawEntry = bbIdleEntry;
+              bbFrameCount = BADGER_BARISTA_SPRITE_META.idleFrames;
+              bbFrameIdx = Math.floor(anim.time * 4.0 + slotIdx * 1.7) % bbFrameCount;
+            } else if (bbStaticEntry && bbStaticEntry.img) {
+              bbDrawEntry = bbStaticEntry;
+              bbFrameCount = 1;
+              bbFrameIdx = 0;
+            } else if (bbIdleEntry && bbIdleEntry.img) {
+              bbDrawEntry = bbIdleEntry;
+              bbFrameCount = BADGER_BARISTA_SPRITE_META.idleFrames;
+              bbFrameIdx = 0;
+            } else if (bbAttackEntry && bbAttackEntry.img) {
+              bbDrawEntry = bbAttackEntry;
+              bbFrameCount = BADGER_BARISTA_SPRITE_META.attackFrames;
+              bbFrameIdx = 0;
+            }
+
+            if (bbDrawEntry && bbDrawEntry.img) {
+              var bbfW = Math.max(1, Math.floor(bbDrawEntry.img.naturalWidth / bbFrameCount));
+              var bbfH = Math.max(1, bbDrawEntry.img.naturalHeight);
+              var bbSize = slot.zone === 'wall' ? 22 : 30;
+              var bbBounds = bbDrawEntry.bounds || { x: 0, y: 0, w: bbfW, h: bbfH };
+              var bbBottomRatio = Math.min(1, Math.max(0.5, (bbBounds.y + bbBounds.h) / bbfH));
+              var bbBottomPx = Math.round(bbSize * bbBottomRatio);
+              var bbdx = Math.round(sx - bbSize * 0.5);
+              var bbdy = Math.round(sy - (slot.zone === 'wall' ? 1 : 0) - bbBottomPx) + 1;
+              c.save();
+              c.imageSmoothingEnabled = false;
+              c.drawImage(bbDrawEntry.img, bbFrameIdx * bbfW, 0, bbfW, bbfH, bbdx, bbdy, bbSize, bbSize);
+              c.restore();
+            }
+          } else if (tower.type === 'ballista' && (towerSprite || getLoadedQuillMarksmanSpriteEntry('idle', getRankVisualLevel(tower.rank || 1)) || getLoadedQuillMarksmanSpriteEntry('attack', getRankVisualLevel(tower.rank || 1)))) {
+            // Grounded Quill Marksman: baked-in outlines (no double-outline), zero vertical bounce or recoil hop, flush to BUF_GY
+            var qmLvl = Math.min(4, Math.max(1, getRankVisualLevel(tower.rank || 1)));
+            var qmSilenced = (tower.silenceTimer || 0) > 0;
+            var qmPaused = isSimPaused();
+            var qmAttackEntry = getLoadedQuillMarksmanSpriteEntry('attack', qmLvl);
+            var qmIdleEntry = getLoadedQuillMarksmanSpriteEntry('idle', qmLvl);
+            var qmStaticEntry = getLoadedTowerSpriteEntry('ballista', qmLvl) || towerSpriteEntry;
+            var qmDrawEntry = null;
+            var qmFrameCount = 1;
+            var qmFrameIdx = 0;
+
+            if (!qmSilenced && !qmPaused && tower.recoil > 0.15 && qmAttackEntry && qmAttackEntry.img) {
+              qmDrawEntry = qmAttackEntry;
+              qmFrameCount = QUILL_MARKSMAN_SPRITE_META.attackFrames;
+              // Frame 1 = firing/muzzle-flash pose, Frame 0 = aiming/resting pose
+              qmFrameIdx = tower.recoil > 0.40 ? 1 : 0;
+            } else if (!qmSilenced && !qmPaused && qmIdleEntry && qmIdleEntry.img) {
+              qmDrawEntry = qmIdleEntry;
+              qmFrameCount = QUILL_MARKSMAN_SPRITE_META.idleFrames;
+              qmFrameIdx = Math.floor(anim.time * 4.0 + slotIdx * 1.7) % qmFrameCount;
+            } else if (qmStaticEntry && qmStaticEntry.img) {
+              qmDrawEntry = qmStaticEntry;
+              qmFrameCount = 1;
+              qmFrameIdx = 0;
+            } else if (qmIdleEntry && qmIdleEntry.img) {
+              qmDrawEntry = qmIdleEntry;
+              qmFrameCount = QUILL_MARKSMAN_SPRITE_META.idleFrames;
+              qmFrameIdx = 0;
+            } else if (qmAttackEntry && qmAttackEntry.img) {
+              qmDrawEntry = qmAttackEntry;
+              qmFrameCount = QUILL_MARKSMAN_SPRITE_META.attackFrames;
+              qmFrameIdx = 0;
+            }
+
+            if (qmDrawEntry && qmDrawEntry.img) {
+              var qmfW = Math.max(1, Math.floor(qmDrawEntry.img.naturalWidth / qmFrameCount));
+              var qmfH = Math.max(1, qmDrawEntry.img.naturalHeight);
+              var qmSize = slot.zone === 'wall' ? 22 : 30;
+              var qmBounds = qmDrawEntry.bounds || { x: 0, y: 0, w: qmfW, h: qmfH };
+              var qmBottomRatio = Math.min(1, Math.max(0.5, (qmBounds.y + qmBounds.h) / qmfH));
+              var qmBottomPx = Math.round(qmSize * qmBottomRatio);
+              var qmdx = Math.round(sx - qmSize * 0.5);
+              var qmdy = Math.round(sy - (slot.zone === 'wall' ? 1 : 0) - qmBottomPx) + 1;
+              c.save();
+              c.imageSmoothingEnabled = false;
+              c.drawImage(qmDrawEntry.img, qmFrameIdx * qmfW, 0, qmfW, qmfH, qmdx, qmdy, qmSize, qmSize);
               c.restore();
             }
           } else if (towerSprite) {
@@ -17621,12 +17965,6 @@
               var wdx = Math.round(sx - dw * 0.5 - rec);
               var wdy = Math.round(sy - dh - 1);
               c.drawImage(towerSprite, wb.x, wb.y, wb.w, wb.h, wdx, wdy, dw, dh);
-            } else if (tower.type === 'ballista' && towerSpriteEntry.bounds) {
-              // Anchor lane Ballista sprites using trimmed non-transparent bounds so padded PNGs sit flush on BUF_GY
-              var bb = towerSpriteEntry.bounds;
-              var bdx = Math.round(sx - Math.floor(bb.w / 2) - rec);
-              var bdy = Math.round(sy - bb.h);
-              c.drawImage(towerSprite, bb.x, bb.y, bb.w, bb.h, bdx, bdy, bb.w, bb.h);
             } else {
               var sw = towerSprite.naturalWidth;
               var sh = towerSprite.naturalHeight;
@@ -17773,12 +18111,14 @@
             }
           }
 
-          // Floating haste flask/spark cue when buffed by Alchemist Lab
+          // Floating haste elixir / espresso-steam spark cue when buffed by Alchemist / Badger Barista
           if (tower.hasteTimer > 0) {
             var hBob = Math.floor(anim.time * 8 + slotIdx) % 2;
+            var hSteam = Math.floor(anim.time * 5 + slotIdx) % 3;
             pxRect(c, sx + 4, sy - 18 - hBob, 3, 3, PAL.ink);
             pxRect(c, sx + 5, sy - 17 - hBob, 1, 1, '#86efac');
             pxRect(c, sx + 5, sy - 19 - hBob, 1, 1, '#fde047');
+            pxRect(c, sx + 4 + (hSteam % 2), sy - 21 - hSteam, 1, 1, '#fef3c7');
           }
 
           // HOA President Gerald FINED! violation slip / paused cue on silenced towers
@@ -18082,8 +18422,6 @@
           drawFrontWall(pxCtx);
           drawTowerSlotsByZone(pxCtx, 'wall');
           drawHypeman(pxCtx);
-          drawCameos(pxCtx);
-          drawEnemies(pxCtx);
           drawAmbientSongbirds(pxCtx);
           drawSwoopingSongbirds(pxCtx);
 
@@ -18337,8 +18675,10 @@
               pxRect(pxCtx, px - 2, py - 2, 2, 1, PAL.flame);
               pxRect(pxCtx, px, py - 2, 1, 1, PAL.goldLit);
             } else if (proj.style === 'mortar') {
+              var tsProjLvl = Math.min(4, Math.max(1, Math.floor(proj.towerLvl || 1)));
+              var tsProjEntry = getLoadedToadstoolSpriteEntry('projectile', tsProjLvl);
               if (proj.mutated50) {
-                // Rank 50+ Mutation: Giant flaming pixel bowling ball!
+                // Rank 50+ Mutation: Giant flaming pixel bowling ball / golden truffle!
                 pxRect(pxCtx, px - 4, py - 4, 8, 8, PAL.ink);
                 pxRect(pxCtx, px - 3, py - 3, 6, 6, '#1e1b4b');
                 pxRect(pxCtx, px - 2, py - 3, 4, 2, '#312e81');
@@ -18346,19 +18686,53 @@
                 pxRect(pxCtx, px - 1, py - 1, 1, 1, '#94a3b8');
                 pxRect(pxCtx, px + 1, py - 1, 1, 1, '#94a3b8');
                 pxRect(pxCtx, px, py + 1, 1, 1, '#94a3b8');
-                // Flaming crown + trailing fire
+                // Flaming crown + bright orange-gold trailing sparks
                 pxRect(pxCtx, px - dirX * 4, py - 2, 2, 4, PAL.flame);
                 pxRect(pxCtx, px - dirX * 5, py - 1, 2, 2, '#fde047');
                 pxRect(pxCtx, px - 2, py - 5, 4, 1, PAL.flame);
-              } else {
-                // Dark iron cannonball with glowing orange fuse spark
-                pxRect(pxCtx, px - 2, py - 2, 4, 4, PAL.ink);
-                pxRect(pxCtx, px - 1, py - 1, 2, 2, PAL.ironDark);
-                pxRect(pxCtx, px - 1, py - 1, 1, 1, PAL.ironLit);
-                pxRect(pxCtx, px - dirX, py - 3, 1, 1, PAL.flame);
-                if (Math.floor(anim.time * 16 + px) % 2 === 0) {
-                  pxRect(pxCtx, px - dirX * 2, py - 3, 1, 1, PAL.goldLit);
+                if (Math.floor(anim.time * 20 + px) % 2 === 0) {
+                  pxRect(pxCtx, px - dirX * 6, py - 2, 1, 1, '#f5c94c');
+                  pxRect(pxCtx, px - dirX * 5, py + 2, 1, 1, '#fb923c');
                 }
+              } else if (tsProjEntry && tsProjEntry.img) {
+                var mpw = Math.max(1, Math.floor(tsProjEntry.img.naturalWidth / TOADSTOOL_SPRITE_META.projectileFrames));
+                var mph = Math.max(1, tsProjEntry.img.naturalHeight);
+                // Arc-synced 4-frame progression: 0=launch, 1=rising, 2=cruising w/ speed lines, 3=impact burst
+                var mpFrame = 2;
+                if (proj.vy < -55) {
+                  mpFrame = 0;
+                } else if (proj.vy < -15) {
+                  mpFrame = 1;
+                } else if (proj.vy > 0 && proj.y >= CONFIG.world.groundY - 22) {
+                  mpFrame = 3;
+                }
+                var mpSize = proj.isBomblet ? 9 : 13;
+                var mpHalf = Math.floor(mpSize * 0.5);
+                var mpxi = Math.round(px);
+                var mpyi = Math.round(py);
+                pxCtx.save();
+                pxCtx.imageSmoothingEnabled = false;
+                if (proj.vx < 0) {
+                  pxCtx.translate(mpxi, mpyi);
+                  pxCtx.scale(-1, 1);
+                  pxCtx.drawImage(tsProjEntry.img, mpFrame * mpw, 0, mpw, mph, -mpHalf, -mpHalf, mpSize, mpSize);
+                } else {
+                  pxCtx.drawImage(tsProjEntry.img, mpFrame * mpw, 0, mpw, mph, mpxi - mpHalf, mpyi - mpHalf, mpSize, mpSize);
+                }
+                pxCtx.restore();
+                // Subtle spore & smoke puffs trailing behind
+                if (Math.floor(anim.time * 16 + mpxi) % 2 === 0) {
+                  pxRect(pxCtx, Math.round(mpxi - dirX * 5), Math.round(mpyi - 2), 1, 1, '#fef3c7');
+                  pxRect(pxCtx, Math.round(mpxi - dirX * 6), Math.round(mpyi), 1, 1, '#f5c94c');
+                }
+              } else {
+                // Procedural red-spotted mushroom shell fallback with 1px #14161f outline
+                pxRect(pxCtx, px - 3, py - 3, 6, 4, PAL.ink);
+                pxRect(pxCtx, px - 2, py - 2, 4, 2, '#dc2626');
+                pxRect(pxCtx, px - 1, py - 2, 1, 1, '#fef3c7');
+                pxRect(pxCtx, px + 1, py - 1, 1, 1, '#fef3c7');
+                pxRect(pxCtx, px - 2, py + 1, 4, 2, PAL.ink);
+                pxRect(pxCtx, px - 1, py + 1, 2, 1, '#fef3c7');
               }
             } else if (proj.style === 'arrow') {
               var sbProjLvl = Math.min(4, Math.max(1, Math.floor(proj.towerLvl || 1)));
@@ -18423,6 +18797,8 @@
                 pxRect(pxCtx, aTipX, aTipY, 1, 1, PAL.white);
               }
             } else if (proj.style === 'bolt' || proj.style === 'spear') {
+              var qmProjLvl = Math.min(4, Math.max(1, Math.floor(proj.towerLvl || 1)));
+              var qmProjEntry = proj.style === 'bolt' ? getLoadedQuillMarksmanSpriteEntry('projectile', qmProjLvl) : null;
               if (proj.mutated50 && proj.style === 'bolt') {
                 // Rank 50+ Mutation: Spinning wooden park bench!
                 var benchF = Math.floor(proj.spin || 0) % 2;
@@ -18439,9 +18815,48 @@
                   pxRect(pxCtx, px + 2, py - 4, 2, 2, PAL.ironDark);
                   pxRect(pxCtx, px + 2, py + 2, 2, 2, PAL.ironDark);
                 }
+              } else if (qmProjEntry && qmProjEntry.img) {
+                var qpw = Math.max(1, Math.floor(qmProjEntry.img.naturalWidth / QUILL_MARKSMAN_SPRITE_META.projectileFrames));
+                var qph = Math.max(1, qmProjEntry.img.naturalHeight);
+                var qpElapsed = Math.max(0, 2.2 - (proj.life || 0));
+                // 4-frame quill progression: 0=launch, 1=accelerating, 2=cruising piercing streak, 3=pre-impact burst
+                var qpFrame = qpElapsed < 0.04 ? 0 : (qpElapsed < 0.10 ? 1 : (proj.life < 0.10 ? 3 : 2));
+                var qpSize = 13;
+                var qpHalf = Math.floor(qpSize * 0.5);
+                var qpxi = Math.round(px);
+                var qpyi = Math.round(py);
+                // Faint royal-blue / cream speed streak trailing behind the piercing quill
+                pxRect(pxCtx, Math.round(qpxi - ux * 6), Math.round(qpyi - uy * 6), 2, 1, '#5b9ef0');
+                pxRect(pxCtx, Math.round(qpxi - ux * 9), Math.round(qpyi - uy * 9), 1, 1, '#fef3c7');
+                pxCtx.save();
+                pxCtx.imageSmoothingEnabled = false;
+                if (proj.vx < 0) {
+                  pxCtx.translate(qpxi, qpyi);
+                  pxCtx.scale(-1, 1);
+                  pxCtx.drawImage(qmProjEntry.img, qpFrame * qpw, 0, qpw, qph, -qpHalf, -qpHalf, qpSize, qpSize);
+                } else {
+                  pxCtx.drawImage(qmProjEntry.img, qpFrame * qpw, 0, qpw, qph, qpxi - qpHalf, qpyi - qpHalf, qpSize, qpSize);
+                }
+                pxCtx.restore();
+              } else if (proj.style === 'bolt') {
+                // Procedural fallback: Crisp directional cream/royal-blue/gold quill with 1px #14161f outline
+                var qTipX = Math.round(px + ux * 3);
+                var qTipY = Math.round(py + uy * 3);
+                var qMidX = Math.round(px + ux * 1);
+                var qMidY = Math.round(py + uy * 1);
+                var qTailX = Math.round(px - ux * 2);
+                var qTailY = Math.round(py - uy * 2);
+                pxRect(pxCtx, qTailX - 1, qTailY - 1, 3, 3, PAL.ink);
+                pxRect(pxCtx, px - 1, py - 1, 3, 3, PAL.ink);
+                pxRect(pxCtx, qTipX - 1, qTipY - 1, 3, 3, PAL.ink);
+                pxRect(pxCtx, qTailX, qTailY, 1, 1, '#5b9ef0');
+                pxRect(pxCtx, Math.round(px - ux * 1), Math.round(py - uy * 1), 1, 1, '#fef3c7');
+                pxRect(pxCtx, px, py, 1, 1, proj.color || '#fef3c7');
+                pxRect(pxCtx, qMidX, qMidY, 1, 1, PAL.goldMid);
+                pxRect(pxCtx, qTipX, qTipY, 1, 1, PAL.goldLit);
               } else {
-                // Sleek steel/gold ballista bolt oriented along vx/vy
-                var bLen = proj.style === 'spear' ? 3 : 2.5;
+                // Sleek steel/gold spear oriented along vx/vy
+                var bLen = 3;
                 var bTipX = Math.round(px + ux * bLen);
                 var bTipY = Math.round(py + uy * bLen);
                 var bMidX = Math.round(px + ux * 1);
@@ -18455,6 +18870,8 @@
                 pxRect(pxCtx, bTipX, bTipY, 1, 1, PAL.goldLit);
               }
             } else if (proj.style === 'frost' || proj.style === 'shard') {
+              var ssProjLvl = Math.min(4, Math.max(1, Math.floor(proj.towerLvl || 1)));
+              var ssProjEntry = proj.style === 'frost' ? getLoadedSealSentrySpriteEntry('projectile', ssProjLvl) : null;
               if (proj.mutated50 && proj.style === 'frost') {
                 // Rank 50+ Mutation: Tumbling miniature pixel refrigerator!
                 var frF = Math.floor(proj.spin || 0) % 2;
@@ -18471,6 +18888,31 @@
                   pxRect(pxCtx, px - 2, py + 1, 1, 1, '#38bdf8');
                   pxRect(pxCtx, px + 1, py + 1, 2, 1, '#38bdf8');
                 }
+              } else if (ssProjEntry && ssProjEntry.img) {
+                var fpw = Math.max(1, Math.floor(ssProjEntry.img.naturalWidth / SEAL_SENTRY_SPRITE_META.projectileFrames));
+                var fph = Math.max(1, ssProjEntry.img.naturalHeight);
+                var fpElapsed = Math.max(0, 2.2 - (proj.life || 0));
+                // 4-frame snowball progression: 0=launch, 1=forming, 2=cruising w/ speed lines, 3=pre-impact burst
+                var fpFrame = fpElapsed < 0.05 ? 0 : (fpElapsed < 0.12 ? 1 : (proj.life < 0.10 ? 3 : 2));
+                var fpSize = 11;
+                var fpHalf = Math.floor(fpSize * 0.5);
+                var fpxi = Math.round(px);
+                var fpyi = Math.round(py);
+                pxCtx.save();
+                pxCtx.imageSmoothingEnabled = false;
+                if (proj.vx < 0) {
+                  pxCtx.translate(fpxi, fpyi);
+                  pxCtx.scale(-1, 1);
+                  pxCtx.drawImage(ssProjEntry.img, fpFrame * fpw, 0, fpw, fph, -fpHalf, -fpHalf, fpSize, fpSize);
+                } else {
+                  pxCtx.drawImage(ssProjEntry.img, fpFrame * fpw, 0, fpw, fph, fpxi - fpHalf, fpyi - fpHalf, fpSize, fpSize);
+                }
+                pxCtx.restore();
+                // Subtle icy sparkle puffs trailing behind
+                if (Math.floor(anim.time * 18 + fpxi) % 2 === 0) {
+                  pxRect(pxCtx, Math.round(fpxi - ux * 5), Math.round(fpyi - uy * 5), 1, 1, '#e0f2fe');
+                  pxRect(pxCtx, Math.round(fpxi - ux * 7), Math.round(fpyi - uy * 7) + 1, 1, 1, '#7dd3fc');
+                }
               } else {
                 // Crisp angled cyan/ice-blue crystal shard with trailing sparkle
                 var fTipX = Math.round(px + ux * 1.5);
@@ -18483,6 +18925,8 @@
                 pxRect(pxCtx, fTipX, fTipY, 1, 1, '#e0f2fe');
               }
             } else if (proj.style === 'acid') {
+              var bbProjLvl = Math.min(4, Math.max(1, Math.floor(proj.towerLvl || 1)));
+              var bbProjEntry = getLoadedBadgerBaristaSpriteEntry('projectile', bbProjLvl);
               if (proj.mutated50) {
                 // Rank 50+ Mutation: Bright neon lime radioactive fizz cloud
                 pxRect(pxCtx, px - 3, py - 2, 7, 5, '#4d7c0f');
@@ -18492,8 +18936,35 @@
                   pxRect(pxCtx, px - 3, py - 4, 1, 1, '#ecfccb');
                   pxRect(pxCtx, px + 3, py - 3, 1, 1, '#a3e635');
                 }
+              } else if (bbProjEntry && bbProjEntry.img) {
+                var bpw = Math.max(1, Math.floor(bbProjEntry.img.naturalWidth / BADGER_BARISTA_SPRITE_META.projectileFrames));
+                var bph = Math.max(1, bbProjEntry.img.naturalHeight);
+                var bpElapsed = Math.max(0, 2.0 - (proj.life || 0));
+                // 4-frame coffee/brew progression: 0=launch, 1=rising, 2=cruising, 3=pre-impact splash
+                var bpFrame = bpElapsed < 0.05 ? 0 : (bpElapsed < 0.12 ? 1 : (proj.life < 0.10 ? 3 : 2));
+                var bpSize = 11;
+                var bpHalf = Math.floor(bpSize * 0.5);
+                var bpxi = Math.round(px);
+                var bpyi = Math.round(py);
+                pxCtx.save();
+                pxCtx.imageSmoothingEnabled = false;
+                if (proj.vx < 0) {
+                  pxCtx.translate(bpxi, bpyi);
+                  pxCtx.scale(-1, 1);
+                  pxCtx.drawImage(bbProjEntry.img, bpFrame * bpw, 0, bpw, bph, -bpHalf, -bpHalf, bpSize, bpSize);
+                } else {
+                  pxCtx.drawImage(bbProjEntry.img, bpFrame * bpw, 0, bpw, bph, bpxi - bpHalf, bpyi - bpHalf, bpSize, bpSize);
+                }
+                pxCtx.restore();
+                // Subtle bubbly lime/amber brew trail behind the flying cup
+                if (Math.floor(anim.time * 18 + bpxi) % 2 === 0) {
+                  pxRect(pxCtx, Math.round(bpxi - ux * 5), Math.round(bpyi - uy * 5), 1, 1, '#86efac');
+                  pxRect(pxCtx, Math.round(bpxi - ux * 7), Math.round(bpyi - uy * 7) + 1, 1, 1, '#f59e0b');
+                } else {
+                  pxRect(pxCtx, Math.round(bpxi - ux * 6), Math.round(bpyi - uy * 6) - 1, 1, 1, '#fef3c7');
+                }
               } else {
-                // Distinct bubbling lime/green alchemist droplet
+                // Distinct bubbling lime/green alchemist droplet fallback
                 pxRect(pxCtx, px - 1, py - 1, 3, 3, PAL.ink);
                 pxRect(pxCtx, px, py, 2, 2, '#4ade80');
                 pxRect(pxCtx, px - dirX, py - 1, 1, 1, '#bbf7d0');
@@ -18618,11 +19089,7 @@
             }
           });
 
-          // Pixel spark/splinter/smoke/firework particles
-          particles.forEach(function (pt) {
-            var sz = pt.kind === 'smoke' ? 3 : (pt.kind === 'splinter' ? 2 : 1);
-            pxRect(pxCtx, wxToPx(pt.x), wyToPx(pt.y), sz, sz, pt.color);
-          });
+          // Pixel spark/splinter/smoke/firework particles drawn unclipped on main canvas after enemies
 
           // Secret P4 Weapon: Thick vertical glowing golden Orbital Toast Satellite beams
           if (prestigeFx.toastBeams.length > 0) {
@@ -18882,6 +19349,21 @@
           }
 
           ctx.drawImage(pxCanvas, sx, sy, bw, bh);
+
+          // Draw cameos, enemies (HP bars, shadows, reticles, status pips), and particles directly
+          // on the main canvas using the pixel-buffer transform so they never clip at BUF_W (360px)
+          // on widescreen/maximized viewports.
+          ctx.save();
+          ctx.translate(sx, sy);
+          ctx.scale(cam.scale, cam.scale);
+          ctx.imageSmoothingEnabled = false;
+          drawCameos(ctx);
+          drawEnemies(ctx);
+          particles.forEach(function (pt) {
+            var sz = pt.kind === 'smoke' ? 3 : (pt.kind === 'splinter' ? 2 : 1);
+            pxRect(ctx, wxToPx(pt.x), wyToPx(pt.y), sz, sz, pt.color);
+          });
+          ctx.restore();
 
           // Short-window fallback: subtle flyby along top y=14–36 sky band
           drawSkyEvents('top', sy);
@@ -20418,110 +20900,162 @@
               p(10, 3, 3, 3, PAL.ink); p(11, 4, 1, 1, '#ecfccb');
               break;
             case 'extra-gunpowder':
-              // Gunpowder barrel
-              p(6, 5, 12, 15, PAL.ink); p(7, 6, 10, 13, PAL.woodMid);
-              p(7, 9, 10, 2, PAL.ironDark); p(7, 15, 10, 2, PAL.ironDark);
-              p(10, 11, 4, 4, PAL.red); p(11, 3, 2, 3, PAL.flame);
+              // Bursting puffball mushroom with spore puffs
+              p(7, 8, 10, 10, PAL.ink); p(8, 9, 8, 8, '#fde68a');
+              p(9, 10, 4, 4, '#fffbeb'); p(8, 15, 8, 2, '#d97706');
+              p(4, 6, 3, 3, PAL.ink); p(5, 7, 1, 1, '#fef08a');
+              p(17, 5, 3, 3, PAL.ink); p(18, 6, 1, 1, '#fb923c');
+              p(11, 3, 3, 3, PAL.ink); p(12, 4, 1, 1, '#fef3c7');
+              p(4, 15, 3, 3, PAL.ink); p(5, 16, 1, 1, '#f59e0b');
               break;
             case 'shrapnel-shells':
-              p(6, 6, 12, 12, PAL.ink); p(7, 7, 10, 10, PAL.ironMid);
-              p(8, 8, 4, 4, PAL.ironLit);
-              p(3, 11, 3, 2, PAL.flame); p(18, 11, 3, 2, PAL.flame);
-              p(11, 3, 2, 3, PAL.goldLit); p(11, 18, 2, 3, PAL.goldLit);
+              // Hard-cap red-spotted toadstool mushroom
+              p(9, 14, 6, 6, PAL.ink); p(10, 15, 4, 4, '#fef3c7');
+              p(12, 15, 2, 4, '#e5d5b5');
+              p(4, 7, 16, 8, PAL.ink); p(5, 8, 14, 6, '#dc2626');
+              p(6, 5, 12, 3, PAL.ink); p(7, 6, 10, 2, '#ef4444');
+              p(7, 9, 3, 3, '#fef3c7'); p(14, 9, 3, 3, '#fef3c7');
+              p(11, 6, 2, 2, '#fef3c7');
               break;
             case 'concussive-blast':
-              p(4, 4, 16, 16, PAL.ink); p(5, 5, 14, 14, '#f59e0b');
-              p(7, 7, 10, 10, '#0d1326'); p(9, 9, 6, 6, '#fde047');
-              p(11, 11, 2, 2, PAL.white);
+              // Swirling dizzy spore cloud
+              p(4, 10, 16, 8, PAL.ink); p(5, 11, 14, 6, '#c084fc');
+              p(6, 6, 12, 7, PAL.ink); p(7, 7, 10, 5, '#e879f9');
+              p(8, 8, 6, 3, '#fae8ff'); p(12, 12, 4, 2, '#fde047');
+              p(3, 6, 3, 3, PAL.ink); p(4, 7, 1, 1, '#fde047');
+              p(18, 8, 3, 3, PAL.ink); p(19, 9, 1, 1, '#f59e0b');
               break;
             case 'rapid-loader':
-              p(7, 4, 10, 16, PAL.ink); p(4, 7, 16, 10, PAL.ink);
-              p(8, 5, 8, 14, PAL.ironLit); p(5, 8, 14, 8, PAL.ironLit);
-              p(9, 9, 6, 6, PAL.ink); p(10, 10, 4, 4, PAL.goldMid);
+              // Twin mushroom woven basket (fallback)
+              p(4, 11, 16, 9, PAL.ink); p(5, 12, 14, 7, PAL.woodMid);
+              p(5, 15, 14, 1, PAL.woodDark); p(5, 17, 14, 1, PAL.woodDark);
+              p(5, 6, 7, 6, PAL.ink); p(6, 7, 5, 4, '#ef4444'); p(7, 8, 2, 2, '#fef3c7');
+              p(12, 5, 7, 7, PAL.ink); p(13, 6, 5, 5, '#dc2626'); p(15, 7, 2, 2, '#fef3c7');
               break;
             case 'cluster-bombard':
-              p(4, 12, 7, 7, PAL.ink); p(5, 13, 5, 5, PAL.ironDark); p(7, 10, 2, 2, PAL.flame);
-              p(13, 12, 7, 7, PAL.ink); p(14, 13, 5, 5, PAL.ironDark); p(16, 10, 2, 2, PAL.flame);
-              p(8, 5, 8, 8, PAL.ink); p(9, 6, 6, 6, PAL.ironMid); p(11, 3, 2, 2, PAL.goldLit);
+              // 3-shroom cluster burst (fallback)
+              p(3, 12, 7, 7, PAL.ink); p(4, 13, 5, 3, '#ef4444'); p(5, 16, 3, 2, '#fef3c7');
+              p(14, 12, 7, 7, PAL.ink); p(15, 13, 5, 3, '#f97316'); p(16, 16, 3, 2, '#fef3c7');
+              p(8, 5, 8, 9, PAL.ink); p(9, 6, 6, 4, '#dc2626'); p(10, 7, 2, 2, '#fef3c7');
+              p(10, 10, 4, 3, '#fef3c7'); p(11, 2, 2, 3, PAL.goldLit);
               break;
             case 'cryo-brittle':
-              p(7, 4, 10, 16, PAL.ink); p(8, 5, 8, 14, '#38bdf8');
-              p(9, 6, 3, 12, '#bae6fd');
-              p(11, 8, 2, 3, PAL.ink); p(10, 11, 2, 3, PAL.ink); p(12, 14, 2, 3, PAL.ink);
+              // Cracked ice block with 1px #14161f outline
+              p(5, 5, 14, 14, PAL.ink); p(6, 6, 12, 12, '#38bdf8');
+              p(7, 7, 10, 3, '#e0f2fe'); p(7, 10, 3, 7, '#bae6fd');
+              p(11, 7, 2, 3, PAL.ink); p(10, 10, 2, 3, PAL.ink); p(12, 13, 2, 4, PAL.ink);
+              p(14, 11, 2, 2, '#0284c7');
               break;
             case 'deep-chill':
+              // Striped red/cyan cozy scarf (fallback when seal sprite unavailable)
+              p(4, 6, 16, 6, PAL.ink); p(5, 7, 14, 4, '#ef4444');
+              p(7, 7, 3, 4, '#67e8f9'); p(13, 7, 3, 4, '#67e8f9');
+              p(12, 11, 6, 8, PAL.ink); p(13, 12, 4, 6, '#ef4444');
+              p(13, 14, 4, 2, '#67e8f9'); p(13, 18, 1, 2, '#e0f2fe'); p(16, 18, 1, 2, '#e0f2fe');
+              break;
+            case 'frostbite-bite':
+              // Frosty snowflake nose boop with 1px #14161f outline
+              p(9, 2, 6, 20, PAL.ink); p(2, 9, 20, 6, PAL.ink);
               p(10, 3, 4, 18, '#67e8f9'); p(3, 10, 18, 4, '#67e8f9');
               p(6, 6, 3, 3, '#e0f2fe'); p(15, 6, 3, 3, '#e0f2fe');
               p(6, 15, 3, 3, '#e0f2fe'); p(15, 15, 3, 3, '#e0f2fe');
-              p(10, 10, 4, 4, PAL.white);
-              break;
-            case 'frostbite-bite':
-              p(4, 5, 16, 4, PAL.ink); p(5, 6, 14, 2, '#bae6fd');
-              p(6, 9, 3, 6, '#e0f2fe'); p(15, 9, 3, 6, '#e0f2fe');
-              p(10, 9, 4, 4, '#67e8f9');
-              p(6, 16, 12, 3, '#0284c7');
+              p(8, 8, 8, 8, PAL.ink); p(9, 9, 6, 6, '#0284c7'); p(10, 10, 3, 2, '#bae6fd');
               break;
             case 'flash-freeze':
-              p(5, 5, 14, 14, PAL.ink); p(6, 6, 12, 12, '#7dd3fc');
-              p(7, 7, 10, 2, '#f0f9ff'); p(7, 9, 2, 8, '#bae6fd');
-              p(10, 10, 4, 4, '#0284c7');
+              // Frozen ice cube with frosty glint & 1px #14161f outline
+              p(4, 4, 16, 16, PAL.ink); p(5, 5, 14, 14, '#7dd3fc');
+              p(6, 6, 12, 3, '#f0f9ff'); p(6, 9, 3, 9, '#bae6fd');
+              p(9, 9, 6, 6, '#38bdf8'); p(11, 11, 2, 2, PAL.white);
+              p(15, 15, 3, 3, '#0284c7');
               break;
             case 'shatter-storm':
-              p(4, 4, 6, 6, '#e0f2fe'); p(14, 5, 6, 5, '#67e8f9');
-              p(5, 14, 5, 6, '#38bdf8'); p(14, 14, 6, 6, '#bae6fd');
-              p(9, 9, 6, 6, PAL.white);
+              // Bursting ice shard ring (fallback when seal sprite unavailable)
+              p(3, 3, 6, 6, PAL.ink); p(4, 4, 4, 4, '#e0f2fe');
+              p(15, 4, 6, 6, PAL.ink); p(16, 5, 4, 4, '#67e8f9');
+              p(4, 15, 6, 6, PAL.ink); p(5, 16, 4, 4, '#38bdf8');
+              p(15, 15, 6, 6, PAL.ink); p(16, 16, 4, 4, '#bae6fd');
+              p(8, 8, 8, 8, PAL.ink); p(9, 9, 6, 6, '#a5f3fc'); p(10, 10, 4, 4, PAL.white);
               break;
             case 'double-corked':
-              p(8, 3, 8, 4, PAL.ink); p(9, 4, 2, 3, '#d6b272'); p(13, 4, 2, 3, '#d6b272');
-              p(6, 8, 12, 12, PAL.ink); p(7, 9, 10, 10, '#4ade80');
-              p(8, 10, 3, 6, '#bbf7d0');
+              // Tall insulated thermos with gold band & steam wisp
+              p(7, 2, 10, 4, PAL.ink); p(8, 3, 8, 2, '#92400e');
+              p(6, 5, 12, 16, PAL.ink); p(7, 6, 10, 14, '#cbd5e1');
+              p(8, 7, 3, 12, '#f8fafc');
+              p(7, 11, 10, 3, PAL.goldMid); p(8, 12, 8, 1, PAL.goldLit);
+              p(18, 3, 2, 2, '#fef3c7'); p(19, 6, 2, 2, '#86efac');
               break;
             case 'corrosive-mix':
-              p(9, 4, 6, 4, PAL.ink); p(10, 5, 4, 3, PAL.stoneHi);
-              p(5, 9, 14, 11, PAL.ink); p(6, 10, 12, 9, '#22c55e');
-              p(8, 12, 3, 3, '#bef264'); p(13, 14, 3, 3, '#ecfccb');
+              // Bubbling dark-roast mug (fallback when badger sprite unavailable)
+              p(4, 8, 12, 12, PAL.ink); p(5, 9, 10, 10, '#f8fafc');
+              p(15, 10, 5, 7, PAL.ink); p(16, 11, 3, 5, '#cbd5e1'); p(16, 12, 2, 3, PAL.ink);
+              p(5, 9, 10, 3, '#451a03'); p(6, 9, 8, 2, '#84cc16');
+              p(7, 5, 3, 3, PAL.ink); p(8, 6, 1, 1, '#bef264');
+              p(11, 3, 4, 4, PAL.ink); p(12, 4, 2, 2, '#fef3c7');
               break;
             case 'liquid-courage':
-              p(9, 4, 6, 4, PAL.ink); p(10, 5, 4, 3, PAL.goldLit);
-              p(6, 8, 12, 12, PAL.ink); p(7, 9, 10, 10, '#84cc16');
-              p(10, 11, 4, 6, PAL.goldLit); p(9, 13, 6, 2, PAL.goldLit);
+              // Sparkling espresso cup + golden crit glints
+              p(4, 17, 16, 3, PAL.ink); p(5, 18, 14, 1, '#e2e8f0');
+              p(6, 9, 11, 9, PAL.ink); p(7, 10, 9, 7, '#f8fafc');
+              p(16, 11, 4, 5, PAL.ink); p(17, 12, 2, 3, '#cbd5e1');
+              p(7, 10, 9, 2, '#78350f'); p(8, 10, 6, 1, '#d97706');
+              p(5, 4, 3, 3, '#fde047'); p(14, 3, 4, 4, '#fef08a'); p(10, 6, 2, 2, PAL.white);
               break;
             case 'splash-brew':
-              p(4, 8, 7, 11, PAL.ink); p(5, 9, 5, 9, '#4ade80'); p(6, 6, 3, 3, PAL.stoneHi);
-              p(13, 8, 7, 11, PAL.ink); p(14, 9, 5, 9, '#86efac'); p(15, 6, 3, 3, PAL.stoneHi);
-              p(10, 4, 4, 3, '#bbf7d0');
+              // Wooden tray of 3 mini espresso cups
+              p(2, 15, 20, 4, PAL.ink); p(3, 16, 18, 2, PAL.woodMid);
+              p(4, 10, 5, 6, PAL.ink); p(5, 11, 3, 4, '#f8fafc'); p(5, 11, 3, 1, '#78350f');
+              p(10, 9, 5, 7, PAL.ink); p(11, 10, 3, 5, '#f8fafc'); p(11, 10, 3, 1, '#78350f');
+              p(16, 10, 5, 6, PAL.ink); p(17, 11, 3, 4, '#f8fafc'); p(17, 11, 3, 1, '#78350f');
+              p(6, 6, 2, 2, '#fef3c7'); p(12, 5, 2, 2, '#fde047'); p(18, 6, 2, 2, '#86efac');
               break;
             case 'philosophers-keg':
-              p(5, 5, 14, 14, PAL.ink); p(6, 6, 12, 12, PAL.woodMid);
+              // Copper cold-brew keg with dual taps (fallback when badger sprite unavailable)
+              p(5, 5, 14, 14, PAL.ink); p(6, 6, 12, 12, '#b45309');
+              p(7, 7, 4, 10, '#d97706');
               p(6, 9, 12, 2, PAL.goldMid); p(6, 14, 12, 2, PAL.goldMid);
-              p(3, 11, 3, 3, '#4ade80'); p(18, 11, 3, 3, '#fde047');
+              p(2, 11, 4, 3, PAL.ink); p(3, 12, 2, 1, '#84cc16');
+              p(18, 11, 4, 3, PAL.ink); p(19, 12, 2, 1, '#fde047');
+              p(10, 2, 4, 3, '#fef3c7');
               break;
             case 'barbed-tips':
-              p(4, 11, 13, 2, PAL.woodLit);
-              p(13, 6, 7, 12, PAL.ink); p(14, 7, 5, 10, '#e2e8f0');
-              p(11, 7, 3, 3, '#cbd5e1'); p(11, 14, 3, 3, '#cbd5e1');
+              // Barbed silver/royal-blue quill
+              p(3, 10, 14, 4, PAL.ink); p(4, 11, 12, 2, '#f8fafc');
+              p(6, 11, 3, 2, '#5b9ef0'); p(11, 11, 3, 2, '#3b82f6');
+              p(15, 7, 6, 10, PAL.ink); p(16, 8, 4, 8, '#cbd5e1'); p(17, 9, 3, 6, '#f8fafc');
+              p(13, 8, 2, 2, '#5b9ef0'); p(13, 14, 2, 2, '#5b9ef0');
+              p(19, 11, 2, 2, PAL.white);
               break;
             case 'quick-crank':
-              p(6, 6, 12, 12, PAL.ink); p(7, 7, 10, 10, PAL.woodLit);
-              p(9, 9, 6, 6, '#0d1326');
-              p(11, 4, 2, 16, PAL.stoneHi); p(4, 11, 16, 2, PAL.stoneHi);
-              p(16, 4, 4, 3, PAL.goldLit);
+              // Brass reload gear (fallback when porcupine lv2 sprite unavailable)
+              p(6, 6, 12, 12, PAL.ink); p(7, 7, 10, 10, '#d97706');
+              p(8, 8, 8, 8, '#f5c94c'); p(10, 10, 4, 4, PAL.ink); p(11, 11, 2, 2, '#0d1326');
+              p(10, 3, 4, 3, PAL.ink); p(11, 4, 2, 2, '#fde047');
+              p(10, 18, 4, 3, PAL.ink); p(11, 18, 2, 2, '#b45309');
+              p(3, 10, 3, 4, PAL.ink); p(4, 11, 2, 2, '#f5c94c');
+              p(18, 10, 3, 4, PAL.ink); p(18, 11, 2, 2, '#fde047');
               break;
             case 'piercing-momentum':
-              p(3, 10, 18, 4, PAL.ink); p(4, 11, 16, 2, '#e2e8f0');
-              p(8, 6, 2, 12, '#38bdf8'); p(13, 6, 2, 12, '#38bdf8');
-              p(18, 9, 3, 6, PAL.goldLit);
+              // Triple-skewered acorn kebab on a quill
+              p(2, 10, 20, 4, PAL.ink); p(3, 11, 18, 2, '#e2e8f0');
+              p(5, 7, 4, 10, PAL.ink); p(6, 8, 2, 8, '#c9975b'); p(6, 8, 2, 3, '#6b4226');
+              p(10, 7, 4, 10, PAL.ink); p(11, 8, 2, 8, '#c9975b'); p(11, 8, 2, 3, '#6b4226');
+              p(15, 7, 4, 10, PAL.ink); p(16, 8, 2, 8, '#c9975b'); p(16, 8, 2, 3, '#6b4226');
+              p(19, 9, 3, 6, PAL.goldLit);
               break;
             case 'heavy-bolts':
-              p(3, 9, 15, 6, PAL.ink); p(4, 10, 13, 4, PAL.ironMid);
-              p(4, 10, 13, 1, PAL.ironLit);
-              p(16, 7, 5, 10, PAL.ink); p(17, 8, 3, 8, PAL.white);
+              // Thick jumbo quill with royal-blue stripes
+              p(2, 8, 15, 8, PAL.ink); p(3, 9, 13, 6, '#f8fafc');
+              p(5, 9, 2, 6, '#5b9ef0'); p(9, 9, 2, 6, '#2563eb'); p(13, 9, 2, 6, '#5b9ef0');
+              p(16, 6, 6, 12, PAL.ink); p(17, 7, 4, 10, '#cbd5e1'); p(18, 8, 3, 8, PAL.white);
+              p(20, 10, 2, 4, '#ffe89a');
               break;
             case 'siege-skewer':
-              p(2, 9, 20, 6, PAL.ink); p(3, 10, 18, 4, PAL.goldMid);
-              p(3, 10, 18, 1, '#fef08a');
-              p(18, 7, 4, 10, '#ffe89a');
-              p(6, 5, 2, 3, PAL.white); p(12, 16, 2, 3, PAL.white);
+              // Gleaming golden rail-quill (fallback when porcupine lv4 sprite unavailable)
+              p(2, 8, 19, 8, PAL.ink); p(3, 9, 17, 6, PAL.goldMid);
+              p(3, 9, 17, 2, '#fef08a'); p(5, 11, 2, 2, PAL.white); p(10, 11, 2, 2, '#ffe89a');
+              p(17, 6, 5, 12, PAL.ink); p(18, 7, 3, 10, '#ffe89a');
+              p(20, 10, 2, 4, PAL.white);
+              p(5, 4, 2, 3, '#fef08a'); p(12, 17, 2, 3, '#f5c94c');
               break;
             default:
               p(6, 6, 12, 12, PAL.goldMid);
@@ -21669,7 +22203,7 @@
           }
           var mRate = (1 / lvl.cooldown).toFixed(2);
           var mp = [formatNum(lvl.damage) + ' DMG', mRate + '/s', lvl.splashRadius + 'px Splash'];
-          if (lvl.extraBomblets > 0) mp.push('+' + lvl.extraBomblets + ' Shrapnel');
+          if (lvl.extraBomblets > 0) mp.push('+' + lvl.extraBomblets + ' Mini-Shrooms');
           mp.push('50% AP \u00b7 Range ' + range);
           return mp.join(' \u00b7 ');
         }
@@ -21689,7 +22223,7 @@
             parts.push('Pierce ' + curLvl.pierce + '\u2192' + previewLvl.pierce);
           }
           if (tower.type === 'mortar' && previewLvl.extraBomblets !== curLvl.extraBomblets) {
-            parts.push('+' + previewLvl.extraBomblets + ' Bomblets');
+            parts.push('+' + previewLvl.extraBomblets + ' Mini-Shrooms');
           }
           parts.push('2x Spike @ R' + nextMilestone);
           return parts.join(' \u00b7 ');
