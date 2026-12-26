@@ -3391,6 +3391,251 @@
         font-weight: 800;
       }
 
+      /* Royal Trophies Toast & Shop Tab */
+      .ptk-trophy-toast {
+        position: fixed;
+        right: 12px;
+        bottom: 12px;
+        z-index: 90;
+        display: flex;
+        align-items: center;
+        gap: 9px;
+        max-width: min(310px, calc(100vw - 24px));
+        padding: 9px 12px;
+        border-radius: 10px;
+        border: 1.5px solid #f5c94c;
+        background: rgba(14, 18, 30, 0.96);
+        box-shadow: 0 8px 24px rgba(0, 0, 0, 0.55), 0 0 0 1px rgba(245, 201, 76, 0.16) inset;
+        pointer-events: none;
+        opacity: 0;
+        transform: translateY(14px);
+        transition: opacity 0.22s ease, transform 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+      }
+
+      .ptk-trophy-toast.is-visible {
+        opacity: 1;
+        transform: translateY(0);
+      }
+
+      .ptk-trophy-toast[hidden] {
+        display: none;
+      }
+
+      .ptk-trophy-toast-badge {
+        width: 28px;
+        height: 28px;
+        flex: 0 0 28px;
+        border-radius: 7px;
+        border: 1px solid rgba(245, 201, 76, 0.55);
+        background: linear-gradient(180deg, rgba(245, 201, 76, 0.24) 0%, rgba(245, 201, 76, 0.06) 100%);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 14px;
+        color: #ffe89a;
+      }
+
+      .ptk-trophy-toast-copy {
+        display: flex;
+        flex-direction: column;
+        gap: 1px;
+        min-width: 0;
+      }
+
+      .ptk-trophy-toast-eyebrow {
+        font-size: 9.5px;
+        font-weight: 800;
+        letter-spacing: 0.06em;
+        text-transform: uppercase;
+        color: #f5c94c;
+      }
+
+      .ptk-trophy-toast-title {
+        font-size: 12.5px;
+        font-weight: 800;
+        color: #f8fafc;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+
+      .ptk-trophy-toast-sub {
+        font-size: 10.5px;
+        color: #cbd5e1;
+        line-height: 1.25;
+      }
+
+      .ptk-trophy-summary {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+        padding: 10px 12px;
+        border-radius: 10px;
+        border: 1px solid rgba(245, 201, 76, 0.34);
+        background: linear-gradient(135deg, rgba(245, 201, 76, 0.13) 0%, rgba(20, 25, 42, 0.85) 100%);
+        margin-bottom: 10px;
+      }
+
+      .ptk-trophy-summary-left {
+        display: flex;
+        flex-direction: column;
+        gap: 2px;
+      }
+
+      .ptk-trophy-summary-title {
+        font-size: 13px;
+        font-weight: 800;
+        color: #ffe89a;
+      }
+
+      .ptk-trophy-summary-sub {
+        font-size: 11px;
+        color: var(--text-muted);
+      }
+
+      .ptk-trophy-bonus-pill {
+        padding: 5px 10px;
+        border-radius: 8px;
+        border: 1px solid rgba(245, 201, 76, 0.5);
+        background: rgba(245, 201, 76, 0.14);
+        font-family: var(--font-mono);
+        font-size: 12px;
+        font-weight: 800;
+        color: #f5c94c;
+        white-space: nowrap;
+      }
+
+      .ptk-trophy-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+        gap: 8px;
+      }
+
+      .ptk-trophy-card {
+        display: flex;
+        align-items: flex-start;
+        gap: 9px;
+        padding: 9px 10px;
+        border-radius: 10px;
+        border: 1px solid var(--border);
+        background: rgba(16, 21, 34, 0.78);
+      }
+
+      .ptk-trophy-card.is-unlocked {
+        border-color: rgba(245, 201, 76, 0.48);
+        background: linear-gradient(180deg, rgba(245, 201, 76, 0.11) 0%, rgba(16, 21, 34, 0.88) 100%);
+      }
+
+      .ptk-trophy-card.is-secret {
+        border-color: rgba(148, 163, 184, 0.2);
+        background: rgba(10, 13, 22, 0.88);
+      }
+
+      .ptk-trophy-icon {
+        width: 28px;
+        height: 28px;
+        flex: 0 0 28px;
+        border-radius: 7px;
+        border: 1px solid rgba(148, 163, 184, 0.24);
+        background: rgba(11, 16, 28, 0.9);
+        image-rendering: pixelated;
+      }
+
+      .ptk-trophy-card.is-unlocked .ptk-trophy-icon {
+        border-color: rgba(245, 201, 76, 0.55);
+      }
+
+      .ptk-trophy-body {
+        display: flex;
+        flex-direction: column;
+        gap: 3px;
+        min-width: 0;
+        flex: 1;
+      }
+
+      .ptk-trophy-head {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 6px;
+      }
+
+      .ptk-trophy-name {
+        font-size: 12px;
+        font-weight: 800;
+        color: #f8fafc;
+      }
+
+      .ptk-trophy-card.is-secret .ptk-trophy-name {
+        color: #94a3b8;
+        letter-spacing: 0.06em;
+      }
+
+      .ptk-trophy-desc {
+        font-size: 10.5px;
+        line-height: 1.3;
+        color: #b7c4d6;
+      }
+
+      .ptk-trophy-card.is-secret .ptk-trophy-desc {
+        font-style: italic;
+        color: #8b9bb4;
+      }
+
+      .ptk-trophy-prog-wrap {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        margin-top: 2px;
+      }
+
+      .ptk-trophy-prog-track {
+        flex: 1;
+        height: 5px;
+        border-radius: 4px;
+        background: rgba(148, 163, 184, 0.16);
+        overflow: hidden;
+      }
+
+      .ptk-trophy-prog-fill {
+        height: 100%;
+        border-radius: 4px;
+        background: #5b9ef0;
+      }
+
+      .ptk-trophy-card.is-unlocked .ptk-trophy-prog-fill {
+        background: #f5c94c;
+      }
+
+      .ptk-trophy-prog-text {
+        font-family: var(--font-mono);
+        font-size: 10px;
+        color: var(--text-muted);
+        white-space: nowrap;
+      }
+
+      .ptk-secret-flair {
+        display: inline-flex;
+        align-items: center;
+        gap: 4px;
+        margin-top: 3px;
+        padding: 2px 7px;
+        border-radius: 6px;
+        border: 1px solid rgba(245, 201, 76, 0.45);
+        background: rgba(245, 201, 76, 0.14);
+        color: #ffe89a;
+        font-size: 10px;
+        font-weight: 800;
+        width: fit-content;
+      }
+
+      .ptk-name-row {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+      }
+
       @media (max-width: 600px) {
         .ptk-talent-main {
           grid-template-columns: 1fr;
@@ -3681,6 +3926,7 @@
             <button type="button" id="tab-wardrobe" class="ptk-tab" role="tab" aria-selected="false">Wardrobe</button>
             <button type="button" id="tab-treasury" class="ptk-tab" role="tab" aria-selected="false">Treasury</button>
             <button type="button" id="tab-crown" class="ptk-tab" role="tab" aria-selected="false">Crown</button>
+            <button type="button" id="tab-trophies" class="ptk-tab" role="tab" aria-selected="false">Trophies</button>
           </div>
           <div id="shop-body" class="ptk-shop-body"></div>
         </div>
@@ -3728,6 +3974,15 @@
             </div>
             <button type="button" id="btn-offline-collect" class="ptk-btn ptk-btn-buy ptk-offline-collect">Collect</button>
           </div>
+        </div>
+      </div>
+
+      <div id="trophy-toast" class="ptk-trophy-toast" role="status" aria-live="polite" hidden>
+        <div class="ptk-trophy-toast-badge" aria-hidden="true">&#9733;</div>
+        <div class="ptk-trophy-toast-copy">
+          <span class="ptk-trophy-toast-eyebrow">Royal Trophy Unlocked · +5% Gold</span>
+          <span id="trophy-toast-title" class="ptk-trophy-toast-title"></span>
+          <span id="trophy-toast-sub" class="ptk-trophy-toast-sub"></span>
         </div>
       </div>
 
@@ -3788,6 +4043,14 @@
             <button type="button" id="btn-dev-prestige-add" class="ptk-dev-btn ptk-dev-btn-gold ptk-dev-btn-flex">+1 Prestige</button>
             <button type="button" id="btn-dev-prestige-reset" class="ptk-dev-btn ptk-dev-btn-flex">Reset P0</button>
           </div>
+          <div class="ptk-dev-row">
+            <button type="button" id="btn-dev-trophy-next" class="ptk-dev-btn ptk-dev-btn-gold ptk-dev-btn-flex">Unlock Next Trophy</button>
+            <button type="button" id="btn-dev-sky-egg" class="ptk-dev-btn ptk-dev-btn-flex">Spawn Rare Sky Egg</button>
+          </div>
+          <div class="ptk-dev-row">
+            <button type="button" id="btn-dev-cameo" class="ptk-dev-btn ptk-dev-btn-flex">Spawn Cameo</button>
+            <button type="button" id="btn-dev-honk" class="ptk-dev-btn ptk-dev-btn-gold ptk-dev-btn-flex">Trigger HONK</button>
+          </div>
         </div>
 
         <div id="dev-status" class="ptk-dev-status" role="status" aria-live="polite"></div>
@@ -3831,8 +4094,54 @@
               goose: 'My cosmic cousin dropped off a care package!',
               duck: 'Sky duck down! Repeat, bath-time windfall secured!',
               bread: 'Orbital sourdough! Still warm and legally mine!',
-              plunger: 'Who leaves a space plunger floating in my airspace?!'
+              plunger: 'Who leaves a space plunger floating in my airspace?!',
+              toaster: 'A flying toaster?! Truly the golden age of breakfast.',
+              'rainbow-goose': 'A prism-powered waterfowl! Royalty recognizes royalty!',
+              'death-walnut': 'That is no moon... it is a heavily armed walnut!',
+              flamingo: 'Lawn ornament intercepted! HOA is furious right now.',
+              teacup: 'Pinkies up! Free Earl Grey from low Earth orbit!'
             }
+          },
+          trophyGoldBonusEach: 0.05,
+          trophies: [
+            { id: 'butter-knife-purist', name: 'Butter-Knife Purist', desc: 'Upgrade the Royal Butter Knife to Rank 100.', secret: false, clue: '', progressKey: 'butterKnifeRank', target: 100, iconCode: 'knife' },
+            { id: 'honk-armada', name: 'Honk Armada', desc: 'Land 500 Yeet-a-Goose Cannon slaps on squirrels.', secret: false, clue: '', progressKey: 'gooseSlaps', target: 500, iconCode: 'goose' },
+            { id: 'glacial-quack-chef', name: 'Glacial Quack Chef', desc: 'Trigger 25 GLACIAL QUACK! elemental combos.', secret: false, clue: '', progressKey: 'glacialQuacks', target: 25, iconCode: 'ice' },
+            { id: 'toasted-perfection', name: 'Toasted to Perfection', desc: 'Trigger 25 TOASTED! elemental combos.', secret: false, clue: '', progressKey: 'toastedBursts', target: 25, iconCode: 'toast' },
+            { id: 'chain-reaction', name: 'Chain Reaction', desc: 'Chain a 5-enemy Overkill Spill from a single shot.', secret: false, clue: '', progressKey: 'maxOverkillChain', target: 5, iconCode: 'bolt' },
+            { id: 'barely-standing', name: 'Barely Standing', desc: 'Defeat a Boss while your Wall HP is under 5%.', secret: false, clue: '', progressKey: 'bossLowHpKills', target: 1, iconCode: 'shield' },
+            { id: 'first-abdication', name: 'First Abdication', desc: 'Abdicate and claim your first Prestige Crown (P1).', secret: false, clue: '', progressKey: 'prestigeLevel', target: 1, iconCode: 'crown' },
+            { id: 'dual-path-scholar', name: 'Dual-Path Scholar', desc: 'Learn both sibling talents in the same tier (P1+).', secret: false, clue: '', progressKey: 'dualPathCount', target: 1, iconCode: 'book' },
+            { id: 'hostile-takeover', name: 'Hostile Takeover', desc: 'Buy "Buy the Enemy Army" in the Royal Treasury.', secret: false, clue: '', progressKey: 'buyEnemyArmy', target: 1, iconCode: 'coin' },
+            { id: 'century-club', name: 'Century Club', desc: 'Reach Wave 100 in any run.', secret: false, clue: '', progressKey: 'bestWaveAllTime', target: 100, iconCode: 'banner' },
+            { id: 'royal-fashionista', name: 'Royal Fashionista', desc: 'Own a non-starter item in all 4 Wardrobe slots on Wall Lv0.', secret: false, clue: '', progressKey: 'fashionistaLv0', target: 4, iconCode: 'hat' },
+            { id: 'hoarders-anxiety', name: "Hoarder's Anxiety", desc: 'Hold 1,000,000+ Gold while still on Wall Lv0.', secret: false, clue: '', progressKey: 'hoarderGoldLv0', target: 1000000, iconCode: 'chest' },
+            { id: 'tactical-tea-break', name: 'Tactical Tea Break', desc: 'Spend 60 cumulative seconds paused while watching the Keep.', secret: false, clue: '', progressKey: 'pausedSec', target: 60, iconCode: 'tea' },
+            { id: 'roomba-victim', name: 'Roomba Victim', desc: 'Suffer a wall breach caused by the Roomba-Riding Bear.', secret: false, clue: '', progressKey: 'roombaDeaths', target: 1, iconCode: 'roomba' },
+            { id: 'pine-cone-surprise', name: 'Pine-Cone Surprise', desc: 'Suffer a wall breach caused by a Pine-Cone Sapper.', secret: false, clue: '', progressKey: 'sapperDeaths', target: 1, iconCode: 'bomb' },
+            { id: 'sourdough-moon', name: 'Sourdough Moon', desc: 'Poke the crescent moon 5 times until it confesses.', secret: true, clue: 'Poke the glowing crescent overhead until it confesses.', progressKey: 'moonClicks', target: 5, iconCode: 'moon' },
+            { id: 'lights-out', name: 'Lights Out', desc: 'Click the front gate torch 3 times fast to blow it out.', secret: true, clue: 'Someone left the front gate nightlight burning...', progressKey: 'torchClicks', target: 1, iconCode: 'torch' },
+            { id: 'dont-poke-goose', name: "Don't Poke the Goose", desc: 'Poke the Goose King 10 times in 3 seconds to trigger beak rage.', secret: true, clue: 'A calm monarch has limits if you poke fast enough.', progressKey: 'kingPokes', target: 10, iconCode: 'rage' },
+            { id: 'ufo-tax-auditor', name: 'UFO Tax Auditor', desc: 'Intercept 3 flying saucers drifting through royal airspace.', secret: true, clue: 'Three unregistered flying saucers owe royal airspace tax.', progressKey: 'ufoClicks', target: 3, iconCode: 'ufo' },
+            { id: 'space-goose-hunter', name: 'Space Goose Hunter', desc: 'Pop a helmeted Space Goose or Rainbow Goose in the sky.', secret: true, clue: 'Intercept a cosmic waterfowl drifting through the stars.', progressKey: 'spaceGooseClicks', target: 1, iconCode: 'spacegoose' },
+            { id: 'say-my-name', name: 'Say My Name', desc: 'Bestow a secret royal alias upon the Goose King.', secret: true, clue: 'Bestow a legendary alias upon the Goose King in Wardrobe.', progressKey: 'secretNames', target: 1, iconCode: 'tag' },
+            { id: 'honk-protocol', name: 'HONK Protocol', desc: 'Activate MAXIMUM HONK via a secret keyboard code.', secret: true, clue: 'Type the royal war cry (or a classic cheat code) on your keyboard.', progressKey: 'secretCodes', target: 1, iconCode: 'honk' },
+            { id: 'coin-security', name: 'Coin Security', desc: 'Scare away a sneaky coin-stealing raccoon cameo.', secret: true, clue: 'Catch a masked courtyard bandit before it flees with royal gold.', progressKey: 'critterSaves', target: 1, iconCode: 'raccoon' },
+            { id: 'midnight-monarch', name: 'Midnight Monarch', desc: 'Defend the kingdom between 12:00 AM and 4:00 AM local time.', secret: true, clue: 'Rule the plank fence during the witching hours (12–4 AM).', progressKey: 'midnightPlay', target: 1, iconCode: 'zzz' }
+          ],
+          secretKingNames: {
+            REGINALD: { flair: 'Classic Alias', color: '#f5c94c', line: 'Ah, my formal legal name! Fetch the velvet stationary.' },
+            HONK: { flair: 'Acoustic Royalty', color: '#fde047', line: 'HONK! A name of pure, unfiltered diplomacy.' },
+            GOOSE: { flair: 'True Form', color: '#f8fafc', line: 'No disguise needed. Just 100% pure waterfowl authority.' },
+            BREAD: { flair: 'Carb Sovereign', color: '#e5a95c', line: 'I am become sourdough, destroyer of acorns.' },
+            GORDON: { flair: 'Head Chef', color: '#fb923c', line: 'THIS PLANK FENCE IS RAW! WHERE IS THE LAMB SAUCE?!' },
+            DEV: { flair: 'Architect', color: '#38bdf8', line: 'Backtick key detected. Please do not nerf my butter knife.' }
+          },
+          cameos: {
+            minDelaySec: 120,
+            maxDelaySec: 240,
+            maxActive: 1,
+            raccoonWaveGoldMult: 5
           },
           palette: {
             ink: '#14161f',
@@ -5889,7 +6198,14 @@
           devKillWaveBtn: document.getElementById('btn-dev-kill-wave'),
           devPrestigeAddBtn: document.getElementById('btn-dev-prestige-add'),
           devPrestigeResetBtn: document.getElementById('btn-dev-prestige-reset'),
+          devTrophyNextBtn: document.getElementById('btn-dev-trophy-next'),
+          devSkyEggBtn: document.getElementById('btn-dev-sky-egg'),
+          devCameoBtn: document.getElementById('btn-dev-cameo'),
+          devHonkBtn: document.getElementById('btn-dev-honk'),
           devStatus: document.getElementById('dev-status'),
+          trophyToast: document.getElementById('trophy-toast'),
+          trophyToastTitle: document.getElementById('trophy-toast-title'),
+          trophyToastSub: document.getElementById('trophy-toast-sub'),
           defeatBackdrop: document.getElementById('defeat-backdrop'),
           defeatTitle: document.getElementById('defeat-title'),
           defeatRestartBtn: document.getElementById('btn-defeat-restart'),
@@ -5930,6 +6246,7 @@
           tabWardrobe: document.getElementById('tab-wardrobe'),
           tabTreasury: document.getElementById('tab-treasury'),
           tabCrown: document.getElementById('tab-crown'),
+          tabTrophies: document.getElementById('tab-trophies'),
           shopBody: document.getElementById('shop-body')
         };
 
@@ -5952,11 +6269,22 @@
           { type: 'goose', weight: 8, speed: 14, alpha: 0.82, halfW: 14 },
           { type: 'duck', weight: 7, speed: 11, alpha: 0.80, halfW: 12 },
           { type: 'bread', weight: 6, speed: 10, alpha: 0.76, halfW: 10 },
-          { type: 'plunger', weight: 5, speed: 9, alpha: 0.76, halfW: 10 }
+          { type: 'plunger', weight: 5, speed: 9, alpha: 0.76, halfW: 10 },
+          { type: 'toaster', weight: 3, speed: 15, alpha: 0.84, halfW: 14, rare: true },
+          { type: 'rainbow-goose', weight: 2, speed: 22, alpha: 0.88, halfW: 18, rare: true },
+          { type: 'death-walnut', weight: 2, speed: 7, alpha: 0.80, halfW: 16, rare: true },
+          { type: 'flamingo', weight: 3, speed: 11, alpha: 0.84, halfW: 14, rare: true },
+          { type: 'teacup', weight: 2, speed: 10, alpha: 0.82, halfW: 12, rare: true }
         ];
+        var SKY_EVENT_RARE_TYPES = ['toaster', 'rainbow-goose', 'death-walnut', 'flamingo', 'teacup'];
         var SKY_EVENT_TOTAL_WEIGHT = SKY_EVENT_POOL.reduce(function (sum, item) { return sum + item.weight; }, 0);
 
-        function pickSkyEventSpec() {
+        function pickSkyEventSpec(forceType) {
+          if (forceType) {
+            for (var fi = 0; fi < SKY_EVENT_POOL.length; fi++) {
+              if (SKY_EVENT_POOL[fi].type === forceType) return SKY_EVENT_POOL[fi];
+            }
+          }
           var r = Math.random() * SKY_EVENT_TOTAL_WEIGHT;
           for (var i = 0; i < SKY_EVENT_POOL.length; i++) {
             r -= SKY_EVENT_POOL[i].weight;
@@ -5965,8 +6293,8 @@
           return SKY_EVENT_POOL[0];
         }
 
-        function spawnSkyEvent() {
-          var spec = pickSkyEventSpec();
+        function spawnSkyEvent(forceType) {
+          var spec = pickSkyEventSpec(forceType);
           var dir = Math.random() < 0.5 ? 1 : -1;
           var sy = Math.round(cam.offsetY);
           var mode = sy >= 48 ? 'upper' : 'top';
@@ -6018,8 +6346,8 @@
           var baseX = Math.round(ev.x);
           var baseY = Math.round((ev.mode === 'upper' ? ev.fy * sy : ev.yFixed) + ev.yOffset);
           if (ev.type === 'ufo') baseY += Math.round(Math.sin(ev.age * 3.1 + ev.phase) * px);
-          else if (ev.type === 'duck') baseY += Math.round(Math.sin(ev.age * 2.4 + ev.phase) * (px * 0.7));
-          else if (ev.type === 'goose') baseY += Math.round(Math.sin(ev.age * 2.0 + ev.phase) * (px * 0.6));
+          else if (ev.type === 'duck' || ev.type === 'teacup') baseY += Math.round(Math.sin(ev.age * 2.4 + ev.phase) * (px * 0.7));
+          else if (ev.type === 'goose' || ev.type === 'rainbow-goose' || ev.type === 'toaster') baseY += Math.round(Math.sin(ev.age * 2.4 + ev.phase) * (px * 0.65));
           var hitR = Math.max(22, (ev.halfW + 4) * px);
           return { x: baseX, y: baseY, px: px, hitR: hitR };
         }
@@ -6169,6 +6497,86 @@
                 p(-3, 3, 7, 2, '#a83c36');
                 p(-1, 2, 1, 1, '#e88b85');
               }
+            } else if (ev.type === 'toaster') {
+              // Flying Toaster with flapping toasted-bread wings
+              var tWingUp = Math.floor(ev.age * 5) % 2 === 0;
+              // Flapping bread wings
+              if (tWingUp) {
+                p(-5, -5, 4, 3, '#d99b52'); p(-4, -4, 2, 1, '#fde68a');
+                p(1, -5, 4, 3, '#d99b52'); p(2, -4, 2, 1, '#fde68a');
+              } else {
+                p(-5, 2, 4, 3, '#d99b52'); p(-4, 3, 2, 1, '#fde68a');
+                p(1, 2, 4, 3, '#d99b52'); p(2, 3, 2, 1, '#fde68a');
+              }
+              // Chrome toaster body + toast peeking out
+              p(-2, -3, 4, 2, '#e5a95c');
+              p(-4, -1, 8, 4, '#cbd5e1');
+              p(-3, -1, 6, 1, PAL.white);
+              p(-4, 2, 8, 1, '#64748b');
+              p(4, 0, 1, 2, PAL.ink);
+            } else if (ev.type === 'rainbow-goose') {
+              // Rainbow Goose streaking with stepped pastel-twilight rainbow trail
+              var rbCols = ['#f472b6', '#fb923c', '#fde047', '#4ade80', '#38bdf8', '#c084fc'];
+              for (var rbi = 0; rbi < rbCols.length; rbi++) {
+                p(-15 + (rbi % 2), -2 + rbi, 11, 1, rbCols[rbi]);
+              }
+              var rwUp = Math.floor(ev.age * 6) % 2 === 0;
+              p(-4, 0, 6, 2, PAL.white);
+              p(-3, -1, 4, 2, '#fef9c3');
+              if (rwUp) p(-3, -3, 3, 2, '#f0abfc');
+              else p(-3, 1, 3, 2, '#7dd3fc');
+              p(2, -3, 1, 3, PAL.white);
+              p(2, -4, 2, 2, PAL.white);
+              p(4, -3, 2, 1, '#fde047');
+              p(3, -4, 1, 1, PAL.ink);
+            } else if (ev.type === 'death-walnut') {
+              // Orbital Walnut: huge ominous pixel walnut with a single glowing green eye
+              p(-4, -6, 8, 1, '#5c4028');
+              p(-6, -5, 12, 2, '#755336');
+              p(-7, -3, 14, 6, '#63442a');
+              p(-6, 3, 12, 2, '#4a321e');
+              p(-4, 5, 8, 1, '#362314');
+              // Center shell ridge seam
+              p(0, -5, 1, 10, '#3e2918');
+              p(-4, -2, 2, 1, '#8c6643');
+              p(-5, 1, 3, 1, '#4a321e');
+              // Glowing ominous green laser dish eye
+              p(2, -3, 3, 3, '#14532d');
+              p(3, -2, 1, 1, Math.floor(ev.age * 4) % 2 === 0 ? '#4ade80' : '#bbf7d0');
+            } else if (ev.type === 'flamingo') {
+              // Orbiting Lawn Flamingo spinning slowly end-over-end
+              var flStep = Math.floor(ev.age * 1.8) % 2;
+              if (flStep === 0) {
+                p(-3, -1, 6, 3, '#f472b6');
+                p(-2, -1, 4, 1, '#fbcfe8');
+                p(2, -4, 1, 4, '#f472b6');
+                p(2, -5, 3, 2, '#f472b6');
+                p(5, -4, 2, 1, PAL.ink);
+                p(-1, 2, 1, 4, '#cbd5e1');
+                p(1, 2, 1, 3, '#cbd5e1');
+              } else {
+                p(-3, -2, 6, 3, '#f472b6');
+                p(-2, 0, 4, 1, '#fbcfe8');
+                p(-3, 1, 1, 4, '#f472b6');
+                p(-5, 3, 3, 2, '#f472b6');
+                p(-7, 3, 2, 1, PAL.ink);
+                p(0, -6, 1, 4, '#cbd5e1');
+                p(-2, -5, 1, 3, '#cbd5e1');
+              }
+            } else if (ev.type === 'teacup') {
+              // Floating porcelain Teacup trailing tiny white steam pixels
+              var stf = Math.floor(ev.age * 4) % 3;
+              p(-1, -5 - stf, 1, 1, PAL.white);
+              p(1, -4 - ((stf + 1) % 3), 1, 1, '#cbd5e1');
+              p(-4, -2, 8, 1, PAL.white);
+              p(-4, -1, 7, 3, '#e2e8f0');
+              p(-3, 2, 5, 1, '#94a3b8');
+              p(-2, 0, 4, 1, '#5b9ef0');
+              // Handle & saucer
+              p(3, -1, 2, 1, PAL.white);
+              p(4, 0, 1, 1, PAL.white);
+              p(3, 1, 2, 1, '#cbd5e1');
+              p(-5, 3, 9, 1, '#cbd5e1');
             }
 
             // Subtle faint pulsing sparkle glint so observant players discover clickable sky piñatas
@@ -6227,6 +6635,39 @@
         });
         var TREASURY_BY_ID = {};
         CONFIG.treasury.forEach(function (t) { TREASURY_BY_ID[t.id] = t; });
+        var TROPHY_BY_ID = {};
+        CONFIG.trophies.forEach(function (tr) { TROPHY_BY_ID[tr.id] = tr; });
+        var STAT_KEYS = [
+          'gooseSlaps', 'skyClicks', 'ufoClicks', 'spaceGooseClicks', 'moonClicks',
+          'torchClicks', 'kingPokes', 'glacialQuacks', 'toastedBursts', 'maxOverkillChain',
+          'roombaDeaths', 'sapperDeaths', 'pausedSec', 'critterSaves', 'secretCodes',
+          'secretNames', 'bossLowHpKills', 'wallUpgrades'
+        ];
+        function defaultStats() {
+          var s = {};
+          for (var i = 0; i < STAT_KEYS.length; i++) s[STAT_KEYS[i]] = 0;
+          return s;
+        }
+        function sanitizeStats(raw) {
+          var s = defaultStats();
+          if (!raw || typeof raw !== 'object') return s;
+          for (var i = 0; i < STAT_KEYS.length; i++) {
+            var k = STAT_KEYS[i];
+            var v = raw[k];
+            if (typeof v === 'number' && Number.isFinite(v) && v > 0) {
+              s[k] = Math.min(1e12, Math.floor(v));
+            }
+          }
+          return s;
+        }
+        function sanitizeTrophies(raw) {
+          var out = {};
+          if (!raw || typeof raw !== 'object') return out;
+          Object.keys(raw).forEach(function (k) {
+            if (TROPHY_BY_ID[k] && raw[k]) out[k] = true;
+          });
+          return out;
+        }
 
         function createCombatCounters() {
           return {
@@ -6242,10 +6683,37 @@
             honkChoirBuffRemaining: 0,
             honkChoirFlapTimer: 0,
             duckDropCd: CONFIG.prestigeRewards.duckDropIntervalSec,
-            skyPinataHasteRemaining: 0
+            skyPinataHasteRemaining: 0,
+            honkProtocolHasteRemaining: 0
           };
         }
         var combat = createCombatCounters();
+
+        // Purely transient (never saved) Easter-egg scenery, cameos, HONK rain, and toast state
+        var easterFx = {
+          moonClicksSession: 0,
+          moonWobbleTimer: 0,
+          moonWinkTimer: 0,
+          moonRewardCd: 0,
+          torchClickTimes: [],
+          frontTorchOutTimer: 0,
+          kingPokeTimes: [],
+          kingRageTimer: 0,
+          honkCooldown: 0,
+          honkRainTimer: 0,
+          honkShockTimer: 0,
+          honkFeathers: [],
+          keyBuffer: [],
+          konamiSeq: ['arrowup', 'arrowup', 'arrowdown', 'arrowdown', 'arrowleft', 'arrowright', 'arrowleft', 'arrowright', 'b', 'a'],
+          lateNightQuipShown: false,
+          lateNightZTimer: 0,
+          lateNightZParticles: [],
+          lastPausedTickMs: Date.now()
+        };
+        var cameos = [];
+        var cameoTimer = CONFIG.cameos.minDelaySec + Math.random() * (CONFIG.cameos.maxDelaySec - CONFIG.cameos.minDelaySec);
+        var trophyToastQueue = [];
+        var trophyToastTimer = null;
 
         // Purely transient (never saved) prestige spectacle pools
         var prestigeFx = {
@@ -6391,6 +6859,8 @@
             talents: {},
             treasury: meta.treasury ? sanitizeIdMap(meta.treasury, TREASURY_BY_ID) : {},
             bestiary: meta.bestiary ? sanitizeBestiary(meta.bestiary) : {},
+            trophies: meta.trophies ? sanitizeTrophies(meta.trophies) : {},
+            stats: meta.stats ? sanitizeStats(meta.stats) : defaultStats(),
             enemies: [],
             projectiles: [],
             tarZones: [],
@@ -7133,6 +7603,8 @@
             talents: cleanTowerTalents,
             treasury: sanitizeIdMap(raw.treasury, TREASURY_BY_ID),
             bestiary: sanitizeBestiary(raw.bestiary),
+            trophies: sanitizeTrophies(raw.trophies),
+            stats: sanitizeStats(raw.stats),
             enemies: wasDefeated ? [] : (Array.isArray(raw.enemies) ? raw.enemies.map(sanitizeEnemy).filter(Boolean) : []),
             projectiles: wasDefeated ? [] : (Array.isArray(raw.projectiles) ? raw.projectiles.map(sanitizeProjectile).filter(Boolean) : []),
             tarZones: wasDefeated ? [] : (Array.isArray(raw.tarZones) ? raw.tarZones.map(sanitizeTarZone).filter(Boolean) : []),
@@ -7663,6 +8135,7 @@
           var mult = state.activeBuff && state.activeBuff.remaining > 0 ? state.activeBuff.mult : 1;
           if (combat.hypemanBuffRemaining > 0) mult *= TREASURY_BY_ID['hired-hypeman'].fireRateMult;
           if (combat.skyPinataHasteRemaining > 0) mult *= (1 + CONFIG.skyEvents.pinataHasteBonus);
+          if (combat.honkProtocolHasteRemaining > 0) mult *= 1.35;
           return mult;
         }
         function getEquippedItem(slot) {
@@ -8045,6 +8518,136 @@
           window.setTimeout(function () { playTone(880, 1174.66, 0.11, 'triangle', 0.05); }, 65);
           window.setTimeout(function () { playTone(1174.66, 1567.98, 0.18, 'sine', 0.052); }, 135);
         }
+        function sfxTrophyUnlock() {
+          playTone(523.25, 659.25, 0.10, 'triangle', 0.052);
+          window.setTimeout(function () { playTone(659.25, 783.99, 0.11, 'triangle', 0.055); }, 85);
+          window.setTimeout(function () { playTone(783.99, 1046.5, 0.22, 'sine', 0.06); }, 175);
+        }
+        function sfxHonkChord() {
+          playTone(293.66, 261.63, 0.14, 'sawtooth', 0.045);
+          playTone(369.99, 329.63, 0.16, 'triangle', 0.04);
+          window.setTimeout(function () {
+            playTone(329.63, 293.66, 0.22, 'sawtooth', 0.05);
+            playTone(440, 392, 0.24, 'square', 0.032);
+          }, 110);
+        }
+
+        function ensureStats() {
+          if (!state.stats || typeof state.stats !== 'object') state.stats = defaultStats();
+          return state.stats;
+        }
+        function incStat(key, delta) {
+          var s = ensureStats();
+          var d = typeof delta === 'number' && Number.isFinite(delta) ? delta : 1;
+          s[key] = Math.min(1e12, Math.max(0, Math.floor((s[key] || 0) + d)));
+          return s[key];
+        }
+        function getUnlockedTrophyCount() {
+          if (!state.trophies || typeof state.trophies !== 'object') return 0;
+          var count = 0;
+          for (var i = 0; i < CONFIG.trophies.length; i++) {
+            if (state.trophies[CONFIG.trophies[i].id]) count++;
+          }
+          return count;
+        }
+        function getTrophyGoldMult() {
+          return 1 + getUnlockedTrophyCount() * CONFIG.trophyGoldBonusEach;
+        }
+        function hasDualPathLearned() {
+          if (getPrestigeLevel() < 1) return false;
+          var seen = {};
+          for (var i = 0; i < CONFIG.talents.length; i++) {
+            var t = CONFIG.talents[i];
+            if (t.tree === 'arsenal') continue;
+            if (getTalentRank(t.id) > 0) {
+              var key = t.tree + ':' + t.tier;
+              if (seen[key]) return true;
+              seen[key] = true;
+            }
+          }
+          return false;
+        }
+        function countNonStarterWardrobeSlots() {
+          var c = 0;
+          SLOT_ORDER.forEach(function (slot) {
+            if ((state.ownedItems[slot] || []).length > 1) c++;
+          });
+          return c;
+        }
+        function getTrophyProgress(tr) {
+          if (!tr) return 0;
+          var s = ensureStats();
+          var k = tr.progressKey;
+          if (k === 'butterKnifeRank') return getKingWeaponRank('butter-knife');
+          if (k === 'prestigeLevel') return getPrestigeLevel();
+          if (k === 'dualPathCount') return hasDualPathLearned() ? 1 : 0;
+          if (k === 'buyEnemyArmy') return hasTreasury('buy-enemy-army') ? 1 : 0;
+          if (k === 'bestWaveAllTime') return Math.max(state.wave || 1, state.bestWave || 1, state.prestigeBestWave || 1);
+          if (k === 'fashionistaLv0') return state.wallLevel === 0 ? countNonStarterWardrobeSlots() : (state.trophies && state.trophies[tr.id] ? 4 : 0);
+          if (k === 'hoarderGoldLv0') return state.wallLevel === 0 ? Math.floor(state.gold || 0) : (state.trophies && state.trophies[tr.id] ? 1000000 : 0);
+          if (k === 'midnightPlay') {
+            var h = new Date().getHours();
+            return (h >= 0 && h < 4) ? 1 : (state.trophies && state.trophies[tr.id] ? 1 : 0);
+          }
+          return Math.max(0, Math.floor(s[k] || 0));
+        }
+        function showNextTrophyToast() {
+          if (!el.trophyToast) return;
+          if (!trophyToastQueue.length) {
+            el.trophyToast.classList.remove('is-visible');
+            window.setTimeout(function () {
+              if (!trophyToastQueue.length && el.trophyToast) el.trophyToast.hidden = true;
+            }, 240);
+            trophyToastTimer = null;
+            return;
+          }
+          var tr = trophyToastQueue.shift();
+          if (el.trophyToastTitle) el.trophyToastTitle.textContent = tr.name;
+          if (el.trophyToastSub) el.trophyToastSub.textContent = tr.desc;
+          el.trophyToast.hidden = false;
+          // Force reflow for crisp slide-in transition
+          void el.trophyToast.offsetWidth;
+          el.trophyToast.classList.add('is-visible');
+          trophyToastTimer = window.setTimeout(function () {
+            el.trophyToast.classList.remove('is-visible');
+            trophyToastTimer = window.setTimeout(function () {
+              showNextTrophyToast();
+            }, 240);
+          }, 4000);
+        }
+        function unlockTrophy(id, opts) {
+          var tr = TROPHY_BY_ID[id];
+          if (!tr) return false;
+          if (!state.trophies || typeof state.trophies !== 'object') state.trophies = {};
+          if (state.trophies[id]) return false;
+          state.trophies[id] = true;
+          var silent = opts && opts.silent;
+          if (!silent) {
+            trophyToastQueue.push(tr);
+            if (!trophyToastTimer) showNextTrophyToast();
+            sfxTrophyUnlock();
+          }
+          saveState();
+          if (typeof renderShop === 'function' && el.shopBackdrop && !el.shopBackdrop.hidden && activeShopTab === 'trophies') {
+            renderShop(true);
+          }
+          return true;
+        }
+        function checkTrophies(opts) {
+          var unlockedAny = false;
+          for (var i = 0; i < CONFIG.trophies.length; i++) {
+            var tr = CONFIG.trophies[i];
+            if (state.trophies && state.trophies[tr.id]) continue;
+            // Secret action-gated trophies that require specific triggers (not raw stat threshold alone)
+            if (tr.id === 'dont-poke-goose' || tr.id === 'lights-out' || tr.id === 'space-goose-hunter' || tr.id === 'say-my-name' || tr.id === 'honk-protocol' || tr.id === 'coin-security') {
+              continue;
+            }
+            if (getTrophyProgress(tr) >= tr.target) {
+              if (unlockTrophy(tr.id, opts)) unlockedAny = true;
+            }
+          }
+          return unlockedAny;
+        }
 
         function addShake(amount) {
           anim.shakeMag = Math.min(8, Math.max(anim.shakeMag, amount));
@@ -8402,7 +9005,7 @@
           if (hasTreasury('gold-moat') && enemy.x <= CONFIG.world.wallFrontX + TREASURY_BY_ID['gold-moat'].nearDist) {
             flatBonus += TREASURY_BY_ID['gold-moat'].goldBonus;
           }
-          var total = Math.max(1, cleanNum(base * mult * flatBonus));
+          var total = Math.max(1, cleanNum(base * mult * flatBonus * getTrophyGoldMult()));
           if (source === 'arrow') {
             var taxEff = getTalentEffect('tax-collection');
             if (taxEff) {
@@ -12008,6 +12611,33 @@
             pxRect(c, keepEndX - 17, gy - 19, 1, 18, PAL.goldMid);
           }
 
+          // Royal Trophies: tiny 2x2 / 3x3 bronze, gold & cyan pixel plaques studded neatly along the Keep facade (capped at 12)
+          var trophyCount = getUnlockedTrophyCount();
+          if (trophyCount > 0) {
+            var plaqueSpots = [
+              { x: 4, y: balY + 5 }, { x: 10, y: balY + 5 }, { x: 16, y: balY + 5 },
+              { x: 22, y: balY + 5 }, { x: 42, y: balY + 5 }, { x: 48, y: balY + 5 },
+              { x: 54, y: balY + 5 }, { x: 4, y: balY + 11 }, { x: 10, y: balY + 11 },
+              { x: 16, y: balY + 11 }, { x: 48, y: balY + 11 }, { x: 54, y: balY + 11 }
+            ];
+            var showPlaques = Math.min(plaqueSpots.length, trophyCount);
+            for (var tpi = 0; tpi < showPlaques; tpi++) {
+              var ps = plaqueSpots[tpi];
+              var pTier = tpi < 4 ? 'bronze' : (tpi < 8 ? 'gold' : 'cyan');
+              var pBase = pTier === 'bronze' ? '#cd7f32' : (pTier === 'gold' ? '#f5c94c' : '#38bdf8');
+              var pLit = pTier === 'bronze' ? '#f3b778' : (pTier === 'gold' ? '#fef08a' : '#bae6fd');
+              if (pTier === 'cyan') {
+                pxRect(c, ps.x, ps.y, 3, 3, PAL.ink);
+                pxRect(c, ps.x, ps.y, 2, 2, pBase);
+                pxRect(c, ps.x, ps.y, 1, 1, pLit);
+              } else {
+                pxRect(c, ps.x, ps.y, 3, 3, PAL.ink);
+                pxRect(c, ps.x, ps.y, 2, 2, pBase);
+                pxRect(c, ps.x + 1, ps.y, 1, 1, pLit);
+              }
+            }
+          }
+
           // P10+: Floating golden toast circling behind the Keep (back-half of orbit)
           if (hasPrestigePerk(10)) {
             drawKeepOrbitingToast(c, false);
@@ -14912,6 +15542,19 @@
           var talentKey = Object.keys(state.talents || {}).sort().map(function (k) { return k + ':' + state.talents[k]; }).join(',');
           var kingTalentKey = Object.keys(state.kingTalents || {}).sort().map(function (k) { return k + ':' + state.kingTalents[k]; }).join(',');
           var treasuryKey = Object.keys(state.treasury || {}).sort().join(',');
+          var trophyBits = '';
+          var trophyProgKey = '';
+          for (var tf = 0; tf < CONFIG.trophies.length; tf++) {
+            var trObj = CONFIG.trophies[tf];
+            var isTrUnlocked = Boolean(state.trophies && state.trophies[trObj.id]);
+            trophyBits += isTrUnlocked ? '1' : '0';
+            if (activeShopTab === 'trophies' && !isTrUnlocked && !trObj.secret) {
+              var trVal = getTrophyProgress(trObj);
+              var trBucket = trObj.target >= 1000 ? Math.min(20, Math.floor((trVal / trObj.target) * 20)) : Math.min(trObj.target, trVal);
+              trophyProgKey += trBucket + ',';
+            }
+          }
+          var nameTagAffBit = (!state.nameUnlocked && state.gold >= CONFIG.nameTagCost) ? '1' : '0';
           return [
             activeShopTab, buyQty, selectedTowerSlot, selectedKingWeapon, selectedKingTalentId, arsenalSubTab,
             activeTalentTree, selectedTalentId,
@@ -14921,12 +15564,13 @@
             slotSnap.join(','), towerBuildBits, towerUpgBits,
             activeShopTab === 'defenses' ? rep.missing : 0,
             activeShopTab === 'defenses' ? rep.cost : 0,
-            state.nameUnlocked ? 1 : 0, state.gameOver ? 1 : 0,
+            state.nameUnlocked ? 1 : 0, state.kingName || '', nameTagAffBit, state.gameOver ? 1 : 0,
             state.ownedItems.head.length, state.ownedItems.outfit.length,
             state.ownedItems.face.length, state.ownedItems.prop.length,
             state.equipped.head, state.equipped.outfit, state.equipped.face, state.equipped.prop,
             getPrestigeLevel(), state.prestigeBestWave || 1, state.totalAbdications || 0,
             state.bestWave >= CONFIG.prestige.minBestWave ? 1 : 0, crownConfirmOpen ? 1 : 0,
+            trophyBits, trophyProgKey,
             talentKey, kingTalentKey, treasuryKey, treeUnlockBits, upgBits, talBits, trBits, wardBits
           ].join('|');
         }
@@ -16682,7 +17326,9 @@
             nameUnlocked: state.nameUnlocked,
             kingName: state.kingName,
             treasury: state.treasury,
-            bestiary: state.bestiary
+            bestiary: state.bestiary,
+            trophies: state.trophies,
+            stats: state.stats
           });
 
           combat = createCombatCounters();
@@ -16980,6 +17626,165 @@
           el.shopBody.appendChild(actBar);
         }
 
+        function getSecretKingNameInfo(rawName) {
+          var key = String(rawName || '').trim().toUpperCase();
+          return (CONFIG.secretKingNames && CONFIG.secretKingNames[key]) || null;
+        }
+
+        function buyNameTag() {
+          if (state.nameUnlocked || state.gold < CONFIG.nameTagCost) return;
+          state.gold = Math.max(0, state.gold - CONFIG.nameTagCost);
+          state.nameUnlocked = true;
+          sfxBuyWardrobe();
+          say('A Royal Nameplate! Choose my legend wisely.', { sticky: isSimPaused() });
+          saveState(); syncUI(); renderShop(true); render(true);
+        }
+
+        function submitKingName(rawValue) {
+          if (!state.nameUnlocked) return;
+          var nextName = sanitizeName(rawValue);
+          state.kingName = nextName;
+          var secretInfo = getSecretKingNameInfo(nextName);
+          if (secretInfo) {
+            incStat('secretNames', 1);
+            say(secretInfo.line, { sticky: isSimPaused() });
+            spawnParticles(CONFIG.world.kingX, CONFIG.world.kingY - 26, secretInfo.color || '#f5c94c', 14, 'firework', 0.9);
+            spawnParticles(CONFIG.world.kingX, CONFIG.world.kingY - 20, '#fde68a', 8, 'spark', 0.8);
+            sfxPinataChime();
+            unlockTrophy('say-my-name');
+          } else {
+            say('Henceforth I shall be known as ' + nextName + '!', { sticky: isSimPaused() });
+            sfxClick();
+          }
+          saveState(); syncUI(); renderShop(true); render(true);
+        }
+
+        function makeTrophyIconCanvas(iconCode, unlocked, isSecretLocked) {
+          var cv = document.createElement('canvas');
+          cv.width = 24;
+          cv.height = 24;
+          cv.className = 'ptk-trophy-icon';
+          var tc = cv.getContext('2d');
+          tc.imageSmoothingEnabled = false;
+          var fill = unlocked ? '#f5c94c' : (isSecretLocked ? '#475569' : '#64748b');
+          var hi = unlocked ? '#fef08a' : (isSecretLocked ? '#64748b' : '#94a3b8');
+          if (isSecretLocked) {
+            // Crisp pixel question mark
+            pxRect(tc, 8, 5, 8, 2, hi);
+            pxRect(tc, 6, 7, 2, 3, hi);
+            pxRect(tc, 14, 7, 2, 4, hi);
+            pxRect(tc, 11, 11, 3, 2, hi);
+            pxRect(tc, 11, 13, 2, 2, hi);
+            pxRect(tc, 11, 17, 2, 2, hi);
+            return cv;
+          }
+          // Base pixel cup / medal silhouette with themed accent pixel
+          pxRect(tc, 6, 5, 12, 8, PAL.ink);
+          pxRect(tc, 7, 6, 10, 6, fill);
+          pxRect(tc, 8, 6, 4, 2, hi);
+          pxRect(tc, 4, 6, 2, 4, fill);
+          pxRect(tc, 18, 6, 2, 4, fill);
+          pxRect(tc, 10, 13, 4, 4, PAL.ink);
+          pxRect(tc, 11, 13, 2, 4, fill);
+          pxRect(tc, 7, 17, 10, 3, PAL.ink);
+          pxRect(tc, 8, 18, 8, 1, hi);
+          if (unlocked) {
+            var accentMap = {
+              knife: '#e2e8f0', goose: '#f8fafc', ice: '#67e8f9', toast: '#fb923c',
+              bolt: '#fde047', shield: '#38bdf8', crown: '#fef08a', book: '#c084fc',
+              coin: '#4ade80', banner: '#f87171', hat: '#f472b6', chest: '#f59e0b',
+              tea: '#cbd5e1', roomba: '#38bdf8', bomb: '#f97316', moon: '#fff6d6',
+              torch: '#fb923c', rage: '#ef4444', ufo: '#4cc9a0', spacegoose: '#67d8e8',
+              tag: '#fef08a', honk: '#f472b6', raccoon: '#a8a29e', zzz: '#818cf8'
+            };
+            pxRect(tc, 10, 8, 4, 3, accentMap[iconCode] || '#fef08a');
+          }
+          return cv;
+        }
+
+        function renderTrophiesTab() {
+          var total = CONFIG.trophies.length;
+          var unlockedCount = getUnlockedTrophyCount();
+          var bonusPct = Math.round(unlockedCount * CONFIG.trophyGoldBonusEach * 100);
+
+          var summary = document.createElement('div');
+          summary.className = 'ptk-trophy-summary';
+          var sLeft = document.createElement('div');
+          sLeft.className = 'ptk-trophy-summary-left';
+          var sTitle = document.createElement('div');
+          sTitle.className = 'ptk-trophy-summary-title';
+          sTitle.textContent = 'Royal Trophies (' + unlockedCount + ' / ' + total + ')';
+          var sSub = document.createElement('div');
+          sSub.className = 'ptk-trophy-summary-sub';
+          sSub.textContent = 'Kept across Prestige & run resets. Each trophy grants +5% permanent Gold.';
+          sLeft.appendChild(sTitle);
+          sLeft.appendChild(sSub);
+
+          var sBonus = document.createElement('div');
+          sBonus.className = 'ptk-trophy-bonus-pill';
+          sBonus.textContent = '+' + bonusPct + '% Gold';
+          summary.appendChild(sLeft);
+          summary.appendChild(sBonus);
+          el.shopBody.appendChild(summary);
+
+          var grid = document.createElement('div');
+          grid.className = 'ptk-trophy-grid';
+          for (var i = 0; i < CONFIG.trophies.length; i++) {
+            var tr = CONFIG.trophies[i];
+            var isUnlocked = Boolean(state.trophies && state.trophies[tr.id]);
+            var isSecretLocked = Boolean(tr.secret && !isUnlocked);
+
+            var card = document.createElement('div');
+            card.className = 'ptk-trophy-card' + (isUnlocked ? ' is-unlocked' : (isSecretLocked ? ' is-secret' : ''));
+            card.appendChild(makeTrophyIconCanvas(tr.iconCode, isUnlocked, isSecretLocked));
+
+            var body = document.createElement('div');
+            body.className = 'ptk-trophy-body';
+
+            var head = document.createElement('div');
+            head.className = 'ptk-trophy-head';
+            var nameEl = document.createElement('span');
+            nameEl.className = 'ptk-trophy-name';
+            nameEl.textContent = isSecretLocked ? '???' : tr.name;
+            head.appendChild(nameEl);
+
+            var tag = document.createElement('span');
+            tag.className = 'ptk-tag ' + (isUnlocked ? 'ptk-tag-gold' : (isSecretLocked ? '' : 'ptk-tag-starter'));
+            tag.textContent = isUnlocked ? '+5%' : (isSecretLocked ? 'Secret' : 'Locked');
+            head.appendChild(tag);
+
+            var desc = document.createElement('div');
+            desc.className = 'ptk-trophy-desc';
+            desc.textContent = isSecretLocked ? ('Clue: ' + tr.clue) : tr.desc;
+
+            body.appendChild(head);
+            body.appendChild(desc);
+
+            if (!isSecretLocked && tr.target > 1) {
+              var curVal = isUnlocked ? tr.target : Math.min(tr.target, getTrophyProgress(tr));
+              var pct = Math.max(0, Math.min(100, Math.round((curVal / tr.target) * 100)));
+              var pWrap = document.createElement('div');
+              pWrap.className = 'ptk-trophy-prog-wrap';
+              var pTrack = document.createElement('div');
+              pTrack.className = 'ptk-trophy-prog-track';
+              var pFill = document.createElement('div');
+              pFill.className = 'ptk-trophy-prog-fill';
+              pFill.style.width = pct + '%';
+              pTrack.appendChild(pFill);
+              var pText = document.createElement('span');
+              pText.className = 'ptk-trophy-prog-text';
+              pText.textContent = formatNum(curVal) + '/' + formatNum(tr.target);
+              pWrap.appendChild(pTrack);
+              pWrap.appendChild(pText);
+              body.appendChild(pWrap);
+            }
+
+            card.appendChild(body);
+            grid.appendChild(card);
+          }
+          el.shopBody.appendChild(grid);
+        }
+
         function renderShop(force) {
           if (el.shopBackdrop.hidden) return;
           el.shopGold.textContent = formatGold(state.gold);
@@ -16998,6 +17803,7 @@
           setShopTabState(el.tabWardrobe, activeShopTab === 'wardrobe');
           setShopTabState(el.tabTreasury, activeShopTab === 'treasury');
           if (el.tabCrown) setShopTabState(el.tabCrown, activeShopTab === 'crown');
+          if (el.tabTrophies) setShopTabState(el.tabTrophies, activeShopTab === 'trophies');
           el.shopBody.textContent = '';
 
           if (activeShopTab === 'arsenal') {
@@ -17012,6 +17818,8 @@
             renderTreasuryTab();
           } else if (activeShopTab === 'crown') {
             renderCrownTab();
+          } else if (activeShopTab === 'trophies') {
+            renderTrophiesTab();
           } else {
             // Live Goose King Preview card on a pedestal
             var previewCard = document.createElement('div');
@@ -17023,15 +17831,70 @@
             pMeta.className = 'ptk-goose-preview-meta';
             var pTitle = document.createElement('div');
             pTitle.className = 'ptk-goose-preview-title';
-            pTitle.textContent = 'Goose King';
+            pTitle.textContent = state.nameUnlocked ? state.kingName : 'Goose King';
             var pSub = document.createElement('div');
             pSub.className = 'ptk-goose-preview-sub';
             pSub.textContent = 'Customize your Royal Waterfowl';
             pMeta.appendChild(pTitle);
             pMeta.appendChild(pSub);
+            var secretAlias = state.nameUnlocked ? getSecretKingNameInfo(state.kingName) : null;
+            if (secretAlias) {
+              var flairEl = document.createElement('span');
+              flairEl.className = 'ptk-secret-flair';
+              flairEl.textContent = '\u2605 ' + secretAlias.flair;
+              pMeta.appendChild(flairEl);
+            }
             previewCard.appendChild(pedestal);
             previewCard.appendChild(pMeta);
             el.shopBody.appendChild(previewCard);
+
+            // Royal Nameplate unlock / rename box (supports secret King aliases)
+            var nameBox = document.createElement('div');
+            nameBox.className = 'ptk-name-box';
+            if (!state.nameUnlocked) {
+              var nRow = document.createElement('div');
+              nRow.className = 'ptk-name-row';
+              var nInfo = document.createElement('span');
+              nInfo.className = 'ptk-shop-sub';
+              nInfo.textContent = 'Royal Nameplate: Unlock custom naming for the Goose King.';
+              nInfo.style.flex = '1';
+              var nBuyBtn = document.createElement('button');
+              nBuyBtn.type = 'button';
+              var canBuyName = state.gold >= CONFIG.nameTagCost;
+              nBuyBtn.className = 'ptk-btn' + (canBuyName ? ' ptk-btn-buy' : '');
+              nBuyBtn.disabled = !canBuyName;
+              nBuyBtn.textContent = 'Unlock ' + formatGold(CONFIG.nameTagCost);
+              nBuyBtn.addEventListener('click', buyNameTag);
+              nRow.appendChild(nInfo);
+              nRow.appendChild(nBuyBtn);
+              nameBox.appendChild(nRow);
+            } else {
+              var nLbl = document.createElement('span');
+              nLbl.className = 'ptk-shop-sub';
+              nLbl.textContent = 'Royal Nameplate (max ' + CONFIG.maxNameLength + ' chars)';
+              var nForm = document.createElement('form');
+              nForm.className = 'ptk-name-row';
+              var nInp = document.createElement('input');
+              nInp.type = 'text';
+              nInp.className = 'ptk-input';
+              nInp.maxLength = CONFIG.maxNameLength;
+              nInp.value = state.kingName || CONFIG.defaultName;
+              nInp.placeholder = 'Enter Royal Name...';
+              nInp.setAttribute('aria-label', 'Goose King Name');
+              var nSave = document.createElement('button');
+              nSave.type = 'submit';
+              nSave.className = 'ptk-btn ptk-btn-buy';
+              nSave.textContent = 'Rename';
+              nForm.addEventListener('submit', function (ev) {
+                ev.preventDefault();
+                submitKingName(nInp.value);
+              });
+              nForm.appendChild(nInp);
+              nForm.appendChild(nSave);
+              nameBox.appendChild(nLbl);
+              nameBox.appendChild(nForm);
+            }
+            el.shopBody.appendChild(nameBox);
 
             if (countExtraOwnedItems() >= 2) {
               var shufHead = document.createElement('div');
@@ -17688,7 +18551,8 @@
             campaignCleared: state.campaignCleared,
             ownedItems: state.ownedItems, equipped: state.equipped,
             nameUnlocked: state.nameUnlocked, kingName: state.kingName,
-            treasury: state.treasury, bestiary: state.bestiary
+            treasury: state.treasury, bestiary: state.bestiary,
+            trophies: state.trophies, stats: state.stats
           });
           combat = createCombatCounters();
           resetPrestigeFx();
@@ -17850,7 +18714,7 @@
           var flatOffBonus = 1;
           if (hasTreasury('second-crown')) flatOffBonus += TREASURY_BY_ID['second-crown'].goldBonus;
           if (hasTreasury('buy-enemy-army')) flatOffBonus += TREASURY_BY_ID['buy-enemy-army'].goldBonus;
-          var goldPerWave = (enemyGold * goldMult * flatOffBonus) + clearBonus;
+          var goldPerWave = (enemyGold * goldMult * flatOffBonus * getTrophyGoldMult()) + (clearBonus * getTrophyGoldMult());
           var estWaves = cappedSec / CONFIG.ranking.offlineWaveSec;
           var earned = Math.min(
             CONFIG.ranking.maxStatClamp,
@@ -17927,6 +18791,7 @@
         el.tabWardrobe.addEventListener('click', function () { activeShopTab = 'wardrobe'; crownConfirmOpen = false; renderShop(true); render(true); });
         el.tabTreasury.addEventListener('click', function () { activeShopTab = 'treasury'; crownConfirmOpen = false; renderShop(true); render(true); });
         if (el.tabCrown) el.tabCrown.addEventListener('click', function () { activeShopTab = 'crown'; crownConfirmOpen = false; renderShop(true); render(true); });
+        if (el.tabTrophies) el.tabTrophies.addEventListener('click', function () { activeShopTab = 'trophies'; crownConfirmOpen = false; renderShop(true); render(true); });
         el.exportBtn.addEventListener('click', exportSave);
         el.importBtn.addEventListener('click', function () { el.fileImport.click(); });
         el.fileImport.addEventListener('change', function () { var f = el.fileImport.files && el.fileImport.files[0]; el.fileImport.value = ''; importSave(f); });

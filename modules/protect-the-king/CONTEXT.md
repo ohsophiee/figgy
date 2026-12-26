@@ -38,3 +38,11 @@
 - **King Placement (Updated):** Elevated **royal balcony/battlement** overlooking the lane (right-facing, crownless `24×28` goose base sprite, balustrade waist rail in front of lower legs, hitbox + clamped screen-space speech bubble anchored to balcony).
 - **Tower Grounding Rule (Updated):** No towers may visually float in mid-air above Tier 0–1 wooden fences; `wall-1` and `wall-2` must sit on grounded courtyard/bastion pads or solid piers anchored to `BUF_GY`.
 - **AI Workflow:** Use a fresh Antigravity chat per task; prefer lighter models for scoped CSS/rendering edits and heavier planners only for multi-system refactors.
+
+## Creative Direction & Tone
+- **Core Hook ("Wait, what unlocks next?"):** Every major tier, weapon, monster, and prestige rank should reward curiosity with something funny, surprising, or slightly unhinged—never plain "+10% generic fantasy stat" upgrades when a goofy twist fits.
+- **Keep Next Rewards Mysterious:** Surface upcoming Prestige perks, secret Arsenal weapons, undiscovered Bestiary monsters, and secret Trophies as dark `???` silhouettes with short teasing clues.
+- **Escalation & Physical Comedy:** Progress from humble barnyard chaos (plank fence, butter knife, squirrels) to absurd spectacle (giant wobbling crown stacks, keep rocket thrusters, Roomba-riding bear, orbital toast).
+- **Single Currency Rule:** Keep **Gold** as the only spendable currency; Prestige boosts multipliers, cosmetics, dual-path licenses, and ridiculous unlocks rather than adding extra currencies.
+- **Flavor & Easter Eggs:** Favor punchy, sarcastic Goose King quips (short enough for the speech bubble), hidden clickable scenery/flyby gags, and playful micro-animations over serious lore.
+- **Prompt Sizing Habit:** Now that core systems exist, prefer focused 1-feature / content-drop prompts using `CONFIG` hooks rather than multi-system mega-prompts.
