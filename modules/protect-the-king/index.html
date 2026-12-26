@@ -5943,38 +5943,38 @@
             },
             alchemist: {
               id: 'alchemist',
-              name: 'Alchemist Lab',
-              shortName: 'Alchem',
-              role: 'Armor shred & tower haste support',
+              name: 'Badger Barista',
+              shortName: 'Badger',
+              role: 'Armor-melting dark roast & ally espresso haste',
               repeatBuildMult: 1.35,
               range: 260,
               wallRange: 360,
               levels: [
                 null,
-                { name: 'Apothecary Bench', cost: 125, damage: 5, cooldown: 2.40, acidShred: 0.10, acidDur: 4.0, acidMaxStacks: 1, hasteBonus: 0.12, hasteDur: 3.0 },
-                { name: 'Bubbling Lab', cost: 270, damage: 8, cooldown: 2.15, acidShred: 0.12, acidDur: 4.5, acidMaxStacks: 2, hasteBonus: 0.16, hasteDur: 3.5 }
+                { name: 'Apprentice Badger', cost: 125, damage: 5, cooldown: 2.40, acidShred: 0.10, acidDur: 4.0, acidMaxStacks: 1, hasteBonus: 0.12, hasteDur: 3.0 },
+                { name: 'Flat-Cap Barista', cost: 270, damage: 8, cooldown: 2.15, acidShred: 0.12, acidDur: 4.5, acidMaxStacks: 2, hasteBonus: 0.16, hasteDur: 3.5 }
               ],
               branches: {
                 a: {
                   id: 'a',
                   label: 'Path A',
-                  name: 'Acid Flask',
-                  shortTag: 'Acid',
+                  name: 'Sour Dark Roast',
+                  shortTag: 'Roast',
                   summary: 'Shreds -15% armor per hit (stacks 3x, max -45%)',
                   levels: {
-                    3: { name: 'Acid Flask', cost: 460, damage: 12, cooldown: 1.95, acidShred: 0.15, acidDur: 5.0, acidMaxStacks: 3, hasteBonus: 0, hasteDur: 0 },
-                    4: { name: 'Vitriol Alembic', cost: 800, damage: 18, cooldown: 1.70, acidShred: 0.15, acidDur: 6.0, acidMaxStacks: 3, splashRadius: 34, hasteBonus: 0, hasteDur: 0 }
+                    3: { name: 'Sour Dark Roast', cost: 460, damage: 12, cooldown: 1.95, acidShred: 0.15, acidDur: 5.0, acidMaxStacks: 3, hasteBonus: 0, hasteDur: 0 },
+                    4: { name: 'Acid Espresso Rig', cost: 800, damage: 18, cooldown: 1.70, acidShred: 0.15, acidDur: 6.0, acidMaxStacks: 3, splashRadius: 34, hasteBonus: 0, hasteDur: 0 }
                   }
                 },
                 b: {
                   id: 'b',
                   label: 'Path B',
-                  name: 'Haste Elixir',
+                  name: 'Triple-Shot Haste',
                   shortTag: 'Haste',
                   summary: 'Buffs nearest tower +25% fire rate for 4s',
                   levels: {
-                    3: { name: 'Haste Elixir', cost: 460, damage: 6, cooldown: 3.80, acidShred: 0, acidDur: 0, acidMaxStacks: 0, hasteBonus: 0.25, hasteDur: 4.0 },
-                    4: { name: 'Quicksilver Vat', cost: 800, damage: 9, cooldown: 3.40, acidShred: 0, acidDur: 0, acidMaxStacks: 0, hasteBonus: 0.35, hasteDur: 5.0 }
+                    3: { name: 'Triple-Shot Haste', cost: 460, damage: 6, cooldown: 3.80, acidShred: 0, acidDur: 0, acidMaxStacks: 0, hasteBonus: 0.25, hasteDur: 4.0 },
+                    4: { name: 'Master Roaster', cost: 800, damage: 9, cooldown: 3.40, acidShred: 0, acidDur: 0, acidMaxStacks: 0, hasteBonus: 0.35, hasteDur: 5.0 }
                   }
                 }
               }
@@ -6342,7 +6342,7 @@
             { id: 'tar', label: 'Caustic Toad', title: 'Caustic Toad', towerType: 'tar', subtitle: 'Drool & Wall' },
             { id: 'mortar', label: 'Toadstool Bombardier', title: 'Toadstool Bombardier', towerType: 'mortar', subtitle: 'Spores & Boom-Logs' },
             { id: 'frost', label: 'Seal Sentry', title: 'Seal Sentry', towerType: 'frost', subtitle: 'Snowballs & Chills' },
-            { id: 'alchemist', label: 'Alchemist Lab', title: 'Alchemist Lab', towerType: 'alchemist', subtitle: 'Acid & Elixirs' },
+            { id: 'alchemist', label: 'Badger Barista', title: 'Badger Barista', towerType: 'alchemist', subtitle: 'Roasts & Espressos' },
             { id: 'ballista', label: 'Ballista Turret', title: 'Ballista Turret', towerType: 'ballista', subtitle: 'Piercing Bolts' }
           ],
           kingWeaponShortNames: {
@@ -7413,18 +7413,18 @@
               chillSlow: 0.22,
               chillDur: 2.5
             },
-            // Tree 6: Alchemist Lab
+            // Tree 6: Badger Barista
             {
               id: 'double-corked',
               tree: 'alchemist',
               tier: 1,
               code: 'CRK',
-              name: 'Double-Corked',
+              name: 'Extra-Large Thermos',
               cost: 260,
               maxRank: 15,
               costGrowth: 1.22,
-              flavor: 'Twice the cork, twice the questionable fumes.',
-              effect: 'Alchemist effects last +0.5s longer/rank & boost haste buff +5%/rank (soft-cap +85%).',
+              flavor: 'Twice the caffeine, zero decaf in the entire forest.',
+              effect: 'Barista effects last +0.5s longer/rank & boost haste buff +5%/rank (soft-cap +85%).',
               baseBonusDur: 1.5,
               durPerRank: 0.5,
               buffPerRank: 0.05
@@ -7434,12 +7434,12 @@
               tree: 'alchemist',
               tier: 1,
               code: 'COR',
-              name: 'Corrosive Mix',
+              name: 'Over-Extracted Brew',
               cost: 240,
               maxRank: 999,
               costGrowth: 1.24,
-              flavor: 'Melts iron, leather, and most royal dinnerware.',
-              effect: 'Acid flasks deal 1.25^rank exponential DMG & shred extra armor (cap -65%).',
+              flavor: 'So bitter it dissolves chainmail and morning grumpiness.',
+              effect: 'Dark-roast splashes deal 1.25^rank exponential DMG & shred extra armor (cap -65%).',
               dmgMultBase: 1.25,
               shredPerRank: 0.05,
               shredBonusCap: 0.40
@@ -7449,12 +7449,12 @@
               tree: 'alchemist',
               tier: 2,
               code: 'CRG',
-              name: 'Liquid Courage',
+              name: 'Jittery Crit-Shots',
               cost: 660,
               maxRank: 15,
               costGrowth: 1.24,
-              flavor: 'Tastes like lime soda and reckless optimism.',
-              effect: 'Alchemist haste buffs grant affected towers +6% crit chance per rank.',
+              flavor: 'Tastes like burnt hazelnut and reckless optimism.',
+              effect: 'Barista haste buffs grant affected towers +6% crit chance per rank.',
               critPerRank: 0.06
             },
             {
@@ -7462,11 +7462,11 @@
               tree: 'alchemist',
               tier: 2,
               code: 'SPB',
-              name: 'Splash Brew',
+              name: 'Round for the Table',
               cost: 600,
               maxRank: 5,
               costGrowth: 1.30,
-              flavor: 'Overspray is a feature, not a lab violation.',
+              flavor: 'Free refills are a feature, not a health-code violation.',
               effect: 'Haste Elixir buffs +1 additional nearest tower per rank (up to all 6 slots at R5).',
               baseTargets: 1,
               maxTargets: 6
@@ -7476,11 +7476,11 @@
               tree: 'alchemist',
               tier: 3,
               code: 'KEG',
-              name: "Philosopher's Keg",
+              name: 'Bottomless Cold-Brew Keg',
               cost: 1450,
               maxRank: 5,
               costGrowth: 1.35,
-              flavor: 'Two taps, zero safety goggles.',
+              flavor: 'Two taps, zero sleep, maximum woodland productivity.',
               effect: 'Fires both Acid Flask + Haste Elixir every 4 -> 3 -> 2 -> 1 shots (R5 boosts haste).',
               fallbackHaste: 0.20,
               fallbackHastePerRank: 0.08,
@@ -10217,13 +10217,13 @@
             case 'double-corked':
               return '+' + eff.bonusDur.toFixed(1) + 's dur & +' + Math.round(eff.bonusBuff * 100) + '% haste (85% cap)';
             case 'corrosive-mix':
-              return formatMultShort(eff.dmgMult) + ' Acid DMG & -' + Math.round(eff.bonusShred * 100) + '% shred (65% cap)';
+              return formatMultShort(eff.dmgMult) + ' Roast DMG & -' + Math.round(eff.bonusShred * 100) + '% shred (65% cap)';
             case 'liquid-courage':
               return '+' + Math.round(eff.critBonus * 100) + '% Haste Crit Chance';
             case 'splash-brew':
               return 'Buffs ' + eff.buffTargets + ' tower' + (eff.buffTargets === 1 ? '' : 's');
             case 'philosophers-keg':
-              return (eff.everyN === 1 ? 'Every shot' : ('Every ' + eff.everyN + ' shots')) + ' Acid+Haste (+' + Math.round(eff.fallbackHaste * 100) + '%)';
+              return (eff.everyN === 1 ? 'Every shot' : ('Every ' + eff.everyN + ' shots')) + ' Roast+Haste (+' + Math.round(eff.fallbackHaste * 100) + '%)';
             case 'barbed-tips':
               return formatMultShort(eff.dmgMult) + ' Ballista DMG';
             case 'quick-crank':
@@ -12944,7 +12944,7 @@
               adj.hasteCrit = courageEff ? Math.max(adj.hasteCrit || 0, courageEff.critBonus) : (adj.hasteCrit || 0);
               spawnParticles(adjSlot.x, adjSlot.y - 18, '#86efac', 7, 'spark', 0.65);
               spawnParticles(adjSlot.x, adjSlot.y - 22, '#fde047', 4, 'spark', 0.55);
-              addFloatText(adjSlot.x, adjSlot.y - 26, isKegProc ? 'KEG HASTE!' : 'HASTE!', '#86efac', false);
+              addFloatText(adjSlot.x, adjSlot.y - 26, isKegProc ? 'KEG HASTE!' : 'ESPRESSO!', isKegProc ? '#fde047' : '#86efac', false);
             }
           }
 
@@ -20864,29 +20864,45 @@
               p(8, 8, 8, 8, PAL.ink); p(9, 9, 6, 6, '#a5f3fc'); p(10, 10, 4, 4, PAL.white);
               break;
             case 'double-corked':
-              p(8, 3, 8, 4, PAL.ink); p(9, 4, 2, 3, '#d6b272'); p(13, 4, 2, 3, '#d6b272');
-              p(6, 8, 12, 12, PAL.ink); p(7, 9, 10, 10, '#4ade80');
-              p(8, 10, 3, 6, '#bbf7d0');
+              // Tall insulated thermos with gold band & steam wisp
+              p(7, 2, 10, 4, PAL.ink); p(8, 3, 8, 2, '#92400e');
+              p(6, 5, 12, 16, PAL.ink); p(7, 6, 10, 14, '#cbd5e1');
+              p(8, 7, 3, 12, '#f8fafc');
+              p(7, 11, 10, 3, PAL.goldMid); p(8, 12, 8, 1, PAL.goldLit);
+              p(18, 3, 2, 2, '#fef3c7'); p(19, 6, 2, 2, '#86efac');
               break;
             case 'corrosive-mix':
-              p(9, 4, 6, 4, PAL.ink); p(10, 5, 4, 3, PAL.stoneHi);
-              p(5, 9, 14, 11, PAL.ink); p(6, 10, 12, 9, '#22c55e');
-              p(8, 12, 3, 3, '#bef264'); p(13, 14, 3, 3, '#ecfccb');
+              // Bubbling dark-roast mug (fallback when badger sprite unavailable)
+              p(4, 8, 12, 12, PAL.ink); p(5, 9, 10, 10, '#f8fafc');
+              p(15, 10, 5, 7, PAL.ink); p(16, 11, 3, 5, '#cbd5e1'); p(16, 12, 2, 3, PAL.ink);
+              p(5, 9, 10, 3, '#451a03'); p(6, 9, 8, 2, '#84cc16');
+              p(7, 5, 3, 3, PAL.ink); p(8, 6, 1, 1, '#bef264');
+              p(11, 3, 4, 4, PAL.ink); p(12, 4, 2, 2, '#fef3c7');
               break;
             case 'liquid-courage':
-              p(9, 4, 6, 4, PAL.ink); p(10, 5, 4, 3, PAL.goldLit);
-              p(6, 8, 12, 12, PAL.ink); p(7, 9, 10, 10, '#84cc16');
-              p(10, 11, 4, 6, PAL.goldLit); p(9, 13, 6, 2, PAL.goldLit);
+              // Sparkling espresso cup + golden crit glints
+              p(4, 17, 16, 3, PAL.ink); p(5, 18, 14, 1, '#e2e8f0');
+              p(6, 9, 11, 9, PAL.ink); p(7, 10, 9, 7, '#f8fafc');
+              p(16, 11, 4, 5, PAL.ink); p(17, 12, 2, 3, '#cbd5e1');
+              p(7, 10, 9, 2, '#78350f'); p(8, 10, 6, 1, '#d97706');
+              p(5, 4, 3, 3, '#fde047'); p(14, 3, 4, 4, '#fef08a'); p(10, 6, 2, 2, PAL.white);
               break;
             case 'splash-brew':
-              p(4, 8, 7, 11, PAL.ink); p(5, 9, 5, 9, '#4ade80'); p(6, 6, 3, 3, PAL.stoneHi);
-              p(13, 8, 7, 11, PAL.ink); p(14, 9, 5, 9, '#86efac'); p(15, 6, 3, 3, PAL.stoneHi);
-              p(10, 4, 4, 3, '#bbf7d0');
+              // Wooden tray of 3 mini espresso cups
+              p(2, 15, 20, 4, PAL.ink); p(3, 16, 18, 2, PAL.woodMid);
+              p(4, 10, 5, 6, PAL.ink); p(5, 11, 3, 4, '#f8fafc'); p(5, 11, 3, 1, '#78350f');
+              p(10, 9, 5, 7, PAL.ink); p(11, 10, 3, 5, '#f8fafc'); p(11, 10, 3, 1, '#78350f');
+              p(16, 10, 5, 6, PAL.ink); p(17, 11, 3, 4, '#f8fafc'); p(17, 11, 3, 1, '#78350f');
+              p(6, 6, 2, 2, '#fef3c7'); p(12, 5, 2, 2, '#fde047'); p(18, 6, 2, 2, '#86efac');
               break;
             case 'philosophers-keg':
-              p(5, 5, 14, 14, PAL.ink); p(6, 6, 12, 12, PAL.woodMid);
+              // Copper cold-brew keg with dual taps (fallback when badger sprite unavailable)
+              p(5, 5, 14, 14, PAL.ink); p(6, 6, 12, 12, '#b45309');
+              p(7, 7, 4, 10, '#d97706');
               p(6, 9, 12, 2, PAL.goldMid); p(6, 14, 12, 2, PAL.goldMid);
-              p(3, 11, 3, 3, '#4ade80'); p(18, 11, 3, 3, '#fde047');
+              p(2, 11, 4, 3, PAL.ink); p(3, 12, 2, 1, '#84cc16');
+              p(18, 11, 4, 3, PAL.ink); p(19, 12, 2, 1, '#fde047');
+              p(10, 2, 4, 3, '#fef3c7');
               break;
             case 'barbed-tips':
               p(4, 11, 13, 2, PAL.woodLit);
