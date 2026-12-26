@@ -7700,6 +7700,8 @@
         var _boundsScratchCanvas = null;
         var _enemyTintCanvas = null;
         var _enemyTintCtx = null;
+        var _outlineScratchCanvas = null;
+        var _outlineScratchCtx = null;
 
         function computeSpriteBounds(img) {
           var nw = img.naturalWidth;
@@ -17519,35 +17521,24 @@
 
           var towerSpriteEntry = getLoadedTowerSpriteEntry(tower.type, lvl);
           var towerSprite = towerSpriteEntry ? towerSpriteEntry.img : null;
-          var perchIdleEntry = tower.type === 'archer' ? getLoadedSongbirdSpriteEntry('perchIdle', lvl) : null;
-          var usePerchAnim = Boolean(
-            tower.type === 'archer' &&
-            perchIdleEntry &&
-            !isSimPaused() &&
-            !(tower.silenceTimer > 0)
-          );
 
-          if (tower.type === 'archer' && (usePerchAnim || towerSprite)) {
-            c.imageSmoothingEnabled = false;
-            var perchImg = usePerchAnim ? perchIdleEntry.img : towerSprite;
-            var perchFrames = usePerchAnim ? SONGBIRD_SPRITE_META.perchIdleFrames : 1;
-            var pfw = Math.max(1, Math.floor(perchImg.naturalWidth / perchFrames));
-            var pfh = perchImg.naturalHeight;
-            var pFrame = usePerchAnim ? (Math.floor(anim.time * 4.5 + slotIdx * 1.3) % perchFrames) : 0;
-            var pSrcX = pFrame * pfw;
+          if (tower.type === 'archer' && towerSprite) {
+            // Static grounded wooden perch: zero idle strip cycling, bounce, wobble, or recoil shift
+            var pfw = towerSprite.naturalWidth;
+            var pfh = towerSprite.naturalHeight;
             var pb = (towerSpriteEntry && towerSpriteEntry.bounds) ? towerSpriteEntry.bounds : { x: 0, y: 0, w: pfw, h: pfh };
             var pBottom = Math.max(1, pb.y + pb.h);
             if (slot.zone === 'wall') {
               var pScale = Math.min(17 / Math.max(1, pb.w), 26 / Math.max(1, pb.h));
               var pdw = Math.max(1, Math.round(pfw * pScale));
               var pdh = Math.max(1, Math.round(pfh * pScale));
-              var pdx = Math.round(sx - pdw * 0.5 - rec);
+              var pdx = Math.round(sx - pdw * 0.5);
               var pdy = Math.round(sy - 1 - Math.round(pBottom * pScale));
-              c.drawImage(perchImg, pSrcX, 0, pfw, pfh, pdx, pdy, pdw, pdh);
+              drawOutlinedSprite(c, towerSprite, 0, 0, pfw, pfh, pdx, pdy, pdw, pdh, false);
             } else {
-              var ldx = Math.round(sx - Math.floor(pfw / 2) - rec);
+              var ldx = Math.round(sx - Math.floor(pfw / 2));
               var ldy = Math.round(sy - pBottom);
-              c.drawImage(perchImg, pSrcX, 0, pfw, pfh, ldx, ldy, pfw, pfh);
+              drawOutlinedSprite(c, towerSprite, 0, 0, pfw, pfh, ldx, ldy, pfw, pfh, false);
             }
           } else if (towerSprite) {
             c.imageSmoothingEnabled = false;
@@ -17764,6 +17755,64 @@
           }
         }
 
+        function drawOutlinedSprite(c, img, srcX, srcY, srcW, srcH, dx, dy, dw, dh, flipX) {
+          var idw = Math.max(1, Math.round(dw));
+          var idh = Math.max(1, Math.round(dh));
+          var idx = Math.round(dx);
+          var idy = Math.round(dy);
+          if (!_outlineScratchCanvas) {
+            _outlineScratchCanvas = document.createElement('canvas');
+            _outlineScratchCtx = _outlineScratchCanvas.getContext('2d');
+          }
+          if (!_outlineScratchCtx) {
+            c.save();
+            c.imageSmoothingEnabled = false;
+            if (flipX) {
+              c.translate(idx + idw, idy);
+              c.scale(-1, 1);
+              c.drawImage(img, srcX, srcY, srcW, srcH, 0, 0, idw, idh);
+            } else {
+              c.drawImage(img, srcX, srcY, srcW, srcH, idx, idy, idw, idh);
+            }
+            c.restore();
+            return;
+          }
+          if (_outlineScratchCanvas.width !== idw || _outlineScratchCanvas.height !== idh) {
+            _outlineScratchCanvas.width = idw;
+            _outlineScratchCanvas.height = idh;
+          }
+          var sctx = _outlineScratchCtx;
+          sctx.save();
+          sctx.imageSmoothingEnabled = false;
+          sctx.globalCompositeOperation = 'source-over';
+          sctx.clearRect(0, 0, idw, idh);
+          if (flipX) {
+            sctx.translate(idw, 0);
+            sctx.scale(-1, 1);
+          }
+          sctx.drawImage(img, srcX, srcY, srcW, srcH, 0, 0, idw, idh);
+          sctx.globalCompositeOperation = 'source-atop';
+          sctx.fillStyle = PAL.ink;
+          sctx.fillRect(0, 0, idw, idh);
+          sctx.restore();
+
+          c.save();
+          c.imageSmoothingEnabled = false;
+          // Continuous 1px #14161f outer outline at integer cardinal offsets behind sprite
+          c.drawImage(_outlineScratchCanvas, idx - 1, idy);
+          c.drawImage(_outlineScratchCanvas, idx + 1, idy);
+          c.drawImage(_outlineScratchCanvas, idx, idy - 1);
+          c.drawImage(_outlineScratchCanvas, idx, idy + 1);
+          if (flipX) {
+            c.translate(idx + idw, idy);
+            c.scale(-1, 1);
+            c.drawImage(img, srcX, srcY, srcW, srcH, 0, 0, idw, idh);
+          } else {
+            c.drawImage(img, srcX, srcY, srcW, srcH, idx, idy, idw, idh);
+          }
+          c.restore();
+        }
+
         function drawSongbirdFrame(c, entry, frameCount, frameIdx, cx, cy, drawSize, facingDir, fallbackLvl) {
           var dx = Math.round(cx);
           var dy = Math.round(cy);
@@ -17771,13 +17820,9 @@
             var fw = Math.max(1, Math.floor(entry.img.naturalWidth / frameCount));
             var fh = entry.img.naturalHeight;
             var safeIdx = ((frameIdx % frameCount) + frameCount) % frameCount;
-            var half = Math.floor(drawSize * 0.5);
-            c.save();
-            c.imageSmoothingEnabled = false;
-            c.translate(dx, dy);
-            if (facingDir < 0) c.scale(-1, 1);
-            c.drawImage(entry.img, safeIdx * fw, 0, fw, fh, -half, -half, drawSize, drawSize);
-            c.restore();
+            var size = Math.max(1, Math.round(drawSize));
+            var half = Math.floor(size * 0.5);
+            drawOutlinedSprite(c, entry.img, safeIdx * fw, 0, fw, fh, dx - half, dy - half, size, size, facingDir < 0);
             return;
           }
           // Procedural crisp 1px-outlined fallback bird if PNG fails to load
@@ -17804,7 +17849,7 @@
             var basePxX = wxToPx(slot.x);
             var perchTopY = slot.zone === 'wall' ? (BUF_GY - 25) : (BUF_GY - 34 - lvl * 2);
             var birdEntry = getLoadedSongbirdSpriteEntry('birdAmbient', lvl);
-            var drawSize = lvl >= 3 ? 15 : 14;
+            var drawSize = lvl >= 3 ? 11 : 10;
             for (var bi = 0; bi < birdCount; bi++) {
               var seed = i * 2.17 + bi * 3.14;
               var t = paused || silenced ? 0 : anim.time;
@@ -17819,7 +17864,7 @@
               } else {
                 frameIdx = flapCycle[Math.floor(t * 8.5 + i * 2 + bi * 3) % flapCycle.length];
               }
-              drawSongbirdFrame(c, birdEntry, SONGBIRD_SPRITE_META.birdAmbientFrames, frameIdx, basePxX + ox, perchTopY + oy, drawSize, dir, lvl);
+              drawSongbirdFrame(c, birdEntry, SONGBIRD_SPRITE_META.birdAmbientFrames, frameIdx, Math.round(basePxX + ox), Math.round(perchTopY + oy), drawSize, dir, lvl);
             }
           }
         }
@@ -17837,8 +17882,8 @@
               var ru = Math.min(0.999, bird.t / Math.max(0.01, bird.returnDur));
               frameIdx = ru < 0.28 ? 4 : (ru < 0.56 ? 5 : (1 + (Math.floor(bird.t * 14) % 2))); // recoil -> return -> flap
             }
-            var drawSize = bird.lvl >= 3 ? 19 : 17;
-            drawSongbirdFrame(c, atkEntry, SONGBIRD_SPRITE_META.birdAttackFrames, frameIdx, wxToPx(bird.x), wyToPx(bird.y), drawSize, bird.dir, bird.lvl);
+            var drawSize = bird.lvl >= 3 ? 13 : 12;
+            drawSongbirdFrame(c, atkEntry, SONGBIRD_SPRITE_META.birdAttackFrames, frameIdx, Math.round(wxToPx(bird.x)), Math.round(wyToPx(bird.y)), drawSize, bird.dir, bird.lvl);
           }
         }
 
@@ -18240,30 +18285,31 @@
                 var spFrame = Math.floor(anim.time * 14 + (proj.x * 0.04)) % SONGBIRD_SPRITE_META.projectileFrames;
                 var spSize = proj.mutated50 ? 14 : 11;
                 var spHalf = Math.floor(spSize * 0.5);
+                var pxi = Math.round(px);
+                var pyi = Math.round(py);
                 // Subtle golden glint/sparkle trail
-                var gtX = Math.round(px - ux * 4);
-                var gtY = Math.round(py - uy * 4);
+                var gtX = Math.round(pxi - ux * 4);
+                var gtY = Math.round(pyi - uy * 4);
                 pxRect(pxCtx, gtX, gtY, 2, 1, '#fde047');
-                if (Math.floor(anim.time * 18 + px) % 2 === 0) {
-                  pxRect(pxCtx, Math.round(px - ux * 6), Math.round(py - uy * 6) - 1, 1, 1, '#fef9c3');
+                if (Math.floor(anim.time * 18 + pxi) % 2 === 0) {
+                  pxRect(pxCtx, Math.round(pxi - ux * 6), Math.round(pyi - uy * 6) - 1, 1, 1, '#fef9c3');
                 }
                 if (proj.mutated50) {
                   // Rank 50+ Mutation: Radiant golden feather-beam & sparkle aura around the dropped payload
-                  var gTailX = Math.round(px - ux * 5);
-                  var gTailY = Math.round(py - uy * 5);
+                  var gTailX = Math.round(pxi - ux * 5);
+                  var gTailY = Math.round(pyi - uy * 5);
                   pxRect(pxCtx, gTailX - 1, gTailY, 3, 2, '#f59e0b');
-                  pxRect(pxCtx, px - spHalf - 1, py, spSize + 2, 1, '#fde047');
-                  pxRect(pxCtx, px, py - spHalf - 1, 1, spSize + 2, '#fde047');
-                  if (Math.floor(anim.time * 22 + px) % 2 === 0) {
-                    pxRect(pxCtx, px - spHalf, py - spHalf, 1, 1, PAL.white);
-                    pxRect(pxCtx, px + spHalf, py + spHalf, 1, 1, '#fef08a');
+                  pxRect(pxCtx, pxi - spHalf - 1, pyi, spSize + 2, 1, '#fde047');
+                  pxRect(pxCtx, pxi, pyi - spHalf - 1, 1, spSize + 2, '#fde047');
+                  if (Math.floor(anim.time * 22 + pxi) % 2 === 0) {
+                    pxRect(pxCtx, pxi - spHalf, pyi - spHalf, 1, 1, PAL.white);
+                    pxRect(pxCtx, pxi + spHalf, pyi + spHalf, 1, 1, '#fef08a');
                   } else {
-                    pxRect(pxCtx, px + spHalf, py - spHalf, 1, 1, PAL.white);
-                    pxRect(pxCtx, px - spHalf, py + spHalf, 1, 1, '#fef08a');
+                    pxRect(pxCtx, pxi + spHalf, pyi - spHalf, 1, 1, PAL.white);
+                    pxRect(pxCtx, pxi - spHalf, pyi + spHalf, 1, 1, '#fef08a');
                   }
                 }
-                pxCtx.imageSmoothingEnabled = false;
-                pxCtx.drawImage(sbProjEntry.img, spFrame * spw, 0, spw, sph, px - spHalf, py - spHalf, spSize, spSize);
+                drawOutlinedSprite(pxCtx, sbProjEntry.img, spFrame * spw, 0, spw, sph, pxi - spHalf, pyi - spHalf, spSize, spSize, false);
               } else if (proj.mutated50) {
                 // Rank 50+ Mutation fallback: Glowing golden feather-beam bolt with tiny sparkle trail
                 var gTipX = Math.round(px + ux * 3);
