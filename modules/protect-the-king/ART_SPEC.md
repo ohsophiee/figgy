@@ -1,0 +1,127 @@
+# ART_SPEC.md — Protect the King
+
+## 1. Canvas, Framing & Rendering Rules
+- **Base Pixel Buffer:** Low-resolution offscreen buffer (currently `360×220`, `groundY = 176`), rendered onto the full-viewport canvas with `imageSmoothingEnabled = false` and `image-rendering: pixelated`.
+- **Viewport Seam Rule:** Extend sky gradient, twinkling stars, horizontal sky bands, and deep earth bands seamlessly to cover tall, square, and ultrawide tiles with zero hard black letterboxing seams. On the left side, extend the stronghold Keep flush to `x = 0` inside `pxCanvas` (no left outer ink border) and draw a matching wall/parapet/foundation continuation from `x = 0` to `sx + 2` whenever `sx > 0` so the castle continues off-screen left at every aspect ratio (wing hills render on the right side only).
+- **Static Camera:** No zoom, wheel-zoom, or drag-to-pan. Anchor the stronghold, grounded tower pads, and enemies cleanly to the ground line (`BUF_GY`).
+- **Pixel Craft:** Integer coordinates only, crisp 1px `#14161f` outlines where helpful, flat 2–3 tone shading, and low-alpha stepped torchlight pools (no soft blurs on pixel layers).
+- **UI Chrome:** Softly rounded (`10–12px`) low-glare dark panels inside the game frame (no top/bottom module strips). Keep speech bubbles, floating combat text, HP bar, and wave banners crisp in screen space.
+
+## 2. Twilight Palette (Core Reference)
+- **Sky / Atmosphere:** `#070b18` (upper zenith) → `#0b1122` (deep starry indigo) → `#1e2348` (midnight indigo) → `#4b3d73` (dusty lavender-violet) → `#8d638c` (muted plum-mauve) → `#c9888d` (dusty rose) → `#e5b09f` (warm peach-rose horizon), rendered via shared 4px stepped `SKY_BANDS` with subtle pixel dithering across both the buffer and ultrawide side wings
+- **Moon / Stars / Milky Way:** `#fff6d6` (cream-ivory highlight) · `#f0dda0` (pale gold midtone) · `#d6be82` (warm shadow/crater flecks) · `#a6b6cf` (dim star) · sparse `#9fb3d9` / `#c8a6d6` diagonal nebula wisp speckles
+- **Clouds / Rolling Hills:** `#524670` / `#695382` (layered cloud undersides/body) · `#c8a0ad` / `#dfb5b8` (warm peach-lilac top rims) · `#9d8fb3` (far rolling hills) · `#6a668d` (mid rolling hills) · `#3f4163` (near rolling hills + sparse pine-tree silhouettes)
+- **Horizon Rule:** Keep the distant horizon uncluttered and minimalistic — gentle rolling hills and sparse pines only (no distant castles, floating islands, or ruins).
+- **Moon Presentation:** `26×28` pixel-art shaded crescent moon at `(274, 30)` with a very faint 3-ring stepped octagonal pixel halo (no soft blur).
+- **Ground:** `#26382f` / `#37523f` (grass edge) · `#4e3929` / `#5a4331` (road) · `#35261c` / `#1f1819` (deep earth)
+- **Wood:** `#4e3929` (dark) / `#7b5b3e` (mid) / `#a67f5a` (light)
+- **Stone:** `#353e4c` (dark) / `#606d7d` (mid) / `#93a2b3` (light) / `#b4c0cf` (highlight)
+- **Iron:** `#242b38` (dark) / `#353e4c` (mid) / `#606d7d` (light)
+- **Accents:** `#f5c94c` (royal gold) / `#ffe89a` (gold lit) / `#f97316` (torch flame) / `#cf6f68` (enemy red) / `#5b9ef0` (royal blue) / `#b68df5` (arcane purple) / `#14161f` (outline)
+
+## 3. Active Folder Layout (`modules/protect-the-king/assets/`)
+All paths are relative (`./assets/...`). Procedural canvas fallbacks stay intact if any PNG fails to load. The live left-side stronghold (unified Keep + elevated royal balcony + connecting curtain + narrow front gatehouse) is currently drawn procedurally in `drawKeepBack()` and `drawFrontWall()` so all 5 tiers frame The King's balcony and leave the grounded `wall-1`/`wall-2` courtyard clear; `wall-lvl0..4.png` are used for `makeTalentIcon()` and `keep-lvl0..4.png` remain preloaded in `WORLD_SPRITE_SOURCES` as reserved assets.
+
+```text
+assets/
+  keep-lvl0.png           # 64×96 — watchtower/stronghold tier 0 (preloaded; live canvas uses procedural Keep)
+  keep-lvl1.png           # 64×96 — reinforced timber bastion tier 1 (preloaded; live canvas uses procedural Keep)
+  keep-lvl2.png           # 64×96 — mortared stone keep tier 2 (preloaded; live canvas uses procedural Keep)
+  keep-lvl3.png           # 64×96 — dark-stone fortress + banner tier 3 (preloaded; live canvas uses procedural Keep)
+  keep-lvl4.png           # 64×96 — iron-trimmed citadel + braziers tier 4 (preloaded; live canvas uses procedural Keep)
+  wall-lvl0.png           # 48×72 — plank barricade tier 0 (wired for makeTalentIcon(); live canvas uses procedural gatehouse)
+  wall-lvl1.png           # 48×72 — timber palisade tier 1 (wired for makeTalentIcon(); live canvas uses procedural gatehouse)
+  wall-lvl2.png           # 48×72 — stone rampart tier 2 (wired for makeTalentIcon(); live canvas uses procedural gatehouse)
+  wall-lvl3.png           # 48×72 — reinforced keep wall + portcullis tier 3 (wired for makeTalentIcon(); live canvas uses procedural gatehouse)
+  wall-lvl4.png           # 48×72 — iron citadel bastion tier 4 (wired for makeTalentIcon(); live canvas uses procedural gatehouse)
+  enemies/
+    idle/                 # 10 left-facing native-size transparent PNGs (wired in drawEnemies() & drawBossIntro())
+      squirrel.png              # 14×11 — footman (Squirrel)
+      zippy_squirrel.png        # 11×8  — runner (Zippy Squirrel)
+      springy_squirrel.png      # 13×10 — hopper (Springy Squirrel)
+      tunnel_squirrel.png       # 14×11 — burrower (Tunnel Squirrel)
+      pine_cone_sapper.png      # 14×12 — sapper (Pine-Cone Sapper)
+      acorn_shell_squirrel.png  # 18×14 — shielder (Acorn-Shell Squirrel)
+      acrobat_squirrel.png      # 18×11 — swooper (Acrobat Squirrel)
+      flying_squirrel.png       # 21×13 — ram (Flying Squirrel)
+      chonky_squirrel.png       # 22×18 — brute (Chonky Squirrel)
+      mega_squirrel.png         # 36×30 — boss (Mega Squirrel)
+    animations/           # 10 matching 4-frame horizontal strips (4× frame width, left-to-right, transparent RGBA)
+      squirrel.png              # 56×11 strip
+      zippy_squirrel.png        # 44×8  strip
+      springy_squirrel.png      # 52×10 strip
+      tunnel_squirrel.png       # 56×11 strip
+      pine_cone_sapper.png      # 56×12 strip
+      acorn_shell_squirrel.png  # 72×14 strip
+      acrobat_squirrel.png      # 72×11 strip
+      flying_squirrel.png       # 84×13 strip
+      chonky_squirrel.png       # 88×18 strip
+      mega_squirrel.png         # 144×30 strip
+  king/
+    base.png              # 24×28 — right-facing, uncrowned base The King (wired)
+  towers/                 # All 6 tower types × 4 levels, 32×48 transparent PNGs (wired)
+    alchemist-lvl1.png .. alchemist-lvl4.png
+    archer-lvl1.png    .. archer-lvl4.png
+    ballista-lvl1.png  .. ballista-lvl4.png
+    frost-lvl1.png     .. frost-lvl4.png
+    mortar-lvl1.png    .. mortar-lvl4.png
+    tar-lvl1.png       .. tar-lvl4.png
+```
+
+## 4. Layout, Layering & Projectile Conventions
+- **The King:** Right-facing, uncrowned, natural goose base sprite (`assets/king/base.png`, `24×28`) standing on the elevated royal balcony overlooking the lane, with per-weapon goofy attack animations (`kingAnimTimer` / `kingAnimType`) drawn in `drawKingPixel()`.
+- **Escalating Pixel Crown Stack (`drawPrestigeCrownStack()` in `drawKingPixel()`):** Stacked cleanly above the King's current Wardrobe headwear (with Treasury's miniature `second-crown` stacked on top of the prestige spire), rendered in both the live canvas, Boss `VS.` intro, Wardrobe preview, and the **Crown** shop tab live pedestal:
+  - `P0`: Uncrowned / equipped Wardrobe hat only.
+  - `P1` (*Slightly-Too-Big*): Crooked oversized gold crown with `+1` wobble pixel.
+  - `P2` (*Double-Decker Monarch*): 2 stacked golden crowns bobbing gently.
+  - `P3` (*Triple-Tier Bread Pope*): Tall 3-tier jeweled golden tower.
+  - `P4` (*Chandelier Royalty*): Wide crown studded with blinking ruby (`#ef4444`), emerald (`#34d399`), and sapphire (`#38bdf8`) pixels.
+  - `P5` (*Gravity-Defying Spire*): Tall swaying multi-segment golden spire rising into the twilight sky band.
+  - `P6–P9` (*Orbiting Mini-Crowns*): Tall royal spire with `P - 4` tiny golden `5×3` mini-crowns orbiting smoothly in a 2.5D ellipse (back-half dimmed behind spire, front-half bright in front).
+  - `P10+` (*Cosmic Bread-Emperor*): Radiant soft-stepped gold/cyan pixel halo (no soft blur), twilight sky aurora, orbiting golden toast, diamond-tipped gold/cyan spire growing taller every `+5` prestiges, and orbiting mini-crowns + tiny yellow rubber ducks.
+  - **P1–P15+ Spectacle & Props (`CONFIG.prestigeRewards`):** `P2` crimson velvet balcony drapes & gold tassels, `P3` parapet Honk Choir backup geese, `P4` falling golden sky flecks, `P5` Keep rocket thrusters + exhaust puffs, `P6` translucent golden Satellite Echo-Goose, `P7` flipping front-gate lawn sign (`"NO SQUIRRELS"` / `"BRING GOLD"`), `P8` twin cyan/gold lane-piercing laser eye beams (`ZAP!`), `P9` parachuting yellow rubber ducks, `P12` glowing Hover-Throne & golden wings on Rank 25+ towers, `P15+` extra chaos orbitals per Prestige past P14.
+  - **Speech Bubble Clamping:** `drawSpeechBubbleScreen()` offsets vertically for crown height and shifts cleanly beside tall spires when approaching the top viewport margin so text never overlaps crowns or clips off-screen.
+- **Comedy-Visual Guardrails:**
+  - Milestone mutations (stacked Prestige crowns, trophy plaques, Rank 50+ goofy projectiles, Honk Choir, rocket thrusters, Rank 25+ wings) must preserve crisp `1px #14161f` outlines, integer-snapped pixel coordinates, and `imageSmoothingEnabled = false`.
+  - Keep gag overlays visually loud without blocking the playable road lane, enemy HP bars, or top HUD; clamp speech bubbles safely around tall crowns/parapet extras.
+- **Infinite Rank & Multi-Rank UI Badges:** Tower, King Weapon, and Wall cards display compact-notation stats (`K`/`M`/`B`/`T`/`Qa`/`Qi`) and tier-colored rank badges (Wood `R1`, Bronze `R10`, Silver `R25`, Gold `R50`, Cyan `R100`, Cosmic `R200+`) alongside `x1`/`x10`/`x25`/`MAX` bulk buy and `★ Auto` AFK pinning controls.
+- **Royal Arsenal Projectiles (11 Distinct Pixel-Art Styles — 8 Core + 3 Secret Prestige):**
+  - `butter-knife`: Spinning silver butter knife blade + flying yellow butter pat particles.
+  - `honk-megaphone`: Expanding concentric golden sound rings + crisp floating `"HONK!"` text.
+  - `bread-slingshot`: Tumbling pixel bread loaf exploding into toast crumbs on hit.
+  - `chaos-bell`: Drifting golden pixel music notes + `"CLANG!"` AoE shockwave.
+  - `baguette-launcher`: Long flying pixel baguette trailing puff clouds and shattering into golden crust sparks (triggers `TOASTED!` `+40%` burst on `inTar` enemies).
+  - `plunger-crossbow`: Red rubber plunger with wooden handle that sticks visibly onto the enemy's head (`plungerTimer`).
+  - `rubber-duck-trebuchet`: Chunky bright yellow pixel rubber duck spinning end-over-end in a tall arc, detonating into confetti sparks + `"SQUEAK!"` text (triggers `GLACIAL QUACK!` `+35%` AoE on chilled/frozen enemies).
+  - `royal-rake`: Spinning garden rake bouncing across enemies, kicking up green grass tufts and occasionally popping `"PEACE WAS NEVER AN OPTION"`.
+  - `yeet-a-goose` (*Secret P2*, `???` silhouette until unlocked): Furious flapping smaller white goose piercing down the lane (`SLAP!` + white feather bursts).
+  - `orbital-toast` (*Secret P4*, `???` silhouette until unlocked): Thick vertical glowing golden sky toaster beam scorching the target cluster (`DING!`), leaving a brief charred toast ground patch (triggers `TOASTED!` on `inTar` enemies).
+  - `destiny-cart` (*Secret P6*, `???` silhouette until unlocked): Glittering golden grocery cart rolling along the entire road (`pierce: 99`, knockback + golden sparks), bowling over the wave like pins.
+- **Rank 50+ Absurd Tower Projectile Mutations (Purely Visual, Zero Math Change):**
+  - `archer`: Glowing golden feather-beam bolts with tiny sparkle trails.
+  - `mortar`: Giant flaming pixel bowling balls with 3 finger holes & fire trails (also triggers `GLACIAL QUACK!` on chilled/frozen enemies).
+  - `frost`: Tumbling miniature pixel refrigerators with freezer seams & frost puffs.
+  - `ballista`: Spinning wooden park benches with iron armrests.
+  - `alchemist`: Bright neon lime radioactive fizz clouds (`#84cc16`/`#bef264`).
+  - `tar`: Bubbling volcano-gold lava slicks (stacks cleanly with `Solid Gold Moat`).
+- **Clickable Sky Event Piñatas (`drawSkyEvents()`):** All 14 upper-sky Easter eggs — 9 standard (`planet`, `satellite`, `comet`, `ufo`, `rocket`, `goose`, `duck`, `bread`, `plunger`) plus **5 ultra-rare low-weight pixel flybys** (`toaster` with flapping bread wings, `rainbow-goose` with a stepped pastel-twilight rainbow trail, `death-walnut` with a glowing green eye, spinning `flamingo`, and steaming porcelain `teacup`) — emit a subtle pulsing `#ffe89a`/`#ffffff` sparkle glint and burst into rainbow/gold confetti on click/tap for `10×` wave gold + `10s` of `+30%` Haste + a Goose King quip.
+- **Physical Keep Trophy Plaques & Easter-Egg Scenery Details:**
+  - **Keep Plaques (`drawKeepBack()`):** Up to 12 tiny `2×2`/`3×3` bronze (`#cd7f32`), gold (`#f5c94c`), and cyan (`#38bdf8`) pixel plaques with `#14161f` outlines stud the Keep facade as Royal Trophies unlock.
+  - **Interactive Scenery VFX:** Clicking the Crescent Moon wobbles/glints it and triggers a pixel wink on the 5th click; clicking the Front Gate Torch 3× extinguishes its flame and torchlight pool for `4s` with a rising grey smoke pixel; rapid-poking the Goose King flashes his beak bright `#ef4444` red; `HONK` / Konami rains stepped rainbow pixel feathers with a `#fde047` shockwave ring; 12–4 AM paused play floats tiny `#c7d2fe` pixel `Z`s above the King.
+  - **Courtyard Cameos (`drawCameos()`):** Transient 1px-outlined pixel critters — `baguette-snail` along the grass edge, `crown-duck` waddling along the near hill crest, and `coin-raccoon` sneaking near the road clutching a flashing gold pixel.
+- **Procedural Comedy Enemies & Wanted Posters Bestiary (22 Total Enemies — 10 Core Squirrels + 8 Comedy Enemies + 4 Rotating Milestone Bosses):**
+  - Alongside the 10 core PNG-sheet squirrels below, 8 procedural pixel comedy enemies (`trenchcoat`, `skater`, `balloonist`, `bard`, `cart-rush`, `raccoon-tank`, `traitor-goose`, `drone`) and 4 rotating milestone bosses (`birdfeeder-mech`, `hoa-president`, `roomba-bear`, `biblically-accurate-squirrel`) render with crisp 1px `#14161f` outlines, dynamic `VS.` boss intros, and a twilight **Wanted Posters** Bestiary modal showing silhouettes (`???`) until sighted.
+- **Enemy Sprites (PNG Sheets + `ENEMY_SPRITES` Fallback — Left-Facing Squirrel Army, 10 types, 1px `#14161f` outlines):**
+  - Preloaded via `ENEMY_SPRITE_SOURCES` from `./assets/enemies/idle/<file>` (single native-size frame) and `./assets/enemies/animations/<file>` (4-frame horizontal strip, left-to-right, exact native cell height & `4×` frame width; no extra transparent padding).
+  - `drawEnemies()` renders the active strip frame (driven by `mob.bobPhase`) when moving and not frozen/stunned, `idle/` when stopped/frozen/stunned, `BURROW_MOUND_SPRITE` while `mob.burrowed === true`, and `ENEMY_SPRITES[mob.type]` if PNGs fail to load. Sprites are bottom-center anchored at `(wxToPx(mob.x), baseY)` with `imageSmoothingEnabled = false` and tinted cleanly via an offscreen `source-atop` scratch canvas (silhouette-only hit flash/chill/freeze/slow).
+  - `drawBossIntro()` uses `./assets/enemies/idle/mega_squirrel.png` at crisp integer nearest-neighbor scale with `ENEMY_SPRITES.boss` fallback.
+  - `footman` (**Squirrel**): `14×11` (`radius: 13`, `march`) russet-brown park squirrel with curled bushy tail and cream belly.
+  - `runner` (**Zippy Squirrel**): `11×8` (`radius: 10`, `march`) compact golden-tan speed squirrel.
+  - `brute` (**Chonky Squirrel**): `22×18` (`radius: 18`, `march`) bulky gray/taupe tank squirrel with oversized fluffy tail.
+  - `ram` (**Flying Squirrel**): `21×13` (`radius: 17`, `glide`, `flying: true`) outstretched gliding squirrel floating ~16–22 world px above ground with a narrow ground shadow anchored to `BUF_GY`.
+  - `boss` (**Mega Squirrel**): `36×30` (`radius: 26`, `march`, `ranged: true`) towering crowned squirrel holding a giant pixel acorn (reused at crisp integer scale in the `VS.` boss intro screen); hurls spinning 6×6 pixel acorns (`#6b4226` cap + `#c9975b` nut) in a parabolic arc at the front wall.
+  - `hopper` (**Springy Squirrel**): `13×10` (`radius: 12`, `hop`) russet-orange squirrel moving in rhythmic parabolic hops (~12 world px peak), vaulting over tar puddles mid-air.
+  - `shielder` (**Acorn-Shell Squirrel**): `18×14` (`radius: 15`, `march`, `armor: 0.42`) dark chestnut squirrel holding a thick gold/tan front acorn-cap shield.
+  - `burrower` (**Tunnel Squirrel**): `14×11` (`radius: 12`, `burrow`) earthy taupe-brown squirrel that moves as a `14×5` rumbling dirt mound (`BURROW_MOUND_SPRITE`) until ~55% of the lane before popping up with a dirt burst.
+  - `swooper` (**Acrobat Squirrel**): `18×11` (`radius: 14`, `swoop`, `flying: true`) teal-tinted gliding squirrel weaving in a wide sine wave (10–34 world px above ground).
+  - `sapper` (**Pine-Cone Sapper**): `14×12` (`radius: 13`, `dash`, `sapper: true`) fiery rust-red squirrel carrying a lit pine-cone bomb with a flickering flame fuse (`#fde047`/`#f97316`), sprinting in dashes to detonate once against the wall.
