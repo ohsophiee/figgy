@@ -1974,6 +1974,123 @@
         color: #b4c0cf;
       }
 
+      .ptk-crown-ladder {
+        padding: 8px 10px;
+        border-radius: 10px;
+        border: 1px solid #353e4c;
+        background: #13192e;
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+      }
+
+      .ptk-crown-ladder-head {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+        font-size: 10.5px;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+        color: #f5c94c;
+      }
+
+      .ptk-crown-ladder-count {
+        font-size: 10px;
+        font-weight: 600;
+        color: #93a2b3;
+        text-transform: none;
+        letter-spacing: 0;
+      }
+
+      .ptk-crown-ladder-list {
+        max-height: 164px;
+        overflow-y: auto;
+        display: flex;
+        flex-direction: column;
+        gap: 5px;
+        padding-right: 2px;
+      }
+
+      .ptk-crown-perk {
+        display: flex;
+        align-items: flex-start;
+        gap: 8px;
+        padding: 6px 8px;
+        border-radius: 8px;
+        border: 1px solid #2b3448;
+        background: rgba(15, 21, 40, 0.72);
+      }
+
+      .ptk-crown-perk.is-unlocked {
+        border-color: rgba(63, 185, 80, 0.42);
+        background: rgba(63, 185, 80, 0.08);
+      }
+
+      .ptk-crown-perk.is-mystery {
+        border-style: dashed;
+        border-color: rgba(245, 201, 76, 0.38);
+        background: rgba(245, 201, 76, 0.06);
+      }
+
+      .ptk-crown-perk-badge {
+        flex: 0 0 auto;
+        font-size: 10px;
+        font-weight: 800;
+        padding: 2px 6px;
+        border-radius: 999px;
+        background: #1f293d;
+        color: #cbd5e1;
+        white-space: nowrap;
+      }
+
+      .ptk-crown-perk.is-unlocked .ptk-crown-perk-badge {
+        background: rgba(63, 185, 80, 0.22);
+        color: #86efac;
+        border: 1px solid rgba(63, 185, 80, 0.45);
+      }
+
+      .ptk-crown-perk.is-mystery .ptk-crown-perk-badge {
+        background: rgba(245, 201, 76, 0.16);
+        color: #fef08a;
+        border: 1px solid rgba(245, 201, 76, 0.42);
+      }
+
+      .ptk-crown-perk-body {
+        flex: 1 1 auto;
+        min-width: 0;
+        display: flex;
+        flex-direction: column;
+        gap: 2px;
+      }
+
+      .ptk-crown-perk-name {
+        font-size: 11.5px;
+        font-weight: 700;
+        color: #fef08a;
+        line-height: 1.25;
+      }
+
+      .ptk-crown-perk.is-mystery .ptk-crown-perk-name {
+        color: #e2e8f0;
+        letter-spacing: 0.02em;
+      }
+
+      .ptk-crown-perk-desc {
+        font-size: 10.5px;
+        color: #b4c0cf;
+        line-height: 1.3;
+      }
+
+      .ptk-crown-ladder-more {
+        text-align: center;
+        font-size: 10.5px;
+        font-style: italic;
+        color: #93a2b3;
+        padding: 4px 6px 2px;
+      }
+
       .ptk-crown-lists {
         display: grid;
         grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
@@ -3788,6 +3905,47 @@
               { minP: 5,  title: 'Gravity-Defying Spire',  flavor: 'An absurdly tall swaying golden spire poking straight into the twilight sky.' },
               { minP: 6,  title: 'Orbiting Mini-Crowns',   flavor: 'Tiny golden satellite crowns orbiting smoothly around the royal spire.' },
               { minP: 10, title: 'Cosmic Bread-Emperor',   flavor: 'Radiant gold-cyan halo, diamond spire, and orbiting royal ducklings.' }
+            ]
+          },
+          prestigeRewards: {
+            honkChoirIntervalSec: 10.0,
+            honkChoirDurationSec: 3.0,
+            honkChoirHasteBonus: 0.20,
+            goldRainMaxFlecks: 28,
+            echoGooseDmgMult: 0.35,
+            lawnSignCritEvery: 10,
+            lawnSignFlipSec: 4.5,
+            laserEyeDmgMult: 0.50,
+            laserEyeDurationSec: 0.26,
+            laserEyeMaxActive: 4,
+            duckDropIntervalSec: 20.0,
+            duckDropMinCount: 3,
+            duckDropMaxCount: 5,
+            duckDropMaxActive: 10,
+            duckDropDmgMult: 1.40,
+            duckDropSplashRadius: 52,
+            hoverTowerWingsMinRank: 25,
+            infiniteChaosStartP: 15,
+            infiniteChaosMaxExtraOrbiters: 12,
+            infiniteTitlePrefixes: [
+              'Unlicensed Chandelier',
+              'Supreme Toast-Baron',
+              'Physics Denier',
+              'Grand Arch-Honk'
+            ],
+            ladder: [
+              { id: 'oversized-crown', minP: 1,  name: 'Oversized Crown & Dual-Path License', caption: 'Crooked gold crown plus both branches unlocked in every talent tier.', clue: 'Royal starter pack' },
+              { id: 'velvet-balcony',  minP: 2,  name: 'Velvet Balcony & Double-Decker Crown', caption: 'Crimson velvet drapes, gold tassels, and a stacked two-tier crown.', clue: 'Balcony glow-up' },
+              { id: 'honk-choir',      minP: 3,  name: 'Parapet Honk Choir', caption: '2 backup geese atop the Keep burst HONK! every 10s (+20% tower haste for 3s).', clue: 'Parapet backup vocals' },
+              { id: 'gold-rain',       minP: 4,  name: 'Chandelier Crown & Golden Rain', caption: 'Blinking jeweled chandelier crown and falling golden breadcrumb flecks across the sky.', clue: 'Sparkly sky weather' },
+              { id: 'keep-thrusters',  minP: 5,  name: 'Keep Rocket Thrusters', caption: 'Blue pixel rocket thrusters and exhaust puffs bolted under the castle foundation.', clue: 'Suspicious basement plumbing' },
+              { id: 'echo-goose',      minP: 6,  name: 'Satellite Echo-Goose', caption: 'Translucent golden mini-goose beside the King firing 35% DMG echo shots.', clue: 'Golden wingman clone' },
+              { id: 'lawn-sign',       minP: 7,  name: 'Passive-Aggressive Gate Sign', caption: 'Flips "NO SQUIRRELS" / "BRING GOLD"; every 10th King shot is a guaranteed Crit.', clue: 'Front yard signage' },
+              { id: 'laser-eyes',      minP: 8,  name: 'Twin Royal Laser Eyes', caption: 'King Crits & Super-Crits blast twin cyan/gold lane-piercing beams for 50% shot DMG (ZAP!).', clue: 'Optic upgrade' },
+              { id: 'duck-drop',       minP: 9,  name: 'Parachute Rubber Duck Drop', caption: 'Every 20s in combat, 3–5 parachuting ducks rain down for SQUEAK! AoE splash.', clue: 'Air support' },
+              { id: 'cosmic-aurora',   minP: 10, name: 'Cosmic Aurora & Orbiting Toast', caption: 'Twilight sky aurora, orbiting golden toast, diamond spire crown, and Boss VS. lightning.', clue: 'Atmospheric bread magic' },
+              { id: 'hover-throne',    minP: 12, name: 'Hover-Throne & Winged Towers', caption: 'Glowing hover-chair behind the balcony plus golden wings on Rank 25+ towers.', clue: 'Gravity optional seating' },
+              { id: 'infinite-chaos',  minP: 15, name: 'Infinite Chaos Orbitals', caption: '+1 orbiting duck/toast/crown per Prestige past P14 and rotating absurd royal titles.', clue: 'Beyond mortal physics' }
             ]
           },
           ranking: {
@@ -5953,10 +6111,26 @@
             boilingOilFx: 0,
             hypemanCd: 10.0,
             hypemanBuffRemaining: 0,
-            hypemanNoteTimer: 0
+            hypemanNoteTimer: 0,
+            honkChoirCd: CONFIG.prestigeRewards.honkChoirIntervalSec,
+            honkChoirBuffRemaining: 0,
+            honkChoirFlapTimer: 0,
+            duckDropCd: CONFIG.prestigeRewards.duckDropIntervalSec
           };
         }
         var combat = createCombatCounters();
+
+        // Purely transient (never saved) prestige spectacle pools
+        var prestigeFx = {
+          goldRain: [],
+          laserBeams: [],
+          parachuteDucks: []
+        };
+        function resetPrestigeFx() {
+          prestigeFx.goldRain.length = 0;
+          prestigeFx.laserBeams.length = 0;
+          prestigeFx.parachuteDucks.length = 0;
+        }
 
         // Static viewport transform (no zoom or pan)
         var cam = {
@@ -6283,11 +6457,16 @@
           var title = chosen.title;
           if (p >= 6 && p <= 9) {
             title = chosen.title + ' (' + (p - 4) + ' Satellites)';
-          } else if (p >= 15) {
-            var extraTiers = Math.floor((p - 10) / 5);
-            title = chosen.title + ' +' + extraTiers;
+          } else if (p >= CONFIG.prestigeRewards.infiniteChaosStartP) {
+            var prefixes = CONFIG.prestigeRewards.infiniteTitlePrefixes;
+            var pref = prefixes[(p - CONFIG.prestigeRewards.infiniteChaosStartP) % prefixes.length];
+            var extraOrbiters = p - 14;
+            title = pref + ' \u00b7 P' + p + ' (+' + extraOrbiters + ' Orbitals)';
           }
           return { level: p, title: title, flavor: chosen.flavor };
+        }
+        function hasPrestigePerk(minP) {
+          return getPrestigeLevel() >= minP;
         }
         function syncPrestigeBestWave() {
           if (!state) return;
@@ -8313,7 +8492,8 @@
           combat.mainShotCount += 1;
           var hasDiamond = hasTreasury('diamond-pebbles');
           var baseDmg = stats.damage * (speedOverflowMult || 1);
-          var isCrit = stats.critChance > 0 && Math.random() < stats.critChance;
+          var guaranteedCrit = hasPrestigePerk(7) && (combat.mainShotCount % CONFIG.prestigeRewards.lawnSignCritEvery === 0);
+          var isCrit = guaranteedCrit || (stats.critChance > 0 && Math.random() < stats.critChance);
           var isSuperCrit = isCrit && stats.superCritChance > 0 && Math.random() < stats.superCritChance;
           if (isSuperCrit) baseDmg = baseDmg * stats.critMult * 1.5;
           else if (isCrit) baseDmg = baseDmg * stats.critMult;
@@ -8387,7 +8567,130 @@
             tarSpec: null,
             life: 4.0
           });
+
+          // P6: Satellite Echo-Goose fires a smaller 35% DMG golden echo copy of every King shot
+          if (hasPrestigePerk(6)) {
+            var echoX = CONFIG.world.kingX - 18;
+            var echoY = CONFIG.world.kingY - 38;
+            var edx = target.x - echoX;
+            var edy = (target.y - target.radius * 0.9) - echoY;
+            var edist = Math.max(1, Math.hypot(edx, edy));
+            var eSpeed = speed * 0.96;
+            var eFlight = Math.max(0.18, edist / eSpeed);
+            var evy = (edy / eFlight) - 0.5 * gravity * eFlight;
+            var echoDmg = Math.min(CONFIG.ranking.maxStatClamp, Math.max(1, cleanNum(baseDmg * CONFIG.prestigeRewards.echoGooseDmgMult)));
+            state.projectiles.push({
+              x: echoX, y: echoY,
+              vx: (edx / edist) * eSpeed,
+              vy: evy,
+              gravity: gravity,
+              damage: echoDmg,
+              splashRadius: stats.splashRadius > 0 ? Math.max(14, Math.round(stats.splashRadius * 0.72)) : 0,
+              color: '#fde047',
+              style: spec.animStyle,
+              weaponId: spec.id,
+              source: 'main',
+              isEcho: true,
+              pierceLeft: Math.min(2, spec.pierce || 0),
+              piercedCount: 0,
+              bounceLeft: 0,
+              hitIds: [],
+              knockback: Math.round((spec.knockback || 0) * 0.4),
+              armorPierce: 0,
+              heavyBonus: 1,
+              isCrit: false,
+              isSuperCrit: false,
+              critMult: 1,
+              canRicochet: false,
+              ricochetLeft: 0,
+              isDiamond: hasDiamond,
+              plungerSec: 0,
+              stunDur: 0,
+              bossStunDur: 0,
+              quackStun: false,
+              spin: 0,
+              trail: [],
+              tarSpec: null,
+              life: 3.8
+            });
+            spawnParticles(echoX + 2, echoY, '#fde047', 2, 'spark', 0.45);
+          }
           sfxShoot(spec.animStyle);
+        }
+
+        function triggerHonkChoir() {
+          var pr = CONFIG.prestigeRewards;
+          combat.honkChoirCd = pr.honkChoirIntervalSec;
+          combat.honkChoirBuffRemaining = pr.honkChoirDurationSec;
+          combat.honkChoirFlapTimer = 1.4;
+          var choirX = CONFIG.world.keepX + 24;
+          var choirY = CONFIG.world.kingY - 48;
+          addFloatText(choirX, choirY, 'HONK! +20% HASTE', '#ffe89a', false);
+          spawnParticles(choirX - 8, choirY + 8, '#fde047', 5, 'spark', 0.7);
+          spawnParticles(choirX + 8, choirY + 8, '#f8fafc', 4, 'spark', 0.65);
+          sfxShoot('honk-megaphone');
+        }
+
+        function triggerPrestigeLaserEyes(shotDamage, isSuperCrit) {
+          if (!hasPrestigePerk(8)) return;
+          var pr = CONFIG.prestigeRewards;
+          var beamDmg = Math.min(CONFIG.ranking.maxStatClamp, Math.max(1, cleanNum(shotDamage * pr.laserEyeDmgMult)));
+          var eyeX = CONFIG.world.kingX + 8;
+          var eyeY = CONFIG.world.kingY - 34;
+          if (prestigeFx.laserBeams.length >= pr.laserEyeMaxActive) {
+            prestigeFx.laserBeams.shift();
+          }
+          prestigeFx.laserBeams.push({
+            life: pr.laserEyeDurationSec,
+            maxLife: pr.laserEyeDurationSec,
+            isSuperCrit: Boolean(isSuperCrit)
+          });
+          var hitAny = false;
+          for (var li = state.enemies.length - 1; li >= 0; li--) {
+            var len = state.enemies[li];
+            if (len.x < CONFIG.world.wallFrontX - 6) continue;
+            hitAny = true;
+            spawnParticles(len.x, len.y - len.radius, isSuperCrit ? '#fde047' : '#38bdf8', 3, 'spark', 0.6);
+            if (damageEnemy(len, beamDmg, '#38bdf8', 'arcane', 'laser', { isCrit: false, isSuperCrit: false })) {
+              state.enemies.splice(li, 1);
+            }
+          }
+          if (hitAny) {
+            addFloatText(eyeX + 54, eyeY - 6, 'ZAP!', isSuperCrit ? '#fde047' : '#38bdf8', false);
+          }
+          spawnParticles(eyeX + 4, eyeY, '#38bdf8', 4, 'spark', 0.55);
+          sfxShoot('arcane');
+        }
+
+        function spawnPrestigeDuckDrop() {
+          var pr = CONFIG.prestigeRewards;
+          combat.duckDropCd = pr.duckDropIntervalSec;
+          var count = pr.duckDropMinCount + Math.floor(Math.random() * (pr.duckDropMaxCount - pr.duckDropMinCount + 1));
+          var laneW = getActiveLaneWidth();
+          var minX = CONFIG.world.wallFrontX + 34;
+          var maxX = Math.max(minX + 60, laneW - 36);
+          var kingStats = getKingCombatStats();
+          var duckDmg = Math.min(CONFIG.ranking.maxStatClamp, Math.max(1, cleanNum(kingStats.damage * pr.duckDropDmgMult)));
+          for (var di = 0; di < count; di++) {
+            if (prestigeFx.parachuteDucks.length >= pr.duckDropMaxActive) break;
+            var targetX;
+            if (state.enemies.length > 0 && di < state.enemies.length) {
+              var pickEn = state.enemies[(di * 3) % state.enemies.length];
+              targetX = clamp(pickEn.x + (Math.random() - 0.5) * 44, minX, maxX, minX + 80);
+            } else {
+              targetX = minX + ((di + 0.5) / count) * (maxX - minX) + (Math.random() - 0.5) * 28;
+            }
+            prestigeFx.parachuteDucks.push({
+              x: clamp(targetX, minX, maxX, minX + 60),
+              y: -14 - di * 18 - Math.random() * 14,
+              vy: 42 + Math.random() * 14,
+              swayPhase: Math.random() * Math.PI * 2,
+              swayAmp: 12 + Math.random() * 8,
+              damage: duckDmg,
+              splashRadius: pr.duckDropSplashRadius
+            });
+          }
+          addFloatText(CONFIG.world.wallFrontX + 120, 44, 'QUACK INCOMING!', '#fde047', false);
         }
 
         function getTowerFireY(slot, tower) {
@@ -8938,6 +9241,41 @@
           if (combat.boilingOilFx > 0) combat.boilingOilFx = Math.max(0, combat.boilingOilFx - dt);
           if (combat.hypemanBuffRemaining > 0) combat.hypemanBuffRemaining = Math.max(0, combat.hypemanBuffRemaining - dt);
           if (combat.hypemanNoteTimer > 0) combat.hypemanNoteTimer = Math.max(0, combat.hypemanNoteTimer - dt);
+          if (combat.honkChoirBuffRemaining > 0) combat.honkChoirBuffRemaining = Math.max(0, combat.honkChoirBuffRemaining - dt);
+          if (combat.honkChoirFlapTimer > 0) combat.honkChoirFlapTimer = Math.max(0, combat.honkChoirFlapTimer - dt);
+
+          // P4+: Gentle falling golden confetti / breadcrumb flecks across the twilight sky (transient & capped)
+          if (hasPrestigePerk(4)) {
+            var maxFlecks = CONFIG.prestigeRewards.goldRainMaxFlecks;
+            while (prestigeFx.goldRain.length < maxFlecks) {
+              prestigeFx.goldRain.push({
+                x: Math.random() * BUF_W,
+                y: Math.random() * (BUF_GY - 6),
+                vx: -4 - Math.random() * 6,
+                vy: 10 + Math.random() * 12,
+                phase: Math.random() * Math.PI * 2,
+                tone: prestigeFx.goldRain.length % 3
+              });
+            }
+            for (var gi = 0; gi < prestigeFx.goldRain.length; gi++) {
+              var fl = prestigeFx.goldRain[gi];
+              fl.phase += dt * 3.2;
+              fl.x += (fl.vx + Math.sin(fl.phase) * 3.5) * dt;
+              fl.y += fl.vy * dt;
+              if (fl.y > BUF_GY - 2 || fl.x < -2) {
+                fl.x = Math.random() * (BUF_W + 24);
+                fl.y = -2 - Math.random() * 8;
+              }
+            }
+          } else if (prestigeFx.goldRain.length > 0) {
+            prestigeFx.goldRain.length = 0;
+          }
+
+          // P8+: Tick transient laser eye beams
+          for (var lbi = prestigeFx.laserBeams.length - 1; lbi >= 0; lbi--) {
+            prestigeFx.laserBeams[lbi].life -= dt;
+            if (prestigeFx.laserBeams[lbi].life <= 0) prestigeFx.laserBeams.splice(lbi, 1);
+          }
 
           if (anim.shakeMag > 0.05) {
             anim.shakeX = (Math.random() - 0.5) * anim.shakeMag * 2;
@@ -9108,6 +9446,44 @@
             if (combat.hypemanCd <= 0) triggerHypeman();
           }
 
+          // P3: Parapet Honk Choir bursts HONK! every 10s during combat (+20% global tower haste for 3s)
+          if (hasPrestigePerk(3) && state.enemies.length > 0) {
+            combat.honkChoirCd -= dt;
+            if (combat.honkChoirCd <= 0) triggerHonkChoir();
+          }
+
+          // P9: Parachuting Yellow Rubber Duck Drop every 20s during combat
+          if (hasPrestigePerk(9) && state.enemies.length > 0) {
+            combat.duckDropCd -= dt;
+            if (combat.duckDropCd <= 0) spawnPrestigeDuckDrop();
+          }
+
+          // Step active parachuting ducks and detonate on landing
+          for (var pdi = prestigeFx.parachuteDucks.length - 1; pdi >= 0; pdi--) {
+            var pd = prestigeFx.parachuteDucks[pdi];
+            pd.swayPhase += dt * 3.4;
+            pd.x += Math.cos(pd.swayPhase) * pd.swayAmp * dt;
+            pd.y += pd.vy * dt;
+            if (pd.y >= CONFIG.world.groundY - 4) {
+              var dxLand = pd.x;
+              var dyLand = CONFIG.world.groundY - 6;
+              for (var dei = state.enemies.length - 1; dei >= 0; dei--) {
+                var den = state.enemies[dei];
+                if (Math.abs(den.x - dxLand) <= pd.splashRadius) {
+                  if (damageEnemy(den, pd.damage, '#fde047', 'rubber-duck-trebuchet', 'duck-drop', { isCrit: false, isSuperCrit: false, knockback: 10 })) {
+                    state.enemies.splice(dei, 1);
+                  }
+                }
+              }
+              addFloatText(dxLand, dyLand - 14, 'SQUEAK!', '#fde047', false);
+              spawnParticles(dxLand, dyLand, '#fde047', 8, 'spark', 0.9);
+              spawnParticles(dxLand, dyLand, '#fb923c', 4, 'spark', 0.75);
+              addShake(1.8);
+              sfxShoot('rubber-duck-trebuchet');
+              prestigeFx.parachuteDucks.splice(pdi, 1);
+            }
+          }
+
           var rateMult = getFireRateMult();
           var target = pickTargetEnemy();
           var kingStats = getKingCombatStats();
@@ -9143,7 +9519,8 @@
               tower.silenceTimer = Math.max(0, tower.silenceTimer - dt);
               continue;
             }
-            var towerRateMult = rateMult * (1 + (tower.hasteTimer > 0 ? (tower.hasteBonus || 0) : 0));
+            var choirHaste = combat.honkChoirBuffRemaining > 0 ? CONFIG.prestigeRewards.honkChoirHasteBonus : 0;
+            var towerRateMult = rateMult * (1 + choirHaste + (tower.hasteTimer > 0 ? (tower.hasteBonus || 0) : 0));
             var tTypeSpec = CONFIG.towerTypes[tower.type];
             var tLvlSpec = getTowerLevelSpec(tower);
             if (!tLvlSpec) continue;
@@ -9395,6 +9772,10 @@
                         }
                       }
                     }
+                    if (projSrc === 'main' && !proj.isEcho && (proj.isCrit || proj.isSuperCrit) && !proj.laserTriggered) {
+                      proj.laserTriggered = true;
+                      triggerPrestigeLaserEyes(proj.damage, proj.isSuperCrit);
+                    }
                     if (proj.style === 'mortar' && !proj.isBomblet && (hasTalent('cluster-bombard') || (proj.extraBomblets || 0) > 0)) {
                       spawnClusterBomblets(proj.x, proj.y, proj);
                     }
@@ -9483,6 +9864,10 @@
                     var killed = damageEnemy(cand, hitDmg, proj.color, proj.style, projSrc, hitOptsSingle);
                     proj.piercedCount = (proj.piercedCount || 0) + 1;
                     if (killed) state.enemies.splice(hi, 1);
+                    if (projSrc === 'main' && !proj.isEcho && (proj.isCrit || proj.isSuperCrit) && !proj.laserTriggered) {
+                      proj.laserTriggered = true;
+                      triggerPrestigeLaserEyes(hitDmg, proj.isSuperCrit);
+                    }
 
                     // Overkill Spill: chain leftover single-target kill damage to nearest enemy behind (up to 5 spills)
                     if (killed && hitOptsSingle.overkill > 0 && state.enemies.length > 0) {
@@ -10356,6 +10741,44 @@
           }
           c.restore();
 
+          // P10+: Subtle twilight sky aurora band shimmer
+          if (hasPrestigePerk(10)) {
+            c.save();
+            var auroraCols = ['#38bdf8', '#34d399', '#c084fc'];
+            for (var ax = 0; ax < BUF_W; ax += 4) {
+              var wave1 = Math.round(Math.sin(ax * 0.032 + t * 0.85) * 6 + Math.cos(ax * 0.015 - t * 0.45) * 3);
+              var ay = 20 + wave1;
+              var colIdx = Math.floor((ax * 0.02 + t * 0.6) % auroraCols.length);
+              if (colIdx < 0) colIdx += auroraCols.length;
+              c.fillStyle = auroraCols[colIdx];
+              c.globalAlpha = 0.11 + 0.05 * Math.sin(ax * 0.05 + t * 1.4);
+              c.fillRect(ax, ay, 4, 5);
+              c.fillStyle = auroraCols[(colIdx + 1) % auroraCols.length];
+              c.globalAlpha = 0.08 + 0.04 * Math.cos(ax * 0.04 - t * 1.1);
+              c.fillRect(ax, ay + 5, 4, 4);
+              c.fillStyle = '#fef08a';
+              c.globalAlpha = 0.06;
+              c.fillRect(ax, ay - 1, 2, 1);
+            }
+            c.restore();
+          }
+
+          // P4+: Gentle falling golden confetti / breadcrumb flecks across the twilight sky
+          if (hasPrestigePerk(4) && prestigeFx.goldRain.length > 0) {
+            c.save();
+            var goldCols = ['#fde047', '#f5c94c', '#fef3c7'];
+            for (var gri = 0; gri < prestigeFx.goldRain.length; gri++) {
+              var gf = prestigeFx.goldRain[gri];
+              var gx = Math.round(gf.x);
+              var gy = Math.round(gf.y);
+              if (gx < 0 || gx >= BUF_W || gy < 0 || gy >= GY - 1) continue;
+              c.globalAlpha = 0.55 + 0.35 * Math.abs(Math.sin(gf.phase));
+              c.fillStyle = goldCols[gf.tone % goldCols.length];
+              c.fillRect(gx, gy, gf.tone === 0 ? 2 : 1, 1);
+            }
+            c.restore();
+          }
+
           // Sparse calm stars: crisp 1px dots + twinkling 4-point sparkle stars
           for (var si = 0; si < STARS.length; si++) {
             var st = STARS[si];
@@ -10681,6 +11104,16 @@
           pxRect(c, x + 3, y + 1, 1, 1, beak);
         }
 
+        function drawMiniToastPixel(c, x, y, dim) {
+          var crust = dim ? '#92400e' : '#b45309';
+          var crumb = dim ? '#d97706' : '#fde68a';
+          var butter = dim ? '#ca8a04' : '#fde047';
+          pxRect(c, x, y, 5, 5, PAL.ink);
+          pxRect(c, x + 1, y + 1, 3, 3, crust);
+          pxRect(c, x + 1, y + 2, 3, 2, crumb);
+          pxRect(c, x + 2, y + 2, 1, 1, butter);
+        }
+
         // Draws escalating pixel-art prestige crowns stacked cleanly above headCX / baseY; returns new topY
         function drawPrestigeCrownStack(c, headCX, baseY, p, t, paused) {
           if (!p || p <= 0) return baseY;
@@ -10800,19 +11233,31 @@
             c.restore();
           }
 
-          // Compute satellite orbiters for P6+
+          // Compute satellite orbiters for P6+ (P15+: +1 extra orbiting duck/toast/crown per Prestige past P14)
           var orbiters = [];
           if (p >= 6) {
-            var satCount = isCosmic ? Math.min(8, 5 + Math.floor((p - 10) / 5)) : (p - 4);
+            var baseCount = isCosmic ? 5 : (p - 4);
+            var extraInfinite = p >= CONFIG.prestigeRewards.infiniteChaosStartP
+              ? Math.min(CONFIG.prestigeRewards.infiniteChaosMaxExtraOrbiters, p - 14)
+              : 0;
+            var satCount = baseCount + extraInfinite;
             var rx = isCosmic ? 15 : 13;
             var ry = isCosmic ? 5 : 4;
             for (var oi = 0; oi < satCount; oi++) {
-              var ang = animT * (isCosmic ? 1.9 : 1.5) + (Math.PI * 2 * oi) / satCount;
+              var ring = oi >= 8 ? 1 : 0;
+              var ang = animT * (ring ? -1.45 : (isCosmic ? 1.9 : 1.5)) + (Math.PI * 2 * oi) / Math.max(1, satCount);
+              var kind = 'crown';
+              if (p >= CONFIG.prestigeRewards.infiniteChaosStartP) {
+                var kMod = oi % 3;
+                kind = kMod === 0 ? 'crown' : (kMod === 1 ? 'duck' : 'toast');
+              } else if (isCosmic && (oi % 2 === 1)) {
+                kind = 'duck';
+              }
               orbiters.push({
-                x: Math.round(bx + Math.cos(ang) * rx - 2),
-                y: Math.round(spireCenterY + Math.sin(ang) * ry - 1),
+                x: Math.round(bx + Math.cos(ang) * (rx + ring * 4) - 2),
+                y: Math.round(spireCenterY + Math.sin(ang) * (ry + ring * 2) - 1 - ring * 3),
                 front: Math.sin(ang) >= 0,
-                isDuck: isCosmic && (oi % 2 === 1)
+                kind: kind
               });
             }
           }
@@ -10820,7 +11265,8 @@
           // Draw back-half orbiters behind the spire
           for (var bi = 0; bi < orbiters.length; bi++) {
             if (!orbiters[bi].front) {
-              if (orbiters[bi].isDuck) drawMiniDuckPixel(c, orbiters[bi].x, orbiters[bi].y, true);
+              if (orbiters[bi].kind === 'duck') drawMiniDuckPixel(c, orbiters[bi].x, orbiters[bi].y, true);
+              else if (orbiters[bi].kind === 'toast') drawMiniToastPixel(c, orbiters[bi].x, orbiters[bi].y, true);
               else drawMiniCrownPixel(c, orbiters[bi].x, orbiters[bi].y, true);
             }
           }
@@ -10867,7 +11313,8 @@
           // Draw front-half orbiters in front of the spire
           for (var fi = 0; fi < orbiters.length; fi++) {
             if (orbiters[fi].front) {
-              if (orbiters[fi].isDuck) drawMiniDuckPixel(c, orbiters[fi].x, orbiters[fi].y, false);
+              if (orbiters[fi].kind === 'duck') drawMiniDuckPixel(c, orbiters[fi].x, orbiters[fi].y, false);
+              else if (orbiters[fi].kind === 'toast') drawMiniToastPixel(c, orbiters[fi].x, orbiters[fi].y, false);
               else drawMiniCrownPixel(c, orbiters[fi].x, orbiters[fi].y, false);
             }
           }
@@ -11216,6 +11663,127 @@
             pxRect(c, kx + 16, gy - 19, 1, 18, PAL.goldMid);
             pxRect(c, keepEndX - 17, gy - 19, 1, 18, PAL.goldMid);
           }
+
+          // P10+: Floating golden toast circling behind the Keep (back-half of orbit)
+          if (hasPrestigePerk(10)) {
+            drawKeepOrbitingToast(c, false);
+          }
+
+          // P2+: Crimson velvet drapes framing the royal balcony behind the King
+          if (hasPrestigePerk(2)) {
+            var drL = kx + 11;
+            var drR = keepEndX - 16;
+            var drTop = balY - 15;
+            // Left & right crimson curtains with #14161f outline and gold tiebacks
+            pxRect(c, drL, drTop, 5, 15, PAL.ink);
+            pxRect(c, drL + 1, drTop + 1, 3, 13, '#991b1b');
+            pxRect(c, drL + 2, drTop + 1, 1, 13, '#dc2626');
+            pxRect(c, drL + 1, drTop + 8, 3, 1, PAL.goldLit);
+
+            pxRect(c, drR, drTop, 5, 15, PAL.ink);
+            pxRect(c, drR + 1, drTop + 1, 3, 13, '#991b1b');
+            pxRect(c, drR + 2, drTop + 1, 1, 13, '#dc2626');
+            pxRect(c, drR + 1, drTop + 8, 3, 1, PAL.goldLit);
+          }
+
+          // P12+: Hovering golden royal throne glowing behind the balcony
+          if (hasPrestigePerk(12)) {
+            var thBob = Math.round(Math.sin(anim.time * 2.6) * 1.4);
+            var thX = wxToPx(CONFIG.world.kingX) - 9;
+            var thY = balY - 22 + thBob;
+            // Soft cyan/gold hover thruster glow underneath the throne
+            c.save();
+            c.globalAlpha = 0.35 + 0.15 * Math.sin(anim.time * 7);
+            pxRect(c, thX + 2, balY - 4, 14, 3, '#38bdf8');
+            pxRect(c, thX + 4, balY - 3, 10, 2, '#fef08a');
+            c.restore();
+            // High-backed golden chair with crimson velvet cushion
+            pxRect(c, thX, thY, 18, 17, PAL.ink);
+            pxRect(c, thX + 1, thY + 1, 16, 15, PAL.goldDark);
+            pxRect(c, thX + 2, thY + 1, 14, 2, PAL.goldLit);
+            pxRect(c, thX + 3, thY + 3, 12, 11, '#991b1b');
+            pxRect(c, thX + 4, thY + 4, 10, 9, '#b91c1c');
+            // Ornate finials at top corners
+            pxRect(c, thX + 1, thY - 2, 3, 3, PAL.ink);
+            pxRect(c, thX + 2, thY - 1, 1, 2, PAL.goldLit);
+            pxRect(c, thX + 14, thY - 2, 3, 3, PAL.ink);
+            pxRect(c, thX + 15, thY - 1, 1, 2, PAL.goldLit);
+            // Center gem
+            pxRect(c, thX + 8, thY + 1, 2, 2, '#38bdf8');
+          }
+
+          // P5+: Flickering blue pixel rocket thrusters & exhaust puffs under Keep & gatehouse foundation
+          if (hasPrestigePerk(5)) {
+            var nozzles = [kx + 6, kx + 28, kx + 48, wallRightX - 10];
+            var flick = Math.floor(anim.time * 18) % 3;
+            for (var ni = 0; ni < nozzles.length; ni++) {
+              var nx = nozzles[ni];
+              var fLen = 3 + ((flick + ni) % 3);
+              // Steel thruster nozzle anchored to foundation
+              pxRect(c, nx - 3, gy - 2, 6, 3, PAL.ink);
+              pxRect(c, nx - 2, gy - 1, 4, 2, PAL.ironLit);
+              // Flickering blue/cyan/white pixel exhaust jet
+              pxRect(c, nx - 2, gy + 1, 4, fLen, '#0284c7');
+              pxRect(c, nx - 1, gy + 1, 2, Math.max(1, fLen - 1), '#38bdf8');
+              pxRect(c, nx - 1, gy + 1, 2, 1, '#e0f2fe');
+              // Rising/drifting pixel exhaust puffs
+              var puffOff = Math.floor((anim.time * 16 + ni * 5) % 7);
+              c.save();
+              c.globalAlpha = Math.max(0.15, 0.55 - puffOff * 0.06);
+              pxRect(c, nx - 4 - Math.floor(puffOff * 0.5), gy + 2 + Math.floor(puffOff * 0.4), 2, 2, '#bae6fd');
+              pxRect(c, nx + 3 + Math.floor(puffOff * 0.4), gy + 3 + Math.floor(puffOff * 0.3), 2, 1, '#94a3b8');
+              c.restore();
+            }
+          }
+        }
+
+        function drawKeepOrbitingToast(c, frontPass) {
+          var cx = wxToPx(CONFIG.world.keepX) + 27;
+          var cy = getBalconyFloorY() - 10;
+          var count = 2;
+          for (var i = 0; i < count; i++) {
+            var ang = anim.time * 1.15 + i * Math.PI;
+            var isFront = Math.sin(ang) >= 0;
+            if (isFront !== frontPass) continue;
+            var tx = Math.round(cx + Math.cos(ang) * 32 - 4);
+            var ty = Math.round(cy + Math.sin(ang) * 10 - 3);
+            // Crisp 8x7 golden toast slice with butter pat
+            pxRect(c, tx, ty, 8, 7, PAL.ink);
+            pxRect(c, tx + 1, ty + 1, 6, 5, '#b45309');
+            pxRect(c, tx + 2, ty + 2, 4, 3, '#fde68a');
+            pxRect(c, tx + 3, ty + 2, 2, 2, '#fde047');
+            pxRect(c, tx + 2, ty + 1, 4, 1, '#f59e0b');
+          }
+        }
+
+        function drawHonkChoirGeese(c) {
+          if (!hasPrestigePerk(3)) return;
+          var kx = wxToPx(CONFIG.world.keepX);
+          var balY = getBalconyFloorY();
+          var lvl = state.wallLevel;
+          var parapetY = lvl === 0 ? (balY - 14) : (lvl === 1 ? (balY - 18) : (balY - (lvl === 4 ? 26 : (lvl === 3 ? 23 : 19)) - 4));
+          var flapping = combat.honkChoirFlapTimer > 0;
+          var flapFrame = flapping ? (Math.floor(anim.time * 14) % 2) : 0;
+          var geeseX = [kx - 2, kx + 5];
+
+          for (var i = 0; i < geeseX.length; i++) {
+            var gx = geeseX[i];
+            var gy = parapetY - 8 - (flapping && flapFrame === (i % 2) ? 1 : 0);
+            // Tiny crisp backup-singer goose with #14161f outline
+            pxRect(c, gx, gy + 3, 6, 5, PAL.ink);
+            pxRect(c, gx + 1, gy + 4, 4, 3, '#f8fafc');
+            // Head & upright neck
+            pxRect(c, gx + 2, gy, 4, 4, PAL.ink);
+            pxRect(c, gx + 3, gy + 1, 2, 3, '#f8fafc');
+            pxRect(c, gx + 4, gy + 1, 1, 1, PAL.ink);
+            // Orange beak (opens wide during HONK! burst)
+            pxRect(c, gx + 6, gy + 1, 2, flapping ? 2 : 1, '#f97316');
+            // Tiny flapping wing during HONK!
+            if (flapping) {
+              pxRect(c, gx - 1, gy + (flapFrame ? 1 : 4), 2, 2, '#e2e8f0');
+              pxRect(c, gx + 8, gy - 1 - (flapFrame ? 1 : 0), 1, 2, '#fde047');
+            }
+          }
         }
 
         function drawHypeman(c) {
@@ -11259,6 +11827,27 @@
           var balY = getBalconyFloorY();
           var kx = wxToPx(CONFIG.world.kingX) - 12;
           var ky = balY - 25;
+
+          // P6+: Tiny translucent golden satellite echo-goose hovering beside the King
+          if (hasPrestigePerk(6)) {
+            var egBob = paused ? 0 : Math.round(Math.sin(anim.time * 4.2) * 1.8);
+            var egRec = anim.weaponRecoil > 0.2 ? -1 : 0;
+            var egx = kx - 8 + egRec;
+            var egy = ky + 2 + egBob;
+            c.save();
+            c.globalAlpha = 0.78;
+            pxRect(c, egx, egy + 4, 8, 5, PAL.ink);
+            pxRect(c, egx + 1, egy + 5, 6, 3, '#fde047');
+            pxRect(c, egx + 3, egy, 5, 5, PAL.ink);
+            pxRect(c, egx + 4, egy + 1, 3, 4, '#fef08a');
+            pxRect(c, egx + 6, egy + 2, 1, 1, PAL.ink);
+            pxRect(c, egx + 8, egy + 2, 2, 1, '#f97316');
+            // Subtle sparkle aura pip
+            if (!paused && Math.floor(anim.time * 6) % 2 === 0) {
+              pxRect(c, egx + 2, egy - 2, 1, 1, '#fef08a');
+            }
+            c.restore();
+          }
 
           pxRect(c, kx + 6, balY, 12, 1, PAL.ink);
           drawKingPixel(c, outfit, state.equipped.face, state.equipped.head, state.equipped.prop, kx, ky, {
@@ -11305,6 +11894,26 @@
             pxRect(c, midX, railTop + 1, 4, 4, PAL.ink);
             pxRect(c, midX + 1, railTop + 2, 2, 2, PAL.goldMid);
           }
+
+          // P2+: Crimson velvet valance & hanging gold tassels along the royal balcony rail
+          if (hasPrestigePerk(2)) {
+            pxRect(c, bx, railTop + 2, bw, 4, PAL.ink);
+            pxRect(c, bx + 1, railTop + 3, bw - 2, 2, '#b91c1c');
+            pxRect(c, bx + 1, railTop + 3, bw - 2, 1, '#dc2626');
+            for (var tsx = bx + 2; tsx <= bx + bw - 4; tsx += 6) {
+              pxRect(c, tsx, railTop + 5, 3, 3, PAL.ink);
+              pxRect(c, tsx + 1, railTop + 5, 1, 2, PAL.goldLit);
+              pxRect(c, tsx + 1, railTop + 7, 1, 1, PAL.goldMid);
+            }
+          }
+
+          // P3+: 2 backup-singer geese perched atop the Keep parapet
+          drawHonkChoirGeese(c);
+
+          // P10+: Floating golden toast circling in front of the Keep (front-half of orbit)
+          if (hasPrestigePerk(10)) {
+            drawKeepOrbitingToast(c, true);
+          }
         }
 
         // Procedural front defensive gatehouse (wall-lvl0..4.png are used for makeTalentIcon(); full-width wall PNGs would overlap grounded wall-1/wall-2 courtyard slots)
@@ -11324,6 +11933,32 @@
           drawTorchlightPool(c, x + w + 5, gy - 5, 11, 7, anim.time, 0.9);
           // Front flickering pixel torch
           drawPixelTorch(c, x + w + 5, gy - 12, anim.time, true);
+
+          // P7+: Crisp pixel lawn sign staked near the front gate flipping "NO SQUIRRELS" / "BRING GOLD"
+          if (hasPrestigePerk(7)) {
+            var lsx = x + w + 14;
+            var flipPeriod = CONFIG.prestigeRewards.lawnSignFlipSec;
+            var flipPhase = (anim.time % flipPeriod) / flipPeriod;
+            var edgeOn = flipPhase > 0.96 || flipPhase < 0.03;
+            // Wooden stake grounded at BUF_GY
+            pxRect(c, lsx - 1, gy - 11, 3, 12, PAL.ink);
+            pxRect(c, lsx, gy - 10, 1, 10, PAL.woodLit);
+            // Sign board
+            var sbW = edgeOn ? 4 : 18;
+            var sbX = lsx - Math.floor(sbW / 2);
+            var sbY = gy - 18;
+            pxRect(c, sbX, sbY, sbW, 9, PAL.ink);
+            if (!edgeOn) {
+              var isGoldFace = Math.floor(anim.time / flipPeriod) % 2 === 1;
+              pxRect(c, sbX + 1, sbY + 1, sbW - 2, 7, isGoldFace ? '#fef08a' : '#f1f5f9');
+              pxRect(c, sbX + 1, sbY + 1, sbW - 2, 1, isGoldFace ? '#f59e0b' : '#ef4444');
+              // Tiny pixel faux-text bars on buffer (crisp readable label overlaid in screen-space)
+              pxRect(c, sbX + 3, sbY + 3, sbW - 6, 1, PAL.ink);
+              pxRect(c, sbX + 4, sbY + 5, sbW - 8, 1, isGoldFace ? '#b45309' : '#dc2626');
+            } else {
+              pxRect(c, sbX + 1, sbY + 1, 2, 7, PAL.woodMid);
+            }
+          }
 
           if (wSpec.style === 'plank') {
             // Tier 0: Braced scrap-plank defensive barricade joined to courtyard wall
@@ -12079,7 +12714,8 @@
           var alpha = (!state.bubble.sticky && state.bubble.remaining < 0.8) ? Math.max(0, state.bubble.remaining / 0.8) : 1;
           var pop = 1 + Math.sin(anim.bubblePop * Math.PI) * 0.1;
           var crownPxH = getPrestigeCrownPixelHeight(getPrestigeLevel()) + (hasTreasury('second-crown') ? 4 : 0);
-          var crownWorldH = crownPxH / WORLD_TO_PX;
+          var choirPadPx = hasPrestigePerk(3) ? 8 : 0;
+          var crownWorldH = (crownPxH + choirPadPx) / WORLD_TO_PX;
           var anchor = worldToScreen(CONFIG.world.kingX, CONFIG.world.kingY - 46 - crownWorldH);
           var headAnchor = worldToScreen(CONFIG.world.kingX, CONFIG.world.kingY - 34);
 
@@ -12095,11 +12731,11 @@
           var bh = lines.length * lineH + padY * 2;
           var minTopY = cam.ch > 180 ? 52 : 10;
           var preferredBy = anchor.y - bh - 12;
-          var placeBeside = preferredBy < minTopY && crownPxH >= 12 && (cam.cw - (headAnchor.x + 28) >= bw + 12);
+          var placeBeside = (preferredBy < minTopY || crownPxH >= 18 || hasPrestigePerk(3)) && (crownPxH >= 10 || hasPrestigePerk(3)) && (cam.cw - (headAnchor.x + 30) >= bw + 12);
 
           var bx, by;
           if (placeBeside) {
-            bx = clamp(headAnchor.x + 26, 10, Math.max(10, cam.cw - bw - 10), 12);
+            bx = clamp(headAnchor.x + 30, 10, Math.max(10, cam.cw - bw - 10), 12);
             by = clamp(headAnchor.y - bh * 0.65, minTopY, Math.max(minTopY, cam.ch - bh - 10), minTopY);
           } else {
             bx = clamp(anchor.x - bw * 0.3, 10, Math.max(10, cam.cw - bw - 10), 12);
@@ -12191,6 +12827,24 @@
           // Subtle warm torchlight pool beneath Tar Brazier towers
           if (tower.type === 'tar') {
             drawTorchlightPool(c, sx, sy - 4, slot.zone === 'wall' ? 10 : 12, 7, anim.time, slotIdx * 1.1);
+          }
+
+          // P12+: Tiny decorative golden pixel wings on Rank 25+ towers
+          if (hasPrestigePerk(12) && (tower.rank || 1) >= CONFIG.prestigeRewards.hoverTowerWingsMinRank) {
+            var wingFlap = Math.floor(anim.time * 5 + slotIdx) % 2;
+            var wy = sy - (slot.zone === 'wall' ? 14 : 16) - wingFlap;
+            // Left golden wing
+            pxRect(c, sx - 11, wy, 5, 4, PAL.ink);
+            pxRect(c, sx - 10, wy + 1, 4, 2, PAL.goldMid);
+            pxRect(c, sx - 10, wy + 1, 3, 1, PAL.goldLit);
+            pxRect(c, sx - 12, wy - 1, 2, 2, PAL.ink);
+            pxRect(c, sx - 11, wy, 1, 1, '#fef08a');
+            // Right golden wing
+            pxRect(c, sx + 6, wy, 5, 4, PAL.ink);
+            pxRect(c, sx + 6, wy + 1, 4, 2, PAL.goldMid);
+            pxRect(c, sx + 7, wy + 1, 3, 1, PAL.goldLit);
+            pxRect(c, sx + 10, wy - 1, 2, 2, PAL.ink);
+            pxRect(c, sx + 10, wy, 1, 1, '#fef08a');
           }
 
           var towerSpriteEntry = getLoadedTowerSpriteEntry(tower.type, lvl);
@@ -12454,6 +13108,16 @@
           state.projectiles.forEach(function (proj) {
             var px = wxToPx(proj.x);
             var py = wyToPx(proj.y);
+            if (proj.isEcho) {
+              // P6 Echo-Goose: smaller translucent golden echo projectile
+              pxCtx.save();
+              pxCtx.globalAlpha = 0.78;
+              pxRect(pxCtx, px - 2, py - 2, 5, 5, PAL.ink);
+              pxRect(pxCtx, px - 1, py - 1, 3, 3, '#fde047');
+              pxRect(pxCtx, px, py - 1, 1, 1, '#fef9c3');
+              pxCtx.restore();
+              return;
+            }
             var pvx = proj.vx || 0;
             var pvy = proj.vy || 0;
             var dirX = pvx < 0 ? -1 : 1;
@@ -12707,6 +13371,51 @@
             pxRect(pxCtx, wxToPx(pt.x), wyToPx(pt.y), sz, sz, pt.color);
           });
 
+          // P8+: Twin cyan/gold laser eye beams spanning straight across the lane
+          if (prestigeFx.laserBeams.length > 0) {
+            var lStartX = wxToPx(CONFIG.world.kingX) + 3;
+            var lEyeY = getBalconyFloorY() - 22;
+            for (var li = 0; li < prestigeFx.laserBeams.length; li++) {
+              var lb = prestigeFx.laserBeams[li];
+              var ratio = clamp(lb.life / Math.max(0.01, lb.maxLife), 0, 1, 0);
+              pxCtx.save();
+              pxCtx.globalAlpha = Math.min(1, ratio * 1.4);
+              // Twin eye beams (upper & lower 1px parallel beams)
+              var beamW = BUF_W - lStartX;
+              pxRect(pxCtx, lStartX, lEyeY - 1, beamW, 5, lb.isSuperCrit ? '#f59e0b' : '#0284c7');
+              pxRect(pxCtx, lStartX, lEyeY, beamW, 1, '#38bdf8');
+              pxRect(pxCtx, lStartX, lEyeY + 2, beamW, 1, '#fde047');
+              if (ratio > 0.45) {
+                pxRect(pxCtx, lStartX, lEyeY + 1, beamW, 1, '#e0f2fe');
+              }
+              // Bright eye flare
+              pxRect(pxCtx, lStartX - 1, lEyeY - 1, 3, 5, '#fef08a');
+              pxCtx.restore();
+            }
+          }
+
+          // P9+: Parachuting yellow rubber ducks drifting down from the sky
+          if (prestigeFx.parachuteDucks.length > 0) {
+            for (var pdi = 0; pdi < prestigeFx.parachuteDucks.length; pdi++) {
+              var pd = prestigeFx.parachuteDucks[pdi];
+              var pdx = wxToPx(pd.x);
+              var pdy = wyToPx(pd.y);
+              // Red & white pixel parachute canopy
+              pxRect(pxCtx, pdx - 5, pdy - 11, 10, 4, PAL.ink);
+              pxRect(pxCtx, pdx - 4, pdy - 10, 2, 2, '#ef4444');
+              pxRect(pxCtx, pdx - 2, pdy - 10, 4, 2, '#f8fafc');
+              pxRect(pxCtx, pdx + 2, pdy - 10, 2, 2, '#ef4444');
+              // Parachute strings
+              pxRect(pxCtx, pdx - 3, pdy - 7, 1, 4, '#cbd5e1');
+              pxRect(pxCtx, pdx + 2, pdy - 7, 1, 4, '#cbd5e1');
+              // Yellow rubber duck with #14161f outline
+              pxRect(pxCtx, pdx - 3, pdy - 3, 6, 5, PAL.ink);
+              pxRect(pxCtx, pdx - 2, pdy - 2, 4, 3, '#fde047');
+              pxRect(pxCtx, pdx + 2, pdy - 1, 2, 2, '#f97316');
+              pxRect(pxCtx, pdx + 1, pdy - 2, 1, 1, PAL.ink);
+            }
+          }
+
           // 2) Seamless full-viewport twilight sky & band extensions (zero letterboxing seam)
           ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
           ctx.imageSmoothingEnabled = false;
@@ -12919,6 +13628,38 @@
 
           // Short-window fallback: subtle flyby along top y=14–36 sky band
           drawSkyEvents('top', sy);
+
+          // P7+: Crisp screen-space label on the staked front-gate lawn sign ("NO SQUIRRELS" / "BRING GOLD")
+          if (hasPrestigePerk(7)) {
+            var flipPeriodS = CONFIG.prestigeRewards.lawnSignFlipSec;
+            var flipPhaseS = (anim.time % flipPeriodS) / flipPeriodS;
+            if (flipPhaseS >= 0.03 && flipPhaseS <= 0.96) {
+              var isGoldFaceS = Math.floor(anim.time / flipPeriodS) % 2 === 1;
+              var signBufX = wxToPx(CONFIG.world.wallX) + Math.round(CONFIG.world.wallW * WORLD_TO_PX) + 14;
+              var signScreenX = sx + signBufX * cam.scale;
+              var signScreenY = sy + (BUF_GY - 21) * cam.scale;
+              var signText = isGoldFaceS ? 'BRING GOLD' : 'NO SQUIRRELS';
+              var signFontSz = Math.round(clamp(cam.scale * 3.4, 7.5, 10, 8.5));
+              ctx.save();
+              ctx.font = '800 ' + signFontSz + 'px ' + theme.fontUi;
+              var sTw = ctx.measureText(signText).width;
+              var sPw = Math.ceil(sTw + 8);
+              var sPh = Math.ceil(signFontSz + 4);
+              var sPx = Math.round(signScreenX - sPw * 0.5);
+              var sPy = Math.round(signScreenY - sPh);
+              ctx.fillStyle = isGoldFaceS ? '#fef08a' : '#f8fafc';
+              ctx.strokeStyle = PAL.ink;
+              ctx.lineWidth = 1.4;
+              roundRectPath(ctx, sPx, sPy, sPw, sPh, 3);
+              ctx.fill();
+              ctx.stroke();
+              ctx.fillStyle = isGoldFaceS ? '#92400e' : '#b91c1c';
+              ctx.textAlign = 'center';
+              ctx.textBaseline = 'middle';
+              ctx.fillText(signText, signScreenX, sPy + sPh * 0.5 + 0.5);
+              ctx.restore();
+            }
+          }
 
           // 3) Crisp screen-space tower rank badges, floating gold/damage texts, wave banner & speech bubble
           var slotsForBadge = state.towerSlots || [];
@@ -13275,6 +14016,32 @@
 
           // Center "VS" slam emblem (0.40s - 0.55s)
           if (elapsed >= 0.40) {
+            // P10+: Gold & cyan lightning trim crackling around the Boss VS. screen and divider
+            if (hasPrestigePerk(10)) {
+              ctx.save();
+              var boltSeed = Math.floor(anim.time * 14);
+              // Crackle along the diagonal VS divider
+              ctx.strokeStyle = '#fef08a';
+              ctx.lineWidth = 2.5;
+              ctx.beginPath();
+              for (var ly = 0; ly <= ch; ly += 18) {
+                var frac = ly / Math.max(1, ch);
+                var baseX = halfX + slant * (1 - 2 * frac);
+                var jig = (((ly * 7 + boltSeed * 13) % 11) - 5) * 2.2;
+                if (ly === 0) ctx.moveTo(baseX + jig, ly);
+                else ctx.lineTo(baseX + jig, ly);
+              }
+              ctx.stroke();
+              // Outer gold/cyan lightning frame trim
+              ctx.strokeStyle = '#f5c94c';
+              ctx.lineWidth = 4;
+              ctx.strokeRect(4, 4, cw - 8, ch - 8);
+              ctx.strokeStyle = '#38bdf8';
+              ctx.lineWidth = 1.5;
+              ctx.strokeRect(8, 8, cw - 16, ch - 16);
+              ctx.restore();
+            }
+
             var slamT = clamp((elapsed - 0.40) / 0.15, 0, 1, 1);
             var vsScale = slamT < 1
               ? (2.4 - 1.4 * slamT)
@@ -15373,6 +16140,7 @@
           });
 
           combat = createCombatCounters();
+          resetPrestigeFx();
           particles = [];
           floatTexts = [];
           enemyProjectiles = [];
@@ -15474,7 +16242,89 @@
           addGridRow('Dual-Path Talents', curP >= 1 ? 'Unlocked' : 'Locked', nextP >= 1 ? 'Unlocked' : 'Locked', false);
           el.shopBody.appendChild(grid);
 
-          // 3. Next Crown Teaser
+          // 3. Scrollable Prestige Unlocks Checklist (unlocked + next 2 ??? mystery clues + collapsed remainder)
+          var ladderWrap = document.createElement('div');
+          ladderWrap.className = 'ptk-crown-ladder';
+
+          var ladderListData = CONFIG.prestigeRewards.ladder || [];
+          var unlockedPerks = [];
+          var lockedPerks = [];
+          for (var li = 0; li < ladderListData.length; li++) {
+            if (curP >= ladderListData[li].minP) unlockedPerks.push(ladderListData[li]);
+            else lockedPerks.push(ladderListData[li]);
+          }
+
+          var ladderHead = document.createElement('div');
+          ladderHead.className = 'ptk-crown-ladder-head';
+          var ladderTitle = document.createElement('span');
+          ladderTitle.textContent = 'Prestige Unlocks';
+          var ladderCount = document.createElement('span');
+          ladderCount.className = 'ptk-crown-ladder-count';
+          ladderCount.textContent = unlockedPerks.length + ' / ' + ladderListData.length + ' unlocked';
+          ladderHead.appendChild(ladderTitle);
+          ladderHead.appendChild(ladderCount);
+          ladderWrap.appendChild(ladderHead);
+
+          var ladderListEl = document.createElement('div');
+          ladderListEl.className = 'ptk-crown-ladder-list';
+
+          for (var ui = 0; ui < unlockedPerks.length; ui++) {
+            var up = unlockedPerks[ui];
+            var uRow = document.createElement('div');
+            uRow.className = 'ptk-crown-perk is-unlocked';
+            var uBadge = document.createElement('span');
+            uBadge.className = 'ptk-crown-perk-badge';
+            uBadge.textContent = '\u2713 P' + up.minP + (up.minP === 15 ? '+' : '');
+            var uBody = document.createElement('div');
+            uBody.className = 'ptk-crown-perk-body';
+            var uName = document.createElement('div');
+            uName.className = 'ptk-crown-perk-name';
+            uName.textContent = up.name;
+            var uDesc = document.createElement('div');
+            uDesc.className = 'ptk-crown-perk-desc';
+            uDesc.textContent = up.caption;
+            uBody.appendChild(uName);
+            uBody.appendChild(uDesc);
+            uRow.appendChild(uBadge);
+            uRow.appendChild(uBody);
+            ladderListEl.appendChild(uRow);
+          }
+
+          var nextMysteries = lockedPerks.slice(0, 2);
+          for (var mi = 0; mi < nextMysteries.length; mi++) {
+            var mp = nextMysteries[mi];
+            var mRow = document.createElement('div');
+            mRow.className = 'ptk-crown-perk is-mystery';
+            var mBadge = document.createElement('span');
+            mBadge.className = 'ptk-crown-perk-badge';
+            mBadge.textContent = 'P' + mp.minP + (mp.minP === 15 ? '+' : '');
+            var mBody = document.createElement('div');
+            mBody.className = 'ptk-crown-perk-body';
+            var mName = document.createElement('div');
+            mName.className = 'ptk-crown-perk-name';
+            mName.textContent = 'P' + mp.minP + (mp.minP === 15 ? '+' : '') + ': ??? \u2014 "' + mp.clue + '"';
+            var mDesc = document.createElement('div');
+            mDesc.className = 'ptk-crown-perk-desc';
+            mDesc.textContent = 'Reach Prestige P' + mp.minP + ' to reveal this royal spectacle.';
+            mBody.appendChild(mName);
+            mBody.appendChild(mDesc);
+            mRow.appendChild(mBadge);
+            mRow.appendChild(mBody);
+            ladderListEl.appendChild(mRow);
+          }
+
+          var hiddenRemaining = lockedPerks.length - nextMysteries.length;
+          if (hiddenRemaining > 0) {
+            var moreEl = document.createElement('div');
+            moreEl.className = 'ptk-crown-ladder-more';
+            moreEl.textContent = '...and ' + hiddenRemaining + ' more unhinged reward' + (hiddenRemaining === 1 ? '' : 's') + '!';
+            ladderListEl.appendChild(moreEl);
+          }
+
+          ladderWrap.appendChild(ladderListEl);
+          el.shopBody.appendChild(ladderWrap);
+
+          // 4. Next Crown Teaser
           if (!atMaxP) {
             var teaser = document.createElement('div');
             teaser.className = 'ptk-crown-teaser';
@@ -16295,6 +17145,7 @@
             treasury: state.treasury, bestiary: state.bestiary
           });
           combat = createCombatCounters();
+          resetPrestigeFx();
           particles = []; floatTexts = []; enemyProjectiles = []; lastLowHpWarned = false; anim.shakeMag = 0;
           sayTrigger('paused', { sticky: true });
           saveState(); syncUI(); syncLoop();
@@ -16305,6 +17156,7 @@
           setOptionsOpen(false);
           state = createDefaultState();
           combat = createCombatCounters();
+          resetPrestigeFx();
           particles = []; floatTexts = []; enemyProjectiles = []; lastLowHpWarned = false; anim.shakeMag = 0;
           sayTrigger('paused', { sticky: true });
           saveState(); syncUI(); syncLoop();
@@ -16660,6 +17512,9 @@
         function devResetPrestige() {
           state.prestigeLevel = 0;
           crownConfirmOpen = false;
+          combat.honkChoirBuffRemaining = 0;
+          combat.honkChoirFlapTimer = 0;
+          resetPrestigeFx();
           saveState();
           syncUI();
           renderShop(true);
