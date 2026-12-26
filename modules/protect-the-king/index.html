@@ -5855,18 +5855,18 @@
           towerTypes: {
             archer: {
               id: 'archer',
-              name: 'Archer Tower',
-              shortName: 'Archer',
-              role: 'Fast anti-swarm & single-target DPS',
+              name: 'Songbird Perch',
+              shortName: 'Songbird',
+              role: 'Swooping woodland birds for fast anti-swarm & single-target DPS',
               repeatBuildMult: 1.30,
               range: 320,
               wallRange: 480,
               levels: [
                 null,
-                { name: 'Watch Post', cost: 85, damage: 7, cooldown: 1.00, volleys: 1 },
-                { name: 'Archer Loft', cost: 185, damage: 10, cooldown: 0.94, volleys: 1 },
-                { name: 'Twin Quiver', cost: 370, damage: 14, cooldown: 0.82, volleys: 2 },
-                { name: 'Sky Barrage', cost: 690, damage: 21, cooldown: 0.70, volleys: 2 }
+                { name: 'Twig Perch', cost: 85, damage: 7, cooldown: 1.00, volleys: 1 },
+                { name: 'Birdhouse Coop', cost: 185, damage: 10, cooldown: 0.94, volleys: 1 },
+                { name: 'Cottage Aviary', cost: 370, damage: 14, cooldown: 0.82, volleys: 2 },
+                { name: 'Royal Songbird Spire', cost: 690, damage: 21, cooldown: 0.70, volleys: 2 }
               ]
             },
             tar: {
@@ -6338,7 +6338,7 @@
           },
           talentTrees: [
             { id: 'arsenal', label: "King's Talents", title: "King's Weapon Talents", towerType: null, subtitle: 'Weapon Tree' },
-            { id: 'archer', label: 'Archer Tower', title: 'Archer Tower', towerType: 'archer', subtitle: 'Fletching & Volleys' },
+            { id: 'archer', label: 'Songbird Perch', title: 'Songbird Perch', towerType: 'archer', subtitle: 'Flocks & Swoops' },
             { id: 'tar', label: 'Tar Brazier', title: 'Tar Brazier', towerType: 'tar', subtitle: 'Tar & Wall' },
             { id: 'mortar', label: 'Siege Mortar', title: 'Siege Mortar', towerType: 'mortar', subtitle: 'Explosives & Shelling' },
             { id: 'frost', label: 'Frost Obelisk', title: 'Frost Obelisk', towerType: 'frost', subtitle: 'Chill & Shatter' },
@@ -6629,7 +6629,7 @@
                 name: 'Ring for Service',
                 cost: 48000,
                 maxRank: 1,
-                flavor: 'Ding-ding! Faster arrows, people, I am paying you in breadcrumbs!',
+                flavor: 'Ding-ding! Faster birds, people, I am paying you in breadcrumbs!',
                 effect: 'Every bell shockwave hypes the nearest placed tower (+22% fire rate for 2.5s, SERVICE!).'
               },
               {
@@ -7093,18 +7093,18 @@
             ]
           },
           talents: [
-            // Tree 2: Archer Tower
+            // Tree 2: Songbird Perch
             {
               id: 'caffeinated-archers',
               tree: 'archer',
               tier: 1,
               code: 'CAF',
-              name: 'Caffeinated Archers',
+              name: 'Espresso Birdseed',
               cost: 240,
               maxRank: 8,
               costGrowth: 1.25,
-              flavor: 'Espresso in the watchtower. Hands are vibrating at 60Hz.',
-              effect: '+1 burst arrow per rank (3..10 rapid shots) plus +12% burst arrow DMG per rank.',
+              flavor: 'Triple-shot sunflower seeds. Their tiny wings are vibrating at 60Hz.',
+              effect: '+1 burst swoop per rank (3..10 rapid drops) plus +12% burst drop DMG per rank.',
               baseBurstCount: 2,
               burstGap: 0.14,
               cdMult: 1.55,
@@ -7115,12 +7115,12 @@
               tree: 'archer',
               tier: 1,
               code: 'RIC',
-              name: 'Ricochet Feathers',
+              name: 'Bouncing Seeds',
               cost: 280,
               maxRank: 8,
               costGrowth: 1.25,
-              flavor: 'Fletched from suspiciously bouncy geese.',
-              effect: '+1 arrow bounce per rank within 75px and +8% bounce DMG per rank (starts at 60%).',
+              flavor: 'Suspiciously springy hazelnuts raided from behind the bakery.',
+              effect: '+1 payload bounce per rank within 75px and +8% bounce DMG per rank (starts at 60%).',
               range: 75,
               baseDmgMult: 0.52,
               dmgMultPerRank: 0.08
@@ -7130,12 +7130,12 @@
               tree: 'archer',
               tier: 2,
               code: 'PLG',
-              name: 'Plunger Arrows',
+              name: 'Tiny Plunger Drops',
               cost: 560,
               maxRank: 10,
               costGrowth: 1.22,
-              flavor: 'Hard to swing a battering ram with a rubber cup on your forehead.',
-              effect: 'Arrow hits cut enemy Wall DMG up to 60% and extend plunger debuff duration per rank.',
+              flavor: 'Hard to besiege a castle after a songbird air-drops a mini plunger on your nose.',
+              effect: 'Songbird hits cut enemy Wall DMG up to 60% and extend plunger debuff duration per rank.',
               baseDuration: 3.5,
               durPerRank: 0.5,
               baseReduction: 0.20,
@@ -7147,12 +7147,12 @@
               tree: 'archer',
               tier: 2,
               code: 'TAX',
-              name: 'Tax Collection',
+              name: 'Magpie Tax Collectors',
               cost: 660,
               maxRank: 999,
               costGrowth: 1.24,
-              flavor: 'Each arrow comes with an itemized invoice attached.',
-              effect: 'Enemies killed by Archer arrows (including ricochets) drop +25% bonus gold per rank.',
+              flavor: 'Trained exclusively to mug squirrels for shiny loose change.',
+              effect: 'Enemies defeated by Songbird drops (including bounces) drop +25% bonus gold per rank.',
               goldBonusPerRank: 0.25
             },
             {
@@ -7160,12 +7160,12 @@
               tree: 'archer',
               tier: 3,
               code: 'PNC',
-              name: 'Panic Volley',
+              name: 'Angry Flock Swarm',
               cost: 1400,
               maxRank: 10,
               costGrowth: 1.26,
-              flavor: '"THEY ARE TOO CLOSE! LOOSE EVERYTHING!"',
-              effect: 'Enemies within 115px trigger a fan volley: +2 arrows/rank & cooldown down to 1.8s.',
+              flavor: '"THEY ARE TOO CLOSE! OPEN EVERY BIRDHOUSE DOOR!"',
+              effect: 'Enemies within 115px trigger a chaotic flock swoop: +2 drops/rank & cooldown down to 1.8s.',
               triggerDist: 115,
               baseArrowCount: 3,
               arrowsPerRank: 2,
@@ -7620,10 +7620,10 @@
             4: './assets/towers/alchemist-lvl4.png'
           },
           archer: {
-            1: './assets/towers/archer-lvl1.png',
-            2: './assets/towers/archer-lvl2.png',
-            3: './assets/towers/archer-lvl3.png',
-            4: './assets/towers/archer-lvl4.png'
+            1: './assets/towers/songbird_perch/idle/songbird_perch_lv1.png',
+            2: './assets/towers/songbird_perch/idle/songbird_perch_lv2.png',
+            3: './assets/towers/songbird_perch/idle/songbird_perch_lv3.png',
+            4: './assets/towers/songbird_perch/idle/songbird_perch_lv4.png'
           },
           ballista: {
             1: './assets/towers/ballista-lvl1.png',
@@ -7682,11 +7682,26 @@
           sapper: 'pine_cone_sapper.png'
         };
         var ENEMY_ANIM_FRAMES = 4;
+        var SONGBIRD_SPRITE_META = {
+          perchIdleFrames: 4,
+          birdAmbientFrames: 6,
+          birdAttackFrames: 6,
+          projectileFrames: 4,
+          maxSwoopBirds: 24
+        };
         var TOWER_SPRITES = {};
         var WORLD_SPRITES = {};
+        var SONGBIRD_SPRITES = {
+          perchIdle: {},
+          birdAmbient: {},
+          birdAttack: {},
+          projectile: {}
+        };
         var _boundsScratchCanvas = null;
         var _enemyTintCanvas = null;
         var _enemyTintCtx = null;
+        var _outlineScratchCanvas = null;
+        var _outlineScratchCtx = null;
 
         function computeSpriteBounds(img) {
           var nw = img.naturalWidth;
@@ -7779,6 +7794,16 @@
             WORLD_SPRITES.enemyIdle[enemyKey] = loadSpriteEntry('./assets/enemies/idle/' + fileName);
             WORLD_SPRITES.enemyAnim[enemyKey] = loadSpriteEntry('./assets/enemies/animations/' + fileName);
           });
+          SONGBIRD_SPRITES.perchIdle = {};
+          SONGBIRD_SPRITES.birdAmbient = {};
+          SONGBIRD_SPRITES.birdAttack = {};
+          SONGBIRD_SPRITES.projectile = {};
+          for (var sbLvl = 1; sbLvl <= 4; sbLvl++) {
+            SONGBIRD_SPRITES.perchIdle[sbLvl] = loadSpriteEntry('./assets/towers/songbird_perch/idle/songbird_perch_lv' + sbLvl + '_idle_4f.png');
+            SONGBIRD_SPRITES.birdAmbient[sbLvl] = loadSpriteEntry('./assets/towers/songbird_perch/animations/songbird_lv' + sbLvl + '_bird_anim_6f.png');
+            SONGBIRD_SPRITES.birdAttack[sbLvl] = loadSpriteEntry('./assets/towers/songbird_perch/animations/attack/songbird_lv' + sbLvl + '_attack_6f.png');
+            SONGBIRD_SPRITES.projectile[sbLvl] = loadSpriteEntry('./assets/towers/songbird_perch/animations/attack/songbird_lv' + sbLvl + '_projectile_4f.png');
+          }
         }
 
         function isSpriteEntryReady(entry) {
@@ -7801,6 +7826,14 @@
         function getLoadedTowerSprite(type, level) {
           var entry = getLoadedTowerSpriteEntry(type, level);
           return entry ? entry.img : null;
+        }
+
+        function getLoadedSongbirdSpriteEntry(category, level) {
+          var byCat = SONGBIRD_SPRITES[category];
+          if (!byCat) return null;
+          var lvl = Math.min(4, Math.max(1, Math.floor(level || 1)));
+          var entry = byCat[lvl];
+          return isSpriteEntryReady(entry) ? entry : null;
         }
 
         function getLoadedSpriteEntry(category, key) {
@@ -8859,6 +8892,7 @@
         var particles = [];
         var floatTexts = [];
         var enemyProjectiles = [];
+        var songbirds = [];
         var lastLowHpWarned = false;
         var wallHitLineCooldown = 0;
 
@@ -9430,6 +9464,8 @@
             color: typeof raw.color === 'string' && /^#[0-9a-fA-F]{6}$/.test(raw.color) ? raw.color : '#9cc4e8',
             style: style,
             source: src,
+            towerLvl: Math.floor(clamp(raw.towerLvl, 1, 4, 1)),
+            mutated50: Boolean(raw.mutated50),
             isBomblet: Boolean(raw.isBomblet),
             extraBomblets: Math.floor(clamp(raw.extraBomblets, 0, 10, 0)),
             pierceLeft: Math.floor(clamp(raw.pierceLeft, 0, 20, 0)),
@@ -10026,15 +10062,15 @@
           if (!eff) return '';
           switch (tal.id) {
             case 'caffeinated-archers':
-              return eff.burstCount + '-arrow burst & +' + Math.round((eff.dmgMult - 1) * 100) + '% DMG';
+              return eff.burstCount + '-drop burst & +' + Math.round((eff.dmgMult - 1) * 100) + '% DMG';
             case 'ricochet-feathers':
               return eff.bounces + ' bounce' + (eff.bounces === 1 ? '' : 's') + ' @ ' + Math.round(eff.dmgMult * 100) + '% DMG';
             case 'plunger-arrows':
               return '-' + Math.round(eff.dmgReduction * 100) + '% Wall DMG (' + eff.duration.toFixed(1) + 's)';
             case 'tax-collection':
-              return '+' + Math.round(eff.goldBonus * 100) + '% Arrow Kill Gold';
+              return '+' + Math.round(eff.goldBonus * 100) + '% Songbird Kill Gold';
             case 'panic-volley':
-              return eff.arrowCount + ' arrows (' + eff.cooldown.toFixed(1) + 's CD)';
+              return eff.arrowCount + ' flock drops (' + eff.cooldown.toFixed(1) + 's CD)';
             case 'chunky-gravy':
               return '+' + eff.bonusDuration.toFixed(1) + 's dur & +' + Math.round(eff.bonusSlow * 100) + '% slow (60% cap)';
             case 'spite-spikes':
@@ -12453,16 +12489,57 @@
           return slot.zone === 'wall' ? (baseY - 24) : (baseY - 20);
         }
 
+        function spawnAttackSongbird(startX, startY, targetX, targetY, lvl, spreadIdx) {
+          var maxBirds = SONGBIRD_SPRITE_META.maxSwoopBirds;
+          if (songbirds.length >= maxBirds) {
+            var dropped = false;
+            for (var si = 0; si < songbirds.length; si++) {
+              if (songbirds[si].phase === 'return') {
+                songbirds.splice(si, 1);
+                dropped = true;
+                break;
+              }
+            }
+            if (!dropped) songbirds.shift();
+          }
+          var dropX = clamp(targetX + (spreadIdx || 0) * 10, CONFIG.world.wallFrontX + 8, getActiveLaneWidth() - 12, targetX);
+          var dropY = clamp(targetY - 30 - Math.abs(spreadIdx || 0) * 4, 24, CONFIG.world.groundY - 26, CONFIG.world.groundY - 46);
+          var arcH = 14 + Math.min(18, Math.abs(dropX - startX) * 0.08);
+          songbirds.push({
+            lvl: Math.min(4, Math.max(1, Math.floor(lvl || 1))),
+            startX: startX,
+            startY: startY,
+            dropX: dropX,
+            dropY: dropY,
+            x: startX,
+            y: startY,
+            arcH: arcH,
+            dir: dropX >= startX ? 1 : -1,
+            phase: 'swoop',
+            t: 0,
+            swoopDur: 0.28,
+            returnDur: 0.44,
+            exitHigh: Math.abs(dropX - startX) > 220,
+            seed: Math.random() * 6.28
+          });
+        }
+
         function fireArcherTower(slotIdx, tower, target, fanCount, speedOverflowMult) {
           var slot = CONFIG.towerSlots[slotIdx];
           var spec = getTowerLevelSpec(tower);
           if (!slot || !spec || spec.volleys <= 0) return;
           tower.recoil = 1;
           var count = fanCount || spec.volleys;
+          var towerLvl = Math.min(4, Math.max(1, tower.level || getRankVisualLevel(tower.rank || 1)));
           var ricEff = getTalentEffect('ricochet-feathers');
           var cafEff = getTalentEffect('caffeinated-archers');
           var baseY = getTowerFireY(slot, tower);
           var shotDmg = Math.min(CONFIG.ranking.maxStatClamp, Math.max(1, cleanNum(spec.damage * (speedOverflowMult || 1) * (cafEff ? cafEff.dmgMult : 1))));
+          var birdSpawns = fanCount ? Math.min(3, count) : Math.min(2, count);
+          for (var bsi = 0; bsi < birdSpawns; bsi++) {
+            var bSpread = birdSpawns > 1 ? (bsi - (birdSpawns - 1) * 0.5) : 0;
+            spawnAttackSongbird(slot.x + bSpread * 4, baseY - 6, target.x, target.y - target.radius, towerLvl, bSpread);
+          }
           for (var i = 0; i < count; i++) {
             var startX = slot.x + (i % 2) * 5 - 2;
             var startY = baseY;
@@ -12480,6 +12557,7 @@
               color: '#dbeafe',
               style: 'arrow',
               source: 'arrow',
+              towerLvl: towerLvl,
               mutated50: (tower.rank || 1) >= 50,
               pierceLeft: 0,
               hitIds: [],
@@ -12908,6 +12986,7 @@
         function completeWave() {
           state.waveInProgress = false;
           enemyProjectiles = [];
+          songbirds = [];
           var cleared = state.wave;
           var bonus = Math.min(CONFIG.ranking.maxStatClamp, Math.max(1, cleanNum((state.waveEnemyGold || 15) * CONFIG.economy.waveBonusRatio * getPrestigeGoldMult())));
           var hitCampaignVictory = cleared === CONFIG.campaignWaves && !state.campaignCleared;
@@ -13165,6 +13244,35 @@
             ft.life -= dt;
             if (ft.life <= 0) floatTexts.splice(f, 1);
           }
+          for (var sb = songbirds.length - 1; sb >= 0; sb--) {
+            var bird = songbirds[sb];
+            bird.t += dt;
+            if (bird.phase === 'swoop') {
+              var u = Math.min(1, bird.t / Math.max(0.01, bird.swoopDur));
+              var ease = 1 - Math.pow(1 - u, 2);
+              bird.x = bird.startX + (bird.dropX - bird.startX) * ease;
+              bird.y = bird.startY + (bird.dropY - bird.startY) * ease - Math.sin(u * Math.PI) * bird.arcH;
+              if (u >= 1) {
+                bird.phase = 'return';
+                bird.t = 0;
+                bird.retStartX = bird.x;
+                bird.retStartY = bird.y;
+                if (bird.exitHigh) {
+                  bird.retEndX = bird.x + bird.dir * 48;
+                  bird.retEndY = -14;
+                } else {
+                  bird.retEndX = bird.startX;
+                  bird.retEndY = bird.startY - 4;
+                  bird.dir = bird.retEndX >= bird.retStartX ? 1 : -1;
+                }
+              }
+            } else {
+              var ru = Math.min(1, bird.t / Math.max(0.01, bird.returnDur));
+              bird.x = bird.retStartX + (bird.retEndX - bird.retStartX) * ru;
+              bird.y = bird.retStartY + (bird.retEndY - bird.retStartY) * ru - Math.sin(ru * Math.PI) * 16;
+              if (ru >= 1) songbirds.splice(sb, 1);
+            }
+          }
 
           if (state.respawnTimer > 0) {
             state.respawnTimer = Math.max(0, state.respawnTimer - dt);
@@ -13177,6 +13285,7 @@
               state.enemies = [];
               state.projectiles = [];
               enemyProjectiles = [];
+              songbirds = [];
               state.tarZones = [];
               state.spawnQueue = [];
               state.focusEnemyId = null;
@@ -13494,7 +13603,7 @@
                   var pSlot = CONFIG.towerSlots[tsi];
                   fireArcherTower(tsi, tower, closeEnemy, panicEff.renderArrows, aOverflow * panicEff.overflowDmgMult);
                   tower.panicCd = panicEff.cooldown;
-                  addFloatText(pSlot.x, getTowerFireY(pSlot, tower) - 12, 'PANIC!', '#ffe89a', false);
+                  addFloatText(pSlot.x, getTowerFireY(pSlot, tower) - 12, (Math.random() < 0.5 ? 'FLOCK!' : 'CHIRP!'), '#ffe89a', false);
                 }
               }
             } else if (tower.type === 'tar') {
@@ -14262,6 +14371,8 @@
                             color: '#ffe89a',
                             style: 'arrow',
                             source: 'arrow',
+                            towerLvl: Math.min(4, Math.max(1, Math.floor(proj.towerLvl || 1))),
+                            mutated50: Boolean(proj.mutated50),
                             pierceLeft: 0,
                             hitIds: nextRicIds,
                             knockback: 0,
@@ -14481,6 +14592,7 @@
               state.enemies = [];
               state.projectiles = [];
               enemyProjectiles = [];
+              songbirds = [];
               state.tarZones = [];
               state.focusEnemyId = null;
               if (state.wave > state.bestWave) state.bestWave = state.wave;
@@ -17381,7 +17493,7 @@
             return;
           }
 
-          var lvl = tower.level;
+          var lvl = Math.min(4, Math.max(1, tower.level || getRankVisualLevel(tower.rank || 1)));
           var rec = tower.recoil > 0.2 ? 1 : 0;
 
           // Subtle warm torchlight pool beneath Tar Brazier towers
@@ -17410,7 +17522,17 @@
           var towerSpriteEntry = getLoadedTowerSpriteEntry(tower.type, lvl);
           var towerSprite = towerSpriteEntry ? towerSpriteEntry.img : null;
 
-          if (towerSprite) {
+          if (tower.type === 'archer' && towerSprite) {
+            // Static grounded wooden perch: exact 1:1 integer pixels, baked 1px #14161f outline
+            var pfw = towerSprite.naturalWidth;
+            var pfh = towerSprite.naturalHeight;
+            var pb = (towerSpriteEntry && towerSpriteEntry.bounds) ? towerSpriteEntry.bounds : { x: 0, y: 0, w: pfw, h: pfh };
+            var pBottom = Math.max(1, pb.y + pb.h);
+            var pdx = Math.round(sx - Math.floor(pfw / 2));
+            var pdy = Math.round(sy - (slot.zone === 'wall' ? 1 : 0) - pBottom);
+            c.imageSmoothingEnabled = false;
+            c.drawImage(towerSprite, 0, 0, pfw, pfh, pdx, pdy, pfw, pfh);
+          } else if (towerSprite) {
             c.imageSmoothingEnabled = false;
             if (slot.zone === 'wall' && towerSpriteEntry.bounds) {
               // Scale bastion-mounted turrets cleanly from their trimmed bounds so Wall 1 & Wall 2 never crowd
@@ -17625,6 +17747,138 @@
           }
         }
 
+        function drawOutlinedSprite(c, img, srcX, srcY, srcW, srcH, dx, dy, dw, dh, flipX) {
+          var idw = Math.max(1, Math.round(dw));
+          var idh = Math.max(1, Math.round(dh));
+          var idx = Math.round(dx);
+          var idy = Math.round(dy);
+          if (!_outlineScratchCanvas) {
+            _outlineScratchCanvas = document.createElement('canvas');
+            _outlineScratchCtx = _outlineScratchCanvas.getContext('2d');
+          }
+          if (!_outlineScratchCtx) {
+            c.save();
+            c.imageSmoothingEnabled = false;
+            if (flipX) {
+              c.translate(idx + idw, idy);
+              c.scale(-1, 1);
+              c.drawImage(img, srcX, srcY, srcW, srcH, 0, 0, idw, idh);
+            } else {
+              c.drawImage(img, srcX, srcY, srcW, srcH, idx, idy, idw, idh);
+            }
+            c.restore();
+            return;
+          }
+          if (_outlineScratchCanvas.width !== idw || _outlineScratchCanvas.height !== idh) {
+            _outlineScratchCanvas.width = idw;
+            _outlineScratchCanvas.height = idh;
+          }
+          var sctx = _outlineScratchCtx;
+          sctx.save();
+          sctx.imageSmoothingEnabled = false;
+          sctx.globalCompositeOperation = 'source-over';
+          sctx.clearRect(0, 0, idw, idh);
+          if (flipX) {
+            sctx.translate(idw, 0);
+            sctx.scale(-1, 1);
+          }
+          sctx.drawImage(img, srcX, srcY, srcW, srcH, 0, 0, idw, idh);
+          sctx.globalCompositeOperation = 'source-atop';
+          sctx.fillStyle = PAL.ink;
+          sctx.fillRect(0, 0, idw, idh);
+          sctx.restore();
+
+          c.save();
+          c.imageSmoothingEnabled = false;
+          // Continuous 1px #14161f outer outline at integer cardinal offsets behind sprite
+          c.drawImage(_outlineScratchCanvas, idx - 1, idy);
+          c.drawImage(_outlineScratchCanvas, idx + 1, idy);
+          c.drawImage(_outlineScratchCanvas, idx, idy - 1);
+          c.drawImage(_outlineScratchCanvas, idx, idy + 1);
+          if (flipX) {
+            c.translate(idx + idw, idy);
+            c.scale(-1, 1);
+            c.drawImage(img, srcX, srcY, srcW, srcH, 0, 0, idw, idh);
+          } else {
+            c.drawImage(img, srcX, srcY, srcW, srcH, idx, idy, idw, idh);
+          }
+          c.restore();
+        }
+
+        function drawSongbirdFrame(c, entry, frameCount, frameIdx, cx, cy, drawSize, facingDir, fallbackLvl) {
+          var dx = Math.round(cx);
+          var dy = Math.round(cy);
+          if (entry && entry.img) {
+            var fw = Math.max(1, Math.floor(entry.img.naturalWidth / frameCount));
+            var fh = entry.img.naturalHeight;
+            var safeIdx = ((frameIdx % frameCount) + frameCount) % frameCount;
+            var size = Math.max(1, Math.round(drawSize));
+            var half = Math.floor(size * 0.5);
+            drawOutlinedSprite(c, entry.img, safeIdx * fw, 0, fw, fh, dx - half, dy - half, size, size, facingDir < 0);
+            return;
+          }
+          // Procedural crisp 1px-outlined fallback bird if PNG fails to load
+          var bCol = fallbackLvl >= 4 ? '#f5c94c' : (fallbackLvl === 3 ? '#38bdf8' : (fallbackLvl === 2 ? '#fb923c' : '#93c5fd'));
+          var wingUp = (frameIdx % 2) === 1;
+          var dir = facingDir < 0 ? -1 : 1;
+          pxRect(c, dx - 3, dy - 2, 6, 4, PAL.ink);
+          pxRect(c, dx - 2, dy - 1, 4, 2, bCol);
+          pxRect(c, dx + (dir > 0 ? 2 : -3), dy - 1, 1, 1, PAL.goldLit);
+          pxRect(c, dx - 1, dy + (wingUp ? -3 : 1), 2, 1, PAL.white);
+        }
+
+        function drawAmbientSongbirds(c) {
+          var slots = state.towerSlots || [];
+          var paused = isSimPaused();
+          var flapCycle = [0, 1, 2, 3, 2, 1];
+          for (var i = 0; i < CONFIG.towerSlots.length; i++) {
+            var tower = slots[i];
+            if (!tower || tower.type !== 'archer') continue;
+            var slot = CONFIG.towerSlots[i];
+            var lvl = Math.min(4, Math.max(1, tower.level || getRankVisualLevel(tower.rank || 1)));
+            var silenced = (tower.silenceTimer || 0) > 0;
+            var birdCount = lvl >= 3 ? 2 : 1;
+            var basePxX = wxToPx(slot.x);
+            var perchTopY = slot.zone === 'wall' ? (BUF_GY - 25) : (BUF_GY - 34 - lvl * 2);
+            var birdEntry = getLoadedSongbirdSpriteEntry('birdAmbient', lvl);
+            var drawSize = lvl >= 3 ? 11 : 10;
+            for (var bi = 0; bi < birdCount; bi++) {
+              var seed = i * 2.17 + bi * 3.14;
+              var t = paused || silenced ? 0 : anim.time;
+              var ox = silenced ? (bi === 0 ? -4 : 4) : Math.round(Math.sin(t * (1.85 + bi * 0.25) + seed) * (6 + bi * 3));
+              var oy = silenced ? (-2 - bi * 3) : Math.round(Math.cos(t * (3.1 + bi * 0.35) + seed) * 2.5 - 3 - bi * 5);
+              var dir = silenced ? 1 : (Math.cos(t * (1.85 + bi * 0.25) + seed) >= 0 ? 1 : -1);
+              var frameIdx = 0;
+              if (silenced) {
+                frameIdx = 0;
+              } else if (tower.recoil > 0.25 && bi === 0) {
+                frameIdx = 5; // chirp / alert on dispatch
+              } else {
+                frameIdx = flapCycle[Math.floor(t * 8.5 + i * 2 + bi * 3) % flapCycle.length];
+              }
+              drawSongbirdFrame(c, birdEntry, SONGBIRD_SPRITE_META.birdAmbientFrames, frameIdx, Math.round(basePxX + ox), Math.round(perchTopY + oy), drawSize, dir, lvl);
+            }
+          }
+        }
+
+        function drawSwoopingSongbirds(c) {
+          if (songbirds.length === 0) return;
+          for (var i = 0; i < songbirds.length; i++) {
+            var bird = songbirds[i];
+            var atkEntry = getLoadedSongbirdSpriteEntry('birdAttack', bird.lvl);
+            var frameIdx = 0;
+            if (bird.phase === 'swoop') {
+              var u = Math.min(0.999, bird.t / Math.max(0.01, bird.swoopDur));
+              frameIdx = Math.min(3, Math.floor(u * 4)); // 0: ready, 1: wing lift, 2: full flap, 3: launch/drop
+            } else {
+              var ru = Math.min(0.999, bird.t / Math.max(0.01, bird.returnDur));
+              frameIdx = ru < 0.28 ? 4 : (ru < 0.56 ? 5 : (1 + (Math.floor(bird.t * 14) % 2))); // recoil -> return -> flap
+            }
+            var drawSize = bird.lvl >= 3 ? 13 : 12;
+            drawSongbirdFrame(c, atkEntry, SONGBIRD_SPRITE_META.birdAttackFrames, frameIdx, Math.round(wxToPx(bird.x)), Math.round(wyToPx(bird.y)), drawSize, bird.dir, bird.lvl);
+          }
+        }
+
         function render() {
           var rect = el.canvas.getBoundingClientRect();
           if (rect.width < 1 || rect.height < 1) {
@@ -17738,6 +17992,8 @@
           drawHypeman(pxCtx);
           drawCameos(pxCtx);
           drawEnemies(pxCtx);
+          drawAmbientSongbirds(pxCtx);
+          drawSwoopingSongbirds(pxCtx);
 
           // Directional pixel projectiles & stepped trails
           state.projectiles.forEach(function (proj) {
@@ -18013,20 +18269,53 @@
                 }
               }
             } else if (proj.style === 'arrow') {
-              if (proj.mutated50) {
-                // Rank 50+ Mutation: Glowing golden feather-beam bolt with tiny sparkle trail
+              var sbProjLvl = Math.min(4, Math.max(1, Math.floor(proj.towerLvl || 1)));
+              var sbProjEntry = getLoadedSongbirdSpriteEntry('projectile', sbProjLvl);
+              if (sbProjEntry && sbProjEntry.img) {
+                var spw = Math.max(1, Math.floor(sbProjEntry.img.naturalWidth / SONGBIRD_SPRITE_META.projectileFrames));
+                var sph = sbProjEntry.img.naturalHeight;
+                var spFrame = Math.floor(anim.time * 14 + (proj.x * 0.04)) % SONGBIRD_SPRITE_META.projectileFrames;
+                var spSize = proj.mutated50 ? 14 : 11;
+                var spHalf = Math.floor(spSize * 0.5);
+                var pxi = Math.round(px);
+                var pyi = Math.round(py);
+                // Subtle golden glint/sparkle trail
+                var gtX = Math.round(pxi - ux * 4);
+                var gtY = Math.round(pyi - uy * 4);
+                pxRect(pxCtx, gtX, gtY, 2, 1, '#fde047');
+                if (Math.floor(anim.time * 18 + pxi) % 2 === 0) {
+                  pxRect(pxCtx, Math.round(pxi - ux * 6), Math.round(pyi - uy * 6) - 1, 1, 1, '#fef9c3');
+                }
+                if (proj.mutated50) {
+                  // Rank 50+ Mutation: Radiant golden feather-beam & sparkle aura around the dropped payload
+                  var gTailX = Math.round(pxi - ux * 5);
+                  var gTailY = Math.round(pyi - uy * 5);
+                  pxRect(pxCtx, gTailX - 1, gTailY, 3, 2, '#f59e0b');
+                  pxRect(pxCtx, pxi - spHalf - 1, pyi, spSize + 2, 1, '#fde047');
+                  pxRect(pxCtx, pxi, pyi - spHalf - 1, 1, spSize + 2, '#fde047');
+                  if (Math.floor(anim.time * 22 + pxi) % 2 === 0) {
+                    pxRect(pxCtx, pxi - spHalf, pyi - spHalf, 1, 1, PAL.white);
+                    pxRect(pxCtx, pxi + spHalf, pyi + spHalf, 1, 1, '#fef08a');
+                  } else {
+                    pxRect(pxCtx, pxi + spHalf, pyi - spHalf, 1, 1, PAL.white);
+                    pxRect(pxCtx, pxi - spHalf, pyi + spHalf, 1, 1, '#fef08a');
+                  }
+                }
+                drawOutlinedSprite(pxCtx, sbProjEntry.img, spFrame * spw, 0, spw, sph, pxi - spHalf, pyi - spHalf, spSize, spSize, false);
+              } else if (proj.mutated50) {
+                // Rank 50+ Mutation fallback: Glowing golden feather-beam bolt with tiny sparkle trail
                 var gTipX = Math.round(px + ux * 3);
                 var gTipY = Math.round(py + uy * 3);
-                var gTailX = Math.round(px - ux * 3);
-                var gTailY = Math.round(py - uy * 3);
-                pxRect(pxCtx, gTailX, gTailY, 2, 1, '#f59e0b');
+                var gTailX2 = Math.round(px - ux * 3);
+                var gTailY2 = Math.round(py - uy * 3);
+                pxRect(pxCtx, gTailX2, gTailY2, 2, 1, '#f59e0b');
                 pxRect(pxCtx, px - 1, py, 3, 1, '#fde047');
                 pxRect(pxCtx, gTipX, gTipY, 2, 1, PAL.white);
                 if (Math.floor(anim.time * 22 + px) % 2 === 0) {
-                  pxRect(pxCtx, gTailX - dirX, gTailY - 1, 1, 1, '#fef08a');
+                  pxRect(pxCtx, gTailX2 - dirX, gTailY2 - 1, 1, 1, '#fef08a');
                 }
               } else {
-                // Thin directional 4px shaft oriented along vx/vy + bright tip + subtle tail pixel
+                // Procedural fallback: Thin directional 4px shaft oriented along vx/vy + bright tip + subtle tail pixel
                 var aTipX = Math.round(px + ux * 2);
                 var aTipY = Math.round(py + uy * 2);
                 var aMidX = Math.round(px + ux * 0.5);
@@ -19499,7 +19788,6 @@
 
         function getTalentSpriteEntry(talentId) {
           switch (talentId) {
-            case 'panic-volley': return getLoadedTowerSpriteEntry('archer', 4);
             case 'chunky-gravy': return getLoadedTowerSpriteEntry('tar', 2);
             case 'boiling-oil-surplus': return getLoadedTowerSpriteEntry('tar', 4);
             case 'duct-tape-masonry': return getLoadedSpriteEntry('wall', state.wallLevel);
@@ -19898,35 +20186,50 @@
               p(3, 16, 3, 3, PAL.ink); p(9, 16, 3, 3, PAL.ink); p(16, 16, 3, 3, PAL.ink);
               break;
             case 'caffeinated-archers':
-              // Coffee mug with steam
-              p(7, 3, 2, 4, '#cfd6df'); p(12, 2, 2, 4, '#cfd6df');
-              p(5, 8, 11, 12, PAL.ink); p(6, 9, 9, 10, '#e2e8f0');
-              p(6, 10, 9, 3, '#6b3e26');
-              p(15, 10, 4, 7, PAL.ink); p(16, 11, 2, 5, '#e2e8f0'); p(16, 12, 1, 3, '#0d1326');
+              // Espresso mug with steam + sunflower seed
+              p(6, 3, 2, 3, '#e2e8f0'); p(10, 2, 2, 4, '#e2e8f0');
+              p(3, 8, 11, 11, PAL.ink); p(4, 9, 9, 9, '#f1f5f9');
+              p(4, 10, 9, 3, '#5c341e');
+              p(13, 10, 3, 6, PAL.ink); p(14, 11, 1, 4, '#f1f5f9');
+              // Striped sunflower seed
+              p(16, 13, 6, 7, PAL.ink); p(17, 14, 4, 5, '#475569');
+              p(18, 14, 1, 5, '#e2e8f0'); p(20, 15, 1, 3, '#fde047');
               break;
             case 'ricochet-feathers':
-              // Bouncing arrow path
-              p(3, 15, 6, 2, PAL.goldLit); p(8, 13, 3, 2, PAL.goldLit);
-              p(10, 9, 3, 4, PAL.goldMid); p(13, 7, 5, 2, PAL.goldLit);
-              p(16, 5, 4, 5, PAL.ink); p(17, 6, 2, 3, PAL.white);
-              p(9, 17, 6, 3, PAL.ink); p(10, 18, 4, 1, PAL.stoneLit);
+              // Bouncing golden hazelnut + springy arc
+              p(2, 16, 3, 2, PAL.goldLit); p(5, 13, 3, 2, PAL.goldLit);
+              p(8, 10, 2, 3, PAL.goldMid); p(10, 8, 3, 2, PAL.goldLit);
+              p(7, 17, 9, 3, PAL.ink); p(8, 18, 7, 1, PAL.stoneLit);
+              p(13, 5, 8, 9, PAL.ink); p(14, 6, 6, 3, '#92400e');
+              p(14, 9, 6, 4, '#f5c94c'); p(15, 9, 3, 2, '#fef08a');
               break;
             case 'plunger-arrows':
-              p(4, 10, 11, 4, PAL.ink); p(5, 11, 9, 2, PAL.woodLit);
-              p(14, 6, 6, 12, PAL.ink); p(15, 7, 4, 10, PAL.red); p(16, 8, 2, 3, '#fca5a5');
+              // Winged mini-plunger air-drop
+              p(2, 6, 6, 5, PAL.ink); p(3, 7, 4, 3, PAL.white); p(3, 9, 3, 1, '#cbd5e1');
+              p(16, 6, 6, 5, PAL.ink); p(17, 7, 4, 3, PAL.white); p(18, 9, 3, 1, '#cbd5e1');
+              p(10, 3, 4, 11, PAL.ink); p(11, 4, 2, 9, PAL.woodLit);
+              p(7, 12, 10, 8, PAL.ink); p(8, 13, 8, 5, PAL.red);
+              p(9, 14, 2, 3, '#fca5a5'); p(7, 18, 10, 2, PAL.ink); p(8, 18, 8, 1, '#991b1b');
               break;
             case 'tax-collection':
-              // Gold coin sack
-              p(8, 4, 8, 4, PAL.ink); p(9, 5, 6, 2, '#d6b272');
-              p(5, 8, 14, 12, PAL.ink); p(6, 9, 12, 10, '#c29b58');
-              p(9, 11, 6, 6, PAL.ink); p(10, 12, 4, 4, PAL.goldMid); p(11, 13, 2, 2, PAL.goldLit);
+              // Shiny gold coin gripped in a magpie beak
+              p(9, 10, 11, 11, PAL.ink); p(10, 11, 9, 9, PAL.goldMid);
+              p(11, 12, 7, 7, PAL.goldLit); p(13, 13, 3, 5, '#fef9c3');
+              p(14, 14, 1, 3, '#b45309');
+              // Magpie head & beak swooping from top-left
+              p(2, 3, 8, 8, PAL.ink); p(3, 4, 6, 5, '#1e293b');
+              p(4, 7, 4, 3, PAL.white); p(6, 5, 2, 2, '#fef08a');
+              p(8, 7, 5, 4, PAL.ink); p(9, 8, 3, 2, '#64748b');
               break;
             case 'panic-volley':
-              // Fan of arrows
-              p(4, 11, 16, 2, PAL.white);
-              p(5, 6, 14, 2, PAL.goldLit);
-              p(5, 16, 14, 2, PAL.goldLit);
-              p(17, 5, 3, 3, PAL.red); p(18, 10, 3, 4, PAL.red); p(17, 16, 3, 3, PAL.red);
+              // Frantic flock of 3 tiny songbird silhouettes + gold swoop streaks
+              p(2, 5, 4, 1, PAL.goldLit); p(2, 12, 5, 1, PAL.goldLit); p(3, 18, 4, 1, PAL.goldLit);
+              // Top bird
+              p(8, 3, 7, 5, PAL.ink); p(9, 4, 5, 3, '#38bdf8'); p(14, 4, 2, 2, '#f5c94c');
+              // Center lead bird
+              p(12, 10, 9, 6, PAL.ink); p(13, 11, 7, 4, '#ef4444'); p(14, 12, 3, 2, '#fca5a5'); p(20, 12, 3, 2, '#f5c94c');
+              // Bottom bird
+              p(7, 16, 7, 5, PAL.ink); p(8, 17, 5, 3, '#fde047'); p(13, 17, 2, 2, '#f97316');
               break;
             case 'chunky-gravy':
               p(4, 12, 16, 8, PAL.ink); p(5, 13, 14, 6, '#7c4a21');
@@ -21221,7 +21524,7 @@
             parts.push(formatNum(curLvl.damage) + '\u2192' + formatNum(previewLvl.damage) + ' DMG');
           }
           if (tower.type === 'archer' && previewLvl.volleys !== curLvl.volleys) {
-            parts.push(curLvl.volleys + '\u2192' + previewLvl.volleys + ' Arrows');
+            parts.push(curLvl.volleys + '\u2192' + previewLvl.volleys + ' Drops');
           }
           if (tower.type === 'ballista' && previewLvl.pierce !== curLvl.pierce) {
             parts.push('Pierce ' + curLvl.pierce + '\u2192' + previewLvl.pierce);
@@ -21672,6 +21975,7 @@
           particles = [];
           floatTexts = [];
           enemyProjectiles = [];
+          songbirds = [];
           lastLowHpWarned = false;
           anim.bounce = 1;
           anim.waveClearTimer = 2.6;
@@ -22965,6 +23269,7 @@
           state.enemies = [];
           state.projectiles = [];
           enemyProjectiles = [];
+          songbirds = [];
           state.tarZones = [];
           state.spawnQueue = [];
           state.focusEnemyId = null;
@@ -22998,6 +23303,7 @@
           state.enemies = [];
           state.projectiles = [];
           enemyProjectiles = [];
+          songbirds = [];
           state.tarZones = [];
           state.spawnQueue = [];
           state.focusEnemyId = null;
@@ -23034,7 +23340,7 @@
           });
           combat = createCombatCounters();
           resetPrestigeFx();
-          particles = []; floatTexts = []; enemyProjectiles = []; lastLowHpWarned = false; anim.shakeMag = 0;
+          particles = []; floatTexts = []; enemyProjectiles = []; songbirds = []; lastLowHpWarned = false; anim.shakeMag = 0;
           sayTrigger('paused', { sticky: true });
           saveState(); syncUI(); syncLoop();
         }
@@ -23047,7 +23353,7 @@
           state = createDefaultState();
           combat = createCombatCounters();
           resetPrestigeFx();
-          particles = []; floatTexts = []; enemyProjectiles = []; lastLowHpWarned = false; anim.shakeMag = 0;
+          particles = []; floatTexts = []; enemyProjectiles = []; songbirds = []; lastLowHpWarned = false; anim.shakeMag = 0;
           sayTrigger('paused', { sticky: true });
           saveState(); syncUI(); syncLoop();
           showNotice('Wiped all progress, wardrobe, and treasury.', true);
@@ -23078,7 +23384,7 @@
             defeatModalOpen = false;
             state = sanitizeState(parsed.data);
             combat = createCombatCounters();
-            particles = []; floatTexts = []; enemyProjectiles = []; anim.shakeMag = 0;
+            particles = []; floatTexts = []; enemyProjectiles = []; songbirds = []; anim.shakeMag = 0;
             saveState(); syncUI(); syncLoop();
             showNotice('Imported save at Wave ' + state.wave + '.', true);
           };
@@ -23483,6 +23789,7 @@
           if (typeof enemyProjectiles !== 'undefined' && Array.isArray(enemyProjectiles)) {
             enemyProjectiles = [];
           }
+          songbirds = [];
           state.focusEnemyId = null;
           state.respawnTimer = 0;
           state.farmingMode = false;
@@ -23522,6 +23829,7 @@
           if (typeof enemyProjectiles !== 'undefined' && Array.isArray(enemyProjectiles)) {
             enemyProjectiles = [];
           }
+          songbirds = [];
           if (state.waveInProgress) {
             completeWave();
             refreshDevWaveInput();
