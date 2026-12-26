@@ -5855,18 +5855,18 @@
           towerTypes: {
             archer: {
               id: 'archer',
-              name: 'Archer Tower',
-              shortName: 'Archer',
-              role: 'Fast anti-swarm & single-target DPS',
+              name: 'Songbird Perch',
+              shortName: 'Songbird',
+              role: 'Swooping woodland birds for fast anti-swarm & single-target DPS',
               repeatBuildMult: 1.30,
               range: 320,
               wallRange: 480,
               levels: [
                 null,
-                { name: 'Watch Post', cost: 85, damage: 7, cooldown: 1.00, volleys: 1 },
-                { name: 'Archer Loft', cost: 185, damage: 10, cooldown: 0.94, volleys: 1 },
-                { name: 'Twin Quiver', cost: 370, damage: 14, cooldown: 0.82, volleys: 2 },
-                { name: 'Sky Barrage', cost: 690, damage: 21, cooldown: 0.70, volleys: 2 }
+                { name: 'Twig Perch', cost: 85, damage: 7, cooldown: 1.00, volleys: 1 },
+                { name: 'Birdhouse Coop', cost: 185, damage: 10, cooldown: 0.94, volleys: 1 },
+                { name: 'Cottage Aviary', cost: 370, damage: 14, cooldown: 0.82, volleys: 2 },
+                { name: 'Royal Songbird Spire', cost: 690, damage: 21, cooldown: 0.70, volleys: 2 }
               ]
             },
             tar: {
@@ -6338,7 +6338,7 @@
           },
           talentTrees: [
             { id: 'arsenal', label: "King's Talents", title: "King's Weapon Talents", towerType: null, subtitle: 'Weapon Tree' },
-            { id: 'archer', label: 'Archer Tower', title: 'Archer Tower', towerType: 'archer', subtitle: 'Fletching & Volleys' },
+            { id: 'archer', label: 'Songbird Perch', title: 'Songbird Perch', towerType: 'archer', subtitle: 'Flocks & Swoops' },
             { id: 'tar', label: 'Tar Brazier', title: 'Tar Brazier', towerType: 'tar', subtitle: 'Tar & Wall' },
             { id: 'mortar', label: 'Siege Mortar', title: 'Siege Mortar', towerType: 'mortar', subtitle: 'Explosives & Shelling' },
             { id: 'frost', label: 'Frost Obelisk', title: 'Frost Obelisk', towerType: 'frost', subtitle: 'Chill & Shatter' },
@@ -6629,7 +6629,7 @@
                 name: 'Ring for Service',
                 cost: 48000,
                 maxRank: 1,
-                flavor: 'Ding-ding! Faster arrows, people, I am paying you in breadcrumbs!',
+                flavor: 'Ding-ding! Faster birds, people, I am paying you in breadcrumbs!',
                 effect: 'Every bell shockwave hypes the nearest placed tower (+22% fire rate for 2.5s, SERVICE!).'
               },
               {
@@ -7093,18 +7093,18 @@
             ]
           },
           talents: [
-            // Tree 2: Archer Tower
+            // Tree 2: Songbird Perch
             {
               id: 'caffeinated-archers',
               tree: 'archer',
               tier: 1,
               code: 'CAF',
-              name: 'Caffeinated Archers',
+              name: 'Espresso Birdseed',
               cost: 240,
               maxRank: 8,
               costGrowth: 1.25,
-              flavor: 'Espresso in the watchtower. Hands are vibrating at 60Hz.',
-              effect: '+1 burst arrow per rank (3..10 rapid shots) plus +12% burst arrow DMG per rank.',
+              flavor: 'Triple-shot sunflower seeds. Their tiny wings are vibrating at 60Hz.',
+              effect: '+1 burst swoop per rank (3..10 rapid drops) plus +12% burst drop DMG per rank.',
               baseBurstCount: 2,
               burstGap: 0.14,
               cdMult: 1.55,
@@ -7115,12 +7115,12 @@
               tree: 'archer',
               tier: 1,
               code: 'RIC',
-              name: 'Ricochet Feathers',
+              name: 'Bouncing Seeds',
               cost: 280,
               maxRank: 8,
               costGrowth: 1.25,
-              flavor: 'Fletched from suspiciously bouncy geese.',
-              effect: '+1 arrow bounce per rank within 75px and +8% bounce DMG per rank (starts at 60%).',
+              flavor: 'Suspiciously springy hazelnuts raided from behind the bakery.',
+              effect: '+1 payload bounce per rank within 75px and +8% bounce DMG per rank (starts at 60%).',
               range: 75,
               baseDmgMult: 0.52,
               dmgMultPerRank: 0.08
@@ -7130,12 +7130,12 @@
               tree: 'archer',
               tier: 2,
               code: 'PLG',
-              name: 'Plunger Arrows',
+              name: 'Tiny Plunger Drops',
               cost: 560,
               maxRank: 10,
               costGrowth: 1.22,
-              flavor: 'Hard to swing a battering ram with a rubber cup on your forehead.',
-              effect: 'Arrow hits cut enemy Wall DMG up to 60% and extend plunger debuff duration per rank.',
+              flavor: 'Hard to besiege a castle after a songbird air-drops a mini plunger on your nose.',
+              effect: 'Songbird hits cut enemy Wall DMG up to 60% and extend plunger debuff duration per rank.',
               baseDuration: 3.5,
               durPerRank: 0.5,
               baseReduction: 0.20,
@@ -7147,12 +7147,12 @@
               tree: 'archer',
               tier: 2,
               code: 'TAX',
-              name: 'Tax Collection',
+              name: 'Magpie Tax Collectors',
               cost: 660,
               maxRank: 999,
               costGrowth: 1.24,
-              flavor: 'Each arrow comes with an itemized invoice attached.',
-              effect: 'Enemies killed by Archer arrows (including ricochets) drop +25% bonus gold per rank.',
+              flavor: 'Trained exclusively to mug squirrels for shiny loose change.',
+              effect: 'Enemies defeated by Songbird drops (including bounces) drop +25% bonus gold per rank.',
               goldBonusPerRank: 0.25
             },
             {
@@ -7160,12 +7160,12 @@
               tree: 'archer',
               tier: 3,
               code: 'PNC',
-              name: 'Panic Volley',
+              name: 'Angry Flock Swarm',
               cost: 1400,
               maxRank: 10,
               costGrowth: 1.26,
-              flavor: '"THEY ARE TOO CLOSE! LOOSE EVERYTHING!"',
-              effect: 'Enemies within 115px trigger a fan volley: +2 arrows/rank & cooldown down to 1.8s.',
+              flavor: '"THEY ARE TOO CLOSE! OPEN EVERY BIRDHOUSE DOOR!"',
+              effect: 'Enemies within 115px trigger a chaotic flock swoop: +2 drops/rank & cooldown down to 1.8s.',
               triggerDist: 115,
               baseArrowCount: 3,
               arrowsPerRank: 2,
@@ -10062,15 +10062,15 @@
           if (!eff) return '';
           switch (tal.id) {
             case 'caffeinated-archers':
-              return eff.burstCount + '-arrow burst & +' + Math.round((eff.dmgMult - 1) * 100) + '% DMG';
+              return eff.burstCount + '-drop burst & +' + Math.round((eff.dmgMult - 1) * 100) + '% DMG';
             case 'ricochet-feathers':
               return eff.bounces + ' bounce' + (eff.bounces === 1 ? '' : 's') + ' @ ' + Math.round(eff.dmgMult * 100) + '% DMG';
             case 'plunger-arrows':
               return '-' + Math.round(eff.dmgReduction * 100) + '% Wall DMG (' + eff.duration.toFixed(1) + 's)';
             case 'tax-collection':
-              return '+' + Math.round(eff.goldBonus * 100) + '% Arrow Kill Gold';
+              return '+' + Math.round(eff.goldBonus * 100) + '% Songbird Kill Gold';
             case 'panic-volley':
-              return eff.arrowCount + ' arrows (' + eff.cooldown.toFixed(1) + 's CD)';
+              return eff.arrowCount + ' flock drops (' + eff.cooldown.toFixed(1) + 's CD)';
             case 'chunky-gravy':
               return '+' + eff.bonusDuration.toFixed(1) + 's dur & +' + Math.round(eff.bonusSlow * 100) + '% slow (60% cap)';
             case 'spite-spikes':
@@ -13603,7 +13603,7 @@
                   var pSlot = CONFIG.towerSlots[tsi];
                   fireArcherTower(tsi, tower, closeEnemy, panicEff.renderArrows, aOverflow * panicEff.overflowDmgMult);
                   tower.panicCd = panicEff.cooldown;
-                  addFloatText(pSlot.x, getTowerFireY(pSlot, tower) - 12, 'PANIC!', '#ffe89a', false);
+                  addFloatText(pSlot.x, getTowerFireY(pSlot, tower) - 12, (Math.random() < 0.5 ? 'FLOCK!' : 'CHIRP!'), '#ffe89a', false);
                 }
               }
             } else if (tower.type === 'tar') {
@@ -19796,7 +19796,6 @@
 
         function getTalentSpriteEntry(talentId) {
           switch (talentId) {
-            case 'panic-volley': return getLoadedTowerSpriteEntry('archer', 4);
             case 'chunky-gravy': return getLoadedTowerSpriteEntry('tar', 2);
             case 'boiling-oil-surplus': return getLoadedTowerSpriteEntry('tar', 4);
             case 'duct-tape-masonry': return getLoadedSpriteEntry('wall', state.wallLevel);
@@ -20195,35 +20194,50 @@
               p(3, 16, 3, 3, PAL.ink); p(9, 16, 3, 3, PAL.ink); p(16, 16, 3, 3, PAL.ink);
               break;
             case 'caffeinated-archers':
-              // Coffee mug with steam
-              p(7, 3, 2, 4, '#cfd6df'); p(12, 2, 2, 4, '#cfd6df');
-              p(5, 8, 11, 12, PAL.ink); p(6, 9, 9, 10, '#e2e8f0');
-              p(6, 10, 9, 3, '#6b3e26');
-              p(15, 10, 4, 7, PAL.ink); p(16, 11, 2, 5, '#e2e8f0'); p(16, 12, 1, 3, '#0d1326');
+              // Espresso mug with steam + sunflower seed
+              p(6, 3, 2, 3, '#e2e8f0'); p(10, 2, 2, 4, '#e2e8f0');
+              p(3, 8, 11, 11, PAL.ink); p(4, 9, 9, 9, '#f1f5f9');
+              p(4, 10, 9, 3, '#5c341e');
+              p(13, 10, 3, 6, PAL.ink); p(14, 11, 1, 4, '#f1f5f9');
+              // Striped sunflower seed
+              p(16, 13, 6, 7, PAL.ink); p(17, 14, 4, 5, '#475569');
+              p(18, 14, 1, 5, '#e2e8f0'); p(20, 15, 1, 3, '#fde047');
               break;
             case 'ricochet-feathers':
-              // Bouncing arrow path
-              p(3, 15, 6, 2, PAL.goldLit); p(8, 13, 3, 2, PAL.goldLit);
-              p(10, 9, 3, 4, PAL.goldMid); p(13, 7, 5, 2, PAL.goldLit);
-              p(16, 5, 4, 5, PAL.ink); p(17, 6, 2, 3, PAL.white);
-              p(9, 17, 6, 3, PAL.ink); p(10, 18, 4, 1, PAL.stoneLit);
+              // Bouncing golden hazelnut + springy arc
+              p(2, 16, 3, 2, PAL.goldLit); p(5, 13, 3, 2, PAL.goldLit);
+              p(8, 10, 2, 3, PAL.goldMid); p(10, 8, 3, 2, PAL.goldLit);
+              p(7, 17, 9, 3, PAL.ink); p(8, 18, 7, 1, PAL.stoneLit);
+              p(13, 5, 8, 9, PAL.ink); p(14, 6, 6, 3, '#92400e');
+              p(14, 9, 6, 4, '#f5c94c'); p(15, 9, 3, 2, '#fef08a');
               break;
             case 'plunger-arrows':
-              p(4, 10, 11, 4, PAL.ink); p(5, 11, 9, 2, PAL.woodLit);
-              p(14, 6, 6, 12, PAL.ink); p(15, 7, 4, 10, PAL.red); p(16, 8, 2, 3, '#fca5a5');
+              // Winged mini-plunger air-drop
+              p(2, 6, 6, 5, PAL.ink); p(3, 7, 4, 3, PAL.white); p(3, 9, 3, 1, '#cbd5e1');
+              p(16, 6, 6, 5, PAL.ink); p(17, 7, 4, 3, PAL.white); p(18, 9, 3, 1, '#cbd5e1');
+              p(10, 3, 4, 11, PAL.ink); p(11, 4, 2, 9, PAL.woodLit);
+              p(7, 12, 10, 8, PAL.ink); p(8, 13, 8, 5, PAL.red);
+              p(9, 14, 2, 3, '#fca5a5'); p(7, 18, 10, 2, PAL.ink); p(8, 18, 8, 1, '#991b1b');
               break;
             case 'tax-collection':
-              // Gold coin sack
-              p(8, 4, 8, 4, PAL.ink); p(9, 5, 6, 2, '#d6b272');
-              p(5, 8, 14, 12, PAL.ink); p(6, 9, 12, 10, '#c29b58');
-              p(9, 11, 6, 6, PAL.ink); p(10, 12, 4, 4, PAL.goldMid); p(11, 13, 2, 2, PAL.goldLit);
+              // Shiny gold coin gripped in a magpie beak
+              p(9, 10, 11, 11, PAL.ink); p(10, 11, 9, 9, PAL.goldMid);
+              p(11, 12, 7, 7, PAL.goldLit); p(13, 13, 3, 5, '#fef9c3');
+              p(14, 14, 1, 3, '#b45309');
+              // Magpie head & beak swooping from top-left
+              p(2, 3, 8, 8, PAL.ink); p(3, 4, 6, 5, '#1e293b');
+              p(4, 7, 4, 3, PAL.white); p(6, 5, 2, 2, '#fef08a');
+              p(8, 7, 5, 4, PAL.ink); p(9, 8, 3, 2, '#64748b');
               break;
             case 'panic-volley':
-              // Fan of arrows
-              p(4, 11, 16, 2, PAL.white);
-              p(5, 6, 14, 2, PAL.goldLit);
-              p(5, 16, 14, 2, PAL.goldLit);
-              p(17, 5, 3, 3, PAL.red); p(18, 10, 3, 4, PAL.red); p(17, 16, 3, 3, PAL.red);
+              // Frantic flock of 3 tiny songbird silhouettes + gold swoop streaks
+              p(2, 5, 4, 1, PAL.goldLit); p(2, 12, 5, 1, PAL.goldLit); p(3, 18, 4, 1, PAL.goldLit);
+              // Top bird
+              p(8, 3, 7, 5, PAL.ink); p(9, 4, 5, 3, '#38bdf8'); p(14, 4, 2, 2, '#f5c94c');
+              // Center lead bird
+              p(12, 10, 9, 6, PAL.ink); p(13, 11, 7, 4, '#ef4444'); p(14, 12, 3, 2, '#fca5a5'); p(20, 12, 3, 2, '#f5c94c');
+              // Bottom bird
+              p(7, 16, 7, 5, PAL.ink); p(8, 17, 5, 3, '#fde047'); p(13, 17, 2, 2, '#f97316');
               break;
             case 'chunky-gravy':
               p(4, 12, 16, 8, PAL.ink); p(5, 13, 14, 6, '#7c4a21');
@@ -21518,7 +21532,7 @@
             parts.push(formatNum(curLvl.damage) + '\u2192' + formatNum(previewLvl.damage) + ' DMG');
           }
           if (tower.type === 'archer' && previewLvl.volleys !== curLvl.volleys) {
-            parts.push(curLvl.volleys + '\u2192' + previewLvl.volleys + ' Arrows');
+            parts.push(curLvl.volleys + '\u2192' + previewLvl.volleys + ' Drops');
           }
           if (tower.type === 'ballista' && previewLvl.pierce !== curLvl.pierce) {
             parts.push('Pierce ' + curLvl.pierce + '\u2192' + previewLvl.pierce);
