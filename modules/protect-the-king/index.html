@@ -3,7 +3,7 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Protect the King</title>
+    <title>Honk & Hold</title>
     <link rel="stylesheet" href="../../shell/theme.css" />
     <style>
       :root {
@@ -4815,7 +4815,7 @@
   </head>
   <body class="module-body">
     <main id="stage" class="ptk-stage">
-      <canvas id="game-canvas" class="ptk-canvas" aria-label="Protect the King defense arena"></canvas>
+      <canvas id="game-canvas" class="ptk-canvas" aria-label="Honk & Hold defense arena"></canvas>
 
       <div class="ptk-top-layer">
         <div class="ptk-hud-row">
@@ -10742,7 +10742,8 @@
 
         function updateCameraTransform() {
           cam.scale = Math.max(0.5, Math.min(cam.cw / BUF_W, cam.ch / BUF_H));
-          cam.offsetX = Math.floor((cam.cw - BUF_W * cam.scale) * 0.5);
+          // Anchor the playfield flush left so the keep stays crisp and locked to the left edge
+          cam.offsetX = 0;
           // Anchor the ground buffer cleanly to the bottom edge so no black bar sits beneath the dirt
           cam.offsetY = Math.max(0, Math.floor(cam.ch - BUF_H * cam.scale));
         }
@@ -17625,7 +17626,10 @@
         }
 
         function render() {
-          var rect = el.stage.getBoundingClientRect();
+          var rect = el.canvas.getBoundingClientRect();
+          if (rect.width < 1 || rect.height < 1) {
+            rect = el.stage.getBoundingClientRect();
+          }
           var dpr = Math.max(1, Math.min(2, window.devicePixelRatio || 1));
           var cw = Math.max(1, Math.floor(rect.width));
           var ch = Math.max(1, Math.floor(rect.height));
@@ -18367,19 +18371,21 @@
           var yDeep = Math.round(sy + (BUF_GY + 34) * cam.scale);
           var yBot = sy + bh;
 
-          if (sx > 0 || sx + bw < cw) {
-            // Matching cohesive twilight sky bands across the full width
+          if (sx + bw < cw) {
+            var rxRight = Math.max(0, sx + bw);
+            var rightW = cw - rxRight;
+            // Matching cohesive twilight sky bands extending only to the right of the buffer
             for (var sbi = 0; sbi < SKY_BANDS.length; sbi++) {
               var sbd = SKY_BANDS[sbi];
               var by0 = Math.round(sy + sbd.y * cam.scale);
               var by1 = Math.round(sy + (sbd.y + sbd.h) * cam.scale);
               if (by1 > by0) {
                 ctx.fillStyle = sbd.color;
-                ctx.fillRect(0, by0, cw, by1 - by0);
+                ctx.fillRect(rxRight, by0, rightW, by1 - by0);
               }
             }
 
-            // Seamless rolling hill extensions matching getHillY() continuously past x=0 and x=BUF_W
+            // Seamless rolling hill extensions matching getHillY() continuously past x=BUF_W
             var stepPx = Math.max(1, Math.round(2 * cam.scale));
             var drawWingHill = function (xStart, xEnd, originBufX, dir, fn, color, rimColor) {
               if (xEnd <= xStart) return;
@@ -18402,7 +18408,6 @@
                 }
               }
             };
-            var rxRight = sx + bw;
             var farWingFn = function (bx) { return getHillY(bx, 118, 12, 0.022, 0.4, 6, 0.048, 1.8); };
             var midWingFn = function (bx) { return getHillY(bx, 138, 9, 0.026, 2.2, 4, 0.056, 0.7); };
             var nearWingFn = function (bx) { return getHillY(bx, 158, 5, 0.030, 1.1, 2, 0.064, 2.9); };
@@ -18411,109 +18416,29 @@
             drawWingHill(rxRight, cw, BUF_W, 1, midWingFn, PAL.mtnMid, '#9a92ba');
             drawWingHill(rxRight, cw, BUF_W, 1, nearWingFn, PAL.mtnNear, '#696891');
 
-            // Widescreen left-edge keep continuation: castle continues off-screen left with zero seam
-            if (sx > 0) {
-              var lvlExt = state.wallLevel;
-              var sc = cam.scale;
-              var extW = sx + 2;
-              var balBufY = getBalconyFloorY();
-              var kBody = lvlExt <= 1 ? PAL.woodMid : (lvlExt === 2 ? PAL.stoneMid : (lvlExt === 3 ? '#465264' : PAL.ironMid));
-              var kLit = lvlExt <= 1 ? PAL.woodLit : (lvlExt === 2 ? PAL.stoneLit : (lvlExt === 3 ? PAL.stoneLit : PAL.ironLit));
-              var kDark = lvlExt <= 1 ? PAL.woodDark : (lvlExt === 2 ? PAL.stoneDark : (lvlExt === 3 ? PAL.stoneDark : PAL.ironDark));
-              var turHExt = lvlExt === 0 ? 14 : (lvlExt === 1 ? 18 : (lvlExt === 4 ? 26 : (lvlExt === 3 ? 23 : 19)));
-              var yTurTop = Math.round(sy + (balBufY - turHExt) * sc);
-              var yBal = Math.round(sy + balBufY * sc);
-              var pxU = Math.max(1, Math.round(sc));
-
-              // Upper parapet/turret continuation (from turTop down to balY)
-              ctx.fillStyle = PAL.ink;
-              ctx.fillRect(0, yTurTop, extW, Math.max(1, yBal - yTurTop + pxU));
-              ctx.fillStyle = kBody;
-              ctx.fillRect(0, yTurTop + pxU, extW, Math.max(1, yBal - yTurTop));
-              ctx.fillStyle = kLit;
-              ctx.fillRect(0, yTurTop + pxU, extW, Math.max(1, (lvlExt <= 1 ? 2 : 1) * sc));
-
-              // Main lower keep wall continuation (from balY down to BUF_GY)
-              ctx.fillStyle = PAL.ink;
-              ctx.fillRect(0, yBal, extW, Math.max(1, yGy - yBal));
-              ctx.fillStyle = kBody;
-              ctx.fillRect(0, yBal + pxU, extW, Math.max(1, yGy - yBal - pxU * 2));
-              ctx.fillStyle = kLit;
-              ctx.fillRect(0, yBal + pxU, extW, Math.max(1, (lvlExt <= 1 ? 2 : 1) * sc));
-
-              if (lvlExt === 0) {
-                // Horizontal reinforcement beam matching Tier 0 drawKeepBack()
-                var yBeam0 = Math.round(sy + (balBufY + 14) * sc);
-                ctx.fillStyle = PAL.ink;
-                ctx.fillRect(0, yBeam0, extW, Math.round(3 * sc));
-                ctx.fillStyle = PAL.woodLit;
-                ctx.fillRect(0, Math.round(sy + (balBufY + 15) * sc), extW, pxU);
-              } else if (lvlExt === 1) {
-                // Iron-banded timber crossbeam matching Tier 1 drawKeepBack()
-                var yBeam1 = Math.round(sy + (balBufY + 15) * sc);
-                ctx.fillStyle = PAL.ink;
-                ctx.fillRect(0, yBeam1, extW, Math.round(4 * sc));
-                ctx.fillStyle = PAL.woodDark;
-                ctx.fillRect(0, Math.round(sy + (balBufY + 16) * sc), extW, Math.round(2 * sc));
-              } else {
-                // Horizontal masonry brick lines matching Tiers 2–4 drawKeepBack()
-                ctx.fillStyle = kDark;
-                for (var bRow1 = balBufY - turHExt + 7; bRow1 < balBufY - 2; bRow1 += 7) {
-                  ctx.fillRect(0, Math.round(sy + bRow1 * sc), extW, pxU);
-                }
-                for (var bRow2 = balBufY + 7; bRow2 < BUF_GY - 4; bRow2 += 7) {
-                  ctx.fillRect(0, Math.round(sy + bRow2 * sc), extW, pxU);
-                }
-                // Continuing battlements along the upper parapet
-                var merStep = Math.round(6 * sc);
-                var merW = Math.round(5 * sc);
-                var merH = Math.round(5 * sc);
-                var yMer = Math.round(sy + (balBufY - turHExt - 4) * sc);
-                for (var mxExt = sx - merStep; mxExt > -merW; mxExt -= merStep) {
-                  ctx.fillStyle = PAL.ink;
-                  ctx.fillRect(mxExt, yMer, merW, merH);
-                  ctx.fillStyle = kLit;
-                  ctx.fillRect(mxExt + pxU, yMer + pxU, Math.max(1, merW - pxU * 2), Math.max(1, merH - pxU * 2));
-                }
-              }
-
-              // Gold trim if Treasury: Buy the Enemy Army is owned
-              if (hasTreasury('buy-enemy-army')) {
-                ctx.fillStyle = PAL.goldMid;
-                ctx.fillRect(0, yBal + pxU, extW, pxU);
-              }
-
-              // Foundation trim along BUF_GY matching drawKeepBack()
-              var yFound = Math.round(sy + (BUF_GY - 2) * sc);
-              ctx.fillStyle = PAL.ink;
-              ctx.fillRect(0, yFound, extW, Math.round(3 * sc));
-              ctx.fillStyle = lvlExt <= 1 ? PAL.woodDark : PAL.stoneDark;
-              ctx.fillRect(0, Math.round(sy + (BUF_GY - 1) * sc), extW, pxU);
-            }
-
             // Grass/moss strip along BUF_GY - 1 .. BUF_GY + 1
             ctx.fillStyle = PAL.grassDark;
-            ctx.fillRect(0, yGrassTop, cw, Math.max(1, yRoadTop - yGrassTop));
+            ctx.fillRect(rxRight, yGrassTop, rightW, Math.max(1, yRoadTop - yGrassTop));
             ctx.fillStyle = PAL.grassMid;
-            ctx.fillRect(0, yGrassTop, cw, Math.max(1, yGy - yGrassTop));
+            ctx.fillRect(rxRight, yGrassTop, rightW, Math.max(1, yGy - yGrassTop));
 
             // Stepped road strip matching drawAtmosphere()
             ctx.fillStyle = '#3b2c20';
-            ctx.fillRect(0, yRoadTop, cw, Math.max(1, yRoadMain - yRoadTop));
+            ctx.fillRect(rxRight, yRoadTop, rightW, Math.max(1, yRoadMain - yRoadTop));
             ctx.fillStyle = PAL.dirt0;
-            ctx.fillRect(0, yRoadMain, cw, Math.max(0, yRoadEdge - yRoadMain));
+            ctx.fillRect(rxRight, yRoadMain, rightW, Math.max(0, yRoadEdge - yRoadMain));
             ctx.fillStyle = '#5a4331';
-            ctx.fillRect(0, yRoadWear, cw, Math.max(1, yRoadWearEnd - yRoadWear));
+            ctx.fillRect(rxRight, yRoadWear, rightW, Math.max(1, yRoadWearEnd - yRoadWear));
             ctx.fillStyle = PAL.dirt1;
-            ctx.fillRect(0, yRoadEdge, cw, Math.max(0, yRoad - yRoadEdge));
+            ctx.fillRect(rxRight, yRoadEdge, rightW, Math.max(0, yRoad - yRoadEdge));
 
             // Lower earth bands matching drawAtmosphere()
             ctx.fillStyle = PAL.dirt1;
-            ctx.fillRect(0, yRoad, cw, Math.max(0, yEarth - yRoad));
+            ctx.fillRect(rxRight, yRoad, rightW, Math.max(0, yEarth - yRoad));
             ctx.fillStyle = '#271d1a';
-            ctx.fillRect(0, yEarth, cw, Math.max(0, yDeep - yEarth));
+            ctx.fillRect(rxRight, yEarth, rightW, Math.max(0, yDeep - yEarth));
             ctx.fillStyle = PAL.dirt2;
-            ctx.fillRect(0, yDeep, cw, Math.max(0, yBot - yDeep));
+            ctx.fillRect(rxRight, yDeep, rightW, Math.max(0, yBot - yDeep));
           }
 
           if (yBot < ch) {
@@ -23148,7 +23073,7 @@
             try { parsed = JSON.parse(String(reader.result || '')); }
             catch (_err) { showNotice('Import rejected: invalid JSON file.', false); return; }
             if (!parsed || typeof parsed !== 'object' || parsed.moduleId !== CONFIG.moduleId || parsed.schemaVersion !== CONFIG.schemaVersion || !parsed.data) {
-              showNotice('Import rejected: expected a Protect the King v1 backup.', false); return;
+              showNotice('Import rejected: expected a Honk & Hold v1 backup.', false); return;
             }
             defeatModalOpen = false;
             state = sanitizeState(parsed.data);
