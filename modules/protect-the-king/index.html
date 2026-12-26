@@ -17523,23 +17523,15 @@
           var towerSprite = towerSpriteEntry ? towerSpriteEntry.img : null;
 
           if (tower.type === 'archer' && towerSprite) {
-            // Static grounded wooden perch: zero idle strip cycling, bounce, wobble, or recoil shift
+            // Static grounded wooden perch: exact 1:1 integer pixels, baked 1px #14161f outline
             var pfw = towerSprite.naturalWidth;
             var pfh = towerSprite.naturalHeight;
             var pb = (towerSpriteEntry && towerSpriteEntry.bounds) ? towerSpriteEntry.bounds : { x: 0, y: 0, w: pfw, h: pfh };
             var pBottom = Math.max(1, pb.y + pb.h);
-            if (slot.zone === 'wall') {
-              var pScale = Math.min(17 / Math.max(1, pb.w), 26 / Math.max(1, pb.h));
-              var pdw = Math.max(1, Math.round(pfw * pScale));
-              var pdh = Math.max(1, Math.round(pfh * pScale));
-              var pdx = Math.round(sx - pdw * 0.5);
-              var pdy = Math.round(sy - 1 - Math.round(pBottom * pScale));
-              drawOutlinedSprite(c, towerSprite, 0, 0, pfw, pfh, pdx, pdy, pdw, pdh, false);
-            } else {
-              var ldx = Math.round(sx - Math.floor(pfw / 2));
-              var ldy = Math.round(sy - pBottom);
-              drawOutlinedSprite(c, towerSprite, 0, 0, pfw, pfh, ldx, ldy, pfw, pfh, false);
-            }
+            var pdx = Math.round(sx - Math.floor(pfw / 2));
+            var pdy = Math.round(sy - (slot.zone === 'wall' ? 1 : 0) - pBottom);
+            c.imageSmoothingEnabled = false;
+            c.drawImage(towerSprite, 0, 0, pfw, pfh, pdx, pdy, pfw, pfh);
           } else if (towerSprite) {
             c.imageSmoothingEnabled = false;
             if (slot.zone === 'wall' && towerSpriteEntry.bounds) {
