@@ -32,7 +32,7 @@ assets/
   wall-lvl3.png           # 48×72 — reinforced keep wall + portcullis tier 3 (wired for makeTalentIcon(); live canvas uses procedural gatehouse)
   wall-lvl4.png           # 48×72 — iron citadel bastion tier 4 (wired for makeTalentIcon(); live canvas uses procedural gatehouse)
   king/
-    base.png              # 24×28 — symmetrical base Reginald (wired)
+    base.png              # 24×28 — right-facing, uncrowned base Reginald (wired)
   towers/                 # All 6 tower types × 4 levels, 32×48 transparent PNGs (wired)
     alchemist-lvl1.png .. alchemist-lvl4.png
     archer-lvl1.png    .. archer-lvl4.png
@@ -40,3 +40,7 @@ assets/
     frost-lvl1.png     .. frost-lvl4.png
     mortar-lvl1.png    .. mortar-lvl4.png
     tar-lvl1.png       .. tar-lvl4.png
+```
+
+## 4. Layout, Layering & Projectile Conventions
+- **King Reginald:** Right-facing, uncrowned, natural goose base sprite (`assets/king/base.png`, `24×28`) standing on the elevated royal balcony overlooking the lane.

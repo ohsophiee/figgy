@@ -6208,7 +6208,7 @@
           var kingBaseSprite = getLoadedSprite('king', 'base');
           if (kingBaseSprite) {
             c.imageSmoothingEnabled = false;
-            c.drawImage(kingBaseSprite, cx, cy);
+            c.drawImage(kingBaseSprite, cx, cy, 24, 28);
           } else {
             drawSprite(c, KING_BASE_ROWS, {
               o: PAL.ink,
