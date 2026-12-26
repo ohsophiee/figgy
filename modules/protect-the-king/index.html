@@ -771,6 +771,42 @@
         color: #b7c4d4;
       }
 
+      .ptk-defeat-tutorial {
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+        padding: 10px 12px;
+        border-radius: 10px;
+        border: 1px solid rgba(245, 201, 76, 0.45);
+        background: linear-gradient(180deg, rgba(245, 201, 76, 0.12) 0%, rgba(25, 31, 56, 0.92) 100%);
+      }
+
+      .ptk-defeat-tutorial[hidden] {
+        display: none;
+      }
+
+      .ptk-defeat-tutorial-title {
+        font-size: 12.5px;
+        font-weight: 800;
+        color: #f5c94c;
+        letter-spacing: 0.01em;
+      }
+
+      .ptk-defeat-tutorial-list {
+        margin: 0;
+        padding-left: 16px;
+        display: flex;
+        flex-direction: column;
+        gap: 5px;
+        font-size: 12px;
+        line-height: 1.4;
+        color: #d6dfeb;
+      }
+
+      .ptk-defeat-tutorial-list strong {
+        color: #fef08a;
+      }
+
       .ptk-defeat-actions {
         display: flex;
         flex-direction: column;
@@ -4952,6 +4988,14 @@
           </div>
           <div class="ptk-defeat-body">
             <div class="ptk-defeat-desc">Your gold, towers, and upgrades are safe. Choose how to continue:</div>
+            <div id="defeat-tutorial" class="ptk-defeat-tutorial" hidden>
+              <div class="ptk-defeat-tutorial-title">First Breach? Welcome to Farming!</div>
+              <ul class="ptk-defeat-tutorial-list">
+                <li><strong>Keep everything:</strong> Your gold, towers, and upgrades are 100% safe &#8212; every squirrel you defeated still paid out.</li>
+                <li><strong>How Farming Mode works:</strong> Entering Farming Mode loops a safe wave (or Wave 1) on repeat so you can gather gold, upgrade your towers and wall, and click <strong>Exit Farming</strong> at the top whenever you&#8217;re ready to push forward.</li>
+                <li><strong>Zero downsides:</strong> There are no penalties for losing or farming &#8212; it&#8217;s an intended part of the climb (unless you want to test your mettle in a future Hardcore Mode!). You can also turn on <strong>Auto-farm on defeat</strong> in Options for hands-free grinding.</li>
+              </ul>
+            </div>
             <div class="ptk-defeat-actions">
               <button type="button" id="btn-defeat-restart" class="ptk-btn ptk-btn-play">Restart</button>
               <button type="button" id="btn-defeat-farm" class="ptk-btn ptk-btn-push">Enter Farming Mode (Loop W1)</button>
@@ -5226,7 +5270,7 @@
             parapetY: 162
           },
           economy: {
-            startGold: 60,
+            startGold: 110,
             goldScalePerWave: 1.095,
             hpScalePerWave: 1.19,
             endlessHpScalePerWave: 1.22,
@@ -5251,7 +5295,7 @@
             goldMultBase: 1.85,
             rankCostDiscountBase: 0.88,
             rankCostDiscountFloor: 0.20,
-            startGoldBase: 60,
+            startGoldBase: 110,
             startGoldMultBase: 3.0,
             crowns: [
               { minP: 0,  title: 'Uncrowned Waterfowl',    flavor: 'No prestige crown yet. Just pure goose audacity and a butter knife.' },
@@ -7886,6 +7930,7 @@
           trophyToastSub: document.getElementById('trophy-toast-sub'),
           defeatBackdrop: document.getElementById('defeat-backdrop'),
           defeatTitle: document.getElementById('defeat-title'),
+          defeatTutorial: document.getElementById('defeat-tutorial'),
           defeatRestartBtn: document.getElementById('btn-defeat-restart'),
           defeatFarmBtn: document.getElementById('btn-defeat-farm'),
           offlineBackdrop: document.getElementById('offline-backdrop'),
@@ -8765,6 +8810,7 @@
             userPaused: true,
             autoNextWave: true,
             autoFarmOnDefeat: false,
+            seenFarmTutorial: Boolean(meta.seenFarmTutorial),
             autoBuyEnabled: false,
             autoBuyKing: false,
             autoBuyWall: false,
@@ -9560,6 +9606,7 @@
             userPaused: raw.userPaused !== false,
             autoNextWave: raw.autoNextWave !== false,
             autoFarmOnDefeat: Boolean(raw.autoFarmOnDefeat),
+            seenFarmTutorial: Boolean(raw.seenFarmTutorial),
             autoBuyEnabled: Boolean(raw.autoBuyEnabled),
             autoBuyKing: Boolean(raw.autoBuyKing),
             autoBuyWall: Boolean(raw.autoBuyWall),
@@ -12995,7 +13042,7 @@
           if (state.respawnTimer > 0) {
             state.respawnTimer = Math.max(0, state.respawnTimer - dt);
             if (state.respawnTimer <= 0) {
-              var farmWave = Math.max(1, state.wave - 1);
+              var farmWave = state.farmingMode ? state.wave : Math.max(1, state.wave - 1);
               if (state.wave > state.bestWave) state.bestWave = state.wave;
               state.wave = farmWave;
               state.farmingMode = true;
@@ -14310,8 +14357,8 @@
               state.tarZones = [];
               state.focusEnemyId = null;
               if (state.wave > state.bestWave) state.bestWave = state.wave;
-              var dropWave = Math.max(1, state.wave - 1);
-              if (state.autoFarmOnDefeat) {
+              var dropWave = state.farmingMode ? state.wave : Math.max(1, state.wave - 1);
+              if (state.seenFarmTutorial && (state.autoFarmOnDefeat || state.farmingMode)) {
                 state.respawnTimer = CONFIG.economy.farmRespawnSec;
                 say('Fence breached! Catching our breath, then farming W' + dropWave + '...', { sticky: false });
                 anim.bannerText = 'WALL BREACHED';
@@ -21499,6 +21546,7 @@
             prestigeLevel: nextP,
             prestigeBestWave: allTimeBest,
             totalAbdications: nextAbd,
+            seenFarmTutorial: state.seenFarmTutorial,
             campaignCleared: state.campaignCleared,
             ownedItems: state.ownedItems,
             equipped: state.equipped,
@@ -22377,9 +22425,14 @@
 
           // Prominent gold action button while Farming Mode is active
           if (state.farmingMode && !defeatModalOpen) {
-            var nextTargetWave = Math.max(state.wave + 1, state.bestWave);
-            el.pushBtn.textContent = 'Exit Farming & Advance to W' + nextTargetWave;
-            el.pushBtn.title = 'Exit Farming Mode, restore full Wall HP, and start Wave ' + nextTargetWave + ' immediately';
+            if (state.wave === 1 && state.bestWave === 1) {
+              el.pushBtn.textContent = 'Exit Farming (Push W1)';
+              el.pushBtn.title = 'Exit Farming Mode so clearing Wave 1 advances normally to Wave 2';
+            } else {
+              var nextTargetWave = Math.max(state.wave + 1, state.bestWave);
+              el.pushBtn.textContent = 'Exit Farming & Advance to W' + nextTargetWave;
+              el.pushBtn.title = 'Exit Farming Mode, restore full Wall HP, and start Wave ' + nextTargetWave + ' immediately';
+            }
             el.pushBtn.hidden = false;
           } else {
             el.pushBtn.hidden = true;
@@ -22392,9 +22445,10 @@
 
           // Defeat Modal
           if (defeatModalOpen) {
-            var farmDropWave = Math.max(1, state.wave - 1);
+            var farmDropWave = state.farmingMode ? state.wave : Math.max(1, state.wave - 1);
             el.defeatTitle.textContent = 'Wall Breached on Wave ' + state.wave;
             el.defeatFarmBtn.textContent = 'Enter Farming Mode (Loop W' + farmDropWave + ')';
+            if (el.defeatTutorial) el.defeatTutorial.hidden = Boolean(state.seenFarmTutorial);
             el.defeatBackdrop.hidden = false;
           } else {
             el.defeatBackdrop.hidden = true;
@@ -22417,7 +22471,8 @@
           if (el.shopBtn) el.shopBtn.classList.toggle('has-afford', shopCanAfford);
 
           if (state.respawnTimer > 0) {
-            el.respawnBarText.textContent = 'Wall breached! Recovering in ' + Math.ceil(state.respawnTimer) + 's \u2192 Farming W' + Math.max(1, state.wave - 1) + ' (gold & upgrades kept).';
+            var recoverWave = state.farmingMode ? state.wave : Math.max(1, state.wave - 1);
+            el.respawnBarText.textContent = 'Wall breached! Recovering in ' + Math.ceil(state.respawnTimer) + 's \u2192 Farming W' + recoverWave + ' (gold & upgrades kept).';
             el.respawnBar.hidden = false;
           } else {
             el.respawnBar.hidden = true;
@@ -22431,8 +22486,8 @@
           }
 
           if (state.respawnTimer > 0 || defeatModalOpen || offlineModalOpen) el.pauseBadge.hidden = true;
-          else if (state.userPaused && !state.waveInProgress && state.wave === 1) {
-            el.pauseBadge.textContent = 'Paused \u2014 ' + formatGold(state.gold) + ' ready! Build a tower or press Play';
+          else if (state.userPaused && !state.waveInProgress && state.wave === 1 && !state.towerSlots.some(Boolean)) {
+            el.pauseBadge.textContent = 'Paused \u2014 ' + formatGold(state.gold) + ' ready! Open Shop to place your first tower, or press Play';
             el.pauseBadge.hidden = false;
           } else if (state.userPaused) {
             el.pauseBadge.textContent = 'Paused';
@@ -22780,7 +22835,8 @@
         }
         function enterFarmingModeFromDefeat() {
           defeatModalOpen = false;
-          var farmWave = Math.max(1, state.wave - 1);
+          state.seenFarmTutorial = true;
+          var farmWave = state.farmingMode ? state.wave : Math.max(1, state.wave - 1);
           if (state.wave > state.bestWave) state.bestWave = state.wave;
           state.wave = farmWave;
           state.farmingMode = true;
@@ -22803,7 +22859,8 @@
         }
         function exitFarmingAndAdvance() {
           if (!state.farmingMode) return;
-          var targetWave = Math.max(state.wave + 1, state.bestWave);
+          var pushW1 = state.wave === 1 && state.bestWave === 1;
+          var targetWave = pushW1 ? 1 : Math.max(state.wave + 1, state.bestWave);
           state.wave = targetWave;
           if (state.wave > state.bestWave) state.bestWave = state.wave;
           state.farmingMode = false;
@@ -22820,12 +22877,13 @@
           if (state.wave > CONFIG.campaignWaves) state.endlessMode = true;
           maybeAnnouncePrestigeReady();
           state.userPaused = false;
-          say('Exiting Farming Mode — advancing to Wave ' + state.wave + '!', { sticky: false });
+          say(pushW1 ? 'Exiting Farming Mode — pushing Wave 1!' : ('Exiting Farming Mode — advancing to Wave ' + state.wave + '!'), { sticky: false });
           beginWave();
           sfxClick();
           saveState(); syncUI(); syncLoop();
         }
         function resetRunKeepWardrobe() {
+          if (defeatModalOpen) state.seenFarmTutorial = true;
           defeatModalOpen = false;
           el.confirmBar.hidden = true;
           setOptionsOpen(false);
@@ -22835,6 +22893,7 @@
             prestigeLevel: state.prestigeLevel,
             prestigeBestWave: Math.max(state.prestigeBestWave || 1, state.bestWave),
             totalAbdications: state.totalAbdications,
+            seenFarmTutorial: state.seenFarmTutorial,
             campaignCleared: state.campaignCleared,
             ownedItems: state.ownedItems, equipped: state.equipped,
             nameUnlocked: state.nameUnlocked, kingName: state.kingName,
