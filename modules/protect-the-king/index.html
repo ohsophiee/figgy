@@ -740,6 +740,171 @@
         color: #93a2b3;
       }
 
+      .ptk-dev-select {
+        flex: 1 1 120px;
+        min-width: 0;
+        height: 26px;
+        padding: 0 6px;
+        border-radius: 6px;
+        border: 1px solid #2f3b54;
+        background: #070b17;
+        color: var(--text);
+        font-size: 11px;
+        font-family: inherit;
+      }
+
+      .ptk-dev-select:focus {
+        outline: none;
+        border-color: #f5c94c;
+      }
+
+      /* Wanted Posters Bestiary Modal */
+      .ptk-bestiary-modal {
+        width: min(760px, 100%);
+        max-height: 100%;
+      }
+
+      .ptk-bestiary-count {
+        font-family: var(--font-mono);
+        font-size: 11.5px;
+        font-weight: 700;
+        color: #f5c94c;
+        padding: 2px 8px;
+        border-radius: 999px;
+        border: 1px solid rgba(245, 201, 76, 0.38);
+        background: rgba(245, 201, 76, 0.12);
+      }
+
+      .ptk-bestiary-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(175px, 1fr));
+        gap: 9px;
+      }
+
+      .ptk-wanted-card {
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+        padding: 9px;
+        border-radius: 10px;
+        border: 1.5px solid #2f3b54;
+        background: linear-gradient(180deg, #171e38 0%, #10162b 100%);
+        box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06), 0 3px 8px rgba(0, 0, 0, 0.32);
+      }
+
+      .ptk-wanted-card.is-boss {
+        border-color: rgba(245, 201, 76, 0.55);
+        background: linear-gradient(180deg, #251a2e 0%, #141124 100%);
+      }
+
+      .ptk-wanted-card.is-unseen {
+        border-color: #232c42;
+        background: linear-gradient(180deg, #101526 0%, #0b0f1d 100%);
+        opacity: 0.84;
+      }
+
+      .ptk-wanted-banner {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 6px;
+        font-size: 9.5px;
+        font-weight: 800;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        color: #f5c94c;
+        border-bottom: 1px dashed rgba(245, 201, 76, 0.25);
+        padding-bottom: 4px;
+      }
+
+      .ptk-wanted-card.is-boss .ptk-wanted-banner {
+        color: #ff7b72;
+        border-bottom-color: rgba(255, 123, 114, 0.3);
+      }
+
+      .ptk-wanted-card.is-unseen .ptk-wanted-banner {
+        color: #6f7e94;
+        border-bottom-color: rgba(111, 126, 148, 0.2);
+      }
+
+      .ptk-wanted-stage {
+        position: relative;
+        height: 68px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: 7px;
+        border: 1px solid #263047;
+        background: radial-gradient(circle at 50% 60%, rgba(42, 54, 88, 0.55) 0%, rgba(9, 13, 26, 0.9) 100%);
+        overflow: hidden;
+      }
+
+      .ptk-wanted-card.is-boss .ptk-wanted-stage {
+        border-color: rgba(245, 201, 76, 0.32);
+        background: radial-gradient(circle at 50% 60%, rgba(96, 36, 56, 0.45) 0%, rgba(11, 10, 22, 0.92) 100%);
+      }
+
+      .ptk-wanted-canvas {
+        display: block;
+        image-rendering: pixelated;
+        image-rendering: crisp-edges;
+      }
+
+      .ptk-wanted-unknown {
+        position: absolute;
+        font-family: var(--font-mono);
+        font-size: 16px;
+        font-weight: 900;
+        letter-spacing: 0.1em;
+        color: rgba(203, 213, 225, 0.72);
+        text-shadow: 0 2px 6px rgba(0, 0, 0, 0.85);
+        pointer-events: none;
+      }
+
+      .ptk-wanted-name {
+        font-size: 12px;
+        font-weight: 700;
+        color: var(--text);
+        line-height: 1.25;
+      }
+
+      .ptk-wanted-card.is-boss .ptk-wanted-name {
+        color: #ffe89a;
+      }
+
+      .ptk-wanted-card.is-unseen .ptk-wanted-name {
+        color: #8b949e;
+      }
+
+      .ptk-wanted-crime {
+        font-size: 10.5px;
+        line-height: 1.35;
+        color: #9fb0c5;
+        flex: 1 1 auto;
+      }
+
+      .ptk-wanted-card.is-unseen .ptk-wanted-crime {
+        color: #6e7d92;
+        font-style: italic;
+      }
+
+      .ptk-wanted-meta {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 6px;
+        font-family: var(--font-mono);
+        font-size: 10px;
+        color: #93a2b3;
+        padding-top: 4px;
+        border-top: 1px solid rgba(47, 59, 84, 0.65);
+      }
+
+      .ptk-wanted-kills {
+        color: #f5c94c;
+        font-weight: 700;
+      }
+
       .ptk-px-icon {
         display: block;
         flex-shrink: 0;
@@ -3200,6 +3365,17 @@
               </svg>
               <span id="stat-gold">10g</span>
             </div>
+            <button type="button" id="btn-bestiary" class="ptk-hud-shop" aria-label="Open Wanted Posters Bestiary" title="Wanted Posters" aria-expanded="false">
+              <svg class="ptk-px-icon" viewBox="0 0 12 12" width="20" height="20" shape-rendering="crispEdges" aria-hidden="true">
+                <rect x="1" y="1" width="10" height="10" fill="#14161f" />
+                <rect x="2" y="2" width="8" height="8" fill="#d9c298" />
+                <rect x="2" y="2" width="8" height="1" fill="#f0dfb8" />
+                <rect x="3" y="3" width="6" height="1" fill="#9c3b36" />
+                <rect x="4" y="5" width="4" height="3" fill="#14161f" />
+                <rect x="5" y="6" width="2" height="1" fill="#f5c94c" />
+                <rect x="3" y="9" width="6" height="1" fill="#7b5b3e" />
+              </svg>
+            </button>
             <button type="button" id="btn-shop" class="ptk-hud-shop" aria-label="Open Shop" title="Shop" aria-expanded="false">
               <svg class="ptk-px-icon" viewBox="0 0 12 12" width="20" height="20" shape-rendering="crispEdges" aria-hidden="true">
                 <rect x="1" y="1" width="10" height="1" fill="#14161f" />
@@ -3325,6 +3501,19 @@
         </div>
       </div>
 
+      <div id="bestiary-backdrop" class="ptk-shop-backdrop" hidden>
+        <div id="bestiary-modal" class="ptk-shop-modal ptk-bestiary-modal" role="dialog" aria-modal="true" aria-label="Wanted Posters Bestiary">
+          <div class="ptk-shop-head">
+            <div class="ptk-shop-title-wrap">
+              <span class="ptk-shop-heading">Wanted Posters</span>
+              <span id="bestiary-count" class="ptk-bestiary-count">0 / 22 Sighted</span>
+            </div>
+            <button type="button" id="btn-bestiary-close" class="ptk-btn" aria-label="Close Wanted Posters">&times;</button>
+          </div>
+          <div id="bestiary-body" class="ptk-shop-body"></div>
+        </div>
+      </div>
+
       <div id="shop-backdrop" class="ptk-shop-backdrop" hidden>
         <div id="shop-drawer" class="ptk-shop-modal" role="dialog" aria-modal="true" aria-label="Royal Shop">
           <div class="ptk-shop-head">
@@ -3433,11 +3622,19 @@
           </div>
           <div class="ptk-dev-row">
             <button type="button" id="btn-dev-wave-next" class="ptk-dev-btn">Next</button>
-            <button type="button" class="ptk-dev-btn" data-dev-wave="5">W5</button>
-            <button type="button" class="ptk-dev-btn" data-dev-wave="7">W7</button>
             <button type="button" class="ptk-dev-btn" data-dev-wave="10">W10</button>
             <button type="button" class="ptk-dev-btn" data-dev-wave="20">W20</button>
-            <button type="button" class="ptk-dev-btn" data-dev-wave="21">W21</button>
+            <button type="button" class="ptk-dev-btn" data-dev-wave="40">W40</button>
+            <button type="button" class="ptk-dev-btn" data-dev-wave="60">W60</button>
+            <button type="button" class="ptk-dev-btn" data-dev-wave="100">W100</button>
+          </div>
+        </div>
+
+        <div class="ptk-dev-section">
+          <span class="ptk-dev-label">Spawn Enemy</span>
+          <div class="ptk-dev-row">
+            <select id="dev-enemy-select" class="ptk-dev-select" aria-label="Enemy type to spawn"></select>
+            <button type="button" id="btn-dev-spawn-enemy" class="ptk-dev-btn ptk-dev-btn-gold">Spawn</button>
           </div>
         </div>
 
@@ -4103,16 +4300,75 @@
             'boss'
           ],
           enemies: {
-            footman:  { name: 'Squirrel',             hp: 38,  speed: 28,  damage: 6,  attackCd: 1.20, gold: 2,  armor: 0.0,  slowResist: 0.0,  radius: 13, color: '#b5673b', accent: '#753c1e', moveStyle: 'march' },
-            runner:   { name: 'Zippy Squirrel',       hp: 18,  speed: 53,  damage: 3,  attackCd: 0.95, gold: 2,  armor: 0.0,  slowResist: 0.0,  radius: 10, color: '#d99b4e', accent: '#945f22', moveStyle: 'march' },
-            brute:    { name: 'Chonky Squirrel',      hp: 120, speed: 13,  damage: 11, attackCd: 1.50, gold: 9,  armor: 0.15, slowResist: 0.0,  radius: 18, color: '#8f8b96', accent: '#55525e', moveStyle: 'march' },
-            ram:      { name: 'Flying Squirrel',      hp: 156, speed: 10,  damage: 21, attackCd: 2.00, gold: 15, armor: 0.15, slowResist: 0.50, radius: 17, color: '#a37b56', accent: '#61452d', flying: true, moveStyle: 'glide' },
-            boss:     { name: 'Mega Squirrel',        hp: 480, speed: 8.5, damage: 22, attackCd: 1.85, gold: 35, armor: 0.20, slowResist: 0.50, radius: 26, color: '#9c5230', accent: '#5c2b16', ranged: true, throwRange: 135, moveStyle: 'march' },
-            hopper:   { name: 'Springy Squirrel',     hp: 34,  speed: 29,  damage: 5,  attackCd: 1.15, gold: 3,  armor: 0.0,  slowResist: 0.15, radius: 12, color: '#e07a38', accent: '#994314', moveStyle: 'hop' },
-            shielder: { name: 'Acorn-Shell Squirrel', hp: 96,  speed: 17,  damage: 8,  attackCd: 1.35, gold: 6,  armor: 0.42, slowResist: 0.25, radius: 15, color: '#6e472b', accent: '#3e2412', moveStyle: 'march' },
-            burrower: { name: 'Tunnel Squirrel',      hp: 52,  speed: 25,  damage: 7,  attackCd: 1.15, gold: 5,  armor: 0.10, slowResist: 0.20, radius: 12, color: '#9a7f67', accent: '#5e4938', moveStyle: 'burrow' },
-            swooper:  { name: 'Acrobat Squirrel',     hp: 72,  speed: 24,  damage: 11, attackCd: 1.35, gold: 8,  armor: 0.05, slowResist: 0.35, radius: 14, color: '#5f8f96', accent: '#35555b', flying: true, moveStyle: 'swoop' },
-            sapper:   { name: 'Pine-Cone Sapper',     hp: 46,  speed: 31,  damage: 24, attackCd: 1.00, gold: 7,  armor: 0.0,  slowResist: 0.10, radius: 13, color: '#c94d3b', accent: '#7a2318', moveStyle: 'dash', sapper: true }
+            footman:  { name: 'Squirrel',             hp: 38,  speed: 28,  damage: 6,  attackCd: 1.20, gold: 2,  armor: 0.0,  slowResist: 0.0,  radius: 13, color: '#b5673b', accent: '#753c1e', moveStyle: 'march', unlockWave: 1, crime: 'Petty birdseed larceny & aggressive chittering.' },
+            runner:   { name: 'Zippy Squirrel',       hp: 18,  speed: 53,  damage: 3,  attackCd: 0.95, gold: 2,  armor: 0.0,  slowResist: 0.0,  radius: 10, color: '#d99b4e', accent: '#945f22', moveStyle: 'march', unlockWave: 2, crime: '14 counts of espresso-fueled jaywalking.' },
+            hopper:   { name: 'Springy Squirrel',     hp: 34,  speed: 29,  damage: 5,  attackCd: 1.15, gold: 3,  armor: 0.0,  slowResist: 0.15, radius: 12, color: '#e07a38', accent: '#994314', moveStyle: 'hop', unlockWave: 3, crime: 'Unlicensed pogo-sticking over royal tar.' },
+            shielder: { name: 'Acorn-Shell Squirrel', hp: 96,  speed: 17,  damage: 8,  attackCd: 1.35, gold: 6,  armor: 0.42, slowResist: 0.25, radius: 15, color: '#6e472b', accent: '#3e2412', moveStyle: 'march', unlockWave: 4, crime: 'Illegal possession of military-grade nutwear.' },
+            brute:    { name: 'Chonky Squirrel',      hp: 120, speed: 13,  damage: 11, attackCd: 1.50, gold: 9,  armor: 0.15, slowResist: 0.0,  radius: 18, color: '#8f8b96', accent: '#55525e', moveStyle: 'march', unlockWave: 4, crime: 'Ate an entire picnic basket (including the basket).' },
+            burrower: { name: 'Tunnel Squirrel',      hp: 52,  speed: 25,  damage: 7,  attackCd: 1.15, gold: 5,  armor: 0.10, slowResist: 0.20, radius: 12, color: '#9a7f67', accent: '#5e4938', moveStyle: 'burrow', unlockWave: 6, crime: 'Digging beneath the royal lawn without a permit.' },
+            ram:      { name: 'Flying Squirrel',      hp: 156, speed: 10,  damage: 21, attackCd: 2.00, gold: 15, armor: 0.15, slowResist: 0.50, radius: 17, color: '#a37b56', accent: '#61452d', flying: true, moveStyle: 'glide', unlockWave: 7, crime: 'Violating castle airspace without a tail-beacon.' },
+            swooper:  { name: 'Acrobat Squirrel',     hp: 72,  speed: 24,  damage: 11, attackCd: 1.35, gold: 8,  armor: 0.05, slowResist: 0.35, radius: 14, color: '#5f8f96', accent: '#35555b', flying: true, moveStyle: 'swoop', unlockWave: 7, crime: 'Showboating & reckless aerial corkscrewing.' },
+            sapper:   { name: 'Pine-Cone Sapper',     hp: 46,  speed: 31,  damage: 24, attackCd: 1.00, gold: 7,  armor: 0.0,  slowResist: 0.10, radius: 13, color: '#c94d3b', accent: '#7a2318', moveStyle: 'dash', sapper: true, unlockWave: 8, crime: 'Sparkling pine-cone pyrotechnics near dry timber.' },
+            boss:     { name: 'Mega Squirrel',        hp: 480, speed: 8.5, damage: 22, attackCd: 1.85, gold: 35, armor: 0.20, slowResist: 0.50, radius: 26, color: '#9c5230', accent: '#5c2b16', ranged: true, throwRange: 135, projStyle: 'acorn', boss: true, moveStyle: 'march', unlockWave: 5, crime: 'Grand acorn artillery & general monarch intimidation.' },
+            // 8 New Comedy Escalation Enemies (W12+)
+            trenchcoat:    { name: 'Three Squirrels in a Trenchcoat', hp: 82,  speed: 22,  damage: 9,  attackCd: 1.25, gold: 10, armor: 0.05, slowResist: 0.10, radius: 16, color: '#a89274', accent: '#6e5c45', moveStyle: 'march', splitInto: 'runner', splitCount: 3, unlockWave: 12, crime: 'Impersonating a tall adult to buy R-rated acorns.' },
+            skater:        { name: 'Kickflip Squirrel',               hp: 58,  speed: 44,  damage: 7,  attackCd: 1.05, gold: 8,  armor: 0.0,  slowResist: 0.30, radius: 13, color: '#4ea8de', accent: '#276591', moveStyle: 'skate', unlockWave: 14, crime: 'Tax evasion & reckless skateboarding over wet tar.' },
+            balloonist:    { name: 'Party Balloon Squirrel',          hp: 76,  speed: 19,  damage: 10, attackCd: 1.30, gold: 10, armor: 0.0,  slowResist: 0.25, radius: 14, color: '#e06c9f', accent: '#8c355c', flying: true, hoverHeight: 38, moveStyle: 'balloon', unlockWave: 16, crime: 'Stole 3 helium balloons from a toddler birthday party.' },
+            bard:          { name: 'Acorn Lute Squirrel',             hp: 70,  speed: 23,  damage: 6,  attackCd: 1.30, gold: 11, armor: 0.05, slowResist: 0.15, radius: 13, color: '#d49a3a', accent: '#7c5318', moveStyle: 'march', bardAuraCd: 2.5, bardRadius: 92, bardSpeedMult: 1.20, bardBuffDur: 2.0, unlockWave: 18, crime: 'Playing Wonderwall on an acorn lute at 3 AM.' },
+            'cart-rush':   { name: 'Runaway Shopping Cart',           hp: 145, speed: 34,  damage: 16, attackCd: 1.25, gold: 16, armor: 0.18, slowResist: 0.65, radius: 17, color: '#94a3b8', accent: '#475569', moveStyle: 'dash', confettiKill: true, unlockWave: 24, crime: 'Squeaky-wheel grand theft & aisle-seven drifting.' },
+            'raccoon-tank':{ name: 'Trash-Panda Tank',                hp: 240, speed: 12,  damage: 18, attackCd: 1.65, gold: 24, armor: 0.48, slowResist: 0.45, radius: 19, color: '#7c8594', accent: '#434a54', moveStyle: 'march', spawnYell: 'MY GARBAGE!', unlockWave: 28, crime: 'Operating an unregistered duct-taped cardboard tank.' },
+            'traitor-goose':{ name: 'Canada Goose Defector',          hp: 110, speed: 22,  damage: 14, attackCd: 1.45, gold: 18, armor: 0.10, slowResist: 0.20, radius: 15, color: '#8d7b68', accent: '#272a34', ranged: true, throwRange: 115, projStyle: 'bread', kingBonusMult: 1.5, moveStyle: 'march', unlockWave: 32, crime: 'High treason, sunglasses indoors, & weaponized sourdough.' },
+            drone:         { name: 'Delivery-Drone Squirrel',         hp: 125, speed: 30,  damage: 15, attackCd: 1.35, gold: 19, armor: 0.12, slowResist: 0.40, radius: 15, color: '#38bdf8', accent: '#1e5b82', flying: true, hoverHeight: 28, moveStyle: 'glide', unlockWave: 36, crime: 'Same-day air-dropping contraband acorns onto the wall.' },
+            // 4 Rotating Milestone Bosses
+            'birdfeeder-mech': { name: 'The Bird-Feeder Mech', hp: 620, speed: 9.0,  damage: 14, attackCd: 2.10, gold: 52, armor: 0.26, slowResist: 0.60, radius: 26, color: '#b5885a', accent: '#6b4a2b', ranged: true, throwRange: 145, projStyle: 'seed', burstCount: 3, boss: true, moveStyle: 'march', unlockWave: 20, crime: 'Weaponized suet-cake chassis & rapid sunflower-seed barrage.' },
+            'hoa-president':   { name: 'HOA President Gerald', hp: 780, speed: 9.5,  damage: 20, attackCd: 2.40, gold: 70, armor: 0.22, slowResist: 0.60, radius: 25, color: '#5c7ea8', accent: '#2b405c', ranged: true, throwRange: 150, projStyle: 'fine', silenceDur: 2.5, boss: true, moveStyle: 'march', unlockWave: 40, crime: 'Measuring castle grass with a ruler & fining defense towers.' },
+            'roomba-bear':     { name: 'Roomba-Riding Bear Cub', hp: 960, speed: 12.5, damage: 28, attackCd: 1.65, gold: 92, armor: 0.30, slowResist: 0.70, radius: 26, color: '#8a5a3c', accent: '#4a2d1b', boss: true, slurpsTar: true, moveStyle: 'roomba', unlockWave: 60, crime: 'Vacuums up royal tar puddles while vibing at 2 MPH.' },
+            'biblically-accurate-squirrel': { name: 'Biblically Accurate Squirrel', hp: 1380, speed: 8.0, damage: 34, attackCd: 1.75, gold: 140, armor: 0.32, slowResist: 0.75, radius: 28, color: '#f5c94c', accent: '#a87518', flying: true, hoverHeight: 34, ranged: true, throwRange: 155, projStyle: 'divine-acorn', boss: true, moveStyle: 'glide', unlockWave: 100, crime: 'BE NOT AFRAID (of 18 orbiting googly eyes & golden acorns).' }
+          },
+          bestiaryOrder: [
+            'footman', 'runner', 'hopper', 'shielder', 'brute',
+            'burrower', 'ram', 'swooper', 'sapper', 'trenchcoat',
+            'skater', 'balloonist', 'bard', 'cart-rush', 'raccoon-tank',
+            'traitor-goose', 'drone',
+            'boss', 'birdfeeder-mech', 'hoa-president', 'roomba-bear', 'biblically-accurate-squirrel'
+          ],
+          bossIntros: {
+            boss: {
+              title: 'MEGA SQUIRREL',
+              minibossTitle: 'MINI-BOSS',
+              accent: '#df5555',
+              nameColor: '#ff6b6b',
+              grad: ['#3a0d16', '#1d1016', '#12090d'],
+              stripe: 'rgba(223, 85, 85, 0.08)'
+            },
+            'birdfeeder-mech': {
+              title: 'BIRD-FEEDER MECH',
+              accent: '#f59e0b',
+              nameColor: '#fbbf24',
+              grad: ['#3b240c', '#21160d', '#140e09'],
+              stripe: 'rgba(245, 158, 11, 0.08)'
+            },
+            'hoa-president': {
+              title: 'HOA PRESIDENT GERALD',
+              accent: '#ef4444',
+              nameColor: '#fca5a5',
+              grad: ['#172845', '#151c2e', '#0c111f'],
+              stripe: 'rgba(239, 68, 68, 0.08)'
+            },
+            'roomba-bear': {
+              title: 'ROOMBA BEAR CUB',
+              accent: '#38bdf8',
+              nameColor: '#7dd3fc',
+              grad: ['#2e1d14', '#1a151d', '#0d1019'],
+              stripe: 'rgba(56, 189, 248, 0.08)'
+            },
+            'biblically-accurate-squirrel': {
+              title: 'BIBLICALLY ACCURATE SQUIRREL',
+              accent: '#fde047',
+              nameColor: '#fef08a',
+              grad: ['#453107', '#261a08', '#140e06'],
+              stripe: 'rgba(253, 224, 71, 0.10)'
+            }
           },
           bubbleDurationSec: 4.5,
           autosaveIntervalSec: 1.5,
@@ -5350,6 +5606,11 @@
           statFarm: document.getElementById('stat-farm'),
           statGold: document.getElementById('stat-gold'),
           statBuff: document.getElementById('stat-buff'),
+          bestiaryBtn: document.getElementById('btn-bestiary'),
+          bestiaryBackdrop: document.getElementById('bestiary-backdrop'),
+          bestiaryClose: document.getElementById('btn-bestiary-close'),
+          bestiaryCount: document.getElementById('bestiary-count'),
+          bestiaryBody: document.getElementById('bestiary-body'),
           shopBtn: document.getElementById('btn-shop'),
           shopDot: document.getElementById('shop-dot'),
           optionsBtn: document.getElementById('btn-options'),
@@ -5365,6 +5626,8 @@
           devWaveInput: document.getElementById('dev-wave-input'),
           devWaveGoBtn: document.getElementById('btn-dev-wave-go'),
           devWaveNextBtn: document.getElementById('btn-dev-wave-next'),
+          devEnemySelect: document.getElementById('dev-enemy-select'),
+          devSpawnEnemyBtn: document.getElementById('btn-dev-spawn-enemy'),
           devHealBtn: document.getElementById('btn-dev-heal'),
           devKillWaveBtn: document.getElementById('btn-dev-kill-wave'),
           devPrestigeAddBtn: document.getElementById('btn-dev-prestige-add'),
@@ -5738,6 +6001,7 @@
           duration: 2.8,
           wave: 1,
           archId: 'boss',
+          bossType: 'boss',
           title: '',
           sub: '',
           slammed: false
@@ -5819,6 +6083,7 @@
             kingName: meta.nameUnlocked ? sanitizeName(meta.kingName) : CONFIG.defaultName,
             talents: {},
             treasury: meta.treasury ? sanitizeIdMap(meta.treasury, TREASURY_BY_ID) : {},
+            bestiary: meta.bestiary ? sanitizeBestiary(meta.bestiary) : {},
             enemies: [],
             projectiles: [],
             tarZones: [],
@@ -6156,13 +6421,62 @@
           return out;
         }
 
+        function isBossEnemy(enemy) {
+          if (!enemy) return false;
+          var spec = CONFIG.enemies[enemy.type];
+          return Boolean(enemy.boss || (spec && spec.boss) || enemy.type === 'boss');
+        }
+
+        function isHeavyEnemy(enemy) {
+          if (!enemy) return false;
+          if (isBossEnemy(enemy)) return true;
+          return enemy.type === 'brute' || enemy.type === 'ram' || enemy.type === 'shielder' || enemy.type === 'raccoon-tank' || enemy.type === 'cart-rush';
+        }
+
+        function sanitizeBestiary(raw) {
+          var out = {};
+          if (!raw || typeof raw !== 'object') return out;
+          Object.keys(raw).forEach(function (k) {
+            if (!CONFIG.enemies[k]) return;
+            var entry = raw[k];
+            if (!entry || typeof entry !== 'object') return;
+            var kills = Math.max(0, Math.floor(clamp(entry.kills, 0, 1e12, 0)));
+            var seen = Boolean(entry.seen) || kills > 0;
+            if (seen) out[k] = { seen: true, kills: kills };
+          });
+          return out;
+        }
+
+        function recordBestiarySeen(type) {
+          if (!CONFIG.enemies[type]) return;
+          if (!state.bestiary || typeof state.bestiary !== 'object') state.bestiary = {};
+          if (!state.bestiary[type]) {
+            state.bestiary[type] = { seen: true, kills: 0 };
+          } else {
+            state.bestiary[type].seen = true;
+          }
+        }
+
+        function recordBestiaryKill(type) {
+          if (!CONFIG.enemies[type]) return;
+          if (!state.bestiary || typeof state.bestiary !== 'object') state.bestiary = {};
+          if (!state.bestiary[type]) {
+            state.bestiary[type] = { seen: true, kills: 1 };
+          } else {
+            state.bestiary[type].seen = true;
+            state.bestiary[type].kills = Math.min(1e12, (state.bestiary[type].kills || 0) + 1);
+          }
+        }
+
         function sanitizeEnemy(raw) {
           if (!raw || typeof raw !== 'object') return null;
           var type = CONFIG.enemies[raw.type] ? raw.type : 'footman';
           var spec = CONFIG.enemies[type];
           var maxClamp = CONFIG.ranking.maxStatClamp;
           var maxHp = clamp(raw.maxHp, 1, maxClamp, spec.hp);
-          var isFlying = Boolean(spec.flying);
+          var poppedBalloon = Boolean(raw.poppedBalloon);
+          var isFlying = Boolean(spec.flying) && !poppedBalloon;
+          var hoverHeight = typeof spec.hoverHeight === 'number' ? spec.hoverHeight : 19;
           var moveStyle = spec.moveStyle || (isFlying ? 'glide' : 'march');
           var isBurrow = moveStyle === 'burrow';
           var popped = Boolean(raw.popped);
@@ -6170,7 +6484,7 @@
             id: Math.max(1, Math.floor(clamp(raw.id, 1, 1e9, 1))),
             type: type,
             x: clamp(raw.x, CONFIG.world.wallFrontX - 4, CONFIG.world.maxLaneWidth + 120, CONFIG.world.baseWidth + 20),
-            y: isFlying ? CONFIG.world.groundY - 19 : CONFIG.world.groundY,
+            y: isFlying ? CONFIG.world.groundY - hoverHeight : CONFIG.world.groundY,
             hp: clamp(raw.hp, 1, maxHp, maxHp),
             maxHp: maxHp,
             speed: clamp(raw.speed, 4, 150, spec.speed),
@@ -6182,14 +6496,25 @@
             slowResist: clamp(typeof raw.slowResist === 'number' ? raw.slowResist : spec.slowResist, 0, 0.9, spec.slowResist || 0),
             radius: spec.radius,
             flying: isFlying,
+            hoverHeight: hoverHeight,
             ranged: Boolean(spec.ranged),
             throwRange: spec.throwRange || 0,
+            projStyle: spec.projStyle || 'acorn',
+            boss: Boolean(spec.boss),
             moveStyle: moveStyle,
             sapper: Boolean(spec.sapper),
             hopY: 0,
             moveTimer: clamp(raw.moveTimer, 0, 20, 0),
             burrowed: isBurrow && !popped && (typeof raw.burrowed === 'boolean' ? raw.burrowed : true),
             popped: popped,
+            poppedBalloon: poppedBalloon,
+            vaultTimer: 0,
+            vaultCd: 0,
+            bardTimer: clamp(raw.bardTimer, 0, 5, 1.2),
+            bardPulseFx: 0,
+            bardBuffTimer: clamp(raw.bardBuffTimer, 0, 5, 0),
+            burstLeft: 0,
+            burstTimer: 0,
             burrowDustTimer: 0,
             slowTimer: clamp(raw.slowTimer, 0, 10, 0),
             slowFactor: clamp(raw.slowFactor, 0, CONFIG.economy.tarSlowTalentCap, 0),
@@ -6309,7 +6634,8 @@
             recoil: clamp(raw.recoil, 0, 1, 0),
             hasteTimer: clamp(raw.hasteTimer, 0, 20, 0),
             hasteBonus: clamp(raw.hasteBonus, 0, 1.5, 0),
-            hasteCrit: clamp(raw.hasteCrit, 0, 1.0, 0)
+            hasteCrit: clamp(raw.hasteCrit, 0, 1.0, 0),
+            silenceTimer: clamp(raw.silenceTimer, 0, 10, 0)
           };
         }
 
@@ -6482,6 +6808,7 @@
             kingName: nameUnlocked ? sanitizeName(raw.kingName) : CONFIG.defaultName,
             talents: cleanTowerTalents,
             treasury: sanitizeIdMap(raw.treasury, TREASURY_BY_ID),
+            bestiary: sanitizeBestiary(raw.bestiary),
             enemies: wasDefeated ? [] : (Array.isArray(raw.enemies) ? raw.enemies.map(sanitizeEnemy).filter(Boolean) : []),
             projectiles: wasDefeated ? [] : (Array.isArray(raw.projectiles) ? raw.projectiles.map(sanitizeProjectile).filter(Boolean) : []),
             tarZones: wasDefeated ? [] : (Array.isArray(raw.tarZones) ? raw.tarZones.map(sanitizeTarZone).filter(Boolean) : []),
@@ -7489,10 +7816,43 @@
           if (particles.length > 160) particles.splice(0, particles.length - 160);
         }
 
+        function getBossTypeForWave(waveNum) {
+          var w = Math.max(1, Math.floor(waveNum || 1));
+          if (w <= 10) return 'boss';
+          if (w === 20 || w === 30) return 'birdfeeder-mech';
+          if (w === 40 || w === 50) return 'hoa-president';
+          if (w === 60 || w === 75) return 'roomba-bear';
+          if (w === 100) return 'biblically-accurate-squirrel';
+          if (w > 100) {
+            var endlessBosses = ['biblically-accurate-squirrel', 'birdfeeder-mech', 'hoa-president', 'roomba-bear', 'boss'];
+            var slot = Math.floor((w - 100) / 10) % endlessBosses.length;
+            return endlessBosses[slot];
+          }
+          if (w === 70) return 'birdfeeder-mech';
+          if (w === 80) return 'roomba-bear';
+          if (w === 90) return 'hoa-president';
+          return 'boss';
+        }
+
         function getWaveArchetype(waveNum) {
+          var w = Math.max(1, Math.floor(waveNum || 1));
+          if (w === 75) return CONFIG.waveArchetypes.boss;
           var sched = CONFIG.waveSchedule;
-          var id = sched[(Math.max(1, waveNum) - 1) % sched.length];
+          var id = sched[(w - 1) % sched.length];
           return CONFIG.waveArchetypes[id] || CONFIG.waveArchetypes.scout;
+        }
+
+        function getComedyPoolForWave(waveNum) {
+          var pool = [];
+          if (waveNum >= 12) pool.push('trenchcoat');
+          if (waveNum >= 14) pool.push('skater');
+          if (waveNum >= 16) pool.push('balloonist');
+          if (waveNum >= 18) pool.push('bard');
+          if (waveNum >= 24) pool.push('cart-rush');
+          if (waveNum >= 28) pool.push('raccoon-tank');
+          if (waveNum >= 32) pool.push('traitor-goose');
+          if (waveNum >= 36) pool.push('drone');
+          return pool;
         }
 
         function buildWaveQueue(waveNum, archetypeId) {
@@ -7504,13 +7864,38 @@
             : 0;
           var extraPerWave = Math.min(2, Math.floor(cycle * 0.8)) + Math.min(3, Math.floor(endlessExtra / 2));
           var bursts = arch.bursts || [{ gap: 0.4, interval: 4.0, items: ['footman', 'footman', 'footman'] }];
+          var bossType = arch.id === 'boss' ? getBossTypeForWave(waveNum) : 'boss';
+          var comedyPool = waveNum >= 12 ? getComedyPoolForWave(waveNum) : [];
+          var comedyIdx = (waveNum * 3) % Math.max(1, comedyPool.length);
 
           for (var b = 0; b < bursts.length; b++) {
             var burst = bursts[b];
             var items = burst.items.slice();
+            // Swap milestone boss on W20+ boss waves (W1-W10 untouched)
+            if (waveNum > 10 && arch.id === 'boss') {
+              for (var bi = 0; bi < items.length; bi++) {
+                if (items[bi] === 'boss') items[bi] = bossType;
+              }
+            }
+            // Weave newly unlocked W12+ comedy enemies cleanly into non-boss slots
+            if (comedyPool.length > 0) {
+              var newestType = comedyPool[comedyPool.length - 1];
+              for (var ci = 0; ci < items.length; ci++) {
+                var cur = items[ci];
+                if (CONFIG.enemies[cur] && CONFIG.enemies[cur].boss) continue;
+                if ((b + ci) % 3 === 1) {
+                  items[ci] = (b === 0 && ci === 1) ? newestType : comedyPool[comedyIdx % comedyPool.length];
+                  comedyIdx += 1;
+                }
+              }
+            }
             if (b === bursts.length - 1 && extraPerWave > 0) {
               for (var e = 0; e < extraPerWave; e++) {
-                items.push(e % 2 === 0 ? 'footman' : 'runner');
+                if (comedyPool.length > 0 && e % 2 === 0) {
+                  items.push(comedyPool[(comedyIdx + e) % comedyPool.length]);
+                } else {
+                  items.push(e % 2 === 0 ? 'footman' : 'runner');
+                }
               }
             }
             for (var i = 0; i < items.length; i++) {
@@ -7520,9 +7905,9 @@
               });
             }
           }
-          // For Royal Boss Siege in cycle 2+ (W20+) add an extra brute escort in final burst
+          // For Royal Boss Siege in cycle 2+ (W20+) add an extra heavy escort in final burst
           if (arch.id === 'boss' && cycle >= 1) {
-            queue.push({ type: 'brute', delay: 3.0 });
+            queue.push({ type: waveNum >= 28 ? 'raccoon-tank' : 'brute', delay: 3.0 });
           }
           return queue;
         }
@@ -7546,13 +7931,18 @@
           state.spawnTimer = state.spawnQueue.length > 0 ? state.spawnQueue[0].delay : 0.4;
           state.waveInProgress = true;
           var isBossWave = arch.id === 'boss' || arch.id === 'miniboss';
+          var waveBossType = arch.id === 'boss' ? getBossTypeForWave(state.wave) : 'boss';
+          var waveBossSpec = CONFIG.enemies[waveBossType] || CONFIG.enemies.boss;
+          var waveBossIntro = (CONFIG.bossIntros && CONFIG.bossIntros[waveBossType]) || CONFIG.bossIntros.boss;
           if (isBossWave && !state.farmingMode) {
             bossIntro.active = true;
             bossIntro.timer = bossIntro.duration;
             bossIntro.wave = state.wave;
             bossIntro.archId = arch.id;
-            bossIntro.title = arch.id === 'boss' ? 'MEGA SQUIRREL' : 'MINI-BOSS';
-            bossIntro.sub = 'WAVE ' + state.wave + ' \u00b7 ' + arch.name.toUpperCase();
+            bossIntro.bossType = waveBossType;
+            bossIntro.title = arch.id === 'boss' ? waveBossIntro.title : (waveBossIntro.minibossTitle || 'MINI-BOSS');
+            var bossSubName = arch.id === 'boss' ? waveBossSpec.name.toUpperCase() : arch.name.toUpperCase();
+            bossIntro.sub = 'WAVE ' + state.wave + ' \u00b7 ' + bossSubName;
             bossIntro.slammed = false;
             anim.bannerText = '';
             anim.bannerSub = '';
@@ -7561,7 +7951,7 @@
           } else {
             var prefix = state.wave > CONFIG.campaignWaves ? 'ENDLESS WAVE ' + state.wave : 'WAVE ' + state.wave;
             anim.bannerText = prefix + (isBossWave ? '!' : '');
-            anim.bannerSub = arch.name + (state.farmingMode ? ' \u00b7 Farming' : '');
+            anim.bannerSub = (arch.id === 'boss' ? waveBossSpec.name : arch.name) + (state.farmingMode ? ' \u00b7 Farming' : '');
             anim.bannerTimer = 2.4;
             if (isBossWave) addShake(3.0);
           }
@@ -7569,14 +7959,15 @@
           saveState();
         }
 
-        function spawnEnemy(type) {
+        function spawnEnemy(type, opts) {
+          var o = opts || {};
           var safeType = CONFIG.enemies[type] ? type : 'footman';
           var spec = CONFIG.enemies[safeType];
           var arch = CONFIG.waveArchetypes[state.waveArchetype] || getWaveArchetype(state.wave);
           var w = Math.max(1, state.wave);
           var hpScale = Math.pow(CONFIG.economy.hpScalePerWave, Math.min(w, CONFIG.campaignWaves) - 1)
             * Math.pow(CONFIG.economy.endlessHpScalePerWave, Math.max(0, w - CONFIG.campaignWaves));
-          if (safeType === 'boss' && typeof arch.bossHpMult === 'number') {
+          if (spec.boss && typeof arch.bossHpMult === 'number') {
             hpScale *= arch.bossHpMult;
           }
           var dmgScale = Math.pow(CONFIG.economy.dmgScalePerWave, w - 1);
@@ -7584,12 +7975,17 @@
           var maxClamp = CONFIG.ranking.maxStatClamp;
           var maxHp = Math.min(maxClamp, Math.max(1, cleanNum(spec.hp * hpScale)));
           var isFlying = Boolean(spec.flying);
+          var hoverHeight = typeof spec.hoverHeight === 'number' ? spec.hoverHeight : 19;
           var moveStyle = spec.moveStyle || (isFlying ? 'glide' : 'march');
-          state.enemies.push({
+          var spawnX = typeof o.x === 'number'
+            ? clamp(o.x, CONFIG.world.wallFrontX + 16, getActiveLaneWidth() + 20, getSpawnX())
+            : getSpawnX();
+          recordBestiarySeen(safeType);
+          var spawned = {
             id: state.nextEntityId++,
             type: safeType,
-            x: getSpawnX(),
-            y: isFlying ? CONFIG.world.groundY - 19 : CONFIG.world.groundY,
+            x: spawnX,
+            y: isFlying ? CONFIG.world.groundY - hoverHeight : CONFIG.world.groundY,
             hp: maxHp,
             maxHp: maxHp,
             speed: spec.speed,
@@ -7601,14 +7997,25 @@
             slowResist: spec.slowResist || 0,
             radius: spec.radius,
             flying: isFlying,
+            hoverHeight: hoverHeight,
             ranged: Boolean(spec.ranged),
             throwRange: spec.throwRange || 0,
+            projStyle: spec.projStyle || 'acorn',
+            boss: Boolean(spec.boss),
             moveStyle: moveStyle,
             sapper: Boolean(spec.sapper),
             hopY: 0,
             moveTimer: moveStyle === 'hop' ? ((state.nextEntityId * 0.23) % 0.5) : 0,
             burrowed: moveStyle === 'burrow',
             popped: false,
+            poppedBalloon: false,
+            vaultTimer: 0,
+            vaultCd: 0,
+            bardTimer: spec.bardAuraCd ? 1.2 : 0,
+            bardPulseFx: 0,
+            bardBuffTimer: 0,
+            burstLeft: 0,
+            burstTimer: 0,
             burrowDustTimer: 0,
             slowTimer: 0,
             slowFactor: 0,
@@ -7624,7 +8031,12 @@
             inTar: false,
             hitFlash: 0,
             bobPhase: (state.nextEntityId * 1.1) % 6.28
-          });
+          };
+          state.enemies.push(spawned);
+          if (spec.spawnYell) {
+            addFloatText(Math.min(getActiveLaneWidth() - 32, spawnX), CONFIG.world.groundY - 40, spec.spawnYell, '#fbbf24', false);
+          }
+          return spawned;
         }
 
         function pickTargetEnemy() {
@@ -7666,10 +8078,26 @@
         function awardEnemyKill(enemy, source) {
           var earned = computeKillGold(enemy, source);
           var spec = CONFIG.enemies[enemy.type] || CONFIG.enemies.footman;
+          var bossFlag = isBossEnemy(enemy);
+          recordBestiaryKill(enemy.type);
           state.gold = Math.min(CONFIG.ranking.maxStatClamp, state.gold + earned);
           addFloatText(enemy.x, enemy.y - enemy.radius * 2 - 6, '+' + formatGold(earned), '#f5c94c', true);
-          spawnParticles(enemy.x, enemy.y - enemy.radius, spec.color, enemy.type === 'boss' ? 22 : 10, 'splinter');
-          if (enemy.type === 'boss') addShake(5.5);
+          spawnParticles(enemy.x, enemy.y - enemy.radius, spec.color, bossFlag ? 22 : 10, 'splinter');
+          if (spec.confettiKill) {
+            ['#fde047', '#f472b6', '#38bdf8', '#4ade80', '#cbd5e1'].forEach(function (cc) {
+              spawnParticles(enemy.x, enemy.y - enemy.radius, cc, 4, 'firework', 1.0);
+            });
+          }
+          if (spec.splitInto && spec.splitCount > 0) {
+            var count = spec.splitCount;
+            addFloatText(enemy.x, enemy.y - enemy.radius * 2 - 18, 'POP! \u00d7' + count, '#fde047', false);
+            spawnParticles(enemy.x, enemy.y - enemy.radius, '#d9c298', 10, 'dust', 0.9);
+            for (var si = 0; si < count; si++) {
+              var offset = (si - (count - 1) * 0.5) * 11;
+              spawnEnemy(spec.splitInto, { x: enemy.x + offset });
+            }
+          }
+          if (bossFlag) addShake(5.5);
           sfxCoin();
           if (state.focusEnemyId === enemy.id) state.focusEnemyId = null;
         }
@@ -7714,15 +8142,21 @@
 
         function damageEnemy(enemy, rawDmg, color, style, source, opts) {
           var o = opts || {};
+          var spec = CONFIG.enemies[enemy.type] || CONFIG.enemies.footman;
+          var bossFlag = isBossEnemy(enemy);
+          var heavyFlag = isHeavyEnemy(enemy);
           var effectiveRaw = rawDmg;
+          if (source === 'main' && spec.kingBonusMult && spec.kingBonusMult > 1) {
+            effectiveRaw *= spec.kingBonusMult;
+          }
           if (source === 'main' && enemy.inTar) {
             var fcEff = getTalentEffect('flaming-croutons');
             if (fcEff) effectiveRaw *= fcEff.mainDmgMult;
           }
-          if (source === 'main' && hasTreasury('diamond-pebbles') && (enemy.type === 'brute' || enemy.type === 'ram' || enemy.type === 'shielder' || enemy.type === 'boss')) {
+          if (source === 'main' && hasTreasury('diamond-pebbles') && heavyFlag) {
             effectiveRaw *= TREASURY_BY_ID['diamond-pebbles'].heavyDmgMult;
           }
-          if (o.heavyBonus && o.heavyBonus > 1 && (enemy.type === 'brute' || enemy.type === 'ram' || enemy.type === 'shielder' || enemy.type === 'boss')) {
+          if (o.heavyBonus && o.heavyBonus > 1 && heavyFlag) {
             effectiveRaw *= o.heavyBonus;
           }
           if (enemy.chillTimer > 0) {
@@ -7742,12 +8176,12 @@
               enemy.chillVuln = Math.max(enemy.chillVuln || 0, o.chillVuln);
             }
           }
-          if (o.freezeDur && o.freezeDur > 0 && enemy.type !== 'boss') {
+          if (o.freezeDur && o.freezeDur > 0 && !bossFlag) {
             enemy.freezeTimer = Math.max(enemy.freezeTimer || 0, o.freezeDur);
             addFloatText(enemy.x, enemy.y - enemy.radius * 2 - 14, 'FROZEN!', '#a5f3fc', false);
           }
           if (o.stunDur && o.stunDur > 0) {
-            var appliedStun = enemy.type === 'boss' ? (o.bossStunDur || 0) : o.stunDur;
+            var appliedStun = bossFlag ? (o.bossStunDur || 0) : o.stunDur;
             if (appliedStun > 0) {
               enemy.stunTimer = Math.max(enemy.stunTimer || 0, appliedStun);
             }
@@ -7755,7 +8189,7 @@
           if (o.quackStun && source === 'main') {
             var qsEff = getTalentEffect('quack-stun');
             if (qsEff && Math.random() < qsEff.stunChance) {
-              var qStun = enemy.type === 'boss' ? qsEff.bossStunSec : qsEff.stunSec;
+              var qStun = bossFlag ? qsEff.bossStunSec : qsEff.stunSec;
               enemy.stunTimer = Math.max(enemy.stunTimer || 0, qStun);
               addFloatText(enemy.x, enemy.y - enemy.radius * 2 - 18, 'STUN!', '#fde047', false);
             }
@@ -7778,8 +8212,20 @@
           enemy.hitFlash = 0.14;
           spawnParticles(enemy.x, enemy.y - enemy.radius, o.isSuperCrit ? '#f472b6' : (color || '#f5d08a'), o.isSuperCrit ? 10 : (o.isCrit ? 7 : 4), o.isSuperCrit || style === 'arcane' || style === 'frost' || style === 'shard' || o.isDiamond ? 'spark' : 'dust');
 
-          if (o.knockback && o.knockback > 0 && enemy.type !== 'boss') {
-            var heavyKbMult = (enemy.type === 'brute' || enemy.type === 'ram' || enemy.type === 'shielder') ? 0.45 : 1;
+          // Party Balloon Squirrel: at <= 50% HP, balloons pop and it drops to ground with PLOP! + 0.8s stun
+          if (enemy.type === 'balloonist' && enemy.hp > 0 && !enemy.poppedBalloon && enemy.hp <= enemy.maxHp * 0.5) {
+            enemy.poppedBalloon = true;
+            enemy.flying = false;
+            enemy.y = CONFIG.world.groundY;
+            enemy.stunTimer = Math.max(enemy.stunTimer || 0, 0.8);
+            addFloatText(enemy.x, enemy.y - 30, 'PLOP!', '#f472b6', false);
+            spawnParticles(enemy.x - 4, enemy.y - 44, '#f472b6', 4, 'spark', 0.8);
+            spawnParticles(enemy.x, enemy.y - 46, '#fde047', 4, 'spark', 0.8);
+            spawnParticles(enemy.x + 4, enemy.y - 44, '#38bdf8', 4, 'spark', 0.8);
+          }
+
+          if (o.knockback && o.knockback > 0 && !bossFlag) {
+            var heavyKbMult = heavyFlag ? 0.45 : 1;
             var appliedKb = o.knockback * (1 - (enemy.slowResist || 0)) * heavyKbMult;
             if (appliedKb > 0) {
               enemy.x = Math.min(getActiveLaneWidth() + 10, enemy.x + appliedKb);
@@ -8600,21 +9046,44 @@
           var croutonsEff = getTalentEffect('flaming-croutons');
           for (var ei = state.enemies.length - 1; ei >= 0; ei--) {
             var en = state.enemies[ei];
+            var enSpec = CONFIG.enemies[en.type] || CONFIG.enemies.footman;
             en.inTar = false;
-            var airborneHop = en.moveStyle === 'hop' && (en.hopY || 0) > 2;
+            // Roomba-Riding Bear Cub vacuums/deletes any ground tar puddle it rolls across!
+            if (enSpec.slurpsTar && state.tarZones.length > 0) {
+              for (var rzi = state.tarZones.length - 1; rzi >= 0; rzi--) {
+                var rZone = state.tarZones[rzi];
+                if (Math.abs(en.x - rZone.x) <= rZone.radius + 14) {
+                  state.tarZones.splice(rzi, 1);
+                  addFloatText(en.x, en.y - 38, 'SLURP!', '#7dd3fc', false);
+                  spawnParticles(rZone.x, CONFIG.world.groundY - 4, '#38bdf8', 8, 'spark', 0.8);
+                  spawnParticles(rZone.x, CONFIG.world.groundY - 2, '#1e293b', 6, 'smoke', 0.65);
+                }
+              }
+            }
+            var airborneHop = (en.moveStyle === 'hop' && (en.hopY || 0) > 2) || (en.moveStyle === 'skate' && (en.vaultTimer || 0) > 0);
             if (state.tarZones.length > 0 && !en.flying && !en.burrowed && !airborneHop) {
               var maxDps = 0;
               var maxSlow = 0;
+              var touchedTar = false;
               for (var zi = 0; zi < state.tarZones.length; zi++) {
                 var zone = state.tarZones[zi];
                 if (Math.abs(en.x - zone.x) <= zone.radius) {
-                  en.inTar = true;
+                  touchedTar = true;
                   var effectiveSlow = Math.min(getTarSlowCap(), zone.slow) * (1 - (en.slowResist || 0));
                   if (effectiveSlow > maxSlow) maxSlow = effectiveSlow;
                   if (zone.dps > maxDps) maxDps = zone.dps;
                 }
               }
-              if (en.inTar) {
+              // Kickflip Squirrel vaults cleanly over tar puddles!
+              if (touchedTar && en.moveStyle === 'skate' && (en.vaultCd || 0) <= 0) {
+                en.vaultTimer = 0.58;
+                en.vaultCd = 1.05;
+                addFloatText(en.x, en.y - 30, 'KICKFLIP!', '#38bdf8', false);
+                spawnParticles(en.x, CONFIG.world.groundY - 6, '#38bdf8', 6, 'spark', 0.7);
+                touchedTar = false;
+              }
+              if (touchedTar) {
+                en.inTar = true;
                 en.slowTimer = Math.max(en.slowTimer, 0.25);
                 en.slowFactor = Math.max(en.slowFactor, maxSlow);
                 if (croutonsEff) {
@@ -8669,6 +9138,10 @@
             if (tower.hasteTimer > 0) {
               tower.hasteTimer = Math.max(0, tower.hasteTimer - dt);
               if (tower.hasteTimer === 0) { tower.hasteBonus = 0; tower.hasteCrit = 0; }
+            }
+            if (tower.silenceTimer > 0) {
+              tower.silenceTimer = Math.max(0, tower.silenceTimer - dt);
+              continue;
             }
             var towerRateMult = rateMult * (1 + (tower.hasteTimer > 0 ? (tower.hasteBonus || 0) : 0));
             var tTypeSpec = CONFIG.towerTypes[tower.type];
@@ -9253,7 +9726,21 @@
               var hitY = clamp(eProj.y, CONFIG.world.groundY - 56, CONFIG.world.groundY - 8, CONFIG.world.groundY - 26);
               enemyProjectiles.splice(ep, 1);
               if (hitWall) {
-                if (applyWallHit(eProj.damage, { heavy: true, isAcorn: true, impactY: hitY })) {
+                if (eProj.style === 'fine' && eProj.silenceDur > 0) {
+                  var placedIdxs = [];
+                  for (var fi = 0; fi < CONFIG.towerSlots.length; fi++) {
+                    if (state.towerSlots[fi]) placedIdxs.push(fi);
+                  }
+                  if (placedIdxs.length > 0) {
+                    var pickIdx = placedIdxs[Math.floor(Math.random() * placedIdxs.length)];
+                    var finedTower = state.towerSlots[pickIdx];
+                    var finedSlot = CONFIG.towerSlots[pickIdx];
+                    finedTower.silenceTimer = Math.max(finedTower.silenceTimer || 0, eProj.silenceDur);
+                    addFloatText(finedSlot.x, finedSlot.y - 26, 'FINED!', '#f85149', false);
+                    spawnParticles(finedSlot.x, finedSlot.y - 12, '#f85149', 7, 'spark', 0.8);
+                  }
+                }
+                if (applyWallHit(eProj.damage, { heavy: eProj.style !== 'seed' && eProj.style !== 'bread', isAcorn: eProj.style === 'acorn' || eProj.style === 'divine-acorn', impactY: hitY })) {
                   wallBreached = true;
                   break;
                 }
@@ -9291,6 +9778,15 @@
             if (mob.plungerTimer > 0) {
               mob.plungerTimer = Math.max(0, mob.plungerTimer - dt);
             }
+            if (mob.bardBuffTimer > 0) {
+              mob.bardBuffTimer = Math.max(0, mob.bardBuffTimer - dt);
+            }
+            if (mob.bardPulseFx > 0) {
+              mob.bardPulseFx = Math.max(0, mob.bardPulseFx - dt);
+            }
+            if (mob.vaultCd > 0) {
+              mob.vaultCd = Math.max(0, mob.vaultCd - dt);
+            }
             if (mob.freezeTimer > 0) {
               mob.freezeTimer = Math.max(0, mob.freezeTimer - dt);
               continue;
@@ -9299,16 +9795,46 @@
               mob.stunTimer = Math.max(0, mob.stunTimer - dt);
               continue;
             }
+            var mobSpec = CONFIG.enemies[mob.type] || CONFIG.enemies.footman;
+            // Acorn Lute Squirrel: pulses golden music aura every 2.5s granting nearby enemies +20% speed for 2s
+            if (mobSpec.bardAuraCd) {
+              mob.bardTimer = (mob.bardTimer || 0) - dt;
+              if (mob.bardTimer <= 0) {
+                mob.bardTimer = mobSpec.bardAuraCd;
+                mob.bardPulseFx = 0.75;
+                var bRad = mobSpec.bardRadius || 92;
+                var bDur = mobSpec.bardBuffDur || 2.0;
+                for (var bi = 0; bi < state.enemies.length; bi++) {
+                  var ally = state.enemies[bi];
+                  if (Math.abs(ally.x - mob.x) <= bRad) {
+                    ally.bardBuffTimer = Math.max(ally.bardBuffTimer || 0, bDur);
+                  }
+                }
+                spawnParticles(mob.x, mob.y - mob.radius - 6, '#fde047', 6, 'spark', 0.75);
+              }
+            }
             var stopX = mob.ranged
               ? (CONFIG.world.wallFrontX + (mob.throwRange || 135))
               : (CONFIG.world.wallFrontX + mob.radius * 0.75);
             var mStyle = mob.moveStyle || (mob.flying ? 'glide' : 'march');
             var totalSlow = Math.min(0.75, (mob.slowFactor || 0) + (mob.chillSlow || 0));
-            var baseSpd = mob.speed * (1 - totalSlow);
+            var bardMult = (mob.bardBuffTimer || 0) > 0 ? 1.20 : 1.0;
+            var baseSpd = mob.speed * (1 - totalSlow) * bardMult;
 
             if (mob.x > stopX) {
               var moveMult = 1.0;
-              if (mStyle === 'hop') {
+              if (mStyle === 'skate') {
+                if ((mob.vaultTimer || 0) > 0) {
+                  mob.vaultTimer = Math.max(0, mob.vaultTimer - dt);
+                  var uVault = 1 - (mob.vaultTimer / 0.58);
+                  mob.hopY = Math.sin(uVault * Math.PI) * 16;
+                  mob.y = CONFIG.world.groundY - mob.hopY;
+                  moveMult = 1.35;
+                } else {
+                  mob.hopY = 0;
+                  mob.y = CONFIG.world.groundY;
+                }
+              } else if (mStyle === 'hop') {
                 mob.moveTimer = ((mob.moveTimer || 0) + dt) % 0.78;
                 if (mob.moveTimer < 0.22) {
                   mob.hopY = 0;
@@ -9324,7 +9850,7 @@
                 if (mob.moveTimer < 0.75) {
                   moveMult = 1.65;
                   if (Math.random() < dt * 8) {
-                    spawnParticles(mob.x + 2, mob.y - mob.radius - 4, '#f97316', 1, 'spark', 0.45);
+                    spawnParticles(mob.x + 2, mob.y - mob.radius - 4, mob.type === 'cart-rush' ? '#cbd5e1' : '#f97316', 1, 'spark', 0.45);
                   }
                 } else {
                   moveMult = 0.22;
@@ -9341,7 +9867,7 @@
               }
               var spd = baseSpd * moveMult;
               mob.x = Math.max(stopX, mob.x - spd * dt);
-              mob.bobPhase += dt * (spd * (mob.type === 'runner' ? 0.24 : 0.16));
+              mob.bobPhase += dt * (spd * (mob.type === 'runner' || mob.type === 'skater' ? 0.24 : 0.16));
 
               if (mStyle === 'burrow' && mob.burrowed) {
                 var emergeX = Math.max(CONFIG.world.wallFrontX + 120, getActiveLaneWidth() * 0.55);
@@ -9353,7 +9879,8 @@
                   addFloatText(mob.x, CONFIG.world.groundY - 28, 'POP!', '#ebd1a7', false);
                 }
               }
-            } else if (mStyle === 'hop') {
+            } else if (mStyle === 'hop' || mStyle === 'skate') {
+              mob.vaultTimer = 0;
               mob.hopY = 0;
               mob.y = CONFIG.world.groundY;
             } else if (mStyle === 'burrow' && mob.burrowed) {
@@ -9365,13 +9892,16 @@
             if (mob.flying) {
               if (mob.x <= stopX) mob.bobPhase += dt * 3.0;
               var diveT = clamp((mob.x - stopX) / 56, 0, 1, 1);
+              var targetHover = typeof mob.hoverHeight === 'number' ? mob.hoverHeight : 19;
               if (mStyle === 'swoop') {
                 // Wide sine-wave swoop between 10 and 34 world px above ground
                 var swoopWave = 22 + Math.sin(mob.bobPhase * 1.15) * 12;
                 var hoverSwoop = 8 + (swoopWave - 8) * diveT;
                 mob.y = CONFIG.world.groundY - hoverSwoop;
+              } else if (mob.type === 'balloonist' || mob.type === 'biblically-accurate-squirrel') {
+                mob.y = CONFIG.world.groundY - targetHover + Math.sin(mob.bobPhase * 1.3) * 2.6;
               } else {
-                var hoverH = 7 + 12 * diveT;
+                var hoverH = 7 + (targetHover - 7) * diveT;
                 mob.y = CONFIG.world.groundY - hoverH + Math.sin(mob.bobPhase * 1.45) * (1.2 + 1.8 * diveT);
               }
             }
@@ -9395,6 +9925,43 @@
                 continue;
               }
 
+              // Helper to launch a ranged enemy projectile
+              var fireEnemyRangedShot = function (shotDmg) {
+                var pStyle = mob.projStyle || 'acorn';
+                var startX = mob.x - 10;
+                var startY = mob.y - mob.radius * 1.2;
+                var targetX = CONFIG.world.wallFrontX + 2;
+                var targetY = CONFIG.world.groundY - (pStyle === 'seed' ? 20 + Math.random() * 14 : 26);
+                var gProj = pStyle === 'seed' ? 110 : (pStyle === 'fine' ? 140 : 240);
+                var ftProj = pStyle === 'seed' ? 0.52 : (pStyle === 'bread' ? 0.65 : 0.78);
+                enemyProjectiles.push({
+                  x: startX,
+                  y: startY,
+                  vx: (targetX - startX) / ftProj,
+                  vy: (targetY - startY - 0.5 * gProj * ftProj * ftProj) / ftProj,
+                  gravity: gProj,
+                  damage: shotDmg,
+                  spin: 0,
+                  life: 2.0,
+                  style: pStyle,
+                  silenceDur: mobSpec.silenceDur || 0
+                });
+                spawnParticles(startX, startY, pStyle === 'divine-acorn' ? '#fde047' : (pStyle === 'fine' ? '#f87171' : '#d2a679'), 4, pStyle === 'divine-acorn' ? 'spark' : 'dust', 0.55);
+                sfxShoot(pStyle === 'seed' || pStyle === 'bread' ? 'arrow' : 'boulder');
+              };
+
+              // Handle multi-shot burst continuation (Bird-Feeder Mech sunflower-seed burst)
+              if (mob.ranged && (mob.burstLeft || 0) > 0) {
+                mob.burstTimer = (mob.burstTimer || 0) - dt;
+                if (mob.burstTimer <= 0) {
+                  var bRawDmg = mob.damage;
+                  if (mob.plungerTimer > 0) bRawDmg *= (1 - (plgWallEff ? plgWallEff.dmgReduction : 0.25));
+                  fireEnemyRangedShot(bRawDmg);
+                  mob.burstLeft -= 1;
+                  mob.burstTimer = 0.16;
+                }
+              }
+
               mob.attackTimer -= dt;
               if (mob.attackTimer <= 0) {
                 mob.attackTimer = mob.attackCd;
@@ -9406,26 +9973,11 @@
                 }
 
                 if (mob.ranged) {
-                  // Mega Squirrel hurls a giant spinning pixel acorn in a high parabolic arc at the wall
-                  var startX = mob.x - 10;
-                  var startY = mob.y - mob.radius * 1.3;
-                  var targetX = CONFIG.world.wallFrontX + 2;
-                  var targetY = CONFIG.world.groundY - 26;
-                  var gAcorn = 240;
-                  var ftAcorn = 0.78;
-                  enemyProjectiles.push({
-                    x: startX,
-                    y: startY,
-                    vx: (targetX - startX) / ftAcorn,
-                    vy: (targetY - startY - 0.5 * gAcorn * ftAcorn * ftAcorn) / ftAcorn,
-                    gravity: gAcorn,
-                    damage: rawWallDmg,
-                    spin: 0,
-                    life: 2.0,
-                    style: 'acorn'
-                  });
-                  spawnParticles(startX, startY, '#d2a679', 4, 'dust', 0.55);
-                  sfxShoot('boulder');
+                  fireEnemyRangedShot(rawWallDmg);
+                  if (mobSpec.burstCount && mobSpec.burstCount > 1) {
+                    mob.burstLeft = mobSpec.burstCount - 1;
+                    mob.burstTimer = 0.16;
+                  }
                   continue;
                 }
 
@@ -9441,7 +9993,7 @@
                   }
                 }
 
-                if (applyWallHit(rawWallDmg, { heavy: mob.type === 'ram' || mob.type === 'boss', impactY: CONFIG.world.groundY - 24 })) {
+                if (applyWallHit(rawWallDmg, { heavy: mob.type === 'ram' || isBossEnemy(mob), impactY: CONFIG.world.groundY - 24 })) {
                   wallBreached = true;
                   break;
                 }
@@ -11008,6 +11560,243 @@
             '...oAAooAAo...',
             '...oAAooAAo...',
             '...ooo..ooo...'
+          ],
+          // 12 New Procedural Pixel Sprites (Left-Facing, 1px #14161f outlines, uniform widths)
+          trenchcoat: [
+            '....oooooo....',
+            '...osssssso...',
+            '.oossssssssoo.',
+            '..oAAooooAAo..',
+            '..oCCssssCCo..',
+            '..oCCtCCtCCo..',
+            '...oCCCCCCo...',
+            '..ooCCCCCCoo..',
+            '.oCCoCCCCoCCo.',
+            '.oCCoCgCCoCCo.',
+            '.oCCoCCCCoCCo.',
+            '.oAAoCgCCoAAo.',
+            '.oCCoCCCCoCCo.',
+            '.oCCoCgCCoCCo.',
+            '.oCCoCCCCoCCo.',
+            '.oAAoAAAAoAAo.',
+            '..ooCCCCCCoo..',
+            '...oAAooAAo...',
+            '...ooo..ooo...'
+          ],
+          skater: [
+            '...oo....oooo..',
+            '..oCCo..oCCCCo.',
+            '.oCeCCooCCACCo.',
+            '.oCiCCoCCACCCC.',
+            '.oCCCtCCoCACCCo',
+            '..oCCtCCoCCCCo.',
+            '...oCtCCCCoCo..',
+            '...oCCCCCCCo...',
+            '..ooAAoooAAoo..',
+            '.orrrrrrrrrrro.',
+            'ooyyyyyyyyyyyoo',
+            '..osoo...ooso..',
+            '..oooo...oooo..'
+          ],
+          balloonist: [
+            '.ooo.oooo.ooo..',
+            'oppopyyyopkkko.',
+            'opipoyiyopkiko.',
+            'opppoyyyopkkko.',
+            '.ooo.oooo.ooo..',
+            '..o...o....o...',
+            '...o..o...o....',
+            '....o.o..o.....',
+            '..oo..o..oooo..',
+            '.oCCo.o.oCCCCo.',
+            'oCeCCooCCACCo..',
+            'oCiCCoCCACCCC..',
+            'oCCCtCCoCACCCo.',
+            '.oCCtCCoCCCCo..',
+            '..oCtCCCCoCo...',
+            '..oCtCCCCCo....',
+            '...oCCCCCCo....',
+            '...oAAooAAo....',
+            '...ooo..ooo....'
+          ],
+          bard: [
+            '....oovvvo.....',
+            '...ovvvvvvo....',
+            '..ooCCooCCo.oo.',
+            '.oCeCCoCACoCCCo',
+            '.oCiCCoCCCACCo.',
+            'oCCCtCCoCACCCo.',
+            'ogggoCtCoCCCCo.',
+            'ognnoCCtCCoCo..',
+            'ogggoCCCCCCo...',
+            '.ooo.oCCCCCo...',
+            '.....oAAooAAo..',
+            '.....ooo..ooo..'
+          ],
+          'cart-rush': [
+            '.....oo..oo.......',
+            '....oCCooCCo...oo.',
+            '...oCeCCoCeCo.omo.',
+            '.oommmmmmmmmmomo..',
+            'omwCCmwCCmwCCmo...',
+            'ommmmmmmmmmmmmo...',
+            'omwAAmwAAmwAAmo...',
+            'ommmmmmmmmmmmmo...',
+            '.omwmmmwmmmwmo....',
+            '..ommmmmmmmmmo....',
+            '...oooommmmoo.....',
+            '..oroo....ooro....',
+            '..osoo....ooso....',
+            '..oooo....oooo....'
+          ],
+          'raccoon-tank': [
+            '......oo....oo......',
+            '.....oCCooooCCo.....',
+            '....oCsisCCsisCo....',
+            '....oCtttCCtttCo....',
+            '.ooo.oCCCCCCCCo.....',
+            'ossssobbbbbbbbooo...',
+            'ossssobnnwnnnbbbo...',
+            '.oooobnwwwnnnnbo....',
+            '....obnnwnnnnnbo....',
+            '....obnnnnnwwnbo....',
+            '....obbbbbbwwbbo....',
+            '...oossssssssssoo...',
+            '..oswswswswswswswo..',
+            '..osssssssssssssso..',
+            '...oosswsssswssoo...',
+            '....oooooooooooo....'
+          ],
+          'traitor-goose': [
+            '..ooooo........',
+            '.ossssso.......',
+            'ossssssso......',
+            'ooyossiiio.....',
+            'ooyosssssso....',
+            '..o.osssso.....',
+            '....osssso.....',
+            '....ossssoo....',
+            '....oCCCCCCCoo.',
+            '...oCCAAAAACCCo',
+            '...oCCCCCCCCCCo',
+            '....oCCCCCCCCo.',
+            '.....ooyoooyo..',
+            '.....ooo..ooo..'
+          ],
+          drone: [
+            'oooo..oooo..oooo',
+            '.oo..osssso..oo.',
+            '..ooosrkkrsooo..',
+            '....osssssso....',
+            '......o..o......',
+            '.....oo..oo.....',
+            '...ooCCooCCoo...',
+            '..oCeCCooCACCo..',
+            '..oCCCtCCACCCC..',
+            '...oCCbbbbCCo...',
+            '...oCobnnboCo...',
+            '....oobnnboo....',
+            '.....obbbbo.....',
+            '......oooo......'
+          ],
+          'birdfeeder-mech': [
+            '........oooooooooo........',
+            '......oobbbbbbbbbboo......',
+            '....oobnnnnnnnnnnnnboo....',
+            '...obbbbbbbbbbbbbbbbbbo...',
+            '....ommmmmmmmmmmmmmmmo....',
+            '....omssyyyyyyyyysssmo....',
+            '....omssyiysysyiysssmo....',
+            '....omssssssssssssssmo....',
+            '....ommmmmmmmmmmmmmmmo....',
+            '.oooobnnnnnnnnnnnnnnbooo..',
+            'ossssobnnngggngggnnnbssso.',
+            'ossssobnnngngngngnnnbssso.',
+            '.oooobnnngggngggnnnnbooo..',
+            '....obnnnnnnnnnnnnnnbo....',
+            '....obbbbbbbbbbbbbbbbo....',
+            '.....ommmmmooommmmmmo.....',
+            '.....omwwmmo..omwwmmo.....',
+            '.....ommmmmo..ommmmmo.....',
+            '.....ossssso..ossssso.....',
+            '.....ossssso..ossssso.....',
+            '....osssssso..osssssso....',
+            '....ommmmmmo..ommmmmmo....',
+            '...oosssssso..ossssssoo...',
+            '...ooooooooo..ooooooooo...'
+          ],
+          'hoa-president': [
+            '......oooooooooo......',
+            '.....owwwwwwwwwwo.....',
+            '....owwwttttttwwwo....',
+            '....owttessssettwo....',
+            '....ottttiittitttto...',
+            '.....ottttttttttto....',
+            '......ottttrtttto.....',
+            '..oooo.ooooooooo......',
+            '.onnnnooCCCCCCoo......',
+            '.onrrnooCCirCCoo......',
+            '.onnnnooCCirCCoo......',
+            '.onrrnooCCirCCoo......',
+            '.onnnnooCCCCCCoo......',
+            '..oooo.oCCAAACCoo.....',
+            '.......oCCCCCCCCo.....',
+            '.......oCCgCCgCCo.....',
+            '.......oCCCCCCCCo.....',
+            '.......oAAAAAAAAo.....',
+            '.......ossssosssso....',
+            '.......ossssosssso....',
+            '.......ossssosssso....',
+            '......osssssossssso...',
+            '......osssssossssso...',
+            '......oooooo.oooooo...'
+          ],
+          'roomba-bear': [
+            '......ooo........ooo......',
+            '.....oCCCo......oCCCo.....',
+            '.....oCACooooooooCACo.....',
+            '......oCCCCCCCCCCCCo......',
+            '.....oCCCeCCCCCCeCCCo.....',
+            '.....oCCCiCCCCCCiCCCo.....',
+            '.....oCCCCttttttCCCCo.....',
+            '.....oCCCCttoottCCCCo.....',
+            '......oCCCCttttCCCCo......',
+            '......oCCCCCCCCCCCCo......',
+            '.....oCCCttttttttCCCo.....',
+            '....oCCCttttttttttCCCo....',
+            '....oCCAAttttttttAACCoo...',
+            '.....ooCCCCCCCCCCCCoo.....',
+            '...oooossssssssssssoooo...',
+            '..osssskkkkkkkkkkkksssso..',
+            '.ossskksssssssssssskkssso.',
+            'ossssksssmmmmmmmmsssksssso',
+            'osssssssssssssssssssssssso',
+            '.ossswwwwwwwwwwwwwwwwssso.',
+            '..oossssssssssssssssssoo..',
+            '....oooooooooooooooooo....'
+          ],
+          'biblically-accurate-squirrel': [
+            '........oooooooooo........',
+            '......ooggggggggggoo......',
+            '.....oggyyiiiiiiyyggo.....',
+            '....ogyiieiiiiiiieiygo....',
+            '...oggyiiiiiiiiiiiiyggo...',
+            '..ogggoooggggggggooogggo..',
+            '.oggyioggyyyyyyyyggoiyggo.',
+            '.ogyeiogyyCCooCCyygoieygo.',
+            'oggyiiogyCCeCCeCCygoiiyggo',
+            'ogyiioogyCCiCCiCCygooiyggo',
+            'ogyeeoogyCCCttCCCygooeyggo',
+            'ogyiioogyCCttttCCygooiyggo',
+            'oggyiiogyCCCCCCCCygoiiyggo',
+            '.ogyeiogyyCCCCCCyygoieygo.',
+            '.oggyioggyyyyyyyyggoiyggo.',
+            '..ogggoooggggggggooogggo..',
+            '...oggyiiiiiiiiiiiiyggo...',
+            '....ogyiieiiiiiiieiygo....',
+            '.....oggyyiiiiiiyyggo.....',
+            '......ooggggggggggoo......',
+            '........oooooooooo........'
           ]
         };
 
@@ -11018,6 +11807,90 @@
           'oAACCCttCCCAAo',
           'oAAAAAAAAAAAoo'
         ];
+
+        function getEnemyPalette(type, mob, silhouette) {
+          var spec = CONFIG.enemies[type] || CONFIG.enemies.footman;
+          if (silhouette) {
+            return {
+              o: '#0c101d', C: '#182138', A: '#131b2e', t: '#182138',
+              e: '#0c101d', i: '#182138', b: '#151d32', n: '#182138',
+              g: '#1d2742', f: '#182138', r: '#182138', p: '#182138',
+              k: '#182138', y: '#182138', m: '#182138', s: '#131b2e',
+              w: '#182138', v: '#182138'
+            };
+          }
+          var hit = mob && mob.hitFlash > 0;
+          var frozen = mob && mob.freezeTimer > 0;
+          var chilled = mob && mob.chillTimer > 0;
+          var slowed = mob && mob.slowTimer > 0;
+          var mainCol = hit ? PAL.white : (frozen ? '#bae6fd' : (chilled ? '#67e8f9' : (slowed ? '#6ca0d8' : spec.color)));
+          var accCol = hit ? PAL.white : (frozen ? '#e0f2fe' : spec.accent);
+          var bellyCol = hit ? PAL.white : (frozen ? '#f0f9ff' : '#ebd1a7');
+          var fuseCol = (Math.floor(anim.time * 14) % 2 === 0) ? '#fde047' : '#f97316';
+          return {
+            o: PAL.ink,
+            C: mainCol,
+            A: accCol,
+            t: bellyCol,
+            e: PAL.ink,
+            i: PAL.white,
+            b: hit ? PAL.white : '#6b4226',
+            n: hit ? PAL.white : '#c9975b',
+            g: hit ? PAL.white : PAL.goldMid,
+            f: hit ? PAL.white : fuseCol,
+            r: hit ? PAL.white : '#ef4444',
+            p: hit ? PAL.white : '#f472b6',
+            k: hit ? PAL.white : '#38bdf8',
+            y: hit ? PAL.white : '#fde047',
+            m: hit ? PAL.white : '#cbd5e1',
+            s: hit ? PAL.white : '#334155',
+            w: hit ? PAL.white : '#94a3b8',
+            v: hit ? PAL.white : '#4ade80'
+          };
+        }
+
+        function drawEnemyExtras(c, type, ex, ey, drawW, drawH, mob, timeNow) {
+          var t = typeof timeNow === 'number' ? timeNow : anim.time;
+          // Acorn Lute Squirrel: golden music aura pulse
+          if (type === 'bard' && mob && mob.bardPulseFx > 0) {
+            var pulseProg = 1 - (mob.bardPulseFx / 0.75);
+            var ringR = Math.round(6 + pulseProg * 14);
+            var cx = ex + Math.floor(drawW * 0.5);
+            var cy = ey + Math.floor(drawH * 0.5);
+            pxRect(c, cx - ringR, cy - 1, 2, 2, '#fde047');
+            pxRect(c, cx + ringR - 1, cy - 1, 2, 2, '#fde047');
+            pxRect(c, cx - 1, cy - ringR, 2, 2, '#f5c94c');
+            pxRect(c, cx - 2, ey - 5 - Math.round(pulseProg * 4), 2, 2, '#fde047');
+            pxRect(c, cx + 2, ey - 7 - Math.round(pulseProg * 3), 2, 2, '#f5c94c');
+          }
+          // Delivery-Drone Squirrel: spinning quadcopter rotor blades
+          if (type === 'drone') {
+            var spinPhase = Math.floor(t * 22) % 2;
+            var rx1 = spinPhase === 0 ? ex : ex + 1;
+            var rx2 = spinPhase === 0 ? ex + drawW - 4 : ex + drawW - 5;
+            pxRect(c, rx1, ey, 4, 1, '#e2e8f0');
+            pxRect(c, rx2, ey, 4, 1, '#e2e8f0');
+          }
+          // Roomba-Riding Bear Cub: spinning blue LED indicator along Roomba rim
+          if (type === 'roomba-bear') {
+            var ledX = ex + 4 + (Math.floor(t * 14) % Math.max(1, drawW - 8));
+            pxRect(c, ledX, ey + drawH - 5, 2, 1, '#7dd3fc');
+          }
+          // Biblically Accurate Squirrel: spinning concentric golden rings & orbiting googly eyes
+          if (type === 'biblically-accurate-squirrel') {
+            var bcx = ex + Math.floor(drawW * 0.5);
+            var bcy = ey + Math.floor(drawH * 0.5);
+            var orbitR = Math.floor(drawW * 0.58);
+            for (var oi = 0; oi < 6; oi++) {
+              var ang = t * 2.4 + (oi * Math.PI * 2) / 6;
+              var ox = Math.round(bcx + Math.cos(ang) * orbitR);
+              var oy = Math.round(bcy + Math.sin(ang) * (orbitR * 0.72));
+              pxRect(c, ox - 2, oy - 2, 4, 4, PAL.ink);
+              pxRect(c, ox - 1, oy - 1, 2, 2, oi % 2 === 0 ? '#ffffff' : '#fde047');
+              pxRect(c, ox - (oi % 2 === 0 ? 1 : 0), oy - 1, 1, 1, oi % 2 === 0 ? PAL.ink : '#f5c94c');
+            }
+          }
+        }
 
         function getEnemyTintColor(mob) {
           if (mob.hitFlash > 0) return { color: PAL.white, alpha: 1 };
@@ -11064,12 +11937,13 @@
           state.enemies.forEach(function (mob) {
             var spec = CONFIG.enemies[mob.type] || CONFIG.enemies.footman;
             var isBurrowed = Boolean(mob.burrowed);
-            var fallbackRows = isBurrowed ? BURROW_MOUND_SPRITE : (ENEMY_SPRITES[mob.type] || ENEMY_SPRITES.footman);
+            var fallbackKey = (mob.type === 'balloonist' && mob.poppedBalloon) ? 'footman' : mob.type;
+            var fallbackRows = isBurrowed ? BURROW_MOUND_SPRITE : (ENEMY_SPRITES[fallbackKey] || ENEMY_SPRITES.footman);
             var stopX = mob.ranged
               ? (CONFIG.world.wallFrontX + (mob.throwRange || 135))
               : (CONFIG.world.wallFrontX + mob.radius * 0.8);
             var moving = mob.x > stopX;
-            var isHopper = mob.moveStyle === 'hop';
+            var isHopper = mob.moveStyle === 'hop' || (mob.moveStyle === 'skate' && (mob.vaultTimer || 0) > 0);
             var frozenOrStunned = mob.freezeTimer > 0 || mob.stunTimer > 0;
             var useAnimSheet = moving && !frozenOrStunned;
 
@@ -11130,22 +12004,16 @@
             if (chosenImg) {
               drawTintedEnemyFrame(c, chosenImg, srcX, 0, drawW, drawH, ex, ey, getEnemyTintColor(mob));
             } else {
-              var mainCol = mob.hitFlash > 0 ? PAL.white : (mob.freezeTimer > 0 ? '#bae6fd' : (mob.chillTimer > 0 ? '#67e8f9' : (mob.slowTimer > 0 ? '#6ca0d8' : spec.color)));
-              var accCol = mob.hitFlash > 0 ? PAL.white : (mob.freezeTimer > 0 ? '#e0f2fe' : spec.accent);
-              var bellyCol = mob.hitFlash > 0 ? PAL.white : (mob.freezeTimer > 0 ? '#f0f9ff' : '#ebd1a7');
-              var fuseCol = (Math.floor(anim.time * 14) % 2 === 0) ? '#fde047' : '#f97316';
-              drawSprite(c, fallbackRows, {
-                o: PAL.ink,
-                C: mainCol,
-                A: accCol,
-                t: bellyCol,
-                e: PAL.ink,
-                i: PAL.white,
-                b: mob.hitFlash > 0 ? PAL.white : '#6b4226',
-                n: mob.hitFlash > 0 ? PAL.white : '#c9975b',
-                g: PAL.goldMid,
-                f: fuseCol
-              }, ex, ey, false);
+              drawSprite(c, fallbackRows, getEnemyPalette(mob.type, mob, false), ex, ey, false);
+            }
+
+            // Animated procedural extras (bard music aura, drone rotors, Roomba LED, Biblically Accurate Squirrel rings)
+            drawEnemyExtras(c, mob.type, ex, ey, drawW, drawH, mob, anim.time);
+
+            // Bard speed-buff golden music note cue on buffed allies
+            if (mob.bardBuffTimer > 0 && mob.type !== 'bard') {
+              var nBob = Math.floor(anim.time * 8 + mob.id) % 2;
+              pxRect(c, ex + drawW - 2, ey - 3 - nBob, 2, 2, '#fde047');
             }
 
             // Acid shred cue: tiny green droplet pips on top-right
@@ -11185,9 +12053,9 @@
               pxRect(c, ex + Math.floor(drawW / 2) + 1 - stOff * 2, ey - 2, 1, 1, PAL.goldMid);
             }
 
-            // Chunky pixel HP bar (larger for brute, distinct gold-trimmed bar for boss)
-            var isBoss = mob.type === 'boss';
-            var isBrute = mob.type === 'brute' || mob.type === 'shielder';
+            // Chunky pixel HP bar (larger for brute/heavy, distinct gold-trimmed bar for any boss)
+            var isBoss = isBossEnemy(mob);
+            var isBrute = !isBoss && isHeavyEnemy(mob);
             var bw = isBoss ? 34 : (isBrute ? 20 : Math.max(12, drawW + 2));
             var bh = isBoss ? 5 : (isBrute ? 4 : 3);
             var bx = Math.round(wxToPx(mob.x) - bw / 2);
@@ -11199,7 +12067,7 @@
               pxRect(c, bx + bw, by + 1, 1, bh - 2, PAL.goldMid);
             }
             if (pct > 0) {
-              var barColor = isBoss ? PAL.goldMid : (mob.type === 'shielder' ? '#d4a359' : (mob.type === 'sapper' ? '#f97316' : (mob.type === 'brute' ? '#b68df5' : PAL.red)));
+              var barColor = isBoss ? PAL.goldMid : (mob.type === 'shielder' || mob.type === 'raccoon-tank' ? '#d4a359' : (mob.type === 'sapper' ? '#f97316' : (mob.type === 'brute' ? '#b68df5' : PAL.red)));
               pxRect(c, bx + 1, by + 1, Math.max(1, Math.round((bw - 2) * pct)), bh - 2, barColor);
             }
           });
@@ -11495,6 +12363,17 @@
             pxRect(c, sx + 5, sy - 19 - hBob, 1, 1, '#fde047');
           }
 
+          // HOA President Gerald FINED! violation slip / paused cue on silenced towers
+          if (tower.silenceTimer > 0) {
+            var sBob = Math.floor(anim.time * 6 + slotIdx) % 2;
+            pxRect(c, sx - 5, sy - 23 - sBob, 10, 7, PAL.ink);
+            pxRect(c, sx - 4, sy - 22 - sBob, 8, 5, '#fef2f2');
+            pxRect(c, sx - 4, sy - 22 - sBob, 8, 1, '#ef4444');
+            // Tiny pause bars inside the red violation slip
+            pxRect(c, sx - 2, sy - 20 - sBob, 1, 2, '#dc2626');
+            pxRect(c, sx + 1, sy - 20 - sBob, 1, 2, '#dc2626');
+          }
+
           // Crisp pixel level pips (1-4 gold dots) along the tower base
           var pipsW = lvl * 2 + 1;
           var pipStart = sx - Math.floor(pipsW / 2);
@@ -11774,36 +12653,51 @@
             }
           });
 
-          // Enemy ranged projectiles (Mega Squirrel giant spinning pixel acorns)
+          // Enemy ranged projectiles (acorns, bread slices, sunflower seeds, HOA fines, divine acorns)
           enemyProjectiles.forEach(function (ep) {
             var ax = wxToPx(ep.x);
             var ay = wyToPx(ep.y);
             var af = Math.floor(ep.spin || 0) % 4;
-            pxRect(pxCtx, ax - 3, ay - 3, 6, 6, PAL.ink);
-            if (af === 0) {
-              // Cap top, nut bottom
-              pxRect(pxCtx, ax - 2, ay - 2, 4, 2, '#6b4226');
-              pxRect(pxCtx, ax - 1, ay - 3, 2, 1, '#4a2c18');
-              pxRect(pxCtx, ax - 2, ay, 4, 2, '#c9975b');
-              pxRect(pxCtx, ax - 1, ay, 2, 1, '#ebd1a7');
-            } else if (af === 1) {
-              // Cap right, nut left
-              pxRect(pxCtx, ax, ay - 2, 2, 4, '#6b4226');
-              pxRect(pxCtx, ax + 2, ay - 1, 1, 2, '#4a2c18');
-              pxRect(pxCtx, ax - 2, ay - 2, 2, 4, '#c9975b');
-              pxRect(pxCtx, ax - 2, ay - 1, 1, 2, '#ebd1a7');
-            } else if (af === 2) {
-              // Cap bottom, nut top
-              pxRect(pxCtx, ax - 2, ay, 4, 2, '#6b4226');
-              pxRect(pxCtx, ax - 1, ay + 2, 2, 1, '#4a2c18');
-              pxRect(pxCtx, ax - 2, ay - 2, 4, 2, '#c9975b');
-              pxRect(pxCtx, ax - 1, ay - 2, 2, 1, '#ebd1a7');
+            if (ep.style === 'bread') {
+              pxRect(pxCtx, ax - 3, ay - 2, 6, 5, PAL.ink);
+              pxRect(pxCtx, ax - 2, ay - 1, 4, 3, '#d99b52');
+              pxRect(pxCtx, ax - 1, ay, 2, 1, '#fef3c7');
+            } else if (ep.style === 'seed') {
+              pxRect(pxCtx, ax - 2, ay - 1, 4, 3, PAL.ink);
+              pxRect(pxCtx, ax - 1, ay, 2, 1, '#e2e8f0');
+            } else if (ep.style === 'fine') {
+              pxRect(pxCtx, ax - 3, ay - 3, 7, 6, PAL.ink);
+              pxRect(pxCtx, ax - 2, ay - 2, 5, 4, '#fef2f2');
+              pxRect(pxCtx, ax - 2, ay - 2, 5, 1, '#ef4444');
+              pxRect(pxCtx, ax - 1, ay, 3, 1, '#dc2626');
+            } else if (ep.style === 'divine-acorn') {
+              pxRect(pxCtx, ax - 4, ay - 4, 8, 8, PAL.ink);
+              pxRect(pxCtx, ax - 3, ay - 3, 6, 6, '#f5c94c');
+              pxRect(pxCtx, ax - 2, ay - 2, 4, 4, '#fef08a');
+              pxRect(pxCtx, ax - 1, ay - 1, 2, 2, af % 2 === 0 ? PAL.white : '#f59e0b');
             } else {
-              // Cap left, nut right
-              pxRect(pxCtx, ax - 2, ay - 2, 2, 4, '#6b4226');
-              pxRect(pxCtx, ax - 3, ay - 1, 1, 2, '#4a2c18');
-              pxRect(pxCtx, ax, ay - 2, 2, 4, '#c9975b');
-              pxRect(pxCtx, ax, ay - 1, 1, 2, '#ebd1a7');
+              pxRect(pxCtx, ax - 3, ay - 3, 6, 6, PAL.ink);
+              if (af === 0) {
+                pxRect(pxCtx, ax - 2, ay - 2, 4, 2, '#6b4226');
+                pxRect(pxCtx, ax - 1, ay - 3, 2, 1, '#4a2c18');
+                pxRect(pxCtx, ax - 2, ay, 4, 2, '#c9975b');
+                pxRect(pxCtx, ax - 1, ay, 2, 1, '#ebd1a7');
+              } else if (af === 1) {
+                pxRect(pxCtx, ax, ay - 2, 2, 4, '#6b4226');
+                pxRect(pxCtx, ax + 2, ay - 1, 1, 2, '#4a2c18');
+                pxRect(pxCtx, ax - 2, ay - 2, 2, 4, '#c9975b');
+                pxRect(pxCtx, ax - 2, ay - 1, 1, 2, '#ebd1a7');
+              } else if (af === 2) {
+                pxRect(pxCtx, ax - 2, ay, 4, 2, '#6b4226');
+                pxRect(pxCtx, ax - 1, ay + 2, 2, 1, '#4a2c18');
+                pxRect(pxCtx, ax - 2, ay - 2, 4, 2, '#c9975b');
+                pxRect(pxCtx, ax - 1, ay - 2, 2, 1, '#ebd1a7');
+              } else {
+                pxRect(pxCtx, ax - 2, ay - 2, 2, 4, '#6b4226');
+                pxRect(pxCtx, ax - 3, ay - 1, 1, 2, '#4a2c18');
+                pxRect(pxCtx, ax, ay - 2, 2, 4, '#c9975b');
+                pxRect(pxCtx, ax, ay - 1, 1, 2, '#ebd1a7');
+              }
             }
           });
 
@@ -12282,7 +13176,9 @@
           ctx.fillText(kingLabel, kingCX, nameY);
           ctx.restore();
 
-          // Right panel (Boss — crimson / dark charcoal)
+          // Right panel (Boss — dynamic palette by bossType)
+          var bType = bossIntro.bossType && CONFIG.enemies[bossIntro.bossType] ? bossIntro.bossType : 'boss';
+          var bTheme = (CONFIG.bossIntros && CONFIG.bossIntros[bType]) || CONFIG.bossIntros.boss;
           ctx.save();
           ctx.translate(slideOffset, 0);
           ctx.beginPath();
@@ -12292,22 +13188,22 @@
           ctx.lineTo(halfX - slant, ch);
           ctx.closePath();
           var rightGrad = ctx.createLinearGradient(halfX - slant, 0, cw, ch);
-          rightGrad.addColorStop(0, '#3a0d16');
-          rightGrad.addColorStop(0.55, '#1d1016');
-          rightGrad.addColorStop(1, '#12090d');
+          rightGrad.addColorStop(0, bTheme.grad[0]);
+          rightGrad.addColorStop(0.55, bTheme.grad[1]);
+          rightGrad.addColorStop(1, bTheme.grad[2]);
           ctx.fillStyle = rightGrad;
           ctx.fill();
-          ctx.strokeStyle = '#df5555';
+          ctx.strokeStyle = bTheme.accent;
           ctx.lineWidth = 4;
           ctx.beginPath();
           ctx.moveTo(halfX + slant, 0);
           ctx.lineTo(halfX - slant, ch);
           ctx.stroke();
 
-          // Subtle diagonal crimson stripes
+          // Subtle diagonal boss stripes
           ctx.save();
           ctx.clip();
-          ctx.fillStyle = 'rgba(223, 85, 85, 0.07)';
+          ctx.fillStyle = bTheme.stripe;
           for (var rs = 0; rs < cw + ch; rs += 34) {
             ctx.beginPath();
             ctx.moveTo(halfX + rs * 0.6, 0);
@@ -12319,12 +13215,13 @@
           }
           ctx.restore();
 
-          // Render left-facing Mega Squirrel PNG (fallback to procedural ENEMY_SPRITES.boss)
-          var bossEntry = getLoadedSpriteEntry('enemyIdle', 'boss');
-          var bossRows = ENEMY_SPRITES.boss;
-          var bossSpW = bossEntry ? bossEntry.img.naturalWidth : bossRows[0].length;
-          var bossSpH = bossEntry ? bossEntry.img.naturalHeight : bossRows.length;
-          var bossScale = Math.max(2, Math.floor(clamp(Math.min(ch * 0.025, cw * 0.013), 3, 8, 5)));
+          // Render left-facing boss PNG (fallback to procedural ENEMY_SPRITES[bType] + animated extras)
+          var bossEntry = getLoadedSpriteEntry('enemyIdle', bType);
+          var bossRows = ENEMY_SPRITES[bType] || ENEMY_SPRITES.boss;
+          var padExtra = bType === 'biblically-accurate-squirrel' ? 10 : 0;
+          var bossSpW = bossEntry ? bossEntry.img.naturalWidth : (bossRows[0].length + padExtra * 2);
+          var bossSpH = bossEntry ? bossEntry.img.naturalHeight : (bossRows.length + padExtra * 2);
+          var bossScale = Math.max(2, Math.floor(clamp(Math.min((ch * 0.52) / bossSpH, (halfX * 0.72) / bossSpW), 3, 8, 5)));
           var bossDrawW = bossSpW * bossScale;
           var bossDrawH = bossSpH * bossScale;
           var bossCX = cw - halfX * 0.46;
@@ -12348,21 +13245,12 @@
             drawSprite(
               bossIntroEnemyCtx,
               bossRows,
-              {
-                o: PAL.ink,
-                C: CONFIG.enemies.boss.color,
-                A: CONFIG.enemies.boss.accent,
-                t: '#ebd1a7',
-                e: PAL.ink,
-                i: PAL.white,
-                b: '#6b4226',
-                n: '#c9975b',
-                g: PAL.goldMid
-              },
-              0,
-              0,
+              getEnemyPalette(bType, null, false),
+              padExtra,
+              padExtra,
               false
             );
+            drawEnemyExtras(bossIntroEnemyCtx, bType, padExtra, padExtra, bossRows[0].length, bossRows.length, null, anim.time);
             ctx.drawImage(
               bossIntroEnemyCanvas,
               Math.round(bossCX - bossDrawW * 0.5),
@@ -12372,15 +13260,16 @@
             );
           }
 
-          // Right nameplate: boss title
-          ctx.font = '900 ' + nameSize + 'px ' + theme.fontUi;
+          // Right nameplate: boss title (scales down slightly for longer names)
+          var bossTitleSize = bossIntro.title.length > 20 ? Math.max(12, Math.round(nameSize * 0.78)) : nameSize;
+          ctx.font = '900 ' + bossTitleSize + 'px ' + theme.fontUi;
           ctx.textAlign = 'center';
           ctx.textBaseline = 'middle';
           ctx.lineJoin = 'round';
           ctx.lineWidth = 5;
           ctx.strokeStyle = PAL.ink;
           ctx.strokeText(bossIntro.title, bossCX, nameY);
-          ctx.fillStyle = bossIntro.archId === 'boss' ? '#ff6b6b' : '#f5c94c';
+          ctx.fillStyle = bossIntro.archId === 'boss' ? bTheme.nameColor : '#f5c94c';
           ctx.fillText(bossIntro.title, bossCX, nameY);
           ctx.restore();
 
@@ -14479,7 +15368,8 @@
             equipped: state.equipped,
             nameUnlocked: state.nameUnlocked,
             kingName: state.kingName,
-            treasury: state.treasury
+            treasury: state.treasury,
+            bestiary: state.bestiary
           });
 
           combat = createCombatCounters();
@@ -14782,16 +15672,141 @@
           }
         }
 
+        function makeBestiarySpriteCanvas(enemyKey, seen) {
+          var rows = ENEMY_SPRITES[enemyKey] || ENEMY_SPRITES.footman;
+          var idleEntry = getLoadedSpriteEntry('enemyIdle', enemyKey);
+          var pad = enemyKey === 'biblically-accurate-squirrel' ? 6 : 1;
+          var srcW = idleEntry ? idleEntry.img.naturalWidth : (rows[0].length + pad * 2);
+          var srcH = idleEntry ? idleEntry.img.naturalHeight : (rows.length + pad * 2);
+          var scratch = document.createElement('canvas');
+          scratch.width = srcW;
+          scratch.height = srcH;
+          var sctx = scratch.getContext('2d');
+          sctx.imageSmoothingEnabled = false;
+          if (idleEntry) {
+            sctx.drawImage(idleEntry.img, 0, 0);
+            if (!seen) {
+              sctx.globalCompositeOperation = 'source-atop';
+              sctx.fillStyle = '#141c30';
+              sctx.fillRect(0, 0, srcW, srcH);
+              sctx.globalCompositeOperation = 'source-over';
+            }
+          } else {
+            drawSprite(sctx, rows, getEnemyPalette(enemyKey, null, !seen), pad, pad, false);
+            if (seen) drawEnemyExtras(sctx, enemyKey, pad, pad, rows[0].length, rows.length, null, 0.4);
+          }
+          var scale = Math.max(1, Math.min(4, Math.floor(Math.min(58 / srcH, 128 / srcW))));
+          var out = document.createElement('canvas');
+          out.className = 'ptk-wanted-canvas';
+          out.width = srcW * scale;
+          out.height = srcH * scale;
+          var octx = out.getContext('2d');
+          octx.imageSmoothingEnabled = false;
+          octx.drawImage(scratch, 0, 0, out.width, out.height);
+          return out;
+        }
+
+        function renderBestiary() {
+          if (!el.bestiaryBody || !el.bestiaryCount) return;
+          var order = CONFIG.bestiaryOrder || Object.keys(CONFIG.enemies);
+          var map = (state.bestiary && typeof state.bestiary === 'object') ? state.bestiary : {};
+          var seenCount = 0;
+          for (var c = 0; c < order.length; c++) {
+            if (map[order[c]] && map[order[c]].seen) seenCount += 1;
+          }
+          el.bestiaryCount.textContent = seenCount + ' / ' + order.length + ' Sighted';
+          el.bestiaryBody.textContent = '';
+
+          var grid = document.createElement('div');
+          grid.className = 'ptk-bestiary-grid';
+          for (var i = 0; i < order.length; i++) {
+            var key = order[i];
+            var spec = CONFIG.enemies[key];
+            if (!spec) continue;
+            var entry = map[key];
+            var isSeen = Boolean(entry && entry.seen);
+            var kills = entry && typeof entry.kills === 'number' ? entry.kills : 0;
+
+            var card = document.createElement('div');
+            card.className = 'ptk-wanted-card' + (spec.boss ? ' is-boss' : '') + (isSeen ? '' : ' is-unseen');
+
+            var banner = document.createElement('div');
+            banner.className = 'ptk-wanted-banner';
+            var bannerLeft = document.createElement('span');
+            bannerLeft.textContent = spec.boss ? 'MOST WANTED' : 'WANTED';
+            var bannerRight = document.createElement('span');
+            bannerRight.textContent = 'W' + (spec.unlockWave || 1) + '+';
+            banner.appendChild(bannerLeft);
+            banner.appendChild(bannerRight);
+            card.appendChild(banner);
+
+            var stage = document.createElement('div');
+            stage.className = 'ptk-wanted-stage';
+            stage.appendChild(makeBestiarySpriteCanvas(key, isSeen));
+            if (!isSeen) {
+              var q = document.createElement('span');
+              q.className = 'ptk-wanted-unknown';
+              q.textContent = '???';
+              stage.appendChild(q);
+            }
+            card.appendChild(stage);
+
+            var nameEl = document.createElement('div');
+            nameEl.className = 'ptk-wanted-name';
+            nameEl.textContent = isSeen ? spec.name : '???';
+            card.appendChild(nameEl);
+
+            var crimeEl = document.createElement('div');
+            crimeEl.className = 'ptk-wanted-crime';
+            crimeEl.textContent = isSeen
+              ? (spec.crime || 'General mischief against the royal fence.')
+              : ('First sighted near W' + (spec.unlockWave || 1));
+            card.appendChild(crimeEl);
+
+            var meta = document.createElement('div');
+            meta.className = 'ptk-wanted-meta';
+            var roleEl = document.createElement('span');
+            roleEl.textContent = spec.boss ? 'Boss' : (spec.flying ? 'Air' : (spec.ranged ? 'Ranged' : 'Ground'));
+            var killEl = document.createElement('span');
+            killEl.className = 'ptk-wanted-kills';
+            killEl.textContent = isSeen ? ('Defeated: ' + formatNum(kills)) : 'Unseen';
+            meta.appendChild(roleEl);
+            meta.appendChild(killEl);
+            card.appendChild(meta);
+
+            grid.appendChild(card);
+          }
+          el.bestiaryBody.appendChild(grid);
+        }
+
+        function setBestiaryOpen(open) {
+          if (!el.bestiaryBackdrop || !el.bestiaryBtn) return;
+          if (open) {
+            if (!el.optionsBackdrop.hidden) setOptionsOpen(false);
+            if (!el.shopBackdrop.hidden) setShopOpen(false);
+            renderBestiary();
+          }
+          el.bestiaryBackdrop.hidden = !open;
+          el.bestiaryBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
+          el.bestiaryBtn.classList.toggle('is-on', open);
+        }
+
         function setOptionsOpen(open) {
           el.optionsBackdrop.hidden = !open;
           el.optionsBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
           el.optionsBtn.classList.toggle('is-on', open);
           if (!open) el.confirmBar.hidden = true;
-          else if (!el.shopBackdrop.hidden) setShopOpen(false);
+          else {
+            if (!el.shopBackdrop.hidden) setShopOpen(false);
+            if (el.bestiaryBackdrop && !el.bestiaryBackdrop.hidden) setBestiaryOpen(false);
+          }
         }
 
         function setShopOpen(open) {
-          if (open && !el.optionsBackdrop.hidden) setOptionsOpen(false);
+          if (open) {
+            if (!el.optionsBackdrop.hidden) setOptionsOpen(false);
+            if (el.bestiaryBackdrop && !el.bestiaryBackdrop.hidden) setBestiaryOpen(false);
+          }
           if (!open) crownConfirmOpen = false;
           el.shopBackdrop.hidden = !open;
           el.shopBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
@@ -15277,7 +16292,7 @@
             campaignCleared: state.campaignCleared,
             ownedItems: state.ownedItems, equipped: state.equipped,
             nameUnlocked: state.nameUnlocked, kingName: state.kingName,
-            treasury: state.treasury
+            treasury: state.treasury, bestiary: state.bestiary
           });
           combat = createCombatCounters();
           particles = []; floatTexts = []; enemyProjectiles = []; lastLowHpWarned = false; anim.shakeMag = 0;
@@ -15651,6 +16666,59 @@
           render(true);
           setDevStatus('Prestige reset to P0.');
         }
+        if (el.bestiaryBtn) {
+          el.bestiaryBtn.addEventListener('click', function () {
+            setBestiaryOpen(el.bestiaryBackdrop ? el.bestiaryBackdrop.hidden : false);
+          });
+        }
+        if (el.bestiaryClose) {
+          el.bestiaryClose.addEventListener('click', function () { setBestiaryOpen(false); });
+        }
+        if (el.bestiaryBackdrop) {
+          el.bestiaryBackdrop.addEventListener('click', function (event) {
+            if (event.target === el.bestiaryBackdrop) setBestiaryOpen(false);
+          });
+        }
+
+        if (el.devEnemySelect) {
+          var devOrder = CONFIG.bestiaryOrder || Object.keys(CONFIG.enemies);
+          for (var dei = 0; dei < devOrder.length; dei++) {
+            var dk = devOrder[dei];
+            var ds = CONFIG.enemies[dk];
+            if (!ds) continue;
+            var opt = document.createElement('option');
+            opt.value = dk;
+            opt.textContent = (ds.boss ? '[BOSS] ' : '') + ds.name + ' (W' + (ds.unlockWave || 1) + ')';
+            el.devEnemySelect.appendChild(opt);
+          }
+        }
+        function devSpawnSelectedEnemy() {
+          var key = el.devEnemySelect ? el.devEnemySelect.value : 'footman';
+          var spec = CONFIG.enemies[key];
+          if (!spec) return;
+          state.userPaused = false;
+          state.waveInProgress = true;
+          spawnEnemy(key);
+          if (spec.boss) {
+            var bIntro = (CONFIG.bossIntros && CONFIG.bossIntros[key]) || CONFIG.bossIntros.boss;
+            bossIntro.active = true;
+            bossIntro.timer = bossIntro.duration;
+            bossIntro.wave = state.wave;
+            bossIntro.archId = 'boss';
+            bossIntro.bossType = key;
+            bossIntro.title = bIntro.title;
+            bossIntro.sub = 'DEV SPAWN \u00b7 ' + spec.name.toUpperCase();
+            bossIntro.slammed = false;
+            sfxBossIntro();
+          }
+          saveState();
+          syncUI();
+          syncLoop();
+          setDevStatus('Spawned ' + spec.name + '.');
+        }
+        if (el.devSpawnEnemyBtn) {
+          el.devSpawnEnemyBtn.addEventListener('click', devSpawnSelectedEnemy);
+        }
         if (el.devHealBtn) {
           el.devHealBtn.addEventListener('click', devHealWall);
         }
@@ -15675,6 +16743,7 @@
             if (offlineModalOpen) { event.preventDefault(); closeOfflineModal(); return; }
             // TODO (DEV ONLY): Close Dev Console on Escape
             if (el.devConsole && !el.devConsole.hidden) { event.preventDefault(); setDevConsoleOpen(false); return; }
+            if (el.bestiaryBackdrop && !el.bestiaryBackdrop.hidden) { event.preventDefault(); setBestiaryOpen(false); return; }
             if (!el.optionsBackdrop.hidden) { event.preventDefault(); setOptionsOpen(false); return; }
             if (!el.shopBackdrop.hidden) { event.preventDefault(); setShopOpen(false); return; }
           }
