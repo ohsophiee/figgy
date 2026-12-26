@@ -7626,10 +7626,10 @@
             4: './assets/towers/songbird_perch/idle/songbird_perch_lv4.png'
           },
           ballista: {
-            1: './assets/towers/ballista-lvl1.png',
-            2: './assets/towers/ballista-lvl2.png',
-            3: './assets/towers/ballista-lvl3.png',
-            4: './assets/towers/ballista-lvl4.png'
+            1: './assets/towers/porcupine/porcupine_sniper_lv1.png',
+            2: './assets/towers/porcupine/porcupine_sniper_lv2.png',
+            3: './assets/towers/porcupine/porcupine_sniper_lv3.png',
+            4: './assets/towers/porcupine/porcupine_sniper_lv4.png'
           },
           frost: {
             1: './assets/towers/seal_sentry/snow_seal_lv1.png',
@@ -7709,6 +7709,11 @@
           attackFrames: 2,
           projectileFrames: 4
         };
+        var QUILL_MARKSMAN_SPRITE_META = {
+          idleFrames: 4,
+          attackFrames: 2,
+          projectileFrames: 4
+        };
         var TOWER_SPRITES = {};
         var WORLD_SPRITES = {};
         var SONGBIRD_SPRITES = {
@@ -7733,6 +7738,11 @@
           projectile: {}
         };
         var BADGER_BARISTA_SPRITES = {
+          idle: {},
+          attack: {},
+          projectile: {}
+        };
+        var QUILL_MARKSMAN_SPRITES = {
           idle: {},
           attack: {},
           projectile: {}
@@ -7876,6 +7886,14 @@
             BADGER_BARISTA_SPRITES.attack[bbLvl] = loadSpriteEntry('./assets/towers/badger_barista/badger_barista_lv' + bbLvl + '_attack_2f.png');
             BADGER_BARISTA_SPRITES.projectile[bbLvl] = loadSpriteEntry('./assets/towers/badger_barista/badger_barista_lv' + bbLvl + '_coffee_4f.png');
           }
+          QUILL_MARKSMAN_SPRITES.idle = {};
+          QUILL_MARKSMAN_SPRITES.attack = {};
+          QUILL_MARKSMAN_SPRITES.projectile = {};
+          for (var qmLvl = 1; qmLvl <= 4; qmLvl++) {
+            QUILL_MARKSMAN_SPRITES.idle[qmLvl] = loadSpriteEntry('./assets/towers/porcupine/porcupine_sniper_lv' + qmLvl + '_idle_4f.png');
+            QUILL_MARKSMAN_SPRITES.attack[qmLvl] = loadSpriteEntry('./assets/towers/porcupine/porcupine_sniper_lv' + qmLvl + '_attack_2f.png');
+            QUILL_MARKSMAN_SPRITES.projectile[qmLvl] = loadSpriteEntry('./assets/towers/porcupine/porcupine_sniper_lv' + qmLvl + '_quill_4f.png');
+          }
         }
 
         function isSpriteEntryReady(entry) {
@@ -7934,6 +7952,14 @@
 
         function getLoadedBadgerBaristaSpriteEntry(category, level) {
           var byCat = BADGER_BARISTA_SPRITES[category];
+          if (!byCat) return null;
+          var lvl = Math.min(4, Math.max(1, Math.floor(level || 1)));
+          var entry = byCat[lvl];
+          return isSpriteEntryReady(entry) ? entry : null;
+        }
+
+        function getLoadedQuillMarksmanSpriteEntry(category, level) {
+          var byCat = QUILL_MARKSMAN_SPRITES[category];
           if (!byCat) return null;
           var lvl = Math.min(4, Math.max(1, Math.floor(level || 1)));
           var entry = byCat[lvl];
@@ -13049,6 +13075,7 @@
             color: isRail ? '#f5c94c' : (tower.branch === 'b' ? '#fde047' : '#cbd5e1'),
             style: 'bolt',
             source: 'ballista',
+            towerLvl: Math.min(4, Math.max(1, getRankVisualLevel(tower.rank || 1))),
             mutated50: (tower.rank || 1) >= 50,
             pierceLeft: Math.max(0, pierceCount - 1),
             piercedCount: 0,
@@ -17874,6 +17901,55 @@
               c.drawImage(bbDrawEntry.img, bbFrameIdx * bbfW, 0, bbfW, bbfH, bbdx, bbdy, bbSize, bbSize);
               c.restore();
             }
+          } else if (tower.type === 'ballista' && (towerSprite || getLoadedQuillMarksmanSpriteEntry('idle', getRankVisualLevel(tower.rank || 1)) || getLoadedQuillMarksmanSpriteEntry('attack', getRankVisualLevel(tower.rank || 1)))) {
+            // Grounded Quill Marksman: baked-in outlines (no double-outline), zero vertical bounce or recoil hop, flush to BUF_GY
+            var qmLvl = Math.min(4, Math.max(1, getRankVisualLevel(tower.rank || 1)));
+            var qmSilenced = (tower.silenceTimer || 0) > 0;
+            var qmPaused = isSimPaused();
+            var qmAttackEntry = getLoadedQuillMarksmanSpriteEntry('attack', qmLvl);
+            var qmIdleEntry = getLoadedQuillMarksmanSpriteEntry('idle', qmLvl);
+            var qmStaticEntry = getLoadedTowerSpriteEntry('ballista', qmLvl) || towerSpriteEntry;
+            var qmDrawEntry = null;
+            var qmFrameCount = 1;
+            var qmFrameIdx = 0;
+
+            if (!qmSilenced && !qmPaused && tower.recoil > 0.15 && qmAttackEntry && qmAttackEntry.img) {
+              qmDrawEntry = qmAttackEntry;
+              qmFrameCount = QUILL_MARKSMAN_SPRITE_META.attackFrames;
+              // Frame 1 = firing/muzzle-flash pose, Frame 0 = aiming/resting pose
+              qmFrameIdx = tower.recoil > 0.40 ? 1 : 0;
+            } else if (!qmSilenced && !qmPaused && qmIdleEntry && qmIdleEntry.img) {
+              qmDrawEntry = qmIdleEntry;
+              qmFrameCount = QUILL_MARKSMAN_SPRITE_META.idleFrames;
+              qmFrameIdx = Math.floor(anim.time * 4.0 + slotIdx * 1.7) % qmFrameCount;
+            } else if (qmStaticEntry && qmStaticEntry.img) {
+              qmDrawEntry = qmStaticEntry;
+              qmFrameCount = 1;
+              qmFrameIdx = 0;
+            } else if (qmIdleEntry && qmIdleEntry.img) {
+              qmDrawEntry = qmIdleEntry;
+              qmFrameCount = QUILL_MARKSMAN_SPRITE_META.idleFrames;
+              qmFrameIdx = 0;
+            } else if (qmAttackEntry && qmAttackEntry.img) {
+              qmDrawEntry = qmAttackEntry;
+              qmFrameCount = QUILL_MARKSMAN_SPRITE_META.attackFrames;
+              qmFrameIdx = 0;
+            }
+
+            if (qmDrawEntry && qmDrawEntry.img) {
+              var qmfW = Math.max(1, Math.floor(qmDrawEntry.img.naturalWidth / qmFrameCount));
+              var qmfH = Math.max(1, qmDrawEntry.img.naturalHeight);
+              var qmSize = slot.zone === 'wall' ? 22 : 30;
+              var qmBounds = qmDrawEntry.bounds || { x: 0, y: 0, w: qmfW, h: qmfH };
+              var qmBottomRatio = Math.min(1, Math.max(0.5, (qmBounds.y + qmBounds.h) / qmfH));
+              var qmBottomPx = Math.round(qmSize * qmBottomRatio);
+              var qmdx = Math.round(sx - qmSize * 0.5);
+              var qmdy = Math.round(sy - (slot.zone === 'wall' ? 1 : 0) - qmBottomPx) + 1;
+              c.save();
+              c.imageSmoothingEnabled = false;
+              c.drawImage(qmDrawEntry.img, qmFrameIdx * qmfW, 0, qmfW, qmfH, qmdx, qmdy, qmSize, qmSize);
+              c.restore();
+            }
           } else if (towerSprite) {
             c.imageSmoothingEnabled = false;
             if (slot.zone === 'wall' && towerSpriteEntry.bounds) {
@@ -17887,12 +17963,6 @@
               var wdx = Math.round(sx - dw * 0.5 - rec);
               var wdy = Math.round(sy - dh - 1);
               c.drawImage(towerSprite, wb.x, wb.y, wb.w, wb.h, wdx, wdy, dw, dh);
-            } else if (tower.type === 'ballista' && towerSpriteEntry.bounds) {
-              // Anchor lane Ballista sprites using trimmed non-transparent bounds so padded PNGs sit flush on BUF_GY
-              var bb = towerSpriteEntry.bounds;
-              var bdx = Math.round(sx - Math.floor(bb.w / 2) - rec);
-              var bdy = Math.round(sy - bb.h);
-              c.drawImage(towerSprite, bb.x, bb.y, bb.w, bb.h, bdx, bdy, bb.w, bb.h);
             } else {
               var sw = towerSprite.naturalWidth;
               var sh = towerSprite.naturalHeight;
@@ -18725,6 +18795,8 @@
                 pxRect(pxCtx, aTipX, aTipY, 1, 1, PAL.white);
               }
             } else if (proj.style === 'bolt' || proj.style === 'spear') {
+              var qmProjLvl = Math.min(4, Math.max(1, Math.floor(proj.towerLvl || 1)));
+              var qmProjEntry = proj.style === 'bolt' ? getLoadedQuillMarksmanSpriteEntry('projectile', qmProjLvl) : null;
               if (proj.mutated50 && proj.style === 'bolt') {
                 // Rank 50+ Mutation: Spinning wooden park bench!
                 var benchF = Math.floor(proj.spin || 0) % 2;
@@ -18741,9 +18813,48 @@
                   pxRect(pxCtx, px + 2, py - 4, 2, 2, PAL.ironDark);
                   pxRect(pxCtx, px + 2, py + 2, 2, 2, PAL.ironDark);
                 }
+              } else if (qmProjEntry && qmProjEntry.img) {
+                var qpw = Math.max(1, Math.floor(qmProjEntry.img.naturalWidth / QUILL_MARKSMAN_SPRITE_META.projectileFrames));
+                var qph = Math.max(1, qmProjEntry.img.naturalHeight);
+                var qpElapsed = Math.max(0, 2.2 - (proj.life || 0));
+                // 4-frame quill progression: 0=launch, 1=accelerating, 2=cruising piercing streak, 3=pre-impact burst
+                var qpFrame = qpElapsed < 0.04 ? 0 : (qpElapsed < 0.10 ? 1 : (proj.life < 0.10 ? 3 : 2));
+                var qpSize = 13;
+                var qpHalf = Math.floor(qpSize * 0.5);
+                var qpxi = Math.round(px);
+                var qpyi = Math.round(py);
+                // Faint royal-blue / cream speed streak trailing behind the piercing quill
+                pxRect(pxCtx, Math.round(qpxi - ux * 6), Math.round(qpyi - uy * 6), 2, 1, '#5b9ef0');
+                pxRect(pxCtx, Math.round(qpxi - ux * 9), Math.round(qpyi - uy * 9), 1, 1, '#fef3c7');
+                pxCtx.save();
+                pxCtx.imageSmoothingEnabled = false;
+                if (proj.vx < 0) {
+                  pxCtx.translate(qpxi, qpyi);
+                  pxCtx.scale(-1, 1);
+                  pxCtx.drawImage(qmProjEntry.img, qpFrame * qpw, 0, qpw, qph, -qpHalf, -qpHalf, qpSize, qpSize);
+                } else {
+                  pxCtx.drawImage(qmProjEntry.img, qpFrame * qpw, 0, qpw, qph, qpxi - qpHalf, qpyi - qpHalf, qpSize, qpSize);
+                }
+                pxCtx.restore();
+              } else if (proj.style === 'bolt') {
+                // Procedural fallback: Crisp directional cream/royal-blue/gold quill with 1px #14161f outline
+                var qTipX = Math.round(px + ux * 3);
+                var qTipY = Math.round(py + uy * 3);
+                var qMidX = Math.round(px + ux * 1);
+                var qMidY = Math.round(py + uy * 1);
+                var qTailX = Math.round(px - ux * 2);
+                var qTailY = Math.round(py - uy * 2);
+                pxRect(pxCtx, qTailX - 1, qTailY - 1, 3, 3, PAL.ink);
+                pxRect(pxCtx, px - 1, py - 1, 3, 3, PAL.ink);
+                pxRect(pxCtx, qTipX - 1, qTipY - 1, 3, 3, PAL.ink);
+                pxRect(pxCtx, qTailX, qTailY, 1, 1, '#5b9ef0');
+                pxRect(pxCtx, Math.round(px - ux * 1), Math.round(py - uy * 1), 1, 1, '#fef3c7');
+                pxRect(pxCtx, px, py, 1, 1, proj.color || '#fef3c7');
+                pxRect(pxCtx, qMidX, qMidY, 1, 1, PAL.goldMid);
+                pxRect(pxCtx, qTipX, qTipY, 1, 1, PAL.goldLit);
               } else {
-                // Sleek steel/gold ballista bolt oriented along vx/vy
-                var bLen = proj.style === 'spear' ? 3 : 2.5;
+                // Sleek steel/gold spear oriented along vx/vy
+                var bLen = 3;
                 var bTipX = Math.round(px + ux * bLen);
                 var bTipY = Math.round(py + uy * bLen);
                 var bMidX = Math.round(px + ux * 1);
