@@ -29,11 +29,11 @@ assets/
   keep-lvl2.png           # 64×96 — mortared stone keep tier 2 (preloaded; live canvas uses procedural Keep)
   keep-lvl3.png           # 64×96 — dark-stone fortress + banner tier 3 (preloaded; live canvas uses procedural Keep)
   keep-lvl4.png           # 64×96 — iron-trimmed citadel + braziers tier 4 (preloaded; live canvas uses procedural Keep)
-  wall-lvl0.png           # 48×72 — plank barricade tier 0 (wired for makeTalentIcon(); live canvas uses procedural gatehouse)
-  wall-lvl1.png           # 48×72 — timber palisade tier 1 (wired for makeTalentIcon(); live canvas uses procedural gatehouse)
-  wall-lvl2.png           # 48×72 — stone rampart tier 2 (wired for makeTalentIcon(); live canvas uses procedural gatehouse)
-  wall-lvl3.png           # 48×72 — reinforced keep wall + portcullis tier 3 (wired for makeTalentIcon(); live canvas uses procedural gatehouse)
-  wall-lvl4.png           # 48×72 — iron citadel bastion tier 4 (wired for makeTalentIcon(); live canvas uses procedural gatehouse)
+  wall-lvl0.png           # 48×72 — plank barricade tier 0 (preloaded; live canvas uses procedural gatehouse)
+  wall-lvl1.png           # 48×72 — timber palisade tier 1 (preloaded; live canvas uses procedural gatehouse)
+  wall-lvl2.png           # 48×72 — stone rampart tier 2 (preloaded; live canvas uses procedural gatehouse)
+  wall-lvl3.png           # 48×72 — reinforced keep wall + portcullis tier 3 (preloaded; live canvas uses procedural gatehouse)
+  wall-lvl4.png           # 48×72 — iron citadel bastion tier 4 (preloaded; live canvas uses procedural gatehouse)
   enemies/
     idle/                 # 10 left-facing native-size transparent PNGs (wired in drawEnemies() & drawBossIntro())
       squirrel.png              # 14×11 — footman (Squirrel)
@@ -64,7 +64,11 @@ assets/
     ballista-lvl1.png  .. ballista-lvl4.png
     frost-lvl1.png     .. frost-lvl4.png
     mortar-lvl1.png    .. mortar-lvl4.png
-    tar-lvl1.png       .. tar-lvl4.png
+    caustic_toad/         # Wired for internal tower key 'tar' (Lv1–Lv4 static + animated strips, 6px bottom safety padding)
+      caustic_toad_lv1.png .. caustic_toad_lv4.png                       # 128×128 static sprite (shop thumbnails, talent icons, silenced/paused fallback)
+      caustic_toad_lv1_idle_4f.png .. caustic_toad_lv4_idle_4f.png       # 512×128 (4× 128×128) grounded idle breathing/blinking strip
+      caustic_toad_lv1_attack_2f.png .. caustic_toad_lv4_attack_2f.png   # 256×128 (2× 128×128) spitting attack strip (ready + open-mouth burst)
+      caustic_toad_lv1_projectile_4f.png .. caustic_toad_lv4_projectile_4f.png # 256×64 (4× 64×64) animated caustic saliva glob strip
     songbird_perch/       # Wired for internal tower key 'archer' (Lv1–Lv4 static + animated strips)
       idle/
         songbird_perch_lv1.png .. songbird_perch_lv4.png           # 32×48 static perch (live canvas grounded perch & shop thumbnails)
@@ -109,6 +113,9 @@ assets/
   - **Static Grounded Perch (`drawTowerSlot`):** Every `archer` tower always renders the static `songbird_perch_lv{1..4}.png` anchored bottom-center flush to `BUF_GY` (scaled cleanly on `wall` bastion slots) with zero idle-strip cycling, vertical bounce, wobble, or recoil shift so the wooden post stays solidly planted. Wrapped with `drawOutlinedSprite()` (offscreen `source-atop` `#14161f` silhouette drawn at `±1px` integer cardinal offsets) for a crisp continuous `1px #14161f` outer ink outline matching the Goose King (with procedural fallback if unloaded). Shop thumbnails (`makeTowerThumb`) also use `songbird_perch_lv{1..4}.png` via `drawSpriteFitted()`. The 5 Songbird Perch talent nodes use custom `24×24` `#14161f`-outlined pixel icons in `makeTalentIcon()` (espresso mug + seed, bouncing golden hazelnut, winged mini-plunger, coin + magpie beak, frantic flock silhouette), and `Angry Flock Swarm` pops `'FLOCK!'` / `'CHIRP!'` float text.
   - **Ambient & Swooping Songbirds (`drawAmbientSongbirds`, `drawSwoopingSongbirds`):** All idle and attack motion lives on the tiny birds. Each placed perch flutters 1 (Lv1–2) to 2 (Lv3–4) compact ambient birds (`songbird_lv{1..4}_bird_anim_6f.png`, drawn at `10px`/`11px` integer-snapped coordinates with `drawOutlinedSprite()` `1px #14161f` outlines, halting when paused/silenced). On every volley/burst/Panic Volley, transient swooping attack birds (`songbirds = []`, capped at 24, never saved) launch from the perch using `songbird_lv{1..4}_attack_6f.png` (drawn at `12px`/`13px`, horizontally flipped when an Outpost shoots left), arc above the target enemy, and flutter back or exit high.
   - **Animated Dropped Payloads:** `archer` projectiles (including Ricochet Feathers and Panic Volley shots) render through the 4-frame `songbird_lv{1..4}_projectile_4f.png` strip (`32×32` cells) at integer-snapped coordinates with `drawOutlinedSprite()` `1px #14161f` outlining, a golden glint trail, and an extra stepped golden feather-beam/sparkle aura at Rank 50+ (`mutated50`).
+- **Caustic Toad (`tar` Tower) Animated Sprites & Caustic Saliva Projectiles:**
+  - **Grounded Toad Sprite (`drawTowerSlot`):** Internal key `'tar'` selects tier `1..4` from `getRankVisualLevel(tower.rank)` and renders `128×128` cells at `32×32` on lane slots (`22×22` on wall bastion slots) anchored bottom-center flush to `BUF_GY` via `entry.bounds` (compensating for the 6–8px bottom safety padding) with zero vertical bounce or recoil wobble, wrapped in `drawOutlinedSprite()` for a crisp `1px #14161f` outer outline. Switches to `caustic_toad_lv{1..4}_attack_2f.png` while `tower.recoil > 0.15`, cycles `caustic_toad_lv{1..4}_idle_4f.png` with slot-offset timing while active, and falls back cleanly to static `caustic_toad_lv{1..4}.png` (or procedural) when paused, silenced, or unloaded. Shop thumbnails (`makeTowerThumb`) use `caustic_toad_lv{1..4}.png` via `drawSpriteFitted()`.
+  - **Animated Saliva Projectiles & Acid Puddles (`render`):** `style === 'tar'` projectiles store `towerLvl` (`1..4`) and render the 4-frame `caustic_toad_lv{1..4}_projectile_4f.png` strip (`64×64` cells drawn at `12×12`, or `14×14` at Rank 50+) with `drawOutlinedSprite()` `1px #14161f` outlines, advancing frames `0→3` across the arc with a lime/amber drip trail, `#f5c94c` sparkle aura when `Solid Gold Moat` is owned, and extra volcano-gold/lime sparks at Rank 50+ (`mutated50`). Ground puddles tint acidic lime-moss (`#65a30d` / `#84cc16` with `#bef264` bubbling edge pixels) while staying gleaming `#f5c94c` gold with `Solid Gold Moat`. The 5 Caustic Toad talent nodes (`Drool & Wall`) use custom `24×24` `#14161f`-outlined pixel icons in `makeTalentIcon()` (chunky lime glob, spiky bramble, flaming acid drop, mossy duct-tape brick, bubbling green wave), and `Tidal Drool Surge` pops lime-gold `'SPLAT!'` float text.
 - **Rank 50+ Absurd Tower Projectile Mutations (Purely Visual, Zero Math Change):**
   - `archer`: Radiant golden feather-beam & sparkle aura framing the 4-frame Songbird payload (falling back to golden feather-beam bolts if PNGs fail to load).
   - `mortar`: Giant flaming pixel bowling balls with 3 finger holes & fire trails (also triggers `GLACIAL QUACK!` on chilled/frozen enemies).

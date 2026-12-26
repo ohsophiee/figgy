@@ -5871,18 +5871,18 @@
             },
             tar: {
               id: 'tar',
-              name: 'Tar Brazier',
-              shortName: 'Tar',
-              role: 'Slow + burn area control',
+              name: 'Caustic Toad',
+              shortName: 'Toad',
+              role: 'Sticky caustic drool slow + burn area control',
               repeatBuildMult: 1.35,
               range: 260,
               wallRange: 360,
               levels: [
                 null,
-                { name: 'Tar Pot', cost: 100, slow: 0.26, dps: 4, radius: 38, duration: 4.2, cooldown: 4.6 },
-                { name: 'Pitch Cauldron', cost: 225, slow: 0.33, dps: 7, radius: 44, duration: 4.8, cooldown: 4.2 },
-                { name: 'Ember Brazier', cost: 410, slow: 0.39, dps: 10, radius: 50, duration: 5.2, cooldown: 3.8 },
-                { name: 'Dragon Oil', cost: 710, slow: 0.45, dps: 14, radius: 56, duration: 5.8, cooldown: 3.4 }
+                { name: 'Lilypad Toad', cost: 100, slow: 0.26, dps: 4, radius: 38, duration: 4.2, cooldown: 4.6 },
+                { name: 'Hollow-Log Toad', cost: 225, slow: 0.33, dps: 7, radius: 44, duration: 4.8, cooldown: 4.2 },
+                { name: 'Toadstool Spitter', cost: 410, slow: 0.39, dps: 10, radius: 50, duration: 5.2, cooldown: 3.8 },
+                { name: 'Crowned Toad King', cost: 710, slow: 0.45, dps: 14, radius: 56, duration: 5.8, cooldown: 3.4 }
               ]
             },
             mortar: {
@@ -6339,7 +6339,7 @@
           talentTrees: [
             { id: 'arsenal', label: "King's Talents", title: "King's Weapon Talents", towerType: null, subtitle: 'Weapon Tree' },
             { id: 'archer', label: 'Songbird Perch', title: 'Songbird Perch', towerType: 'archer', subtitle: 'Flocks & Swoops' },
-            { id: 'tar', label: 'Tar Brazier', title: 'Tar Brazier', towerType: 'tar', subtitle: 'Tar & Wall' },
+            { id: 'tar', label: 'Caustic Toad', title: 'Caustic Toad', towerType: 'tar', subtitle: 'Drool & Wall' },
             { id: 'mortar', label: 'Siege Mortar', title: 'Siege Mortar', towerType: 'mortar', subtitle: 'Explosives & Shelling' },
             { id: 'frost', label: 'Frost Obelisk', title: 'Frost Obelisk', towerType: 'frost', subtitle: 'Chill & Shatter' },
             { id: 'alchemist', label: 'Alchemist Lab', title: 'Alchemist Lab', towerType: 'alchemist', subtitle: 'Acid & Elixirs' },
@@ -7173,18 +7173,18 @@
               cdStep: 0.36,
               minCooldown: 1.8
             },
-            // Tree 3: Tar Brazier
+            // Tree 3: Caustic Toad
             {
               id: 'chunky-gravy',
               tree: 'tar',
               tier: 1,
               code: 'GVY',
-              name: 'Chunky Gravy',
+              name: 'Extra Chunky Drool',
               cost: 220,
               maxRank: 10,
               costGrowth: 1.22,
-              flavor: 'Leftover banquet gravy thickened to industrial road-tar specs.',
-              effect: 'Tar puddles last longer (+0.6s/rank) and slow more (+4%/rank up to 60% cap).',
+              flavor: 'Allergies plus swamp snacks equals industrial-strength road glue.',
+              effect: 'Acid puddles last longer (+0.6s/rank) and slow more (+4%/rank up to 60% cap).',
               baseBonusDuration: 1.5,
               durPerRank: 0.6,
               slowPerRank: 0.04
@@ -7194,11 +7194,11 @@
               tree: 'tar',
               tier: 1,
               code: 'SPK',
-              name: 'Spite Spikes',
+              name: 'Spiteful Brambles',
               cost: 250,
               maxRank: 999,
               costGrowth: 1.22,
-              flavor: 'Nailed to the front wall purely out of pettiness.',
+              flavor: 'Nailed prickly swamp thorns to the wall purely out of pettiness.',
               effect: 'Melee wall attackers take thorns DMG scaling off Wall Max HP (+4%/rank) + flat wall scaling.',
               baseThorns: 8,
               perWallLevel: 5,
@@ -7209,12 +7209,12 @@
               tree: 'tar',
               tier: 2,
               code: 'CRT',
-              name: 'Flaming Croutons',
+              name: 'Spicy Acid Reflux',
               cost: 600,
               maxRank: 999,
               costGrowth: 1.24,
-              flavor: 'Crispy, spicy, and completely violates the Geneva Convention.',
-              effect: 'Enemies in tar take 1.25^rank tar burn DPS and 1.15^rank King weapon DMG.',
+              flavor: 'He ate a jalapeño beetle. Now everybody on the road regrets it.',
+              effect: 'Enemies in drool take 1.25^rank acid burn DPS and 1.15^rank King weapon DMG.',
               tarDpsMultBase: 1.25,
               mainDmgMultBase: 1.15
             },
@@ -7227,7 +7227,7 @@
               cost: 700,
               maxRank: 15,
               costGrowth: 1.24,
-              flavor: 'If it moves and should not, add another silver strip.',
+              flavor: 'If a plank wiggles, slap another glob of toad mortar on it.',
               effect: 'Wall auto-heals on wave clear (up to 60% HP) and blocks wall hits (up to 50% chance).',
               baseHealFrac: 0.12,
               healPerRank: 0.032,
@@ -7241,12 +7241,12 @@
               tree: 'tar',
               tier: 3,
               code: 'OIL',
-              name: 'Boiling Oil Surplus',
+              name: 'Tidal Drool Surge',
               cost: 1500,
               maxRank: 999,
               costGrowth: 1.25,
-              flavor: 'Bulk discount at the medieval Costco. Needs to be used before Tuesday.',
-              effect: 'Sizzling AoE oil wave near wall: 1.25^(rank-1) exponential DMG & cooldown down to 5s.',
+              flavor: 'A polite warning croak, then a massive wall-front splash of swamp regret.',
+              effect: 'Sizzling AoE acid wave near wall: 1.25^(rank-1) exponential DMG & cooldown down to 5s.',
               baseCooldown: 12.0,
               cdStep: 0.7,
               minCooldown: 5.0,
@@ -7565,7 +7565,7 @@
               name: 'Solid Gold Moat',
               cost: 5000,
               flavor: 'Terrible for swimming, phenomenal for property value.',
-              effect: 'Tar puddles gleam #f5c94c gold; enemies killed near the wall (<=120px) drop +50% bonus gold.',
+              effect: 'Acid puddles gleam #f5c94c gold; enemies killed near the wall (<=120px) drop +50% bonus gold.',
               nearDist: 120,
               goldBonus: 0.50
             },
@@ -7644,10 +7644,10 @@
             4: './assets/towers/mortar-lvl4.png'
           },
           tar: {
-            1: './assets/towers/tar-lvl1.png',
-            2: './assets/towers/tar-lvl2.png',
-            3: './assets/towers/tar-lvl3.png',
-            4: './assets/towers/tar-lvl4.png'
+            1: './assets/towers/caustic_toad/caustic_toad_lv1.png',
+            2: './assets/towers/caustic_toad/caustic_toad_lv2.png',
+            3: './assets/towers/caustic_toad/caustic_toad_lv3.png',
+            4: './assets/towers/caustic_toad/caustic_toad_lv4.png'
           }
         };
         var WORLD_SPRITE_SOURCES = {
@@ -7689,12 +7689,22 @@
           projectileFrames: 4,
           maxSwoopBirds: 24
         };
+        var CAUSTIC_TOAD_SPRITE_META = {
+          idleFrames: 4,
+          attackFrames: 2,
+          projectileFrames: 4
+        };
         var TOWER_SPRITES = {};
         var WORLD_SPRITES = {};
         var SONGBIRD_SPRITES = {
           perchIdle: {},
           birdAmbient: {},
           birdAttack: {},
+          projectile: {}
+        };
+        var CAUSTIC_TOAD_SPRITES = {
+          idle: {},
+          attack: {},
           projectile: {}
         };
         var _boundsScratchCanvas = null;
@@ -7804,6 +7814,14 @@
             SONGBIRD_SPRITES.birdAttack[sbLvl] = loadSpriteEntry('./assets/towers/songbird_perch/animations/attack/songbird_lv' + sbLvl + '_attack_6f.png');
             SONGBIRD_SPRITES.projectile[sbLvl] = loadSpriteEntry('./assets/towers/songbird_perch/animations/attack/songbird_lv' + sbLvl + '_projectile_4f.png');
           }
+          CAUSTIC_TOAD_SPRITES.idle = {};
+          CAUSTIC_TOAD_SPRITES.attack = {};
+          CAUSTIC_TOAD_SPRITES.projectile = {};
+          for (var ctLvl = 1; ctLvl <= 4; ctLvl++) {
+            CAUSTIC_TOAD_SPRITES.idle[ctLvl] = loadSpriteEntry('./assets/towers/caustic_toad/caustic_toad_lv' + ctLvl + '_idle_4f.png');
+            CAUSTIC_TOAD_SPRITES.attack[ctLvl] = loadSpriteEntry('./assets/towers/caustic_toad/caustic_toad_lv' + ctLvl + '_attack_2f.png');
+            CAUSTIC_TOAD_SPRITES.projectile[ctLvl] = loadSpriteEntry('./assets/towers/caustic_toad/caustic_toad_lv' + ctLvl + '_projectile_4f.png');
+          }
         }
 
         function isSpriteEntryReady(entry) {
@@ -7830,6 +7848,14 @@
 
         function getLoadedSongbirdSpriteEntry(category, level) {
           var byCat = SONGBIRD_SPRITES[category];
+          if (!byCat) return null;
+          var lvl = Math.min(4, Math.max(1, Math.floor(level || 1)));
+          var entry = byCat[lvl];
+          return isSpriteEntryReady(entry) ? entry : null;
+        }
+
+        function getLoadedCausticToadSpriteEntry(category, level) {
+          var byCat = CAUSTIC_TOAD_SPRITES[category];
           if (!byCat) return null;
           var lvl = Math.min(4, Math.max(1, Math.floor(level || 1)));
           var entry = byCat[lvl];
@@ -10076,11 +10102,11 @@
             case 'spite-spikes':
               return Math.round(eff.wallHpFrac * 100) + '% Wall Max HP + flat thorns';
             case 'flaming-croutons':
-              return formatMultShort(eff.tarDpsMult) + ' Tar DPS & ' + formatMultShort(eff.mainDmgMult) + ' King DMG';
+              return formatMultShort(eff.tarDpsMult) + ' Acid DPS & ' + formatMultShort(eff.mainDmgMult) + ' King DMG';
             case 'duct-tape-masonry':
               return Math.round(eff.waveHealFrac * 100) + '% wave heal & ' + Math.round(eff.blockChance * 100) + '% block';
             case 'boiling-oil-surplus':
-              return formatMultShort(eff.dmgMult) + ' Oil DMG (' + eff.cooldown.toFixed(1) + 's CD)';
+              return formatMultShort(eff.dmgMult) + ' Surge DMG (' + eff.cooldown.toFixed(1) + 's CD)';
             case 'extra-gunpowder':
               return '+' + Math.round((eff.splashMult - 1) * 100) + '% splash (110px cap -> DMG)';
             case 'shrapnel-shells':
@@ -12592,7 +12618,8 @@
           var slowVal = Math.min(getTarSlowCap(), spec.slow);
           var durVal = spec.duration + (gravyEff ? gravyEff.bonusDuration : 0);
           var effDps = Math.min(CONFIG.ranking.maxStatClamp, Math.max(1, cleanNum(spec.dps * (speedOverflowMult || 1))));
-          spawnParticles(startX, startY - 4, hasTreasury('gold-moat') ? '#f5c94c' : '#ff982b', 6, 'spark', 0.65);
+          var toadLvl = Math.min(4, Math.max(1, getRankVisualLevel(tower.rank || 1)));
+          spawnParticles(startX, startY - 4, hasTreasury('gold-moat') ? '#f5c94c' : '#84cc16', 6, 'spark', 0.65);
           state.projectiles.push({
             x: startX, y: startY,
             vx: (landX - startX) / ft,
@@ -12600,9 +12627,10 @@
             gravity: g,
             damage: Math.max(1, cleanNum(effDps * 0.8)),
             splashRadius: spec.radius,
-            color: hasTreasury('gold-moat') ? '#f5c94c' : '#20242c',
+            color: hasTreasury('gold-moat') ? '#f5c94c' : '#84cc16',
             style: 'tar',
             source: 'tar',
+            towerLvl: toadLvl,
             mutated50: (tower.rank || 1) >= 50,
             pierceLeft: 0,
             hitIds: [],
@@ -12957,15 +12985,15 @@
           combat.boilingOilFx = 0.65;
           var tarMult = getRankPowerMult(Math.max(1, getMaxTowerRank('tar')));
           var oilDmg = Math.min(CONFIG.ranking.maxStatClamp, cleanNum((oSpec.baseDmg + state.wallLevel * oSpec.perWallLevel + getMaxTowerLevel('tar') * oSpec.perTarLevel) * tarMult * oEff.dmgMult));
-          spawnParticles(CONFIG.world.wallFrontX + 28, CONFIG.world.groundY - 12, '#f97316', 14, 'spark', 1.0);
-          spawnParticles(CONFIG.world.wallFrontX + 24, CONFIG.world.groundY - 6, '#f5c94c', 10, 'smoke', 0.75);
-          addFloatText(CONFIG.world.wallFrontX + 34, CONFIG.world.groundY - 44, 'SIZZLE!', '#f97316', false);
+          spawnParticles(CONFIG.world.wallFrontX + 28, CONFIG.world.groundY - 12, '#84cc16', 14, 'spark', 1.0);
+          spawnParticles(CONFIG.world.wallFrontX + 24, CONFIG.world.groundY - 6, '#bef264', 10, 'smoke', 0.75);
+          addFloatText(CONFIG.world.wallFrontX + 34, CONFIG.world.groundY - 44, 'SPLAT!', '#bef264', false);
           addShake(2.6);
           sfxShoot('cannon');
           for (var i = state.enemies.length - 1; i >= 0; i--) {
             var en = state.enemies[i];
             if (en.x <= CONFIG.world.wallFrontX + oEff.triggerDist + 10) {
-              if (damageEnemy(en, oilDmg, '#f97316', 'tar', 'oil', { knockback: oEff.knockback })) {
+              if (damageEnemy(en, oilDmg, '#bef264', 'tar', 'oil', { knockback: oEff.knockback })) {
                 state.enemies.splice(i, 1);
               }
             }
@@ -17532,6 +17560,54 @@
             var pdy = Math.round(sy - (slot.zone === 'wall' ? 1 : 0) - pBottom);
             c.imageSmoothingEnabled = false;
             c.drawImage(towerSprite, 0, 0, pfw, pfh, pdx, pdy, pfw, pfh);
+          } else if (tower.type === 'tar' && (towerSprite || getLoadedCausticToadSpriteEntry('idle', getRankVisualLevel(tower.rank || 1)) || getLoadedCausticToadSpriteEntry('attack', getRankVisualLevel(tower.rank || 1)))) {
+            // Grounded Caustic Toad: zero vertical bounce or recoil wobble, flush to BUF_GY with 1px #14161f outline
+            var toadLvl = Math.min(4, Math.max(1, getRankVisualLevel(tower.rank || 1)));
+            var toadSilenced = (tower.silenceTimer || 0) > 0;
+            var toadPaused = isSimPaused();
+            var toadAttackEntry = getLoadedCausticToadSpriteEntry('attack', toadLvl);
+            var toadIdleEntry = getLoadedCausticToadSpriteEntry('idle', toadLvl);
+            var toadStaticEntry = getLoadedTowerSpriteEntry('tar', toadLvl) || towerSpriteEntry;
+            var toadDrawEntry = null;
+            var toadFrameCount = 1;
+            var toadFrameIdx = 0;
+
+            if (!toadSilenced && tower.recoil > 0.15 && toadAttackEntry && toadAttackEntry.img) {
+              toadDrawEntry = toadAttackEntry;
+              toadFrameCount = CAUSTIC_TOAD_SPRITE_META.attackFrames;
+              toadFrameIdx = tower.recoil > 0.55 ? 0 : 1;
+            } else if (!toadSilenced && !toadPaused && toadIdleEntry && toadIdleEntry.img) {
+              toadDrawEntry = toadIdleEntry;
+              toadFrameCount = CAUSTIC_TOAD_SPRITE_META.idleFrames;
+              toadFrameIdx = Math.floor(anim.time * 4.5 + slotIdx * 1.7) % toadFrameCount;
+            } else if (toadStaticEntry && toadStaticEntry.img) {
+              toadDrawEntry = toadStaticEntry;
+              toadFrameCount = 1;
+              toadFrameIdx = 0;
+            } else if (toadIdleEntry && toadIdleEntry.img) {
+              toadDrawEntry = toadIdleEntry;
+              toadFrameCount = CAUSTIC_TOAD_SPRITE_META.idleFrames;
+              toadFrameIdx = 0;
+            } else if (toadAttackEntry && toadAttackEntry.img) {
+              toadDrawEntry = toadAttackEntry;
+              toadFrameCount = CAUSTIC_TOAD_SPRITE_META.attackFrames;
+              toadFrameIdx = 0;
+            }
+
+            if (toadDrawEntry && toadDrawEntry.img) {
+              var tfw = Math.max(1, Math.floor(toadDrawEntry.img.naturalWidth / toadFrameCount));
+              var tfh = Math.max(1, toadDrawEntry.img.naturalHeight);
+              var tSize = slot.zone === 'wall' ? 22 : 32;
+              var tBounds = toadDrawEntry.bounds || { x: 0, y: 0, w: tfw, h: tfh };
+              var tBottomRatio = Math.min(1, Math.max(0.5, (tBounds.y + tBounds.h) / tfh));
+              var tBottomPx = Math.round(tSize * tBottomRatio);
+              var tdx = Math.round(sx - tSize * 0.5);
+              var tdy = Math.round(sy - (slot.zone === 'wall' ? 1 : 0) - tBottomPx);
+              c.save();
+              c.imageSmoothingEnabled = false;
+              c.drawImage(toadDrawEntry.img, toadFrameIdx * tfw, 0, tfw, tfh, tdx, tdy, tSize, tSize);
+              c.restore();
+            }
           } else if (towerSprite) {
             c.imageSmoothingEnabled = false;
             if (slot.zone === 'wall' && towerSpriteEntry.bounds) {
@@ -17814,7 +17890,16 @@
             var safeIdx = ((frameIdx % frameCount) + frameCount) % frameCount;
             var size = Math.max(1, Math.round(drawSize));
             var half = Math.floor(size * 0.5);
-            drawOutlinedSprite(c, entry.img, safeIdx * fw, 0, fw, fh, dx - half, dy - half, size, size, facingDir < 0);
+            c.save();
+            c.imageSmoothingEnabled = false;
+            if (facingDir < 0) {
+              c.translate(dx - half + size, dy - half);
+              c.scale(-1, 1);
+              c.drawImage(entry.img, safeIdx * fw, 0, fw, fh, 0, 0, size, size);
+            } else {
+              c.drawImage(entry.img, safeIdx * fw, 0, fw, fh, dx - half, dy - half, size, size);
+            }
+            c.restore();
             return;
           }
           // Procedural crisp 1px-outlined fallback bird if PNG fails to load
@@ -17946,8 +18031,15 @@
                 pxRect(pxCtx, zx + bx, BUF_GY + (pop ? 0 : 1), 2, pop ? 2 : 1, goldMoat ? PAL.white : '#fde047');
               }
             } else {
-              pxRect(pxCtx, zx - zr + 1, BUF_GY + 2, zr * 2 - 2, 2, goldMoat ? PAL.goldMid : '#222630');
-              pxRect(pxCtx, zx - zr + 2, BUF_GY + 1, zr * 2 - 4, 1, goldMoat ? PAL.goldLit : PAL.amber);
+              pxRect(pxCtx, zx - zr + 1, BUF_GY + 2, zr * 2 - 2, 2, goldMoat ? PAL.goldMid : '#65a30d');
+              pxRect(pxCtx, zx - zr + 2, BUF_GY + 1, zr * 2 - 4, 1, goldMoat ? PAL.goldLit : '#84cc16');
+              if (!goldMoat) {
+                var acidPhase = Math.floor(anim.time * 6 + zx);
+                for (var acx = -zr + 3; acx <= zr - 4; acx += 6) {
+                  var acPop = ((acidPhase + acx) % 3 === 0);
+                  pxRect(pxCtx, zx + acx, BUF_GY + (acPop ? 0 : 1), 1, 1, acPop ? '#bef264' : '#a3e635');
+                }
+              }
             }
             if (chunkyGravy) {
               pxRect(pxCtx, zx - Math.floor(zr * 0.4), BUF_GY + 1, 2, 1, goldMoat ? PAL.white : PAL.goldMid);
@@ -18034,7 +18126,7 @@
                   (proj.style === 'arcane' ? PAL.purple :
                   (proj.style === 'frost' || proj.style === 'shard' ? '#7dd3fc' :
                   (proj.style === 'acid' ? '#86efac' :
-                  (proj.style === 'tar' ? PAL.amber : '#94a3b8'))));
+                  (proj.style === 'tar' ? (goldMoat ? '#f5c94c' : '#a3e635') : '#94a3b8'))));
                 pxCtx.save();
                 pxCtx.globalAlpha = 0.45;
                 pxRect(pxCtx, wxToPx(tr.x), wyToPx(tr.y), 1, 1, trCol);
@@ -18301,7 +18393,10 @@
                     pxRect(pxCtx, pxi - spHalf, pyi + spHalf, 1, 1, '#fef08a');
                   }
                 }
-                drawOutlinedSprite(pxCtx, sbProjEntry.img, spFrame * spw, 0, spw, sph, pxi - spHalf, pyi - spHalf, spSize, spSize, false);
+                pxCtx.save();
+                pxCtx.imageSmoothingEnabled = false;
+                pxCtx.drawImage(sbProjEntry.img, spFrame * spw, 0, spw, sph, pxi - spHalf, pyi - spHalf, spSize, spSize);
+                pxCtx.restore();
               } else if (proj.mutated50) {
                 // Rank 50+ Mutation fallback: Glowing golden feather-beam bolt with tiny sparkle trail
                 var gTipX = Math.round(px + ux * 3);
@@ -18404,10 +18499,61 @@
                 pxRect(pxCtx, px - dirX, py - 1, 1, 1, '#bbf7d0');
               }
             } else if (proj.style === 'tar') {
-              // Pitch/tar glob (volcano-gold lava at R50+ or molten gold with Solid Gold Moat)
-              pxRect(pxCtx, px - 1, py - 1, 3, 3, PAL.ink);
-              pxRect(pxCtx, px, py, 2, 2, proj.mutated50 ? (goldMoat ? '#fef08a' : '#f97316') : (goldMoat ? PAL.goldMid : '#222630'));
-              pxRect(pxCtx, px - dirX, py - 1, 1, 1, proj.mutated50 ? '#fde047' : (goldMoat ? PAL.goldLit : PAL.amber));
+              // Animated 4-frame Caustic Toad saliva glob (with Solid Gold Moat aura & Rank 50+ volcano-gold/lime sparks)
+              var ctProjLvl = Math.min(4, Math.max(1, Math.floor(proj.towerLvl || 1)));
+              var ctProjEntry = getLoadedCausticToadSpriteEntry('projectile', ctProjLvl);
+              var cpxi = Math.round(px);
+              var cpyi = Math.round(py);
+              if (ctProjEntry && ctProjEntry.img) {
+                var cpw = Math.max(1, Math.floor(ctProjEntry.img.naturalWidth / CAUSTIC_TOAD_SPRITE_META.projectileFrames));
+                var cph = Math.max(1, ctProjEntry.img.naturalHeight);
+                var cpElapsed = Math.max(0, 2.5 - (proj.life || 0));
+                var cpFrame = Math.floor(cpElapsed * 7) % CAUSTIC_TOAD_SPRITE_META.projectileFrames;
+                var cpSize = proj.mutated50 ? 14 : 12;
+                var cpHalf = Math.floor(cpSize * 0.5);
+                // Subtle neon-lime/amber drip trail
+                var dtX = Math.round(cpxi - ux * 4);
+                var dtY = Math.round(cpyi - uy * 4);
+                pxRect(pxCtx, dtX, dtY, 2, 1, goldMoat ? '#f5c94c' : '#84cc16');
+                if (Math.floor(anim.time * 16 + cpxi) % 2 === 0) {
+                  pxRect(pxCtx, Math.round(cpxi - ux * 6), Math.round(cpyi - uy * 6) + 1, 1, 1, goldMoat ? '#fef08a' : PAL.amber);
+                }
+                if (goldMoat) {
+                  // Solid Gold Moat gleaming #f5c94c sparkle aura
+                  pxRect(pxCtx, cpxi - cpHalf, cpyi - 1, 1, 2, '#f5c94c');
+                  pxRect(pxCtx, cpxi + cpHalf, cpyi - 1, 1, 2, '#f5c94c');
+                  if (Math.floor(anim.time * 18 + cpxi) % 2 === 0) {
+                    pxRect(pxCtx, cpxi - cpHalf + 1, cpyi - cpHalf, 1, 1, '#fef08a');
+                    pxRect(pxCtx, cpxi + cpHalf - 1, cpyi + cpHalf, 1, 1, '#f5c94c');
+                  } else {
+                    pxRect(pxCtx, cpxi + cpHalf - 1, cpyi - cpHalf, 1, 1, '#fef08a');
+                    pxRect(pxCtx, cpxi - cpHalf + 1, cpyi + cpHalf, 1, 1, '#f5c94c');
+                  }
+                }
+                if (proj.mutated50) {
+                  // Rank 50+ Mutation: Extra bubbling volcano-gold/lime spark trail
+                  var vTailX = Math.round(cpxi - ux * 5);
+                  var vTailY = Math.round(cpyi - uy * 5);
+                  pxRect(pxCtx, vTailX - 1, vTailY, 3, 2, '#f59e0b');
+                  pxRect(pxCtx, vTailX, vTailY - 1, 2, 1, '#bef264');
+                  if (Math.floor(anim.time * 22 + cpxi) % 2 === 0) {
+                    pxRect(pxCtx, cpxi - cpHalf - 1, cpyi - cpHalf, 1, 1, '#fde047');
+                    pxRect(pxCtx, cpxi + cpHalf, cpyi - cpHalf + 1, 1, 1, '#a3e635');
+                  } else {
+                    pxRect(pxCtx, cpxi + cpHalf, cpyi - cpHalf, 1, 1, '#fde047');
+                    pxRect(pxCtx, cpxi - cpHalf - 1, cpyi + cpHalf - 1, 1, 1, '#f97316');
+                  }
+                }
+                pxCtx.save();
+                pxCtx.imageSmoothingEnabled = false;
+                pxCtx.drawImage(ctProjEntry.img, cpFrame * cpw, 0, cpw, cph, cpxi - cpHalf, cpyi - cpHalf, cpSize, cpSize);
+                pxCtx.restore();
+              } else {
+                // Procedural fallback: bubbling caustic glob (volcano-gold lava at R50+ or molten gold with Solid Gold Moat)
+                pxRect(pxCtx, cpxi - 1, cpyi - 1, 3, 3, PAL.ink);
+                pxRect(pxCtx, cpxi, cpyi, 2, 2, proj.mutated50 ? (goldMoat ? '#fef08a' : '#f97316') : (goldMoat ? PAL.goldMid : '#65a30d'));
+                pxRect(pxCtx, cpxi - dirX, cpyi - 1, 1, 1, proj.mutated50 ? '#fde047' : (goldMoat ? PAL.goldLit : '#bef264'));
+              }
             } else if (proj.style === 'pebble' || proj.style === 'stone') {
               // Stepped stone/pebble chunk (or shimmering diamond pebble)
               pxRect(pxCtx, px - 1, py - 1, 2, 2, proj.isDiamond ? '#38bdf8' : PAL.stoneMid);
@@ -19788,10 +19934,6 @@
 
         function getTalentSpriteEntry(talentId) {
           switch (talentId) {
-            case 'chunky-gravy': return getLoadedTowerSpriteEntry('tar', 2);
-            case 'boiling-oil-surplus': return getLoadedTowerSpriteEntry('tar', 4);
-            case 'duct-tape-masonry': return getLoadedSpriteEntry('wall', state.wallLevel);
-            case 'spite-spikes': return getLoadedSpriteEntry('wall', 1);
             case 'rapid-loader': return getLoadedTowerSpriteEntry('mortar', 3);
             case 'cluster-bombard': return getLoadedTowerSpriteEntry('mortar', 4);
             case 'deep-chill': return getLoadedTowerSpriteEntry('frost', 2);
@@ -20232,31 +20374,48 @@
               p(7, 16, 7, 5, PAL.ink); p(8, 17, 5, 3, '#fde047'); p(13, 17, 2, 2, '#f97316');
               break;
             case 'chunky-gravy':
-              p(4, 12, 16, 8, PAL.ink); p(5, 13, 14, 6, '#7c4a21');
-              p(7, 14, 4, 2, '#b47840'); p(13, 15, 3, 2, '#4a2a12');
-              p(8, 7, 3, 5, '#7c4a21'); p(13, 5, 3, 7, '#9a5b25');
+              // Chunky lime acid glob with bubbles and 1px #14161f outline
+              p(4, 13, 16, 7, PAL.ink); p(5, 14, 14, 5, '#65a30d');
+              p(6, 14, 12, 2, '#84cc16'); p(7, 15, 4, 2, '#bef264');
+              p(13, 16, 3, 2, '#3f6212');
+              p(7, 6, 4, 8, PAL.ink); p(8, 7, 2, 6, '#84cc16'); p(8, 7, 1, 2, '#bef264');
+              p(13, 4, 4, 10, PAL.ink); p(14, 5, 2, 8, '#a3e635'); p(14, 5, 1, 2, '#ecfccb');
               break;
             case 'spite-spikes':
-              p(3, 16, 18, 4, PAL.ink); p(4, 17, 16, 2, PAL.stoneMid);
-              p(5, 7, 3, 10, PAL.ink); p(6, 8, 1, 8, PAL.stoneHi);
-              p(10, 5, 4, 12, PAL.ink); p(11, 6, 2, 10, PAL.white);
-              p(16, 7, 3, 10, PAL.ink); p(17, 8, 1, 8, PAL.stoneHi);
+              // Spiky mossy swamp bramble vine with sharp thorns
+              p(2, 13, 20, 5, PAL.ink); p(3, 14, 18, 3, '#3f6212');
+              p(4, 14, 16, 1, '#65a30d');
+              p(5, 6, 3, 8, PAL.ink); p(6, 7, 1, 6, '#84cc16');
+              p(10, 4, 4, 10, PAL.ink); p(11, 5, 2, 8, '#bef264');
+              p(16, 6, 3, 8, PAL.ink); p(17, 7, 1, 6, '#84cc16');
+              p(8, 17, 3, 4, PAL.ink); p(9, 18, 1, 2, '#d9f99d');
+              p(14, 17, 3, 4, PAL.ink); p(15, 18, 1, 2, '#d9f99d');
               break;
             case 'flaming-croutons':
-              p(5, 12, 7, 7, PAL.ink); p(6, 13, 5, 5, '#d97706'); p(7, 14, 2, 2, '#fde68a');
-              p(12, 10, 7, 7, PAL.ink); p(13, 11, 5, 5, '#b45309'); p(14, 12, 2, 2, '#fde68a');
-              p(8, 4, 4, 7, PAL.flame); p(14, 3, 4, 6, PAL.goldLit);
+              // Flaming spicy acid drop with fiery tip
+              p(7, 9, 10, 11, PAL.ink); p(8, 10, 8, 9, '#65a30d');
+              p(9, 11, 6, 6, '#a3e635'); p(10, 12, 3, 3, '#ecfccb');
+              p(8, 4, 4, 6, PAL.ink); p(9, 5, 2, 4, PAL.flame);
+              p(12, 2, 4, 7, PAL.ink); p(13, 3, 2, 5, PAL.goldLit);
+              p(5, 12, 3, 4, PAL.ink); p(6, 13, 1, 2, '#f97316');
               break;
             case 'duct-tape-masonry':
-              p(5, 5, 14, 14, PAL.ink); p(6, 6, 12, 12, '#cbd5e1');
-              p(7, 7, 10, 2, PAL.white);
-              p(9, 9, 6, 6, PAL.ink); p(10, 10, 4, 4, '#334155');
-              p(16, 14, 5, 4, '#e2e8f0');
+              // Mossy stone brick patched with glowing toad mortar / duct tape
+              p(3, 6, 18, 12, PAL.ink); p(4, 7, 16, 10, PAL.stoneMid);
+              p(4, 7, 16, 2, PAL.stoneHi); p(4, 15, 16, 2, PAL.stoneDark);
+              p(9, 5, 6, 14, PAL.ink); p(10, 6, 4, 12, '#cbd5e1');
+              p(10, 6, 2, 12, PAL.white);
+              p(5, 12, 5, 4, PAL.ink); p(6, 13, 3, 2, '#84cc16');
+              p(15, 8, 4, 4, PAL.ink); p(16, 9, 2, 2, '#bef264');
               break;
             case 'boiling-oil-surplus':
-              p(5, 10, 14, 10, PAL.ink); p(6, 11, 12, 8, PAL.ironDark);
-              p(6, 9, 12, 3, PAL.flame); p(8, 7, 8, 3, PAL.goldLit);
-              p(9, 4, 2, 3, '#fb923c'); p(14, 3, 2, 4, '#fde047');
+              // Bubbling tidal green acid wave with foam droplets
+              p(2, 13, 20, 8, PAL.ink); p(3, 14, 18, 6, '#4d7c0f');
+              p(3, 12, 12, 4, PAL.ink); p(4, 13, 10, 3, '#65a30d');
+              p(5, 8, 9, 6, PAL.ink); p(6, 9, 7, 4, '#84cc16');
+              p(7, 8, 6, 2, '#bef264'); p(14, 14, 5, 2, '#d9f99d');
+              p(15, 5, 4, 4, PAL.ink); p(16, 6, 2, 2, '#bef264');
+              p(10, 3, 3, 3, PAL.ink); p(11, 4, 1, 1, '#ecfccb');
               break;
             case 'extra-gunpowder':
               // Gunpowder barrel
