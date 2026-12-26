@@ -848,6 +848,79 @@
         text-overflow: ellipsis;
       }
 
+      .ptk-goose-preview {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        padding: 10px 12px;
+        border-radius: 12px;
+        border: 1.5px solid rgba(245, 201, 76, 0.38);
+        background: linear-gradient(180deg, #1d2442 0%, #13182e 100%);
+        box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06);
+      }
+
+      .ptk-goose-pedestal {
+        flex: 0 0 auto;
+        position: relative;
+        width: 68px;
+        height: 74px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: 10px;
+        border: 1px solid rgba(255, 255, 255, 0.1);
+        background: radial-gradient(circle at 50% 62%, rgba(245, 201, 76, 0.14) 0%, #101424 72%);
+        overflow: hidden;
+      }
+
+      .ptk-goose-pedestal::after {
+        content: '';
+        position: absolute;
+        left: 10px;
+        right: 10px;
+        bottom: 6px;
+        height: 5px;
+        border-radius: 999px;
+        background: rgba(245, 201, 76, 0.24);
+        border: 1px solid rgba(245, 201, 76, 0.35);
+      }
+
+      .ptk-goose-preview-canvas {
+        position: relative;
+        z-index: 1;
+        width: 48px;
+        height: 56px;
+        display: block;
+        image-rendering: pixelated;
+        image-rendering: crisp-edges;
+      }
+
+      .ptk-goose-preview-meta {
+        flex: 1 1 auto;
+        min-width: 0;
+        display: flex;
+        flex-direction: column;
+        gap: 3px;
+      }
+
+      .ptk-goose-preview-title {
+        font-size: 13px;
+        font-weight: 700;
+        color: #ffe89a;
+        letter-spacing: 0.01em;
+      }
+
+      .ptk-goose-preview-sub {
+        font-size: 11px;
+        color: var(--text-muted);
+      }
+
+      .ptk-thumb-prop {
+        border-radius: 9px;
+        border: 1px solid rgba(245, 201, 76, 0.22);
+        background: #101422;
+      }
+
       .ptk-name-box {
         display: flex;
         flex-direction: column;
@@ -2410,38 +2483,30 @@
           maxDtSec: 0.05,
           WARDROBE_CATALOG: {
             head: [
-              { id: 'none', name: 'Messy Bedhead', cost: 0, tier: 0 },
-              { id: 'paper-hat', name: 'Crumpled Paper Hat', cost: 15, tier: 1 },
-              { id: 'tin-pot', name: 'Dented Tin Pot', cost: 35, tier: 2 },
-              { id: 'plastic-tiara', name: 'Tiny Plastic Tiara', cost: 60, tier: 3 },
-              { id: 'beanie', name: 'Cozy Knit Beanie', cost: 85, tier: 4 },
-              { id: 'classic-crown', name: 'Classic Gold Crown', cost: 140, tier: 5 },
-              { id: 'tall-spire', name: 'Tall Royal Spire', cost: 240, tier: 6 }
+              { id: 'none', name: 'Natural Feathers', cost: 0, tier: 0, flavor: 'Freshly preened royal plumage.' },
+              { id: 'chef-toque', name: "Chef's Toque", cost: 45, tier: 1, flavor: 'Culinary goose chaos in the keep.' },
+              { id: 'deerstalker', name: 'Deerstalker Cap', cost: 60, tier: 2, flavor: 'Quack Holmes is on the case.' },
+              { id: 'aviator-cap', name: 'Aviator Cap & Goggles', cost: 90, tier: 3, flavor: 'Tactical leather cap with brass goggles.' },
+              { id: 'tiny-crown', name: 'Tiny Royal Crown', cost: 140, tier: 4, flavor: 'A miniature gold crown fit for a majestic goose.' }
             ],
             outfit: [
-              { id: 'boring-tunic', name: 'Baggy Gray Tunic', cost: 0, tier: 0, color: '#7d838d' },
-              { id: 'bathrobe', name: 'Faded Bathrobe', cost: 25, tier: 1, color: '#6b7e8c' },
-              { id: 'apron', name: 'Suspiciously Clean Apron', cost: 50, tier: 2, color: '#8a8579' },
-              { id: 'forest-tunic', name: 'Forest Noble Tunic', cost: 90, tier: 3, color: '#2d6a4f' },
-              { id: 'crimson-robe', name: 'Royal Crimson Robe', cost: 150, tier: 4, color: '#a62c3f' },
-              { id: 'plum-mantle', name: 'Midnight Plum Mantle', cost: 220, tier: 5, color: '#6b4587' },
-              { id: 'gilded-cape', name: 'Gilded Overkill Cape', cost: 320, tier: 6, color: '#b08926' }
+              { id: 'none', name: 'Plain Goose', cost: 0, tier: 0, flavor: 'Unencumbered aerodynamics.' },
+              { id: 'knit-scarf', name: 'Cozy Knit Scarf', cost: 50, tier: 1, flavor: 'Keeps that long neck warm during siege duty.' },
+              { id: 'sailor-collar', name: 'Sailor Collar', cost: 70, tier: 2, flavor: 'Ready for aquatic maneuvers.' },
+              { id: 'red-bowtie', name: 'Dapper Red Bowtie', cost: 95, tier: 3, flavor: 'A distinguished gentleman of the pond.' },
+              { id: 'crimson-mantle', name: 'Royal Crimson Mantle', cost: 150, tier: 4, flavor: 'Rich velvet cape with ermine trim for long necks.' }
             ],
             face: [
-              { id: 'none', name: 'Plain Face', cost: 0, tier: 0 },
-              { id: 'penciled-stache', name: 'Penciled Mustache', cost: 20, tier: 1 },
-              { id: 'stubble', name: 'Scruffy Stubble', cost: 40, tier: 2 },
-              { id: 'handlebar', name: 'Curly Handlebar', cost: 75, tier: 3 },
-              { id: 'royal-trim', name: 'Neat Royal Trim', cost: 120, tier: 4 },
-              { id: 'wizard-beard', name: 'Giant Wizard Beard', cost: 200, tier: 5 }
+              { id: 'none', name: 'Bare Beak', cost: 0, tier: 0, flavor: 'Pure honking precision.' },
+              { id: 'bread-collar', name: 'Bread Slice Collar', cost: 30, tier: 1, flavor: 'The ultimate waterfowl status symbol.' },
+              { id: 'pirate-eyepatch', name: 'Pirate Eyepatch', cost: 40, tier: 2, flavor: 'Feared across all waterways.' },
+              { id: 'royal-monocle', name: 'Royal Monocle', cost: 80, tier: 3, flavor: 'Adds 100% aristocratic class to your honk.' }
             ],
             prop: [
-              { id: 'twig', name: 'Boring Twig', cost: 0, tier: 0 },
-              { id: 'spoon', name: 'Wooden Spoon', cost: 20, tier: 1 },
-              { id: 'mug', name: 'Lukewarm Tea Mug', cost: 45, tier: 2 },
-              { id: 'rubber-chicken', name: 'Rubber Chicken', cost: 90, tier: 3 },
-              { id: 'megaphone', name: 'Brass Megaphone', cost: 150, tier: 4 },
-              { id: 'scepter', name: 'Jeweled Scepter', cost: 260, tier: 5 }
+              { id: 'none', name: 'Empty Wing', cost: 0, tier: 0, flavor: 'Ready to flap aggressively.' },
+              { id: 'butter-knife', name: 'Tactical Butter Knife', cost: 60, tier: 1, flavor: 'Peace was never an option.' },
+              { id: 'chaos-bell', name: 'Brass Chaos Bell', cost: 75, tier: 2, flavor: 'Ring to sow utter confusion.' },
+              { id: 'jeweled-scepter', name: 'Jeweled Scepter', cost: 260, tier: 3, flavor: 'Commands respect and bread crumbs.' }
             ]
           },
           KING_LINES: {
@@ -3021,7 +3086,7 @@
         });
 
         var SLOT_ORDER = ['head', 'outfit', 'face', 'prop'];
-        var SLOT_LABELS = { head: 'Head', outfit: 'Outfit', face: 'Face', prop: 'Prop' };
+        var SLOT_LABELS = { head: 'Headwear', outfit: 'Neck & Outfit', face: 'Beak & Face', prop: 'Wing Props' };
         var TOWER_TYPE_ORDER = ['archer', 'tar', 'mortar', 'frost', 'alchemist', 'ballista'];
         var TARGET_MODES = ['first', 'strong', 'close', 'last'];
         var TARGET_MODE_LABELS = { first: 'First', strong: 'Strong', close: 'Close', last: 'Last' };
@@ -3437,10 +3502,10 @@
         }
 
         function defaultOwnedItems() {
-          return { head: ['none'], outfit: ['boring-tunic'], face: ['none'], prop: ['twig'] };
+          return { head: ['none'], outfit: ['none'], face: ['none'], prop: ['none'] };
         }
         function defaultEquipped() {
-          return { head: 'none', outfit: 'boring-tunic', face: 'none', prop: 'twig' };
+          return { head: 'none', outfit: 'none', face: 'none', prop: 'none' };
         }
 
         function defaultTowerSlots() {
@@ -6042,145 +6107,183 @@
           '........ooo..ooo........'
         ];
 
-        // Strictly left-right symmetrical headwear aligned to 24x28 king canvas
+        // Goose King headwear anchored to assets/king/base.png (24x28, right-facing: crown y:0..1, eye x:15..16 y:2..3)
         var KING_HEAD_SPRITES = {
-          'none': {
-            ox: 7, oy: 8,
+          'chef-toque': {
+            ox: 11, oy: -4,
             rows: [
-              '.h..hh..h.',
-              'hhhhhhhhhh',
-              'hhhhhhhhhh'
+              '.oo.oo.o.',
+              'oWWoWWoWo',
+              'oWWWWWWWo',
+              '.oWWWWWo.',
+              '.oSSSSSo.',
+              '.ooooooo.'
             ],
-            pal: { h: '#4e3929' }
+            pal: { o: PAL.ink, W: '#f8fafc', S: '#cbd5e1' }
           },
-          'paper-hat': {
-            ox: 6, oy: 6,
+          'deerstalker': {
+            ox: 11, oy: -2,
             rows: [
-              '.....oo.....',
-              '....oWWo....',
-              '...oWWWWo...',
-              '..oWWWWWWo..',
-              '.oWwWWWWwWo.',
-              'oooooooooooo'
+              '..ooooo..',
+              '.oTbtTbO.',
+              'ooTTTTToo',
+              '.ooooooo.'
             ],
-            pal: { o: PAL.ink, W: '#ebe6dc', w: '#b8b1a3' }
+            pal: { o: PAL.ink, T: '#8c6642', t: '#b0895c', b: '#5c3f26', O: '#5c3f26' }
           },
-          'tin-pot': {
-            ox: 6, oy: 6,
+          'aviator-cap': {
+            ox: 11, oy: -2,
             rows: [
-              '...oooooo...',
-              '..oSSSSSSo..',
-              '..oSsSSsSo..',
-              'oooSSSSSSooo',
-              'oooSSSSSSooo',
-              '...oooooo...'
+              '..ooooo..',
+              '.oLLLLLo.',
+              'oLgCCgCLo',
+              'oLooooLLo',
+              '.oo..ooo.'
             ],
-            pal: { o: PAL.ink, S: PAL.stoneLit, s: PAL.stoneMid }
+            pal: { o: PAL.ink, L: '#6b4226', g: PAL.goldMid, C: '#7dd3fc' }
           },
-          'plastic-tiara': {
-            ox: 7, oy: 8,
+          'tiny-crown': {
+            ox: 13, oy: -3,
             rows: [
-              '..o.oo.o..',
-              '.owoppowo.',
-              'owwwWWwwwo',
-              'oooooooooo'
-            ],
-            pal: { o: PAL.ink, w: '#dbe8f5', W: PAL.white, p: '#f59ed0' }
-          },
-          'beanie': {
-            ox: 6, oy: 6,
-            rows: [
-              '....oooo....',
-              '...oBBBBo...',
-              '..oBBbbBBo..',
-              '.oBBBBBBBBo.',
-              'oLLLLLLLLLLo',
-              'oooooooooooo'
-            ],
-            pal: { o: PAL.ink, B: '#4a8fe0', b: '#73b0f5', L: '#a4d0ff' }
-          },
-          'classic-crown': {
-            ox: 6, oy: 7,
-            rows: [
-              'o...oooo...o',
-              'og.oggggo.go',
-              'ogggGRRGgggo',
-              'oGGGGGGGGGGo',
-              'oooooooooooo'
+              'o.oo.o',
+              'oggggo',
+              'ogGRgo',
+              'oooooo'
             ],
             pal: { o: PAL.ink, g: PAL.goldLit, G: PAL.goldMid, R: PAL.red }
-          },
-          'tall-spire': {
-            ox: 6, oy: 5,
-            rows: [
-              '.....oo.....',
-              'o...oggo...o',
-              'og..oggo..go',
-              'og.ogBBgo.go',
-              'ogggGBBGgggo',
-              'oGGGGGGGGGGo',
-              'oooooooooooo'
-            ],
-            pal: { o: PAL.ink, g: PAL.goldLit, G: PAL.goldMid, B: PAL.blue }
           }
         };
 
-        // Strictly left-right symmetrical facial hair aligned to 24x28 king canvas
+        // Goose King neck & outfit overlays anchored to neck (x:13..16 y:7..10) & chest/back (x:4..19 y:11..19)
+        var KING_OUTFIT_SPRITES = {
+          'knit-scarf': {
+            ox: 11, oy: 7,
+            rows: [
+              '.orwrwr.',
+              '.oRwRwR.',
+              '.orwrwo.',
+              'oRo.oo..',
+              'oro.....'
+            ],
+            pal: { o: PAL.ink, r: '#dc3f3f', R: '#9e2626', w: '#f1f5f9' }
+          },
+          'sailor-collar': {
+            ox: 10, oy: 9,
+            rows: [
+              '..oBBBBB.',
+              '.oBWWWWW.',
+              'oBBBBBBB.',
+              '.oBBBRRo.',
+              '..oo..o..'
+            ],
+            pal: { o: PAL.ink, B: '#1e3a8a', W: '#f8fafc', R: '#ef4444' }
+          },
+          'red-bowtie': {
+            ox: 14, oy: 8,
+            rows: [
+              'o.oo.o',
+              'orRRro',
+              'o.oo.o'
+            ],
+            pal: { o: PAL.ink, r: '#ef4444', R: '#991b1b' }
+          },
+          'crimson-mantle': {
+            ox: 4, oy: 10,
+            rows: [
+              '........ooWWWWGo',
+              '......ooRRWWWWo.',
+              '...oooRRRRRRoo..',
+              '..oRRRRRRRRRRo..',
+              '.oRRrRRRRRRRo...',
+              '.oRRRRRRRRRo....',
+              '..oRRrRRRRo.....',
+              '...ooooooo......'
+            ],
+            pal: { o: PAL.ink, R: '#9e2236', r: '#d13a52', W: '#f8fafc', G: PAL.goldLit }
+          }
+        };
+
+        // Goose King beak & face overlays anchored to eye (x:15..16 y:2..3), beak (x:17..21 y:3..5), neck (x:13..16 y:7..10)
         var KING_FACE_SPRITES = {
-          'penciled-stache': {
-            ox: 8, oy: 15,
+          'bread-collar': {
+            ox: 11, oy: 6,
             rows: [
-              '.oo..oo.',
-              'o..oo..o'
+              '.ooooooo.',
+              'oBBBBBBBo',
+              'oBC...CBo',
+              'oBCCCCCB.',
+              '.ooooooo.'
             ],
-            pal: { o: '#2d2520' }
+            pal: { o: PAL.ink, B: '#b87a3d', C: '#f2d398' }
           },
-          'stubble': {
-            ox: 8, oy: 16,
+          'pirate-eyepatch': {
+            ox: 12, oy: 1,
             rows: [
-              's.s..s.s',
-              '.s.ss.s.'
+              'o..o..o',
+              '.o.ooo.',
+              '..oooo.',
+              '...oo..'
             ],
-            pal: { s: '#5c524a' }
+            pal: { o: PAL.ink }
           },
-          'handlebar': {
-            ox: 7, oy: 15,
+          'royal-monocle': {
+            ox: 14, oy: 1,
             rows: [
-              'oo..oo..oo',
-              '.ooo..ooo.'
+              '.ggg.',
+              'g.C.g',
+              'g...g',
+              'gGGG.',
+              'G....',
+              'G....',
+              'g....'
             ],
-            pal: { o: '#e2e8f0' }
-          },
-          'royal-trim': {
-            ox: 8, oy: 15,
-            rows: [
-              'oooooooo',
-              '.oooooo.',
-              '..oooo..'
-            ],
-            pal: { o: '#e2e8f0' }
-          },
-          'wizard-beard': {
-            ox: 7, oy: 15,
-            rows: [
-              'ooWWWWWWoo',
-              '.oWWWWWWo.',
-              '..oWWWWo..',
-              '...oWWo...',
-              '....oo....'
-            ],
-            pal: { o: PAL.ink, W: '#e8eef5' }
+            pal: { g: PAL.goldLit, G: PAL.goldMid, C: '#a5f3fc' }
           }
         };
 
-        // Handheld props positioned neatly beside his right hand (outside symmetric silhouette)
+        // Goose King wing props positioned beside the chest/wing (x:17..23 y:9..20)
         var KING_PROP_SPRITES = {
-          'twig': { ox: 20, oy: 16, rows: ['..b', '.bb', '.b.', '.b.', '.b.', '.b.'], pal: { b: PAL.woodMid } },
-          'spoon': { ox: 20, oy: 15, rows: ['.ll', 'lLl', '.b.', '.b.', '.b.', '.b.'], pal: { l: PAL.woodLit, L: '#d6b08a', b: PAL.woodDark } },
-          'mug': { ox: 20, oy: 19, rows: ['www.', 'wWww', 'wWw.', 'www.'], pal: { w: '#dbe4ee', W: PAL.stoneLit } },
-          'rubber-chicken': { ox: 20, oy: 15, rows: ['.gr', '.gg', '.gg', 'ggg', '.g.', '.g.'], pal: { g: PAL.goldMid, r: PAL.red } },
-          'megaphone': { ox: 20, oy: 18, rows: ['..oo', '.oGo', 'ogGo', '.oGo', '..oo'], pal: { o: PAL.ink, g: PAL.goldLit, G: PAL.goldMid } },
-          'scepter': { ox: 19, oy: 12, rows: ['.pp.', 'pPPp', '.GG.', '..G.', '..G.', '..G.', '..G.', '..G.'], pal: { p: PAL.purple, P: '#e8d6ff', G: PAL.goldMid } }
+          'butter-knife': {
+            ox: 17, oy: 9,
+            rows: [
+              '...oo',
+              '..oSo',
+              '..oWo',
+              '.oWo.',
+              '.oHo.',
+              'oHo..',
+              '.o...'
+            ],
+            pal: { o: PAL.ink, S: '#e2e8f0', W: '#94a3b8', H: '#7c4d25' }
+          },
+          'chaos-bell': {
+            ox: 17, oy: 12,
+            rows: [
+              '..oo..',
+              '.oggo.',
+              '.oGgo.',
+              'oGGGG.',
+              'oGGGG.',
+              'oooooo',
+              '..oo..'
+            ],
+            pal: { o: PAL.ink, g: PAL.goldLit, G: PAL.goldMid }
+          },
+          'jeweled-scepter': {
+            ox: 18, oy: 9,
+            rows: [
+              '.oo.',
+              'oPPo',
+              'opPo',
+              '.GG.',
+              '.oG.',
+              '.oG.',
+              '.oG.',
+              '.oG.',
+              '.oo.'
+            ],
+            pal: { o: PAL.ink, p: PAL.purple, P: '#e8d6ff', G: PAL.goldMid }
+          }
         };
 
         function drawKingPixel(c, outfit, faceId, headId, propId, x, y, opts) {
@@ -6196,61 +6299,37 @@
           var cy = Math.round(y + bob + jump + (cringe > 0.35 ? 1 : 0));
           var cx = Math.round(x);
 
-          var eyeCol = (!blinkOpen || paused) ? PAL.skinSh : PAL.ink;
-          var mouthCol = (panicked || cringe > 0.35) ? PAL.ink : (happy || mood === 'royal' ? PAL.redDark : PAL.skinSh);
-
-          // Symmetrical cape behind torso for gilded outfit
-          if (outfit.id === 'gilded-cape') {
-            pxRect(c, cx + 3, cy + 18, 18, 8, PAL.ink);
-            pxRect(c, cx + 4, cy + 19, 16, 6, PAL.goldMid);
-          }
-
+          var outfitId = outfit && outfit.id ? outfit.id : 'none';
           var kingBaseSprite = getLoadedSprite('king', 'base');
           if (kingBaseSprite) {
             c.imageSmoothingEnabled = false;
             c.drawImage(kingBaseSprite, cx, cy, 24, 28);
           } else {
+            var eyeCol = (!blinkOpen || paused) ? PAL.skinSh : PAL.ink;
+            var mouthCol = (panicked || cringe > 0.35) ? PAL.ink : (happy || mood === 'royal' ? PAL.redDark : PAL.skinSh);
             drawSprite(c, KING_BASE_ROWS, {
               o: PAL.ink,
               s: PAL.skin,
               e: eyeCol,
               m: mouthCol,
-              T: outfit.color,
+              T: (outfit && outfit.color) || '#7d838d',
               B: PAL.woodDark
             }, cx, cy, false);
           }
 
-          // Strictly symmetrical blinking / panicked eyes (cols 9 & 14)
-          if (!blinkOpen || paused) {
-            pxRect(c, cx + 9, cy + 14, 1, 1, PAL.ink);
-            pxRect(c, cx + 14, cy + 14, 1, 1, PAL.ink);
-          } else if (panicked || cringe > 0.35) {
-            pxRect(c, cx + 9, cy + 13, 1, 2, PAL.ink);
-            pxRect(c, cx + 14, cy + 13, 1, 2, PAL.ink);
-          }
+          // Layered goose neck & outfit overlay
+          var outfitSp = KING_OUTFIT_SPRITES[outfitId];
+          if (outfitSp) drawSprite(c, outfitSp.rows, outfitSp.pal, cx + outfitSp.ox, cy + outfitSp.oy, false);
 
-          // Strictly symmetrical outfit trim accents
-          if (outfit.id === 'bathrobe') {
-            pxRect(c, cx + 8, cy + 23, 8, 1, PAL.white);
-          } else if (outfit.id === 'apron') {
-            pxRect(c, cx + 9, cy + 19, 6, 6, PAL.white);
-          } else if (outfit.id === 'forest-tunic') {
-            pxRect(c, cx + 8, cy + 23, 8, 1, PAL.goldMid);
-          } else if (outfit.id === 'crimson-robe' || outfit.id === 'plum-mantle' || outfit.id === 'gilded-cape') {
-            pxRect(c, cx + 6, cy + 18, 12, 1, PAL.white);
-            pxRect(c, cx + 9, cy + 18, 1, 1, PAL.ink);
-            pxRect(c, cx + 14, cy + 18, 1, 1, PAL.ink);
-          }
-
-          // Layered symmetrical facial hair
+          // Layered goose beak & face overlay
           var faceSp = KING_FACE_SPRITES[faceId];
           if (faceSp) drawSprite(c, faceSp.rows, faceSp.pal, cx + faceSp.ox, cy + faceSp.oy, false);
 
-          // Layered symmetrical headgear
-          var headSp = KING_HEAD_SPRITES[headId] || KING_HEAD_SPRITES['none'];
-          drawSprite(c, headSp.rows, headSp.pal, cx + headSp.ox, cy + headSp.oy, false);
+          // Layered goose headwear
+          var headSp = KING_HEAD_SPRITES[headId];
+          if (headSp) drawSprite(c, headSp.rows, headSp.pal, cx + headSp.ox, cy + headSp.oy, false);
 
-          // Treasury: The Second Crown stacked neatly atop current headwear
+          // Treasury: The Second Crown stacked cleanly atop the goose's head/headwear
           if (opts.secondCrown) {
             var scRows = [
               'o..oo..o',
@@ -6258,10 +6337,11 @@
               'oGGggGGo',
               'oooooooo'
             ];
-            drawSprite(c, scRows, { o: PAL.ink, g: PAL.goldLit, G: PAL.goldMid }, cx + 8, cy + Math.max(0, headSp.oy - 4), false);
+            var scTopY = headSp ? Math.min(headSp.oy - 4, -4) : -4;
+            drawSprite(c, scRows, { o: PAL.ink, g: PAL.goldLit, G: PAL.goldMid }, cx + 12, cy + scTopY, false);
           }
 
-          // Handheld prop at his side with tiny idle sway
+          // Wing prop beside the goose with subtle idle sway
           var propSp = KING_PROP_SPRITES[propId];
           if (propSp) {
             var pyOff = (!paused && Math.sin(t * 3.4) > 0.5) ? -1 : 0;
@@ -7449,13 +7529,61 @@
           var cv = document.createElement('canvas');
           cv.width = 24;
           cv.height = 28;
-          cv.className = 'ptk-thumb';
+          cv.className = slot === 'prop' ? 'ptk-thumb ptk-thumb-prop' : 'ptk-thumb';
           var tc = cv.getContext('2d');
           tc.imageSmoothingEnabled = false;
-          if (slot === 'outfit') drawKingPixel(tc, item, 'none', 'none', 'twig', 0, 0, { time: 0, blinkOpen: 1, mood: 'smug' });
-          else if (slot === 'head') drawKingPixel(tc, CONFIG.WARDROBE_CATALOG.outfit[0], 'none', item.id, 'none', 0, 0, { time: 0, blinkOpen: 1, mood: 'smug' });
-          else if (slot === 'face') drawKingPixel(tc, CONFIG.WARDROBE_CATALOG.outfit[0], item.id, 'none', 'none', 0, 0, { time: 0, blinkOpen: 1, mood: 'smug' });
-          else drawKingPixel(tc, CONFIG.WARDROBE_CATALOG.outfit[0], 'none', 'none', item.id, 0, 0, { time: 0, blinkOpen: 1, mood: 'smug' });
+          if (slot === 'prop') {
+            var propSp = KING_PROP_SPRITES[item.id];
+            if (propSp) {
+              var pw = propSp.rows[0].length;
+              var ph = propSp.rows.length;
+              var scale = 2;
+              var ox = Math.floor((24 - pw * scale) / 2);
+              var oy = Math.floor((28 - ph * scale) / 2);
+              for (var ry = 0; ry < ph; ry++) {
+                var row = propSp.rows[ry];
+                for (var rx = 0; rx < row.length; rx++) {
+                  var ch = row[rx];
+                  if (ch === '.' || ch === ' ') continue;
+                  var col = propSp.pal[ch];
+                  if (col) pxRect(tc, ox + rx * scale, oy + ry * scale, scale, scale, col);
+                }
+              }
+            } else {
+              drawKingPixel(tc, CONFIG.WARDROBE_CATALOG.outfit[0], 'none', 'none', 'none', 0, 0, { time: 0, blinkOpen: 1, mood: 'smug', paused: true });
+            }
+            return cv;
+          }
+          if (slot === 'outfit') drawKingPixel(tc, item, 'none', 'none', 'none', 0, 0, { time: 0, blinkOpen: 1, mood: 'smug', paused: true });
+          else if (slot === 'head') drawKingPixel(tc, CONFIG.WARDROBE_CATALOG.outfit[0], 'none', item.id, 'none', 0, 4, { time: 0, blinkOpen: 1, mood: 'smug', paused: true });
+          else if (slot === 'face') drawKingPixel(tc, CONFIG.WARDROBE_CATALOG.outfit[0], item.id, 'none', 'none', 0, 0, { time: 0, blinkOpen: 1, mood: 'smug', paused: true });
+          return cv;
+        }
+
+        function makeGoosePreviewCanvas() {
+          var buf = document.createElement('canvas');
+          buf.width = 24;
+          buf.height = 32;
+          var bc = buf.getContext('2d');
+          bc.imageSmoothingEnabled = false;
+          var outfit = getEquippedItem('outfit');
+          var hasHat = state.equipped.head && state.equipped.head !== 'none';
+          var hasSecond = hasTreasury('second-crown');
+          var yOff = hasSecond ? 7 : (hasHat ? 4 : 3);
+          drawKingPixel(bc, outfit, state.equipped.face, state.equipped.head, state.equipped.prop, 0, yOff, {
+            time: 0,
+            blinkOpen: 1,
+            mood: getAutoPersonality(),
+            paused: true,
+            secondCrown: hasSecond
+          });
+          var cv = document.createElement('canvas');
+          cv.width = 48;
+          cv.height = 56;
+          cv.className = 'ptk-goose-preview-canvas';
+          var tc = cv.getContext('2d');
+          tc.imageSmoothingEnabled = false;
+          tc.drawImage(buf, 0, 0, 24, 32, 0, 0, 48, 56);
           return cv;
         }
 
@@ -8760,6 +8888,26 @@
           } else if (activeShopTab === 'treasury') {
             renderTreasuryTab();
           } else {
+            // Live Goose King Preview card on a pedestal
+            var previewCard = document.createElement('div');
+            previewCard.className = 'ptk-goose-preview';
+            var pedestal = document.createElement('div');
+            pedestal.className = 'ptk-goose-pedestal';
+            pedestal.appendChild(makeGoosePreviewCanvas());
+            var pMeta = document.createElement('div');
+            pMeta.className = 'ptk-goose-preview-meta';
+            var pTitle = document.createElement('div');
+            pTitle.className = 'ptk-goose-preview-title';
+            pTitle.textContent = 'Goose King';
+            var pSub = document.createElement('div');
+            pSub.className = 'ptk-goose-preview-sub';
+            pSub.textContent = 'Customize your Royal Waterfowl';
+            pMeta.appendChild(pTitle);
+            pMeta.appendChild(pSub);
+            previewCard.appendChild(pedestal);
+            previewCard.appendChild(pMeta);
+            el.shopBody.appendChild(previewCard);
+
             if (countExtraOwnedItems() >= 2) {
               var shufHead = document.createElement('div');
               shufHead.className = 'ptk-section-head';
@@ -8784,7 +8932,7 @@
                 var tagCls = isEq ? 'ptk-tag-equipped' : (item.cost === 0 ? 'ptk-tag-starter' : (isOwned ? 'ptk-tag-owned' : 'ptk-tag-gold'));
                 var label = isEq ? 'Equipped' : (isOwned ? 'Equip' : 'Buy ' + item.cost + 'g');
                 var disabled = isEq || (!isOwned && state.gold < item.cost);
-                var sub = item.cost === 0 ? 'Free starter' : (isOwned ? 'Swap anytime (0g)' : item.cost + 'g \u00b7 Cosmetic');
+                var sub = item.flavor || (item.cost === 0 ? 'Free starter' : (isOwned ? 'Swap anytime (0g)' : item.cost + 'g \u00b7 Cosmetic'));
                 el.shopBody.appendChild(makeShopCard(
                   item.name, sub, label, disabled, isEq, tagText, tagCls,
                   makeWardrobeThumb(slot, item),
