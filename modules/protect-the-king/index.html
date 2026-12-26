@@ -17296,6 +17296,12 @@
               var wdx = Math.round(sx - dw * 0.5 - rec);
               var wdy = Math.round(sy - dh - 1);
               c.drawImage(towerSprite, wb.x, wb.y, wb.w, wb.h, wdx, wdy, dw, dh);
+            } else if (tower.type === 'ballista' && towerSpriteEntry.bounds) {
+              // Anchor lane Ballista sprites using trimmed non-transparent bounds so padded PNGs sit flush on BUF_GY
+              var bb = towerSpriteEntry.bounds;
+              var bdx = Math.round(sx - Math.floor(bb.w / 2) - rec);
+              var bdy = Math.round(sy - bb.h);
+              c.drawImage(towerSprite, bb.x, bb.y, bb.w, bb.h, bdx, bdy, bb.w, bb.h);
             } else {
               var sw = towerSprite.naturalWidth;
               var sh = towerSprite.naturalHeight;
