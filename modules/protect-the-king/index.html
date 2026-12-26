@@ -7644,10 +7644,10 @@
             4: './assets/towers/mortar-lvl4.png'
           },
           tar: {
-            1: './assets/towers/tar-lvl1.png',
-            2: './assets/towers/tar-lvl2.png',
-            3: './assets/towers/tar-lvl3.png',
-            4: './assets/towers/tar-lvl4.png'
+            1: './assets/towers/caustic_toad/caustic_toad_lv1.png',
+            2: './assets/towers/caustic_toad/caustic_toad_lv2.png',
+            3: './assets/towers/caustic_toad/caustic_toad_lv3.png',
+            4: './assets/towers/caustic_toad/caustic_toad_lv4.png'
           }
         };
         var WORLD_SPRITE_SOURCES = {
@@ -7689,12 +7689,22 @@
           projectileFrames: 4,
           maxSwoopBirds: 24
         };
+        var CAUSTIC_TOAD_SPRITE_META = {
+          idleFrames: 4,
+          attackFrames: 2,
+          projectileFrames: 4
+        };
         var TOWER_SPRITES = {};
         var WORLD_SPRITES = {};
         var SONGBIRD_SPRITES = {
           perchIdle: {},
           birdAmbient: {},
           birdAttack: {},
+          projectile: {}
+        };
+        var CAUSTIC_TOAD_SPRITES = {
+          idle: {},
+          attack: {},
           projectile: {}
         };
         var _boundsScratchCanvas = null;
@@ -7804,6 +7814,14 @@
             SONGBIRD_SPRITES.birdAttack[sbLvl] = loadSpriteEntry('./assets/towers/songbird_perch/animations/attack/songbird_lv' + sbLvl + '_attack_6f.png');
             SONGBIRD_SPRITES.projectile[sbLvl] = loadSpriteEntry('./assets/towers/songbird_perch/animations/attack/songbird_lv' + sbLvl + '_projectile_4f.png');
           }
+          CAUSTIC_TOAD_SPRITES.idle = {};
+          CAUSTIC_TOAD_SPRITES.attack = {};
+          CAUSTIC_TOAD_SPRITES.projectile = {};
+          for (var ctLvl = 1; ctLvl <= 4; ctLvl++) {
+            CAUSTIC_TOAD_SPRITES.idle[ctLvl] = loadSpriteEntry('./assets/towers/caustic_toad/caustic_toad_lv' + ctLvl + '_idle_4f.png');
+            CAUSTIC_TOAD_SPRITES.attack[ctLvl] = loadSpriteEntry('./assets/towers/caustic_toad/caustic_toad_lv' + ctLvl + '_attack_2f.png');
+            CAUSTIC_TOAD_SPRITES.projectile[ctLvl] = loadSpriteEntry('./assets/towers/caustic_toad/caustic_toad_lv' + ctLvl + '_projectile_4f.png');
+          }
         }
 
         function isSpriteEntryReady(entry) {
@@ -7830,6 +7848,14 @@
 
         function getLoadedSongbirdSpriteEntry(category, level) {
           var byCat = SONGBIRD_SPRITES[category];
+          if (!byCat) return null;
+          var lvl = Math.min(4, Math.max(1, Math.floor(level || 1)));
+          var entry = byCat[lvl];
+          return isSpriteEntryReady(entry) ? entry : null;
+        }
+
+        function getLoadedCausticToadSpriteEntry(category, level) {
+          var byCat = CAUSTIC_TOAD_SPRITES[category];
           if (!byCat) return null;
           var lvl = Math.min(4, Math.max(1, Math.floor(level || 1)));
           var entry = byCat[lvl];
@@ -12592,7 +12618,8 @@
           var slowVal = Math.min(getTarSlowCap(), spec.slow);
           var durVal = spec.duration + (gravyEff ? gravyEff.bonusDuration : 0);
           var effDps = Math.min(CONFIG.ranking.maxStatClamp, Math.max(1, cleanNum(spec.dps * (speedOverflowMult || 1))));
-          spawnParticles(startX, startY - 4, hasTreasury('gold-moat') ? '#f5c94c' : '#ff982b', 6, 'spark', 0.65);
+          var toadLvl = Math.min(4, Math.max(1, getRankVisualLevel(tower.rank || 1)));
+          spawnParticles(startX, startY - 4, hasTreasury('gold-moat') ? '#f5c94c' : '#84cc16', 6, 'spark', 0.65);
           state.projectiles.push({
             x: startX, y: startY,
             vx: (landX - startX) / ft,
@@ -12600,9 +12627,10 @@
             gravity: g,
             damage: Math.max(1, cleanNum(effDps * 0.8)),
             splashRadius: spec.radius,
-            color: hasTreasury('gold-moat') ? '#f5c94c' : '#20242c',
+            color: hasTreasury('gold-moat') ? '#f5c94c' : '#84cc16',
             style: 'tar',
             source: 'tar',
+            towerLvl: toadLvl,
             mutated50: (tower.rank || 1) >= 50,
             pierceLeft: 0,
             hitIds: [],
@@ -17532,6 +17560,51 @@
             var pdy = Math.round(sy - (slot.zone === 'wall' ? 1 : 0) - pBottom);
             c.imageSmoothingEnabled = false;
             c.drawImage(towerSprite, 0, 0, pfw, pfh, pdx, pdy, pfw, pfh);
+          } else if (tower.type === 'tar' && (towerSprite || getLoadedCausticToadSpriteEntry('idle', getRankVisualLevel(tower.rank || 1)) || getLoadedCausticToadSpriteEntry('attack', getRankVisualLevel(tower.rank || 1)))) {
+            // Grounded Caustic Toad: zero vertical bounce or recoil wobble, flush to BUF_GY with 1px #14161f outline
+            var toadLvl = Math.min(4, Math.max(1, getRankVisualLevel(tower.rank || 1)));
+            var toadSilenced = (tower.silenceTimer || 0) > 0;
+            var toadPaused = isSimPaused();
+            var toadAttackEntry = getLoadedCausticToadSpriteEntry('attack', toadLvl);
+            var toadIdleEntry = getLoadedCausticToadSpriteEntry('idle', toadLvl);
+            var toadStaticEntry = getLoadedTowerSpriteEntry('tar', toadLvl) || towerSpriteEntry;
+            var toadDrawEntry = null;
+            var toadFrameCount = 1;
+            var toadFrameIdx = 0;
+
+            if (!toadSilenced && tower.recoil > 0.15 && toadAttackEntry && toadAttackEntry.img) {
+              toadDrawEntry = toadAttackEntry;
+              toadFrameCount = CAUSTIC_TOAD_SPRITE_META.attackFrames;
+              toadFrameIdx = tower.recoil > 0.55 ? 0 : 1;
+            } else if (!toadSilenced && !toadPaused && toadIdleEntry && toadIdleEntry.img) {
+              toadDrawEntry = toadIdleEntry;
+              toadFrameCount = CAUSTIC_TOAD_SPRITE_META.idleFrames;
+              toadFrameIdx = Math.floor(anim.time * 4.5 + slotIdx * 1.7) % toadFrameCount;
+            } else if (toadStaticEntry && toadStaticEntry.img) {
+              toadDrawEntry = toadStaticEntry;
+              toadFrameCount = 1;
+              toadFrameIdx = 0;
+            } else if (toadIdleEntry && toadIdleEntry.img) {
+              toadDrawEntry = toadIdleEntry;
+              toadFrameCount = CAUSTIC_TOAD_SPRITE_META.idleFrames;
+              toadFrameIdx = 0;
+            } else if (toadAttackEntry && toadAttackEntry.img) {
+              toadDrawEntry = toadAttackEntry;
+              toadFrameCount = CAUSTIC_TOAD_SPRITE_META.attackFrames;
+              toadFrameIdx = 0;
+            }
+
+            if (toadDrawEntry && toadDrawEntry.img) {
+              var tfw = Math.max(1, Math.floor(toadDrawEntry.img.naturalWidth / toadFrameCount));
+              var tfh = Math.max(1, toadDrawEntry.img.naturalHeight);
+              var tSize = slot.zone === 'wall' ? 22 : 32;
+              var tBounds = toadDrawEntry.bounds || { x: 0, y: 0, w: tfw, h: tfh };
+              var tBottomRatio = Math.min(1, Math.max(0.5, (tBounds.y + tBounds.h) / tfh));
+              var tBottomPx = Math.round(tSize * tBottomRatio);
+              var tdx = Math.round(sx - tSize * 0.5);
+              var tdy = Math.round(sy - (slot.zone === 'wall' ? 1 : 0) - tBottomPx);
+              drawOutlinedSprite(c, toadDrawEntry.img, toadFrameIdx * tfw, 0, tfw, tfh, tdx, tdy, tSize, tSize, false);
+            }
           } else if (towerSprite) {
             c.imageSmoothingEnabled = false;
             if (slot.zone === 'wall' && towerSpriteEntry.bounds) {
@@ -17946,8 +18019,15 @@
                 pxRect(pxCtx, zx + bx, BUF_GY + (pop ? 0 : 1), 2, pop ? 2 : 1, goldMoat ? PAL.white : '#fde047');
               }
             } else {
-              pxRect(pxCtx, zx - zr + 1, BUF_GY + 2, zr * 2 - 2, 2, goldMoat ? PAL.goldMid : '#222630');
-              pxRect(pxCtx, zx - zr + 2, BUF_GY + 1, zr * 2 - 4, 1, goldMoat ? PAL.goldLit : PAL.amber);
+              pxRect(pxCtx, zx - zr + 1, BUF_GY + 2, zr * 2 - 2, 2, goldMoat ? PAL.goldMid : '#65a30d');
+              pxRect(pxCtx, zx - zr + 2, BUF_GY + 1, zr * 2 - 4, 1, goldMoat ? PAL.goldLit : '#84cc16');
+              if (!goldMoat) {
+                var acidPhase = Math.floor(anim.time * 6 + zx);
+                for (var acx = -zr + 3; acx <= zr - 4; acx += 6) {
+                  var acPop = ((acidPhase + acx) % 3 === 0);
+                  pxRect(pxCtx, zx + acx, BUF_GY + (acPop ? 0 : 1), 1, 1, acPop ? '#bef264' : '#a3e635');
+                }
+              }
             }
             if (chunkyGravy) {
               pxRect(pxCtx, zx - Math.floor(zr * 0.4), BUF_GY + 1, 2, 1, goldMoat ? PAL.white : PAL.goldMid);
@@ -18034,7 +18114,7 @@
                   (proj.style === 'arcane' ? PAL.purple :
                   (proj.style === 'frost' || proj.style === 'shard' ? '#7dd3fc' :
                   (proj.style === 'acid' ? '#86efac' :
-                  (proj.style === 'tar' ? PAL.amber : '#94a3b8'))));
+                  (proj.style === 'tar' ? (goldMoat ? '#f5c94c' : '#a3e635') : '#94a3b8'))));
                 pxCtx.save();
                 pxCtx.globalAlpha = 0.45;
                 pxRect(pxCtx, wxToPx(tr.x), wyToPx(tr.y), 1, 1, trCol);
@@ -18404,10 +18484,58 @@
                 pxRect(pxCtx, px - dirX, py - 1, 1, 1, '#bbf7d0');
               }
             } else if (proj.style === 'tar') {
-              // Pitch/tar glob (volcano-gold lava at R50+ or molten gold with Solid Gold Moat)
-              pxRect(pxCtx, px - 1, py - 1, 3, 3, PAL.ink);
-              pxRect(pxCtx, px, py, 2, 2, proj.mutated50 ? (goldMoat ? '#fef08a' : '#f97316') : (goldMoat ? PAL.goldMid : '#222630'));
-              pxRect(pxCtx, px - dirX, py - 1, 1, 1, proj.mutated50 ? '#fde047' : (goldMoat ? PAL.goldLit : PAL.amber));
+              // Animated 4-frame Caustic Toad saliva glob (with Solid Gold Moat aura & Rank 50+ volcano-gold/lime sparks)
+              var ctProjLvl = Math.min(4, Math.max(1, Math.floor(proj.towerLvl || 1)));
+              var ctProjEntry = getLoadedCausticToadSpriteEntry('projectile', ctProjLvl);
+              var cpxi = Math.round(px);
+              var cpyi = Math.round(py);
+              if (ctProjEntry && ctProjEntry.img) {
+                var cpw = Math.max(1, Math.floor(ctProjEntry.img.naturalWidth / CAUSTIC_TOAD_SPRITE_META.projectileFrames));
+                var cph = Math.max(1, ctProjEntry.img.naturalHeight);
+                var cpElapsed = Math.max(0, 2.5 - (proj.life || 0));
+                var cpFrame = Math.floor(cpElapsed * 7) % CAUSTIC_TOAD_SPRITE_META.projectileFrames;
+                var cpSize = proj.mutated50 ? 14 : 12;
+                var cpHalf = Math.floor(cpSize * 0.5);
+                // Subtle neon-lime/amber drip trail
+                var dtX = Math.round(cpxi - ux * 4);
+                var dtY = Math.round(cpyi - uy * 4);
+                pxRect(pxCtx, dtX, dtY, 2, 1, goldMoat ? '#f5c94c' : '#84cc16');
+                if (Math.floor(anim.time * 16 + cpxi) % 2 === 0) {
+                  pxRect(pxCtx, Math.round(cpxi - ux * 6), Math.round(cpyi - uy * 6) + 1, 1, 1, goldMoat ? '#fef08a' : PAL.amber);
+                }
+                if (goldMoat) {
+                  // Solid Gold Moat gleaming #f5c94c sparkle aura
+                  pxRect(pxCtx, cpxi - cpHalf, cpyi - 1, 1, 2, '#f5c94c');
+                  pxRect(pxCtx, cpxi + cpHalf, cpyi - 1, 1, 2, '#f5c94c');
+                  if (Math.floor(anim.time * 18 + cpxi) % 2 === 0) {
+                    pxRect(pxCtx, cpxi - cpHalf + 1, cpyi - cpHalf, 1, 1, '#fef08a');
+                    pxRect(pxCtx, cpxi + cpHalf - 1, cpyi + cpHalf, 1, 1, '#f5c94c');
+                  } else {
+                    pxRect(pxCtx, cpxi + cpHalf - 1, cpyi - cpHalf, 1, 1, '#fef08a');
+                    pxRect(pxCtx, cpxi - cpHalf + 1, cpyi + cpHalf, 1, 1, '#f5c94c');
+                  }
+                }
+                if (proj.mutated50) {
+                  // Rank 50+ Mutation: Extra bubbling volcano-gold/lime spark trail
+                  var vTailX = Math.round(cpxi - ux * 5);
+                  var vTailY = Math.round(cpyi - uy * 5);
+                  pxRect(pxCtx, vTailX - 1, vTailY, 3, 2, '#f59e0b');
+                  pxRect(pxCtx, vTailX, vTailY - 1, 2, 1, '#bef264');
+                  if (Math.floor(anim.time * 22 + cpxi) % 2 === 0) {
+                    pxRect(pxCtx, cpxi - cpHalf - 1, cpyi - cpHalf, 1, 1, '#fde047');
+                    pxRect(pxCtx, cpxi + cpHalf, cpyi - cpHalf + 1, 1, 1, '#a3e635');
+                  } else {
+                    pxRect(pxCtx, cpxi + cpHalf, cpyi - cpHalf, 1, 1, '#fde047');
+                    pxRect(pxCtx, cpxi - cpHalf - 1, cpyi + cpHalf - 1, 1, 1, '#f97316');
+                  }
+                }
+                drawOutlinedSprite(pxCtx, ctProjEntry.img, cpFrame * cpw, 0, cpw, cph, cpxi - cpHalf, cpyi - cpHalf, cpSize, cpSize, false);
+              } else {
+                // Procedural fallback: bubbling caustic glob (volcano-gold lava at R50+ or molten gold with Solid Gold Moat)
+                pxRect(pxCtx, cpxi - 1, cpyi - 1, 3, 3, PAL.ink);
+                pxRect(pxCtx, cpxi, cpyi, 2, 2, proj.mutated50 ? (goldMoat ? '#fef08a' : '#f97316') : (goldMoat ? PAL.goldMid : '#65a30d'));
+                pxRect(pxCtx, cpxi - dirX, cpyi - 1, 1, 1, proj.mutated50 ? '#fde047' : (goldMoat ? PAL.goldLit : '#bef264'));
+              }
             } else if (proj.style === 'pebble' || proj.style === 'stone') {
               // Stepped stone/pebble chunk (or shimmering diamond pebble)
               pxRect(pxCtx, px - 1, py - 1, 2, 2, proj.isDiamond ? '#38bdf8' : PAL.stoneMid);
