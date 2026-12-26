@@ -78,18 +78,32 @@ assets/
   - `P4` (*Chandelier Royalty*): Wide crown studded with blinking ruby (`#ef4444`), emerald (`#34d399`), and sapphire (`#38bdf8`) pixels.
   - `P5` (*Gravity-Defying Spire*): Tall swaying multi-segment golden spire rising into the twilight sky band.
   - `P6–P9` (*Orbiting Mini-Crowns*): Tall royal spire with `P - 4` tiny golden `5×3` mini-crowns orbiting smoothly in a 2.5D ellipse (back-half dimmed behind spire, front-half bright in front).
-  - `P10+` (*Cosmic Bread-Emperor*): Radiant soft-stepped gold/cyan pixel halo (no soft blur), diamond-tipped gold/cyan spire growing taller every `+5` prestiges, and orbiting mini-crowns + tiny yellow rubber ducks.
+  - `P10+` (*Cosmic Bread-Emperor*): Radiant soft-stepped gold/cyan pixel halo (no soft blur), twilight sky aurora, orbiting golden toast, diamond-tipped gold/cyan spire growing taller every `+5` prestiges, and orbiting mini-crowns + tiny yellow rubber ducks.
+  - **P1–P15+ Spectacle & Props (`CONFIG.prestigeRewards`):** `P2` crimson velvet balcony drapes & gold tassels, `P3` parapet Honk Choir backup geese, `P4` falling golden sky flecks, `P5` Keep rocket thrusters + exhaust puffs, `P6` translucent golden Satellite Echo-Goose, `P7` flipping front-gate lawn sign (`"NO SQUIRRELS"` / `"BRING GOLD"`), `P8` twin cyan/gold lane-piercing laser eye beams (`ZAP!`), `P9` parachuting yellow rubber ducks, `P12` glowing Hover-Throne & golden wings on Rank 25+ towers, `P15+` extra chaos orbitals per Prestige past P14.
   - **Speech Bubble Clamping:** `drawSpeechBubbleScreen()` offsets vertically for crown height and shifts cleanly beside tall spires when approaching the top viewport margin so text never overlaps crowns or clips off-screen.
 - **Infinite Rank & Multi-Rank UI Badges:** Tower, King Weapon, and Wall cards display compact-notation stats (`K`/`M`/`B`/`T`/`Qa`/`Qi`) and tier-colored rank badges (Wood `R1`, Bronze `R10`, Silver `R25`, Gold `R50`, Cyan `R100`, Cosmic `R200+`) alongside `x1`/`x10`/`x25`/`MAX` bulk buy and `★ Auto` AFK pinning controls.
-- **Royal Arsenal Projectiles (8 Distinct Pixel-Art Styles):**
+- **Royal Arsenal Projectiles (11 Distinct Pixel-Art Styles — 8 Core + 3 Secret Prestige):**
   - `butter-knife`: Spinning silver butter knife blade + flying yellow butter pat particles.
   - `honk-megaphone`: Expanding concentric golden sound rings + crisp floating `"HONK!"` text.
   - `bread-slingshot`: Tumbling pixel bread loaf exploding into toast crumbs on hit.
   - `chaos-bell`: Drifting golden pixel music notes + `"CLANG!"` AoE shockwave.
-  - `baguette-launcher`: Long flying pixel baguette trailing puff clouds and shattering into golden crust sparks.
+  - `baguette-launcher`: Long flying pixel baguette trailing puff clouds and shattering into golden crust sparks (triggers `TOASTED!` `+40%` burst on `inTar` enemies).
   - `plunger-crossbow`: Red rubber plunger with wooden handle that sticks visibly onto the enemy's head (`plungerTimer`).
-  - `rubber-duck-trebuchet`: Chunky bright yellow pixel rubber duck spinning end-over-end in a tall arc, detonating into confetti sparks + `"SQUEAK!"` text.
+  - `rubber-duck-trebuchet`: Chunky bright yellow pixel rubber duck spinning end-over-end in a tall arc, detonating into confetti sparks + `"SQUEAK!"` text (triggers `GLACIAL QUACK!` `+35%` AoE on chilled/frozen enemies).
   - `royal-rake`: Spinning garden rake bouncing across enemies, kicking up green grass tufts and occasionally popping `"PEACE WAS NEVER AN OPTION"`.
+  - `yeet-a-goose` (*Secret P2*, `???` silhouette until unlocked): Furious flapping smaller white goose piercing down the lane (`SLAP!` + white feather bursts).
+  - `orbital-toast` (*Secret P4*, `???` silhouette until unlocked): Thick vertical glowing golden sky toaster beam scorching the target cluster (`DING!`), leaving a brief charred toast ground patch (triggers `TOASTED!` on `inTar` enemies).
+  - `destiny-cart` (*Secret P6*, `???` silhouette until unlocked): Glittering golden grocery cart rolling along the entire road (`pierce: 99`, knockback + golden sparks), bowling over the wave like pins.
+- **Rank 50+ Absurd Tower Projectile Mutations (Purely Visual, Zero Math Change):**
+  - `archer`: Glowing golden feather-beam bolts with tiny sparkle trails.
+  - `mortar`: Giant flaming pixel bowling balls with 3 finger holes & fire trails (also triggers `GLACIAL QUACK!` on chilled/frozen enemies).
+  - `frost`: Tumbling miniature pixel refrigerators with freezer seams & frost puffs.
+  - `ballista`: Spinning wooden park benches with iron armrests.
+  - `alchemist`: Bright neon lime radioactive fizz clouds (`#84cc16`/`#bef264`).
+  - `tar`: Bubbling volcano-gold lava slicks (stacks cleanly with `Solid Gold Moat`).
+- **Clickable Sky Event Piñatas (`drawSkyEvents()`):** All 9 upper-sky Easter eggs (`planet`, `satellite`, `comet`, `ufo`, `rocket`, `goose`, `duck`, `bread`, `plunger`) emit a subtle pulsing `#ffe89a`/`#ffffff` sparkle glint and burst into rainbow/gold confetti on click/tap for `10×` wave gold + `10s` of `+30%` Haste + a Goose King quip.
+- **Procedural Comedy Enemies & Wanted Posters Bestiary (22 Total Enemies — 10 Core Squirrels + 8 Comedy Enemies + 4 Rotating Milestone Bosses):**
+  - Alongside the 10 core PNG-sheet squirrels below, 8 procedural pixel comedy enemies (`trenchcoat`, `skater`, `balloonist`, `bard`, `cart-rush`, `raccoon-tank`, `traitor-goose`, `drone`) and 4 rotating milestone bosses (`birdfeeder-mech`, `hoa-president`, `roomba-bear`, `biblically-accurate-squirrel`) render with crisp 1px `#14161f` outlines, dynamic `VS.` boss intros, and a twilight **Wanted Posters** Bestiary modal showing silhouettes (`???`) until sighted.
 - **Enemy Sprites (PNG Sheets + `ENEMY_SPRITES` Fallback — Left-Facing Squirrel Army, 10 types, 1px `#14161f` outlines):**
   - Preloaded via `ENEMY_SPRITE_SOURCES` from `./assets/enemies/idle/<file>` (single native-size frame) and `./assets/enemies/animations/<file>` (4-frame horizontal strip, left-to-right, exact native cell height & `4×` frame width; no extra transparent padding).
   - `drawEnemies()` renders the active strip frame (driven by `mob.bobPhase`) when moving and not frozen/stunned, `idle/` when stopped/frozen/stunned, `BURROW_MOUND_SPRITE` while `mob.burrowed === true`, and `ENEMY_SPRITES[mob.type]` if PNGs fail to load. Sprites are bottom-center anchored at `(wxToPx(mob.x), baseY)` with `imageSmoothingEnabled = false` and tinted cleanly via an offscreen `source-atop` scratch canvas (silhouette-only hit flash/chill/freeze/slow).

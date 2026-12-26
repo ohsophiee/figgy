@@ -1071,6 +1071,29 @@
         border-color: #252e44;
       }
 
+      .ptk-weapon-card.is-secret-locked {
+        opacity: 0.82;
+        background: #0a0e1d;
+        border-color: #2a2448;
+        border-style: dashed;
+      }
+
+      .ptk-weapon-card.is-secret-locked .ptk-weapon-name {
+        color: #a78bfa;
+        letter-spacing: 0.08em;
+      }
+
+      .ptk-weapon-card.is-secret-locked .ptk-weapon-icon {
+        background: #060914;
+        border-color: #362c5c;
+      }
+
+      .ptk-weapon-badge.is-prestige {
+        background: rgba(167, 139, 250, 0.16);
+        border: 1px solid rgba(167, 139, 250, 0.45);
+        color: #ddd6fe;
+      }
+
       .ptk-weapon-card.is-affordable-lock {
         opacity: 0.94;
         border-color: rgba(245, 201, 76, 0.55);
@@ -3795,7 +3818,21 @@
             minDelaySec: 28,
             maxDelaySec: 65,
             maxActive: 1,
-            firstDelaySec: 18
+            firstDelaySec: 18,
+            pinataWaveGoldMult: 10,
+            pinataHasteBonus: 0.30,
+            pinataHasteDurationSec: 10.0,
+            pinataQuips: {
+              planet: 'I just taxed an entire ringed planet. No regrets.',
+              satellite: 'That satellite was beaming unlicensed squirrel Wi-Fi!',
+              comet: 'Make a wish! I wished for more bread and faster towers.',
+              ufo: 'That UFO owed me bread money!',
+              rocket: 'Royal air-defense test: 10/10, zero paperwork filed.',
+              goose: 'My cosmic cousin dropped off a care package!',
+              duck: 'Sky duck down! Repeat, bath-time windfall secured!',
+              bread: 'Orbital sourdough! Still warm and legally mine!',
+              plunger: 'Who leaves a space plunger floating in my airspace?!'
+            }
           },
           palette: {
             ink: '#14161f',
@@ -4158,6 +4195,68 @@
               animStyle: 'royal-rake',
               flavor: 'Peace was never an option.',
               desc: 'Sweeping chaotic endgame garden rake that bounces across enemies, kicks up grass tufts & roars chaos.'
+            },
+            {
+              id: 'yeet-a-goose',
+              name: 'Yeet-a-Goose Cannon',
+              animTag: 'Flapping SLAP! Pierce',
+              requiresPrestige: 2,
+              unlockCost: 2200,
+              upgradeCosts: [1100, 1900, 3100],
+              baseDamage: 68,
+              baseCooldown: 1.02,
+              projectileSpeed: 375,
+              splashRadius: 0,
+              gravity: 22,
+              pierce: 4,
+              bounceCount: 0,
+              knockback: 11,
+              color: '#f8fafc',
+              animStyle: 'yeet-a-goose',
+              flavor: 'Unleashing smaller, angrier management downrange.',
+              desc: 'Launches furious flapping white geese down the lane slapping multiple enemies (SLAP! + feathers).'
+            },
+            {
+              id: 'orbital-toast',
+              name: 'Orbital Toast Satellite',
+              animTag: 'Sky Toaster Beam',
+              requiresPrestige: 4,
+              unlockCost: 4800,
+              upgradeCosts: [2200, 3800, 6200],
+              baseDamage: 92,
+              baseCooldown: 1.24,
+              projectileSpeed: 420,
+              splashRadius: 58,
+              gravity: 0,
+              pierce: 0,
+              bounceCount: 0,
+              knockback: 8,
+              orbitalBeam: true,
+              color: '#fbbf24',
+              animStyle: 'orbital-toast',
+              flavor: 'Dialed to setting 7: slightly charred, legally radiant.',
+              desc: 'Calls down a thick golden orbital toaster beam scorching the target cluster & leaving charred toast.'
+            },
+            {
+              id: 'destiny-cart',
+              name: 'Shopping Cart of Destiny',
+              animTag: 'Lane-Bowling Cart',
+              requiresPrestige: 6,
+              unlockCost: 9500,
+              upgradeCosts: [4200, 7400, 12000],
+              baseDamage: 120,
+              baseCooldown: 1.38,
+              projectileSpeed: 345,
+              splashRadius: 0,
+              gravity: 0,
+              pierce: 99,
+              bounceCount: 0,
+              knockback: 22,
+              groundRoll: true,
+              color: '#fde047',
+              animStyle: 'destiny-cart',
+              flavor: 'One squeaky wheel. Zero survivors.',
+              desc: 'Rolls a glittering golden grocery cart along the entire road (pierce 99 + knockback), bowling the wave like pins!'
             }
           ],
           walls: [
@@ -5914,17 +6013,26 @@
           }
         }
 
+        function getSkyEventScreenPos(ev, sy) {
+          var px = Math.max(2, Math.round(cam.scale * 0.9));
+          var baseX = Math.round(ev.x);
+          var baseY = Math.round((ev.mode === 'upper' ? ev.fy * sy : ev.yFixed) + ev.yOffset);
+          if (ev.type === 'ufo') baseY += Math.round(Math.sin(ev.age * 3.1 + ev.phase) * px);
+          else if (ev.type === 'duck') baseY += Math.round(Math.sin(ev.age * 2.4 + ev.phase) * (px * 0.7));
+          else if (ev.type === 'goose') baseY += Math.round(Math.sin(ev.age * 2.0 + ev.phase) * (px * 0.6));
+          var hitR = Math.max(22, (ev.halfW + 4) * px);
+          return { x: baseX, y: baseY, px: px, hitR: hitR };
+        }
+
         function drawSkyEvents(targetMode, sy) {
           if (!skyEvents.length) return;
-          var px = Math.max(2, Math.round(cam.scale * 0.9));
           for (var i = 0; i < skyEvents.length; i++) {
             var ev = skyEvents[i];
             if (ev.mode !== targetMode) continue;
-            var baseX = Math.round(ev.x);
-            var baseY = Math.round((ev.mode === 'upper' ? ev.fy * sy : ev.yFixed) + ev.yOffset);
-            if (ev.type === 'ufo') baseY += Math.round(Math.sin(ev.age * 3.1 + ev.phase) * px);
-            else if (ev.type === 'duck') baseY += Math.round(Math.sin(ev.age * 2.4 + ev.phase) * (px * 0.7));
-            else if (ev.type === 'goose') baseY += Math.round(Math.sin(ev.age * 2.0 + ev.phase) * (px * 0.6));
+            var pos = getSkyEventScreenPos(ev, sy);
+            var px = pos.px;
+            var baseX = pos.x;
+            var baseY = pos.y;
 
             var p = function (gx, gy, gw, gh, color) {
               var rx = ev.dir < 0 ? (-gx - gw) : gx;
@@ -6063,6 +6171,24 @@
               }
             }
 
+            // Subtle faint pulsing sparkle glint so observant players discover clickable sky piñatas
+            var glintPulse = 0.5 + 0.5 * Math.sin(ev.age * 5.2 + ev.phase);
+            if (glintPulse > 0.35) {
+              var gx = baseX + Math.round(Math.cos(ev.age * 1.8 + ev.phase) * (ev.halfW * 0.55) * px);
+              var gy = baseY - Math.round((3 + Math.sin(ev.age * 2.3 + ev.phase) * 2) * px);
+              var gs = Math.max(1, Math.round(px * 0.55));
+              ctx.globalAlpha = (glintPulse - 0.35) * 0.85;
+              ctx.fillStyle = '#ffe89a';
+              ctx.fillRect(gx, gy, gs, gs);
+              if (glintPulse > 0.72) {
+                ctx.fillStyle = PAL.white;
+                ctx.fillRect(gx - gs, gy, gs, gs);
+                ctx.fillRect(gx + gs, gy, gs, gs);
+                ctx.fillRect(gx, gy - gs, gs, gs);
+                ctx.fillRect(gx, gy + gs, gs, gs);
+              }
+            }
+
             ctx.restore();
           }
         }
@@ -6115,7 +6241,8 @@
             honkChoirCd: CONFIG.prestigeRewards.honkChoirIntervalSec,
             honkChoirBuffRemaining: 0,
             honkChoirFlapTimer: 0,
-            duckDropCd: CONFIG.prestigeRewards.duckDropIntervalSec
+            duckDropCd: CONFIG.prestigeRewards.duckDropIntervalSec,
+            skyPinataHasteRemaining: 0
           };
         }
         var combat = createCombatCounters();
@@ -6124,12 +6251,18 @@
         var prestigeFx = {
           goldRain: [],
           laserBeams: [],
-          parachuteDucks: []
+          parachuteDucks: [],
+          toastBeams: [],
+          toastPatches: [],
+          comboBursts: []
         };
         function resetPrestigeFx() {
           prestigeFx.goldRain.length = 0;
           prestigeFx.laserBeams.length = 0;
           prestigeFx.parachuteDucks.length = 0;
+          prestigeFx.toastBeams.length = 0;
+          prestigeFx.toastPatches.length = 0;
+          prestigeFx.comboBursts.length = 0;
         }
 
         // Static viewport transform (no zoom or pan)
@@ -6894,13 +7027,25 @@
           return null;
         }
 
-        function sanitizeKingWeapons(rawMap) {
+        function isKingWeaponPrestigeUnlocked(weaponOrId, prestigeOverride) {
+          var spec = typeof weaponOrId === 'string' ? KING_WEAPON_BY_ID[weaponOrId] : weaponOrId;
+          if (!spec) return false;
+          var req = spec.requiresPrestige || 0;
+          if (req <= 0) return true;
+          var pLvl = typeof prestigeOverride === 'number' ? prestigeOverride : getPrestigeLevel();
+          return pLvl >= req;
+        }
+
+        function sanitizeKingWeapons(rawMap, prestigeLevel) {
           var clean = { 'butter-knife': 1 };
+          var hasPLvl = typeof prestigeLevel === 'number' && Number.isFinite(prestigeLevel);
           if (rawMap && typeof rawMap === 'object') {
             var keys = Object.keys(rawMap);
             for (var i = 0; i < keys.length; i++) {
               var id = keys[i];
-              if (!KING_WEAPON_BY_ID[id]) continue;
+              var spec = KING_WEAPON_BY_ID[id];
+              if (!spec) continue;
+              if (hasPLvl && (spec.requiresPrestige || 0) > prestigeLevel) continue;
               var rank = Math.floor(clamp(rawMap[id], 0, CONFIG.ranking.maxRank, 0));
               if (rank >= 1) clean[id] = rank;
             }
@@ -6927,7 +7072,7 @@
           var defaultArch = getWaveArchetype(wave).id;
           var migratedWallHp = clamp(raw.wallHp, 0, maxHp, maxHp);
           var wasDefeated = Boolean(raw.gameOver) || migratedWallHp <= 0;
-          var kingWeapons = sanitizeKingWeapons(raw.kingWeapons);
+          var kingWeapons = sanitizeKingWeapons(raw.kingWeapons, prestigeLevel);
           var equippedKingWeapon = (typeof raw.equippedKingWeapon === 'string' && kingWeapons[raw.equippedKingWeapon] >= 1)
             ? raw.equippedKingWeapon
             : 'butter-knife';
@@ -7371,7 +7516,9 @@
           return rank >= 1 ? getRankVisualLevel(rank) : 0;
         }
         function getEquippedKingWeaponSpec() {
-          return KING_WEAPON_BY_ID[state.equippedKingWeapon] || CONFIG.kingArsenal[0];
+          var w = KING_WEAPON_BY_ID[state.equippedKingWeapon];
+          if (w && isKingWeaponPrestigeUnlocked(w)) return w;
+          return CONFIG.kingArsenal[0];
         }
         function getKingWeaponNextCost(weaponId) {
           var spec = KING_WEAPON_BY_ID[weaponId];
@@ -7515,6 +7662,7 @@
         function getFireRateMult() {
           var mult = state.activeBuff && state.activeBuff.remaining > 0 ? state.activeBuff.mult : 1;
           if (combat.hypemanBuffRemaining > 0) mult *= TREASURY_BY_ID['hired-hypeman'].fireRateMult;
+          if (combat.skyPinataHasteRemaining > 0) mult *= (1 + CONFIG.skyEvents.pinataHasteBonus);
           return mult;
         }
         function getEquippedItem(slot) {
@@ -7747,10 +7895,12 @@
         }
         function canAffordAnythingNew() {
           for (var kwi = 0; kwi < CONFIG.kingArsenal.length; kwi++) {
-            var kwId = CONFIG.kingArsenal[kwi].id;
+            var kwSpec = CONFIG.kingArsenal[kwi];
+            if (!isKingWeaponPrestigeUnlocked(kwSpec)) continue;
+            var kwId = kwSpec.id;
             var kwRank = getKingWeaponRank(kwId);
             if (kwRank <= 0) {
-              if (state.gold >= CONFIG.kingArsenal[kwi].unlockCost) return true;
+              if (state.gold >= kwSpec.unlockCost) return true;
             } else {
               var kwPlan = getBuyPlan(state.gold, getKingWeaponRankFirstCost(kwId, kwRank), CONFIG.ranking.costGrowth, buyQty);
               if (kwPlan.affordable) return true;
@@ -7860,6 +8010,9 @@
           else if (style === 'butter-knife') playTone(520, 320, 0.06, 'triangle', 0.03);
           else if (style === 'bread-slingshot') playTone(310, 180, 0.075, 'sine', 0.032);
           else if (style === 'royal-rake') playTone(460, 210, 0.11, 'sawtooth', 0.038);
+          else if (style === 'yeet-a-goose') playTone(420, 640, 0.12, 'sawtooth', 0.042);
+          else if (style === 'orbital-toast') playTone(760, 220, 0.20, 'triangle', 0.055);
+          else if (style === 'destiny-cart') playTone(560, 380, 0.14, 'square', 0.036);
           else if (style === 'arcane') playTone(620, 260, 0.13, 'sine', 0.045);
           else if (style === 'pebble') playTone(260, 140, 0.055, 'sine', 0.025);
           else playTone(340, 150, 0.07, 'triangle', 0.032);
@@ -7886,6 +8039,11 @@
           window.setTimeout(function () { playTone(523.25, 523.25, 0.14, 'triangle', 0.06); }, 100);
           window.setTimeout(function () { playTone(659.25, 659.25, 0.16, 'triangle', 0.065); }, 210);
           window.setTimeout(function () { playTone(783.99, 1046.5, 0.38, 'triangle', 0.075); }, 330);
+        }
+        function sfxPinataChime() {
+          playTone(587.33, 783.99, 0.09, 'sine', 0.048);
+          window.setTimeout(function () { playTone(880, 1174.66, 0.11, 'triangle', 0.05); }, 65);
+          window.setTimeout(function () { playTone(1174.66, 1567.98, 0.18, 'sine', 0.052); }, 135);
         }
 
         function addShake(amount) {
@@ -8332,6 +8490,12 @@
             var fcEff = getTalentEffect('flaming-croutons');
             if (fcEff) effectiveRaw *= fcEff.mainDmgMult;
           }
+          // Elemental Combo #2 — TOASTED!: baguette-launcher or orbital-toast hitting an enemy inTar deals +40% instant burst DMG
+          var triggeredToasted = false;
+          if (!o.isCombo && enemy.inTar && (style === 'baguette-launcher' || style === 'orbital-toast')) {
+            effectiveRaw *= 1.40;
+            triggeredToasted = true;
+          }
           if (source === 'main' && hasTreasury('diamond-pebbles') && heavyFlag) {
             effectiveRaw *= TREASURY_BY_ID['diamond-pebbles'].heavyDmgMult;
           }
@@ -8390,6 +8554,31 @@
           enemy.hp -= dmg;
           enemy.hitFlash = 0.14;
           spawnParticles(enemy.x, enemy.y - enemy.radius, o.isSuperCrit ? '#f472b6' : (color || '#f5d08a'), o.isSuperCrit ? 10 : (o.isCrit ? 7 : 4), o.isSuperCrit || style === 'arcane' || style === 'frost' || style === 'shard' || o.isDiamond ? 'spark' : 'dust');
+
+          if (triggeredToasted) {
+            spawnParticles(enemy.x, enemy.y - enemy.radius, '#f97316', 8, 'spark', 0.95);
+            spawnParticles(enemy.x, enemy.y - enemy.radius, '#fde047', 5, 'spark', 0.85);
+            if (!(enemy.toastedTextCd > 0)) {
+              enemy.toastedTextCd = 0.35;
+              addFloatText(enemy.x, enemy.y - enemy.radius * 2 - 20, 'TOASTED!', '#fb923c', false);
+            }
+          }
+
+          // Elemental Combo #1 — GLACIAL QUACK!: rubber-duck-trebuchet or mortar hitting a chilled/frozen enemy bursts +35% bonus AoE ice-duck confetti
+          var isChilledOrFrozen = (enemy.chillTimer || 0) > 0 || (enemy.freezeTimer || 0) > 0;
+          if (!o.isCombo && isChilledOrFrozen && (style === 'rubber-duck-trebuchet' || style === 'mortar') && !(enemy.glacialQuackCd > 0)) {
+            enemy.glacialQuackCd = 1.2;
+            ['#a5f3fc', '#fde047', '#38bdf8'].forEach(function (cc) {
+              spawnParticles(enemy.x, enemy.y - enemy.radius, cc, 4, 'firework', 0.9);
+            });
+            addFloatText(enemy.x, enemy.y - enemy.radius * 2 - 24, 'GLACIAL QUACK!', '#67e8f9', false);
+            prestigeFx.comboBursts.push({
+              x: enemy.x,
+              radius: 46,
+              dmg: Math.min(CONFIG.ranking.maxStatClamp, Math.max(1, cleanNum(dmg * 0.35))),
+              color: '#a5f3fc'
+            });
+          }
 
           // Party Balloon Squirrel: at <= 50% HP, balloons pop and it drops to ground with PLOP! + 0.8s stun
           if (enemy.type === 'balloonist' && enemy.hp > 0 && !enemy.poppedBalloon && enemy.hp <= enemy.maxHp * 0.5) {
@@ -8528,16 +8717,82 @@
             if (Math.random() < 0.28) {
               addFloatText(startX + 34, startY - 16, 'PEACE WAS NEVER AN OPTION', '#ffe89a', false);
             }
+          } else if (spec.animStyle === 'yeet-a-goose') {
+            spawnParticles(startX + 8, startY, '#f8fafc', 6, 'splinter', 0.75);
+            addFloatText(startX + 20, startY - 12, 'YEET!', '#f8fafc', false);
+          } else if (spec.animStyle === 'orbital-toast') {
+            spawnParticles(startX + 6, startY - 6, '#fde047', 6, 'spark', 0.75);
+            addShake(2.6);
+          } else if (spec.animStyle === 'destiny-cart') {
+            spawnParticles(CONFIG.world.wallFrontX + 8, CONFIG.world.groundY - 8, '#fde047', 8, 'spark', 0.85);
+            if (Math.random() < 0.35) {
+              addFloatText(CONFIG.world.wallFrontX + 32, CONFIG.world.groundY - 26, 'CLEANUP ON AISLE 1!', '#fde047', false);
+            }
+            addShake(2.0);
           }
           if (hasDiamond) {
             spawnParticles(startX + 4, startY, '#7dd3fc', 3, 'spark', 0.6);
           }
 
+          // Secret P4 Weapon: Orbital Toast Satellite calls down a thick golden sky toaster beam onto the target cluster
+          if (spec.orbitalBeam) {
+            var beamX = clamp(target.x, CONFIG.world.wallFrontX + 18, getActiveLaneWidth() - 16, target.x);
+            var beamSplash = stats.splashRadius || 58;
+            if (prestigeFx.toastBeams.length >= 6) prestigeFx.toastBeams.shift();
+            prestigeFx.toastBeams.push({ x: beamX, radius: beamSplash, life: 0.42, maxLife: 0.42, isEcho: false });
+            if (prestigeFx.toastPatches.length >= 8) prestigeFx.toastPatches.shift();
+            prestigeFx.toastPatches.push({ x: beamX, radius: Math.round(beamSplash * 0.65), life: 3.2, maxLife: 3.2 });
+            spawnParticles(beamX, CONFIG.world.groundY - 12, '#fde047', 12, 'spark', 1.0);
+            spawnParticles(beamX, CONFIG.world.groundY - 6, '#f97316', 8, 'smoke', 0.85);
+            addFloatText(beamX, CONFIG.world.groundY - 34, 'DING!', '#fde047', false);
+            for (var obi = state.enemies.length - 1; obi >= 0; obi--) {
+              var oen = state.enemies[obi];
+              if (Math.abs(oen.x - beamX) <= beamSplash) {
+                var oHitOpts = {
+                  knockback: oen === target ? (spec.knockback || 8) : (spec.knockback || 8) * 0.4,
+                  armorPierce: 0,
+                  heavyBonus: 1,
+                  isCrit: oen === target && isCrit,
+                  isSuperCrit: oen === target && isSuperCrit,
+                  isDiamond: hasDiamond,
+                  quackStun: oen === target && stats.stunChance > 0
+                };
+                if (damageEnemy(oen, baseDmg * (oen === target ? 1 : 0.82), '#fbbf24', 'orbital-toast', 'main', oHitOpts)) {
+                  state.enemies.splice(obi, 1);
+                }
+              }
+            }
+            if (isCrit || isSuperCrit) {
+              triggerPrestigeLaserEyes(baseDmg, isSuperCrit);
+            }
+            // P6 Echo-Goose fires a smaller 35% DMG golden echo beam slightly offset
+            if (hasPrestigePerk(6)) {
+              var echoBeamX = clamp(beamX + 18, CONFIG.world.wallFrontX + 18, getActiveLaneWidth() - 16, beamX);
+              var echoBeamDmg = Math.min(CONFIG.ranking.maxStatClamp, Math.max(1, cleanNum(baseDmg * CONFIG.prestigeRewards.echoGooseDmgMult)));
+              var echoBeamRad = Math.max(24, Math.round(beamSplash * 0.65));
+              prestigeFx.toastBeams.push({ x: echoBeamX, radius: echoBeamRad, life: 0.30, maxLife: 0.30, isEcho: true });
+              for (var ebi = state.enemies.length - 1; ebi >= 0; ebi--) {
+                var eben = state.enemies[ebi];
+                if (Math.abs(eben.x - echoBeamX) <= echoBeamRad) {
+                  if (damageEnemy(eben, echoBeamDmg, '#fde047', 'orbital-toast', 'main', { isDiamond: hasDiamond })) {
+                    state.enemies.splice(ebi, 1);
+                  }
+                }
+              }
+            }
+            sfxShoot(spec.animStyle);
+            return;
+          }
+
           var projColor = hasDiamond ? '#7dd3fc' : spec.color;
+          var projStartX = spec.groundRoll ? (CONFIG.world.wallFrontX + 4) : startX;
+          var projStartY = spec.groundRoll ? (CONFIG.world.groundY - 10) : startY;
+          var projVx = spec.groundRoll ? speed : ((dx / dist) * speed);
+          var projVy = spec.groundRoll ? 0 : vy;
           state.projectiles.push({
-            x: startX, y: startY,
-            vx: (dx / dist) * speed,
-            vy: vy,
+            x: projStartX, y: projStartY,
+            vx: projVx,
+            vy: projVy,
             gravity: gravity,
             damage: baseDmg,
             splashRadius: stats.splashRadius,
@@ -8565,7 +8820,7 @@
             spin: 0,
             trail: [],
             tarSpec: null,
-            life: 4.0
+            life: spec.groundRoll ? 4.5 : 4.0
           });
 
           // P6: Satellite Echo-Goose fires a smaller 35% DMG golden echo copy of every King shot
@@ -8740,6 +8995,7 @@
               color: '#dbeafe',
               style: 'arrow',
               source: 'arrow',
+              mutated50: (tower.rank || 1) >= 50,
               pierceLeft: 0,
               hitIds: [],
               knockback: 0,
@@ -8784,6 +9040,7 @@
             color: hasTreasury('gold-moat') ? '#f5c94c' : '#20242c',
             style: 'tar',
             source: 'tar',
+            mutated50: (tower.rank || 1) >= 50,
             pierceLeft: 0,
             hitIds: [],
             knockback: 0,
@@ -8795,7 +9052,7 @@
             isDiamond: false,
             spin: 0,
             trail: [],
-            tarSpec: { slow: slowVal, dps: effDps, radius: spec.radius, duration: durVal },
+            tarSpec: { slow: slowVal, dps: effDps, radius: spec.radius, duration: durVal, mutated50: (tower.rank || 1) >= 50 },
             life: 2.5
           });
         }
@@ -8822,6 +9079,7 @@
               color: '#fb923c',
               style: 'mortar',
               source: 'mortar',
+              mutated50: Boolean(parentProj.mutated50),
               isBomblet: true,
               extraBomblets: 0,
               pierceLeft: 0,
@@ -8875,6 +9133,7 @@
             color: '#f59e0b',
             style: 'mortar',
             source: 'mortar',
+            mutated50: (tower.rank || 1) >= 50,
             isBomblet: false,
             extraBomblets: spec.extraBomblets || 0,
             pierceLeft: 0,
@@ -8929,6 +9188,7 @@
             color: freezeDur ? '#e0f2fe' : '#67e8f9',
             style: 'frost',
             source: 'frost',
+            mutated50: (tower.rank || 1) >= 50,
             pierceLeft: 0,
             piercedCount: 0,
             hitIds: [],
@@ -9027,6 +9287,7 @@
               color: '#4ade80',
               style: 'acid',
               source: 'alchemist',
+              mutated50: (tower.rank || 1) >= 50,
               pierceLeft: 0,
               piercedCount: 0,
               hitIds: [],
@@ -9097,6 +9358,7 @@
             color: isRail ? '#f5c94c' : (tower.branch === 'b' ? '#fde047' : '#cbd5e1'),
             style: 'bolt',
             source: 'ballista',
+            mutated50: (tower.rank || 1) >= 50,
             pierceLeft: Math.max(0, pierceCount - 1),
             piercedCount: 0,
             hitIds: [],
@@ -9243,6 +9505,17 @@
           if (combat.hypemanNoteTimer > 0) combat.hypemanNoteTimer = Math.max(0, combat.hypemanNoteTimer - dt);
           if (combat.honkChoirBuffRemaining > 0) combat.honkChoirBuffRemaining = Math.max(0, combat.honkChoirBuffRemaining - dt);
           if (combat.honkChoirFlapTimer > 0) combat.honkChoirFlapTimer = Math.max(0, combat.honkChoirFlapTimer - dt);
+          if (combat.skyPinataHasteRemaining > 0) combat.skyPinataHasteRemaining = Math.max(0, combat.skyPinataHasteRemaining - dt);
+
+          // Tick transient Orbital Toast Satellite beams & charred toast patches
+          for (var tbi = prestigeFx.toastBeams.length - 1; tbi >= 0; tbi--) {
+            prestigeFx.toastBeams[tbi].life -= dt;
+            if (prestigeFx.toastBeams[tbi].life <= 0) prestigeFx.toastBeams.splice(tbi, 1);
+          }
+          for (var tpi = prestigeFx.toastPatches.length - 1; tpi >= 0; tpi--) {
+            prestigeFx.toastPatches[tpi].life -= dt;
+            if (prestigeFx.toastPatches[tpi].life <= 0) prestigeFx.toastPatches.splice(tpi, 1);
+          }
 
           // P4+: Gentle falling golden confetti / breadcrumb flecks across the twilight sky (transient & capped)
           if (hasPrestigePerk(4)) {
@@ -9385,6 +9658,8 @@
           for (var ei = state.enemies.length - 1; ei >= 0; ei--) {
             var en = state.enemies[ei];
             var enSpec = CONFIG.enemies[en.type] || CONFIG.enemies.footman;
+            if (en.glacialQuackCd > 0) en.glacialQuackCd = Math.max(0, en.glacialQuackCd - dt);
+            if (en.toastedTextCd > 0) en.toastedTextCd = Math.max(0, en.toastedTextCd - dt);
             en.inTar = false;
             // Roomba-Riding Bear Cub vacuums/deletes any ground tar puddle it rolls across!
             if (enSpec.slurpsTar && state.tarZones.length > 0) {
@@ -9668,11 +9943,28 @@
             proj.x += proj.vx * dt;
             proj.y += proj.vy * dt;
             proj.vy += proj.gravity * dt;
-            if (proj.style === 'spoon' || proj.style === 'butter-knife' || proj.style === 'bread-slingshot' || proj.style === 'rubber-duck-trebuchet' || proj.style === 'royal-rake') {
-              proj.spin = (proj.spin || 0) + dt * (proj.style === 'butter-knife' || proj.style === 'royal-rake' ? 20 : 14);
+            if (proj.style === 'spoon' || proj.style === 'butter-knife' || proj.style === 'bread-slingshot' || proj.style === 'rubber-duck-trebuchet' || proj.style === 'royal-rake' || (proj.mutated50 && (proj.style === 'frost' || proj.style === 'bolt'))) {
+              proj.spin = (proj.spin || 0) + dt * (proj.style === 'butter-knife' || proj.style === 'royal-rake' || (proj.mutated50 && proj.style === 'bolt') ? 20 : 14);
             }
             if (proj.style === 'honk-megaphone') {
               proj.spin = (proj.spin || 0) + dt * 10;
+            }
+            if (proj.style === 'yeet-a-goose' && Math.random() < dt * 18) {
+              spawnParticles(proj.x - 3, proj.y, '#f8fafc', 1, 'splinter', 0.35);
+            }
+            if (proj.style === 'destiny-cart' && Math.random() < dt * 26) {
+              spawnParticles(proj.x - 4, proj.y + 4, '#fde047', 1, 'spark', 0.45);
+            }
+            if (proj.mutated50) {
+              if (proj.style === 'arrow' && Math.random() < dt * 22) {
+                spawnParticles(proj.x, proj.y, '#fde047', 1, 'spark', 0.3);
+              } else if (proj.style === 'mortar' && Math.random() < dt * 24) {
+                spawnParticles(proj.x, proj.y, '#f97316', 1, 'spark', 0.45);
+              } else if (proj.style === 'frost' && Math.random() < dt * 14) {
+                spawnParticles(proj.x, proj.y, '#e0f2fe', 1, 'spark', 0.35);
+              } else if (proj.style === 'acid' && Math.random() < dt * 18) {
+                spawnParticles(proj.x, proj.y, '#a3e635', 1, 'spark', 0.35);
+              }
             }
             if (proj.style === 'butter-knife' && Math.random() < dt * 16) {
               spawnParticles(proj.x, proj.y, '#fde047', 1, 'spark', 0.35);
@@ -9696,10 +9988,11 @@
                 radius: ts.radius,
                 slow: ts.slow,
                 dps: ts.dps,
-                remaining: ts.duration
+                remaining: ts.duration,
+                mutated50: Boolean(ts.mutated50 || proj.mutated50)
               });
-              spawnParticles(proj.x, CONFIG.world.groundY - 3, hasTreasury('gold-moat') ? '#f5c94c' : '#1d222b', 12, 'smoke', 0.65);
-              spawnParticles(proj.x, CONFIG.world.groundY - 3, hasTreasury('gold-moat') ? '#ffe89a' : '#f59e0b', 6, 'spark', 0.7);
+              spawnParticles(proj.x, CONFIG.world.groundY - 3, (proj.mutated50 || hasTreasury('gold-moat')) ? '#f5c94c' : '#1d222b', 12, 'smoke', 0.65);
+              spawnParticles(proj.x, CONFIG.world.groundY - 3, proj.mutated50 ? '#f97316' : (hasTreasury('gold-moat') ? '#ffe89a' : '#f59e0b'), 6, 'spark', 0.7);
               for (var ti = state.enemies.length - 1; ti >= 0; ti--) {
                 var tMob = state.enemies[ti];
                 if (!tMob.flying && !tMob.burrowed && !(tMob.moveStyle === 'hop' && (tMob.hopY || 0) > 2) && Math.abs(tMob.x - proj.x) <= ts.radius) {
@@ -9840,6 +10133,12 @@
                       spawnParticles(hitX, hitY, '#fde047', 6, 'splinter', 0.8);
                     } else if (proj.style === 'plunger-crossbow') {
                       spawnParticles(hitX, hitY, '#e05a4f', 5, 'spark', 0.7);
+                    } else if (proj.style === 'yeet-a-goose') {
+                      spawnParticles(hitX, hitY, '#f8fafc', 7, 'splinter', 0.85);
+                      addFloatText(hitX, hitY - 12, 'SLAP!', '#f8fafc', false);
+                    } else if (proj.style === 'destiny-cart') {
+                      spawnParticles(hitX, hitY, '#fde047', 7, 'spark', 0.9);
+                      spawnParticles(hitX, hitY, '#f97316', 4, 'spark', 0.8);
                     }
                     var hitOptsSingle = {
                       knockback: proj.knockback,
@@ -10028,6 +10327,19 @@
               }
             }
             if (remove) state.projectiles.splice(pr, 1);
+          }
+
+          // Resolve queued Elemental Combo AoE bursts safely outside projectile/enemy loops
+          while (prestigeFx.comboBursts.length > 0) {
+            var cb = prestigeFx.comboBursts.shift();
+            for (var cbi = state.enemies.length - 1; cbi >= 0; cbi--) {
+              var cben = state.enemies[cbi];
+              if (Math.abs(cben.x - cb.x) <= cb.radius) {
+                if (damageEnemy(cben, cb.dmg, cb.color || '#a5f3fc', 'combo', 'combo', { isCombo: true })) {
+                  state.enemies.splice(cbi, 1);
+                }
+              }
+            }
           }
 
           var wallArmor = getWallSpec().armor;
@@ -11487,6 +11799,38 @@
               pxRect(c, wx + 9, ry + 2, 1, 1, PAL.white);
               if (atkActive) {
                 pxRect(c, wx + 10, ry - 3 + phase, 2, 2, '#4ade80');
+              }
+            } else if (wType === 'yeet-a-goose') {
+              // Chunky brass goose-launcher tube with a furious mini-goose peeking out
+              var gx = wx - (atkActive ? 2 : 0);
+              pxRect(c, gx - 1, wy - 1, 10, 5, PAL.ink);
+              pxRect(c, gx, wy, 8, 3, PAL.goldDark);
+              pxRect(c, gx + 1, wy, 6, 1, PAL.goldMid);
+              if (!atkActive || phase === 0) {
+                pxRect(c, gx + 8, wy - 2, 4, 4, PAL.ink);
+                pxRect(c, gx + 9, wy - 1, 2, 2, PAL.white);
+                pxRect(c, gx + 11, wy, 2, 1, PAL.flame);
+              }
+            } else if (wType === 'orbital-toast') {
+              // Glowing golden satellite remote with blinking antenna above beak
+              var oy = wy - (atkActive ? 3 : 1);
+              pxRect(c, wx, oy, 5, 6, PAL.ink);
+              pxRect(c, wx + 1, oy + 1, 3, 4, PAL.goldMid);
+              pxRect(c, wx + 2, oy - 3, 1, 3, PAL.stoneHi);
+              pxRect(c, wx + 2, oy - 4, 1, 1, atkActive ? '#fef08a' : '#f97316');
+              if (atkActive) {
+                pxRect(c, wx + 1, oy - 6 + phase, 3, 1, '#fde047');
+              }
+            } else if (wType === 'destiny-cart') {
+              // Mini golden shopping cart handlebar & sparkling basket glint
+              var dcx = wx + (atkActive ? 2 : 0);
+              pxRect(c, dcx - 1, wy - 2, 9, 6, PAL.ink);
+              pxRect(c, dcx, wy - 1, 7, 4, PAL.goldMid);
+              pxRect(c, dcx + 1, wy, 5, 2, '#fef08a');
+              pxRect(c, dcx, wy + 4, 2, 2, PAL.ink);
+              pxRect(c, dcx + 5, wy + 4, 2, 2, PAL.ink);
+              if (atkActive) {
+                pxRect(c, dcx + 8, wy - 2 + phase, 2, 2, '#fde047');
               }
             }
           }
@@ -13081,20 +13425,49 @@
           drawKingInKeep(pxCtx);
           drawKeepFrontArch(pxCtx);
 
-          // Pixel tar zones on ground (gleaming gold with Solid Gold Moat)
+          // Pixel tar zones on ground (gleaming gold with Solid Gold Moat; bubbling volcano-gold lava at Rank 50+)
           var goldMoat = hasTreasury('gold-moat');
           var chunkyGravy = hasTalent('chunky-gravy');
           state.tarZones.forEach(function (zone) {
             var zx = wxToPx(zone.x);
             var zr = Math.max(8, Math.round(zone.radius * WORLD_TO_PX));
+            var isLava50 = Boolean(zone.mutated50);
             pxRect(pxCtx, zx - zr, BUF_GY + 1, zr * 2, 4, PAL.ink);
-            pxRect(pxCtx, zx - zr + 1, BUF_GY + 2, zr * 2 - 2, 2, goldMoat ? PAL.goldMid : '#222630');
-            pxRect(pxCtx, zx - zr + 2, BUF_GY + 1, zr * 2 - 4, 1, goldMoat ? PAL.goldLit : PAL.amber);
+            if (isLava50) {
+              pxRect(pxCtx, zx - zr + 1, BUF_GY + 2, zr * 2 - 2, 2, goldMoat ? '#f59e0b' : '#dc2626');
+              pxRect(pxCtx, zx - zr + 2, BUF_GY + 1, zr * 2 - 4, 1, goldMoat ? '#fef08a' : '#f97316');
+              var bPhase = Math.floor(anim.time * 8 + zx);
+              for (var bx = -zr + 3; bx <= zr - 4; bx += 6) {
+                var pop = ((bPhase + bx) % 3 === 0);
+                pxRect(pxCtx, zx + bx, BUF_GY + (pop ? 0 : 1), 2, pop ? 2 : 1, goldMoat ? PAL.white : '#fde047');
+              }
+            } else {
+              pxRect(pxCtx, zx - zr + 1, BUF_GY + 2, zr * 2 - 2, 2, goldMoat ? PAL.goldMid : '#222630');
+              pxRect(pxCtx, zx - zr + 2, BUF_GY + 1, zr * 2 - 4, 1, goldMoat ? PAL.goldLit : PAL.amber);
+            }
             if (chunkyGravy) {
               pxRect(pxCtx, zx - Math.floor(zr * 0.4), BUF_GY + 1, 2, 1, goldMoat ? PAL.white : PAL.goldMid);
               pxRect(pxCtx, zx + Math.floor(zr * 0.3), BUF_GY + 2, 2, 1, goldMoat ? PAL.goldDark : PAL.woodMid);
             }
           });
+
+          // Brief charred toast ground patches left by Orbital Toast Satellite
+          if (prestigeFx.toastPatches.length > 0) {
+            for (var tpi = 0; tpi < prestigeFx.toastPatches.length; tpi++) {
+              var tp = prestigeFx.toastPatches[tpi];
+              var tpx = wxToPx(tp.x);
+              var tpr = Math.max(7, Math.round(tp.radius * WORLD_TO_PX));
+              pxCtx.save();
+              pxCtx.globalAlpha = Math.min(0.9, (tp.life / Math.max(0.01, tp.maxLife)) * 1.4);
+              pxRect(pxCtx, tpx - tpr, BUF_GY + 1, tpr * 2, 3, '#291a10');
+              pxRect(pxCtx, tpx - tpr + 2, BUF_GY + 1, tpr * 2 - 4, 1, '#92400e');
+              if (Math.floor(anim.time * 10 + tpi) % 2 === 0) {
+                pxRect(pxCtx, tpx - Math.floor(tpr * 0.4), BUF_GY, 1, 1, '#f97316');
+                pxRect(pxCtx, tpx + Math.floor(tpr * 0.3), BUF_GY, 1, 1, '#fde047');
+              }
+              pxCtx.restore();
+            }
+          }
 
           // Lane Outpost slots drawn BEFORE enemies so enemies march cleanly in front of tower bases
           drawTowerSlotsByZone(pxCtx, 'lane');
@@ -13232,6 +13605,34 @@
                 pxRect(pxCtx, px - 3, py + 2, 7, 3, PAL.ink);
                 pxRect(pxCtx, px - 2, py + 3, 5, 1, PAL.stoneHi);
               }
+            } else if (proj.style === 'yeet-a-goose') {
+              // Furious smaller white goose flapping down the lane
+              var flapUp = Math.floor(anim.time * 18 + px) % 2 === 0;
+              pxRect(pxCtx, px - 4, py - 2, 8, 5, PAL.ink);
+              pxRect(pxCtx, px - 3, py - 1, 6, 3, PAL.white);
+              pxRect(pxCtx, px + 2, py - 4, 4, 4, PAL.ink);
+              pxRect(pxCtx, px + 3, py - 3, 2, 2, PAL.white);
+              pxRect(pxCtx, px + 5, py - 2, 3, 2, PAL.flame);
+              pxRect(pxCtx, px + 4, py - 3, 1, 1, PAL.ink);
+              if (flapUp) {
+                pxRect(pxCtx, px - 2, py - 5, 4, 3, '#e2e8f0');
+              } else {
+                pxRect(pxCtx, px - 2, py + 2, 4, 3, '#e2e8f0');
+              }
+            } else if (proj.style === 'destiny-cart') {
+              // Glittering golden grocery cart rolling along the road
+              var cPhase = Math.floor(anim.time * 18) % 2;
+              pxRect(pxCtx, px - 7, py - 5, 13, 8, PAL.ink);
+              pxRect(pxCtx, px - 6, py - 4, 11, 6, PAL.goldMid);
+              pxRect(pxCtx, px - 5, py - 3, 2, 4, '#fef08a');
+              pxRect(pxCtx, px - 1, py - 3, 2, 4, '#fef08a');
+              pxRect(pxCtx, px + 3, py - 3, 2, 4, '#fef08a');
+              pxRect(pxCtx, px - 9, py - 6, 3, 2, PAL.flame);
+              // Rolling wheels
+              pxRect(pxCtx, px - 5, py + 3, 3, 3, PAL.ink);
+              pxRect(pxCtx, px + 2, py + 3, 3, 3, PAL.ink);
+              pxRect(pxCtx, px - 4, py + 4, 1, 1, cPhase === 0 ? PAL.white : PAL.goldLit);
+              pxRect(pxCtx, px + 3, py + 4, 1, 1, cPhase === 0 ? PAL.goldLit : PAL.white);
             } else if (proj.style === 'spoon') {
               var sf = Math.floor(proj.spin || 0) % 2;
               if (sf === 0) {
@@ -13247,60 +13648,136 @@
               pxRect(pxCtx, px - 2, py - 2, 2, 1, PAL.flame);
               pxRect(pxCtx, px, py - 2, 1, 1, PAL.goldLit);
             } else if (proj.style === 'mortar') {
-              // Dark iron cannonball with glowing orange fuse spark
-              pxRect(pxCtx, px - 2, py - 2, 4, 4, PAL.ink);
-              pxRect(pxCtx, px - 1, py - 1, 2, 2, PAL.ironDark);
-              pxRect(pxCtx, px - 1, py - 1, 1, 1, PAL.ironLit);
-              pxRect(pxCtx, px - dirX, py - 3, 1, 1, PAL.flame);
-              if (Math.floor(anim.time * 16 + px) % 2 === 0) {
-                pxRect(pxCtx, px - dirX * 2, py - 3, 1, 1, PAL.goldLit);
+              if (proj.mutated50) {
+                // Rank 50+ Mutation: Giant flaming pixel bowling ball!
+                pxRect(pxCtx, px - 4, py - 4, 8, 8, PAL.ink);
+                pxRect(pxCtx, px - 3, py - 3, 6, 6, '#1e1b4b');
+                pxRect(pxCtx, px - 2, py - 3, 4, 2, '#312e81');
+                // 3 classic bowling-ball finger holes
+                pxRect(pxCtx, px - 1, py - 1, 1, 1, '#94a3b8');
+                pxRect(pxCtx, px + 1, py - 1, 1, 1, '#94a3b8');
+                pxRect(pxCtx, px, py + 1, 1, 1, '#94a3b8');
+                // Flaming crown + trailing fire
+                pxRect(pxCtx, px - dirX * 4, py - 2, 2, 4, PAL.flame);
+                pxRect(pxCtx, px - dirX * 5, py - 1, 2, 2, '#fde047');
+                pxRect(pxCtx, px - 2, py - 5, 4, 1, PAL.flame);
+              } else {
+                // Dark iron cannonball with glowing orange fuse spark
+                pxRect(pxCtx, px - 2, py - 2, 4, 4, PAL.ink);
+                pxRect(pxCtx, px - 1, py - 1, 2, 2, PAL.ironDark);
+                pxRect(pxCtx, px - 1, py - 1, 1, 1, PAL.ironLit);
+                pxRect(pxCtx, px - dirX, py - 3, 1, 1, PAL.flame);
+                if (Math.floor(anim.time * 16 + px) % 2 === 0) {
+                  pxRect(pxCtx, px - dirX * 2, py - 3, 1, 1, PAL.goldLit);
+                }
               }
             } else if (proj.style === 'arrow') {
-              // Thin directional 4px shaft oriented along vx/vy + bright tip + subtle tail pixel
-              var aTipX = Math.round(px + ux * 2);
-              var aTipY = Math.round(py + uy * 2);
-              var aMidX = Math.round(px + ux * 0.5);
-              var aMidY = Math.round(py + uy * 0.5);
-              var aTailX = Math.round(px - ux * 1.5);
-              var aTailY = Math.round(py - uy * 1.5);
-              pxRect(pxCtx, aTailX, aTailY, 1, 1, PAL.woodMid);
-              pxRect(pxCtx, aMidX, aMidY, 1, 1, proj.color || PAL.stoneHi);
-              pxRect(pxCtx, px, py, 1, 1, proj.color || PAL.stoneHi);
-              pxRect(pxCtx, aTipX, aTipY, 1, 1, PAL.white);
+              if (proj.mutated50) {
+                // Rank 50+ Mutation: Glowing golden feather-beam bolt with tiny sparkle trail
+                var gTipX = Math.round(px + ux * 3);
+                var gTipY = Math.round(py + uy * 3);
+                var gTailX = Math.round(px - ux * 3);
+                var gTailY = Math.round(py - uy * 3);
+                pxRect(pxCtx, gTailX, gTailY, 2, 1, '#f59e0b');
+                pxRect(pxCtx, px - 1, py, 3, 1, '#fde047');
+                pxRect(pxCtx, gTipX, gTipY, 2, 1, PAL.white);
+                if (Math.floor(anim.time * 22 + px) % 2 === 0) {
+                  pxRect(pxCtx, gTailX - dirX, gTailY - 1, 1, 1, '#fef08a');
+                }
+              } else {
+                // Thin directional 4px shaft oriented along vx/vy + bright tip + subtle tail pixel
+                var aTipX = Math.round(px + ux * 2);
+                var aTipY = Math.round(py + uy * 2);
+                var aMidX = Math.round(px + ux * 0.5);
+                var aMidY = Math.round(py + uy * 0.5);
+                var aTailX = Math.round(px - ux * 1.5);
+                var aTailY = Math.round(py - uy * 1.5);
+                pxRect(pxCtx, aTailX, aTailY, 1, 1, PAL.woodMid);
+                pxRect(pxCtx, aMidX, aMidY, 1, 1, proj.color || PAL.stoneHi);
+                pxRect(pxCtx, px, py, 1, 1, proj.color || PAL.stoneHi);
+                pxRect(pxCtx, aTipX, aTipY, 1, 1, PAL.white);
+              }
             } else if (proj.style === 'bolt' || proj.style === 'spear') {
-              // Sleek steel/gold ballista bolt oriented along vx/vy
-              var bLen = proj.style === 'spear' ? 3 : 2.5;
-              var bTipX = Math.round(px + ux * bLen);
-              var bTipY = Math.round(py + uy * bLen);
-              var bMidX = Math.round(px + ux * 1);
-              var bMidY = Math.round(py + uy * 1);
-              var bTailX = Math.round(px - ux * 2);
-              var bTailY = Math.round(py - uy * 2);
-              pxRect(pxCtx, bTailX, bTailY, 1, 1, PAL.woodDark);
-              pxRect(pxCtx, Math.round(px - ux * 1), Math.round(py - uy * 1), 1, 1, PAL.stoneMid);
-              pxRect(pxCtx, px, py, 1, 1, proj.color || PAL.stoneHi);
-              pxRect(pxCtx, bMidX, bMidY, 1, 1, PAL.stoneHi);
-              pxRect(pxCtx, bTipX, bTipY, 1, 1, PAL.goldLit);
+              if (proj.mutated50 && proj.style === 'bolt') {
+                // Rank 50+ Mutation: Spinning wooden park bench!
+                var benchF = Math.floor(proj.spin || 0) % 2;
+                if (benchF === 0) {
+                  pxRect(pxCtx, px - 5, py - 3, 10, 6, PAL.ink);
+                  pxRect(pxCtx, px - 4, py - 2, 8, 1, PAL.woodLit);
+                  pxRect(pxCtx, px - 4, py, 8, 2, PAL.woodMid);
+                  pxRect(pxCtx, px - 4, py + 2, 2, 2, PAL.ironDark);
+                  pxRect(pxCtx, px + 2, py + 2, 2, 2, PAL.ironDark);
+                } else {
+                  pxRect(pxCtx, px - 3, py - 5, 6, 10, PAL.ink);
+                  pxRect(pxCtx, px - 2, py - 4, 1, 8, PAL.woodLit);
+                  pxRect(pxCtx, px, py - 4, 2, 8, PAL.woodMid);
+                  pxRect(pxCtx, px + 2, py - 4, 2, 2, PAL.ironDark);
+                  pxRect(pxCtx, px + 2, py + 2, 2, 2, PAL.ironDark);
+                }
+              } else {
+                // Sleek steel/gold ballista bolt oriented along vx/vy
+                var bLen = proj.style === 'spear' ? 3 : 2.5;
+                var bTipX = Math.round(px + ux * bLen);
+                var bTipY = Math.round(py + uy * bLen);
+                var bMidX = Math.round(px + ux * 1);
+                var bMidY = Math.round(py + uy * 1);
+                var bTailX = Math.round(px - ux * 2);
+                var bTailY = Math.round(py - uy * 2);
+                pxRect(pxCtx, bTailX, bTailY, 1, 1, PAL.woodDark);
+                pxRect(pxCtx, Math.round(px - ux * 1), Math.round(py - uy * 1), 1, 1, PAL.stoneMid);
+                pxRect(pxCtx, px, py, 1, 1, proj.color || PAL.stoneHi);
+                pxRect(pxCtx, bMidX, bMidY, 1, 1, PAL.stoneHi);
+                pxRect(pxCtx, bTipX, bTipY, 1, 1, PAL.goldLit);
+              }
             } else if (proj.style === 'frost' || proj.style === 'shard') {
-              // Crisp angled cyan/ice-blue crystal shard with trailing sparkle
-              var fTipX = Math.round(px + ux * 1.5);
-              var fTipY = Math.round(py + uy * 1.5);
-              var fTailX = Math.round(px - ux * 1.5);
-              var fTailY = Math.round(py - uy * 1.5);
-              pxRect(pxCtx, fTailX, fTailY, 1, 1, '#38bdf8');
-              pxRect(pxCtx, px, py, 2, 1, '#7dd3fc');
-              pxRect(pxCtx, px, py - 1, 1, 2, '#7dd3fc');
-              pxRect(pxCtx, fTipX, fTipY, 1, 1, '#e0f2fe');
+              if (proj.mutated50 && proj.style === 'frost') {
+                // Rank 50+ Mutation: Tumbling miniature pixel refrigerator!
+                var frF = Math.floor(proj.spin || 0) % 2;
+                if (frF === 0) {
+                  pxRect(pxCtx, px - 3, py - 4, 6, 8, PAL.ink);
+                  pxRect(pxCtx, px - 2, py - 3, 4, 6, '#e0f2fe');
+                  pxRect(pxCtx, px - 2, py - 1, 4, 1, '#94a3b8');
+                  pxRect(pxCtx, px + 1, py - 2, 1, 1, '#38bdf8');
+                  pxRect(pxCtx, px + 1, py + 1, 1, 2, '#38bdf8');
+                } else {
+                  pxRect(pxCtx, px - 4, py - 3, 8, 6, PAL.ink);
+                  pxRect(pxCtx, px - 3, py - 2, 6, 4, '#e0f2fe');
+                  pxRect(pxCtx, px - 1, py - 2, 1, 4, '#94a3b8');
+                  pxRect(pxCtx, px - 2, py + 1, 1, 1, '#38bdf8');
+                  pxRect(pxCtx, px + 1, py + 1, 2, 1, '#38bdf8');
+                }
+              } else {
+                // Crisp angled cyan/ice-blue crystal shard with trailing sparkle
+                var fTipX = Math.round(px + ux * 1.5);
+                var fTipY = Math.round(py + uy * 1.5);
+                var fTailX = Math.round(px - ux * 1.5);
+                var fTailY = Math.round(py - uy * 1.5);
+                pxRect(pxCtx, fTailX, fTailY, 1, 1, '#38bdf8');
+                pxRect(pxCtx, px, py, 2, 1, '#7dd3fc');
+                pxRect(pxCtx, px, py - 1, 1, 2, '#7dd3fc');
+                pxRect(pxCtx, fTipX, fTipY, 1, 1, '#e0f2fe');
+              }
             } else if (proj.style === 'acid') {
-              // Distinct bubbling lime/green alchemist droplet
-              pxRect(pxCtx, px - 1, py - 1, 3, 3, PAL.ink);
-              pxRect(pxCtx, px, py, 2, 2, '#4ade80');
-              pxRect(pxCtx, px - dirX, py - 1, 1, 1, '#bbf7d0');
+              if (proj.mutated50) {
+                // Rank 50+ Mutation: Bright neon lime radioactive fizz cloud
+                pxRect(pxCtx, px - 3, py - 2, 7, 5, '#4d7c0f');
+                pxRect(pxCtx, px - 2, py - 3, 5, 6, '#84cc16');
+                pxRect(pxCtx, px - 1, py - 2, 3, 3, '#bef264');
+                if (Math.floor(anim.time * 18 + px) % 2 === 0) {
+                  pxRect(pxCtx, px - 3, py - 4, 1, 1, '#ecfccb');
+                  pxRect(pxCtx, px + 3, py - 3, 1, 1, '#a3e635');
+                }
+              } else {
+                // Distinct bubbling lime/green alchemist droplet
+                pxRect(pxCtx, px - 1, py - 1, 3, 3, PAL.ink);
+                pxRect(pxCtx, px, py, 2, 2, '#4ade80');
+                pxRect(pxCtx, px - dirX, py - 1, 1, 1, '#bbf7d0');
+              }
             } else if (proj.style === 'tar') {
-              // Pitch/tar glob (or molten gold with Solid Gold Moat)
+              // Pitch/tar glob (volcano-gold lava at R50+ or molten gold with Solid Gold Moat)
               pxRect(pxCtx, px - 1, py - 1, 3, 3, PAL.ink);
-              pxRect(pxCtx, px, py, 2, 2, goldMoat ? PAL.goldMid : '#222630');
-              pxRect(pxCtx, px - dirX, py - 1, 1, 1, goldMoat ? PAL.goldLit : PAL.amber);
+              pxRect(pxCtx, px, py, 2, 2, proj.mutated50 ? (goldMoat ? '#fef08a' : '#f97316') : (goldMoat ? PAL.goldMid : '#222630'));
+              pxRect(pxCtx, px - dirX, py - 1, 1, 1, proj.mutated50 ? '#fde047' : (goldMoat ? PAL.goldLit : PAL.amber));
             } else if (proj.style === 'pebble' || proj.style === 'stone') {
               // Stepped stone/pebble chunk (or shimmering diamond pebble)
               pxRect(pxCtx, px - 1, py - 1, 2, 2, proj.isDiamond ? '#38bdf8' : PAL.stoneMid);
@@ -13370,6 +13847,26 @@
             var sz = pt.kind === 'smoke' ? 3 : (pt.kind === 'splinter' ? 2 : 1);
             pxRect(pxCtx, wxToPx(pt.x), wyToPx(pt.y), sz, sz, pt.color);
           });
+
+          // Secret P4 Weapon: Thick vertical glowing golden Orbital Toast Satellite beams
+          if (prestigeFx.toastBeams.length > 0) {
+            for (var tbi = 0; tbi < prestigeFx.toastBeams.length; tbi++) {
+              var tb = prestigeFx.toastBeams[tbi];
+              var tbRatio = clamp(tb.life / Math.max(0.01, tb.maxLife), 0, 1, 0);
+              var tbx = wxToPx(tb.x);
+              var tbHalf = Math.max(4, Math.round((tb.isEcho ? 6 : 11) * (0.45 + 0.55 * tbRatio)));
+              pxCtx.save();
+              pxCtx.globalAlpha = Math.min(1, tbRatio * 1.35);
+              pxRect(pxCtx, tbx - tbHalf, 0, tbHalf * 2, BUF_GY + 2, '#f59e0b');
+              pxRect(pxCtx, tbx - Math.max(2, tbHalf - 3), 0, Math.max(4, (tbHalf - 3) * 2), BUF_GY + 2, '#fde047');
+              if (tbRatio > 0.35) {
+                pxRect(pxCtx, tbx - Math.max(1, Math.floor(tbHalf * 0.35)), 0, Math.max(2, Math.floor(tbHalf * 0.7)), BUF_GY + 1, '#fef9c3');
+              }
+              // Ground scorch flare ring
+              pxRect(pxCtx, tbx - tbHalf - 4, BUF_GY - 2, (tbHalf + 4) * 2, 4, '#fbbf24');
+              pxCtx.restore();
+            }
+          }
 
           // P8+: Twin cyan/gold laser eye beams spanning straight across the lane
           if (prestigeFx.laserBeams.length > 0) {
@@ -14399,7 +14896,9 @@
             var kw = CONFIG.kingArsenal[kwi];
             var kwRank = getKingWeaponRank(kw.id);
             kingWeaponSnap.push(kwRank);
-            if (kwRank <= 0) {
+            if (!isKingWeaponPrestigeUnlocked(kw)) {
+              kingWeaponBits += 'P';
+            } else if (kwRank <= 0) {
               kingWeaponBits += state.gold >= kw.unlockCost ? '1' : '0';
             } else {
               var kwPlan = getBuyPlan(state.gold, getKingWeaponRankFirstCost(kw.id, kwRank), CONFIG.ranking.costGrowth, buyQty);
@@ -14856,6 +15355,31 @@
               p(17, 10, 4, 4, PAL.ink); p(18, 11, 2, 2, '#6ee787');
               p(17, 17, 4, 3, PAL.ink); p(18, 18, 2, 1, '#6ee787');
               break;
+            case 'yeet-a-goose':
+              p(2, 11, 10, 7, PAL.ink); p(3, 12, 8, 5, PAL.goldDark); p(4, 12, 6, 2, PAL.goldMid);
+              p(11, 8, 8, 9, PAL.ink); p(12, 9, 6, 7, PAL.white); p(13, 6, 5, 4, PAL.ink); p(14, 7, 3, 2, PAL.white);
+              p(18, 8, 4, 3, PAL.ink); p(18, 9, 3, 1, PAL.flame);
+              p(15, 7, 1, 1, PAL.ink);
+              p(8, 5, 5, 4, '#cbd5e1');
+              break;
+            case 'orbital-toast':
+              p(8, 2, 8, 20, '#f59e0b'); p(10, 2, 4, 20, '#fef08a');
+              p(4, 4, 16, 6, PAL.ink); p(5, 5, 14, 4, PAL.stoneLit); p(7, 5, 10, 2, '#fde047');
+              p(6, 15, 12, 7, PAL.ink); p(7, 16, 10, 5, '#d99b52'); p(8, 17, 8, 3, '#fde68a');
+              break;
+            case 'destiny-cart':
+              p(2, 6, 4, 3, PAL.ink); p(3, 7, 2, 1, PAL.flame);
+              p(5, 7, 15, 10, PAL.ink); p(6, 8, 13, 8, PAL.goldMid);
+              p(8, 9, 3, 6, '#fef08a'); p(13, 9, 3, 6, '#fef08a');
+              p(6, 11, 13, 2, PAL.goldDark);
+              p(6, 17, 4, 4, PAL.ink); p(7, 18, 2, 2, PAL.stoneHi);
+              p(15, 17, 4, 4, PAL.ink); p(16, 18, 2, 2, PAL.stoneHi);
+              break;
+            case 'secret-locked':
+              p(8, 4, 8, 3, '#a78bfa'); p(13, 7, 3, 4, '#a78bfa');
+              p(10, 10, 4, 3, '#a78bfa'); p(10, 13, 3, 2, '#7c3aed');
+              p(10, 17, 3, 3, '#ddd6fe');
+              break;
             default:
               p(6, 6, 12, 12, PAL.goldMid);
               break;
@@ -15010,23 +15534,24 @@
           grid.className = 'ptk-arsenal-grid';
 
           CONFIG.kingArsenal.forEach(function (weapon) {
-            var wRank = getKingWeaponRank(weapon.id);
+            var prestigeUnlocked = isKingWeaponPrestigeUnlocked(weapon);
+            var wRank = prestigeUnlocked ? getKingWeaponRank(weapon.id) : 0;
             var lvl = wRank >= 1 ? getRankVisualLevel(wRank) : 0;
-            var isUnlocked = wRank >= 1;
-            var isEquipped = state.equippedKingWeapon === weapon.id;
+            var isUnlocked = prestigeUnlocked && wRank >= 1;
+            var isEquipped = prestigeUnlocked && state.equippedKingWeapon === weapon.id;
             var isSelected = selectedKingWeapon === weapon.id;
-            var canAffordUnlock = !isUnlocked && state.gold >= weapon.unlockCost;
+            var canAffordUnlock = prestigeUnlocked && !isUnlocked && state.gold >= weapon.unlockCost;
 
             var card = document.createElement('button');
             card.type = 'button';
             card.className = 'ptk-weapon-card'
-              + (!isUnlocked ? (canAffordUnlock ? ' is-affordable-lock' : ' is-locked') : '')
+              + (!prestigeUnlocked ? ' is-secret-locked' : (!isUnlocked ? (canAffordUnlock ? ' is-affordable-lock' : ' is-locked') : ''))
               + (isEquipped ? ' is-equipped' : '')
               + (isSelected ? ' is-selected' : '');
 
             var iconWrap = document.createElement('div');
             iconWrap.className = 'ptk-weapon-icon';
-            iconWrap.appendChild(makeKingWeaponIcon(weapon.id));
+            iconWrap.appendChild(makeKingWeaponIcon(prestigeUnlocked ? weapon.id : 'secret-locked'));
             card.appendChild(iconWrap);
 
             var meta = document.createElement('div');
@@ -15034,17 +15559,22 @@
 
             var nameEl = document.createElement('span');
             nameEl.className = 'ptk-weapon-name';
-            nameEl.textContent = weapon.name;
+            nameEl.textContent = prestigeUnlocked ? weapon.name : '???';
             meta.appendChild(nameEl);
 
             var tagEl = document.createElement('span');
             tagEl.className = 'ptk-weapon-tag';
-            tagEl.textContent = weapon.animTag;
+            tagEl.textContent = prestigeUnlocked ? weapon.animTag : 'Secret Prestige Weapon';
             meta.appendChild(tagEl);
 
             var badges = document.createElement('div');
             badges.className = 'ptk-weapon-badges';
-            if (!isUnlocked) {
+            if (!prestigeUnlocked) {
+              var pLockB = document.createElement('span');
+              pLockB.className = 'ptk-weapon-badge is-prestige';
+              pLockB.textContent = '\uD83D\uDD12 Prestige P' + weapon.requiresPrestige;
+              badges.appendChild(pLockB);
+            } else if (!isUnlocked) {
               var lockB = document.createElement('span');
               lockB.className = 'ptk-weapon-badge is-cost';
               lockB.textContent = '\uD83D\uDD12 ' + formatGold(weapon.unlockCost);
@@ -15179,10 +15709,11 @@
 
           // Bottom Selected Weapon Bar
           var selWeapon = KING_WEAPON_BY_ID[selectedKingWeapon] || CONFIG.kingArsenal[0];
-          var selRank = getKingWeaponRank(selWeapon.id);
+          var selPrestigeUnlocked = isKingWeaponPrestigeUnlocked(selWeapon);
+          var selRank = selPrestigeUnlocked ? getKingWeaponRank(selWeapon.id) : 0;
           var selLvl = selRank >= 1 ? getRankVisualLevel(selRank) : 0;
-          var selUnlocked = selRank >= 1;
-          var selEquipped = state.equippedKingWeapon === selWeapon.id;
+          var selUnlocked = selPrestigeUnlocked && selRank >= 1;
+          var selEquipped = selPrestigeUnlocked && state.equippedKingWeapon === selWeapon.id;
           var effStats = getKingCombatStats(selWeapon.id, selUnlocked ? selRank : 1);
           var wPlan = selUnlocked
             ? getBuyPlan(state.gold, getKingWeaponRankFirstCost(selWeapon.id, selRank), CONFIG.ranking.costGrowth, buyQty)
@@ -15197,29 +15728,41 @@
 
           var bTitle = document.createElement('div');
           bTitle.className = 'ptk-arsenal-bottom-title';
-          bTitle.textContent = 'SELECTED: ' + selWeapon.name + ' \u2014 ' + (selUnlocked ? ('Rank ' + selRank + ' (Tier ' + selLvl + '/4)') : 'Locked');
+          if (!selPrestigeUnlocked) {
+            bTitle.textContent = 'SELECTED: ??? \u2014 Secret Weapon (Requires Prestige P' + selWeapon.requiresPrestige + ')';
+          } else {
+            bTitle.textContent = 'SELECTED: ' + selWeapon.name + ' \u2014 ' + (selUnlocked ? ('Rank ' + selRank + ' (Tier ' + selLvl + '/4)') : 'Locked');
+          }
           bInfo.appendChild(bTitle);
 
           var bDesc = document.createElement('div');
           bDesc.className = 'ptk-arsenal-bottom-desc';
-          bDesc.textContent = selWeapon.desc + ' "' + selWeapon.flavor + '"';
+          if (!selPrestigeUnlocked) {
+            bDesc.textContent = 'Reach Prestige P' + selWeapon.requiresPrestige + ' via the Crown tab to reveal and unlock this absurd royal superweapon.';
+          } else {
+            bDesc.textContent = selWeapon.desc + ' "' + selWeapon.flavor + '"';
+          }
           bInfo.appendChild(bDesc);
 
-          var atkPerSec = (1 / Math.max(0.05, effStats.cooldown)).toFixed(2);
-          var statParts = [
-            'DMG ' + formatNum(effStats.damage),
-            atkPerSec + '/s',
-            'Spd ' + effStats.projectileSpeed
-          ];
-          if (effStats.splashRadius > 0) statParts.push('Splash ' + effStats.splashRadius);
-          if (effStats.critChance > 0) statParts.push('Crit ' + Math.round(effStats.critChance * 100) + '%');
-          if (effStats.stunChance > 0) statParts.push('Stun ' + Math.round(effStats.stunChance * 100) + '%');
-          if (selUnlocked) {
-            statParts.push('2x Spike @ R' + nextMilestone);
-          }
           var bStats = document.createElement('div');
           bStats.className = 'ptk-arsenal-bottom-stats';
-          bStats.textContent = statParts.join(' \u00b7 ');
+          if (!selPrestigeUnlocked) {
+            bStats.textContent = 'Current Prestige: P' + getPrestigeLevel() + ' / P' + selWeapon.requiresPrestige;
+          } else {
+            var atkPerSec = (1 / Math.max(0.05, effStats.cooldown)).toFixed(2);
+            var statParts = [
+              'DMG ' + formatNum(effStats.damage),
+              atkPerSec + '/s',
+              'Spd ' + effStats.projectileSpeed
+            ];
+            if (effStats.splashRadius > 0) statParts.push('Splash ' + effStats.splashRadius);
+            if (effStats.critChance > 0) statParts.push('Crit ' + Math.round(effStats.critChance * 100) + '%');
+            if (effStats.stunChance > 0) statParts.push('Stun ' + Math.round(effStats.stunChance * 100) + '%');
+            if (selUnlocked) {
+              statParts.push('2x Spike @ R' + nextMilestone);
+            }
+            bStats.textContent = statParts.join(' \u00b7 ');
+          }
           bInfo.appendChild(bStats);
 
           var bActions = document.createElement('div');
@@ -15228,7 +15771,10 @@
           var buyBtn = document.createElement('button');
           buyBtn.type = 'button';
           buyBtn.className = 'ptk-arsenal-btn-gold';
-          if (!selUnlocked) {
+          if (!selPrestigeUnlocked) {
+            buyBtn.textContent = 'PRESTIGE P' + selWeapon.requiresPrestige;
+            buyBtn.disabled = true;
+          } else if (!selUnlocked) {
             buyBtn.textContent = 'UNLOCK: ' + formatGold(selWeapon.unlockCost);
             buyBtn.disabled = state.gold < selWeapon.unlockCost || state.gameOver;
           } else {
@@ -16844,7 +17390,7 @@
         function unlockOrUpgradeKingWeapon(weaponId, opts) {
           var o = opts || {};
           var spec = KING_WEAPON_BY_ID[weaponId];
-          if (!spec || state.gameOver) return;
+          if (!spec || state.gameOver || !isKingWeaponPrestigeUnlocked(spec)) return;
           var rank = getKingWeaponRank(weaponId);
           if (!state.kingWeapons) state.kingWeapons = { 'butter-knife': 1 };
           if (rank <= 0) {
@@ -16880,7 +17426,7 @@
           }
         }
         function equipKingWeapon(weaponId) {
-          if (!KING_WEAPON_BY_ID[weaponId] || getKingWeaponRank(weaponId) < 1 || state.gameOver) return;
+          if (!KING_WEAPON_BY_ID[weaponId] || !isKingWeaponPrestigeUnlocked(weaponId) || getKingWeaponRank(weaponId) < 1 || state.gameOver) return;
           state.equippedKingWeapon = weaponId;
           selectedKingWeapon = weaponId;
           anim.kingAnimTimer = 0.45;
@@ -17201,6 +17747,49 @@
             event.preventDefault();
             skipBossIntro();
             return;
+          }
+          // 0) Clickable Sky Event Piñatas checked BEFORE king-poke / focus-fire clicks
+          if (skyEvents.length > 0) {
+            var cRect = el.canvas.getBoundingClientRect();
+            var clickSx = event.clientX - cRect.left;
+            var clickSy = event.clientY - cRect.top;
+            var skySy = Math.round(cam.offsetY);
+            for (var sei = skyEvents.length - 1; sei >= 0; sei--) {
+              var sev = skyEvents[sei];
+              var spos = getSkyEventScreenPos(sev, skySy);
+              if (Math.hypot(clickSx - spos.x, clickSy - spos.y) <= spos.hitR) {
+                skyEvents.splice(sei, 1);
+                var wPt = screenToWorld(event.clientX, event.clientY);
+                var baseWaveGold = (state.waveEnemyGold && state.waveEnemyGold > 0)
+                  ? state.waveEnemyGold
+                  : computeWaveEnemyGold(buildWaveQueue(state.wave, getWaveArchetype(state.wave).id), state.wave);
+                var pMult = getPrestigeGoldMult();
+                var bfEff = getTalentEffect('bread-fund');
+                var bfMult = bfEff ? bfEff.goldMult : 1;
+                var flatMult = 1;
+                if (hasTreasury('second-crown')) flatMult += TREASURY_BY_ID['second-crown'].goldBonus;
+                if (hasTreasury('buy-enemy-army')) flatMult += TREASURY_BY_ID['buy-enemy-army'].goldBonus;
+                var pinataGold = Math.min(
+                  CONFIG.ranking.maxStatClamp,
+                  Math.max(10, cleanNum(baseWaveGold * CONFIG.skyEvents.pinataWaveGoldMult * pMult * bfMult * flatMult))
+                );
+                state.gold = Math.min(CONFIG.ranking.maxStatClamp, state.gold + pinataGold);
+                combat.skyPinataHasteRemaining = Math.max(combat.skyPinataHasteRemaining, CONFIG.skyEvents.pinataHasteDurationSec);
+                var burstX = clamp(wPt.x, 30, getActiveLaneWidth() - 30, CONFIG.world.kingX + 120);
+                var burstY = clamp(wPt.y, 18, CONFIG.world.groundY - 40, 64);
+                ['#fde047', '#f472b6', '#38bdf8', '#4ade80', '#fb923c', '#c084fc'].forEach(function (cc) {
+                  spawnParticles(burstX, burstY, cc, 6, 'firework', 1.15);
+                });
+                addFloatText(burstX, burstY, '+' + formatGold(pinataGold) + ' & +30% HASTE!', '#fde047', false);
+                var quipsMap = CONFIG.skyEvents.pinataQuips || {};
+                var pQuip = quipsMap[sev.type] || 'Sky piñata secured! Royal treasury approves!';
+                say(pQuip, { sticky: false, sound: false });
+                sfxPinataChime();
+                addShake(2.2);
+                saveState(); syncUI(); render(true);
+                return;
+              }
+            }
           }
           var pt = screenToWorld(event.clientX, event.clientY);
           // 1) King hitbox on the elevated royal balcony
