@@ -7614,10 +7614,10 @@
 
         var TOWER_SPRITE_SOURCES = {
           alchemist: {
-            1: './assets/towers/alchemist-lvl1.png',
-            2: './assets/towers/alchemist-lvl2.png',
-            3: './assets/towers/alchemist-lvl3.png',
-            4: './assets/towers/alchemist-lvl4.png'
+            1: './assets/towers/badger_barista/badger_barista_lv1.png',
+            2: './assets/towers/badger_barista/badger_barista_lv2.png',
+            3: './assets/towers/badger_barista/badger_barista_lv3.png',
+            4: './assets/towers/badger_barista/badger_barista_lv4.png'
           },
           archer: {
             1: './assets/towers/songbird_perch/idle/songbird_perch_lv1.png',
@@ -7704,6 +7704,11 @@
           attackFrames: 2,
           projectileFrames: 4
         };
+        var BADGER_BARISTA_SPRITE_META = {
+          idleFrames: 4,
+          attackFrames: 2,
+          projectileFrames: 4
+        };
         var TOWER_SPRITES = {};
         var WORLD_SPRITES = {};
         var SONGBIRD_SPRITES = {
@@ -7723,6 +7728,11 @@
           projectile: {}
         };
         var SEAL_SENTRY_SPRITES = {
+          idle: {},
+          attack: {},
+          projectile: {}
+        };
+        var BADGER_BARISTA_SPRITES = {
           idle: {},
           attack: {},
           projectile: {}
@@ -7858,6 +7868,14 @@
             SEAL_SENTRY_SPRITES.attack[ssLvl] = loadSpriteEntry('./assets/towers/seal_sentry/snow_seal_lv' + ssLvl + '_attack_2f.png');
             SEAL_SENTRY_SPRITES.projectile[ssLvl] = loadSpriteEntry('./assets/towers/seal_sentry/snow_seal_lv' + ssLvl + '_snowball_4f.png');
           }
+          BADGER_BARISTA_SPRITES.idle = {};
+          BADGER_BARISTA_SPRITES.attack = {};
+          BADGER_BARISTA_SPRITES.projectile = {};
+          for (var bbLvl = 1; bbLvl <= 4; bbLvl++) {
+            BADGER_BARISTA_SPRITES.idle[bbLvl] = loadSpriteEntry('./assets/towers/badger_barista/badger_barista_lv' + bbLvl + '_idle_4f.png');
+            BADGER_BARISTA_SPRITES.attack[bbLvl] = loadSpriteEntry('./assets/towers/badger_barista/badger_barista_lv' + bbLvl + '_attack_2f.png');
+            BADGER_BARISTA_SPRITES.projectile[bbLvl] = loadSpriteEntry('./assets/towers/badger_barista/badger_barista_lv' + bbLvl + '_coffee_4f.png');
+          }
         }
 
         function isSpriteEntryReady(entry) {
@@ -7908,6 +7926,14 @@
 
         function getLoadedSealSentrySpriteEntry(category, level) {
           var byCat = SEAL_SENTRY_SPRITES[category];
+          if (!byCat) return null;
+          var lvl = Math.min(4, Math.max(1, Math.floor(level || 1)));
+          var entry = byCat[lvl];
+          return isSpriteEntryReady(entry) ? entry : null;
+        }
+
+        function getLoadedBadgerBaristaSpriteEntry(category, level) {
+          var byCat = BADGER_BARISTA_SPRITES[category];
           if (!byCat) return null;
           var lvl = Math.min(4, Math.max(1, Math.floor(level || 1)));
           var entry = byCat[lvl];
@@ -12917,6 +12943,7 @@
               adj.hasteBonus = Math.max(adj.hasteBonus || 0, cappedHaste);
               adj.hasteCrit = courageEff ? Math.max(adj.hasteCrit || 0, courageEff.critBonus) : (adj.hasteCrit || 0);
               spawnParticles(adjSlot.x, adjSlot.y - 18, '#86efac', 7, 'spark', 0.65);
+              spawnParticles(adjSlot.x, adjSlot.y - 22, '#fde047', 4, 'spark', 0.55);
               addFloatText(adjSlot.x, adjSlot.y - 26, isKegProc ? 'KEG HASTE!' : 'HASTE!', '#86efac', false);
             }
           }
@@ -12950,6 +12977,7 @@
               color: '#4ade80',
               style: 'acid',
               source: 'alchemist',
+              towerLvl: Math.min(4, Math.max(1, getRankVisualLevel(tower.rank || 1))),
               mutated50: (tower.rank || 1) >= 50,
               pierceLeft: 0,
               piercedCount: 0,
@@ -17797,6 +17825,55 @@
                 }
               }
             }
+          } else if (tower.type === 'alchemist' && (towerSprite || getLoadedBadgerBaristaSpriteEntry('idle', getRankVisualLevel(tower.rank || 1)) || getLoadedBadgerBaristaSpriteEntry('attack', getRankVisualLevel(tower.rank || 1)))) {
+            // Grounded Badger Barista: baked-in outlines (no double-outline), zero vertical bounce or recoil hop, flush to BUF_GY
+            var bbLvl = Math.min(4, Math.max(1, getRankVisualLevel(tower.rank || 1)));
+            var bbSilenced = (tower.silenceTimer || 0) > 0;
+            var bbPaused = isSimPaused();
+            var bbAttackEntry = getLoadedBadgerBaristaSpriteEntry('attack', bbLvl);
+            var bbIdleEntry = getLoadedBadgerBaristaSpriteEntry('idle', bbLvl);
+            var bbStaticEntry = getLoadedTowerSpriteEntry('alchemist', bbLvl) || towerSpriteEntry;
+            var bbDrawEntry = null;
+            var bbFrameCount = 1;
+            var bbFrameIdx = 0;
+
+            if (!bbSilenced && !bbPaused && tower.recoil > 0.15 && bbAttackEntry && bbAttackEntry.img) {
+              bbDrawEntry = bbAttackEntry;
+              bbFrameCount = BADGER_BARISTA_SPRITE_META.attackFrames;
+              // Frame 1 = coffee-flick attack pose, Frame 0 = resting pose
+              bbFrameIdx = tower.recoil > 0.40 ? 1 : 0;
+            } else if (!bbSilenced && !bbPaused && bbIdleEntry && bbIdleEntry.img) {
+              bbDrawEntry = bbIdleEntry;
+              bbFrameCount = BADGER_BARISTA_SPRITE_META.idleFrames;
+              bbFrameIdx = Math.floor(anim.time * 4.0 + slotIdx * 1.7) % bbFrameCount;
+            } else if (bbStaticEntry && bbStaticEntry.img) {
+              bbDrawEntry = bbStaticEntry;
+              bbFrameCount = 1;
+              bbFrameIdx = 0;
+            } else if (bbIdleEntry && bbIdleEntry.img) {
+              bbDrawEntry = bbIdleEntry;
+              bbFrameCount = BADGER_BARISTA_SPRITE_META.idleFrames;
+              bbFrameIdx = 0;
+            } else if (bbAttackEntry && bbAttackEntry.img) {
+              bbDrawEntry = bbAttackEntry;
+              bbFrameCount = BADGER_BARISTA_SPRITE_META.attackFrames;
+              bbFrameIdx = 0;
+            }
+
+            if (bbDrawEntry && bbDrawEntry.img) {
+              var bbfW = Math.max(1, Math.floor(bbDrawEntry.img.naturalWidth / bbFrameCount));
+              var bbfH = Math.max(1, bbDrawEntry.img.naturalHeight);
+              var bbSize = slot.zone === 'wall' ? 22 : 30;
+              var bbBounds = bbDrawEntry.bounds || { x: 0, y: 0, w: bbfW, h: bbfH };
+              var bbBottomRatio = Math.min(1, Math.max(0.5, (bbBounds.y + bbBounds.h) / bbfH));
+              var bbBottomPx = Math.round(bbSize * bbBottomRatio);
+              var bbdx = Math.round(sx - bbSize * 0.5);
+              var bbdy = Math.round(sy - (slot.zone === 'wall' ? 1 : 0) - bbBottomPx) + 1;
+              c.save();
+              c.imageSmoothingEnabled = false;
+              c.drawImage(bbDrawEntry.img, bbFrameIdx * bbfW, 0, bbfW, bbfH, bbdx, bbdy, bbSize, bbSize);
+              c.restore();
+            }
           } else if (towerSprite) {
             c.imageSmoothingEnabled = false;
             if (slot.zone === 'wall' && towerSpriteEntry.bounds) {
@@ -17962,12 +18039,14 @@
             }
           }
 
-          // Floating haste flask/spark cue when buffed by Alchemist Lab
+          // Floating haste elixir / espresso-steam spark cue when buffed by Alchemist / Badger Barista
           if (tower.hasteTimer > 0) {
             var hBob = Math.floor(anim.time * 8 + slotIdx) % 2;
+            var hSteam = Math.floor(anim.time * 5 + slotIdx) % 3;
             pxRect(c, sx + 4, sy - 18 - hBob, 3, 3, PAL.ink);
             pxRect(c, sx + 5, sy - 17 - hBob, 1, 1, '#86efac');
             pxRect(c, sx + 5, sy - 19 - hBob, 1, 1, '#fde047');
+            pxRect(c, sx + 4 + (hSteam % 2), sy - 21 - hSteam, 1, 1, '#fef3c7');
           }
 
           // HOA President Gerald FINED! violation slip / paused cue on silenced towers
@@ -18733,6 +18812,8 @@
                 pxRect(pxCtx, fTipX, fTipY, 1, 1, '#e0f2fe');
               }
             } else if (proj.style === 'acid') {
+              var bbProjLvl = Math.min(4, Math.max(1, Math.floor(proj.towerLvl || 1)));
+              var bbProjEntry = getLoadedBadgerBaristaSpriteEntry('projectile', bbProjLvl);
               if (proj.mutated50) {
                 // Rank 50+ Mutation: Bright neon lime radioactive fizz cloud
                 pxRect(pxCtx, px - 3, py - 2, 7, 5, '#4d7c0f');
@@ -18742,8 +18823,35 @@
                   pxRect(pxCtx, px - 3, py - 4, 1, 1, '#ecfccb');
                   pxRect(pxCtx, px + 3, py - 3, 1, 1, '#a3e635');
                 }
+              } else if (bbProjEntry && bbProjEntry.img) {
+                var bpw = Math.max(1, Math.floor(bbProjEntry.img.naturalWidth / BADGER_BARISTA_SPRITE_META.projectileFrames));
+                var bph = Math.max(1, bbProjEntry.img.naturalHeight);
+                var bpElapsed = Math.max(0, 2.0 - (proj.life || 0));
+                // 4-frame coffee/brew progression: 0=launch, 1=rising, 2=cruising, 3=pre-impact splash
+                var bpFrame = bpElapsed < 0.05 ? 0 : (bpElapsed < 0.12 ? 1 : (proj.life < 0.10 ? 3 : 2));
+                var bpSize = 11;
+                var bpHalf = Math.floor(bpSize * 0.5);
+                var bpxi = Math.round(px);
+                var bpyi = Math.round(py);
+                pxCtx.save();
+                pxCtx.imageSmoothingEnabled = false;
+                if (proj.vx < 0) {
+                  pxCtx.translate(bpxi, bpyi);
+                  pxCtx.scale(-1, 1);
+                  pxCtx.drawImage(bbProjEntry.img, bpFrame * bpw, 0, bpw, bph, -bpHalf, -bpHalf, bpSize, bpSize);
+                } else {
+                  pxCtx.drawImage(bbProjEntry.img, bpFrame * bpw, 0, bpw, bph, bpxi - bpHalf, bpyi - bpHalf, bpSize, bpSize);
+                }
+                pxCtx.restore();
+                // Subtle bubbly lime/amber brew trail behind the flying cup
+                if (Math.floor(anim.time * 18 + bpxi) % 2 === 0) {
+                  pxRect(pxCtx, Math.round(bpxi - ux * 5), Math.round(bpyi - uy * 5), 1, 1, '#86efac');
+                  pxRect(pxCtx, Math.round(bpxi - ux * 7), Math.round(bpyi - uy * 7) + 1, 1, 1, '#f59e0b');
+                } else {
+                  pxRect(pxCtx, Math.round(bpxi - ux * 6), Math.round(bpyi - uy * 6) - 1, 1, 1, '#fef3c7');
+                }
               } else {
-                // Distinct bubbling lime/green alchemist droplet
+                // Distinct bubbling lime/green alchemist droplet fallback
                 pxRect(pxCtx, px - 1, py - 1, 3, 3, PAL.ink);
                 pxRect(pxCtx, px, py, 2, 2, '#4ade80');
                 pxRect(pxCtx, px - dirX, py - 1, 1, 1, '#bbf7d0');
