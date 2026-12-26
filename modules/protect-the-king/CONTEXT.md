@@ -1,6 +1,6 @@
 # CONTEXT.md — Protect the King
 
-**Current Bug / Next Task:** Extended the stronghold Keep flush to the left viewport edge (inside `pxCanvas` and across widescreen `sx > 0` margins with zero left gap/seam), scaled up all 5 original squirrel sprites (~1.4×–1.6×) and radii, and doubled enemy variety to **10 squirrels** with distinct movement styles (`hopper`, `shielder`, `burrower`, `swooper`, `sapper`) woven progressively across W1–W10; next: visually verify at `http://127.0.0.1:8000` (left-edge keep in normal + maximized view at Lv0/Lv2+, enlarged sprites, and new enemy waves W3/W4/W6/W7/W8).
+**Current Bug / Next Task:** Wired all 10 squirrel enemy PNGs (`assets/enemies/idle/` + 4-frame horizontal strips in `assets/enemies/animations/`) into `drawEnemies()` and `drawBossIntro()` with silhouette-only `source-atop` hit-flash/chill/freeze/slow tinting and silent procedural fallbacks; next: visually verify animated movement, idle swap, hit flashes, overlays, and the W5/W10 `VS.` screen at `http://127.0.0.1:8000`.
 
 ## Snapshot (Where Things Stand)
 - **Module Path:** `modules/protect-the-king/index.html` (vanilla HTML/CSS/JS, zero build step).
@@ -28,7 +28,8 @@
 - **HUD & Modals:** All controls live in-frame (no module header/footer strips) with softly rounded `10–12px` low-glare panels: Play/Pause, Speed (`1x`/`2x`/`3x Dev`), Wave pill, Repair HUD button, Farming badge/Push button, Gold pill, Shop button (Arsenal, Towers, Defenses, Talents, Wardrobe, Treasury), Options wheel (Auto-next, Auto-farm, Export/Import, Reset/Wipe), and Defeat modal.
 - **Shop Stability Rule:** Do NOT include raw `state.gold` in `getShopRenderKey()` (use affordability bits instead) so live gold ticks during waves never swallow button clicks.
 - **Pixel Buffer:** `360×220` offscreen buffer with `groundY = 176` (`CONFIG.pixel`), scaled with `imageSmoothingEnabled = false`.
-- **Assets:** 35 individual transparent PNGs preloaded via `TOWER_SPRITE_SOURCES` and `WORLD_SPRITE_SOURCES` with silent procedural fallbacks:
+- **Assets:** 55 individual transparent PNGs preloaded via `TOWER_SPRITE_SOURCES`, `WORLD_SPRITE_SOURCES`, and `ENEMY_SPRITE_SOURCES` with silent procedural fallbacks:
+  - `assets/enemies/idle/*.png` & `assets/enemies/animations/*.png` (10 squirrels each; 4-frame horizontal strips left-to-right at native frame dimensions) — wired on live canvas (`drawEnemies()` swaps to `animations/` while moving and `idle/` when stopped/frozen/stunned, keeping `BURROW_MOUND_SPRITE` while burrowed and `source-atop` silhouette tinting for hit flash/chill/freeze/slow) and `drawBossIntro()` (`mega_squirrel.png`)
   - `assets/king/base.png` (`24×28`) — crownless, right-facing base model for King Reginald; wired on live canvas (drawn at `24×28`), Wardrobe preview, and `makeTalentIcon()`
   - `assets/towers/{archer,tar,mortar,frost,alchemist,ballista}-lvl1..4.png` (`32×48`) — wired on live canvas, shop previews, and `makeTalentIcon()`
   - `assets/wall-lvl0.png`–`wall-lvl4.png` (`48×72`) — wired for `makeTalentIcon()` (`duct-tape-masonry`, `spite-spikes`); live front gatehouse stays procedural in `drawFrontWall()` so grounded `wall-1`/`wall-2` courtyard slots remain unobstructed

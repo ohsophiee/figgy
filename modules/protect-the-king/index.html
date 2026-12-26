@@ -4143,9 +4143,24 @@
             base: './assets/king/base.png'
           }
         };
+        var ENEMY_SPRITE_SOURCES = {
+          footman: 'squirrel.png',
+          runner: 'zippy_squirrel.png',
+          brute: 'chonky_squirrel.png',
+          ram: 'flying_squirrel.png',
+          boss: 'mega_squirrel.png',
+          hopper: 'springy_squirrel.png',
+          shielder: 'acorn_shell_squirrel.png',
+          burrower: 'tunnel_squirrel.png',
+          swooper: 'acrobat_squirrel.png',
+          sapper: 'pine_cone_sapper.png'
+        };
+        var ENEMY_ANIM_FRAMES = 4;
         var TOWER_SPRITES = {};
         var WORLD_SPRITES = {};
         var _boundsScratchCanvas = null;
+        var _enemyTintCanvas = null;
+        var _enemyTintCtx = null;
 
         function computeSpriteBounds(img) {
           var nw = img.naturalWidth;
@@ -4230,6 +4245,13 @@
             Object.keys(group).forEach(function (key) {
               WORLD_SPRITES[cat][key] = loadSpriteEntry(group[key]);
             });
+          });
+          WORLD_SPRITES.enemyIdle = {};
+          WORLD_SPRITES.enemyAnim = {};
+          Object.keys(ENEMY_SPRITE_SOURCES).forEach(function (enemyKey) {
+            var fileName = ENEMY_SPRITE_SOURCES[enemyKey];
+            WORLD_SPRITES.enemyIdle[enemyKey] = loadSpriteEntry('./assets/enemies/idle/' + fileName);
+            WORLD_SPRITES.enemyAnim[enemyKey] = loadSpriteEntry('./assets/enemies/animations/' + fileName);
           });
         }
 
@@ -8842,31 +8864,106 @@
           'oAAAAAAAAAAAoo'
         ];
 
+        function getEnemyTintColor(mob) {
+          if (mob.hitFlash > 0) return { color: PAL.white, alpha: 1 };
+          if (mob.freezeTimer > 0) return { color: '#bae6fd', alpha: 0.72 };
+          if (mob.chillTimer > 0) return { color: '#67e8f9', alpha: 0.55 };
+          if (mob.slowTimer > 0) return { color: '#6ca0d8', alpha: 0.45 };
+          return null;
+        }
+
+        function drawTintedEnemyFrame(ctx, img, sx, sy, sw, sh, dx, dy, tint) {
+          ctx.imageSmoothingEnabled = false;
+          if (!tint) {
+            ctx.drawImage(img, sx, sy, sw, sh, dx, dy, sw, sh);
+            return;
+          }
+          if (!_enemyTintCanvas) {
+            _enemyTintCanvas = document.createElement('canvas');
+            _enemyTintCtx = _enemyTintCanvas.getContext('2d');
+          }
+          if (!_enemyTintCtx) {
+            ctx.drawImage(img, sx, sy, sw, sh, dx, dy, sw, sh);
+            return;
+          }
+          if (_enemyTintCanvas.width !== sw || _enemyTintCanvas.height !== sh) {
+            _enemyTintCanvas.width = sw;
+            _enemyTintCanvas.height = sh;
+          }
+          _enemyTintCtx.globalCompositeOperation = 'source-over';
+          _enemyTintCtx.globalAlpha = 1;
+          _enemyTintCtx.imageSmoothingEnabled = false;
+          _enemyTintCtx.clearRect(0, 0, sw, sh);
+          _enemyTintCtx.drawImage(img, sx, sy, sw, sh, 0, 0, sw, sh);
+          _enemyTintCtx.globalCompositeOperation = 'source-atop';
+          _enemyTintCtx.globalAlpha = tint.alpha;
+          _enemyTintCtx.fillStyle = tint.color;
+          _enemyTintCtx.fillRect(0, 0, sw, sh);
+          _enemyTintCtx.globalCompositeOperation = 'source-over';
+          _enemyTintCtx.globalAlpha = 1;
+          ctx.drawImage(_enemyTintCanvas, 0, 0, sw, sh, dx, dy, sw, sh);
+        }
+
         function drawEnemies(c) {
+          c.imageSmoothingEnabled = false;
           state.enemies.forEach(function (mob) {
             var spec = CONFIG.enemies[mob.type] || CONFIG.enemies.footman;
             var isBurrowed = Boolean(mob.burrowed);
-            var rows = isBurrowed ? BURROW_MOUND_SPRITE : (ENEMY_SPRITES[mob.type] || ENEMY_SPRITES.footman);
+            var fallbackRows = isBurrowed ? BURROW_MOUND_SPRITE : (ENEMY_SPRITES[mob.type] || ENEMY_SPRITES.footman);
             var stopX = mob.ranged
               ? (CONFIG.world.wallFrontX + (mob.throwRange || 135))
               : (CONFIG.world.wallFrontX + mob.radius * 0.8);
             var moving = mob.x > stopX;
             var isHopper = mob.moveStyle === 'hop';
-            var bounce = (!mob.flying && !isHopper && !isBurrowed && moving) ? (Math.floor(mob.bobPhase * 2) % 2 === 0 ? 0 : -1) : 0;
-            var ex = wxToPx(mob.x) - Math.floor(rows[0].length / 2);
+            var frozenOrStunned = mob.freezeTimer > 0 || mob.stunTimer > 0;
+            var useAnimSheet = moving && !frozenOrStunned;
+
+            var idleEntry = isBurrowed ? null : getLoadedSpriteEntry('enemyIdle', mob.type);
+            var animEntry = isBurrowed ? null : getLoadedSpriteEntry('enemyAnim', mob.type);
+            var chosenImg = null;
+            var srcX = 0;
+            var drawW = fallbackRows[0].length;
+            var drawH = fallbackRows.length;
+
+            if (!isBurrowed) {
+              if (useAnimSheet && animEntry) {
+                var aImg = animEntry.img;
+                var frameW = idleEntry ? idleEntry.img.naturalWidth : Math.floor(aImg.naturalWidth / ENEMY_ANIM_FRAMES);
+                if (frameW > 0 && aImg.naturalWidth >= frameW) {
+                  var frameCount = Math.max(1, Math.floor(aImg.naturalWidth / frameW));
+                  var frameIdx = Math.abs(Math.floor(mob.bobPhase * 2)) % frameCount;
+                  chosenImg = aImg;
+                  srcX = frameIdx * frameW;
+                  drawW = frameW;
+                  drawH = aImg.naturalHeight;
+                }
+              }
+              if (!chosenImg && idleEntry) {
+                chosenImg = idleEntry.img;
+                srcX = 0;
+                drawW = idleEntry.img.naturalWidth;
+                drawH = idleEntry.img.naturalHeight;
+              }
+            }
+
+            // Keep PNG feet flush on road/baseY; preserve gentle procedural bounce only for fallback
+            var bounce = (!chosenImg && !mob.flying && !isHopper && !isBurrowed && moving)
+              ? (Math.floor(mob.bobPhase * 2) % 2 === 0 ? 0 : -1)
+              : 0;
+            var ex = Math.round(wxToPx(mob.x) - Math.floor(drawW / 2));
             var baseY = (mob.flying || isHopper) ? wyToPx(mob.y) : BUF_GY;
-            var ey = baseY - rows.length + bounce;
+            var ey = Math.round(baseY - drawH + bounce);
 
             // Ground shadow anchored cleanly to y = 176 (BUF_GY)
             var shadowPad = mob.flying ? 3 : (isHopper && (mob.hopY || 0) > 2 ? 2 : 1);
-            pxRect(c, ex + shadowPad, BUF_GY, Math.max(4, rows[0].length - shadowPad * 2), 1, PAL.ink);
+            pxRect(c, ex + shadowPad, BUF_GY, Math.max(4, drawW - shadowPad * 2), 1, PAL.ink);
 
             // Focus-fire pixel reticle
             if (state.focusEnemyId === mob.id) {
               var rx = ex - 2;
               var ry = ey - 2;
-              var rw = rows[0].length + 4;
-              var rh = rows.length + 4;
+              var rw = drawW + 4;
+              var rh = drawH + 4;
               pxRect(c, rx, ry, 2, 1, PAL.blue);
               pxRect(c, rx, ry, 1, 2, PAL.blue);
               pxRect(c, rx + rw - 2, ry, 2, 1, PAL.blue);
@@ -8875,47 +8972,51 @@
               pxRect(c, rx + rw - 2, ry + rh - 1, 2, 1, PAL.blue);
             }
 
-            var mainCol = mob.hitFlash > 0 ? PAL.white : (mob.freezeTimer > 0 ? '#bae6fd' : (mob.chillTimer > 0 ? '#67e8f9' : (mob.slowTimer > 0 ? '#6ca0d8' : spec.color)));
-            var accCol = mob.hitFlash > 0 ? PAL.white : (mob.freezeTimer > 0 ? '#e0f2fe' : spec.accent);
-            var bellyCol = mob.hitFlash > 0 ? PAL.white : (mob.freezeTimer > 0 ? '#f0f9ff' : '#ebd1a7');
-            var fuseCol = (Math.floor(anim.time * 14) % 2 === 0) ? '#fde047' : '#f97316';
-            drawSprite(c, rows, {
-              o: PAL.ink,
-              C: mainCol,
-              A: accCol,
-              t: bellyCol,
-              e: PAL.ink,
-              i: PAL.white,
-              b: mob.hitFlash > 0 ? PAL.white : '#6b4226',
-              n: mob.hitFlash > 0 ? PAL.white : '#c9975b',
-              g: PAL.goldMid,
-              f: fuseCol
-            }, ex, ey, false);
+            if (chosenImg) {
+              drawTintedEnemyFrame(c, chosenImg, srcX, 0, drawW, drawH, ex, ey, getEnemyTintColor(mob));
+            } else {
+              var mainCol = mob.hitFlash > 0 ? PAL.white : (mob.freezeTimer > 0 ? '#bae6fd' : (mob.chillTimer > 0 ? '#67e8f9' : (mob.slowTimer > 0 ? '#6ca0d8' : spec.color)));
+              var accCol = mob.hitFlash > 0 ? PAL.white : (mob.freezeTimer > 0 ? '#e0f2fe' : spec.accent);
+              var bellyCol = mob.hitFlash > 0 ? PAL.white : (mob.freezeTimer > 0 ? '#f0f9ff' : '#ebd1a7');
+              var fuseCol = (Math.floor(anim.time * 14) % 2 === 0) ? '#fde047' : '#f97316';
+              drawSprite(c, fallbackRows, {
+                o: PAL.ink,
+                C: mainCol,
+                A: accCol,
+                t: bellyCol,
+                e: PAL.ink,
+                i: PAL.white,
+                b: mob.hitFlash > 0 ? PAL.white : '#6b4226',
+                n: mob.hitFlash > 0 ? PAL.white : '#c9975b',
+                g: PAL.goldMid,
+                f: fuseCol
+              }, ex, ey, false);
+            }
 
             // Acid shred cue: tiny green droplet pips on top-right
             if (mob.acidStacks > 0) {
               for (var ap = 0; ap < Math.min(3, mob.acidStacks); ap++) {
-                pxRect(c, ex + rows[0].length - 1 + ap * 2, ey + 1, 1, 2, '#4ade80');
+                pxRect(c, ex + drawW - 1 + ap * 2, ey + 1, 1, 2, '#4ade80');
               }
             }
             // Frozen ice crystal cue at base
             if (mob.freezeTimer > 0) {
-              var iceY = (mob.flying || isHopper) ? (ey + rows.length - 2) : (BUF_GY - 2);
-              pxRect(c, ex - 1, iceY, rows[0].length + 2, 2, '#e0f2fe');
-              pxRect(c, ex, iceY + 1, rows[0].length, 1, '#38bdf8');
+              var iceY = (mob.flying || isHopper) ? (ey + drawH - 2) : (BUF_GY - 2);
+              pxRect(c, ex - 1, iceY, drawW + 2, 2, '#e0f2fe');
+              pxRect(c, ex, iceY + 1, drawW, 1, '#38bdf8');
             }
 
             // Treasury: Buy the Enemy Army tiny 2x2 gold royal badge on every enemy
             if (!isBurrowed && hasTreasury('buy-enemy-army')) {
-              var badgeX = ex + Math.floor(rows[0].length * 0.5);
-              var badgeY = ey + Math.max(2, Math.floor(rows.length * 0.45));
+              var badgeX = ex + Math.floor(drawW * 0.5);
+              var badgeY = ey + Math.max(2, Math.floor(drawH * 0.45));
               pxRect(c, badgeX, badgeY, 2, 2, PAL.goldMid);
               pxRect(c, badgeX, badgeY, 1, 1, PAL.goldLit);
             }
 
             // Plunger debuff cue: red rubber plunger stuck visibly on enemy's head
             if (mob.plungerTimer > 0) {
-              var headMidX = ex + Math.floor(rows[0].length * 0.35);
+              var headMidX = ex + Math.floor(drawW * 0.35);
               pxRect(c, headMidX - 2, ey - 2, 4, 3, PAL.ink);
               pxRect(c, headMidX - 1, ey - 1, 2, 2, '#e05a4f');
               pxRect(c, headMidX - 1, ey - 5, 2, 3, PAL.ink);
@@ -8925,14 +9026,14 @@
             // Royal Heckling stun cue: tiny flashing star above enemy
             if (mob.stunTimer > 0) {
               var stOff = Math.floor(anim.time * 10) % 2;
-              pxRect(c, ex + Math.floor(rows[0].length / 2) - 2 + stOff * 2, ey - 3, 2, 1, PAL.goldLit);
-              pxRect(c, ex + Math.floor(rows[0].length / 2) + 1 - stOff * 2, ey - 2, 1, 1, PAL.goldMid);
+              pxRect(c, ex + Math.floor(drawW / 2) - 2 + stOff * 2, ey - 3, 2, 1, PAL.goldLit);
+              pxRect(c, ex + Math.floor(drawW / 2) + 1 - stOff * 2, ey - 2, 1, 1, PAL.goldMid);
             }
 
             // Chunky pixel HP bar (larger for brute, distinct gold-trimmed bar for boss)
             var isBoss = mob.type === 'boss';
             var isBrute = mob.type === 'brute' || mob.type === 'shielder';
-            var bw = isBoss ? 34 : (isBrute ? 20 : Math.max(12, rows[0].length + 2));
+            var bw = isBoss ? 34 : (isBrute ? 20 : Math.max(12, drawW + 2));
             var bh = isBoss ? 5 : (isBrute ? 4 : 3);
             var bx = Math.round(wxToPx(mob.x) - bw / 2);
             var by = ey - (isBoss ? 7 : 5);
@@ -10005,48 +10106,58 @@
           }
           ctx.restore();
 
-          // Render left-facing Mega Squirrel sprite into crisp offscreen buffer
+          // Render left-facing Mega Squirrel PNG (fallback to procedural ENEMY_SPRITES.boss)
+          var bossEntry = getLoadedSpriteEntry('enemyIdle', 'boss');
           var bossRows = ENEMY_SPRITES.boss;
-          var bossSpW = bossRows[0].length;
-          var bossSpH = bossRows.length;
-          if (bossIntroEnemyCanvas.width !== bossSpW || bossIntroEnemyCanvas.height !== bossSpH) {
-            bossIntroEnemyCanvas.width = bossSpW;
-            bossIntroEnemyCanvas.height = bossSpH;
-          }
-          bossIntroEnemyCtx.clearRect(0, 0, bossSpW, bossSpH);
-          bossIntroEnemyCtx.imageSmoothingEnabled = false;
-          drawSprite(
-            bossIntroEnemyCtx,
-            bossRows,
-            {
-              o: PAL.ink,
-              C: CONFIG.enemies.boss.color,
-              A: CONFIG.enemies.boss.accent,
-              t: '#ebd1a7',
-              e: PAL.ink,
-              i: PAL.white,
-              b: '#6b4226',
-              n: '#c9975b',
-              g: PAL.goldMid
-            },
-            0,
-            0,
-            false
-          );
-
+          var bossSpW = bossEntry ? bossEntry.img.naturalWidth : bossRows[0].length;
+          var bossSpH = bossEntry ? bossEntry.img.naturalHeight : bossRows.length;
           var bossScale = Math.max(2, Math.floor(clamp(Math.min(ch * 0.025, cw * 0.013), 3, 8, 5)));
           var bossDrawW = bossSpW * bossScale;
           var bossDrawH = bossSpH * bossScale;
           var bossCX = cw - halfX * 0.46;
           var bossCY = ch * 0.46;
           ctx.imageSmoothingEnabled = false;
-          ctx.drawImage(
-            bossIntroEnemyCanvas,
-            Math.round(bossCX - bossDrawW * 0.5),
-            Math.round(bossCY - bossDrawH * 0.52),
-            bossDrawW,
-            bossDrawH
-          );
+          if (bossEntry) {
+            ctx.drawImage(
+              bossEntry.img,
+              Math.round(bossCX - bossDrawW * 0.5),
+              Math.round(bossCY - bossDrawH * 0.52),
+              bossDrawW,
+              bossDrawH
+            );
+          } else {
+            if (bossIntroEnemyCanvas.width !== bossSpW || bossIntroEnemyCanvas.height !== bossSpH) {
+              bossIntroEnemyCanvas.width = bossSpW;
+              bossIntroEnemyCanvas.height = bossSpH;
+            }
+            bossIntroEnemyCtx.clearRect(0, 0, bossSpW, bossSpH);
+            bossIntroEnemyCtx.imageSmoothingEnabled = false;
+            drawSprite(
+              bossIntroEnemyCtx,
+              bossRows,
+              {
+                o: PAL.ink,
+                C: CONFIG.enemies.boss.color,
+                A: CONFIG.enemies.boss.accent,
+                t: '#ebd1a7',
+                e: PAL.ink,
+                i: PAL.white,
+                b: '#6b4226',
+                n: '#c9975b',
+                g: PAL.goldMid
+              },
+              0,
+              0,
+              false
+            );
+            ctx.drawImage(
+              bossIntroEnemyCanvas,
+              Math.round(bossCX - bossDrawW * 0.5),
+              Math.round(bossCY - bossDrawH * 0.52),
+              bossDrawW,
+              bossDrawH
+            );
+          }
 
           // Right nameplate: boss title
           ctx.font = '900 ' + nameSize + 'px ' + theme.fontUi;

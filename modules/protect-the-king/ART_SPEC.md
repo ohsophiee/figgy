@@ -34,6 +34,29 @@ assets/
   wall-lvl2.png           # 48×72 — stone rampart tier 2 (wired for makeTalentIcon(); live canvas uses procedural gatehouse)
   wall-lvl3.png           # 48×72 — reinforced keep wall + portcullis tier 3 (wired for makeTalentIcon(); live canvas uses procedural gatehouse)
   wall-lvl4.png           # 48×72 — iron citadel bastion tier 4 (wired for makeTalentIcon(); live canvas uses procedural gatehouse)
+  enemies/
+    idle/                 # 10 left-facing native-size transparent PNGs (wired in drawEnemies() & drawBossIntro())
+      squirrel.png              # 14×11 — footman (Squirrel)
+      zippy_squirrel.png        # 11×8  — runner (Zippy Squirrel)
+      springy_squirrel.png      # 13×10 — hopper (Springy Squirrel)
+      tunnel_squirrel.png       # 14×11 — burrower (Tunnel Squirrel)
+      pine_cone_sapper.png      # 14×12 — sapper (Pine-Cone Sapper)
+      acorn_shell_squirrel.png  # 18×14 — shielder (Acorn-Shell Squirrel)
+      acrobat_squirrel.png      # 18×11 — swooper (Acrobat Squirrel)
+      flying_squirrel.png       # 21×13 — ram (Flying Squirrel)
+      chonky_squirrel.png       # 22×18 — brute (Chonky Squirrel)
+      mega_squirrel.png         # 36×30 — boss (Mega Squirrel)
+    animations/           # 10 matching 4-frame horizontal strips (4× frame width, left-to-right, transparent RGBA)
+      squirrel.png              # 56×11 strip
+      zippy_squirrel.png        # 44×8  strip
+      springy_squirrel.png      # 52×10 strip
+      tunnel_squirrel.png       # 56×11 strip
+      pine_cone_sapper.png      # 56×12 strip
+      acorn_shell_squirrel.png  # 72×14 strip
+      acrobat_squirrel.png      # 72×11 strip
+      flying_squirrel.png       # 84×13 strip
+      chonky_squirrel.png       # 88×18 strip
+      mega_squirrel.png         # 144×30 strip
   king/
     base.png              # 24×28 — right-facing, uncrowned base Reginald (wired)
   towers/                 # All 6 tower types × 4 levels, 32×48 transparent PNGs (wired)
@@ -56,7 +79,10 @@ assets/
   - `plunger-crossbow`: Red rubber plunger with wooden handle that sticks visibly onto the enemy's head (`plungerTimer`).
   - `rubber-duck-trebuchet`: Chunky bright yellow pixel rubber duck spinning end-over-end in a tall arc, detonating into confetti sparks + `"SQUEAK!"` text.
   - `royal-rake`: Spinning garden rake bouncing across enemies, kicking up green grass tufts and occasionally popping `"PEACE WAS NEVER AN OPTION"`.
-- **Enemy Sprites (`ENEMY_SPRITES` — Left-Facing Squirrel Army, 10 types, 1px `#14161f` outlines):**
+- **Enemy Sprites (PNG Sheets + `ENEMY_SPRITES` Fallback — Left-Facing Squirrel Army, 10 types, 1px `#14161f` outlines):**
+  - Preloaded via `ENEMY_SPRITE_SOURCES` from `./assets/enemies/idle/<file>` (single native-size frame) and `./assets/enemies/animations/<file>` (4-frame horizontal strip, left-to-right, exact native cell height & `4×` frame width; no extra transparent padding).
+  - `drawEnemies()` renders the active strip frame (driven by `mob.bobPhase`) when moving and not frozen/stunned, `idle/` when stopped/frozen/stunned, `BURROW_MOUND_SPRITE` while `mob.burrowed === true`, and `ENEMY_SPRITES[mob.type]` if PNGs fail to load. Sprites are bottom-center anchored at `(wxToPx(mob.x), baseY)` with `imageSmoothingEnabled = false` and tinted cleanly via an offscreen `source-atop` scratch canvas (silhouette-only hit flash/chill/freeze/slow).
+  - `drawBossIntro()` uses `./assets/enemies/idle/mega_squirrel.png` at crisp integer nearest-neighbor scale with `ENEMY_SPRITES.boss` fallback.
   - `footman` (**Squirrel**): `14×11` (`radius: 13`, `march`) russet-brown park squirrel with curled bushy tail and cream belly.
   - `runner` (**Zippy Squirrel**): `11×8` (`radius: 10`, `march`) compact golden-tan speed squirrel.
   - `brute` (**Chonky Squirrel**): `22×18` (`radius: 18`, `march`) bulky gray/taupe tank squirrel with oversized fluffy tail.
