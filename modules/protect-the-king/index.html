@@ -534,10 +534,12 @@
 
       .ptk-options-modal {
         width: min(350px, 100%);
+        height: auto;
       }
 
       .ptk-defeat-modal {
         width: min(380px, 100%);
+        height: auto;
       }
 
       .ptk-defeat-body {
@@ -780,6 +782,7 @@
       /* Wanted Posters Bestiary Modal */
       .ptk-bestiary-modal {
         width: min(760px, 100%);
+        height: auto;
         max-height: 100%;
       }
 
@@ -947,7 +950,8 @@
       }
 
       .ptk-shop-modal {
-        width: min(410px, 100%);
+        width: min(760px, 100%);
+        height: min(640px, 100%);
         max-height: 100%;
         display: flex;
         flex-direction: column;
@@ -956,17 +960,6 @@
         border-radius: 14px;
         box-shadow: inset 0 0 0 1px rgba(245, 201, 76, 0.22), 0 18px 42px rgba(0, 0, 0, 0.72);
         overflow: hidden;
-      }
-
-      .ptk-shop-modal.is-talents {
-        width: min(680px, 100%);
-      }
-
-      .ptk-shop-modal.is-arsenal {
-        width: min(760px, 100%);
-        max-height: 100%;
-        display: flex;
-        flex-direction: column;
       }
 
       .ptk-shop-modal.is-arsenal .ptk-shop-body {
@@ -1087,8 +1080,21 @@
         transform: translateY(1px);
       }
 
+      @keyframes ptk-cost-pulse {
+        0%, 100% {
+          opacity: 1;
+          filter: brightness(1);
+          box-shadow: 0 0 0 rgba(245, 201, 76, 0);
+        }
+        50% {
+          opacity: 0.9;
+          filter: brightness(1.16);
+          box-shadow: 0 0 8px rgba(245, 201, 76, 0.36);
+        }
+      }
+
       .ptk-weapon-card.is-locked {
-        opacity: 0.72;
+        opacity: 0.56;
         background: #101528;
         border-color: #252e44;
       }
@@ -1145,8 +1151,9 @@
 
       .ptk-weapon-card.is-affordable-lock .ptk-weapon-badge.is-cost {
         border-color: #f5c94c;
-        background: rgba(245, 201, 76, 0.18);
+        background: rgba(245, 201, 76, 0.22);
         color: #ffe89a;
+        animation: ptk-cost-pulse 2.1s ease-in-out infinite;
       }
 
       .ptk-weapon-card.is-equipped {
@@ -1901,11 +1908,12 @@
       }
 
       .ptk-tab {
+        position: relative;
         appearance: none;
         display: inline-flex;
         align-items: center;
         justify-content: center;
-        gap: 4px;
+        gap: 5px;
         height: 32px;
         padding: 0 12px;
         border-radius: 10px;
@@ -1919,6 +1927,16 @@
         font-weight: 700;
         cursor: pointer;
         transition: background-color 110ms ease, border-color 110ms ease, color 110ms ease, transform 70ms ease;
+      }
+
+      .ptk-tab-dot {
+        flex: 0 0 6px;
+        width: 6px;
+        height: 6px;
+        border-radius: 999px;
+        background: #f5c94c;
+        box-shadow: 0 0 6px rgba(245, 201, 76, 0.72);
+        pointer-events: none;
       }
 
       .ptk-tab:hover {
@@ -1980,6 +1998,10 @@
         border-color: #f5c94c;
         background: #1d2240;
         box-shadow: 0 0 10px rgba(245, 201, 76, 0.22);
+      }
+
+      .ptk-shop-card.is-affordable .ptk-btn-buy:not(:disabled) {
+        animation: ptk-cost-pulse 2.1s ease-in-out infinite;
       }
 
       .ptk-shop-card.is-equipped {
@@ -3143,11 +3165,12 @@
       /* Bloons-style Multi-Slot Towers Tab */
       .ptk-slot-grid {
         display: grid;
-        grid-template-columns: repeat(3, minmax(0, 1fr));
-        gap: 5px;
+        grid-template-columns: repeat(6, minmax(0, 1fr));
+        gap: 6px;
       }
 
       .ptk-slot-btn {
+        position: relative;
         appearance: none;
         display: flex;
         flex-direction: column;
@@ -3167,6 +3190,18 @@
         transition: border-color 110ms ease, background-color 110ms ease, box-shadow 110ms ease, transform 80ms ease;
       }
 
+      .ptk-slot-dot {
+        position: absolute;
+        top: 6px;
+        right: 6px;
+        width: 6px;
+        height: 6px;
+        border-radius: 999px;
+        background: #f5c94c;
+        box-shadow: 0 0 6px rgba(245, 201, 76, 0.75);
+        pointer-events: none;
+      }
+
       .ptk-slot-btn:active {
         transform: translateY(1px);
       }
@@ -3182,13 +3217,14 @@
       }
 
       .ptk-slot-btn.is-affordable {
-        border-color: rgba(245, 201, 76, 0.55);
+        border-color: #f5c94c;
+        box-shadow: inset 0 1px 0 rgba(245, 201, 76, 0.16), 0 0 8px rgba(245, 201, 76, 0.16);
       }
 
       .ptk-slot-btn.is-selected {
         border-color: #f5c94c;
         background: #1d2240;
-        box-shadow: inset 0 0 0 1px rgba(245, 201, 76, 0.35);
+        box-shadow: inset 0 0 0 1px rgba(245, 201, 76, 0.42), 0 0 10px rgba(245, 201, 76, 0.2);
       }
 
       .ptk-slot-btn-label {
@@ -3200,6 +3236,7 @@
         overflow: hidden;
         text-overflow: ellipsis;
         width: 100%;
+        padding-right: 10px;
       }
 
       .ptk-slot-btn.is-selected .ptk-slot-btn-label {
@@ -3221,20 +3258,72 @@
         color: #7c8ca1;
       }
 
+      .ptk-tower-build-grid {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 8px;
+      }
+
+      .ptk-tower-build-card {
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        gap: 7px;
+        padding: 9px 10px;
+        min-width: 0;
+      }
+
+      .ptk-tower-build-top {
+        display: flex;
+        align-items: flex-start;
+        gap: 8px;
+        min-width: 0;
+        width: 100%;
+      }
+
+      .ptk-tower-build-card .ptk-btn {
+        width: 100%;
+        justify-content: center;
+      }
+
       .ptk-inspector {
+        display: grid;
+        grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
+        gap: 12px;
+        align-items: stretch;
+        padding: 12px;
+        border-radius: 12px;
+        border: 1.5px solid #353e4c;
+        background: #13182e;
+      }
+
+      .ptk-inspector-left {
         display: flex;
         flex-direction: column;
         gap: 8px;
-        padding: 10px;
-        border-radius: 10px;
-        border: 1px solid #353e4c;
-        background: #13182e;
+        min-width: 0;
+      }
+
+      .ptk-inspector-right {
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        gap: 8px;
+        padding-left: 12px;
+        border-left: 1px dashed rgba(245, 201, 76, 0.2);
+        min-width: 0;
       }
 
       .ptk-inspector-head {
         display: flex;
-        align-items: center;
-        gap: 8px;
+        align-items: flex-start;
+        gap: 10px;
+      }
+
+      .ptk-inspector-head .ptk-thumb {
+        flex: 0 0 48px;
+        width: 48px;
+        height: 48px;
       }
 
       .ptk-inspector-meta {
@@ -3242,14 +3331,39 @@
         min-width: 0;
         display: flex;
         flex-direction: column;
-        gap: 2px;
+        gap: 3px;
       }
 
       .ptk-inspector-stats {
         font-family: var(--font-mono);
-        font-size: 10px;
-        color: #93a2b3;
-        line-height: 1.35;
+        font-size: 10.5px;
+        color: #c5d1de;
+        line-height: 1.4;
+      }
+
+      .ptk-inspector-right .ptk-target-wrap {
+        padding-top: 0;
+        border-top: none;
+      }
+
+      @media (max-width: 600px) {
+        .ptk-slot-grid {
+          grid-template-columns: repeat(3, minmax(0, 1fr));
+        }
+        .ptk-tower-build-grid {
+          grid-template-columns: minmax(0, 1fr);
+        }
+        .ptk-inspector {
+          grid-template-columns: minmax(0, 1fr);
+          gap: 8px;
+          padding: 10px;
+        }
+        .ptk-inspector-right {
+          padding-left: 0;
+          padding-top: 8px;
+          border-left: none;
+          border-top: 1px solid #232b42;
+        }
       }
 
       .ptk-target-wrap {
@@ -3415,6 +3529,10 @@
         padding: 6px 12px;
         background: #101528;
         border-bottom: 1px solid #283148;
+      }
+
+      .ptk-shop-qty-bar[hidden] {
+        display: none;
       }
 
       .ptk-qty-group {
@@ -3596,6 +3714,7 @@
 
       .ptk-offline-modal {
         max-width: 390px;
+        height: auto;
         border-radius: 16px;
         border: 1.5px solid rgba(245, 201, 76, 0.55);
         box-shadow: 0 18px 46px rgba(0, 0, 0, 0.65);
@@ -16186,9 +16305,87 @@
           return card;
         }
 
-        function setShopTabState(btn, isActive) {
+        function setShopTabState(btn, isActive, hasAction) {
           btn.classList.toggle('is-active', isActive);
           btn.setAttribute('aria-selected', isActive ? 'true' : 'false');
+          var dot = btn.querySelector('.ptk-tab-dot');
+          if (hasAction) {
+            if (!dot) {
+              dot = document.createElement('span');
+              dot.className = 'ptk-tab-dot';
+              dot.setAttribute('aria-hidden', 'true');
+              btn.appendChild(dot);
+            }
+          } else if (dot) {
+            dot.remove();
+          }
+        }
+
+        function getShopTabActionable() {
+          var canArsenal = false;
+          var canTowers = false;
+          var canDefenses = false;
+          var canTalents = false;
+          var canCrown = Boolean(state.bestWave >= CONFIG.prestige.minBestWave);
+
+          if (!state.gameOver) {
+            for (var kwi = 0; kwi < CONFIG.kingArsenal.length; kwi++) {
+              var kw = CONFIG.kingArsenal[kwi];
+              if (!isKingWeaponPrestigeUnlocked(kw)) continue;
+              var kwRank = getKingWeaponRank(kw.id);
+              if (kwRank <= 0) {
+                if (state.gold >= kw.unlockCost) { canArsenal = true; break; }
+              } else {
+                var kwPlan = getBuyPlan(state.gold, getKingWeaponRankFirstCost(kw.id, kwRank), CONFIG.ranking.costGrowth, buyQty);
+                if (kwPlan.affordable && kwPlan.qty >= 1) { canArsenal = true; break; }
+              }
+            }
+
+            var minBuildCost = Infinity;
+            for (var mbi = 0; mbi < TOWER_TYPE_ORDER.length; mbi++) {
+              var bc = getTowerBuildCost(TOWER_TYPE_ORDER[mbi]);
+              if (bc < minBuildCost) minBuildCost = bc;
+            }
+            var slots = state.towerSlots || [];
+            for (var tsi = 0; tsi < CONFIG.towerSlots.length; tsi++) {
+              var tw = slots[tsi];
+              if (!tw) {
+                if (state.gold >= minBuildCost) { canTowers = true; break; }
+              } else {
+                var twPlan = getBuyPlan(state.gold, getTowerRankFirstCost(tw.type, tw.rank || 1), CONFIG.ranking.costGrowth, buyQty);
+                if (twPlan.affordable && twPlan.qty >= 1) { canTowers = true; break; }
+              }
+            }
+
+            var wallPlan = getBuyPlan(state.gold, getWallRankFirstCost(state.wallRank), CONFIG.ranking.wallCostGrowth, buyQty);
+            var rep = getRepairInfo();
+            canDefenses = Boolean((wallPlan.affordable && wallPlan.qty >= 1) || (rep.missing > 0 && state.gold >= rep.cost));
+
+            for (var ti = 0; ti < CONFIG.talents.length; ti++) {
+              var tal = CONFIG.talents[ti];
+              var tRank = getTalentRank(tal.id);
+              if (tRank >= getTalentMaxRank(tal)) continue;
+              if (tRank === 0 && hasSiblingTalentInTier(tal)) continue;
+              if (!isTalentUnlocked(tal)) continue;
+              var tBundle = getTalentBuyBundle(tal, buyQty, state.gold);
+              if (tBundle.affordable && tBundle.qty >= 1) {
+                if (tal.tree === 'arsenal') {
+                  canArsenal = true;
+                } else {
+                  canTalents = true;
+                }
+                if (canArsenal && canTalents) break;
+              }
+            }
+          }
+
+          return {
+            arsenal: canArsenal,
+            towers: canTowers,
+            defenses: canDefenses,
+            talents: canTalents,
+            crown: canCrown
+          };
         }
 
         function makeArsenalThumb() {
@@ -17459,7 +17656,7 @@
             if (c < minBuildCost) minBuildCost = c;
           }
 
-          // 1) 6-Slot Selector Strip (3x2 grid)
+          // 1) 6-Slot Selector Strip (6x1 on desktop, 3x2 below 600px)
           var grid = document.createElement('div');
           grid.className = 'ptk-slot-grid';
           CONFIG.towerSlots.forEach(function (slot, idx) {
@@ -17479,6 +17676,13 @@
               + (placed ? ' is-occupied' : '')
               + (canAct ? ' is-affordable' : '')
               + (isSel ? ' is-selected' : '');
+
+            if (canAct) {
+              var sDot = document.createElement('span');
+              sDot.className = 'ptk-slot-dot';
+              sDot.setAttribute('aria-hidden', 'true');
+              btn.appendChild(sDot);
+            }
 
             var lbl = document.createElement('span');
             lbl.className = 'ptk-slot-btn-label';
@@ -17518,6 +17722,9 @@
             head.appendChild(hRight);
             el.shopBody.appendChild(head);
 
+            var buildGrid = document.createElement('div');
+            buildGrid.className = 'ptk-tower-build-grid';
+
             TOWER_TYPE_ORDER.forEach(function (typeId) {
               var spec = CONFIG.towerTypes[typeId];
               var lv1 = spec.levels[1];
@@ -17526,8 +17733,11 @@
               var canBuy = !state.gameOver && state.gold >= cost;
 
               var card = document.createElement('div');
-              card.className = 'ptk-shop-card ptk-shop-card-wrap' + (canBuy ? ' is-affordable' : '');
-              card.appendChild(makeTowerThumb(typeId, 1));
+              card.className = 'ptk-shop-card ptk-tower-build-card' + (canBuy ? ' is-affordable' : '');
+
+              var topRow = document.createElement('div');
+              topRow.className = 'ptk-tower-build-top';
+              topRow.appendChild(makeTowerThumb(typeId, 1));
 
               var info = document.createElement('div');
               info.className = 'ptk-shop-info';
@@ -17566,6 +17776,7 @@
               info.appendChild(trow);
               info.appendChild(roleEl);
               info.appendChild(statEl);
+              topRow.appendChild(info);
 
               var bBtn = document.createElement('button');
               bBtn.type = 'button';
@@ -17576,10 +17787,11 @@
                 bBtn.addEventListener('click', function () { buildTower(slotIdx, typeId); });
               }
 
-              card.appendChild(info);
+              card.appendChild(topRow);
               card.appendChild(bBtn);
-              el.shopBody.appendChild(card);
+              buildGrid.appendChild(card);
             });
+            el.shopBody.appendChild(buildGrid);
             return;
           }
 
@@ -17595,6 +17807,9 @@
 
           var insp = document.createElement('div');
           insp.className = 'ptk-inspector';
+
+          var inspLeft = document.createElement('div');
+          inspLeft.className = 'ptk-inspector-left';
 
           var iHead = document.createElement('div');
           iHead.className = 'ptk-inspector-head';
@@ -17627,7 +17842,15 @@
           iMeta.appendChild(iTierName);
           iMeta.appendChild(iStats);
           iHead.appendChild(iMeta);
-          insp.appendChild(iHead);
+          inspLeft.appendChild(iHead);
+
+          var nextBox = document.createElement('div');
+          nextBox.className = 'ptk-inspector-next';
+          nextBox.textContent = formatTowerUpgradeDelta(tower, curLvl, previewLvl, previewQty);
+          inspLeft.appendChild(nextBox);
+
+          var inspRight = document.createElement('div');
+          inspRight.className = 'ptk-inspector-right';
 
           // Targeting Priority Selector
           var targetWrap = document.createElement('div');
@@ -17647,7 +17870,7 @@
           });
           targetWrap.appendChild(targetLbl);
           targetWrap.appendChild(targetRow);
-          insp.appendChild(targetWrap);
+          inspRight.appendChild(targetWrap);
 
           // Compact Path A | Path B toggle once rank >= 25 (or migrated level >= 3) on branching towers
           if (typeSpec.branches && (curRank >= 25 || tower.level >= 3)) {
@@ -17672,13 +17895,8 @@
             });
             bWrap.appendChild(bLbl);
             bWrap.appendChild(bRow);
-            insp.appendChild(bWrap);
+            inspRight.appendChild(bWrap);
           }
-
-          var nextBox = document.createElement('div');
-          nextBox.className = 'ptk-inspector-next';
-          nextBox.textContent = formatTowerUpgradeDelta(tower, curLvl, previewLvl, previewQty);
-          insp.appendChild(nextBox);
 
           var actions = document.createElement('div');
           actions.className = 'ptk-inspector-actions';
@@ -17712,7 +17930,10 @@
           actions.appendChild(upgBtn);
           actions.appendChild(pinBtn);
           actions.appendChild(sellBtn);
-          insp.appendChild(actions);
+          inspRight.appendChild(actions);
+
+          insp.appendChild(inspLeft);
+          insp.appendChild(inspRight);
 
           el.shopBody.appendChild(insp);
         }
@@ -18321,16 +18542,22 @@
             el.shopkeeperAvatar.appendChild(makeShopkeeperAvatarCanvas());
           }
           if (el.shopQtyBar) {
-            el.shopQtyBar.hidden = (activeShopTab === 'wardrobe' || activeShopTab === 'treasury' || activeShopTab === 'crown' || activeShopTab === 'trophies');
+            el.shopQtyBar.hidden = (
+              activeShopTab === 'wardrobe' ||
+              activeShopTab === 'treasury' ||
+              activeShopTab === 'crown' ||
+              activeShopTab === 'trophies'
+            );
           }
-          setShopTabState(el.tabArsenal, activeShopTab === 'arsenal');
-          setShopTabState(el.tabTowers, activeShopTab === 'towers');
-          setShopTabState(el.tabDefenses, activeShopTab === 'defenses');
-          setShopTabState(el.tabTalents, activeShopTab === 'talents');
-          setShopTabState(el.tabWardrobe, activeShopTab === 'wardrobe');
-          setShopTabState(el.tabTreasury, activeShopTab === 'treasury');
-          if (el.tabCrown) setShopTabState(el.tabCrown, activeShopTab === 'crown');
-          if (el.tabTrophies) setShopTabState(el.tabTrophies, activeShopTab === 'trophies');
+          var tabAct = getShopTabActionable();
+          setShopTabState(el.tabArsenal, activeShopTab === 'arsenal', tabAct.arsenal);
+          setShopTabState(el.tabTowers, activeShopTab === 'towers', tabAct.towers);
+          setShopTabState(el.tabDefenses, activeShopTab === 'defenses', tabAct.defenses);
+          setShopTabState(el.tabTalents, activeShopTab === 'talents', tabAct.talents);
+          setShopTabState(el.tabWardrobe, activeShopTab === 'wardrobe', false);
+          setShopTabState(el.tabTreasury, activeShopTab === 'treasury', false);
+          if (el.tabCrown) setShopTabState(el.tabCrown, activeShopTab === 'crown', tabAct.crown);
+          if (el.tabTrophies) setShopTabState(el.tabTrophies, activeShopTab === 'trophies', false);
           el.shopBody.textContent = '';
 
           if (activeShopTab === 'arsenal') {
