@@ -1648,11 +1648,236 @@
       .ptk-goose-preview-canvas {
         position: relative;
         z-index: 1;
-        width: 48px;
-        height: 56px;
+        max-width: 100%;
+        max-height: 100%;
+        width: auto;
+        height: auto;
         display: block;
         image-rendering: pixelated;
         image-rendering: crisp-edges;
+      }
+
+      .ptk-crown-hero {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        padding: 10px 12px;
+        border-radius: 12px;
+        border: 1.5px solid rgba(245, 201, 76, 0.5);
+        background: linear-gradient(180deg, #21274a 0%, #13182e 100%);
+        box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08);
+      }
+
+      .ptk-crown-pedestal {
+        flex: 0 0 auto;
+        position: relative;
+        width: 86px;
+        height: 98px;
+        display: flex;
+        align-items: flex-end;
+        justify-content: center;
+        padding-bottom: 10px;
+        border-radius: 10px;
+        border: 1px solid rgba(245, 201, 76, 0.28);
+        background: radial-gradient(circle at 50% 58%, rgba(245, 201, 76, 0.18) 0%, #0e1326 74%);
+        overflow: hidden;
+      }
+
+      .ptk-crown-pedestal::after {
+        content: '';
+        position: absolute;
+        left: 12px;
+        right: 12px;
+        bottom: 6px;
+        height: 5px;
+        border-radius: 999px;
+        background: rgba(245, 201, 76, 0.28);
+        border: 1px solid rgba(245, 201, 76, 0.42);
+      }
+
+      .ptk-crown-meta {
+        flex: 1 1 auto;
+        min-width: 0;
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
+      }
+
+      .ptk-crown-title-row {
+        display: flex;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 6px;
+      }
+
+      .ptk-crown-title {
+        font-size: 13.5px;
+        font-weight: 700;
+        color: #fef08a;
+      }
+
+      .ptk-crown-pill {
+        display: inline-flex;
+        align-items: center;
+        padding: 2px 8px;
+        border-radius: 999px;
+        border: 1px solid #f5c94c;
+        background: rgba(245, 201, 76, 0.16);
+        color: #f5c94c;
+        font-family: var(--font-mono);
+        font-size: 10.5px;
+        font-weight: 700;
+      }
+
+      .ptk-crown-flavor {
+        font-size: 11px;
+        color: #b4c0cf;
+        line-height: 1.35;
+      }
+
+      .ptk-crown-submeta {
+        font-size: 10.5px;
+        color: #93a2b3;
+        font-family: var(--font-mono);
+      }
+
+      .ptk-crown-grid {
+        display: grid;
+        grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr) minmax(0, 1fr);
+        gap: 1px;
+        border-radius: 10px;
+        overflow: hidden;
+        border: 1px solid #353e4c;
+        background: #353e4c;
+      }
+
+      .ptk-crown-cell {
+        padding: 6px 8px;
+        background: #141a30;
+        font-size: 11px;
+        color: var(--text);
+        display: flex;
+        align-items: center;
+      }
+
+      .ptk-crown-cell.is-head {
+        background: #1b223e;
+        font-size: 10px;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.04em;
+        color: #93a2b3;
+      }
+
+      .ptk-crown-cell.is-cur {
+        font-family: var(--font-mono);
+        color: #cbd5e1;
+      }
+
+      .ptk-crown-cell.is-next {
+        font-family: var(--font-mono);
+        font-weight: 700;
+        color: #f5c94c;
+      }
+
+      .ptk-crown-teaser {
+        padding: 8px 10px;
+        border-radius: 10px;
+        border: 1px dashed rgba(245, 201, 76, 0.42);
+        background: rgba(245, 201, 76, 0.07);
+        display: flex;
+        flex-direction: column;
+        gap: 3px;
+      }
+
+      .ptk-crown-teaser-kicker {
+        font-size: 10px;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+        color: #f5c94c;
+      }
+
+      .ptk-crown-teaser-name {
+        font-size: 12px;
+        font-weight: 700;
+        color: #fef08a;
+      }
+
+      .ptk-crown-teaser-flavor {
+        font-size: 11px;
+        color: #b4c0cf;
+      }
+
+      .ptk-crown-lists {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+        gap: 8px;
+      }
+
+      .ptk-crown-box {
+        padding: 8px 10px;
+        border-radius: 10px;
+        border: 1px solid #353e4c;
+        background: #141a30;
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
+      }
+
+      .ptk-crown-box.is-stays {
+        border-color: rgba(63, 185, 80, 0.4);
+        background: rgba(63, 185, 80, 0.06);
+      }
+
+      .ptk-crown-box.is-resets {
+        border-color: rgba(248, 81, 73, 0.35);
+        background: rgba(248, 81, 73, 0.05);
+      }
+
+      .ptk-crown-box-title {
+        font-size: 10.5px;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+      }
+
+      .ptk-crown-box.is-stays .ptk-crown-box-title { color: #3fb950; }
+      .ptk-crown-box.is-resets .ptk-crown-box-title { color: #f87171; }
+
+      .ptk-crown-box-text {
+        font-size: 11px;
+        color: #cbd5e1;
+        line-height: 1.4;
+      }
+
+      .ptk-crown-actions {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+        padding: 8px 10px;
+        border-radius: 10px;
+        border: 1px solid rgba(245, 201, 76, 0.35);
+        background: #171d36;
+      }
+
+      .ptk-crown-req {
+        font-size: 11px;
+        color: #93a2b3;
+      }
+
+      .ptk-crown-req.is-ready {
+        color: #fef08a;
+        font-weight: 600;
+      }
+
+      .ptk-crown-btn-row {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        flex-wrap: wrap;
       }
 
       .ptk-goose-preview-meta {
@@ -3126,6 +3351,7 @@
             <button type="button" id="tab-talents" class="ptk-tab" role="tab" aria-selected="false">Talents</button>
             <button type="button" id="tab-wardrobe" class="ptk-tab" role="tab" aria-selected="false">Wardrobe</button>
             <button type="button" id="tab-treasury" class="ptk-tab" role="tab" aria-selected="false">Treasury</button>
+            <button type="button" id="tab-crown" class="ptk-tab" role="tab" aria-selected="false">Crown</button>
           </div>
           <div id="shop-body" class="ptk-shop-body"></div>
         </div>
@@ -3220,6 +3446,10 @@
           <div class="ptk-dev-row">
             <button type="button" id="btn-dev-heal" class="ptk-dev-btn ptk-dev-btn-flex">Heal Wall</button>
             <button type="button" id="btn-dev-kill-wave" class="ptk-dev-btn ptk-dev-btn-flex">Kill Wave</button>
+          </div>
+          <div class="ptk-dev-row">
+            <button type="button" id="btn-dev-prestige-add" class="ptk-dev-btn ptk-dev-btn-gold ptk-dev-btn-flex">+1 Prestige</button>
+            <button type="button" id="btn-dev-prestige-reset" class="ptk-dev-btn ptk-dev-btn-flex">Reset P0</button>
           </div>
         </div>
 
@@ -3341,6 +3571,27 @@
             repairCostPerHp: 0.38,
             repairMinCost: 12,
             towerSellRefund: 0.75
+          },
+          prestige: {
+            minBestWave: 20,
+            maxPrestige: 999,
+            maxAbdications: 99999,
+            dmgMultBase: 1.75,
+            goldMultBase: 1.60,
+            rankCostDiscountBase: 0.90,
+            rankCostDiscountFloor: 0.20,
+            startGoldBase: 150,
+            startGoldMultBase: 2.5,
+            crowns: [
+              { minP: 0,  title: 'Uncrowned Waterfowl',    flavor: 'No prestige crown yet. Just pure goose audacity and a butter knife.' },
+              { minP: 1,  title: 'Slightly-Too-Big',       flavor: 'A crooked oversized gold crown that wobbles whenever he honks.' },
+              { minP: 2,  title: 'Double-Decker Monarch',  flavor: 'Two stacked golden crowns bobbing gently. Royal chiropractor on retainer.' },
+              { minP: 3,  title: 'Triple-Tier Bread Pope', flavor: 'A towering 3-tier jeweled gold mitre blessed by warm sourdough.' },
+              { minP: 4,  title: 'Chandelier Royalty',     flavor: 'A wide jeweled crown blinking with ruby, emerald, and sapphire pixels.' },
+              { minP: 5,  title: 'Gravity-Defying Spire',  flavor: 'An absurdly tall swaying golden spire poking straight into the twilight sky.' },
+              { minP: 6,  title: 'Orbiting Mini-Crowns',   flavor: 'Tiny golden satellite crowns orbiting smoothly around the royal spire.' },
+              { minP: 10, title: 'Cosmic Bread-Emperor',   flavor: 'Radiant gold-cyan halo, diamond spire, and orbiting royal ducklings.' }
+            ]
           },
           ranking: {
             maxStatClamp: 1e100,
@@ -3971,6 +4222,27 @@
               'HR says no unionizing until Wave 100!',
               'Excellent hustle, contractors! Very dramatic!',
               'I own this army and I still get to throw rocks at it.'
+            ],
+            prestige: [
+              'My neck hurts. Worth it.',
+              'Physics resigned. I am the chandelier now.',
+              'Two paths per tier? Finally, proper governance.',
+              'I abdicated just to get a taller hat. Respect the hustle.',
+              'Bow before my crown stack, fuzzballs!',
+              'New timeline, same butter knife, 75% more audacity.'
+            ],
+            prestigeStart: [
+              'My neck hurts. Worth it.',
+              'Two paths per tier? Finally, proper governance.',
+              'Fresh squirrels, veteran headwear. Let us honk!',
+              'Do not mind the gravity-defying headgear. Proceed!'
+            ],
+            prestigePoke: [
+              'Careful! If this stack tips, it flattens the courtyard.',
+              'Physics resigned. I am the chandelier now.',
+              'Bow before my crown stack, fuzzballs!',
+              'Yes, the orbiting mini-crowns have their own tiny tax brackets.',
+              'My neck hurts. Worth it.'
             ]
           },
           talentTrees: [
@@ -5095,6 +5367,8 @@
           devWaveNextBtn: document.getElementById('btn-dev-wave-next'),
           devHealBtn: document.getElementById('btn-dev-heal'),
           devKillWaveBtn: document.getElementById('btn-dev-kill-wave'),
+          devPrestigeAddBtn: document.getElementById('btn-dev-prestige-add'),
+          devPrestigeResetBtn: document.getElementById('btn-dev-prestige-reset'),
           devStatus: document.getElementById('dev-status'),
           defeatBackdrop: document.getElementById('defeat-backdrop'),
           defeatTitle: document.getElementById('defeat-title'),
@@ -5135,6 +5409,7 @@
           tabTalents: document.getElementById('tab-talents'),
           tabWardrobe: document.getElementById('tab-wardrobe'),
           tabTreasury: document.getElementById('tab-treasury'),
+          tabCrown: document.getElementById('tab-crown'),
           shopBody: document.getElementById('shop-body')
         };
 
@@ -5377,6 +5652,7 @@
         var defeatModalOpen = false;
         var offlineModalOpen = false;
         var activeShopTab = 'towers';
+        var crownConfirmOpen = false;
         var buyQty = 1;
         var autoBuyTimer = 0;
         var autoBuyCursor = 0;
@@ -5499,10 +5775,18 @@
         function createDefaultState(keepMeta) {
           var meta = keepMeta || {};
           var owned = meta.ownedItems ? sanitizeOwnedItems(meta.ownedItems) : defaultOwnedItems();
+          var prestigeLevel = Math.floor(clamp(meta.prestigeLevel, 0, CONFIG.prestige.maxPrestige, 0));
+          var bestWave = typeof meta.bestWave === 'number' && meta.bestWave >= 1 ? Math.floor(meta.bestWave) : 1;
+          var prestigeBestWave = Math.floor(clamp(meta.prestigeBestWave, bestWave, CONFIG.ranking.maxWave, bestWave));
+          var totalAbdications = Math.floor(clamp(meta.totalAbdications, 0, CONFIG.prestige.maxAbdications, 0));
+          var startGold = getPrestigeStartGold(prestigeLevel);
           return {
             wave: 1,
-            bestWave: typeof meta.bestWave === 'number' && meta.bestWave >= 1 ? meta.bestWave : 1,
-            gold: CONFIG.economy.startGold,
+            bestWave: bestWave,
+            prestigeLevel: prestigeLevel,
+            prestigeBestWave: prestigeBestWave,
+            totalAbdications: totalAbdications,
+            gold: startGold,
             wallHp: CONFIG.walls[0].maxHp,
             weaponLevel: 0,
             kingWeapons: { 'butter-knife': 1 },
@@ -5679,7 +5963,7 @@
 
         function getTowerRankFirstCost(type, currentRank) {
           var r = Math.max(1, Math.floor(currentRank || 1));
-          return getTowerBaseRankCost(type) * Math.pow(CONFIG.ranking.costGrowth, r - 1);
+          return Math.max(1, getTowerBaseRankCost(type) * Math.pow(CONFIG.ranking.costGrowth, r - 1) * getPrestigeRankCostDiscount());
         }
 
         function getKingWeaponBaseRankCost(weaponId) {
@@ -5690,12 +5974,60 @@
 
         function getKingWeaponRankFirstCost(weaponId, currentRank) {
           var r = Math.max(1, Math.floor(currentRank || 1));
-          return getKingWeaponBaseRankCost(weaponId) * Math.pow(CONFIG.ranking.costGrowth, r - 1);
+          return Math.max(1, getKingWeaponBaseRankCost(weaponId) * Math.pow(CONFIG.ranking.costGrowth, r - 1) * getPrestigeRankCostDiscount());
         }
 
         function getWallRankFirstCost(currentRank) {
           var r = Math.max(1, Math.floor(currentRank || 1));
-          return CONFIG.ranking.wallBaseCost * Math.pow(CONFIG.ranking.wallCostGrowth, r - 1);
+          return Math.max(1, CONFIG.ranking.wallBaseCost * Math.pow(CONFIG.ranking.wallCostGrowth, r - 1) * getPrestigeRankCostDiscount());
+        }
+
+        function getPrestigeLevel() {
+          return (state && typeof state.prestigeLevel === 'number' && Number.isFinite(state.prestigeLevel))
+            ? Math.floor(clamp(state.prestigeLevel, 0, CONFIG.prestige.maxPrestige, 0))
+            : 0;
+        }
+        function getPrestigeDamageMult(pOverride) {
+          var p = typeof pOverride === 'number' ? Math.max(0, Math.floor(pOverride)) : getPrestigeLevel();
+          if (p <= 0) return 1;
+          return Math.min(CONFIG.ranking.maxStatClamp, Math.pow(CONFIG.prestige.dmgMultBase, p));
+        }
+        function getPrestigeGoldMult(pOverride) {
+          var p = typeof pOverride === 'number' ? Math.max(0, Math.floor(pOverride)) : getPrestigeLevel();
+          if (p <= 0) return 1;
+          return Math.min(CONFIG.ranking.maxStatClamp, Math.pow(CONFIG.prestige.goldMultBase, p));
+        }
+        function getPrestigeRankCostDiscount(pOverride) {
+          var p = typeof pOverride === 'number' ? Math.max(0, Math.floor(pOverride)) : getPrestigeLevel();
+          if (p <= 0) return 1;
+          return Math.max(CONFIG.prestige.rankCostDiscountFloor, Math.pow(CONFIG.prestige.rankCostDiscountBase, p));
+        }
+        function getPrestigeStartGold(pOverride) {
+          var p = typeof pOverride === 'number' ? Math.max(0, Math.floor(pOverride)) : getPrestigeLevel();
+          var raw = CONFIG.prestige.startGoldBase * Math.pow(CONFIG.prestige.startGoldMultBase, p);
+          if (!Number.isFinite(raw)) return CONFIG.ranking.maxStatClamp;
+          return Math.min(CONFIG.ranking.maxStatClamp, Math.round(raw));
+        }
+        function getPrestigeCrownInfo(pOverride) {
+          var p = typeof pOverride === 'number' ? Math.max(0, Math.floor(pOverride)) : getPrestigeLevel();
+          var list = CONFIG.prestige.crowns;
+          var chosen = list[0];
+          for (var i = 0; i < list.length; i++) {
+            if (p >= list[i].minP) chosen = list[i];
+          }
+          var title = chosen.title;
+          if (p >= 6 && p <= 9) {
+            title = chosen.title + ' (' + (p - 4) + ' Satellites)';
+          } else if (p >= 15) {
+            var extraTiers = Math.floor((p - 10) / 5);
+            title = chosen.title + ' +' + extraTiers;
+          }
+          return { level: p, title: title, flavor: chosen.flavor };
+        }
+        function syncPrestigeBestWave() {
+          if (!state) return;
+          var curBest = Math.max(state.bestWave || 1, state.wave || 1);
+          if (curBest > (state.prestigeBestWave || 1)) state.prestigeBestWave = curBest;
         }
 
         function getWallMaxHpForRank(rank, visualLevelOverride) {
@@ -6081,6 +6413,9 @@
           var maxHp = getWallMaxHpForRank(wallRank, wallLevel);
           var wave = Math.floor(clamp(raw.wave, 1, CONFIG.ranking.maxWave, 1));
           var bestWave = Math.floor(clamp(raw.bestWave, wave, CONFIG.ranking.maxWave, wave));
+          var prestigeLevel = Math.floor(clamp(raw.prestigeLevel, 0, CONFIG.prestige.maxPrestige, 0));
+          var prestigeBestWave = Math.floor(clamp(raw.prestigeBestWave, bestWave, CONFIG.ranking.maxWave, bestWave));
+          var totalAbdications = Math.floor(clamp(raw.totalAbdications, 0, CONFIG.prestige.maxAbdications, 0));
           var owned = sanitizeOwnedItems(raw.ownedItems);
           var equipped = sanitizeEquipped(raw.equipped, owned);
           var nameUnlocked = Boolean(raw.nameUnlocked);
@@ -6106,7 +6441,10 @@
           var clean = {
             wave: wave,
             bestWave: bestWave,
-            gold: cleanNum(clamp(raw.gold, 0, maxClamp, CONFIG.economy.startGold)),
+            prestigeLevel: prestigeLevel,
+            prestigeBestWave: prestigeBestWave,
+            totalAbdications: totalAbdications,
+            gold: cleanNum(clamp(raw.gold, 0, maxClamp, getPrestigeStartGold(prestigeLevel))),
             wallHp: wasDefeated ? maxHp : migratedWallHp,
             weaponLevel: Math.floor(clamp(raw.weaponLevel, 0, 5, 0)),
             kingWeapons: kingWeapons,
@@ -6587,7 +6925,7 @@
           var cdOverflowMult = rawCooldown < minCd ? (minCd / rawCooldown) : 1;
           var damage = Math.min(
             CONFIG.ranking.maxStatClamp,
-            Math.max(1, cleanNum(spec.baseDamage * powerMult * tDmgMult * (1 + tDmgBonus) * globalMult * cdOverflowMult))
+            Math.max(1, cleanNum(spec.baseDamage * powerMult * tDmgMult * (1 + tDmgBonus) * globalMult * cdOverflowMult * getPrestigeDamageMult()))
           );
           var projectileSpeed = Math.min(900, Math.round(spec.projectileSpeed * (1 + tProjSpdBonus) * globalMult));
 
@@ -6621,6 +6959,7 @@
         }
         function hasSiblingTalentInTier(talent) {
           if (!talent || talent.tree === 'arsenal') return false;
+          if (getPrestigeLevel() >= 1) return false;
           for (var i = 0; i < CONFIG.talents.length; i++) {
             var t = CONFIG.talents[i];
             if (t.tree === talent.tree && t.tier === talent.tier && t.id !== talent.id && hasTalent(t.id)) {
@@ -6752,6 +7091,7 @@
           var rawCd = baseCd / Math.max(0.01, atkSpdMult);
           var cd = Math.max(minCd, rawCd);
           var cdOverflowMult = rawCd < minCd ? (minCd / rawCd) : 1;
+          var prestigeDmgMult = getPrestigeDamageMult();
 
           if (tower.type === 'archer') {
             var rawVolleys = 1 + Math.floor(rank / CONFIG.ranking.archerVolleyEvery);
@@ -6761,7 +7101,7 @@
               name: tierName,
               rank: rank,
               level: lvl,
-              damage: Math.min(maxClamp, Math.max(1, cleanNum(baseLv1.damage * powerMult * cdOverflowMult * volleyOverflow))),
+              damage: Math.min(maxClamp, Math.max(1, cleanNum(baseLv1.damage * powerMult * cdOverflowMult * volleyOverflow * prestigeDmgMult))),
               cooldown: cd,
               volleys: volleys,
               rawVolleys: rawVolleys
@@ -6780,7 +7120,7 @@
               rank: rank,
               level: lvl,
               slow: tarSlow,
-              dps: Math.min(maxClamp, Math.max(1, cleanNum(baseLv1.dps * powerMult * cdOverflowMult))),
+              dps: Math.min(maxClamp, Math.max(1, cleanNum(baseLv1.dps * powerMult * cdOverflowMult * prestigeDmgMult))),
               radius: tarRadius,
               duration: tarDur,
               cooldown: cd
@@ -6796,7 +7136,7 @@
               name: tierName,
               rank: rank,
               level: lvl,
-              damage: Math.min(maxClamp, Math.max(1, cleanNum(baseLv1.damage * powerMult * cdOverflowMult * bOverflow))),
+              damage: Math.min(maxClamp, Math.max(1, cleanNum(baseLv1.damage * powerMult * cdOverflowMult * bOverflow * prestigeDmgMult))),
               cooldown: cd,
               splashRadius: splash,
               extraBomblets: extraB
@@ -6811,7 +7151,7 @@
               name: tierName,
               rank: rank,
               level: lvl,
-              damage: Math.min(maxClamp, Math.max(1, cleanNum(baseLv1.damage * fBranchMult * powerMult * cdOverflowMult))),
+              damage: Math.min(maxClamp, Math.max(1, cleanNum(baseLv1.damage * fBranchMult * powerMult * cdOverflowMult * prestigeDmgMult))),
               cooldown: cd,
               slow: fSlow,
               slowDur: fSlowDur,
@@ -6853,7 +7193,7 @@
               name: tierName,
               rank: rank,
               level: lvl,
-              damage: Math.min(maxClamp, Math.max(1, cleanNum(baseLv1.damage * aBranchMult * powerMult * cdOverflowMult))),
+              damage: Math.min(maxClamp, Math.max(1, cleanNum(baseLv1.damage * aBranchMult * powerMult * cdOverflowMult * prestigeDmgMult))),
               cooldown: cd,
               acidShred: acidShred,
               acidDur: acidDur,
@@ -6874,7 +7214,7 @@
             name: tierName,
             rank: rank,
             level: lvl,
-            damage: Math.min(maxClamp, Math.max(1, cleanNum(baseLv1.damage * bBranchMult * powerMult * cdOverflowMult * pierceOverflow))),
+            damage: Math.min(maxClamp, Math.max(1, cleanNum(baseLv1.damage * bBranchMult * powerMult * cdOverflowMult * pierceOverflow * prestigeDmgMult))),
             cooldown: cd,
             pierce: pierce,
             rawPierce: rawPierce,
@@ -7035,12 +7375,36 @@
           window.setTimeout(function () { playTone(82, 55, 0.45, 'sawtooth', 0.065); }, 110);
           window.setTimeout(function () { playTone(165, 110, 0.28, 'triangle', 0.045); }, 390);
         }
+        function sfxPrestigeFanfare() {
+          playTone(392, 392, 0.12, 'triangle', 0.055);
+          window.setTimeout(function () { playTone(523.25, 523.25, 0.14, 'triangle', 0.06); }, 100);
+          window.setTimeout(function () { playTone(659.25, 659.25, 0.16, 'triangle', 0.065); }, 210);
+          window.setTimeout(function () { playTone(783.99, 1046.5, 0.38, 'triangle', 0.075); }, 330);
+        }
 
         function addShake(amount) {
           anim.shakeMag = Math.min(8, Math.max(anim.shakeMag, amount));
         }
 
         function pickLine(trigger) {
+          var pLvl = getPrestigeLevel();
+          if (trigger === 'prestige') {
+            var pLines = CONFIG.KING_LINES.prestige;
+            if (pLvl === 5) return 'Bow before my fifth crown, fuzzballs!';
+            if (pLvl === 4) return 'Physics resigned. I am the chandelier now.';
+            if (pLvl === 1) return 'Two paths per tier? Finally, proper governance.';
+            return pLines[Math.floor(Math.random() * pLines.length)];
+          }
+          if (pLvl >= 1 && trigger === 'poke' && Math.random() < 0.5) {
+            if (pLvl === 4 && Math.random() < 0.5) return 'Physics resigned. I am the chandelier now.';
+            if (pLvl >= 5 && Math.random() < 0.45) return 'Bow before my ' + (pLvl === 5 ? 'fifth' : ('P' + pLvl)) + ' crown, fuzzballs!';
+            var ppList = CONFIG.KING_LINES.prestigePoke;
+            return ppList[Math.floor(Math.random() * ppList.length)];
+          }
+          if (pLvl >= 1 && trigger === 'start' && Math.random() < 0.35) {
+            var psList = CONFIG.KING_LINES.prestigeStart;
+            return psList[Math.floor(Math.random() * psList.length)];
+          }
           if (hasTreasury('buy-enemy-army') && (trigger === 'start' || trigger === 'poke' || trigger === 'waveClear' || trigger === 'boss') && Math.random() < 0.45) {
             var payList = CONFIG.KING_LINES.payroll;
             return payList[Math.floor(Math.random() * payList.length)];
@@ -7280,7 +7644,7 @@
 
         function computeKillGold(enemy, source) {
           var base = Math.max(1, enemy.gold);
-          var mult = 1;
+          var mult = getPrestigeGoldMult();
           var bfEff = getTalentEffect('bread-fund');
           if (bfEff) mult *= bfEff.goldMult;
           var flatBonus = 1;
@@ -8049,7 +8413,7 @@
           state.waveInProgress = false;
           enemyProjectiles = [];
           var cleared = state.wave;
-          var bonus = Math.min(CONFIG.ranking.maxStatClamp, Math.max(1, cleanNum((state.waveEnemyGold || 15) * CONFIG.economy.waveBonusRatio)));
+          var bonus = Math.min(CONFIG.ranking.maxStatClamp, Math.max(1, cleanNum((state.waveEnemyGold || 15) * CONFIG.economy.waveBonusRatio * getPrestigeGoldMult())));
           var hitCampaignVictory = cleared === CONFIG.campaignWaves && !state.campaignCleared;
           if (hitCampaignVictory) {
             state.campaignCleared = true;
@@ -8092,6 +8456,7 @@
           } else {
             state.wave += 1;
             if (state.wave > state.bestWave) state.bestWave = state.wave;
+            syncPrestigeBestWave();
             if (state.wave > CONFIG.campaignWaves) state.endlessMode = true;
           }
 
@@ -9732,6 +10097,232 @@
           }
         };
 
+        function getPrestigeCrownPixelHeight(p) {
+          if (!p || p <= 0) return 0;
+          if (p === 1) return 6;
+          if (p === 2) return 10;
+          if (p === 3) return 15;
+          if (p === 4) return 14;
+          if (p === 5) return 26;
+          if (p <= 9) return 28;
+          var extra = Math.min(6, Math.floor((p - 10) / 5));
+          return 32 + extra * 3;
+        }
+
+        function drawMiniCrownPixel(c, x, y, dim) {
+          var gLit = dim ? PAL.goldMid : PAL.goldLit;
+          var gMid = dim ? PAL.goldDark : PAL.goldMid;
+          pxRect(c, x, y + 1, 5, 2, PAL.ink);
+          pxRect(c, x, y, 1, 1, PAL.ink);
+          pxRect(c, x + 2, y, 1, 1, PAL.ink);
+          pxRect(c, x + 4, y, 1, 1, PAL.ink);
+          pxRect(c, x + 1, y + 1, 3, 1, gMid);
+          pxRect(c, x + 2, y, 1, 1, gLit);
+        }
+
+        function drawMiniDuckPixel(c, x, y, dim) {
+          var body = dim ? '#ca8a04' : '#fde047';
+          var beak = dim ? '#c2410c' : '#f97316';
+          pxRect(c, x, y + 1, 4, 2, PAL.ink);
+          pxRect(c, x + 1, y, 2, 1, PAL.ink);
+          pxRect(c, x + 1, y + 1, 2, 1, body);
+          pxRect(c, x + 3, y + 1, 1, 1, beak);
+        }
+
+        // Draws escalating pixel-art prestige crowns stacked cleanly above headCX / baseY; returns new topY
+        function drawPrestigeCrownStack(c, headCX, baseY, p, t, paused) {
+          if (!p || p <= 0) return baseY;
+          var animT = paused ? 0 : t;
+          var bx = Math.round(headCX);
+          var by = Math.round(baseY);
+
+          if (p === 1) {
+            // P1: Slightly-Too-Big crooked oversized gold crown (+1 wobble pixel)
+            var wob = paused ? 0 : (Math.sin(animT * 3.4) > 0.3 ? 1 : 0);
+            var x1 = bx - 5 + wob;
+            var y1 = by - 5;
+            pxRect(c, x1, y1 + 2, 10, 4, PAL.ink);
+            pxRect(c, x1, y1, 2, 3, PAL.ink);
+            pxRect(c, x1 + 4, y1 - 1, 3, 4, PAL.ink);
+            pxRect(c, x1 + 8, y1 + 1, 2, 2, PAL.ink);
+            pxRect(c, x1 + 1, y1 + 3, 8, 2, PAL.goldMid);
+            pxRect(c, x1 + 1, y1 + 2, 8, 1, PAL.goldLit);
+            pxRect(c, x1 + 1, y1 + 1, 1, 2, PAL.goldLit);
+            pxRect(c, x1 + 5, y1, 1, 3, PAL.goldLit);
+            pxRect(c, x1 + 8, y1 + 2, 1, 1, PAL.goldLit);
+            pxRect(c, x1 + 5, y1 + 3, 1, 1, PAL.red);
+            return y1 - 1;
+          }
+
+          if (p === 2) {
+            // P2: Double-Decker Monarch — 2 stacked golden crowns bobbing gently
+            var bob2 = paused ? 0 : (Math.sin(animT * 3.0) > 0.4 ? -1 : 0);
+            var yBot = by - 4;
+            pxRect(c, bx - 5, yBot, 10, 4, PAL.ink);
+            pxRect(c, bx - 4, yBot + 1, 8, 2, PAL.goldMid);
+            pxRect(c, bx - 4, yBot + 1, 8, 1, PAL.goldLit);
+            pxRect(c, bx - 1, yBot + 2, 2, 1, PAL.red);
+            var yTop = yBot - 5 + bob2;
+            pxRect(c, bx - 4, yTop + 1, 8, 4, PAL.ink);
+            pxRect(c, bx - 4, yTop, 2, 2, PAL.ink);
+            pxRect(c, bx - 1, yTop - 1, 2, 3, PAL.ink);
+            pxRect(c, bx + 2, yTop, 2, 2, PAL.ink);
+            pxRect(c, bx - 3, yTop + 2, 6, 2, PAL.goldMid);
+            pxRect(c, bx - 3, yTop + 1, 6, 1, PAL.goldLit);
+            pxRect(c, bx, yTop + 2, 1, 1, '#38bdf8');
+            return yTop - 1;
+          }
+
+          if (p === 3) {
+            // P3: Triple-Tier Bread Pope — tall 3-tier jeweled golden tower
+            var y3a = by - 5;
+            pxRect(c, bx - 5, y3a, 10, 5, PAL.ink);
+            pxRect(c, bx - 4, y3a + 1, 8, 3, PAL.goldMid);
+            pxRect(c, bx - 4, y3a + 1, 8, 1, PAL.goldLit);
+            pxRect(c, bx - 1, y3a + 2, 2, 1, PAL.red);
+
+            var y3b = y3a - 5;
+            pxRect(c, bx - 4, y3b, 8, 5, PAL.ink);
+            pxRect(c, bx - 3, y3b + 1, 6, 3, PAL.goldMid);
+            pxRect(c, bx - 3, y3b + 1, 6, 1, PAL.goldLit);
+            pxRect(c, bx - 1, y3b + 2, 2, 1, '#38bdf8');
+
+            var y3c = y3b - 5;
+            pxRect(c, bx - 3, y3c + 1, 6, 4, PAL.ink);
+            pxRect(c, bx - 2, y3c + 2, 4, 2, PAL.goldLit);
+            pxRect(c, bx - 1, y3c - 1, 2, 3, PAL.ink);
+            pxRect(c, bx, y3c, 1, 2, PAL.goldLit);
+            pxRect(c, bx - 1, y3c + 2, 2, 1, '#34d399');
+            return y3c - 1;
+          }
+
+          if (p === 4) {
+            // P4: Chandelier Royalty — wide crown studded with blinking ruby/emerald/sapphire pixels
+            var blinkPhase = Math.floor(animT * 5) % 3;
+            var gems = ['#ef4444', '#34d399', '#38bdf8'];
+            var y4 = by - 6;
+            pxRect(c, bx - 7, y4 + 1, 14, 5, PAL.ink);
+            pxRect(c, bx - 6, y4 + 2, 12, 3, PAL.goldMid);
+            pxRect(c, bx - 6, y4 + 2, 12, 1, PAL.goldLit);
+            // Wide chandelier prongs
+            pxRect(c, bx - 7, y4 - 1, 2, 3, PAL.ink);
+            pxRect(c, bx - 6, y4, 1, 2, PAL.goldLit);
+            pxRect(c, bx + 5, y4 - 1, 2, 3, PAL.ink);
+            pxRect(c, bx + 5, y4, 1, 2, PAL.goldLit);
+            // Upper centerpiece
+            var y4Top = y4 - 6;
+            pxRect(c, bx - 4, y4Top + 1, 8, 6, PAL.ink);
+            pxRect(c, bx - 3, y4Top + 2, 6, 4, PAL.goldMid);
+            pxRect(c, bx - 3, y4Top + 2, 6, 1, PAL.goldLit);
+            pxRect(c, bx - 1, y4Top - 1, 2, 3, PAL.ink);
+            pxRect(c, bx, y4Top, 1, 2, PAL.goldLit);
+            // Blinking ruby / emerald / sapphire pixels
+            pxRect(c, bx - 5, y4 + 3, 2, 1, gems[blinkPhase]);
+            pxRect(c, bx - 1, y4 + 3, 2, 1, gems[(blinkPhase + 1) % 3]);
+            pxRect(c, bx + 3, y4 + 3, 2, 1, gems[(blinkPhase + 2) % 3]);
+            pxRect(c, bx - 1, y4Top + 3, 2, 1, gems[(blinkPhase + 2) % 3]);
+            // Tiny hanging gem drops on sides
+            pxRect(c, bx - 6, y4 + 6, 1, 1, gems[(blinkPhase + 1) % 3]);
+            pxRect(c, bx + 5, y4 + 6, 1, 1, gems[blinkPhase]);
+            return y4Top - 1;
+          }
+
+          // P5+: Gravity-Defying Spire (P5), Orbiting Mini-Crowns (P6-P9), Cosmic Bread-Emperor (P10+)
+          var isCosmic = p >= 10;
+          var extraTiers = isCosmic ? Math.min(6, Math.floor((p - 10) / 5)) : 0;
+          var numSegs = (isCosmic ? 5 : 4) + extraTiers;
+          var segH = 5;
+          var totalH = 5 + numSegs * segH;
+          var spireCenterY = by - Math.round(totalH * 0.55);
+
+          // P10+ radiant soft-stepped gold/cyan halo behind the spire
+          if (isCosmic) {
+            c.save();
+            var pulse = paused ? 0 : Math.sin(animT * 3.0) * 0.04;
+            c.fillStyle = 'rgba(56, 189, 248, ' + (0.14 + pulse) + ')';
+            pxRect(c, bx - 14, spireCenterY - 11, 28, 22, c.fillStyle);
+            pxRect(c, bx - 11, spireCenterY - 14, 22, 28, c.fillStyle);
+            c.fillStyle = 'rgba(245, 201, 76, ' + (0.16 + pulse) + ')';
+            pxRect(c, bx - 10, spireCenterY - 8, 20, 16, c.fillStyle);
+            pxRect(c, bx - 8, spireCenterY - 10, 16, 20, c.fillStyle);
+            c.restore();
+          }
+
+          // Compute satellite orbiters for P6+
+          var orbiters = [];
+          if (p >= 6) {
+            var satCount = isCosmic ? Math.min(8, 5 + Math.floor((p - 10) / 5)) : (p - 4);
+            var rx = isCosmic ? 15 : 13;
+            var ry = isCosmic ? 5 : 4;
+            for (var oi = 0; oi < satCount; oi++) {
+              var ang = animT * (isCosmic ? 1.9 : 1.5) + (Math.PI * 2 * oi) / satCount;
+              orbiters.push({
+                x: Math.round(bx + Math.cos(ang) * rx - 2),
+                y: Math.round(spireCenterY + Math.sin(ang) * ry - 1),
+                front: Math.sin(ang) >= 0,
+                isDuck: isCosmic && (oi % 2 === 1)
+              });
+            }
+          }
+
+          // Draw back-half orbiters behind the spire
+          for (var bi = 0; bi < orbiters.length; bi++) {
+            if (!orbiters[bi].front) {
+              if (orbiters[bi].isDuck) drawMiniDuckPixel(c, orbiters[bi].x, orbiters[bi].y, true);
+              else drawMiniCrownPixel(c, orbiters[bi].x, orbiters[bi].y, true);
+            }
+          }
+
+          // Base crown anchored on head
+          var curY = by - 5;
+          pxRect(c, bx - 5, curY, 10, 5, PAL.ink);
+          pxRect(c, bx - 4, curY + 1, 8, 3, PAL.goldMid);
+          pxRect(c, bx - 4, curY + 1, 8, 1, PAL.goldLit);
+          pxRect(c, bx - 1, curY + 2, 2, 1, isCosmic ? '#38bdf8' : PAL.red);
+
+          // Swaying stacked spire segments
+          var gemCycle = ['#ef4444', '#34d399', '#38bdf8', '#fde047'];
+          var topCenterX = bx;
+          for (var si = 0; si < numSegs; si++) {
+            var segW = Math.max(4, 9 - Math.floor(si * 0.9));
+            var sway = paused ? 0 : Math.round(Math.sin(animT * 2.2 + si * 0.55) * (si >= 2 ? 1.3 : 0.7));
+            var sx = bx - Math.floor(segW / 2) + sway;
+            curY -= segH;
+            topCenterX = bx + sway;
+            pxRect(c, sx, curY, segW, segH, PAL.ink);
+            var bodyCol = (isCosmic && si % 2 === 1) ? '#38bdf8' : PAL.goldMid;
+            var hiCol = (isCosmic && si % 2 === 1) ? '#bae6fd' : PAL.goldLit;
+            if (segW > 2) {
+              pxRect(c, sx + 1, curY + 1, segW - 2, segH - 2, bodyCol);
+              pxRect(c, sx + 1, curY + 1, segW - 2, 1, hiCol);
+            }
+            if (segW >= 5) {
+              var gCol = gemCycle[(si + Math.floor(animT * 4)) % gemCycle.length];
+              pxRect(c, Math.round(sx + segW / 2) - 1, curY + 2, 2, 1, gCol);
+            }
+          }
+
+          // Spire finial / cosmic diamond tip
+          curY -= 4;
+          pxRect(c, topCenterX - 2, curY + 1, 4, 3, PAL.ink);
+          pxRect(c, topCenterX - 1, curY, 2, 4, PAL.ink);
+          pxRect(c, topCenterX - 1, curY + 1, 2, 2, isCosmic ? '#e0f2fe' : PAL.goldLit);
+          if (isCosmic && (!paused && Math.floor(animT * 6) % 2 === 0)) {
+            pxRect(c, topCenterX - 3, curY + 1, 1, 1, '#fef08a');
+            pxRect(c, topCenterX + 2, curY + 1, 1, 1, '#38bdf8');
+          }
+
+          // Draw front-half orbiters in front of the spire
+          for (var fi = 0; fi < orbiters.length; fi++) {
+            if (orbiters[fi].front) {
+              if (orbiters[fi].isDuck) drawMiniDuckPixel(c, orbiters[fi].x, orbiters[fi].y, false);
+              else drawMiniCrownPixel(c, orbiters[fi].x, orbiters[fi].y, false);
+            }
+          }
+
+          return curY;
+        }
+
         function drawKingPixel(c, outfit, faceId, headId, propId, x, y, opts) {
           var t = opts.time || 0;
           var paused = Boolean(opts.paused);
@@ -9780,7 +10371,12 @@
           var headSp = KING_HEAD_SPRITES[headId];
           if (headSp) drawSprite(c, headSp.rows, headSp.pal, cx + headSp.ox, cy + headSp.oy, false);
 
-          // Treasury: The Second Crown stacked cleanly atop the goose's head/headwear
+          // Escalating Prestige Crown Stack cleanly atop current headwear
+          var pLevel = typeof opts.prestigeLevel === 'number' ? opts.prestigeLevel : 0;
+          var crownBaseY = cy + (headSp ? Math.min(headSp.oy, -2) : 0);
+          var crownTopY = drawPrestigeCrownStack(c, cx + 15, crownBaseY, pLevel, t, paused);
+
+          // Treasury: The Second Crown stacked cleanly atop the goose's head/headwear/prestige stack
           if (opts.secondCrown) {
             var scRows = [
               'o..oo..o',
@@ -9788,8 +10384,8 @@
               'oGGggGGo',
               'oooooooo'
             ];
-            var scTopY = headSp ? Math.min(headSp.oy - 4, -4) : -4;
-            drawSprite(c, scRows, { o: PAL.ink, g: PAL.goldLit, G: PAL.goldMid }, cx + 12, cy + scTopY, false);
+            var scTopY = Math.min(crownTopY - 4, headSp ? (cy + Math.min(headSp.oy - 4, -4)) : (cy - 4));
+            drawSprite(c, scRows, { o: PAL.ink, g: PAL.goldLit, G: PAL.goldMid }, cx + 12, scTopY, false);
           }
 
           // Wing prop beside the goose with subtle idle sway
@@ -10122,6 +10718,7 @@
             happy: anim.waveClearTimer > 0 || anim.bounce > 0.2,
             jump: anim.bounce > 0.25,
             mood: mood,
+            prestigeLevel: getPrestigeLevel(),
             secondCrown: hasTreasury('second-crown'),
             equippedWeapon: state.equippedKingWeapon,
             kingAnimTimer: anim.kingAnimTimer,
@@ -10613,7 +11210,10 @@
           if (!state.bubble || !state.bubble.text) return;
           var alpha = (!state.bubble.sticky && state.bubble.remaining < 0.8) ? Math.max(0, state.bubble.remaining / 0.8) : 1;
           var pop = 1 + Math.sin(anim.bubblePop * Math.PI) * 0.1;
-          var anchor = worldToScreen(CONFIG.world.kingX, CONFIG.world.kingY - 46);
+          var crownPxH = getPrestigeCrownPixelHeight(getPrestigeLevel()) + (hasTreasury('second-crown') ? 4 : 0);
+          var crownWorldH = crownPxH / WORLD_TO_PX;
+          var anchor = worldToScreen(CONFIG.world.kingX, CONFIG.world.kingY - 46 - crownWorldH);
+          var headAnchor = worldToScreen(CONFIG.world.kingX, CONFIG.world.kingY - 34);
 
           c.save();
           c.globalAlpha = alpha;
@@ -10625,9 +11225,18 @@
           var padX = 11, padY = 7, lineH = 15.5;
           var bw = Math.max(78, textW + padX * 2);
           var bh = lines.length * lineH + padY * 2;
-          var bx = clamp(anchor.x - bw * 0.3, 10, Math.max(10, cam.cw - bw - 10), 12);
           var minTopY = cam.ch > 180 ? 52 : 10;
-          var by = clamp(anchor.y - bh - 12, minTopY, Math.max(minTopY, cam.ch - bh - 10), minTopY);
+          var preferredBy = anchor.y - bh - 12;
+          var placeBeside = preferredBy < minTopY && crownPxH >= 12 && (cam.cw - (headAnchor.x + 28) >= bw + 12);
+
+          var bx, by;
+          if (placeBeside) {
+            bx = clamp(headAnchor.x + 26, 10, Math.max(10, cam.cw - bw - 10), 12);
+            by = clamp(headAnchor.y - bh * 0.65, minTopY, Math.max(minTopY, cam.ch - bh - 10), minTopY);
+          } else {
+            bx = clamp(anchor.x - bw * 0.3, 10, Math.max(10, cam.cw - bw - 10), 12);
+            by = clamp(preferredBy, minTopY, Math.max(minTopY, cam.ch - bh - 10), minTopY);
+          }
 
           c.translate(bx + bw / 2, by + bh);
           c.scale(pop, pop);
@@ -10638,17 +11247,31 @@
           c.lineWidth = 1.6;
           roundRectPath(c, bx, by, bw, bh, 11); c.fill(); c.stroke();
 
-          var tailX = clamp(anchor.x, bx + 16, bx + bw - 16, bx + 24);
-          c.beginPath();
-          c.moveTo(tailX - 6, by + bh - 0.5);
-          c.lineTo(tailX, by + bh + 8.5);
-          c.lineTo(tailX + 6, by + bh - 0.5);
-          c.closePath();
-          c.fillStyle = 'rgba(20, 24, 32, 0.96)';
-          c.fill();
-          c.stroke();
-          c.fillStyle = 'rgba(20, 24, 32, 0.96)';
-          c.fillRect(tailX - 5.2, by + bh - 2.2, 10.4, 3.0);
+          if (placeBeside) {
+            var sideTailY = clamp(headAnchor.y, by + 14, by + bh - 14, by + bh * 0.5);
+            c.beginPath();
+            c.moveTo(bx + 0.5, sideTailY - 6);
+            c.lineTo(bx - 8.5, sideTailY);
+            c.lineTo(bx + 0.5, sideTailY + 6);
+            c.closePath();
+            c.fillStyle = 'rgba(20, 24, 32, 0.96)';
+            c.fill();
+            c.stroke();
+            c.fillStyle = 'rgba(20, 24, 32, 0.96)';
+            c.fillRect(bx - 0.8, sideTailY - 5.2, 3.0, 10.4);
+          } else {
+            var tailX = clamp(anchor.x, bx + 16, bx + bw - 16, bx + 24);
+            c.beginPath();
+            c.moveTo(tailX - 6, by + bh - 0.5);
+            c.lineTo(tailX, by + bh + 8.5);
+            c.lineTo(tailX + 6, by + bh - 0.5);
+            c.closePath();
+            c.fillStyle = 'rgba(20, 24, 32, 0.96)';
+            c.fill();
+            c.stroke();
+            c.fillStyle = 'rgba(20, 24, 32, 0.96)';
+            c.fillRect(tailX - 5.2, by + bh - 2.2, 10.4, 3.0);
+          }
 
           c.fillStyle = theme.text;
           c.textBaseline = 'top';
@@ -11620,6 +12243,7 @@
             10,
             14,
             {
+              prestigeLevel: getPrestigeLevel(),
               secondCrown: hasTreasury('second-crown'),
               equippedWeapon: state.equippedKingWeapon,
               paused: false,
@@ -11895,30 +12519,36 @@
           return cv;
         }
 
-        function makeGoosePreviewCanvas() {
+        function makeGoosePreviewCanvas(prestigeOverride) {
+          var pLvl = typeof prestigeOverride === 'number' ? prestigeOverride : getPrestigeLevel();
+          var crownH = getPrestigeCrownPixelHeight(pLvl);
+          var hasHat = state.equipped.head && state.equipped.head !== 'none';
+          var hasSecond = hasTreasury('second-crown');
+          var bufW = pLvl >= 6 ? 48 : 28;
+          var topMargin = Math.max(4, crownH + (hasHat ? 5 : 2) + (hasSecond ? 5 : 0) + 4);
+          var bufH = Math.max(36, topMargin + 28);
           var buf = document.createElement('canvas');
-          buf.width = 24;
-          buf.height = 32;
+          buf.width = bufW;
+          buf.height = bufH;
           var bc = buf.getContext('2d');
           bc.imageSmoothingEnabled = false;
           var outfit = getEquippedItem('outfit');
-          var hasHat = state.equipped.head && state.equipped.head !== 'none';
-          var hasSecond = hasTreasury('second-crown');
-          var yOff = hasSecond ? 7 : (hasHat ? 4 : 3);
-          drawKingPixel(bc, outfit, state.equipped.face, state.equipped.head, state.equipped.prop, 0, yOff, {
-            time: 0,
+          var drawX = Math.floor((bufW - 24) / 2);
+          drawKingPixel(bc, outfit, state.equipped.face, state.equipped.head, state.equipped.prop, drawX, topMargin, {
+            time: anim.time || 0,
             blinkOpen: 1,
             mood: getAutoPersonality(),
-            paused: true,
+            paused: false,
+            prestigeLevel: pLvl,
             secondCrown: hasSecond
           });
           var cv = document.createElement('canvas');
-          cv.width = 48;
-          cv.height = 56;
+          cv.width = bufW * 2;
+          cv.height = bufH * 2;
           cv.className = 'ptk-goose-preview-canvas';
           var tc = cv.getContext('2d');
           tc.imageSmoothingEnabled = false;
-          tc.drawImage(buf, 0, 0, 24, 32, 0, 0, 48, 56);
+          tc.drawImage(buf, 0, 0, bufW, bufH, 0, 0, cv.width, cv.height);
           return cv;
         }
 
@@ -12140,6 +12770,8 @@
             state.ownedItems.head.length, state.ownedItems.outfit.length,
             state.ownedItems.face.length, state.ownedItems.prop.length,
             state.equipped.head, state.equipped.outfit, state.equipped.face, state.equipped.prop,
+            getPrestigeLevel(), state.prestigeBestWave || 1, state.totalAbdications || 0,
+            state.bestWave >= CONFIG.prestige.minBestWave ? 1 : 0, crownConfirmOpen ? 1 : 0,
             talentKey, kingTalentKey, treasuryKey, treeUnlockBits, upgBits, talBits, trBits, wardBits
           ].join('|');
         }
@@ -13268,7 +13900,7 @@
             } else if (selExcluded) {
               var sibWarn = document.createElement('div');
               sibWarn.className = 'ptk-talent-req is-warn';
-              sibWarn.textContent = 'Locked: You already chose the other Tier ' + selTal.tier + ' node. Use Royal Pardon to respec.';
+              sibWarn.textContent = 'Locked: You already chose the other Tier ' + selTal.tier + ' node. Prestige 1 unlocks Dual-Path! (Or use Royal Pardon to respec.)';
               detailLeft.appendChild(sibWarn);
             } else if (!selUnlocked) {
               var tierWarn = document.createElement('div');
@@ -13814,6 +14446,254 @@
           }
         }
 
+        function formatPrestigeMult(m) {
+          if (!Number.isFinite(m)) return 'MAX';
+          if (m >= 1000) return formatNum(m) + 'x';
+          if (m >= 100) return Math.round(m) + 'x';
+          if (m >= 10) return m.toFixed(1) + 'x';
+          return m.toFixed(2) + 'x';
+        }
+
+        function abdicate() {
+          var curP = getPrestigeLevel();
+          if (state.bestWave < CONFIG.prestige.minBestWave) return;
+          if (curP >= CONFIG.prestige.maxPrestige) return;
+          var nextP = curP + 1;
+          var nextAbd = Math.min(CONFIG.prestige.maxAbdications, (state.totalAbdications || 0) + 1);
+          var allTimeBest = Math.max(state.prestigeBestWave || 1, state.bestWave || 1);
+          var nextCrown = getPrestigeCrownInfo(nextP);
+
+          defeatModalOpen = false;
+          crownConfirmOpen = false;
+          el.confirmBar.hidden = true;
+          setOptionsOpen(false);
+          setShopOpen(false);
+
+          state = createDefaultState({
+            bestWave: 1,
+            prestigeLevel: nextP,
+            prestigeBestWave: allTimeBest,
+            totalAbdications: nextAbd,
+            campaignCleared: state.campaignCleared,
+            ownedItems: state.ownedItems,
+            equipped: state.equipped,
+            nameUnlocked: state.nameUnlocked,
+            kingName: state.kingName,
+            treasury: state.treasury
+          });
+
+          combat = createCombatCounters();
+          particles = [];
+          floatTexts = [];
+          enemyProjectiles = [];
+          lastLowHpWarned = false;
+          anim.bounce = 1;
+          anim.waveClearTimer = 2.6;
+          anim.bannerText = 'ROYAL ABDICATION! \u00b7 P' + nextP;
+          anim.bannerSub = nextCrown.title + ' \u00b7 Start Gold ' + formatGold(state.gold);
+          anim.bannerTimer = 3.6;
+
+          addShake(6.5);
+          sfxPrestigeFanfare();
+
+          var fwCols = ['#f5c94c', '#fef08a', '#38bdf8', '#c49dff', '#3fb950', '#fb923c'];
+          for (var fw = 0; fw < 7; fw++) {
+            spawnParticles(60 + fw * 76, 54 + (fw % 3) * 20, fwCols[fw % fwCols.length], 16, 'firework', 1.15);
+          }
+          spawnParticles(CONFIG.world.kingX, CONFIG.world.kingY - 40, '#f5c94c', 22, 'firework', 0.9);
+
+          sayTrigger('prestige', { sticky: true });
+          saveState();
+          syncUI();
+          syncLoop();
+          render(true);
+        }
+
+        function renderCrownTab() {
+          var curP = getPrestigeLevel();
+          var atMaxP = curP >= CONFIG.prestige.maxPrestige;
+          var nextP = atMaxP ? curP : (curP + 1);
+          var curCrown = getPrestigeCrownInfo(curP);
+          var nextCrown = getPrestigeCrownInfo(nextP);
+          var canAbdicate = !atMaxP && state.bestWave >= CONFIG.prestige.minBestWave;
+
+          // 1. Header + Live Crown Preview Pedestal
+          var hero = document.createElement('div');
+          hero.className = 'ptk-crown-hero';
+
+          var pedestal = document.createElement('div');
+          pedestal.className = 'ptk-crown-pedestal';
+          pedestal.appendChild(makeGoosePreviewCanvas(curP));
+          hero.appendChild(pedestal);
+
+          var meta = document.createElement('div');
+          meta.className = 'ptk-crown-meta';
+
+          var titleRow = document.createElement('div');
+          titleRow.className = 'ptk-crown-title-row';
+          var titleEl = document.createElement('span');
+          titleEl.className = 'ptk-crown-title';
+          titleEl.textContent = curCrown.title;
+          var pill = document.createElement('span');
+          pill.className = 'ptk-crown-pill';
+          pill.textContent = 'Prestige P' + curP;
+          titleRow.appendChild(titleEl);
+          titleRow.appendChild(pill);
+          meta.appendChild(titleRow);
+
+          var flavorEl = document.createElement('div');
+          flavorEl.className = 'ptk-crown-flavor';
+          flavorEl.textContent = curCrown.flavor;
+          meta.appendChild(flavorEl);
+
+          var subMeta = document.createElement('div');
+          subMeta.className = 'ptk-crown-submeta';
+          subMeta.textContent = 'Run Best: W' + state.bestWave + ' \u00b7 All-Time Best: W' + Math.max(state.prestigeBestWave || 1, state.bestWave) + ' \u00b7 Abdications: ' + (state.totalAbdications || 0);
+          meta.appendChild(subMeta);
+
+          hero.appendChild(meta);
+          el.shopBody.appendChild(hero);
+
+          // 2. Stats Comparison Grid: Current vs Next Prestige (P[N+1])
+          var grid = document.createElement('div');
+          grid.className = 'ptk-crown-grid';
+
+          function addGridRow(label, curVal, nextVal, isHead) {
+            var c1 = document.createElement('div');
+            c1.className = 'ptk-crown-cell' + (isHead ? ' is-head' : '');
+            c1.textContent = label;
+            var c2 = document.createElement('div');
+            c2.className = 'ptk-crown-cell ' + (isHead ? 'is-head' : 'is-cur');
+            c2.textContent = curVal;
+            var c3 = document.createElement('div');
+            c3.className = 'ptk-crown-cell ' + (isHead ? 'is-head' : 'is-next');
+            c3.textContent = nextVal;
+            grid.appendChild(c1);
+            grid.appendChild(c2);
+            grid.appendChild(c3);
+          }
+
+          var curDiscPct = Math.round((1 - getPrestigeRankCostDiscount(curP)) * 100);
+          var nextDiscPct = Math.round((1 - getPrestigeRankCostDiscount(nextP)) * 100);
+
+          addGridRow('Permanent Bonus', 'Current (P' + curP + ')', atMaxP ? 'MAX' : ('Next (P' + nextP + ')'), true);
+          addGridRow('Global Damage (All)', formatPrestigeMult(getPrestigeDamageMult(curP)), formatPrestigeMult(getPrestigeDamageMult(nextP)), false);
+          addGridRow('Global Gold', formatPrestigeMult(getPrestigeGoldMult(curP)), formatPrestigeMult(getPrestigeGoldMult(nextP)), false);
+          addGridRow('Rank Cost Discount', curDiscPct + '% off', nextDiscPct + '% off', false);
+          addGridRow('Starting Gold', formatGold(getPrestigeStartGold(curP)), formatGold(getPrestigeStartGold(nextP)), false);
+          addGridRow('Dual-Path Talents', curP >= 1 ? 'Unlocked' : 'Locked', nextP >= 1 ? 'Unlocked' : 'Locked', false);
+          el.shopBody.appendChild(grid);
+
+          // 3. Next Crown Teaser
+          if (!atMaxP) {
+            var teaser = document.createElement('div');
+            teaser.className = 'ptk-crown-teaser';
+            var tKick = document.createElement('div');
+            tKick.className = 'ptk-crown-teaser-kicker';
+            tKick.textContent = 'Next Crown Teaser (P' + nextP + ')';
+            var tName = document.createElement('div');
+            tName.className = 'ptk-crown-teaser-name';
+            tName.textContent = nextCrown.title;
+            var tFlav = document.createElement('div');
+            tFlav.className = 'ptk-crown-teaser-flavor';
+            tFlav.textContent = '"' + nextCrown.flavor + '"';
+            teaser.appendChild(tKick);
+            teaser.appendChild(tName);
+            teaser.appendChild(tFlav);
+            el.shopBody.appendChild(teaser);
+          }
+
+          // 4. What Resets / What Stays Mini-List
+          var lists = document.createElement('div');
+          lists.className = 'ptk-crown-lists';
+
+          var resetBox = document.createElement('div');
+          resetBox.className = 'ptk-crown-box is-resets';
+          var rTitle = document.createElement('div');
+          rTitle.className = 'ptk-crown-box-title';
+          rTitle.textContent = 'Resets on Abdication';
+          var rText = document.createElement('div');
+          rText.className = 'ptk-crown-box-text';
+          rText.textContent = 'Wave (\u2192 W1), Gold (\u2192 ' + formatGold(getPrestigeStartGold(nextP)) + ' start gold), Towers, Ranks, Talents.';
+          resetBox.appendChild(rTitle);
+          resetBox.appendChild(rText);
+
+          var stayBox = document.createElement('div');
+          stayBox.className = 'ptk-crown-box is-stays';
+          var sTitle = document.createElement('div');
+          sTitle.className = 'ptk-crown-box-title';
+          sTitle.textContent = 'Stays Forever';
+          var sText = document.createElement('div');
+          sText.className = 'ptk-crown-box-text';
+          sText.textContent = 'Crown Stack (P' + nextP + '), Permanent Multipliers, Dual-Path License, Wardrobe, Treasury trophies, Best Wave (W' + Math.max(state.prestigeBestWave || 1, state.bestWave) + ').';
+          stayBox.appendChild(sTitle);
+          stayBox.appendChild(sText);
+
+          lists.appendChild(resetBox);
+          lists.appendChild(stayBox);
+          el.shopBody.appendChild(lists);
+
+          // 5. Two-Step Confirmation Action Bar
+          var actBar = document.createElement('div');
+          actBar.className = 'ptk-crown-actions';
+
+          var reqEl = document.createElement('div');
+          reqEl.className = 'ptk-crown-req' + (canAbdicate ? ' is-ready' : '');
+          if (atMaxP) {
+            reqEl.textContent = 'Maximum Prestige (P' + curP + ') achieved! The Goose reigns supreme.';
+          } else if (canAbdicate) {
+            reqEl.textContent = crownConfirmOpen
+              ? 'Confirm Royal Abdication? Your run resets to W1 with permanent P' + nextP + ' power.'
+              : 'Optional: Keep climbing endlessly, or abdicate now for Crown P' + nextP + '!';
+          } else {
+            reqEl.textContent = 'Reach Wave ' + CONFIG.prestige.minBestWave + ' in this run to unlock Royal Abdication (Best: W' + state.bestWave + ').';
+          }
+          actBar.appendChild(reqEl);
+
+          var btnRow = document.createElement('div');
+          btnRow.className = 'ptk-crown-btn-row';
+
+          if (!canAbdicate) {
+            var lockBtn = document.createElement('button');
+            lockBtn.type = 'button';
+            lockBtn.className = 'ptk-btn';
+            lockBtn.disabled = true;
+            lockBtn.textContent = atMaxP ? 'Max Crown Reached' : ('Abdicate (Need W' + CONFIG.prestige.minBestWave + ')');
+            btnRow.appendChild(lockBtn);
+          } else if (!crownConfirmOpen) {
+            var abdBtn = document.createElement('button');
+            abdBtn.type = 'button';
+            abdBtn.className = 'ptk-btn ptk-btn-buy';
+            abdBtn.textContent = 'Abdicate for Crown P' + nextP;
+            abdBtn.addEventListener('click', function () {
+              crownConfirmOpen = true;
+              sfxClick();
+              renderShop(true);
+            });
+            btnRow.appendChild(abdBtn);
+          } else {
+            var cancelBtn = document.createElement('button');
+            cancelBtn.type = 'button';
+            cancelBtn.className = 'ptk-btn';
+            cancelBtn.textContent = 'Cancel';
+            cancelBtn.addEventListener('click', function () {
+              crownConfirmOpen = false;
+              sfxClick();
+              renderShop(true);
+            });
+            var confirmBtn = document.createElement('button');
+            confirmBtn.type = 'button';
+            confirmBtn.className = 'ptk-btn ptk-btn-buy';
+            confirmBtn.textContent = 'Confirm Abdication';
+            confirmBtn.addEventListener('click', abdicate);
+            btnRow.appendChild(cancelBtn);
+            btnRow.appendChild(confirmBtn);
+          }
+
+          actBar.appendChild(btnRow);
+          el.shopBody.appendChild(actBar);
+        }
+
         function renderShop(force) {
           if (el.shopBackdrop.hidden) return;
           el.shopGold.textContent = formatGold(state.gold);
@@ -13831,6 +14711,7 @@
           setShopTabState(el.tabTalents, activeShopTab === 'talents');
           setShopTabState(el.tabWardrobe, activeShopTab === 'wardrobe');
           setShopTabState(el.tabTreasury, activeShopTab === 'treasury');
+          if (el.tabCrown) setShopTabState(el.tabCrown, activeShopTab === 'crown');
           el.shopBody.textContent = '';
 
           if (activeShopTab === 'arsenal') {
@@ -13843,6 +14724,8 @@
             renderTalentsTab();
           } else if (activeShopTab === 'treasury') {
             renderTreasuryTab();
+          } else if (activeShopTab === 'crown') {
+            renderCrownTab();
           } else {
             // Live Goose King Preview card on a pedestal
             var previewCard = document.createElement('div');
@@ -13909,6 +14792,7 @@
 
         function setShopOpen(open) {
           if (open && !el.optionsBackdrop.hidden) setOptionsOpen(false);
+          if (!open) crownConfirmOpen = false;
           el.shopBackdrop.hidden = !open;
           el.shopBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
           el.shopBtn.classList.toggle('is-on', open);
@@ -14384,8 +15268,13 @@
           defeatModalOpen = false;
           el.confirmBar.hidden = true;
           setOptionsOpen(false);
+          syncPrestigeBestWave();
           state = createDefaultState({
-            bestWave: state.bestWave, campaignCleared: state.campaignCleared,
+            bestWave: state.bestWave,
+            prestigeLevel: state.prestigeLevel,
+            prestigeBestWave: Math.max(state.prestigeBestWave || 1, state.bestWave),
+            totalAbdications: state.totalAbdications,
+            campaignCleared: state.campaignCleared,
             ownedItems: state.ownedItems, equipped: state.equipped,
             nameUnlocked: state.nameUnlocked, kingName: state.kingName,
             treasury: state.treasury
@@ -14497,8 +15386,9 @@
           var arch = getWaveArchetype(farmWave);
           var queue = buildWaveQueue(farmWave, arch.id);
           var enemyGold = computeWaveEnemyGold(queue, farmWave);
-          var clearBonus = Math.max(1, cleanNum(enemyGold * CONFIG.economy.waveBonusRatio));
-          var goldMult = 1;
+          var pGoldMult = getPrestigeGoldMult();
+          var clearBonus = Math.max(1, cleanNum(enemyGold * CONFIG.economy.waveBonusRatio * pGoldMult));
+          var goldMult = pGoldMult;
           var bfOffEff = getTalentEffect('bread-fund');
           if (bfOffEff) goldMult *= bfOffEff.goldMult;
           var flatOffBonus = 1;
@@ -14574,12 +15464,13 @@
         el.optionsBtn.addEventListener('click', function () { setOptionsOpen(el.optionsBackdrop.hidden); });
         el.optionsClose.addEventListener('click', function () { setOptionsOpen(false); });
         el.optionsBackdrop.addEventListener('click', function (event) { if (event.target === el.optionsBackdrop) setOptionsOpen(false); });
-        el.tabArsenal.addEventListener('click', function () { activeShopTab = 'arsenal'; renderShop(true); render(true); });
-        el.tabDefenses.addEventListener('click', function () { activeShopTab = 'defenses'; renderShop(true); render(true); });
-        el.tabTowers.addEventListener('click', function () { activeShopTab = 'towers'; renderShop(true); render(true); });
-        el.tabTalents.addEventListener('click', function () { activeShopTab = 'talents'; renderShop(true); render(true); });
-        el.tabWardrobe.addEventListener('click', function () { activeShopTab = 'wardrobe'; renderShop(true); render(true); });
-        el.tabTreasury.addEventListener('click', function () { activeShopTab = 'treasury'; renderShop(true); render(true); });
+        el.tabArsenal.addEventListener('click', function () { activeShopTab = 'arsenal'; crownConfirmOpen = false; renderShop(true); render(true); });
+        el.tabDefenses.addEventListener('click', function () { activeShopTab = 'defenses'; crownConfirmOpen = false; renderShop(true); render(true); });
+        el.tabTowers.addEventListener('click', function () { activeShopTab = 'towers'; crownConfirmOpen = false; renderShop(true); render(true); });
+        el.tabTalents.addEventListener('click', function () { activeShopTab = 'talents'; crownConfirmOpen = false; renderShop(true); render(true); });
+        el.tabWardrobe.addEventListener('click', function () { activeShopTab = 'wardrobe'; crownConfirmOpen = false; renderShop(true); render(true); });
+        el.tabTreasury.addEventListener('click', function () { activeShopTab = 'treasury'; crownConfirmOpen = false; renderShop(true); render(true); });
+        if (el.tabCrown) el.tabCrown.addEventListener('click', function () { activeShopTab = 'crown'; crownConfirmOpen = false; renderShop(true); render(true); });
         el.exportBtn.addEventListener('click', exportSave);
         el.importBtn.addEventListener('click', function () { el.fileImport.click(); });
         el.fileImport.addEventListener('change', function () { var f = el.fileImport.files && el.fileImport.files[0]; el.fileImport.value = ''; importSave(f); });
@@ -14643,6 +15534,7 @@
           lastLowHpWarned = false;
           state.wave = targetWave;
           state.bestWave = Math.max(state.bestWave, targetWave);
+          syncPrestigeBestWave();
           state.endlessMode = targetWave > CONFIG.campaignWaves;
           if (bossIntro.active) skipBossIntro();
           state.userPaused = false;
@@ -14734,11 +15626,42 @@
             devSkipToWave(state.wave + 1);
           });
         }
+        function devAddPrestige() {
+          var nextP = Math.min(CONFIG.prestige.maxPrestige, getPrestigeLevel() + 1);
+          state.prestigeLevel = nextP;
+          state.totalAbdications = Math.min(CONFIG.prestige.maxAbdications, (state.totalAbdications || 0) + 1);
+          syncPrestigeBestWave();
+          crownConfirmOpen = false;
+          var cInfo = getPrestigeCrownInfo(nextP);
+          sfxPrestigeFanfare();
+          addShake(3.5);
+          sayTrigger('prestige', { sticky: isSimPaused() });
+          saveState();
+          syncUI();
+          renderShop(true);
+          render(true);
+          setDevStatus('Prestige set to P' + nextP + ' (' + cInfo.title + ').');
+        }
+        function devResetPrestige() {
+          state.prestigeLevel = 0;
+          crownConfirmOpen = false;
+          saveState();
+          syncUI();
+          renderShop(true);
+          render(true);
+          setDevStatus('Prestige reset to P0.');
+        }
         if (el.devHealBtn) {
           el.devHealBtn.addEventListener('click', devHealWall);
         }
         if (el.devKillWaveBtn) {
           el.devKillWaveBtn.addEventListener('click', devKillWave);
+        }
+        if (el.devPrestigeAddBtn) {
+          el.devPrestigeAddBtn.addEventListener('click', devAddPrestige);
+        }
+        if (el.devPrestigeResetBtn) {
+          el.devPrestigeResetBtn.addEventListener('click', devResetPrestige);
         }
 
         window.addEventListener('keydown', function (event) {

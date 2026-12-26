@@ -70,6 +70,17 @@ assets/
 
 ## 4. Layout, Layering & Projectile Conventions
 - **King Reginald:** Right-facing, uncrowned, natural goose base sprite (`assets/king/base.png`, `24×28`) standing on the elevated royal balcony overlooking the lane, with per-weapon goofy attack animations (`kingAnimTimer` / `kingAnimType`) drawn in `drawKingPixel()`.
+- **Escalating Pixel Crown Stack (`drawPrestigeCrownStack()` in `drawKingPixel()`):** Stacked cleanly above the King's current Wardrobe headwear (with Treasury's miniature `second-crown` stacked on top of the prestige spire), rendered in both the live canvas, Boss `VS.` intro, Wardrobe preview, and the **Crown** shop tab live pedestal:
+  - `P0`: Uncrowned / equipped Wardrobe hat only.
+  - `P1` (*Slightly-Too-Big*): Crooked oversized gold crown with `+1` wobble pixel.
+  - `P2` (*Double-Decker Monarch*): 2 stacked golden crowns bobbing gently.
+  - `P3` (*Triple-Tier Bread Pope*): Tall 3-tier jeweled golden tower.
+  - `P4` (*Chandelier Royalty*): Wide crown studded with blinking ruby (`#ef4444`), emerald (`#34d399`), and sapphire (`#38bdf8`) pixels.
+  - `P5` (*Gravity-Defying Spire*): Tall swaying multi-segment golden spire rising into the twilight sky band.
+  - `P6–P9` (*Orbiting Mini-Crowns*): Tall royal spire with `P - 4` tiny golden `5×3` mini-crowns orbiting smoothly in a 2.5D ellipse (back-half dimmed behind spire, front-half bright in front).
+  - `P10+` (*Cosmic Bread-Emperor*): Radiant soft-stepped gold/cyan pixel halo (no soft blur), diamond-tipped gold/cyan spire growing taller every `+5` prestiges, and orbiting mini-crowns + tiny yellow rubber ducks.
+  - **Speech Bubble Clamping:** `drawSpeechBubbleScreen()` offsets vertically for crown height and shifts cleanly beside tall spires when approaching the top viewport margin so text never overlaps crowns or clips off-screen.
+- **Infinite Rank & Multi-Rank UI Badges:** Tower, King Weapon, and Wall cards display compact-notation stats (`K`/`M`/`B`/`T`/`Qa`/`Qi`) and tier-colored rank badges (Wood `R1`, Bronze `R10`, Silver `R25`, Gold `R50`, Cyan `R100`, Cosmic `R200+`) alongside `x1`/`x10`/`x25`/`MAX` bulk buy and `★ Auto` AFK pinning controls.
 - **Royal Arsenal Projectiles (8 Distinct Pixel-Art Styles):**
   - `butter-knife`: Spinning silver butter knife blade + flying yellow butter pat particles.
   - `honk-megaphone`: Expanding concentric golden sound rings + crisp floating `"HONK!"` text.
