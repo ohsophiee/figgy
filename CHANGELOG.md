@@ -1,6 +1,9 @@
 # Changelog
 ## 2026-12-26
 ## 2026-12-26
+- chore(protect-the-king): finish Honk & Hold title rename and update description (9a00456)
+
+## 2026-12-26
 - fix(protect-the-king): lock keep flush left on resize and rename to Honk & Hold (dca342b)
 
 - fix(protect-the-king): separate wall HP bar from tower rank badges (29d80da)
