@@ -6320,6 +6320,213 @@
           });
         }
 
+        function spawnCameo(forceType) {
+          var pool = ['baguette-snail', 'crown-duck', 'coin-raccoon'];
+          var type = (forceType && pool.indexOf(forceType) !== -1) ? forceType : pool[Math.floor(Math.random() * pool.length)];
+          var dir = Math.random() < 0.5 ? 1 : -1;
+          var startX = dir > 0 ? 112 : (BUF_W + 8);
+          var speed = type === 'baguette-snail' ? 5.5 : (type === 'crown-duck' ? 11 : 16);
+          if (type === 'coin-raccoon') {
+            dir = -1;
+            startX = BUF_W + 6;
+          }
+          cameos.push({
+            type: type,
+            x: startX,
+            dir: dir,
+            speed: speed,
+            age: 0,
+            scared: false
+          });
+        }
+
+        function getCameoBufferPos(cm) {
+          var cx = Math.round(cm.x);
+          var cy = BUF_GY - 2;
+          if (cm.type === 'crown-duck') {
+            cy = getHillY(cx, 158, 5, 0.030, 1.1, 2, 0.064, 2.9) - 2;
+          } else if (cm.type === 'coin-raccoon') {
+            cy = BUF_GY + 3;
+          }
+          return { x: cx, y: cy };
+        }
+
+        function updateCameos(dt) {
+          if (cameos.length < CONFIG.cameos.maxActive) {
+            cameoTimer -= dt;
+            if (cameoTimer <= 0) {
+              spawnCameo();
+              cameoTimer = CONFIG.cameos.minDelaySec + Math.random() * (CONFIG.cameos.maxDelaySec - CONFIG.cameos.minDelaySec);
+            }
+          }
+          for (var i = cameos.length - 1; i >= 0; i--) {
+            var cm = cameos[i];
+            cm.age += dt;
+            cm.x += cm.dir * cm.speed * dt;
+            if (cm.type === 'coin-raccoon' && !cm.scared && cm.x <= 122) {
+              // Raccoon turns back with its shiny loot if not caught
+              cm.dir = 1;
+              cm.speed = 26;
+            }
+            if (cm.x < 102 || cm.x > BUF_W + 18) {
+              cameos.splice(i, 1);
+            }
+          }
+        }
+
+        function drawCameos(c) {
+          if (!cameos.length) return;
+          for (var i = 0; i < cameos.length; i++) {
+            var cm = cameos[i];
+            var pos = getCameoBufferPos(cm);
+            var bx = pos.x;
+            var by = pos.y;
+            var d = cm.dir;
+            var step = Math.floor(cm.age * 5) % 2;
+
+            if (cm.type === 'baguette-snail') {
+              // Tiny pixel snail lugging an oversized golden baguette across the grass edge
+              pxRect(c, bx - 4, by - 4, 9, 3, PAL.ink);
+              pxRect(c, bx - 3, by - 3, 7, 1, '#e5a95c');
+              pxRect(c, bx - 2, by - 3, 5, 1, '#fde68a');
+              // Snail body & tiny shell
+              pxRect(c, bx - 2, by - 1, 5, 2, PAL.ink);
+              pxRect(c, bx - 1, by - 1, 3, 1, '#a3e635');
+              pxRect(c, bx + (d > 0 ? 2 : -3), by - 2, 1, 1, '#bef264');
+            } else if (cm.type === 'crown-duck') {
+              // Tiny pixel duck wearing an oversized crown waddling on the distant hill crest
+              var waddle = step === 0 ? 0 : -1;
+              pxRect(c, bx - 3, by - 3 + waddle, 6, 4, PAL.ink);
+              pxRect(c, bx - 2, by - 2 + waddle, 4, 2, '#f5d358');
+              pxRect(c, bx + (d > 0 ? 2 : -4), by - 2 + waddle, 2, 1, '#f97316');
+              // Oversized golden crown
+              pxRect(c, bx - 3, by - 7 + waddle, 6, 4, PAL.ink);
+              pxRect(c, bx - 2, by - 6 + waddle, 4, 2, PAL.goldMid);
+              pxRect(c, bx - 2, by - 7 + waddle, 1, 1, PAL.goldLit);
+              pxRect(c, bx, by - 7 + waddle, 1, 1, PAL.goldLit);
+              pxRect(c, bx + 1, by - 7 + waddle, 1, 1, PAL.goldLit);
+            } else if (cm.type === 'coin-raccoon') {
+              // Sneaky raccoon creeping near the road clutching a glowing gold pixel
+              var hop = step === 0 ? 0 : -1;
+              // Striped tail
+              pxRect(c, bx - d * 5, by - 4 + hop, 3, 2, PAL.ink);
+              pxRect(c, bx - d * 4, by - 4 + hop, 1, 1, '#cbd5e1');
+              // Body & bandit mask head
+              pxRect(c, bx - 3, by - 5 + hop, 7, 5, PAL.ink);
+              pxRect(c, bx - 2, by - 4 + hop, 5, 3, '#64748b');
+              pxRect(c, bx + (d > 0 ? 1 : -3), by - 5 + hop, 3, 3, '#cbd5e1');
+              pxRect(c, bx + (d > 0 ? 2 : -3), by - 4 + hop, 2, 1, PAL.ink);
+              // Glowing gold coin clutched in front paws
+              var coinX = bx + (d > 0 ? 4 : -5);
+              pxRect(c, coinX, by - 3 + hop, 2, 2, Math.floor(cm.age * 8) % 2 === 0 ? '#fde047' : '#f5c94c');
+            }
+          }
+        }
+
+        function updateEasterFx(dt) {
+          if (easterFx.moonWobbleTimer > 0) easterFx.moonWobbleTimer = Math.max(0, easterFx.moonWobbleTimer - dt);
+          if (easterFx.moonWinkTimer > 0) easterFx.moonWinkTimer = Math.max(0, easterFx.moonWinkTimer - dt);
+          if (easterFx.moonRewardCd > 0) easterFx.moonRewardCd = Math.max(0, easterFx.moonRewardCd - dt);
+          if (easterFx.frontTorchOutTimer > 0) easterFx.frontTorchOutTimer = Math.max(0, easterFx.frontTorchOutTimer - dt);
+          if (easterFx.kingRageTimer > 0) easterFx.kingRageTimer = Math.max(0, easterFx.kingRageTimer - dt);
+          if (easterFx.honkCooldown > 0) easterFx.honkCooldown = Math.max(0, easterFx.honkCooldown - dt);
+          if (easterFx.honkShockTimer > 0) easterFx.honkShockTimer = Math.max(0, easterFx.honkShockTimer - dt);
+
+          // Rainbow goose feather rain from MAXIMUM HONK
+          if (easterFx.honkRainTimer > 0) {
+            easterFx.honkRainTimer = Math.max(0, easterFx.honkRainTimer - dt);
+            var fCols = ['#f472b6', '#fb923c', '#fde047', '#4ade80', '#38bdf8', '#c084fc'];
+            while (easterFx.honkFeathers.length < 44) {
+              easterFx.honkFeathers.push({
+                x: Math.random() * cam.cw,
+                y: -8 - Math.random() * 140,
+                vx: (Math.random() - 0.5) * 32,
+                vy: 42 + Math.random() * 54,
+                phase: Math.random() * Math.PI * 2,
+                col: fCols[Math.floor(Math.random() * fCols.length)]
+              });
+            }
+          }
+          for (var fi = easterFx.honkFeathers.length - 1; fi >= 0; fi--) {
+            var f = easterFx.honkFeathers[fi];
+            f.phase += dt * 4.2;
+            f.x += (f.vx + Math.sin(f.phase) * 28) * dt;
+            f.y += f.vy * dt;
+            if (f.y > cam.ch + 16) {
+              if (easterFx.honkRainTimer > 0) {
+                f.y = -10;
+                f.x = Math.random() * cam.cw;
+              } else {
+                easterFx.honkFeathers.splice(fi, 1);
+              }
+            }
+          }
+        }
+
+        function drawHonkRainScreen() {
+          if (easterFx.honkShockTimer > 0) {
+            var u = 1 - (easterFx.honkShockTimer / 0.7);
+            var origin = worldToScreen(CONFIG.world.kingX, CONFIG.world.kingY - 22);
+            var r = Math.round(18 + u * Math.max(cam.cw, cam.ch) * 0.72);
+            ctx.save();
+            ctx.globalAlpha = Math.max(0, (1 - u) * 0.85);
+            ctx.strokeStyle = '#fde047';
+            ctx.lineWidth = Math.max(2, Math.round(cam.scale * 1.4));
+            ctx.beginPath();
+            ctx.arc(origin.x, origin.y, r, 0, Math.PI * 2);
+            ctx.stroke();
+            ctx.restore();
+          }
+          if (!easterFx.honkFeathers.length) return;
+          var sz = Math.max(3, Math.round(cam.scale * 1.5));
+          ctx.save();
+          for (var i = 0; i < easterFx.honkFeathers.length; i++) {
+            var f = easterFx.honkFeathers[i];
+            var fx = Math.round(f.x);
+            var fy = Math.round(f.y);
+            ctx.fillStyle = PAL.ink;
+            ctx.fillRect(fx - 1, fy - 1, sz * 2 + 2, sz + 2);
+            ctx.fillStyle = f.col;
+            ctx.fillRect(fx, fy, sz * 2, sz);
+            ctx.fillStyle = '#ffffff';
+            ctx.fillRect(fx + sz, fy, Math.max(1, Math.floor(sz * 0.5)), Math.max(1, Math.floor(sz * 0.5)));
+          }
+          ctx.restore();
+        }
+
+        function triggerMaximumHonk(fromDev) {
+          if (!fromDev && easterFx.honkCooldown > 0) return false;
+          easterFx.honkCooldown = 20;
+          easterFx.honkRainTimer = 12;
+          easterFx.honkShockTimer = 0.7;
+          combat.honkProtocolHasteRemaining = Math.max(combat.honkProtocolHasteRemaining, 8.0);
+          incStat('secretCodes', 1);
+          // Gently knock non-boss enemies back along the lane
+          var laneW = getActiveLaneWidth();
+          for (var i = 0; i < state.enemies.length; i++) {
+            var en = state.enemies[i];
+            if (!isBossEnemy(en)) {
+              en.x = Math.min(laneW + 8, en.x + 42);
+            }
+          }
+          addFloatText(CONFIG.world.kingX + 24, CONFIG.world.kingY - 46, 'MAXIMUM HONK! +35% HASTE', '#fde047', false);
+          say('MAXIMUM HONK ENGAGED! FEATHER PROTOCOL ACTIVE!', { sticky: false, sound: false });
+          sfxHonkChord();
+          addShake(4.2);
+          unlockTrophy('honk-protocol');
+          saveState(); syncUI(); render(true);
+          return true;
+        }
+
+        function checkLateNightEgg() {
+          var hr = new Date().getHours();
+          if (hr >= 0 && hr < 4) {
+            if (!state.trophies || !state.trophies['midnight-monarch']) {
+              unlockTrophy('midnight-monarch', { silent: true });
+            }
+          }
+        }
+
         function updateSkyEvents(dt) {
           if (skyEvents.length < CONFIG.skyEvents.maxActive) {
             skyEventTimer -= dt;
@@ -9037,9 +9244,15 @@
               spawnEnemy(spec.splitInto, { x: enemy.x + offset });
             }
           }
-          if (bossFlag) addShake(5.5);
+          if (bossFlag) {
+            addShake(5.5);
+            if (state.wallHp > 0 && state.wallHp / Math.max(1, getWallSpec().maxHp) < 0.05) {
+              incStat('bossLowHpKills', 1);
+            }
+          }
           sfxCoin();
           if (state.focusEnemyId === enemy.id) state.focusEnemyId = null;
+          checkTrophies();
         }
 
         function pickTowerTarget(slotIdx, tower) {
@@ -9159,6 +9372,7 @@
           spawnParticles(enemy.x, enemy.y - enemy.radius, o.isSuperCrit ? '#f472b6' : (color || '#f5d08a'), o.isSuperCrit ? 10 : (o.isCrit ? 7 : 4), o.isSuperCrit || style === 'arcane' || style === 'frost' || style === 'shard' || o.isDiamond ? 'spark' : 'dust');
 
           if (triggeredToasted) {
+            incStat('toastedBursts', 1);
             spawnParticles(enemy.x, enemy.y - enemy.radius, '#f97316', 8, 'spark', 0.95);
             spawnParticles(enemy.x, enemy.y - enemy.radius, '#fde047', 5, 'spark', 0.85);
             if (!(enemy.toastedTextCd > 0)) {
@@ -9171,6 +9385,7 @@
           var isChilledOrFrozen = (enemy.chillTimer || 0) > 0 || (enemy.freezeTimer || 0) > 0;
           if (!o.isCombo && isChilledOrFrozen && (style === 'rubber-duck-trebuchet' || style === 'mortar') && !(enemy.glacialQuackCd > 0)) {
             enemy.glacialQuackCd = 1.2;
+            incStat('glacialQuacks', 1);
             ['#a5f3fc', '#fde047', '#38bdf8'].forEach(function (cc) {
               spawnParticles(enemy.x, enemy.y - enemy.radius, cc, 4, 'firework', 0.9);
             });
@@ -10085,6 +10300,7 @@
           } else {
             beginWave();
           }
+          checkTrophies();
           saveState();
           syncUI();
         }
@@ -10109,6 +10325,10 @@
           if (combat.honkChoirBuffRemaining > 0) combat.honkChoirBuffRemaining = Math.max(0, combat.honkChoirBuffRemaining - dt);
           if (combat.honkChoirFlapTimer > 0) combat.honkChoirFlapTimer = Math.max(0, combat.honkChoirFlapTimer - dt);
           if (combat.skyPinataHasteRemaining > 0) combat.skyPinataHasteRemaining = Math.max(0, combat.skyPinataHasteRemaining - dt);
+          if (combat.honkProtocolHasteRemaining > 0) combat.honkProtocolHasteRemaining = Math.max(0, combat.honkProtocolHasteRemaining - dt);
+          updateEasterFx(dt);
+          updateCameos(dt);
+          checkLateNightEgg();
 
           // Tick transient Orbital Toast Satellite beams & charred toast patches
           for (var tbi = prestigeFx.toastBeams.length - 1; tbi >= 0; tbi--) {
@@ -10363,9 +10583,10 @@
           }
 
           var rateMult = getFireRateMult();
+          var kingRageMult = easterFx.kingRageTimer > 0 ? 2.0 : 1.0;
           var target = pickTargetEnemy();
           var kingStats = getKingCombatStats();
-          var kingEffCd = kingStats.cooldown / Math.max(0.01, rateMult);
+          var kingEffCd = kingStats.cooldown / Math.max(0.01, rateMult * kingRageMult);
           var kingMinCd = CONFIG.ranking.kingMinCooldown;
           var kingSpeedOverflow = kingEffCd < kingMinCd ? (kingMinCd / kingEffCd) : 1;
           var kingActualCd = Math.max(kingMinCd, kingEffCd);
@@ -10737,6 +10958,7 @@
                     } else if (proj.style === 'plunger-crossbow') {
                       spawnParticles(hitX, hitY, '#e05a4f', 5, 'spark', 0.7);
                     } else if (proj.style === 'yeet-a-goose') {
+                      incStat('gooseSlaps', 1);
                       spawnParticles(hitX, hitY, '#f8fafc', 7, 'splinter', 0.85);
                       addFloatText(hitX, hitY - 12, 'SLAP!', '#f8fafc', false);
                     } else if (proj.style === 'destiny-cart') {
@@ -10806,6 +11028,10 @@
                         } else {
                           spillDmg = 0;
                         }
+                      }
+                      if (spillCount > ensureStats().maxOverkillChain) {
+                        ensureStats().maxOverkillChain = spillCount;
+                        checkTrophies();
                       }
                       if (hi > state.enemies.length) hi = state.enemies.length;
                     }
@@ -10982,6 +11208,13 @@
               sayTrigger('wallDamaged', { sticky: false });
             }
             if (state.wallHp <= 0) {
+              if (ho.attackerType === 'roomba-bear') {
+                incStat('roombaDeaths', 1);
+                unlockTrophy('roomba-victim');
+              } else if (ho.attackerType === 'sapper') {
+                incStat('sapperDeaths', 1);
+                unlockTrophy('pine-cone-surprise');
+              }
               state.wallHp = 0;
               state.waveInProgress = false;
               state.spawnQueue = [];
@@ -11218,7 +11451,7 @@
                 sfxShoot('boulder');
                 awardEnemyKill(mob, 'sapper');
                 state.enemies.splice(e, 1);
-                if (applyWallHit(boomDmg, { heavy: true, impactY: CONFIG.world.groundY - 22 })) {
+                if (applyWallHit(boomDmg, { heavy: true, impactY: CONFIG.world.groundY - 22, attackerType: 'sapper' })) {
                   wallBreached = true;
                   break;
                 }
@@ -11293,7 +11526,7 @@
                   }
                 }
 
-                if (applyWallHit(rawWallDmg, { heavy: mob.type === 'ram' || isBossEnemy(mob), impactY: CONFIG.world.groundY - 24 })) {
+                if (applyWallHit(rawWallDmg, { heavy: mob.type === 'ram' || isBossEnemy(mob), impactY: CONFIG.world.groundY - 24, attackerType: mob.type })) {
                   wallBreached = true;
                   break;
                 }
@@ -11710,11 +11943,23 @@
             }
           }
 
-          // Shaded 26x28 crescent moon with very faint stepped octagonal halo
-          var moonX = 274;
-          var moonY = 30;
+          // Shaded 26x28 crescent moon with very faint stepped octagonal halo (interactive Sourdough Moon egg!)
+          var moonWobX = easterFx.moonWobbleTimer > 0 ? Math.round(Math.sin(easterFx.moonWobbleTimer * 44) * 2) : 0;
+          var moonWobY = easterFx.moonWobbleTimer > 0 ? Math.round(Math.cos(easterFx.moonWobbleTimer * 36) * 1) : 0;
+          var moonX = 274 + moonWobX;
+          var moonY = 30 + moonWobY;
           drawMoonHalo(c, moonX, moonY, 26, 28);
           drawSprite(c, MOON_SPRITE, { h: PAL.moonHi, m: PAL.moonMid, s: PAL.moonSh }, moonX, moonY, false);
+          if (easterFx.moonWobbleTimer > 0) {
+            pxRect(c, moonX + 6, moonY + 4, 2, 2, PAL.white);
+            pxRect(c, moonX + 5, moonY + 5, 4, 1, '#fef08a');
+          }
+          if (easterFx.moonWinkTimer > 0) {
+            // Playful pixel wink & smirk on the crescent moon
+            pxRect(c, moonX + 7, moonY + 11, 3, 1, PAL.ink);
+            pxRect(c, moonX + 6, moonY + 15, 4, 1, PAL.ink);
+            pxRect(c, moonX + 10, moonY + 14, 1, 1, PAL.ink);
+          }
 
           // Soft, whimsical layered clouds drifting slowly behind the hills
           drawTwilightClouds(c);
@@ -12281,6 +12526,12 @@
           var faceSp = KING_FACE_SPRITES[faceId];
           if (faceSp) drawSprite(c, faceSp.rows, faceSp.pal, cx + faceSp.ox, cy + faceSp.oy, false);
 
+          // Rapid-poke rage: flash beak bright red!
+          if (opts.rageBeak && Math.floor(t * 16) % 2 === 0) {
+            pxRect(c, cx + 18, cy + 5, 5, 3, '#ef4444');
+            pxRect(c, cx + 19, cy + 5, 3, 1, '#fca5a5');
+          }
+
           // Layered goose headwear
           var headSp = KING_HEAD_SPRITES[headId];
           if (headSp) drawSprite(c, headSp.rows, headSp.pal, cx + headSp.ox, cy + headSp.oy, false);
@@ -12837,8 +13088,21 @@
             secondCrown: hasTreasury('second-crown'),
             equippedWeapon: state.equippedKingWeapon,
             kingAnimTimer: anim.kingAnimTimer,
-            kingAnimType: anim.kingAnimType
+            kingAnimType: anim.kingAnimType,
+            rageBeak: easterFx.kingRageTimer > 0
           });
+
+          // Late-night micro-egg (12-4 AM): occasional tiny pixel "Z" drifting up from King while paused
+          if (paused && easterFx.lateNightZParticles.length > 0) {
+            for (var zi = 0; zi < easterFx.lateNightZParticles.length; zi++) {
+              var zp = easterFx.lateNightZParticles[zi];
+              var zx = Math.round(kx + 18 + zp.dx);
+              var zy = Math.round(ky - 4 - zp.dy);
+              pxRect(c, zx, zy, 3, 1, '#c7d2fe');
+              pxRect(c, zx + 1, zy + 1, 1, 1, '#c7d2fe');
+              pxRect(c, zx, zy + 2, 3, 1, '#a5b4fc');
+            }
+          }
         }
 
         function drawKeepFrontArch(c) {
@@ -12903,10 +13167,21 @@
 
           // Contact shadow anchored at y = BUF_GY
           pxRect(c, x, gy, w + 1, 1, PAL.ink);
-          // Soft warm low-alpha torchlight pool on stone & road beneath front torch
-          drawTorchlightPool(c, x + w + 5, gy - 5, 11, 7, anim.time, 0.9);
-          // Front flickering pixel torch
-          drawPixelTorch(c, x + w + 5, gy - 12, anim.time, true);
+          // Front flickering pixel torch (can be blown out for 4s by clicking 3x within 2s)
+          if (easterFx.frontTorchOutTimer > 0) {
+            var txOut = Math.round(x + w + 5);
+            var tyOut = Math.round(gy - 12);
+            pxRect(c, txOut - 1, tyOut, 3, 12, PAL.ink);
+            pxRect(c, txOut, tyOut + 1, 1, 11, PAL.woodMid);
+            pxRect(c, txOut, tyOut - 1, 1, 1, '#475569');
+            // Faint rising grey smoke pixel
+            var smOff = Math.floor(anim.time * 5) % 4;
+            pxRect(c, txOut + (smOff % 2), tyOut - 3 - smOff, 1, 1, '#94a3b8');
+          } else {
+            // Soft warm low-alpha torchlight pool on stone & road beneath front torch
+            drawTorchlightPool(c, x + w + 5, gy - 5, 11, 7, anim.time, 0.9);
+            drawPixelTorch(c, x + w + 5, gy - 12, anim.time, true);
+          }
 
           // P7+: Crisp pixel lawn sign staked near the front gate flipping "NO SQUIRRELS" / "BRING GOLD"
           if (hasPrestigePerk(7)) {
@@ -14105,6 +14380,7 @@
           drawFrontWall(pxCtx);
           drawTowerSlotsByZone(pxCtx, 'wall');
           drawHypeman(pxCtx);
+          drawCameos(pxCtx);
           drawEnemies(pxCtx);
 
           // Directional pixel projectiles & stepped trails
@@ -14919,6 +15195,8 @@
             }
             ctx.restore();
           }
+
+          drawHonkRainScreen();
 
           if (bossIntro.active) {
             drawBossIntro(ctx, cw, ch);
@@ -17353,6 +17631,7 @@
           spawnParticles(CONFIG.world.kingX, CONFIG.world.kingY - 40, '#f5c94c', 22, 'firework', 0.9);
 
           sayTrigger('prestige', { sticky: true });
+          checkTrophies();
           saveState();
           syncUI();
           syncLoop();
@@ -18281,6 +18560,7 @@
               sayTrigger('upgrade', { sticky: isSimPaused() });
             }
           }
+          checkTrophies();
           if (!o.silent) {
             anim.kingAnimTimer = 0.45;
             anim.kingAnimType = spec.animStyle;
@@ -18309,6 +18589,7 @@
           state.gold = Math.max(0, state.gold - plan.cost);
           state.wallRank = Math.min(CONFIG.ranking.maxRank, curRank + plan.qty);
           state.wallLevel = Math.max(state.wallLevel, getWallVisualLevel(state.wallRank));
+          incStat('wallUpgrades', plan.qty);
           var nextMax = getWallSpec().maxHp;
           state.wallHp = Math.min(nextMax, state.wallHp + Math.max(0, nextMax - prevMax));
           if (o.silent) {
@@ -18426,6 +18707,7 @@
           } else {
             say('Ranked up ' + tal.name + ' +' + bundle.qty + ' (R' + nextRank + ')!', { sticky: isSimPaused(), sound: false });
           }
+          checkTrophies();
           saveState(); syncUI(); render(true);
         }
         function respecKingTalents() {
@@ -18468,6 +18750,7 @@
             ? 'Remember, you are all on my payroll!'
             : ('Acquired ' + item.name + '! ' + item.flavor);
           say(line, { sticky: isSimPaused(), sound: false });
+          checkTrophies();
           saveState(); syncUI(); render(true);
         }
         function buyWardrobeItem(slot, id) {
@@ -18477,6 +18760,7 @@
           sfxBuyWardrobe();
           spawnParticles(CONFIG.world.kingX, CONFIG.world.kingY - 14, '#f5c94c', 12, 'firework', 0.65);
           sayTrigger(item.tier >= 4 ? 'buyFancyItem' : 'buyCheapItem', { sticky: isSimPaused(), sound: false });
+          checkTrophies();
           saveState(); syncUI(); render(true);
         }
         function equipWardrobeItem(slot, id) {
@@ -18605,42 +18889,55 @@
           reader.readAsText(file);
         }
 
-        // Direct click/tap hit testing mapped to the static world transform
+        function getScaledWaveBonusGold(waveMult) {
+          var baseWaveGold = (state.waveEnemyGold && state.waveEnemyGold > 0)
+            ? state.waveEnemyGold
+            : computeWaveEnemyGold(buildWaveQueue(state.wave, getWaveArchetype(state.wave).id), state.wave);
+          var pMult = getPrestigeGoldMult();
+          var bfEff = getTalentEffect('bread-fund');
+          var bfMult = bfEff ? bfEff.goldMult : 1;
+          var flatMult = 1;
+          if (hasTreasury('second-crown')) flatMult += TREASURY_BY_ID['second-crown'].goldBonus;
+          if (hasTreasury('buy-enemy-army')) flatMult += TREASURY_BY_ID['buy-enemy-army'].goldBonus;
+          return Math.min(
+            CONFIG.ranking.maxStatClamp,
+            Math.max(10, cleanNum(baseWaveGold * waveMult * pMult * bfMult * flatMult * getTrophyGoldMult()))
+          );
+        }
+
+        // Direct click/tap hit testing mapped to the static world transform (strict priority order)
         el.canvas.addEventListener('click', function (event) {
           if (bossIntro.active) {
             event.preventDefault();
             skipBossIntro();
             return;
           }
-          // 0) Clickable Sky Event Piñatas checked BEFORE king-poke / focus-fire clicks
+          var cRect = el.canvas.getBoundingClientRect();
+          var clickSx = event.clientX - cRect.left;
+          var clickSy = event.clientY - cRect.top;
+          var pt = screenToWorld(event.clientX, event.clientY);
+          var bufX = wxToPx(pt.x);
+          var bufY = wyToPx(pt.y);
+
+          // 1) Active clickable Sky Event Piñatas
           if (skyEvents.length > 0) {
-            var cRect = el.canvas.getBoundingClientRect();
-            var clickSx = event.clientX - cRect.left;
-            var clickSy = event.clientY - cRect.top;
             var skySy = Math.round(cam.offsetY);
             for (var sei = skyEvents.length - 1; sei >= 0; sei--) {
               var sev = skyEvents[sei];
               var spos = getSkyEventScreenPos(sev, skySy);
               if (Math.hypot(clickSx - spos.x, clickSy - spos.y) <= spos.hitR) {
                 skyEvents.splice(sei, 1);
-                var wPt = screenToWorld(event.clientX, event.clientY);
-                var baseWaveGold = (state.waveEnemyGold && state.waveEnemyGold > 0)
-                  ? state.waveEnemyGold
-                  : computeWaveEnemyGold(buildWaveQueue(state.wave, getWaveArchetype(state.wave).id), state.wave);
-                var pMult = getPrestigeGoldMult();
-                var bfEff = getTalentEffect('bread-fund');
-                var bfMult = bfEff ? bfEff.goldMult : 1;
-                var flatMult = 1;
-                if (hasTreasury('second-crown')) flatMult += TREASURY_BY_ID['second-crown'].goldBonus;
-                if (hasTreasury('buy-enemy-army')) flatMult += TREASURY_BY_ID['buy-enemy-army'].goldBonus;
-                var pinataGold = Math.min(
-                  CONFIG.ranking.maxStatClamp,
-                  Math.max(10, cleanNum(baseWaveGold * CONFIG.skyEvents.pinataWaveGoldMult * pMult * bfMult * flatMult))
-                );
+                incStat('skyClicks', 1);
+                if (sev.type === 'ufo') incStat('ufoClicks', 1);
+                if (sev.type === 'goose' || sev.type === 'rainbow-goose') {
+                  incStat('spaceGooseClicks', 1);
+                  unlockTrophy('space-goose-hunter');
+                }
+                var pinataGold = getScaledWaveBonusGold(CONFIG.skyEvents.pinataWaveGoldMult);
                 state.gold = Math.min(CONFIG.ranking.maxStatClamp, state.gold + pinataGold);
                 combat.skyPinataHasteRemaining = Math.max(combat.skyPinataHasteRemaining, CONFIG.skyEvents.pinataHasteDurationSec);
-                var burstX = clamp(wPt.x, 30, getActiveLaneWidth() - 30, CONFIG.world.kingX + 120);
-                var burstY = clamp(wPt.y, 18, CONFIG.world.groundY - 40, 64);
+                var burstX = clamp(pt.x, 30, getActiveLaneWidth() - 30, CONFIG.world.kingX + 120);
+                var burstY = clamp(pt.y, 18, CONFIG.world.groundY - 40, 64);
                 ['#fde047', '#f472b6', '#38bdf8', '#4ade80', '#fb923c', '#c084fc'].forEach(function (cc) {
                   spawnParticles(burstX, burstY, cc, 6, 'firework', 1.15);
                 });
@@ -18650,19 +18947,139 @@
                 say(pQuip, { sticky: false, sound: false });
                 sfxPinataChime();
                 addShake(2.2);
+                checkTrophies();
                 saveState(); syncUI(); render(true);
                 return;
               }
             }
           }
-          var pt = screenToWorld(event.clientX, event.clientY);
-          // 1) King hitbox on the elevated royal balcony
+
+          // 2) Active Courtyard Cameo Critter
+          if (cameos.length > 0) {
+            for (var ci = cameos.length - 1; ci >= 0; ci--) {
+              var cm = cameos[ci];
+              var cmPos = getCameoBufferPos(cm);
+              if (Math.hypot(bufX - cmPos.x, bufY - (cmPos.y - 3)) <= 12) {
+                var cmWx = cmPos.x / WORLD_TO_PX;
+                var cmWy = cmPos.y / WORLD_TO_PX;
+                if (cm.type === 'coin-raccoon') {
+                  cameos.splice(ci, 1);
+                  incStat('critterSaves', 1);
+                  var racGold = getScaledWaveBonusGold(CONFIG.cameos.raccoonWaveGoldMult);
+                  state.gold = Math.min(CONFIG.ranking.maxStatClamp, state.gold + racGold);
+                  spawnParticles(cmWx, cmWy - 4, '#f5c94c', 12, 'firework', 0.9);
+                  spawnParticles(cmWx, cmWy - 4, '#94a3b8', 6, 'dust', 0.7);
+                  addFloatText(cmWx, cmWy - 18, 'YOINK! +' + formatGold(racGold), '#fde047', false);
+                  say('Drop the royal coin, trash panda!', { sticky: false, sound: false });
+                  sfxPinataChime();
+                  unlockTrophy('coin-security');
+                  checkTrophies();
+                  saveState(); syncUI(); render(true);
+                  return;
+                } else if (cm.type === 'baguette-snail') {
+                  spawnParticles(cmWx, cmWy - 3, '#fde68a', 8, 'dust', 0.65);
+                  spawnParticles(cmWx, cmWy - 3, '#d99b52', 5, 'splinter', 0.55);
+                  addFloatText(cmWx, cmWy - 14, 'CRUMB!', '#fde68a', false);
+                  say('Slowest bakery delivery in the realm. Still tipping 20%.', { sticky: false });
+                  sfxClick();
+                  saveState(); render(true);
+                  return;
+                } else if (cm.type === 'crown-duck') {
+                  spawnParticles(cmWx, cmWy - 5, '#f5c94c', 8, 'spark', 0.75);
+                  addFloatText(cmWx, cmWy - 14, 'QUACK!', '#fde047', false);
+                  say('A rival hill-duck wearing a crown?! Adorable.', { sticky: false });
+                  sfxClick();
+                  saveState(); render(true);
+                  return;
+                }
+              }
+            }
+          }
+
+          // 3) Crescent Moon (pixel box around x: 274..300, y: 30..58 on 360x220 buffer)
+          if (bufX >= 272 && bufX <= 302 && bufY >= 28 && bufY <= 60) {
+            easterFx.moonWobbleTimer = 0.45;
+            easterFx.moonClicksSession += 1;
+            incStat('moonClicks', 1);
+            var moonWx = 287 / WORLD_TO_PX;
+            var moonWy = 44 / WORLD_TO_PX;
+            spawnParticles(moonWx, moonWy, '#fff6d6', 6, 'spark', 0.7);
+            if (easterFx.moonClicksSession >= 5) {
+              easterFx.moonClicksSession = 0;
+              easterFx.moonWinkTimer = 2.6;
+              ['#fde047', '#f5c94c', '#fef08a'].forEach(function (cc) {
+                spawnParticles(moonWx, moonWy + 4, cc, 8, 'firework', 1.0);
+              });
+              if (easterFx.moonRewardCd <= 0) {
+                easterFx.moonRewardCd = 30;
+                var cheeseGold = getScaledWaveBonusGold(10);
+                state.gold = Math.min(CONFIG.ranking.maxStatClamp, state.gold + cheeseGold);
+                addFloatText(moonWx, moonWy + 10, 'CHEESE! +' + formatGold(cheeseGold), '#fde047', false);
+              } else {
+                addFloatText(moonWx, moonWy + 10, 'SOURDOUGH!', '#fde047', false);
+              }
+              say('The moon is sourdough. Confirmed.', { sticky: false, sound: false });
+              sfxPinataChime();
+              unlockTrophy('sourdough-moon');
+              checkTrophies();
+            } else {
+              sfxClick();
+            }
+            saveState(); syncUI(); render(true);
+            return;
+          }
+
+          // 4) Front Gate Torch (3 clicks within 2s blows it out for 4s)
+          var torchBx = wxToPx(CONFIG.world.wallX) + Math.round(CONFIG.world.wallW * WORLD_TO_PX) + 5;
+          if (bufX >= torchBx - 10 && bufX <= torchBx + 10 && bufY >= BUF_GY - 24 && bufY <= BUF_GY + 4) {
+            var nowMs = Date.now();
+            easterFx.torchClickTimes.push(nowMs);
+            easterFx.torchClickTimes = easterFx.torchClickTimes.filter(function (ts) { return nowMs - ts <= 2000; });
+            var torchWx = torchBx / WORLD_TO_PX;
+            var torchWy = (BUF_GY - 14) / WORLD_TO_PX;
+            if (easterFx.torchClickTimes.length >= 3 && easterFx.frontTorchOutTimer <= 0) {
+              easterFx.torchClickTimes = [];
+              easterFx.frontTorchOutTimer = 4.0;
+              incStat('torchClicks', 1);
+              spawnParticles(torchWx, torchWy, '#94a3b8', 10, 'smoke', 0.85);
+              addFloatText(torchWx + 6, torchWy - 12, 'PSSHT!', '#cbd5e1', false);
+              say('Who turned off the nightlight?!', { sticky: false });
+              playTone(220, 90, 0.14, 'triangle', 0.036);
+              unlockTrophy('lights-out');
+              saveState(); render(true);
+              return;
+            } else {
+              spawnParticles(torchWx, torchWy, '#f97316', 4, 'spark', 0.45);
+              sfxClick();
+              render(true);
+              return;
+            }
+          }
+
+          // 5) Goose King hitbox on the elevated royal balcony (rapid-poke 10x in 3s triggers beak rage!)
           if (pt.x >= CONFIG.world.kingX - 24 && pt.x <= CONFIG.world.kingX + 24 &&
               pt.y >= CONFIG.world.kingY - 48 && pt.y <= CONFIG.world.kingY + 12) {
-            sayTrigger('poke', { sticky: isSimPaused() });
-            saveState(); render(); return;
+            var pokeNow = Date.now();
+            incStat('kingPokes', 1);
+            easterFx.kingPokeTimes.push(pokeNow);
+            easterFx.kingPokeTimes = easterFx.kingPokeTimes.filter(function (ts) { return pokeNow - ts <= 3000; });
+            if (easterFx.kingPokeTimes.length >= 10) {
+              easterFx.kingPokeTimes = [];
+              easterFx.kingRageTimer = 4.0;
+              anim.bounce = 1;
+              addShake(3.2);
+              spawnParticles(CONFIG.world.kingX + 8, CONFIG.world.kingY - 24, '#ef4444', 12, 'spark', 0.9);
+              addFloatText(CONFIG.world.kingX + 12, CONFIG.world.kingY - 42, '2x BEAK RAGE!', '#ef4444', false);
+              say('TOUCH THE BEAK AGAIN. I DARE YOU.', { sticky: false, sound: false });
+              sfxHonkChord();
+              unlockTrophy('dont-poke-goose');
+            } else {
+              sayTrigger('poke', { sticky: isSimPaused() });
+            }
+            saveState(); render(true); return;
           }
-          // 2) Enemy focus-fire hit test
+
+          // 6) Enemy focus-fire hit test
           var hit = null, best = Infinity;
           for (var i = 0; i < state.enemies.length; i++) {
             var mob = state.enemies[i];
@@ -18673,7 +19090,7 @@
             state.focusEnemyId = state.focusEnemyId === hit.id ? null : hit.id;
             sfxClick(); saveState(); render(); return;
           }
-          // 3) Tower slot hit test (6 buildable Wall & Lane slots)
+          // 7) Tower slot hit test (6 buildable Wall & Lane slots)
           var hitSlot = -1, bestSlotDist = Infinity;
           for (var si = 0; si < CONFIG.towerSlots.length; si++) {
             var sl = CONFIG.towerSlots[si];
@@ -18824,6 +19241,7 @@
           amount = Math.min(CONFIG.ranking.maxStatClamp, cleanNum(amount));
           state.gold = Math.min(CONFIG.ranking.maxStatClamp, Math.max(0, state.gold + amount));
           sfxCoin();
+          checkTrophies();
           saveState();
           syncUI();
           if (typeof renderShop === 'function' && el.shopBackdrop && !el.shopBackdrop.hidden) {
@@ -18860,6 +19278,7 @@
           if (bossIntro.active) skipBossIntro();
           state.userPaused = false;
           beginWave();
+          checkTrophies();
           saveState();
           syncUI();
           syncLoop();
@@ -18957,6 +19376,7 @@
           sfxPrestigeFanfare();
           addShake(3.5);
           sayTrigger('prestige', { sticky: isSimPaused() });
+          checkTrophies();
           saveState();
           syncUI();
           renderShop(true);
@@ -19040,6 +19460,44 @@
         if (el.devPrestigeResetBtn) {
           el.devPrestigeResetBtn.addEventListener('click', devResetPrestige);
         }
+        if (el.devTrophyNextBtn) {
+          el.devTrophyNextBtn.addEventListener('click', function () {
+            for (var i = 0; i < CONFIG.trophies.length; i++) {
+              var tr = CONFIG.trophies[i];
+              if (!state.trophies || !state.trophies[tr.id]) {
+                unlockTrophy(tr.id);
+                render(true);
+                setDevStatus('Unlocked Trophy: ' + tr.name + ' (' + getUnlockedTrophyCount() + '/' + CONFIG.trophies.length + ')');
+                return;
+              }
+            }
+            setDevStatus('All ' + CONFIG.trophies.length + ' trophies already unlocked!');
+          });
+        }
+        if (el.devSkyEggBtn) {
+          el.devSkyEggBtn.addEventListener('click', function () {
+            var rType = SKY_EVENT_RARE_TYPES[Math.floor(Math.random() * SKY_EVENT_RARE_TYPES.length)];
+            spawnSkyEvent(rType);
+            render(true);
+            setDevStatus('Spawned rare sky egg: ' + rType);
+          });
+        }
+        if (el.devCameoBtn) {
+          el.devCameoBtn.addEventListener('click', function () {
+            var cPool = ['coin-raccoon', 'baguette-snail', 'crown-duck'];
+            var cPick = cPool[Math.floor(Math.random() * cPool.length)];
+            cameos.length = 0;
+            spawnCameo(cPick);
+            render(true);
+            setDevStatus('Spawned courtyard cameo: ' + cPick);
+          });
+        }
+        if (el.devHonkBtn) {
+          el.devHonkBtn.addEventListener('click', function () {
+            triggerMaximumHonk(true);
+            setDevStatus('Triggered MAXIMUM HONK!');
+          });
+        }
 
         window.addEventListener('keydown', function (event) {
           if (event.repeat) return;
@@ -19065,11 +19523,66 @@
             setDevConsoleOpen(el.devConsole ? el.devConsole.hidden : false);
             return;
           }
+          // Secret Keyboard Codes (HONK or Konami) — strictly ignored inside inputs/textareas/selects/contentEditable
+          if (!isTextField && event.key) {
+            var kLow = String(event.key).toLowerCase();
+            easterFx.keyBuffer.push(kLow);
+            if (easterFx.keyBuffer.length > 12) easterFx.keyBuffer.shift();
+            var tail4 = easterFx.keyBuffer.slice(-4).join('');
+            var tail10 = easterFx.keyBuffer.slice(-10);
+            var matchedKonami = tail10.length === 10 && easterFx.konamiSeq.every(function (k, idx) { return tail10[idx] === k; });
+            if (tail4 === 'honk' || matchedKonami) {
+              easterFx.keyBuffer.length = 0;
+              triggerMaximumHonk(false);
+            }
+          }
           if (isTextField || tag === 'BUTTON') return;
           if (event.code === 'Space' || event.key === 'p' || event.key === 'P') {
             event.preventDefault(); togglePlayPause();
           }
         });
+
+        // Lightweight 1s paused-time tracker (Tactical Tea Break) & 12-4 AM late-night micro-egg (strictly idle when hidden/sleeping)
+        window.setInterval(function () {
+          if (document.hidden || shellSleeping || state.gameOver) return;
+          var hr = new Date().getHours();
+          if (hr >= 0 && hr < 4) {
+            checkLateNightEgg();
+          }
+          if (state.userPaused && !defeatModalOpen && !offlineModalOpen) {
+            incStat('pausedSec', 1);
+            if (easterFx.frontTorchOutTimer > 0) {
+              easterFx.frontTorchOutTimer = Math.max(0, easterFx.frontTorchOutTimer - 1);
+              if (easterFx.frontTorchOutTimer === 0) render(true);
+            }
+            if (easterFx.moonWinkTimer > 0) {
+              easterFx.moonWinkTimer = Math.max(0, easterFx.moonWinkTimer - 1);
+              if (easterFx.moonWinkTimer === 0) render(true);
+            }
+            checkTrophies();
+            if (hr >= 0 && hr < 4) {
+              if (!easterFx.lateNightQuipShown) {
+                easterFx.lateNightQuipShown = true;
+                say('Defending a plank fence at 2 AM. Peak leadership.', { sticky: true, sound: false });
+              }
+              easterFx.lateNightZTimer += 1;
+              if (easterFx.lateNightZTimer >= 3) {
+                easterFx.lateNightZTimer = 0;
+                easterFx.lateNightZParticles.push({ dx: Math.round((Math.random() - 0.5) * 3), dy: 0 });
+                if (easterFx.lateNightZParticles.length > 2) easterFx.lateNightZParticles.shift();
+              }
+              for (var zi = easterFx.lateNightZParticles.length - 1; zi >= 0; zi--) {
+                easterFx.lateNightZParticles[zi].dy += 3;
+                if (easterFx.lateNightZParticles[zi].dy > 14) easterFx.lateNightZParticles.splice(zi, 1);
+              }
+              render(true);
+            } else if (easterFx.lateNightZParticles.length > 0) {
+              easterFx.lateNightZParticles.length = 0;
+            }
+          } else if (easterFx.lateNightZParticles.length > 0) {
+            easterFx.lateNightZParticles.length = 0;
+          }
+        }, 1000);
         document.addEventListener('visibilitychange', function () { if (document.hidden) saveState(); syncUI(); syncLoop(); });
         window.addEventListener('beforeunload', saveState);
         if (typeof window.ResizeObserver === 'function') {
