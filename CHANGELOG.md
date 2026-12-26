@@ -1,6 +1,12 @@
 # Changelog
 ## 2026-12-26
 ## 2026-12-26
+- fix(protect-the-king): sharpen Songbird Perch sprites to crisp 1:1 pixel art (ce9b3b0)
+- feat(protect-the-king): complete Songbird Perch re-flavor, talent icons, and pop text (e4f56ef)
+- fix(protect-the-king): lock songbird perch static, downscale birds, and add 1px ink outline (c6d060a)
+- feat(protect-the-king): wire Songbird Perch animated sprites, swooping birds, and projectiles (5c456e3)
+
+## 2026-12-26
 - chore(protect-the-king): finish Honk & Hold title rename and update description (9a00456)
 
 ## 2026-12-26
