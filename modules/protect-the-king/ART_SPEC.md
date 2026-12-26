@@ -1,4 +1,4 @@
-# ART_SPEC.md — Protect the King
+# ART_SPEC.md — Honk & Hold (folder: `modules/protect-the-king/`)
 
 ## 1. Canvas, Framing & Rendering Rules
 - **Base Pixel Buffer:** Low-resolution offscreen buffer (currently `360×220`, `groundY = 176`), rendered onto the full-viewport canvas with `imageSmoothingEnabled = false` and `image-rendering: pixelated`.

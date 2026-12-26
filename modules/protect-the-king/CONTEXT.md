@@ -1,4 +1,4 @@
-# CONTEXT.md — Protect the King
+# CONTEXT.md — Honk & Hold (folder: `modules/protect-the-king/`)
 
 **Current Bug / Next Task:** Reordered `#defeat-modal` actions (green primary **Enter Farming Mode** on top, red **Restart** below with an inline `Cancel` / `Confirm Restart` bar) and added a one-time **Auto-farm on defeat** tip popup (`state.seenAutoFarmTip`) that pauses behind the modal until dismissed. Next: playtest defeat modal order, restart confirmation, and first-time tip popup at `http://127.0.0.1:8000` (`Ctrl+Shift+R`).
 

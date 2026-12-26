@@ -1,29 +1,26 @@
 (function () {
-  'use strict';
+  "use strict";
 
   var CONFIG = Object.freeze({
     schemaVersion: 1,
-    storageLayoutKey: 'fidget.shell.v1.layout',
-    storageSettingsKey: 'fidget.shell.v1.settings',
-    modulesIndexUrl: './modules/index.json',
+    storageLayoutKey: "fidget.shell.v1.layout",
+    storageSettingsKey: "fidget.shell.v1.settings",
+    modulesIndexUrl: "./modules/index.json",
     gridColumns: 12,
     cellHeight: 70,
     margin: 8,
     narrowBreakpoint: 720,
-    defaultTheme: 'dark',
-    defaultStarterLayout: [
-      { id: 'cannon-cat', x: 0, y: 0, w: 6, h: 6 },
-      { id: 'game-goals', x: 6, y: 0, w: 6, h: 6 }
-    ]
+    defaultTheme: "dark",
+    defaultStarterLayout: [{ id: "protect-the-king", x: 0, y: 0, w: 12, h: 8 }],
   });
 
   var MSG = Object.freeze({
-    READY: 'fidget:ready',
-    INIT: 'fidget:init',
-    MUTE: 'fidget:mute',
-    SLEEP: 'fidget:sleep',
-    THEME: 'fidget:theme',
-    BADGE: 'fidget:badge'
+    READY: "fidget:ready",
+    INIT: "fidget:init",
+    MUTE: "fidget:mute",
+    SLEEP: "fidget:sleep",
+    THEME: "fidget:theme",
+    BADGE: "fidget:badge",
   });
 
   var grid = null;
@@ -39,7 +36,7 @@
 
   function getSameOrigin() {
     var origin = window.location.origin;
-    if (!origin || origin === 'null') {
+    if (!origin || origin === "null") {
       return null;
     }
     return origin;
@@ -49,7 +46,7 @@
     if (!dom.notice) return;
     if (!message) {
       dom.notice.hidden = true;
-      dom.notice.textContent = '';
+      dom.notice.textContent = "";
       return;
     }
     dom.notice.textContent = message;
@@ -61,9 +58,10 @@
       var raw = window.localStorage.getItem(key);
       if (raw === null) return fallback;
       var parsed = JSON.parse(raw);
-      if (!parsed || typeof parsed !== 'object') return fallback;
+      if (!parsed || typeof parsed !== "object") return fallback;
       if (parsed.schemaVersion !== CONFIG.schemaVersion) return fallback;
-      if (!Object.prototype.hasOwnProperty.call(parsed, 'data')) return fallback;
+      if (!Object.prototype.hasOwnProperty.call(parsed, "data"))
+        return fallback;
       return parsed.data;
     } catch (_err) {
       return fallback;
@@ -72,10 +70,10 @@
 
   function saveEnvelope(key, data) {
     var envelope = {
-      moduleId: 'shell',
+      moduleId: "shell",
       schemaVersion: CONFIG.schemaVersion,
       exportedAt: new Date().toISOString(),
-      data: data
+      data: data,
     };
     try {
       window.localStorage.setItem(key, JSON.stringify(envelope));
@@ -89,20 +87,21 @@
     var defaults = {
       muted: true,
       theme: CONFIG.defaultTheme,
-      tileSleeping: {}
+      tileSleeping: {},
     };
     var stored = loadEnvelope(CONFIG.storageSettingsKey, null);
-    if (!stored || typeof stored !== 'object') {
+    if (!stored || typeof stored !== "object") {
       return defaults;
     }
     return {
       // Silent by default invariant: always boot muted on page load.
       muted: true,
-      theme: typeof stored.theme === 'string' ? stored.theme : CONFIG.defaultTheme,
+      theme:
+        typeof stored.theme === "string" ? stored.theme : CONFIG.defaultTheme,
       tileSleeping:
-        stored.tileSleeping && typeof stored.tileSleeping === 'object'
+        stored.tileSleeping && typeof stored.tileSleeping === "object"
           ? stored.tileSleeping
-          : {}
+          : {},
     };
   }
 
@@ -116,75 +115,96 @@
     saveEnvelope(CONFIG.storageSettingsKey, {
       muted: globalMuted,
       theme: CONFIG.defaultTheme,
-      tileSleeping: tileSleeping
+      tileSleeping: tileSleeping,
     });
   }
 
   function normalizeEntryPath(entry) {
-    var raw = typeof entry === 'string' && entry.trim() ? entry.trim() : 'index.html';
-    raw = raw.replace(/\\/g, '/').replace(/^(\.\/)+/, '');
-    if (raw.charAt(0) === '/' || raw.indexOf('..') !== -1 || raw.indexOf(':') !== -1) {
-      return 'index.html';
+    var raw =
+      typeof entry === "string" && entry.trim() ? entry.trim() : "index.html";
+    raw = raw.replace(/\\/g, "/").replace(/^(\.\/)+/, "");
+    if (
+      raw.charAt(0) === "/" ||
+      raw.indexOf("..") !== -1 ||
+      raw.indexOf(":") !== -1
+    ) {
+      return "index.html";
     }
     return raw;
   }
 
   function validateManifest(id, raw) {
-    if (!raw || typeof raw !== 'object') {
+    if (!raw || typeof raw !== "object") {
       return null;
     }
-    var status = typeof raw.status === 'string' ? raw.status.toLowerCase() : 'active';
-    var defaultSize = raw.defaultSize && typeof raw.defaultSize === 'object' ? raw.defaultSize : {};
-    var minSize = raw.minSize && typeof raw.minSize === 'object' ? raw.minSize : {};
+    var status =
+      typeof raw.status === "string" ? raw.status.toLowerCase() : "active";
+    var defaultSize =
+      raw.defaultSize && typeof raw.defaultSize === "object"
+        ? raw.defaultSize
+        : {};
+    var minSize =
+      raw.minSize && typeof raw.minSize === "object" ? raw.minSize : {};
 
     return {
       id: id,
-      title: typeof raw.title === 'string' && raw.title.trim() ? raw.title.trim() : id,
-      description: typeof raw.description === 'string' ? raw.description.trim() : '',
-      stack: typeof raw.stack === 'string' ? raw.stack : 'vanilla',
+      title:
+        typeof raw.title === "string" && raw.title.trim()
+          ? raw.title.trim()
+          : id,
+      description:
+        typeof raw.description === "string" ? raw.description.trim() : "",
+      stack: typeof raw.stack === "string" ? raw.stack : "vanilla",
       entry: normalizeEntryPath(raw.entry),
       status: status,
       audio: Boolean(raw.audio),
       pauseWhenHidden: Boolean(raw.pauseWhenHidden),
       storagePrefix:
-        typeof raw.storagePrefix === 'string'
+        typeof raw.storagePrefix === "string"
           ? raw.storagePrefix
-          : 'fidget.' + id + '.v1.',
+          : "fidget." + id + ".v1.",
       defaultSize: {
-        w: Math.max(2, Math.min(CONFIG.gridColumns, Number(defaultSize.w) || 6)),
-        h: Math.max(2, Number(defaultSize.h) || 5)
+        w: Math.max(
+          2,
+          Math.min(CONFIG.gridColumns, Number(defaultSize.w) || 6)
+        ),
+        h: Math.max(2, Number(defaultSize.h) || 5),
       },
       minSize: {
         w: Math.max(2, Math.min(CONFIG.gridColumns, Number(minSize.w) || 3)),
-        h: Math.max(2, Number(minSize.h) || 3)
-      }
+        h: Math.max(2, Number(minSize.h) || 3),
+      },
     };
   }
 
   function fetchRegistry() {
-    return fetch(CONFIG.modulesIndexUrl, { cache: 'no-store' })
+    return fetch(CONFIG.modulesIndexUrl, { cache: "no-store" })
       .then(function (res) {
         if (!res.ok) {
-          throw new Error('Failed to load modules/index.json (HTTP ' + res.status + ')');
+          throw new Error(
+            "Failed to load modules/index.json (HTTP " + res.status + ")"
+          );
         }
         return res.json();
       })
       .then(function (indexData) {
-        var ids = Array.isArray(indexData && indexData.modules) ? indexData.modules : [];
+        var ids = Array.isArray(indexData && indexData.modules)
+          ? indexData.modules
+          : [];
         var fetches = ids
           .filter(function (id) {
-            return typeof id === 'string' && /^[a-z0-9][a-z0-9-_]*$/.test(id);
+            return typeof id === "string" && /^[a-z0-9][a-z0-9-_]*$/.test(id);
           })
           .map(function (id) {
-            var url = './modules/' + encodeURIComponent(id) + '/toy.json';
-            return fetch(url, { cache: 'no-store' })
+            var url = "./modules/" + encodeURIComponent(id) + "/toy.json";
+            return fetch(url, { cache: "no-store" })
               .then(function (res) {
                 if (!res.ok) return null;
                 return res.json();
               })
               .then(function (raw) {
                 var manifest = validateManifest(id, raw);
-                if (!manifest || manifest.status === 'idea') {
+                if (!manifest || manifest.status === "idea") {
                   return null;
                 }
                 return manifest;
@@ -213,7 +233,7 @@
     var msg = Object.assign(
       {
         type: type,
-        moduleId: tile.id
+        moduleId: tile.id,
       },
       payload || {}
     );
@@ -243,12 +263,17 @@
     tile.autoSlept = shouldAutoSleep;
 
     if (tile.sleepBtn) {
-      tile.sleepBtn.setAttribute('aria-pressed', tile.userSlept ? 'true' : 'false');
-      tile.sleepBtn.textContent = tile.userSlept ? 'Wake' : 'Sleep';
-      tile.sleepBtn.classList.toggle('is-active', tile.userSlept);
-      tile.sleepBtn.title = tile.userSlept ? 'Wake this tile' : 'Put this tile to sleep';
+      tile.sleepBtn.setAttribute(
+        "aria-pressed",
+        tile.userSlept ? "true" : "false"
+      );
+      tile.sleepBtn.textContent = tile.userSlept ? "Wake" : "Sleep";
+      tile.sleepBtn.classList.toggle("is-active", tile.userSlept);
+      tile.sleepBtn.title = tile.userSlept
+        ? "Wake this tile"
+        : "Put this tile to sleep";
     }
-    tile.el.classList.toggle('is-sleeping', tile.userSlept);
+    tile.el.classList.toggle("is-sleeping", tile.userSlept);
 
     if (!tile.manifest.pauseWhenHidden) return;
     var effective = getEffectiveSleeping(tile);
@@ -276,16 +301,19 @@
       });
     }
 
-    dom.globalMuteBtn.setAttribute('aria-pressed', globalMuted ? 'true' : 'false');
-    dom.globalMuteBtn.textContent = globalMuted ? 'Muted' : 'Unmuted';
+    dom.globalMuteBtn.setAttribute(
+      "aria-pressed",
+      globalMuted ? "true" : "false"
+    );
+    dom.globalMuteBtn.textContent = globalMuted ? "Muted" : "Unmuted";
   }
 
   function updateTileMuteUI(tile) {
     if (!tile.muteBtn) return;
-    tile.muteBtn.setAttribute('aria-pressed', tile.muted ? 'true' : 'false');
-    tile.muteBtn.textContent = tile.muted ? 'Muted' : 'Sound On';
-    tile.muteBtn.classList.toggle('is-live', !tile.muted);
-    tile.muteBtn.title = tile.muted ? 'Unmute this tile' : 'Mute this tile';
+    tile.muteBtn.setAttribute("aria-pressed", tile.muted ? "true" : "false");
+    tile.muteBtn.textContent = tile.muted ? "Muted" : "Sound On";
+    tile.muteBtn.classList.toggle("is-live", !tile.muted);
+    tile.muteBtn.title = tile.muted ? "Unmute this tile" : "Mute this tile";
   }
 
   function setTileMuted(tile, muted) {
@@ -328,12 +356,14 @@
     });
 
     if (mountedTiles.size === 0) {
-      dom.emptyTitle.textContent = 'No modules mounted';
-      dom.emptyDesc.textContent = 'Open + Add Module to place a tile on your board, or click Reset Layout to restore the starter layout.';
+      dom.emptyTitle.textContent = "No modules mounted";
+      dom.emptyDesc.textContent =
+        "Open + Add Module to place a tile on your board, or click Reset Layout to restore the starter layout.";
       dom.emptyState.hidden = false;
     } else if (visibleCount === 0 && focusedId === null) {
-      dom.emptyTitle.textContent = 'All open tiles are minimized';
-      dom.emptyDesc.textContent = 'Click any tab in the bar above to restore a tile right where you left it.';
+      dom.emptyTitle.textContent = "All open tiles are minimized";
+      dom.emptyDesc.textContent =
+        "Click any tab in the bar above to restore a tile right where you left it.";
       dom.emptyState.hidden = false;
     } else {
       dom.emptyState.hidden = true;
@@ -346,8 +376,8 @@
       focusedId = null;
     }
 
-    document.body.classList.toggle('is-focus-mode', inFocus);
-    dom.dashboard.classList.toggle('workspace-focused', inFocus);
+    document.body.classList.toggle("is-focus-mode", inFocus);
+    dom.dashboard.classList.toggle("workspace-focused", inFocus);
 
     if (grid) {
       grid.enableMove(!inFocus);
@@ -359,20 +389,28 @@
       var isMinimized = !isFocused && minimizedIds.has(id);
       var isHiddenByFocus = inFocus && !isFocused;
 
-      tile.el.classList.toggle('is-focused', isFocused);
-      tile.el.classList.toggle('is-minimized', isMinimized);
-      tile.el.classList.toggle('is-hidden-by-focus', isHiddenByFocus);
-      tile.el.setAttribute('aria-hidden', isMinimized || isHiddenByFocus ? 'true' : 'false');
+      tile.el.classList.toggle("is-focused", isFocused);
+      tile.el.classList.toggle("is-minimized", isMinimized);
+      tile.el.classList.toggle("is-hidden-by-focus", isHiddenByFocus);
+      tile.el.setAttribute(
+        "aria-hidden",
+        isMinimized || isHiddenByFocus ? "true" : "false"
+      );
 
       if (tile.focusBtn) {
-        tile.focusBtn.textContent = isFocused ? '\u2921' : '\u2922';
-        tile.focusBtn.classList.toggle('is-active', isFocused);
-        tile.focusBtn.setAttribute('aria-pressed', isFocused ? 'true' : 'false');
+        tile.focusBtn.textContent = isFocused ? "\u2921" : "\u2922";
+        tile.focusBtn.classList.toggle("is-active", isFocused);
         tile.focusBtn.setAttribute(
-          'aria-label',
-          isFocused ? 'Exit focus mode' : 'Focus ' + tile.manifest.title
+          "aria-pressed",
+          isFocused ? "true" : "false"
         );
-        tile.focusBtn.title = isFocused ? 'Exit focus mode (Grid View)' : 'Focus / Fullscreen';
+        tile.focusBtn.setAttribute(
+          "aria-label",
+          isFocused ? "Exit focus mode" : "Focus " + tile.manifest.title
+        );
+        tile.focusBtn.title = isFocused
+          ? "Exit focus mode (Grid View)"
+          : "Focus / Fullscreen";
       }
     });
 
@@ -388,18 +426,18 @@
 
     if (!inFocus && !hasMinimized) {
       dom.dockTabs.hidden = true;
-      dom.dockTabs.textContent = '';
+      dom.dockTabs.textContent = "";
       return;
     }
 
-    dom.dockTabs.textContent = '';
-    var listEl = document.createElement('div');
-    listEl.className = 'dock-tabs-list';
+    dom.dockTabs.textContent = "";
+    var listEl = document.createElement("div");
+    listEl.className = "dock-tabs-list";
 
     if (!inFocus && hasMinimized) {
-      var label = document.createElement('span');
-      label.className = 'dock-tabs-label';
-      label.textContent = 'Minimized:';
+      var label = document.createElement("span");
+      label.className = "dock-tabs-label";
+      label.textContent = "Minimized:";
       listEl.appendChild(label);
     }
 
@@ -408,40 +446,40 @@
       var isAct = inFocus && id === focusedId;
       if (!inFocus && !isMin) return;
 
-      var tab = document.createElement('button');
-      tab.type = 'button';
+      var tab = document.createElement("button");
+      tab.type = "button";
       tab.className =
-        'dock-tab' +
-        (isAct ? ' is-active' : '') +
-        (isMin ? ' is-minimized' : '');
-      tab.setAttribute('role', 'tab');
-      tab.setAttribute('aria-selected', isAct ? 'true' : 'false');
+        "dock-tab" +
+        (isAct ? " is-active" : "") +
+        (isMin ? " is-minimized" : "");
+      tab.setAttribute("role", "tab");
+      tab.setAttribute("aria-selected", isAct ? "true" : "false");
       tab.title = isMin
-        ? 'Restore ' + tile.manifest.title
+        ? "Restore " + tile.manifest.title
         : isAct
-        ? tile.manifest.title + ' (focused)'
-        : 'Switch focus to ' + tile.manifest.title;
+        ? tile.manifest.title + " (focused)"
+        : "Switch focus to " + tile.manifest.title;
 
-      var dot = document.createElement('span');
+      var dot = document.createElement("span");
       dot.className =
-        'dock-tab-dot' +
-        (isAct ? ' is-active' : '') +
-        (getEffectiveSleeping(tile) ? ' is-sleeping' : '');
+        "dock-tab-dot" +
+        (isAct ? " is-active" : "") +
+        (getEffectiveSleeping(tile) ? " is-sleeping" : "");
       tab.appendChild(dot);
 
-      var titleSpan = document.createElement('span');
-      titleSpan.className = 'dock-tab-title';
+      var titleSpan = document.createElement("span");
+      titleSpan.className = "dock-tab-title";
       titleSpan.textContent = tile.manifest.title;
       tab.appendChild(titleSpan);
 
       if (tile.badgeText) {
-        var badgeSpan = document.createElement('span');
-        badgeSpan.className = 'dock-tab-badge';
+        var badgeSpan = document.createElement("span");
+        badgeSpan.className = "dock-tab-badge";
         badgeSpan.textContent = tile.badgeText;
         tab.appendChild(badgeSpan);
       }
 
-      tab.addEventListener('click', function () {
+      tab.addEventListener("click", function () {
         if (inFocus) {
           focusModule(id);
         } else {
@@ -455,11 +493,11 @@
     dom.dockTabs.appendChild(listEl);
 
     if (inFocus) {
-      var exitBtn = document.createElement('button');
-      exitBtn.type = 'button';
-      exitBtn.className = 'dock-btn dock-tabs-exit';
-      exitBtn.textContent = 'Grid View';
-      exitBtn.addEventListener('click', exitFocusMode);
+      var exitBtn = document.createElement("button");
+      exitBtn.type = "button";
+      exitBtn.className = "dock-btn dock-tabs-exit";
+      exitBtn.textContent = "Grid View";
+      exitBtn.addEventListener("click", exitFocusMode);
       dom.dockTabs.appendChild(exitBtn);
     }
 
@@ -518,7 +556,7 @@
         x: Number(node.x) || 0,
         y: Number(node.y) || 0,
         w: Number(node.w) || 6,
-        h: Number(node.h) || 5
+        h: Number(node.h) || 5,
       });
     });
     return layout;
@@ -528,7 +566,9 @@
     if (!grid || isRestoring) return;
 
     var currentColumn =
-      typeof grid.getColumn === 'function' ? grid.getColumn() : CONFIG.gridColumns;
+      typeof grid.getColumn === "function"
+        ? grid.getColumn()
+        : CONFIG.gridColumns;
 
     // Never overwrite saved desktop coordinates while in Focus mode or narrow reflow.
     if (focusedId === null && currentColumn >= CONFIG.gridColumns) {
@@ -548,7 +588,7 @@
             x: 0,
             y: 0,
             w: tile.manifest.defaultSize.w,
-            h: tile.manifest.defaultSize.h
+            h: tile.manifest.defaultSize.h,
           });
         }
       });
@@ -563,36 +603,36 @@
     saveEnvelope(CONFIG.storageLayoutKey, {
       items: savedDesktopLayout,
       minimizedIds: activeMin,
-      focusedId: focusedId && mountedTiles.has(focusedId) ? focusedId : null
+      focusedId: focusedId && mountedTiles.has(focusedId) ? focusedId : null,
     });
   }
 
   function buildTileElement(manifest, initialUserSlept) {
-    var itemEl = document.createElement('div');
-    itemEl.className = 'grid-stack-item';
-    itemEl.setAttribute('data-module-id', manifest.id);
+    var itemEl = document.createElement("div");
+    itemEl.className = "grid-stack-item";
+    itemEl.setAttribute("data-module-id", manifest.id);
 
-    var contentEl = document.createElement('div');
-    contentEl.className = 'grid-stack-item-content';
+    var contentEl = document.createElement("div");
+    contentEl.className = "grid-stack-item-content";
 
-    var headerEl = document.createElement('div');
-    headerEl.className = 'tile-header';
+    var headerEl = document.createElement("div");
+    headerEl.className = "tile-header";
 
-    var leftEl = document.createElement('div');
-    leftEl.className = 'tile-header-left';
+    var leftEl = document.createElement("div");
+    leftEl.className = "tile-header-left";
 
-    var titleEl = document.createElement('span');
-    titleEl.className = 'tile-title';
+    var titleEl = document.createElement("span");
+    titleEl.className = "tile-title";
     titleEl.textContent = manifest.title;
 
-    var badgeEl = document.createElement('span');
-    badgeEl.className = 'tile-badge';
+    var badgeEl = document.createElement("span");
+    badgeEl.className = "tile-badge";
 
     leftEl.appendChild(titleEl);
     leftEl.appendChild(badgeEl);
 
-    var controlsEl = document.createElement('div');
-    controlsEl.className = 'tile-controls';
+    var controlsEl = document.createElement("div");
+    controlsEl.className = "tile-controls";
 
     var tile = {
       id: manifest.id,
@@ -600,21 +640,21 @@
       el: itemEl,
       iframe: null,
       badgeEl: badgeEl,
-      badgeText: '',
+      badgeText: "",
       muteBtn: null,
       sleepBtn: null,
       focusBtn: null,
       muted: true,
       userSlept: Boolean(manifest.pauseWhenHidden && initialUserSlept),
       autoSlept: false,
-      lastSentSleeping: null
+      lastSentSleeping: null,
     };
 
     if (manifest.audio) {
-      var muteBtn = document.createElement('button');
-      muteBtn.type = 'button';
-      muteBtn.className = 'tile-btn';
-      muteBtn.addEventListener('click', function (event) {
+      var muteBtn = document.createElement("button");
+      muteBtn.type = "button";
+      muteBtn.className = "tile-btn";
+      muteBtn.addEventListener("click", function (event) {
         event.stopPropagation();
         setTileMuted(tile, !tile.muted);
       });
@@ -623,10 +663,10 @@
     }
 
     if (manifest.pauseWhenHidden) {
-      var sleepBtn = document.createElement('button');
-      sleepBtn.type = 'button';
-      sleepBtn.className = 'tile-btn';
-      sleepBtn.addEventListener('click', function (event) {
+      var sleepBtn = document.createElement("button");
+      sleepBtn.type = "button";
+      sleepBtn.className = "tile-btn";
+      sleepBtn.addEventListener("click", function (event) {
         event.stopPropagation();
         setTileUserSlept(tile, !tile.userSlept);
       });
@@ -634,46 +674,50 @@
       controlsEl.appendChild(sleepBtn);
     }
 
-    var minBtn = document.createElement('button');
-    minBtn.type = 'button';
-    minBtn.className = 'tile-btn tile-btn-win';
-    minBtn.textContent = '\u2212';
-    minBtn.setAttribute('aria-label', 'Minimize ' + manifest.title);
-    minBtn.title = 'Minimize to bar';
-    minBtn.addEventListener('click', function (event) {
+    var minBtn = document.createElement("button");
+    minBtn.type = "button";
+    minBtn.className = "tile-btn tile-btn-win";
+    minBtn.textContent = "\u2212";
+    minBtn.setAttribute("aria-label", "Minimize " + manifest.title);
+    minBtn.title = "Minimize to bar";
+    minBtn.addEventListener("click", function (event) {
       event.stopPropagation();
       minimizeModule(manifest.id);
     });
     controlsEl.appendChild(minBtn);
 
-    var focusBtn = document.createElement('button');
-    focusBtn.type = 'button';
-    focusBtn.className = 'tile-btn tile-btn-win';
-    focusBtn.textContent = '\u2922';
-    focusBtn.setAttribute('aria-pressed', 'false');
-    focusBtn.setAttribute('aria-label', 'Focus ' + manifest.title);
-    focusBtn.title = 'Focus / Fullscreen';
-    focusBtn.addEventListener('click', function (event) {
+    var focusBtn = document.createElement("button");
+    focusBtn.type = "button";
+    focusBtn.className = "tile-btn tile-btn-win";
+    focusBtn.textContent = "\u2922";
+    focusBtn.setAttribute("aria-pressed", "false");
+    focusBtn.setAttribute("aria-label", "Focus " + manifest.title);
+    focusBtn.title = "Focus / Fullscreen";
+    focusBtn.addEventListener("click", function (event) {
       event.stopPropagation();
       toggleFocusModule(manifest.id);
     });
     tile.focusBtn = focusBtn;
     controlsEl.appendChild(focusBtn);
 
-    var removeBtn = document.createElement('button');
-    removeBtn.type = 'button';
-    removeBtn.className = 'tile-btn tile-btn-close';
-    removeBtn.setAttribute('aria-label', 'Remove ' + manifest.title);
-    removeBtn.title = 'Remove tile';
-    removeBtn.textContent = '\u00d7';
-    removeBtn.addEventListener('click', function (event) {
+    var removeBtn = document.createElement("button");
+    removeBtn.type = "button";
+    removeBtn.className = "tile-btn tile-btn-close";
+    removeBtn.setAttribute("aria-label", "Remove " + manifest.title);
+    removeBtn.title = "Remove tile";
+    removeBtn.textContent = "\u00d7";
+    removeBtn.addEventListener("click", function (event) {
       event.stopPropagation();
       unmountModule(manifest.id);
     });
     controlsEl.appendChild(removeBtn);
 
-    headerEl.addEventListener('dblclick', function (event) {
-      if (event.target && event.target.closest && event.target.closest('.tile-controls')) {
+    headerEl.addEventListener("dblclick", function (event) {
+      if (
+        event.target &&
+        event.target.closest &&
+        event.target.closest(".tile-controls")
+      ) {
         return;
       }
       toggleFocusModule(manifest.id);
@@ -682,14 +726,15 @@
     headerEl.appendChild(leftEl);
     headerEl.appendChild(controlsEl);
 
-    var bodyEl = document.createElement('div');
-    bodyEl.className = 'tile-body';
+    var bodyEl = document.createElement("div");
+    bodyEl.className = "tile-body";
 
-    var iframe = document.createElement('iframe');
-    iframe.className = 'tile-frame';
+    var iframe = document.createElement("iframe");
+    iframe.className = "tile-frame";
     iframe.title = manifest.title;
-    iframe.src = './modules/' + encodeURIComponent(manifest.id) + '/' + manifest.entry;
-    iframe.setAttribute('loading', 'eager');
+    iframe.src =
+      "./modules/" + encodeURIComponent(manifest.id) + "/" + manifest.entry;
+    iframe.setAttribute("loading", "eager");
     tile.iframe = iframe;
 
     bodyEl.appendChild(iframe);
@@ -714,13 +759,23 @@
     var widgetOpts = {
       el: tile.el,
       id: manifest.id,
-      w: placement && Number(placement.w) ? Number(placement.w) : manifest.defaultSize.w,
-      h: placement && Number(placement.h) ? Number(placement.h) : manifest.defaultSize.h,
+      w:
+        placement && Number(placement.w)
+          ? Number(placement.w)
+          : manifest.defaultSize.w,
+      h:
+        placement && Number(placement.h)
+          ? Number(placement.h)
+          : manifest.defaultSize.h,
       minW: manifest.minSize.w,
-      minH: manifest.minSize.h
+      minH: manifest.minSize.h,
     };
 
-    if (placement && typeof placement.x === 'number' && typeof placement.y === 'number') {
+    if (
+      placement &&
+      typeof placement.x === "number" &&
+      typeof placement.y === "number"
+    ) {
       widgetOpts.x = placement.x;
       widgetOpts.y = placement.y;
     } else {
@@ -773,7 +828,7 @@
         starters.push({
           id: manifest.id,
           w: manifest.defaultSize.w,
-          h: manifest.defaultSize.h
+          h: manifest.defaultSize.h,
         });
       });
     }
@@ -790,7 +845,8 @@
 
       grid.batchUpdate();
       items.forEach(function (entry) {
-        if (!entry || typeof entry.id !== 'string' || !registry.has(entry.id)) return;
+        if (!entry || typeof entry.id !== "string" || !registry.has(entry.id))
+          return;
         var userSlept = Boolean(tileSleepingMap && tileSleepingMap[entry.id]);
         mountModule(entry.id, entry, { sleeping: userSlept, silent: true });
       });
@@ -798,12 +854,12 @@
 
       if (Array.isArray(savedMinIds)) {
         savedMinIds.forEach(function (id) {
-          if (typeof id === 'string' && mountedTiles.has(id)) {
+          if (typeof id === "string" && mountedTiles.has(id)) {
             minimizedIds.add(id);
           }
         });
       }
-      if (typeof savedFocusId === 'string' && mountedTiles.has(savedFocusId)) {
+      if (typeof savedFocusId === "string" && mountedTiles.has(savedFocusId)) {
         focusedId = savedFocusId;
         minimizedIds.delete(savedFocusId);
       }
@@ -833,7 +889,7 @@
   function setArrangeMenuOpen(open) {
     var shouldOpen = Boolean(open);
     dom.arrangeMenu.hidden = !shouldOpen;
-    dom.arrangeBtn.setAttribute('aria-expanded', shouldOpen ? 'true' : 'false');
+    dom.arrangeBtn.setAttribute("aria-expanded", shouldOpen ? "true" : "false");
   }
 
   function arrangeVisibleTiles(mode) {
@@ -853,9 +909,9 @@
 
     var count = visible.length;
     var cols = 2;
-    if (mode === 'split' || mode === 'grid2x2') {
+    if (mode === "split" || mode === "grid2x2") {
       cols = 2;
-    } else if (mode === 'auto') {
+    } else if (mode === "auto") {
       if (count === 1) cols = 1;
       else if (count <= 4) cols = 2;
       else cols = 3;
@@ -865,12 +921,16 @@
     var tileW = Math.floor(CONFIG.gridColumns / cols);
 
     var dockH = dom.dockBar ? dom.dockBar.offsetHeight : 52;
-    var tabsH = dom.dockTabs && !dom.dockTabs.hidden ? dom.dockTabs.offsetHeight : 0;
+    var tabsH =
+      dom.dockTabs && !dom.dockTabs.hidden ? dom.dockTabs.offsetHeight : 0;
     var availH = Math.max(280, window.innerHeight - dockH - tabsH - 20);
     var totalGridRows = Math.max(4, Math.floor(availH / CONFIG.cellHeight));
 
-    var targetRows = mode === 'grid2x2' ? 2 : rows;
-    var tileH = Math.max(4, Math.floor(totalGridRows / Math.max(1, targetRows)));
+    var targetRows = mode === "grid2x2" ? 2 : rows;
+    var tileH = Math.max(
+      4,
+      Math.floor(totalGridRows / Math.max(1, targetRows))
+    );
 
     grid.batchUpdate();
     visible.forEach(function (tile, idx) {
@@ -882,7 +942,7 @@
         x: Math.min(CONFIG.gridColumns - w, colIdx * tileW),
         y: rowIdx * tileH,
         w: w,
-        h: h
+        h: h,
       });
     });
     grid.batchUpdate(false);
@@ -891,11 +951,17 @@
 
   function setDrawerOpen(open) {
     var shouldOpen = Boolean(open);
-    dom.drawer.classList.toggle('is-open', shouldOpen);
-    dom.drawerBackdrop.classList.toggle('is-open', shouldOpen);
-    dom.drawer.setAttribute('aria-hidden', shouldOpen ? 'false' : 'true');
-    dom.drawerBackdrop.setAttribute('aria-hidden', shouldOpen ? 'false' : 'true');
-    dom.addModuleBtn.setAttribute('aria-expanded', shouldOpen ? 'true' : 'false');
+    dom.drawer.classList.toggle("is-open", shouldOpen);
+    dom.drawerBackdrop.classList.toggle("is-open", shouldOpen);
+    dom.drawer.setAttribute("aria-hidden", shouldOpen ? "false" : "true");
+    dom.drawerBackdrop.setAttribute(
+      "aria-hidden",
+      shouldOpen ? "false" : "true"
+    );
+    dom.addModuleBtn.setAttribute(
+      "aria-expanded",
+      shouldOpen ? "true" : "false"
+    );
     if (shouldOpen) {
       setArrangeMenuOpen(false);
       renderDrawer();
@@ -905,12 +971,12 @@
 
   function renderDrawer() {
     if (!dom.drawerList) return;
-    dom.drawerList.textContent = '';
+    dom.drawerList.textContent = "";
 
     if (registry.size === 0) {
-      var empty = document.createElement('p');
-      empty.className = 'drawer-empty';
-      empty.textContent = 'No active modules found in modules/index.json.';
+      var empty = document.createElement("p");
+      empty.className = "drawer-empty";
+      empty.textContent = "No active modules found in modules/index.json.";
       dom.drawerList.appendChild(empty);
       return;
     }
@@ -918,54 +984,54 @@
     registry.forEach(function (manifest) {
       var isMounted = mountedTiles.has(manifest.id);
 
-      var card = document.createElement('article');
-      card.className = 'module-card';
+      var card = document.createElement("article");
+      card.className = "module-card";
 
-      var top = document.createElement('div');
-      top.className = 'module-card-top';
+      var top = document.createElement("div");
+      top.className = "module-card-top";
 
-      var title = document.createElement('span');
-      title.className = 'module-card-title';
+      var title = document.createElement("span");
+      title.className = "module-card-title";
       title.textContent = manifest.title;
 
-      var actions = document.createElement('div');
-      actions.className = 'module-card-actions';
+      var actions = document.createElement("div");
+      actions.className = "module-card-actions";
 
       if (isMounted) {
-        var focusExistingBtn = document.createElement('button');
-        focusExistingBtn.type = 'button';
-        focusExistingBtn.className = 'dock-btn';
-        focusExistingBtn.style.height = '28px';
-        focusExistingBtn.style.padding = '0 9px';
-        focusExistingBtn.style.fontSize = '11.5px';
-        focusExistingBtn.textContent = 'Open Full';
-        focusExistingBtn.addEventListener('click', function () {
+        var focusExistingBtn = document.createElement("button");
+        focusExistingBtn.type = "button";
+        focusExistingBtn.className = "dock-btn";
+        focusExistingBtn.style.height = "28px";
+        focusExistingBtn.style.padding = "0 9px";
+        focusExistingBtn.style.fontSize = "11.5px";
+        focusExistingBtn.textContent = "Open Full";
+        focusExistingBtn.addEventListener("click", function () {
           setDrawerOpen(false);
           focusModule(manifest.id);
         });
         actions.appendChild(focusExistingBtn);
       } else {
-        var fullBtn = document.createElement('button');
-        fullBtn.type = 'button';
-        fullBtn.className = 'dock-btn';
-        fullBtn.style.height = '28px';
-        fullBtn.style.padding = '0 9px';
-        fullBtn.style.fontSize = '11.5px';
-        fullBtn.textContent = 'Open Full';
-        fullBtn.addEventListener('click', function () {
+        var fullBtn = document.createElement("button");
+        fullBtn.type = "button";
+        fullBtn.className = "dock-btn";
+        fullBtn.style.height = "28px";
+        fullBtn.style.padding = "0 9px";
+        fullBtn.style.fontSize = "11.5px";
+        fullBtn.textContent = "Open Full";
+        fullBtn.addEventListener("click", function () {
           setDrawerOpen(false);
           mountModule(manifest.id, null, { openFull: true });
         });
         actions.appendChild(fullBtn);
 
-        var addBtn = document.createElement('button');
-        addBtn.type = 'button';
-        addBtn.className = 'dock-btn dock-btn-accent';
-        addBtn.style.height = '28px';
-        addBtn.style.padding = '0 10px';
-        addBtn.style.fontSize = '11.5px';
-        addBtn.textContent = 'Add';
-        addBtn.addEventListener('click', function () {
+        var addBtn = document.createElement("button");
+        addBtn.type = "button";
+        addBtn.className = "dock-btn dock-btn-accent";
+        addBtn.style.height = "28px";
+        addBtn.style.padding = "0 10px";
+        addBtn.style.fontSize = "11.5px";
+        addBtn.textContent = "Add";
+        addBtn.addEventListener("click", function () {
           mountModule(manifest.id, null);
         });
         actions.appendChild(addBtn);
@@ -976,34 +1042,34 @@
       card.appendChild(top);
 
       if (manifest.description) {
-        var desc = document.createElement('p');
-        desc.className = 'module-card-desc';
+        var desc = document.createElement("p");
+        desc.className = "module-card-desc";
         desc.textContent = manifest.description;
         card.appendChild(desc);
       }
 
-      var meta = document.createElement('div');
-      meta.className = 'module-card-meta';
+      var meta = document.createElement("div");
+      meta.className = "module-card-meta";
 
-      var tags = document.createElement('div');
-      tags.className = 'module-tags';
+      var tags = document.createElement("div");
+      tags.className = "module-tags";
 
-      var stackTag = document.createElement('span');
-      stackTag.className = 'module-tag';
+      var stackTag = document.createElement("span");
+      stackTag.className = "module-tag";
       stackTag.textContent = manifest.stack;
       tags.appendChild(stackTag);
 
       if (manifest.audio) {
-        var audioTag = document.createElement('span');
-        audioTag.className = 'module-tag';
-        audioTag.textContent = 'audio';
+        var audioTag = document.createElement("span");
+        audioTag.className = "module-tag";
+        audioTag.textContent = "audio";
         tags.appendChild(audioTag);
       }
 
       if (manifest.pauseWhenHidden) {
-        var sleepTag = document.createElement('span');
-        sleepTag.className = 'module-tag';
-        sleepTag.textContent = 'sleepable';
+        var sleepTag = document.createElement("span");
+        sleepTag.className = "module-tag";
+        sleepTag.textContent = "sleepable";
         tags.appendChild(sleepTag);
       }
 
@@ -1029,7 +1095,7 @@
       return;
     }
     var msg = event.data;
-    if (!msg || typeof msg !== 'object' || typeof msg.type !== 'string') {
+    if (!msg || typeof msg !== "object" || typeof msg.type !== "string") {
       return;
     }
     var tile = findTileBySource(event.source);
@@ -1047,14 +1113,17 @@
         settings: {
           title: tile.manifest.title,
           audio: tile.manifest.audio,
-          pauseWhenHidden: tile.manifest.pauseWhenHidden
-        }
+          pauseWhenHidden: tile.manifest.pauseWhenHidden,
+        },
       });
       return;
     }
 
     if (msg.type === MSG.BADGE) {
-      var text = msg.text === null || msg.text === undefined ? '' : String(msg.text).trim().slice(0, 24);
+      var text =
+        msg.text === null || msg.text === undefined
+          ? ""
+          : String(msg.text).trim().slice(0, 24);
       tile.badgeText = text;
       tile.badgeEl.textContent = text;
       renderDockTabs();
@@ -1073,79 +1142,87 @@
         cellHeight: CONFIG.cellHeight,
         margin: CONFIG.margin,
         float: true,
-        draggable: { handle: '.tile-header' },
-        resizable: { handles: 'e,se,s,sw,w' },
+        draggable: { handle: ".tile-header" },
+        resizable: { handles: "e,se,s,sw,w" },
         columnOpts: {
           breakpointForWindow: true,
           breakpoints: [{ w: CONFIG.narrowBreakpoint, c: 1 }],
-          layout: 'list'
-        }
+          layout: "list",
+        },
       },
       dom.grid
     );
 
-    grid.on('dragstart resizestart', function () {
-      document.body.classList.add('is-grid-interacting');
+    grid.on("dragstart resizestart", function () {
+      document.body.classList.add("is-grid-interacting");
     });
 
-    grid.on('dragstop resizestop', function () {
-      document.body.classList.remove('is-grid-interacting');
+    grid.on("dragstop resizestop", function () {
+      document.body.classList.remove("is-grid-interacting");
       saveLayout();
     });
 
-    grid.on('change', function () {
+    grid.on("change", function () {
       if (!isRestoring && focusedId === null) {
         saveLayout();
       }
     });
 
-    window.addEventListener('blur', function () {
-      document.body.classList.remove('is-grid-interacting');
+    window.addEventListener("blur", function () {
+      document.body.classList.remove("is-grid-interacting");
     });
   }
 
   function bindEvents() {
-    dom.arrangeBtn.addEventListener('click', function (event) {
+    dom.arrangeBtn.addEventListener("click", function (event) {
       event.stopPropagation();
       setArrangeMenuOpen(dom.arrangeMenu.hidden);
     });
 
-    dom.arrangeMenu.addEventListener('click', function (event) {
-      var item = event.target && event.target.closest ? event.target.closest('[data-arrange]') : null;
+    dom.arrangeMenu.addEventListener("click", function (event) {
+      var item =
+        event.target && event.target.closest
+          ? event.target.closest("[data-arrange]")
+          : null;
       if (!item) return;
-      arrangeVisibleTiles(item.getAttribute('data-arrange'));
+      arrangeVisibleTiles(item.getAttribute("data-arrange"));
     });
 
-    document.addEventListener('click', function (event) {
-      if (!dom.arrangeMenu.hidden && !event.target.closest('.arrange-wrap')) {
+    document.addEventListener("click", function (event) {
+      if (!dom.arrangeMenu.hidden && !event.target.closest(".arrange-wrap")) {
         setArrangeMenuOpen(false);
       }
     });
 
-    dom.addModuleBtn.addEventListener('click', function () {
-      setDrawerOpen(!dom.drawer.classList.contains('is-open'));
+    dom.addModuleBtn.addEventListener("click", function () {
+      setDrawerOpen(!dom.drawer.classList.contains("is-open"));
     });
-    dom.closeDrawerBtn.addEventListener('click', function () {
+    dom.closeDrawerBtn.addEventListener("click", function () {
       setDrawerOpen(false);
     });
-    dom.drawerBackdrop.addEventListener('click', function () {
+    dom.drawerBackdrop.addEventListener("click", function () {
       setDrawerOpen(false);
     });
-    dom.globalMuteBtn.addEventListener('click', toggleGlobalMute);
-    dom.resetLayoutBtn.addEventListener('click', resetLayout);
+    dom.globalMuteBtn.addEventListener("click", toggleGlobalMute);
+    dom.resetLayoutBtn.addEventListener("click", resetLayout);
 
-    window.addEventListener('message', handleMessage);
-    document.addEventListener('visibilitychange', handleVisibilityChange);
-    document.addEventListener('keydown', function (event) {
-      if (event.key !== 'Escape') return;
+    window.addEventListener("message", handleMessage);
+    document.addEventListener("visibilitychange", handleVisibilityChange);
+    document.addEventListener("keydown", function (event) {
+      if (event.key !== "Escape") return;
       var target = event.target;
-      var tag = target && target.tagName ? target.tagName.toUpperCase() : '';
-      if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || (target && target.isContentEditable)) {
+      var tag = target && target.tagName ? target.tagName.toUpperCase() : "";
+      if (
+        tag === "INPUT" ||
+        tag === "TEXTAREA" ||
+        tag === "SELECT" ||
+        (target && target.isContentEditable)
+      ) {
         return;
       }
       if (!dom.arrangeMenu.hidden) {
         setArrangeMenuOpen(false);
-      } else if (dom.drawer.classList.contains('is-open')) {
+      } else if (dom.drawer.classList.contains("is-open")) {
         setDrawerOpen(false);
       } else if (focusedId !== null) {
         exitFocusMode();
@@ -1154,26 +1231,28 @@
   }
 
   function boot() {
-    dom.dockBar = document.querySelector('.dock-bar');
-    dom.dockTabs = document.getElementById('dock-tabs');
-    dom.dashboard = document.getElementById('dashboard');
-    dom.grid = document.getElementById('grid');
-    dom.emptyState = document.getElementById('empty-state');
-    dom.emptyTitle = document.getElementById('empty-title');
-    dom.emptyDesc = document.getElementById('empty-desc');
-    dom.notice = document.getElementById('shell-notice');
-    dom.arrangeBtn = document.getElementById('btn-arrange');
-    dom.arrangeMenu = document.getElementById('arrange-menu');
-    dom.addModuleBtn = document.getElementById('btn-add-module');
-    dom.closeDrawerBtn = document.getElementById('btn-close-drawer');
-    dom.globalMuteBtn = document.getElementById('btn-global-mute');
-    dom.resetLayoutBtn = document.getElementById('btn-reset-layout');
-    dom.drawer = document.getElementById('module-drawer');
-    dom.drawerBackdrop = document.getElementById('drawer-backdrop');
-    dom.drawerList = document.getElementById('drawer-list');
+    dom.dockBar = document.querySelector(".dock-bar");
+    dom.dockTabs = document.getElementById("dock-tabs");
+    dom.dashboard = document.getElementById("dashboard");
+    dom.grid = document.getElementById("grid");
+    dom.emptyState = document.getElementById("empty-state");
+    dom.emptyTitle = document.getElementById("empty-title");
+    dom.emptyDesc = document.getElementById("empty-desc");
+    dom.notice = document.getElementById("shell-notice");
+    dom.arrangeBtn = document.getElementById("btn-arrange");
+    dom.arrangeMenu = document.getElementById("arrange-menu");
+    dom.addModuleBtn = document.getElementById("btn-add-module");
+    dom.closeDrawerBtn = document.getElementById("btn-close-drawer");
+    dom.globalMuteBtn = document.getElementById("btn-global-mute");
+    dom.resetLayoutBtn = document.getElementById("btn-reset-layout");
+    dom.drawer = document.getElementById("module-drawer");
+    dom.drawerBackdrop = document.getElementById("drawer-backdrop");
+    dom.drawerList = document.getElementById("drawer-list");
 
-    if (typeof window.GridStack === 'undefined') {
-      showNotice('GridStack failed to load from ./shell/vendor/gridstack-all.min.js.');
+    if (typeof window.GridStack === "undefined") {
+      showNotice(
+        "GridStack failed to load from ./shell/vendor/gridstack-all.min.js."
+      );
       return;
     }
 
@@ -1193,37 +1272,53 @@
         if (Array.isArray(saved)) {
           // Backward compatibility with v1 array-only layout saves
           layoutItems = saved.filter(function (entry) {
-            return entry && typeof entry.id === 'string' && registry.has(entry.id);
+            return (
+              entry && typeof entry.id === "string" && registry.has(entry.id)
+            );
           });
           savedDesktopLayout = layoutItems.slice();
-        } else if (saved && typeof saved === 'object' && Array.isArray(saved.items)) {
+        } else if (
+          saved &&
+          typeof saved === "object" &&
+          Array.isArray(saved.items)
+        ) {
           layoutItems = saved.items.filter(function (entry) {
-            return entry && typeof entry.id === 'string' && registry.has(entry.id);
+            return (
+              entry && typeof entry.id === "string" && registry.has(entry.id)
+            );
           });
           savedDesktopLayout = layoutItems.slice();
-          savedMinIds = Array.isArray(saved.minimizedIds) ? saved.minimizedIds : [];
-          savedFocusId = typeof saved.focusedId === 'string' ? saved.focusedId : null;
+          savedMinIds = Array.isArray(saved.minimizedIds)
+            ? saved.minimizedIds
+            : [];
+          savedFocusId =
+            typeof saved.focusedId === "string" ? saved.focusedId : null;
         } else {
           layoutItems = getStarterLayout();
           savedDesktopLayout = layoutItems.slice();
         }
 
-        applyLayout(layoutItems, settings.tileSleeping, savedMinIds, savedFocusId);
+        applyLayout(
+          layoutItems,
+          settings.tileSleeping,
+          savedMinIds,
+          savedFocusId
+        );
         if (!saved && layoutItems.length > 0) {
           saveLayout();
         }
       })
       .catch(function (err) {
         showNotice(
-          'Could not load module registry. Serve Figgy over http://127.0.0.1:8000 (' +
+          "Could not load module registry. Serve Figgy over http://127.0.0.1:8000 (" +
             err.message +
-            ').'
+            ")."
         );
       });
   }
 
-  if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', boot);
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", boot);
   } else {
     boot();
   }
