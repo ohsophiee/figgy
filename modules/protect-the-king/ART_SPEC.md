@@ -20,7 +20,7 @@
 - **Accents:** `#f5c94c` (royal gold) / `#ffe89a` (gold lit) / `#f97316` (torch flame) / `#cf6f68` (enemy red) / `#5b9ef0` (royal blue) / `#b68df5` (arcane purple) / `#14161f` (outline)
 
 ## 3. Active Folder Layout (`modules/protect-the-king/assets/`)
-All paths are relative (`./assets/...`). Procedural canvas fallbacks stay intact if any PNG fails to load. The live left-side stronghold (unified Keep + elevated royal balcony + connecting curtain + narrow front gatehouse) is currently drawn procedurally in `drawKeepBack()` and `drawFrontWall()` so all 5 tiers frame King Reginald's balcony and leave the grounded `wall-1`/`wall-2` courtyard clear; `wall-lvl0..4.png` are used for `makeTalentIcon()` and `keep-lvl0..4.png` remain preloaded in `WORLD_SPRITE_SOURCES` as reserved assets.
+All paths are relative (`./assets/...`). Procedural canvas fallbacks stay intact if any PNG fails to load. The live left-side stronghold (unified Keep + elevated royal balcony + connecting curtain + narrow front gatehouse) is currently drawn procedurally in `drawKeepBack()` and `drawFrontWall()` so all 5 tiers frame The King's balcony and leave the grounded `wall-1`/`wall-2` courtyard clear; `wall-lvl0..4.png` are used for `makeTalentIcon()` and `keep-lvl0..4.png` remain preloaded in `WORLD_SPRITE_SOURCES` as reserved assets.
 
 ```text
 assets/
@@ -58,7 +58,7 @@ assets/
       chonky_squirrel.png       # 88×18 strip
       mega_squirrel.png         # 144×30 strip
   king/
-    base.png              # 24×28 — right-facing, uncrowned base Reginald (wired)
+    base.png              # 24×28 — right-facing, uncrowned base The King (wired)
   towers/                 # All 6 tower types × 4 levels, 32×48 transparent PNGs (wired)
     alchemist-lvl1.png .. alchemist-lvl4.png
     archer-lvl1.png    .. archer-lvl4.png
@@ -69,7 +69,7 @@ assets/
 ```
 
 ## 4. Layout, Layering & Projectile Conventions
-- **King Reginald:** Right-facing, uncrowned, natural goose base sprite (`assets/king/base.png`, `24×28`) standing on the elevated royal balcony overlooking the lane, with per-weapon goofy attack animations (`kingAnimTimer` / `kingAnimType`) drawn in `drawKingPixel()`.
+- **The King:** Right-facing, uncrowned, natural goose base sprite (`assets/king/base.png`, `24×28`) standing on the elevated royal balcony overlooking the lane, with per-weapon goofy attack animations (`kingAnimTimer` / `kingAnimType`) drawn in `drawKingPixel()`.
 - **Escalating Pixel Crown Stack (`drawPrestigeCrownStack()` in `drawKingPixel()`):** Stacked cleanly above the King's current Wardrobe headwear (with Treasury's miniature `second-crown` stacked on top of the prestige spire), rendered in both the live canvas, Boss `VS.` intro, Wardrobe preview, and the **Crown** shop tab live pedestal:
   - `P0`: Uncrowned / equipped Wardrobe hat only.
   - `P1` (*Slightly-Too-Big*): Crooked oversized gold crown with `+1` wobble pixel.

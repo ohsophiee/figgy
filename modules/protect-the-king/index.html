@@ -1567,6 +1567,10 @@
       }
 
       @media (max-width: 600px) {
+        .ptk-shop-tabs {
+          flex-wrap: nowrap;
+          overflow-x: auto;
+        }
         .ptk-arsenal-subtabs {
           display: flex;
         }
@@ -4104,7 +4108,7 @@
           },
           trophyGoldBonusEach: 0.05,
           trophies: [
-            { id: 'butter-knife-purist', name: 'Butter-Knife Purist', desc: 'Upgrade the Royal Butter Knife to Rank 100.', secret: false, clue: '', progressKey: 'butterKnifeRank', target: 100, iconCode: 'knife' },
+            { id: 'butter-knife-purist', name: 'Butter-Knife Purist', desc: 'Upgrade the Tactical Butter Knife to Rank 100.', secret: false, clue: '', progressKey: 'butterKnifeRank', target: 100, iconCode: 'knife' },
             { id: 'honk-armada', name: 'Honk Armada', desc: 'Land 500 Yeet-a-Goose Cannon slaps on squirrels.', secret: false, clue: '', progressKey: 'gooseSlaps', target: 500, iconCode: 'goose' },
             { id: 'glacial-quack-chef', name: 'Glacial Quack Chef', desc: 'Trigger 25 GLACIAL QUACK! elemental combos.', secret: false, clue: '', progressKey: 'glacialQuacks', target: 25, iconCode: 'ice' },
             { id: 'toasted-perfection', name: 'Toasted to Perfection', desc: 'Trigger 25 TOASTED! elemental combos.', secret: false, clue: '', progressKey: 'toastedBursts', target: 25, iconCode: 'toast' },
@@ -4130,7 +4134,7 @@
             { id: 'midnight-monarch', name: 'Midnight Monarch', desc: 'Defend the kingdom between 12:00 AM and 4:00 AM local time.', secret: true, clue: 'Rule the plank fence during the witching hours (12–4 AM).', progressKey: 'midnightPlay', target: 1, iconCode: 'zzz' }
           ],
           secretKingNames: {
-            REGINALD: { flair: 'Classic Alias', color: '#f5c94c', line: 'Ah, my formal legal name! Fetch the velvet stationary.' },
+            REGINALD: { flair: 'Classic Alias', color: '#f5c94c', line: 'Ah, my formal legal name! Fetch the velvet stationery.' },
             HONK: { flair: 'Acoustic Royalty', color: '#fde047', line: 'HONK! A name of pure, unfiltered diplomacy.' },
             GOOSE: { flair: 'True Form', color: '#f8fafc', line: 'No disguise needed. Just 100% pure waterfowl authority.' },
             BREAD: { flair: 'Carb Sovereign', color: '#e5a95c', line: 'I am become sourdough, destroyer of acorns.' },
@@ -4346,11 +4350,6 @@
               '"The towers ran on pure spite and pocket crumbs while you were away."',
               '"You call that a nap? I reorganized the entire treasury twice and confiscated their snacks."'
             ]
-          },
-          kingWeaponScaling: {
-            maxLevel: 4,
-            dmgPerLevel: 0.25,
-            atkSpdPerLevel: 0.15
           },
           kingArsenal: [
             {
@@ -8889,7 +8888,7 @@
             var drabList = CONFIG.KING_LINES.drabOnFancyCastle;
             return drabList[Math.floor(Math.random() * drabList.length)];
           }
-          if ((trigger === 'poke' || trigger === 'start' || trigger === 'waveClear') && headTier >= 5 && state.wallLevel <= 1 && Math.random() < 0.45) {
+          if ((trigger === 'poke' || trigger === 'start' || trigger === 'waveClear') && headTier >= 4 && state.wallLevel <= 1 && Math.random() < 0.45) {
             var crownList = CONFIG.KING_LINES.crownOnPlankFence;
             return crownList[Math.floor(Math.random() * crownList.length)];
           }
@@ -9563,8 +9562,13 @@
             spawnParticles(beamX, CONFIG.world.groundY - 12, '#fde047', 12, 'spark', 1.0);
             spawnParticles(beamX, CONFIG.world.groundY - 6, '#f97316', 8, 'smoke', 0.85);
             addFloatText(beamX, CONFIG.world.groundY - 34, 'DING!', '#fde047', false);
+            var orbitalExistingIds = {};
+            for (var oei = 0; oei < state.enemies.length; oei++) {
+              orbitalExistingIds[state.enemies[oei].id] = true;
+            }
             for (var obi = state.enemies.length - 1; obi >= 0; obi--) {
               var oen = state.enemies[obi];
+              if (!orbitalExistingIds[oen.id]) continue;
               if (Math.abs(oen.x - beamX) <= beamSplash) {
                 var oHitOpts = {
                   knockback: oen === target ? (spec.knockback || 8) : (spec.knockback || 8) * 0.4,
@@ -9591,6 +9595,7 @@
               prestigeFx.toastBeams.push({ x: echoBeamX, radius: echoBeamRad, life: 0.30, maxLife: 0.30, isEcho: true });
               for (var ebi = state.enemies.length - 1; ebi >= 0; ebi--) {
                 var eben = state.enemies[ebi];
+                if (!orbitalExistingIds[eben.id]) continue;
                 if (Math.abs(eben.x - echoBeamX) <= echoBeamRad) {
                   if (damageEnemy(eben, echoBeamDmg, '#fde047', 'orbital-toast', 'main', { isDiamond: hasDiamond })) {
                     state.enemies.splice(ebi, 1);

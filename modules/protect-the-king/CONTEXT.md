@@ -34,16 +34,16 @@
 - **Pixel Buffer:** `360×220` offscreen buffer with `groundY = 176` (`CONFIG.pixel`), scaled with `imageSmoothingEnabled = false`.
 - **Assets:** 55 individual transparent PNGs preloaded via `TOWER_SPRITE_SOURCES`, `WORLD_SPRITE_SOURCES`, and `ENEMY_SPRITE_SOURCES` with silent procedural fallbacks:
   - `assets/enemies/idle/*.png` & `assets/enemies/animations/*.png` (10 squirrels each; 4-frame horizontal strips left-to-right at native frame dimensions) — wired on live canvas (`drawEnemies()` swaps to `animations/` while moving and `idle/` when stopped/frozen/stunned, keeping `BURROW_MOUND_SPRITE` while burrowed and `source-atop` silhouette tinting for hit flash/chill/freeze/slow) and `drawBossIntro()` (`mega_squirrel.png`)
-  - `assets/king/base.png` (`24×28`) — crownless, right-facing base model for King Reginald; wired on live canvas (drawn at `24×28`), Wardrobe preview, and `makeTalentIcon()`
+  - `assets/king/base.png` (`24×28`) — crownless, right-facing base model for **The King**; wired on live canvas (drawn at `24×28`), Wardrobe preview, and `makeTalentIcon()`
   - `assets/towers/{archer,tar,mortar,frost,alchemist,ballista}-lvl1..4.png` (`32×48`) — wired on live canvas, shop previews, and `makeTalentIcon()`
   - `assets/wall-lvl0.png`–`wall-lvl4.png` (`48×72`) — wired for `makeTalentIcon()` (`duct-tape-masonry`, `spite-spikes`); live front gatehouse stays procedural in `drawFrontWall()` so grounded `wall-1`/`wall-2` courtyard slots remain unobstructed
-  - `assets/keep-lvl0.png`–`keep-lvl4.png` (`64×96`) — preloaded/reserved in `WORLD_SPRITE_SOURCES`; live Keep + elevated royal balcony stays procedural in `drawKeepBack()` so all 5 tiers frame King Reginald cleanly
+  - `assets/keep-lvl0.png`–`keep-lvl4.png` (`64×96`) — preloaded/reserved in `WORLD_SPRITE_SOURCES`; live Keep + elevated royal balcony stays procedural in `drawKeepBack()` so all 5 tiers frame **The King** cleanly
 - **Recent Polish Done:** Left-edge connected Keep (`x = 0` inside `pxCanvas` plus widescreen `sx > 0` wall continuation so no sky/hill gap ever shows on the left), cohesive dithered twilight sky gradient (`SKY_BANDS`) seamlessly extended across tall/square/ultrawide viewports, `26×28` shaded crescent moon with stepped octagonal halo, sparse 1px + 4-point sparkle stars and faint Milky Way wisp, 4 softly rounded layered twilight clouds with fixed smooth drift/wrap (paused when sleeping/hidden), 3 sinusoidal rolling hill silhouettes with sparse distant pine clusters (uncluttered horizon, zero castles/islands), stepped road/earth bands, warm stepped torchlight pools, and directional pixel projectiles.
 
 ## Decisions Locked
 - **UI Style:** Softly rounded (`10–12px`) Twilight-themed controls inside the game viewport.
-- **King Placement (Updated):** Elevated **royal balcony/battlement** overlooking the lane (right-facing, crownless `24×28` goose base sprite, balustrade waist rail in front of lower legs, hitbox + clamped screen-space speech bubble anchored to balcony).
-- **Tower Grounding Rule (Updated):** No towers may visually float in mid-air above Tier 0–1 wooden fences; `wall-1` and `wall-2` must sit on grounded courtyard/bastion pads or solid piers anchored to `BUF_GY`.
+- **King Identity & Placement:** Unnamed Goose King (**"The King"** — `REGINALD` reserved only as a hidden Wardrobe rename Easter egg) standing on the elevated **royal balcony/battlement** overlooking the lane (right-facing, crownless `24×28` goose base sprite, balustrade waist rail in front of lower legs, hitbox + clamped screen-space speech bubble anchored to balcony).
+- **Tower Grounding Rule:** No towers may visually float in mid-air above Tier 0–1 wooden fences; `wall-1` and `wall-2` must sit on grounded courtyard/bastion pads or solid piers anchored to `BUF_GY`.
 - **AI Workflow:** Use a fresh Antigravity chat per task; prefer lighter models for scoped CSS/rendering edits and heavier planners only for multi-system refactors.
 
 ## Creative Direction & Tone
@@ -53,3 +53,11 @@
 - **Single Currency Rule:** Keep **Gold** as the only spendable currency; Prestige boosts multipliers, cosmetics, dual-path licenses, and ridiculous unlocks rather than adding extra currencies.
 - **Flavor & Easter Eggs:** Favor punchy, sarcastic Goose King quips (short enough for the speech bubble), hidden clickable scenery/flyby gags, and playful micro-animations over serious lore.
 - **Prompt Sizing Habit:** Now that core systems exist, prefer focused 1-feature / content-drop prompts using `CONFIG` hooks rather than multi-system mega-prompts.
+
+## Prompt Authoring Rules
+Whenever an assistant chat writes an Antigravity prompt for `modules/protect-the-king/`, automatically include all of the following without waiting for the user to ask:
+1. **Creative Direction Block:** Enforce the goofy, absurd, curiosity-driven tone (no generic fantasy filler). Give every new unlock a funny 1-line flavor/rap-sheet quote, at least one crisp pixel visual gag or float-text pop (`HONK!`, `SQUEAK!`, `BONK!`, etc.), and `???` silhouettes with cryptic 3-word clues for unseen/locked items. Keep the Goose King unnamed (`"The King"`) and keep **Gold** as the only spendable currency.
+2. **Pixel Art, Save & UI Guardrails:** Require `1px #14161f` outlines, integer-snapped coordinates, `imageSmoothingEnabled = false`, speech bubbles clamped clear of tall crowns/parapet extras/top HUD, `textContent` only, `fidget.protect-the-king.v1.state` save compatibility, and no raw `state.gold` inside `getShopRenderKey()`.
+3. **Documentation Sync Block:** Instruct Antigravity to update `modules/protect-the-king/CONTEXT.md` (and `ART_SPEC.md` when visuals, sprites, or framing change) in the same pass—without editing root `AGENTS.md` for single-module changes.
+4. **Sizing, Fresh Chat & Model Recommendation:** Keep prompts tightly scoped (prefer 1 feature or small content drop per chat) and list the recommended model + thinking level (`Helium` Low/Med for content drops, copy, docs, and small fixes; `Neon`/`Carbon` Med for new mechanics or UI; `High` only for heavy math/save migrations or stubborn bugs).
+5. **Commit Message Handoff:** End every coding prompt's Wrap-Up asking for a 1-line Conventional Commit message in a plain code block for GitHub Desktop.
