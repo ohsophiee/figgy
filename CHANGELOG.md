@@ -1,6 +1,16 @@
 # Changelog
 ## 2026-12-26
 ## 2026-12-26
+- feat(protect-the-king): complete Quill Marksman re-flavor and icons (6/6 allies) (fa6301b)
+- feat(protect-the-king): wire Quill Marksman sprites, animations, and piercing quill projectiles (d795d2b)
+- feat(protect-the-king): rebrand Alchemist Lab to Badger Barista (dac2326)
+- feat(protect-the-king): wire Badger Barista sprites, animations, and brew projectiles (c6a025a)
+- feat(protect-the-king): complete Seal Sentry re-flavor, talent icons, and BRRR/ARF pops (9dd323b)
+- feat(protect-the-king): wire Seal Sentry sprites, grounded animations, and snowball projectiles (8054994)
+- feat(protect-the-king): refine toadstool bombardier attack timing and arc-synced mushroom projectiles (5ee23b1)
+- feat(protect-the-king): wire toadstool bombardier sprites and mushroom artillery (656038f)
+
+## 2026-12-26
 - fix(protect-the-king): remove double outline on caustic toad and songbird sprites (6e89a5d)
 - feat(protect-the-king): complete Caustic Toad naming, talents, icons, and SPLAT pop (d8b31ae)
 - feat(protect-the-king): wire Caustic Toad tower sprites, animations, and acid projectiles (14f7dff)
