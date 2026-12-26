@@ -2641,6 +2641,12 @@
             height: 220,
             groundY: 176
           },
+          skyEvents: {
+            minDelaySec: 28,
+            maxDelaySec: 65,
+            maxActive: 1,
+            firstDelaySec: 18
+          },
           palette: {
             ink: '#14161f',
             // Twilight sky bands (flat, no soft gradients)
@@ -4211,6 +4217,232 @@
         var lastFrameMs = null;
         var noticeTimer = null;
         var autosaveTimer = 0;
+
+        // Non-persisted rare upper-sky Easter egg flybys
+        var skyEvents = [];
+        var skyEventTimer = CONFIG.skyEvents.firstDelaySec;
+        var SKY_EVENT_POOL = [
+          { type: 'planet', weight: 18, speed: 6, alpha: 0.62, halfW: 16 },
+          { type: 'satellite', weight: 16, speed: 12, alpha: 0.72, halfW: 14 },
+          { type: 'comet', weight: 16, speed: 58, alpha: 0.80, halfW: 22 },
+          { type: 'ufo', weight: 12, speed: 16, alpha: 0.78, halfW: 12 },
+          { type: 'rocket', weight: 12, speed: 24, alpha: 0.78, halfW: 14 },
+          { type: 'goose', weight: 8, speed: 14, alpha: 0.82, halfW: 14 },
+          { type: 'duck', weight: 7, speed: 11, alpha: 0.80, halfW: 12 },
+          { type: 'bread', weight: 6, speed: 10, alpha: 0.76, halfW: 10 },
+          { type: 'plunger', weight: 5, speed: 9, alpha: 0.76, halfW: 10 }
+        ];
+        var SKY_EVENT_TOTAL_WEIGHT = SKY_EVENT_POOL.reduce(function (sum, item) { return sum + item.weight; }, 0);
+
+        function pickSkyEventSpec() {
+          var r = Math.random() * SKY_EVENT_TOTAL_WEIGHT;
+          for (var i = 0; i < SKY_EVENT_POOL.length; i++) {
+            r -= SKY_EVENT_POOL[i].weight;
+            if (r <= 0) return SKY_EVENT_POOL[i];
+          }
+          return SKY_EVENT_POOL[0];
+        }
+
+        function spawnSkyEvent() {
+          var spec = pickSkyEventSpec();
+          var dir = Math.random() < 0.5 ? 1 : -1;
+          var sy = Math.round(cam.offsetY);
+          var mode = sy >= 48 ? 'upper' : 'top';
+          var px = Math.max(2, Math.round(cam.scale * 0.9));
+          var margin = (spec.halfW + 6) * px;
+          var vy = 0;
+          if (spec.type === 'comet') vy = mode === 'upper' ? (9 + Math.random() * 7) : 2.2;
+          else if (spec.type === 'satellite' && mode === 'upper') vy = Math.random() < 0.5 ? 1.4 : -1.4;
+          skyEvents.push({
+            type: spec.type,
+            dir: dir,
+            x: dir > 0 ? -margin : (cam.cw + margin),
+            yOffset: 0,
+            mode: mode,
+            fy: 0.22 + Math.random() * 0.56,
+            yFixed: 14 + Math.random() * 20,
+            speed: spec.speed,
+            vy: vy,
+            alpha: spec.alpha,
+            halfW: spec.halfW,
+            phase: Math.random() * Math.PI * 2,
+            age: 0
+          });
+        }
+
+        function updateSkyEvents(dt) {
+          if (skyEvents.length < CONFIG.skyEvents.maxActive) {
+            skyEventTimer -= dt;
+            if (skyEventTimer <= 0) {
+              spawnSkyEvent();
+              skyEventTimer = CONFIG.skyEvents.minDelaySec + Math.random() * (CONFIG.skyEvents.maxDelaySec - CONFIG.skyEvents.minDelaySec);
+            }
+          }
+          var px = Math.max(2, Math.round(cam.scale * 0.9));
+          for (var i = skyEvents.length - 1; i >= 0; i--) {
+            var ev = skyEvents[i];
+            ev.age += dt;
+            ev.x += ev.dir * ev.speed * dt;
+            ev.yOffset += ev.vy * dt;
+            var margin = (ev.halfW + 10) * px;
+            if ((ev.dir > 0 && ev.x > cam.cw + margin) || (ev.dir < 0 && ev.x < -margin)) {
+              skyEvents.splice(i, 1);
+            }
+          }
+        }
+
+        function drawSkyEvents(targetMode, sy) {
+          if (!skyEvents.length) return;
+          var px = Math.max(2, Math.round(cam.scale * 0.9));
+          for (var i = 0; i < skyEvents.length; i++) {
+            var ev = skyEvents[i];
+            if (ev.mode !== targetMode) continue;
+            var baseX = Math.round(ev.x);
+            var baseY = Math.round((ev.mode === 'upper' ? ev.fy * sy : ev.yFixed) + ev.yOffset);
+            if (ev.type === 'ufo') baseY += Math.round(Math.sin(ev.age * 3.1 + ev.phase) * px);
+            else if (ev.type === 'duck') baseY += Math.round(Math.sin(ev.age * 2.4 + ev.phase) * (px * 0.7));
+            else if (ev.type === 'goose') baseY += Math.round(Math.sin(ev.age * 2.0 + ev.phase) * (px * 0.6));
+
+            var p = function (gx, gy, gw, gh, color) {
+              var rx = ev.dir < 0 ? (-gx - gw) : gx;
+              ctx.fillStyle = color;
+              ctx.fillRect(baseX + rx * px, baseY + gy * px, gw * px, gh * px);
+            };
+
+            ctx.save();
+            ctx.globalAlpha = ev.alpha;
+
+            if (ev.type === 'planet') {
+              // Muted plum/indigo ringed planet with pale gold diagonal ring
+              p(-9, 2, 4, 1, '#c9b37a'); p(-6, 1, 4, 1, '#a9925c');
+              p(-3, -4, 6, 1, '#4b3860');
+              p(-4, -3, 8, 2, '#5c4674');
+              p(-5, -1, 10, 3, '#43335a');
+              p(-4, 2, 8, 2, '#2f2546');
+              p(-3, 4, 6, 1, '#261d3a');
+              p(-2, -2, 2, 1, '#796094');
+              // Front ring crossing
+              p(-7, 1, 5, 1, '#e8d49c');
+              p(-2, 0, 5, 1, '#f0dea8');
+              p(3, -1, 5, 1, '#c9b37a');
+              p(7, -2, 3, 1, '#a9925c');
+            } else if (ev.type === 'satellite') {
+              // Solar wings + silver body + faint blinking red beacon
+              p(-7, -1, 4, 3, '#1e3a66');
+              p(-6, -1, 1, 3, '#30558f');
+              p(-4, -1, 1, 3, '#30558f');
+              p(3, -1, 4, 3, '#1e3a66');
+              p(4, -1, 1, 3, '#30558f');
+              p(6, -1, 1, 3, '#30558f');
+              p(-3, 0, 6, 1, PAL.stoneLit);
+              p(-1, -1, 2, 3, PAL.stoneMid);
+              p(0, -1, 1, 1, PAL.white);
+              p(0, -3, 1, 2, PAL.stoneLit);
+              if (Math.floor(ev.age * 2.5) % 2 === 0) p(0, -4, 1, 1, '#e05f58');
+            } else if (ev.type === 'goose') {
+              // White space goose in cyan fishbowl helmet flapping with jet-puff trail
+              var wingUp = Math.floor(ev.age * 4) % 2 === 0;
+              var puff = Math.floor(ev.age * 6) % 2 === 0;
+              if (puff) { p(-9, 1, 2, 1, '#9cd9e8'); p(-12, 2, 1, 1, '#6fa5b8'); }
+              else { p(-8, 1, 1, 1, '#9cd9e8'); p(-11, 0, 2, 1, '#6fa5b8'); }
+              // Feet & body
+              p(-5, 2, 2, 1, PAL.amber);
+              p(-3, 0, 6, 2, '#d8e0eb');
+              p(-2, -1, 4, 2, PAL.white);
+              // Wing
+              if (wingUp) p(-2, -3, 3, 2, '#cbd5e1');
+              else p(-2, 1, 3, 2, '#cbd5e1');
+              // Neck, head & orange beak
+              p(2, -3, 1, 3, PAL.white);
+              p(2, -4, 2, 2, PAL.white);
+              p(4, -3, 2, 1, PAL.amber);
+              // Translucent cyan fishbowl helmet with glare pixel
+              ctx.globalAlpha = ev.alpha * 0.45;
+              p(1, -5, 4, 4, '#67d8e8');
+              ctx.globalAlpha = ev.alpha;
+              p(1, -5, 4, 1, '#9be8f2');
+              p(1, -5, 1, 4, '#9be8f2');
+              p(2, -4, 1, 1, PAL.white);
+            } else if (ev.type === 'ufo') {
+              // Dark-slate saucer with glowing dome and alternating rim lights
+              p(-2, -3, 4, 1, '#67d8a8');
+              p(-3, -2, 6, 2, '#4cc9a0');
+              p(-1, -2, 2, 1, '#b8f7dc');
+              p(-6, 0, 12, 2, PAL.ironMid);
+              p(-5, -1, 10, 1, PAL.stoneLit);
+              p(-4, 2, 8, 1, PAL.ironDark);
+              var flip = Math.floor(ev.age * 4) % 2 === 0;
+              p(-4, 1, 1, 1, flip ? '#ffe89a' : '#7ef7c9');
+              p(0, 1, 1, 1, flip ? '#7ef7c9' : '#ffe89a');
+              p(3, 1, 1, 1, flip ? '#ffe89a' : '#7ef7c9');
+            } else if (ev.type === 'comet') {
+              // Brief fast diagonal shooting star with stepped pale-gold tail
+              p(2, 1, 2, 2, PAL.moonHi);
+              p(1, 0, 2, 2, PAL.white);
+              p(-2, -1, 3, 2, PAL.moonMid);
+              p(-6, -2, 4, 1, '#b8a268');
+              p(-10, -3, 4, 1, '#7a6c4c');
+              p(-14, -4, 3, 1, '#4d4638');
+            } else if (ev.type === 'bread') {
+              // Golden sourdough loaf tumbling slowly through orbit
+              var tilt = Math.floor(ev.age * 1.4) % 2;
+              if (tilt === 0) {
+                p(-3, -2, 6, 1, '#e6b86a');
+                p(-4, -1, 8, 3, '#c88c42');
+                p(-3, 2, 6, 1, '#94622b');
+                p(-2, -1, 1, 1, '#f5d99a');
+                p(0, -1, 1, 1, '#f5d99a');
+                p(2, 0, 1, 1, '#f5d99a');
+              } else {
+                p(-2, -3, 4, 1, '#e6b86a');
+                p(-3, -2, 6, 4, '#c88c42');
+                p(-2, 2, 4, 1, '#94622b');
+                p(-1, -1, 1, 2, '#f5d99a');
+                p(1, 0, 1, 1, '#f5d99a');
+              }
+            } else if (ev.type === 'duck') {
+              // Yellow pixel rubber duck with tiny glass helmet bubble
+              p(-4, 0, 6, 3, '#f0c946');
+              p(-5, -1, 2, 2, '#d4a62a');
+              p(-2, 1, 3, 1, '#d4a62a');
+              p(0, -3, 3, 3, '#f5d358');
+              p(3, -2, 2, 1, '#e87a30');
+              p(2, -2, 1, 1, PAL.ink);
+              ctx.globalAlpha = ev.alpha * 0.42;
+              p(-1, -4, 5, 4, '#8ee0f0');
+              ctx.globalAlpha = ev.alpha;
+              p(0, -3, 1, 1, PAL.white);
+            } else if (ev.type === 'rocket') {
+              // Chunky red/white retro rocket with flickering exhaust dots
+              var f1 = Math.floor(ev.age * 10) % 2 === 0;
+              p(-8, 0, 2, 1, f1 ? '#f97316' : '#ffe89a');
+              p(-6, -1, 2, 3, f1 ? '#ffe89a' : '#f97316');
+              p(-4, -3, 2, 2, '#cf524b');
+              p(-4, 2, 2, 2, '#cf524b');
+              p(-4, -1, 7, 3, '#e8edf5');
+              p(-3, -1, 5, 1, PAL.white);
+              p(3, -1, 2, 3, '#cf524b');
+              p(5, 0, 2, 1, '#cf524b');
+              p(0, 0, 1, 1, '#5b9ef0');
+            } else if (ev.type === 'plunger') {
+              // Rare gag: lone red rubber plunger drifting lazily end-over-end
+              var step = Math.floor(ev.age * 1.6) % 2;
+              if (step === 0) {
+                p(-5, 0, 6, 1, '#9c6e44');
+                p(1, -2, 2, 5, '#cf524b');
+                p(3, -3, 2, 7, '#a83c36');
+                p(2, -1, 1, 1, '#e88b85');
+              } else {
+                p(0, -5, 1, 6, '#9c6e44');
+                p(-2, 1, 5, 2, '#cf524b');
+                p(-3, 3, 7, 2, '#a83c36');
+                p(-1, 2, 1, 1, '#e88b85');
+              }
+            }
+
+            ctx.restore();
+          }
+        }
 
         var shellSleeping = false;
         var isMuted = true;
@@ -6111,6 +6343,8 @@
               a.y = a.kind === 'ember' ? 78 + (a.phase % 42) : 22 + (a.phase % 70);
             }
           });
+
+          updateSkyEvents(dt);
 
           if (state.bubble && !state.bubble.sticky) {
             state.bubble.remaining -= dt;
@@ -8493,6 +8727,9 @@
               ctx.fillStyle = utw > 0.55 ? PAL.moonHi : PAL.starDim;
               ctx.fillRect(Math.round(ust.fx * cw), Math.round(ust.fy * sy), ustSz, ustSz);
             }
+
+            // Rare pixel-art Easter egg flybys in the extended upper sky
+            drawSkyEvents('upper', sy);
           }
 
           // Extend horizontal sky, ridges & ground bands across full width so ultrawide/maximized tiles never show side seams
@@ -8583,6 +8820,9 @@
           }
 
           ctx.drawImage(pxCanvas, sx, sy, bw, bh);
+
+          // Short-window fallback: subtle flyby along top y=14–36 sky band
+          drawSkyEvents('top', sy);
 
           // 3) Crisp screen-space labels, floating gold/damage texts, wave banner & speech bubble
           ctx.font = '700 11px ' + theme.fontMono;
