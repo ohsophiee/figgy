@@ -1,6 +1,11 @@
 # Changelog
 ## 2026-12-26
 ## 2026-12-26
+- fix(protect-the-king): remove double outline on caustic toad and songbird sprites (6e89a5d)
+- feat(protect-the-king): complete Caustic Toad naming, talents, icons, and SPLAT pop (d8b31ae)
+- feat(protect-the-king): wire Caustic Toad tower sprites, animations, and acid projectiles (14f7dff)
+
+## 2026-12-26
 - fix(protect-the-king): sharpen Songbird Perch sprites to crisp 1:1 pixel art (ce9b3b0)
 - feat(protect-the-king): complete Songbird Perch re-flavor, talent icons, and pop text (e4f56ef)
 - fix(protect-the-king): lock songbird perch static, downscale birds, and add 1px ink outline (c6d060a)
