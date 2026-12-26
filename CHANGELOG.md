@@ -1,5 +1,8 @@
 # Changelog
 ## 2026-12-26
+## 2026-12-26
+- fix(protect-the-king): lock keep flush left on resize and rename to Honk & Hold (dca342b)
+
 - fix(protect-the-king): separate wall HP bar from tower rank badges (29d80da)
 - fix(protect-the-king): ground lane Ballista sprites using trimmed bounds (fbbddd2)
 - feat(protect-the-king): buff start gold to 110g and add first-defeat farming tutorial (ce88268)
@@ -34,5 +37,3 @@
 - Adding a responsive shop (862755f)
 - Update index.html (1df2259)
 - Refactored balancing schema (356574f)
-
-
