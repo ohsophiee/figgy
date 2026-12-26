@@ -17656,10 +17656,11 @@
             var tsFrameCount = 1;
             var tsFrameIdx = 0;
 
-            if (!tsSilenced && tower.recoil > 0.15 && tsAttackEntry && tsAttackEntry.img) {
+            if (!tsSilenced && !tsPaused && tower.recoil > 0.15 && tsAttackEntry && tsAttackEntry.img) {
               tsDrawEntry = tsAttackEntry;
               tsFrameCount = TOADSTOOL_SPRITE_META.attackFrames;
-              tsFrameIdx = tower.recoil > 0.55 ? 0 : 1;
+              // Frame 1 = firing/alert pose (mouth open + boom sparks), Frame 0 = ready pose
+              tsFrameIdx = tower.recoil > 0.40 ? 1 : 0;
             } else if (!tsSilenced && !tsPaused && tsIdleEntry && tsIdleEntry.img) {
               tsDrawEntry = tsIdleEntry;
               tsFrameCount = TOADSTOOL_SPRITE_META.idleFrames;
@@ -18432,21 +18433,44 @@
                 pxRect(pxCtx, px - 1, py - 1, 1, 1, '#94a3b8');
                 pxRect(pxCtx, px + 1, py - 1, 1, 1, '#94a3b8');
                 pxRect(pxCtx, px, py + 1, 1, 1, '#94a3b8');
-                // Flaming crown + trailing fire
+                // Flaming crown + bright orange-gold trailing sparks
                 pxRect(pxCtx, px - dirX * 4, py - 2, 2, 4, PAL.flame);
                 pxRect(pxCtx, px - dirX * 5, py - 1, 2, 2, '#fde047');
                 pxRect(pxCtx, px - 2, py - 5, 4, 1, PAL.flame);
+                if (Math.floor(anim.time * 20 + px) % 2 === 0) {
+                  pxRect(pxCtx, px - dirX * 6, py - 2, 1, 1, '#f5c94c');
+                  pxRect(pxCtx, px - dirX * 5, py + 2, 1, 1, '#fb923c');
+                }
               } else if (tsProjEntry && tsProjEntry.img) {
                 var mpw = Math.max(1, Math.floor(tsProjEntry.img.naturalWidth / TOADSTOOL_SPRITE_META.projectileFrames));
-                var mph = tsProjEntry.img.naturalHeight;
-                var mpFrame = Math.floor(anim.time * 12 + (proj.x * 0.05)) % TOADSTOOL_SPRITE_META.projectileFrames;
-                var mpSize = proj.isBomblet ? 8 : 11;
+                var mph = Math.max(1, tsProjEntry.img.naturalHeight);
+                // Arc-synced 4-frame progression: 0=launch, 1=rising, 2=cruising w/ speed lines, 3=impact burst
+                var mpFrame = 2;
+                if (proj.vy < -55) {
+                  mpFrame = 0;
+                } else if (proj.vy < -15) {
+                  mpFrame = 1;
+                } else if (proj.vy > 0 && proj.y >= CONFIG.world.groundY - 22) {
+                  mpFrame = 3;
+                }
+                var mpSize = proj.isBomblet ? 9 : 13;
                 var mpHalf = Math.floor(mpSize * 0.5);
+                var mpxi = Math.round(px);
+                var mpyi = Math.round(py);
+                pxCtx.save();
                 pxCtx.imageSmoothingEnabled = false;
-                pxCtx.drawImage(tsProjEntry.img, mpFrame * mpw, 0, mpw, mph, Math.round(px - mpHalf), Math.round(py - mpHalf), mpSize, mpSize);
-                if (Math.floor(anim.time * 16 + px) % 2 === 0) {
-                  pxRect(pxCtx, Math.round(px - dirX * 4), Math.round(py - 2), 1, 1, '#fef3c7');
-                  pxRect(pxCtx, Math.round(px - dirX * 5), Math.round(py), 1, 1, '#f5c94c');
+                if (proj.vx < 0) {
+                  pxCtx.translate(mpxi, mpyi);
+                  pxCtx.scale(-1, 1);
+                  pxCtx.drawImage(tsProjEntry.img, mpFrame * mpw, 0, mpw, mph, -mpHalf, -mpHalf, mpSize, mpSize);
+                } else {
+                  pxCtx.drawImage(tsProjEntry.img, mpFrame * mpw, 0, mpw, mph, mpxi - mpHalf, mpyi - mpHalf, mpSize, mpSize);
+                }
+                pxCtx.restore();
+                // Subtle spore & smoke puffs trailing behind
+                if (Math.floor(anim.time * 16 + mpxi) % 2 === 0) {
+                  pxRect(pxCtx, Math.round(mpxi - dirX * 5), Math.round(mpyi - 2), 1, 1, '#fef3c7');
+                  pxRect(pxCtx, Math.round(mpxi - dirX * 6), Math.round(mpyi), 1, 1, '#f5c94c');
                 }
               } else {
                 // Procedural red-spotted mushroom shell fallback with 1px #14161f outline
