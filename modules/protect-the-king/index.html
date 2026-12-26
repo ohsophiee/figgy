@@ -5905,16 +5905,16 @@
             },
             frost: {
               id: 'frost',
-              name: 'Frost Obelisk',
-              shortName: 'Frost',
-              role: 'Chilling shards & freeze control',
+              name: 'Seal Sentry',
+              shortName: 'Seal',
+              role: 'Chilling snowballs, freeze control & cozy arctic vibes',
               repeatBuildMult: 1.35,
               range: 280,
               wallRange: 420,
               levels: [
                 null,
-                { name: 'Ice Obelisk', cost: 110, damage: 7, cooldown: 1.55, slow: 0.22, slowDur: 2.5 },
-                { name: 'Frost Spire', cost: 245, damage: 12, cooldown: 1.40, slow: 0.22, slowDur: 2.5 }
+                { name: 'Snow Pup', cost: 110, damage: 7, cooldown: 1.55, slow: 0.22, slowDur: 2.5 },
+                { name: 'Scarf Sentry', cost: 245, damage: 12, cooldown: 1.40, slow: 0.22, slowDur: 2.5 }
               ],
               branches: {
                 a: {
@@ -5924,8 +5924,8 @@
                   shortTag: 'Spike',
                   summary: 'Heavy single-target shard; freezes non-bosses 1.0s',
                   levels: {
-                    3: { name: 'Glacial Spike', cost: 430, damage: 24, cooldown: 1.50, slow: 0.22, slowDur: 2.5, freezeDur: 1.0 },
-                    4: { name: 'Permafrost Lance', cost: 760, damage: 40, cooldown: 1.30, slow: 0.28, slowDur: 3.0, freezeDur: 1.35 }
+                    3: { name: 'Beanie Spike', cost: 430, damage: 24, cooldown: 1.50, slow: 0.22, slowDur: 2.5, freezeDur: 1.0 },
+                    4: { name: 'Royal Ice Seal', cost: 760, damage: 40, cooldown: 1.30, slow: 0.28, slowDur: 3.0, freezeDur: 1.35 }
                   }
                 },
                 b: {
@@ -5935,8 +5935,8 @@
                   shortTag: 'Blizzard',
                   summary: 'Wide AoE chill aura; +15% projectile DMG on chilled foes',
                   levels: {
-                    3: { name: 'Blizzard Totem', cost: 440, damage: 10, cooldown: 1.50, slow: 0.24, slowDur: 2.8, chillAuraRadius: 72, chillVuln: 0.15 },
-                    4: { name: 'Rime Cyclone', cost: 780, damage: 16, cooldown: 1.30, slow: 0.30, slowDur: 3.2, chillAuraRadius: 96, chillVuln: 0.20 }
+                    3: { name: 'Beanie Blizzard', cost: 440, damage: 10, cooldown: 1.50, slow: 0.24, slowDur: 2.8, chillAuraRadius: 72, chillVuln: 0.15 },
+                    4: { name: 'Royal Ice Seal', cost: 780, damage: 16, cooldown: 1.30, slow: 0.30, slowDur: 3.2, chillAuraRadius: 96, chillVuln: 0.20 }
                   }
                 }
               }
@@ -6341,7 +6341,7 @@
             { id: 'archer', label: 'Songbird Perch', title: 'Songbird Perch', towerType: 'archer', subtitle: 'Flocks & Swoops' },
             { id: 'tar', label: 'Caustic Toad', title: 'Caustic Toad', towerType: 'tar', subtitle: 'Drool & Wall' },
             { id: 'mortar', label: 'Toadstool Bombardier', title: 'Toadstool Bombardier', towerType: 'mortar', subtitle: 'Spores & Boom-Logs' },
-            { id: 'frost', label: 'Frost Obelisk', title: 'Frost Obelisk', towerType: 'frost', subtitle: 'Chill & Shatter' },
+            { id: 'frost', label: 'Seal Sentry', title: 'Seal Sentry', towerType: 'frost', subtitle: 'Snowballs & Chills' },
             { id: 'alchemist', label: 'Alchemist Lab', title: 'Alchemist Lab', towerType: 'alchemist', subtitle: 'Acid & Elixirs' },
             { id: 'ballista', label: 'Ballista Turret', title: 'Ballista Turret', towerType: 'ballista', subtitle: 'Piercing Bolts' }
           ],
@@ -7330,17 +7330,17 @@
               bombletDmgPerRank: 0.05,
               bombletSplashMult: 0.55
             },
-            // Tree 5: Frost Obelisk
+            // Tree 5: Seal Sentry
             {
               id: 'cryo-brittle',
               tree: 'frost',
               tier: 1,
               code: 'BRV',
-              name: 'Cryo Brittle',
+              name: 'Frozen Solid',
               cost: 230,
               maxRank: 999,
               costGrowth: 1.22,
-              flavor: 'Frozen armor cracks like cheap pottery.',
+              flavor: 'Chilled armor cracks like cheap lawn furniture.',
               effect: 'Chilled enemies take +20% bonus DMG per rank from Toadstools and Ballistas.',
               bonusPerRank: 0.20
             },
@@ -7349,12 +7349,12 @@
               tree: 'frost',
               tier: 1,
               code: 'DCH',
-              name: 'Deep Chill',
+              name: 'Extra Scarf Weather',
               cost: 260,
               maxRank: 10,
               costGrowth: 1.22,
               flavor: 'Imported straight from the royal walk-in freezer.',
-              effect: 'Frost chill lasts +0.5s longer/rank and slows +4% more/rank (soft-cap 60%).',
+              effect: 'Seal chill lasts +0.5s longer/rank and slows +4% more/rank (soft-cap 60%).',
               baseBonusDur: 1.0,
               durPerRank: 0.5,
               slowPerRank: 0.04,
@@ -7365,7 +7365,7 @@
               tree: 'frost',
               tier: 2,
               code: 'FRB',
-              name: 'Frostbite Bite',
+              name: 'Cold Nose Boop',
               cost: 560,
               maxRank: 999,
               costGrowth: 1.24,
@@ -7380,12 +7380,12 @@
               tree: 'frost',
               tier: 2,
               code: 'FFZ',
-              name: 'Flash Freeze',
+              name: 'Brain Freeze',
               cost: 650,
               maxRank: 12,
               costGrowth: 1.24,
-              flavor: 'Instant ice-cube statue, zero assembly required.',
-              effect: 'Frost hits freeze non-bosses: chance up to 60% & freeze duration up to 1.6s.',
+              flavor: 'One rapid snowball straight to the forehead.',
+              effect: 'Seal hits freeze non-bosses: chance up to 60% & freeze duration up to 1.6s.',
               baseChance: 0.14,
               chancePerRank: 0.04,
               chanceCap: 0.60,
@@ -7398,11 +7398,11 @@
               tree: 'frost',
               tier: 3,
               code: 'SHZ',
-              name: 'Shatter Storm',
+              name: 'Belly-Slide Blizzard',
               cost: 1450,
               maxRank: 15,
               costGrowth: 1.25,
-              flavor: 'When a chilled foe breaks, everybody gets a souvenir.',
+              flavor: 'When a frozen squirrel pops, everybody gets a snowy souvenir.',
               effect: 'Chilled kills burst into +1 ice shard/rank (cap 12) with higher shard DMG %.',
               baseShardCount: 3,
               maxShardCount: 12,
@@ -8282,12 +8282,13 @@
         function spawnCameo(forceType) {
           var pool = ['baguette-snail', 'crown-duck', 'coin-raccoon'];
           var type = (forceType && pool.indexOf(forceType) !== -1) ? forceType : pool[Math.floor(Math.random() * pool.length)];
+          var rightEdgePx = getVisibleRightPx();
           var dir = Math.random() < 0.5 ? 1 : -1;
-          var startX = dir > 0 ? 112 : (BUF_W + 8);
+          var startX = dir > 0 ? 112 : (rightEdgePx + 8);
           var speed = type === 'baguette-snail' ? 5.5 : (type === 'crown-duck' ? 11 : 16);
           if (type === 'coin-raccoon') {
             dir = -1;
-            startX = BUF_W + 6;
+            startX = rightEdgePx + 6;
           }
           cameos.push({
             type: type,
@@ -8327,7 +8328,7 @@
               cm.dir = 1;
               cm.speed = 26;
             }
-            if (cm.x < 102 || cm.x > BUF_W + 18) {
+            if (cm.x < 102 || cm.x > getVisibleRightPx() + 18) {
               cameos.splice(i, 1);
             }
           }
@@ -8999,8 +9000,16 @@
           return CONFIG.world.baseWidth;
         }
 
+        function getVisibleRightPx() {
+          if (!cam.cw || !cam.scale) return BUF_W;
+          return Math.max(BUF_W, Math.ceil((cam.cw - cam.offsetX) / cam.scale));
+        }
+
         function getSpawnX() {
-          return getActiveLaneWidth() + 20;
+          var baseLane = getActiveLaneWidth();
+          if (!cam.cw || !cam.scale) return baseLane + 20;
+          var rightWorldX = (cam.cw - cam.offsetX) / (cam.scale * WORLD_TO_PX);
+          return Math.max(baseLane, rightWorldX) + 36;
         }
 
         function defaultOwnedItems() {
@@ -9476,7 +9485,7 @@
           return {
             id: Math.max(1, Math.floor(clamp(raw.id, 1, 1e9, 1))),
             type: type,
-            x: clamp(raw.x, CONFIG.world.wallFrontX - 4, CONFIG.world.maxLaneWidth + 120, CONFIG.world.baseWidth + 20),
+            x: clamp(raw.x, CONFIG.world.wallFrontX - 4, Math.max(CONFIG.world.maxLaneWidth + 120, getSpawnX() + 40), CONFIG.world.baseWidth + 20),
             y: isFlying ? CONFIG.world.groundY - hoverHeight : CONFIG.world.groundY,
             hp: clamp(raw.hp, 1, maxHp, maxHp),
             maxHp: maxHp,
@@ -10174,7 +10183,7 @@
             case 'deep-chill':
               return '+' + eff.bonusDur.toFixed(1) + 's chill & +' + Math.round(eff.bonusSlow * 100) + '% slow (60% cap)';
             case 'frostbite-bite':
-              return formatNum(eff.dps) + ' base DPS (scales w/ Frost, 50% AP)';
+              return formatNum(eff.dps) + ' base DPS (scales w/ Seal, 50% AP)';
             case 'flash-freeze':
               return Math.round(eff.chance * 100) + '% freeze (' + eff.freezeDur.toFixed(2) + 's)';
             case 'shatter-storm':
@@ -11350,7 +11359,7 @@
           var hoverHeight = typeof spec.hoverHeight === 'number' ? spec.hoverHeight : 19;
           var moveStyle = spec.moveStyle || (isFlying ? 'glide' : 'march');
           var spawnX = typeof o.x === 'number'
-            ? clamp(o.x, CONFIG.world.wallFrontX + 16, getActiveLaneWidth() + 20, getSpawnX())
+            ? clamp(o.x, CONFIG.world.wallFrontX + 16, getSpawnX(), getSpawnX())
             : getSpawnX();
           recordBestiarySeen(safeType);
           var spawned = {
@@ -11593,7 +11602,8 @@
           }
           if (o.freezeDur && o.freezeDur > 0 && !bossFlag) {
             enemy.freezeTimer = Math.max(enemy.freezeTimer || 0, o.freezeDur);
-            addFloatText(enemy.x, enemy.y - enemy.radius * 2 - 14, 'FROZEN!', '#a5f3fc', false);
+            var freezePop = (getTalentEffect('flash-freeze') && Math.random() < 0.45) ? 'BRRR!' : 'FROZEN!';
+            addFloatText(enemy.x, enemy.y - enemy.radius * 2 - 14, freezePop, '#a5f3fc', false);
           }
           if (o.stunDur && o.stunDur > 0) {
             var appliedStun = bossFlag ? (o.bossStunDur || 0) : o.stunDur;
@@ -11745,6 +11755,9 @@
             }
             var ssEff = (wasChilled && style !== 'shard') ? getTalentEffect('shatter-storm') : null;
             if (ssEff) {
+              if (Math.random() < 0.35) {
+                addFloatText(dieX, dieY - 14, Math.random() < 0.5 ? 'BRRR!' : 'ARF!', '#67e8f9', false);
+              }
               var frostScale = getRankPowerMult(Math.max(1, getMaxTowerRank('frost')));
               var sDmg = Math.min(CONFIG.ranking.maxStatClamp, Math.max(cleanNum(ssEff.shardBaseDmg * frostScale), cleanNum(dieMaxHp * ssEff.shardDmgFrac)));
               for (var si = 0; si < ssEff.shardCount; si++) {
@@ -18258,8 +18271,6 @@
           drawFrontWall(pxCtx);
           drawTowerSlotsByZone(pxCtx, 'wall');
           drawHypeman(pxCtx);
-          drawCameos(pxCtx);
-          drawEnemies(pxCtx);
           drawAmbientSongbirds(pxCtx);
           drawSwoopingSongbirds(pxCtx);
 
@@ -18857,11 +18868,7 @@
             }
           });
 
-          // Pixel spark/splinter/smoke/firework particles
-          particles.forEach(function (pt) {
-            var sz = pt.kind === 'smoke' ? 3 : (pt.kind === 'splinter' ? 2 : 1);
-            pxRect(pxCtx, wxToPx(pt.x), wyToPx(pt.y), sz, sz, pt.color);
-          });
+          // Pixel spark/splinter/smoke/firework particles drawn unclipped on main canvas after enemies
 
           // Secret P4 Weapon: Thick vertical glowing golden Orbital Toast Satellite beams
           if (prestigeFx.toastBeams.length > 0) {
@@ -19121,6 +19128,21 @@
           }
 
           ctx.drawImage(pxCanvas, sx, sy, bw, bh);
+
+          // Draw cameos, enemies (HP bars, shadows, reticles, status pips), and particles directly
+          // on the main canvas using the pixel-buffer transform so they never clip at BUF_W (360px)
+          // on widescreen/maximized viewports.
+          ctx.save();
+          ctx.translate(sx, sy);
+          ctx.scale(cam.scale, cam.scale);
+          ctx.imageSmoothingEnabled = false;
+          drawCameos(ctx);
+          drawEnemies(ctx);
+          particles.forEach(function (pt) {
+            var sz = pt.kind === 'smoke' ? 3 : (pt.kind === 'splinter' ? 2 : 1);
+            pxRect(ctx, wxToPx(pt.x), wyToPx(pt.y), sz, sz, pt.color);
+          });
+          ctx.restore();
 
           // Short-window fallback: subtle flyby along top y=14–36 sky band
           drawSkyEvents('top', sy);
@@ -20697,31 +20719,41 @@
               p(10, 10, 4, 3, '#fef3c7'); p(11, 2, 2, 3, PAL.goldLit);
               break;
             case 'cryo-brittle':
-              p(7, 4, 10, 16, PAL.ink); p(8, 5, 8, 14, '#38bdf8');
-              p(9, 6, 3, 12, '#bae6fd');
-              p(11, 8, 2, 3, PAL.ink); p(10, 11, 2, 3, PAL.ink); p(12, 14, 2, 3, PAL.ink);
+              // Cracked ice block with 1px #14161f outline
+              p(5, 5, 14, 14, PAL.ink); p(6, 6, 12, 12, '#38bdf8');
+              p(7, 7, 10, 3, '#e0f2fe'); p(7, 10, 3, 7, '#bae6fd');
+              p(11, 7, 2, 3, PAL.ink); p(10, 10, 2, 3, PAL.ink); p(12, 13, 2, 4, PAL.ink);
+              p(14, 11, 2, 2, '#0284c7');
               break;
             case 'deep-chill':
+              // Striped red/cyan cozy scarf (fallback when seal sprite unavailable)
+              p(4, 6, 16, 6, PAL.ink); p(5, 7, 14, 4, '#ef4444');
+              p(7, 7, 3, 4, '#67e8f9'); p(13, 7, 3, 4, '#67e8f9');
+              p(12, 11, 6, 8, PAL.ink); p(13, 12, 4, 6, '#ef4444');
+              p(13, 14, 4, 2, '#67e8f9'); p(13, 18, 1, 2, '#e0f2fe'); p(16, 18, 1, 2, '#e0f2fe');
+              break;
+            case 'frostbite-bite':
+              // Frosty snowflake nose boop with 1px #14161f outline
+              p(9, 2, 6, 20, PAL.ink); p(2, 9, 20, 6, PAL.ink);
               p(10, 3, 4, 18, '#67e8f9'); p(3, 10, 18, 4, '#67e8f9');
               p(6, 6, 3, 3, '#e0f2fe'); p(15, 6, 3, 3, '#e0f2fe');
               p(6, 15, 3, 3, '#e0f2fe'); p(15, 15, 3, 3, '#e0f2fe');
-              p(10, 10, 4, 4, PAL.white);
-              break;
-            case 'frostbite-bite':
-              p(4, 5, 16, 4, PAL.ink); p(5, 6, 14, 2, '#bae6fd');
-              p(6, 9, 3, 6, '#e0f2fe'); p(15, 9, 3, 6, '#e0f2fe');
-              p(10, 9, 4, 4, '#67e8f9');
-              p(6, 16, 12, 3, '#0284c7');
+              p(8, 8, 8, 8, PAL.ink); p(9, 9, 6, 6, '#0284c7'); p(10, 10, 3, 2, '#bae6fd');
               break;
             case 'flash-freeze':
-              p(5, 5, 14, 14, PAL.ink); p(6, 6, 12, 12, '#7dd3fc');
-              p(7, 7, 10, 2, '#f0f9ff'); p(7, 9, 2, 8, '#bae6fd');
-              p(10, 10, 4, 4, '#0284c7');
+              // Frozen ice cube with frosty glint & 1px #14161f outline
+              p(4, 4, 16, 16, PAL.ink); p(5, 5, 14, 14, '#7dd3fc');
+              p(6, 6, 12, 3, '#f0f9ff'); p(6, 9, 3, 9, '#bae6fd');
+              p(9, 9, 6, 6, '#38bdf8'); p(11, 11, 2, 2, PAL.white);
+              p(15, 15, 3, 3, '#0284c7');
               break;
             case 'shatter-storm':
-              p(4, 4, 6, 6, '#e0f2fe'); p(14, 5, 6, 5, '#67e8f9');
-              p(5, 14, 5, 6, '#38bdf8'); p(14, 14, 6, 6, '#bae6fd');
-              p(9, 9, 6, 6, PAL.white);
+              // Bursting ice shard ring (fallback when seal sprite unavailable)
+              p(3, 3, 6, 6, PAL.ink); p(4, 4, 4, 4, '#e0f2fe');
+              p(15, 4, 6, 6, PAL.ink); p(16, 5, 4, 4, '#67e8f9');
+              p(4, 15, 6, 6, PAL.ink); p(5, 16, 4, 4, '#38bdf8');
+              p(15, 15, 6, 6, PAL.ink); p(16, 16, 4, 4, '#bae6fd');
+              p(8, 8, 8, 8, PAL.ink); p(9, 9, 6, 6, '#a5f3fc'); p(10, 10, 4, 4, PAL.white);
               break;
             case 'double-corked':
               p(8, 3, 8, 4, PAL.ink); p(9, 4, 2, 3, '#d6b272'); p(13, 4, 2, 3, '#d6b272');
