@@ -43,4 +43,13 @@ assets/
 ```
 
 ## 4. Layout, Layering & Projectile Conventions
-- **King Reginald:** Right-facing, uncrowned, natural goose base sprite (`assets/king/base.png`, `24×28`) standing on the elevated royal balcony overlooking the lane.
+- **King Reginald:** Right-facing, uncrowned, natural goose base sprite (`assets/king/base.png`, `24×28`) standing on the elevated royal balcony overlooking the lane, with per-weapon goofy attack animations (`kingAnimTimer` / `kingAnimType`) drawn in `drawKingPixel()`.
+- **Royal Arsenal Projectiles (8 Distinct Pixel-Art Styles):**
+  - `butter-knife`: Spinning silver butter knife blade + flying yellow butter pat particles.
+  - `honk-megaphone`: Expanding concentric golden sound rings + crisp floating `"HONK!"` text.
+  - `bread-slingshot`: Tumbling pixel bread loaf exploding into toast crumbs on hit.
+  - `chaos-bell`: Drifting golden pixel music notes + `"CLANG!"` AoE shockwave.
+  - `baguette-launcher`: Long flying pixel baguette trailing puff clouds and shattering into golden crust sparks.
+  - `plunger-crossbow`: Red rubber plunger with wooden handle that sticks visibly onto the enemy's head (`plungerTimer`).
+  - `rubber-duck-trebuchet`: Chunky bright yellow pixel rubber duck spinning end-over-end in a tall arc, detonating into confetti sparks + `"SQUEAK!"` text.
+  - `royal-rake`: Spinning garden rake bouncing across enemies, kicking up green grass tufts and occasionally popping `"PEACE WAS NEVER AN OPTION"`.

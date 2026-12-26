@@ -640,6 +640,542 @@
         width: min(680px, 100%);
       }
 
+      .ptk-shop-modal.is-arsenal {
+        width: min(760px, 100%);
+      }
+
+      /* Goose King's Royal Arsenal & Talent Tree */
+      .ptk-arsenal-shell {
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+        min-height: 0;
+      }
+
+      .ptk-arsenal-subtabs {
+        display: none;
+        gap: 6px;
+      }
+
+      .ptk-arsenal-subtab {
+        flex: 1 1 0;
+        height: 30px;
+        border-radius: 9px;
+        border: 1.5px solid #353e4c;
+        background: #10162b;
+        color: #93a2b3;
+        font-family: var(--font-ui);
+        font-size: 11.5px;
+        font-weight: 700;
+        cursor: pointer;
+      }
+
+      .ptk-arsenal-subtab.is-active {
+        border-color: #f5c94c;
+        background: linear-gradient(180deg, #272f56 0%, #1a213d 100%);
+        color: #f5c94c;
+      }
+
+      .ptk-arsenal-split {
+        display: grid;
+        grid-template-columns: minmax(0, 1.08fr) minmax(0, 1fr);
+        gap: 10px;
+        align-items: start;
+      }
+
+      .ptk-arsenal-panel {
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+        padding: 10px;
+        border-radius: 12px;
+        border: 1px solid #2f3b54;
+        background: #11172c;
+        min-width: 0;
+      }
+
+      .ptk-arsenal-panel-head {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+      }
+
+      .ptk-arsenal-panel-title {
+        font-size: 11.5px;
+        font-weight: 800;
+        letter-spacing: 0.04em;
+        text-transform: uppercase;
+        color: #f5c94c;
+      }
+
+      .ptk-arsenal-panel-sub {
+        font-family: var(--font-mono);
+        font-size: 10px;
+        color: #93a2b3;
+      }
+
+      .ptk-arsenal-grid {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 7px;
+      }
+
+      .ptk-weapon-card {
+        position: relative;
+        appearance: none;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        padding: 8px;
+        border-radius: 10px;
+        border: 1.5px solid #2f3b54;
+        background: #161d36;
+        color: var(--text);
+        font-family: var(--font-ui);
+        text-align: left;
+        cursor: pointer;
+        transition: border-color 110ms ease, background-color 110ms ease, box-shadow 110ms ease, transform 80ms ease;
+        min-width: 0;
+      }
+
+      .ptk-weapon-card:hover {
+        border-color: #606d7d;
+        background: #1c2544;
+      }
+
+      .ptk-weapon-card:active {
+        transform: translateY(1px);
+      }
+
+      .ptk-weapon-card.is-locked {
+        opacity: 0.72;
+        background: #101528;
+        border-color: #252e44;
+      }
+
+      .ptk-weapon-card.is-affordable-lock {
+        opacity: 0.94;
+        border-color: rgba(245, 201, 76, 0.55);
+        background: #1a213d;
+      }
+
+      .ptk-weapon-card.is-equipped {
+        border-color: rgba(63, 185, 80, 0.7);
+        background: rgba(63, 185, 80, 0.11);
+      }
+
+      .ptk-weapon-card.is-selected {
+        border-color: #f5c94c;
+        box-shadow: 0 0 0 2px rgba(245, 201, 76, 0.34), 0 0 12px rgba(245, 201, 76, 0.18);
+      }
+
+      .ptk-weapon-icon {
+        flex: 0 0 28px;
+        width: 28px;
+        height: 28px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: 7px;
+        border: 1px solid #2c3752;
+        background: #0b1122;
+      }
+
+      .ptk-weapon-icon canvas {
+        width: 24px;
+        height: 24px;
+        image-rendering: pixelated;
+        image-rendering: crisp-edges;
+      }
+
+      .ptk-weapon-meta {
+        display: flex;
+        flex-direction: column;
+        gap: 2px;
+        min-width: 0;
+        flex: 1 1 auto;
+      }
+
+      .ptk-weapon-name {
+        font-size: 11px;
+        font-weight: 700;
+        color: var(--text);
+        line-height: 1.18;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+
+      .ptk-weapon-tag {
+        font-size: 9.5px;
+        color: #93a2b3;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+
+      .ptk-weapon-badges {
+        display: flex;
+        align-items: center;
+        gap: 4px;
+        margin-top: 1px;
+        flex-wrap: wrap;
+      }
+
+      .ptk-weapon-badge {
+        display: inline-flex;
+        align-items: center;
+        padding: 1px 5px;
+        border-radius: 5px;
+        font-family: var(--font-mono);
+        font-size: 9px;
+        font-weight: 700;
+        line-height: 1.25;
+        background: #0d1326;
+        border: 1px solid #2e3852;
+        color: #93a2b3;
+      }
+
+      .ptk-weapon-badge.is-lvl {
+        border-color: rgba(245, 201, 76, 0.45);
+        color: #f5c94c;
+      }
+
+      .ptk-weapon-badge.is-eq {
+        border-color: rgba(63, 185, 80, 0.65);
+        background: rgba(63, 185, 80, 0.16);
+        color: #6ee787;
+      }
+
+      .ptk-weapon-badge.is-cost {
+        border-color: rgba(245, 201, 76, 0.35);
+        color: #ffe89a;
+      }
+
+      /* Vertical 5-Tier King's Talent Tree */
+      .ptk-king-tree {
+        display: flex;
+        flex-direction: column;
+        align-items: stretch;
+        gap: 0;
+      }
+
+      .ptk-ktier-block {
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
+      }
+
+      .ptk-ktier-label {
+        font-family: var(--font-mono);
+        font-size: 9px;
+        font-weight: 700;
+        letter-spacing: 0.06em;
+        text-transform: uppercase;
+        color: #8090a8;
+        text-align: center;
+      }
+
+      .ptk-ktier-row {
+        display: grid;
+        gap: 6px;
+      }
+
+      .ptk-ktier-row.cols-3 {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+      }
+
+      .ptk-ktier-row.cols-2 {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        padding: 0 12px;
+      }
+
+      .ptk-ktier-row.cols-1 {
+        grid-template-columns: minmax(0, 1fr);
+        padding: 0 28px;
+      }
+
+      .ptk-vconn {
+        position: relative;
+        height: 14px;
+        width: 100%;
+      }
+
+      .ptk-vconn::before {
+        content: '';
+        position: absolute;
+        left: 50%;
+        top: 0;
+        bottom: 0;
+        width: 2px;
+        margin-left: -1px;
+        background: #2b344d;
+      }
+
+      .ptk-vconn::after {
+        content: '';
+        position: absolute;
+        left: 20%;
+        right: 20%;
+        top: 50%;
+        height: 2px;
+        margin-top: -1px;
+        background: #2b344d;
+      }
+
+      .ptk-vconn.is-single::after {
+        display: none;
+      }
+
+      .ptk-vconn.is-unlocked::before,
+      .ptk-vconn.is-unlocked::after {
+        background: #f5c94c;
+      }
+
+      .ptk-ktalent-node {
+        position: relative;
+        appearance: none;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 3px;
+        padding: 6px 5px;
+        border-radius: 10px;
+        border: 1.5px solid #2e3852;
+        background: #161d36;
+        color: var(--text);
+        font-family: var(--font-ui);
+        text-align: center;
+        cursor: pointer;
+        transition: border-color 110ms ease, background-color 110ms ease, transform 80ms ease, opacity 110ms ease;
+        min-width: 0;
+      }
+
+      .ptk-ktalent-node:hover:not(:disabled) {
+        border-color: #f5c94c;
+      }
+
+      .ptk-ktalent-node:active:not(:disabled) {
+        transform: translateY(1px);
+      }
+
+      .ptk-ktalent-node.is-owned {
+        border-color: #3fb950;
+        background: rgba(63, 185, 80, 0.14);
+      }
+
+      .ptk-ktalent-node.is-affordable {
+        border-color: #f5c94c;
+        background: #1e2648;
+        box-shadow: 0 0 8px rgba(245, 201, 76, 0.16);
+      }
+
+      .ptk-ktalent-node.is-unaffordable {
+        background: #111626;
+        border-color: #293145;
+        opacity: 0.72;
+        filter: saturate(0.35);
+      }
+
+      .ptk-ktalent-node.is-locked {
+        background: #0d1120;
+        border-color: #22293b;
+        opacity: 0.45;
+        filter: grayscale(0.75);
+      }
+
+      .ptk-ktalent-node-icon {
+        width: 24px;
+        height: 24px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: 6px;
+        border: 1px solid #2c3752;
+        background: #0b1122;
+      }
+
+      .ptk-ktalent-node-icon canvas {
+        width: 22px;
+        height: 22px;
+        image-rendering: pixelated;
+      }
+
+      .ptk-ktalent-node-name {
+        font-size: 9.5px;
+        font-weight: 700;
+        line-height: 1.15;
+        color: var(--text);
+      }
+
+      .ptk-ktalent-node-stat {
+        font-size: 8.5px;
+        line-height: 1.15;
+        color: #9bb0cc;
+      }
+
+      .ptk-ktalent-node-cost {
+        font-family: var(--font-mono);
+        font-size: 9px;
+        font-weight: 700;
+        color: #f5c94c;
+      }
+
+      .ptk-ktalent-node.is-owned .ptk-ktalent-node-cost {
+        color: #6ee787;
+      }
+
+      .ptk-ktalent-node.is-unaffordable .ptk-ktalent-node-cost {
+        color: #b06a6a;
+      }
+
+      .ptk-ktalent-node.is-locked .ptk-ktalent-node-cost {
+        color: #7b8698;
+      }
+
+      .ptk-ktalent-node-badge {
+        position: absolute;
+        top: 3px;
+        right: 4px;
+        font-family: var(--font-mono);
+        font-size: 9px;
+        font-weight: 800;
+        color: #6ee787;
+        pointer-events: none;
+      }
+
+      /* Bottom Selected Weapon Bar */
+      .ptk-arsenal-bottom {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        padding: 10px 12px;
+        border-radius: 12px;
+        border: 1.5px solid #2f3b54;
+        background: #151b32;
+      }
+
+      .ptk-arsenal-bottom-info {
+        display: flex;
+        flex-direction: column;
+        gap: 3px;
+        min-width: 0;
+        flex: 1 1 auto;
+      }
+
+      .ptk-arsenal-bottom-title {
+        font-size: 12px;
+        font-weight: 800;
+        color: #f5c94c;
+        line-height: 1.25;
+      }
+
+      .ptk-arsenal-bottom-desc {
+        font-size: 11px;
+        color: var(--text);
+        line-height: 1.3;
+      }
+
+      .ptk-arsenal-bottom-stats {
+        font-family: var(--font-mono);
+        font-size: 10px;
+        color: #93a2b3;
+        line-height: 1.3;
+      }
+
+      .ptk-arsenal-bottom-actions {
+        display: flex;
+        align-items: center;
+        gap: 7px;
+        flex: 0 0 auto;
+        flex-wrap: wrap;
+        justify-content: flex-end;
+      }
+
+      .ptk-arsenal-btn-gold {
+        appearance: none;
+        height: 36px;
+        padding: 0 13px;
+        border-radius: 10px;
+        border: 1.5px solid #f5c94c;
+        background: linear-gradient(180deg, rgba(245, 201, 76, 0.34) 0%, rgba(146, 106, 22, 0.52) 100%);
+        color: #fff3c4;
+        font-family: var(--font-ui);
+        font-size: 11px;
+        font-weight: 800;
+        cursor: pointer;
+        white-space: nowrap;
+      }
+
+      .ptk-arsenal-btn-gold:hover:not(:disabled) {
+        filter: brightness(1.1);
+      }
+
+      .ptk-arsenal-btn-gold:disabled {
+        opacity: 0.45;
+        cursor: not-allowed;
+        border-color: #353e4c;
+        background: #1a2135;
+        color: #8c96a6;
+      }
+
+      .ptk-arsenal-btn-equip {
+        appearance: none;
+        height: 36px;
+        padding: 0 13px;
+        border-radius: 10px;
+        border: 1.5px solid #3fb950;
+        background: linear-gradient(180deg, #2ea043 0%, #238636 100%);
+        color: #f4fff6;
+        font-family: var(--font-ui);
+        font-size: 11px;
+        font-weight: 800;
+        cursor: pointer;
+        white-space: nowrap;
+      }
+
+      .ptk-arsenal-btn-equip:hover:not(:disabled) {
+        filter: brightness(1.08);
+      }
+
+      .ptk-arsenal-btn-equip:disabled {
+        border-color: rgba(63, 185, 80, 0.45);
+        background: rgba(63, 185, 80, 0.14);
+        color: #6ee787;
+        cursor: default;
+      }
+
+      .ptk-arsenal-btn-equip.is-locked-btn:disabled {
+        border-color: #2f384c;
+        background: #1a2135;
+        color: #7d889c;
+        cursor: not-allowed;
+      }
+
+      @media (max-width: 600px) {
+        .ptk-arsenal-subtabs {
+          display: flex;
+        }
+        .ptk-arsenal-split {
+          grid-template-columns: minmax(0, 1fr);
+        }
+        .ptk-arsenal-panel.is-mobile-hidden {
+          display: none;
+        }
+        .ptk-arsenal-bottom {
+          flex-direction: column;
+          align-items: stretch;
+        }
+        .ptk-arsenal-bottom-actions {
+          justify-content: stretch;
+        }
+        .ptk-arsenal-bottom-actions button {
+          flex: 1 1 0;
+        }
+      }
+
       .ptk-shop-head {
         flex: 0 0 auto;
         display: flex;
@@ -2039,6 +2575,7 @@
             <button type="button" id="btn-shop-close" class="ptk-btn" aria-label="Close Shop">&times;</button>
           </div>
           <div class="ptk-shop-tabs" role="tablist" aria-label="Shop categories">
+            <button type="button" id="tab-arsenal" class="ptk-tab" role="tab" aria-selected="false">Arsenal</button>
             <button type="button" id="tab-towers" class="ptk-tab is-active" role="tab" aria-selected="true">Towers</button>
             <button type="button" id="tab-defenses" class="ptk-tab" role="tab" aria-selected="false">Defenses</button>
             <button type="button" id="tab-talents" class="ptk-tab" role="tab" aria-selected="false">Talents</button>
@@ -2166,13 +2703,164 @@
             repairMinCost: 12,
             towerSellRefund: 0.75
           },
-          weapons: [
-            { name: 'Thrown Pebbles', cost: 0, damage: 6, fireCooldown: 1.05, projectileSpeed: 245, splashRadius: 0, color: '#aeb8c4', style: 'pebble' },
-            { name: 'Twine Slingshot', cost: 35, damage: 9, fireCooldown: 0.96, projectileSpeed: 305, splashRadius: 0, color: '#d4b483', style: 'stone' },
-            { name: 'Wooden Crossbow', cost: 95, damage: 13, fireCooldown: 0.86, projectileSpeed: 395, splashRadius: 0, color: '#9cc4e8', style: 'bolt' },
-            { name: 'Heavy Ballista', cost: 210, damage: 20, fireCooldown: 0.80, projectileSpeed: 445, splashRadius: 16, color: '#b8e1ff', style: 'spear' },
-            { name: 'Iron Cannon', cost: 420, damage: 32, fireCooldown: 0.94, projectileSpeed: 335, splashRadius: 40, color: '#f5b855', style: 'cannon' },
-            { name: 'Arcane Spire', cost: 780, damage: 48, fireCooldown: 0.72, projectileSpeed: 490, splashRadius: 50, color: '#c49dff', style: 'arcane' }
+          kingWeaponScaling: {
+            maxLevel: 4,
+            dmgPerLevel: 0.25,
+            atkSpdPerLevel: 0.15
+          },
+          kingArsenal: [
+            {
+              id: 'butter-knife',
+              name: 'Tactical Butter Knife',
+              animTag: 'Wing-Slash + Butter Pats',
+              unlockCost: 0,
+              upgradeCosts: [65, 155, 310],
+              baseDamage: 7,
+              baseCooldown: 0.88,
+              projectileSpeed: 295,
+              splashRadius: 0,
+              gravity: 40,
+              pierce: 0,
+              bounceCount: 0,
+              color: '#e2e8f0',
+              animStyle: 'butter-knife',
+              flavor: 'Mildly sharp, deeply threatening, lightly salted.',
+              desc: 'Fast wing-slash wave launching a spinning silver butter knife and flying yellow butter pats.'
+            },
+            {
+              id: 'honk-megaphone',
+              name: 'Sonic Honk Megaphone',
+              animTag: 'Piercing HONK! Rings',
+              unlockCost: 90,
+              upgradeCosts: [110, 230, 420],
+              baseDamage: 9,
+              baseCooldown: 1.05,
+              projectileSpeed: 315,
+              splashRadius: 0,
+              gravity: 0,
+              pierce: 3,
+              bounceCount: 0,
+              color: '#f5c94c',
+              animStyle: 'honk-megaphone',
+              flavor: 'Local HOA ordinances have been revoked.',
+              desc: 'Piercing sound-wave cone of concentric golden rings + floating HONK! bursts (pierces 3).'
+            },
+            {
+              id: 'bread-slingshot',
+              name: 'Bread Slingshot',
+              animTag: 'Tumbling Loaf + Crumbs',
+              unlockCost: 150,
+              upgradeCosts: [145, 290, 520],
+              baseDamage: 12,
+              baseCooldown: 0.72,
+              projectileSpeed: 355,
+              splashRadius: 16,
+              gravity: 160,
+              pierce: 0,
+              bounceCount: 0,
+              color: '#d99b52',
+              animStyle: 'bread-slingshot',
+              flavor: 'Stale sourdough is classified as heavy ordnance.',
+              desc: 'Rapid bouncy loaf launcher that splatters enemies in explosive toast crumbs.'
+            },
+            {
+              id: 'chaos-bell',
+              name: 'Brass Chaos Bell',
+              animTag: 'CLANG! AoE Notes',
+              unlockCost: 240,
+              upgradeCosts: [200, 380, 680],
+              baseDamage: 15,
+              baseCooldown: 1.12,
+              projectileSpeed: 270,
+              splashRadius: 34,
+              gravity: 15,
+              pierce: 0,
+              bounceCount: 0,
+              stunSec: 0.25,
+              bossStunSec: 0.1,
+              color: '#fbbf24',
+              animStyle: 'chaos-bell',
+              flavor: 'Ring relentlessly until morale deteriorates.',
+              desc: 'Shakes a brass bell firing drifting music notes + CLANG! AoE shockwaves with micro-disruption.'
+            },
+            {
+              id: 'baguette-launcher',
+              name: 'Baguette Launcher',
+              animTag: 'Heavy Crust Artillery',
+              unlockCost: 380,
+              upgradeCosts: [280, 520, 880],
+              baseDamage: 25,
+              baseCooldown: 1.18,
+              projectileSpeed: 335,
+              splashRadius: 42,
+              gravity: 145,
+              pierce: 0,
+              bounceCount: 0,
+              knockback: 10,
+              color: '#e5a95c',
+              animStyle: 'baguette-launcher',
+              flavor: 'Freshly baked at 450 degrees of sheer disrespect.',
+              desc: 'Heavy artillery cannon firing a long flying baguette trailing puff clouds and golden crust sparks.'
+            },
+            {
+              id: 'plunger-crossbow',
+              name: 'Plunger Crossbow',
+              animTag: 'Sticky Head Plunger',
+              unlockCost: 550,
+              upgradeCosts: [360, 660, 1080],
+              baseDamage: 28,
+              baseCooldown: 0.92,
+              projectileSpeed: 430,
+              splashRadius: 0,
+              gravity: 25,
+              pierce: 0,
+              bounceCount: 0,
+              stunSec: 0.7,
+              bossStunSec: 0.25,
+              plungerSec: 4.5,
+              color: '#e05a4f',
+              animStyle: 'plunger-crossbow',
+              flavor: 'Zero visibility, maximum humiliation.',
+              desc: 'Single-target specialist shooting a red rubber plunger that sticks to heads, stunning & cutting wall DMG.'
+            },
+            {
+              id: 'rubber-duck-trebuchet',
+              name: 'Explosive Rubber Duck Trebuchet',
+              animTag: 'SQUEAK! Confetti Bomb',
+              unlockCost: 800,
+              upgradeCosts: [480, 860, 1380],
+              baseDamage: 40,
+              baseCooldown: 1.32,
+              projectileSpeed: 300,
+              splashRadius: 58,
+              gravity: 300,
+              pierce: 0,
+              bounceCount: 0,
+              knockback: 14,
+              color: '#fde047',
+              animStyle: 'rubber-duck-trebuchet',
+              flavor: 'Bath time has escalated beyond diplomatic control.',
+              desc: 'Lobs a chunky spinning yellow rubber duck in a tall arc that detonates in confetti & SQUEAK! splash.'
+            },
+            {
+              id: 'royal-rake',
+              name: 'The Royal Rake',
+              animTag: 'Bouncing Chaos Rake',
+              unlockCost: 1200,
+              upgradeCosts: [680, 1180, 1850],
+              baseDamage: 52,
+              baseCooldown: 0.96,
+              projectileSpeed: 390,
+              splashRadius: 20,
+              gravity: 50,
+              pierce: 0,
+              bounceCount: 2,
+              knockback: 12,
+              color: '#6ee787',
+              animStyle: 'royal-rake',
+              flavor: 'Peace was never an option.',
+              desc: 'Sweeping chaotic endgame garden rake that bounces across enemies, kicks up grass tufts & roars chaos.'
+            }
           ],
           walls: [
             { name: 'Rickety Plank Fence', cost: 0, maxHp: 95, armor: 0.0, style: 'plank', wallColor: '#7b5b3e', trimColor: '#a67f5a' },
@@ -2589,7 +3277,7 @@
             ]
           },
           talentTrees: [
-            { id: 'arsenal', label: 'King / Arsenal', title: 'King / Arsenal', towerType: null, subtitle: 'Main Weapon' },
+            { id: 'arsenal', label: "King's Talents", title: "Goose King's Talent Tree", towerType: null, subtitle: 'General Stats' },
             { id: 'archer', label: 'Archer Tower', title: 'Archer Tower', towerType: 'archer', subtitle: 'Fletching & Volleys' },
             { id: 'tar', label: 'Tar Brazier', title: 'Tar Brazier', towerType: 'tar', subtitle: 'Tar & Wall' },
             { id: 'mortar', label: 'Siege Mortar', title: 'Siege Mortar', towerType: 'mortar', subtitle: 'Explosives & Shelling' },
@@ -2598,76 +3286,153 @@
             { id: 'ballista', label: 'Ballista Turret', title: 'Ballista Turret', towerType: 'ballista', subtitle: 'Piercing Bolts' }
           ],
           talents: [
-            // Tree 1: King / Arsenal (Main Weapon — always unlocked)
+            // Tree 1: Goose King's Talent Tree (5 Tiers — strictly general stat boosts)
+            {
+              id: 'fast-flapping',
+              tree: 'arsenal',
+              tier: 1,
+              code: 'FLP',
+              name: 'Fast Flapping',
+              shortStat: '+15% Atk Spd',
+              cost: 80,
+              flavor: 'Cardio fuelled entirely by stolen park breadcrumbs.',
+              effect: 'King gains +15% Attack Speed across all arsenal weapons.',
+              atkSpdBonus: 0.15
+            },
+            {
+              id: 'extra-honk',
+              tree: 'arsenal',
+              tier: 1,
+              code: 'HNK',
+              name: 'Extra Honk',
+              shortStat: '+20% Damage',
+              cost: 95,
+              flavor: 'Louder posture directly translates to blunt trauma.',
+              effect: 'King gains +20% Damage Boost across all arsenal weapons.',
+              dmgBonus: 0.20
+            },
             {
               id: 'pocket-gravel',
               tree: 'arsenal',
               tier: 1,
               code: 'GRV',
               name: 'Pocket Gravel',
+              shortStat: '+10% Proj Spd',
+              cost: 75,
+              flavor: 'Aerodynamic ballast tucked neatly under each wing.',
+              effect: 'King gains +10% Projectile Speed across all arsenal weapons.',
+              projSpdBonus: 0.10
+            },
+            {
+              id: 'aggressive-waddle',
+              tree: 'arsenal',
+              tier: 2,
+              code: 'WDL',
+              name: 'Aggressive Waddle',
+              shortStat: '+25% Fire Rate',
+              cost: 190,
+              flavor: 'Pacing the balcony with unmistakable hostile intent.',
+              effect: 'King gains +25% Fire Rate across all arsenal weapons.',
+              atkSpdBonus: 0.25
+            },
+            {
+              id: 'crumb-crit',
+              tree: 'arsenal',
+              tier: 2,
+              code: 'CRT',
+              name: 'Crumb Crit',
+              shortStat: '+20% Crit (1.75x)',
               cost: 220,
-              flavor: 'Always keep a handful of driveway in your royal pockets.',
-              effect: 'Main weapon fires 3 smaller projectiles in a tight fan (55% base DMG each).',
-              count: 3,
-              dmgMult: 0.55,
-              spreadX: 22,
-              speedMults: [0.94, 1.0, 1.06],
-              jitterY: 4
+              flavor: 'Aimed straight for the shins and dignity.',
+              effect: 'King attacks gain +20% Crit Chance dealing 1.75x damage.',
+              critChance: 0.20,
+              critMult: 1.75
             },
             {
-              id: 'heavy-rock',
-              tree: 'arsenal',
-              tier: 1,
-              code: 'HVY',
-              name: 'Heavy Rock',
-              cost: 260,
-              flavor: 'Aerodynamics are for cowards; mass is forever.',
-              effect: 'Main weapon deals +35% DMG (+12% slower cooldown) and knocks non-boss enemies back.',
-              dmgMult: 1.35,
-              cdMult: 1.12,
-              knockback: 9
-            },
-            {
-              id: 'yeet-cutlery',
+              id: 'bread-fund',
               tree: 'arsenal',
               tier: 2,
-              code: 'SPN',
-              name: 'Yeet Cutlery',
-              cost: 580,
-              flavor: 'The King has 400 soup spoons and zero chill.',
-              effect: 'Every 4th main attack hurls a spinning silver spoon that pierces up to 2 enemies.',
-              everyN: 4,
-              pierce: 2,
-              dmgMult: 1.15
+              code: 'GLD',
+              name: 'Bread Fund',
+              shortStat: '+15% Gold Boost',
+              cost: 210,
+              flavor: 'Every defeated invader contributes to the royal bakery.',
+              effect: 'All defeated enemies drop +15% more gold.',
+              goldBonus: 0.15
             },
             {
-              id: 'royal-heckling',
-              tree: 'arsenal',
-              tier: 2,
-              code: 'HCK',
-              name: 'Royal Heckling',
-              cost: 680,
-              flavor: 'Emotional damage hits harder than iron.',
-              effect: 'Main weapon gains 18% crit chance (1.75x DMG); crits stun non-bosses 1.2s (bosses 0.4s) with a smug insult.',
-              critChance: 0.18,
-              critMult: 1.75,
-              stunSec: 1.2,
-              bossStunSec: 0.4,
-              bubbleCd: 6.0
-            },
-            {
-              id: 'trebuchet-layaway',
+              id: 'feather-fury',
               tree: 'arsenal',
               tier: 3,
-              code: 'TRB',
-              name: 'Trebuchet Layaway',
-              cost: 1450,
-              flavor: 'Still making monthly payments, but the flaming boulders are free.',
-              effect: 'Every 6s while enemies exist, lobs a flaming boulder from behind the wall for heavy AoE splash.',
-              cooldown: 6.0,
-              dmgMult: 2.8,
-              flatBonus: 24,
-              splashRadius: 58
+              code: 'FRY',
+              name: 'Feather Fury',
+              shortStat: '+35% Atk Spd',
+              cost: 420,
+              flavor: 'Molt season has made His Majesty deeply unreasonable.',
+              effect: 'King gains +35% Attack Speed across all arsenal weapons.',
+              atkSpdBonus: 0.35
+            },
+            {
+              id: 'royal-anger',
+              tree: 'arsenal',
+              tier: 3,
+              code: 'ANG',
+              name: 'Royal Anger',
+              shortStat: '+30% Damage',
+              cost: 460,
+              flavor: 'A stare so furious it dents iron breastplates.',
+              effect: 'King gains +30% Damage Boost across all arsenal weapons.',
+              dmgBonus: 0.30
+            },
+            {
+              id: 'quack-stun',
+              tree: 'arsenal',
+              tier: 3,
+              code: 'STN',
+              name: 'Quack Stun',
+              shortStat: '15% Stun (0.8s)',
+              cost: 480,
+              flavor: 'Startlingly loud honks cause brief existential paralysis.',
+              effect: 'King hits have a 15% chance to stun enemies for 0.8s (0.3s on bosses).',
+              stunChance: 0.15,
+              stunSec: 0.8,
+              bossStunSec: 0.3
+            },
+            {
+              id: 'max-honk',
+              tree: 'arsenal',
+              tier: 4,
+              code: 'MAX',
+              name: 'Max Honk',
+              shortStat: '+45% Atk Spd',
+              cost: 840,
+              flavor: 'Measured at 138 decibels from the outer village.',
+              effect: 'King gains +45% Attack Speed across all arsenal weapons.',
+              atkSpdBonus: 0.45
+            },
+            {
+              id: 'apocalyptic-bread',
+              tree: 'arsenal',
+              tier: 4,
+              code: 'BRD',
+              name: 'Apocalyptic Bread',
+              shortStat: '+50% Base DMG',
+              cost: 920,
+              flavor: 'Dense enough to alter local gravity.',
+              effect: 'King gains +50% Base Damage across all arsenal weapons.',
+              dmgBonus: 0.50
+            },
+            {
+              id: 'peace-never-option',
+              tree: 'arsenal',
+              tier: 5,
+              code: 'PNO',
+              name: 'Peace Was Never An Option',
+              shortStat: '+50% Global King Stats',
+              cost: 1650,
+              flavor: 'The bell has been rung. The lake is ours.',
+              effect: 'Capstone: +50% Global King Stats (Damage, Attack Speed, and Projectile Speed).',
+              globalMult: 1.50
             },
             // Tree 2: Archer Tower
             {
@@ -3414,6 +4179,7 @@
           shopDrawer: document.getElementById('shop-drawer'),
           shopGold: document.getElementById('shop-gold'),
           shopClose: document.getElementById('btn-shop-close'),
+          tabArsenal: document.getElementById('tab-arsenal'),
           tabDefenses: document.getElementById('tab-defenses'),
           tabTowers: document.getElementById('tab-towers'),
           tabTalents: document.getElementById('tab-talents'),
@@ -3435,14 +4201,26 @@
         var defeatModalOpen = false;
         var activeShopTab = 'towers';
         var selectedTowerSlot = 0;
+        var selectedKingWeapon = 'butter-knife';
+        var arsenalSubTab = 'weapons';
         var activeTalentTree = 'arsenal';
-        var selectedTalentId = 'pocket-gravel';
+        var selectedTalentId = 'fast-flapping';
         var lastShopRenderKey = '';
 
+        var KING_WEAPON_BY_ID = {};
+        CONFIG.kingArsenal.forEach(function (w) { KING_WEAPON_BY_ID[w.id] = w; });
         var TALENT_TREE_BY_ID = {};
         CONFIG.talentTrees.forEach(function (tr) { TALENT_TREE_BY_ID[tr.id] = tr; });
         var TALENT_BY_ID = {};
-        CONFIG.talents.forEach(function (t) { TALENT_BY_ID[t.id] = t; });
+        var KING_TALENTS = [];
+        var KING_TALENT_BY_ID = {};
+        CONFIG.talents.forEach(function (t) {
+          TALENT_BY_ID[t.id] = t;
+          if (t.tree === 'arsenal') {
+            KING_TALENTS.push(t);
+            KING_TALENT_BY_ID[t.id] = t;
+          }
+        });
         var TREASURY_BY_ID = {};
         CONFIG.treasury.forEach(function (t) { TREASURY_BY_ID[t.id] = t; });
 
@@ -3483,6 +4261,8 @@
           blinkOpen: 1,
           weaponRecoil: 0,
           handThrow: 0,
+          kingAnimTimer: 0,
+          kingAnimType: 'butter-knife',
           bubblePop: 0,
           shakeMag: 0,
           shakeX: 0,
@@ -3523,6 +4303,9 @@
             gold: CONFIG.economy.startGold,
             wallHp: CONFIG.walls[0].maxHp,
             weaponLevel: 0,
+            kingWeapons: { 'butter-knife': 1 },
+            equippedKingWeapon: 'butter-knife',
+            kingTalents: {},
             wallLevel: 0,
             towerSlots: defaultTowerSlots(),
             speed: 1,
@@ -3690,6 +4473,7 @@
             source: src,
             pierceLeft: Math.floor(clamp(raw.pierceLeft, 0, 8, 0)),
             piercedCount: Math.floor(clamp(raw.piercedCount, 0, 8, 0)),
+            bounceLeft: Math.floor(clamp(raw.bounceLeft, 0, 6, 0)),
             hitIds: Array.isArray(raw.hitIds) ? raw.hitIds.filter(function (id) { return typeof id === 'number'; }).slice(0, 12) : [],
             knockback: clamp(raw.knockback, 0, 80, 0),
             armorPierce: clamp(raw.armorPierce, 0, 1, 0),
@@ -3698,6 +4482,11 @@
             critMult: clamp(raw.critMult, 1, 4, 1.8),
             canRicochet: Boolean(raw.canRicochet),
             isDiamond: Boolean(raw.isDiamond),
+            plungerSec: clamp(raw.plungerSec, 0, 10, 0),
+            stunDur: clamp(raw.stunDur, 0, 5, 0),
+            bossStunDur: clamp(raw.bossStunDur, 0, 3, 0),
+            quackStun: Boolean(raw.quackStun),
+            weaponId: typeof raw.weaponId === 'string' && KING_WEAPON_BY_ID[raw.weaponId] ? raw.weaponId : null,
             chillSlow: clamp(raw.chillSlow, 0, 0.75, 0),
             chillDur: clamp(raw.chillDur, 0, 10, 0),
             chillVuln: clamp(raw.chillVuln, 0, 0.6, 0),
@@ -3827,6 +4616,21 @@
           return null;
         }
 
+        function sanitizeKingWeapons(rawMap) {
+          var clean = { 'butter-knife': 1 };
+          if (rawMap && typeof rawMap === 'object') {
+            var keys = Object.keys(rawMap);
+            for (var i = 0; i < keys.length; i++) {
+              var id = keys[i];
+              if (!KING_WEAPON_BY_ID[id]) continue;
+              var lvl = Math.floor(clamp(rawMap[id], 0, CONFIG.kingWeaponScaling.maxLevel, 0));
+              if (lvl >= 1) clean[id] = lvl;
+            }
+          }
+          if (!clean['butter-knife'] || clean['butter-knife'] < 1) clean['butter-knife'] = 1;
+          return clean;
+        }
+
         function sanitizeState(raw) {
           if (!raw || typeof raw !== 'object') return createDefaultState();
           var wallLevel = Math.floor(clamp(raw.wallLevel, 0, CONFIG.walls.length - 1, 0));
@@ -3839,13 +4643,28 @@
           var defaultArch = getWaveArchetype(wave).id;
           var migratedWallHp = clamp(raw.wallHp, 0, maxHp, maxHp);
           var wasDefeated = Boolean(raw.gameOver) || migratedWallHp <= 0;
+          var kingWeapons = sanitizeKingWeapons(raw.kingWeapons);
+          var equippedKingWeapon = (typeof raw.equippedKingWeapon === 'string' && kingWeapons[raw.equippedKingWeapon] >= 1)
+            ? raw.equippedKingWeapon
+            : 'butter-knife';
+          var kingTalents = sanitizeIdMap(raw.kingTalents, KING_TALENT_BY_ID);
+          var rawTowerTalents = sanitizeIdMap(raw.talents, TALENT_BY_ID);
+          // Migrate any legacy arsenal talent keys cleanly out of tower talents
+          var cleanTowerTalents = {};
+          Object.keys(rawTowerTalents).forEach(function (tid) {
+            var tObj = TALENT_BY_ID[tid];
+            if (tObj && tObj.tree !== 'arsenal') cleanTowerTalents[tid] = true;
+          });
 
           var clean = {
             wave: wave,
             bestWave: bestWave,
             gold: Math.floor(clamp(raw.gold, 0, 999999999, CONFIG.economy.startGold)),
             wallHp: wasDefeated ? maxHp : migratedWallHp,
-            weaponLevel: Math.floor(clamp(raw.weaponLevel, 0, CONFIG.weapons.length - 1, 0)),
+            weaponLevel: Math.floor(clamp(raw.weaponLevel, 0, 5, 0)),
+            kingWeapons: kingWeapons,
+            equippedKingWeapon: equippedKingWeapon,
+            kingTalents: kingTalents,
             wallLevel: wallLevel,
             towerSlots: sanitizeTowerSlots(raw),
             // TODO (DEV ONLY): Remove 3x speed before final release
@@ -3871,7 +4690,7 @@
             equipped: equipped,
             nameUnlocked: nameUnlocked,
             kingName: nameUnlocked ? sanitizeName(raw.kingName) : CONFIG.defaultName,
-            talents: sanitizeIdMap(raw.talents, TALENT_BY_ID),
+            talents: cleanTowerTalents,
             treasury: sanitizeIdMap(raw.treasury, TREASURY_BY_ID),
             enemies: wasDefeated ? [] : (Array.isArray(raw.enemies) ? raw.enemies.map(sanitizeEnemy).filter(Boolean) : []),
             projectiles: wasDefeated ? [] : (Array.isArray(raw.projectiles) ? raw.projectiles.map(sanitizeProjectile).filter(Boolean) : []),
@@ -3913,11 +4732,79 @@
           var cost = Math.max(CONFIG.economy.repairMinCost, Math.round(rawCost));
           return { missing: Math.round(missing), heal: Math.round(heal), cost: cost };
         }
+        function hasKingTalent(id) {
+          return Boolean(state.kingTalents && state.kingTalents[id]);
+        }
         function hasTalent(id) {
+          if (KING_TALENT_BY_ID[id]) return hasKingTalent(id);
           return Boolean(state.talents && state.talents[id]);
         }
         function hasTreasury(id) {
           return Boolean(state.treasury && state.treasury[id]);
+        }
+        function getKingWeaponLevel(weaponId) {
+          return (state.kingWeapons && state.kingWeapons[weaponId]) ? state.kingWeapons[weaponId] : 0;
+        }
+        function getEquippedKingWeaponSpec() {
+          return KING_WEAPON_BY_ID[state.equippedKingWeapon] || CONFIG.kingArsenal[0];
+        }
+        function getKingWeaponNextCost(weaponId) {
+          var spec = KING_WEAPON_BY_ID[weaponId];
+          if (!spec) return null;
+          var lvl = getKingWeaponLevel(weaponId);
+          if (lvl <= 0) return spec.unlockCost;
+          if (lvl >= CONFIG.kingWeaponScaling.maxLevel) return null;
+          return spec.upgradeCosts[lvl - 1];
+        }
+        function getKingCombatStats(weaponIdOverride, levelOverride) {
+          var spec = (weaponIdOverride && KING_WEAPON_BY_ID[weaponIdOverride]) ? KING_WEAPON_BY_ID[weaponIdOverride] : getEquippedKingWeaponSpec();
+          var lvl = typeof levelOverride === 'number' ? Math.max(1, levelOverride) : Math.max(1, getKingWeaponLevel(spec.id) || 1);
+          var wDmgMult = 1 + (lvl - 1) * CONFIG.kingWeaponScaling.dmgPerLevel;
+          var wAtkSpdMult = 1 + (lvl - 1) * CONFIG.kingWeaponScaling.atkSpdPerLevel;
+
+          var tDmgBonus = 0;
+          var tAtkSpdBonus = 0;
+          var tProjSpdBonus = 0;
+          var critChance = 0;
+          var critMult = 1.75;
+          var stunChance = 0;
+          var stunSec = 0;
+          var bossStunSec = 0;
+          var goldBonus = 0;
+          var globalMult = 1;
+
+          for (var i = 0; i < KING_TALENTS.length; i++) {
+            var kt = KING_TALENTS[i];
+            if (!hasKingTalent(kt.id)) continue;
+            if (kt.dmgBonus) tDmgBonus += kt.dmgBonus;
+            if (kt.atkSpdBonus) tAtkSpdBonus += kt.atkSpdBonus;
+            if (kt.projSpdBonus) tProjSpdBonus += kt.projSpdBonus;
+            if (kt.critChance) { critChance += kt.critChance; critMult = Math.max(critMult, kt.critMult || 1.75); }
+            if (kt.stunChance) { stunChance = Math.max(stunChance, kt.stunChance); stunSec = Math.max(stunSec, kt.stunSec || 0.8); bossStunSec = Math.max(bossStunSec, kt.bossStunSec || 0.3); }
+            if (kt.goldBonus) goldBonus += kt.goldBonus;
+            if (kt.globalMult) globalMult *= kt.globalMult;
+          }
+
+          var damage = Math.max(1, Math.round(spec.baseDamage * wDmgMult * (1 + tDmgBonus) * globalMult));
+          var atkSpdMult = wAtkSpdMult * (1 + tAtkSpdBonus) * globalMult;
+          var cooldown = Math.max(0.14, spec.baseCooldown / atkSpdMult);
+          var projectileSpeed = Math.round(spec.projectileSpeed * (1 + tProjSpdBonus) * globalMult);
+
+          return {
+            spec: spec,
+            level: lvl,
+            damage: damage,
+            cooldown: cooldown,
+            atkSpdMult: atkSpdMult,
+            projectileSpeed: projectileSpeed,
+            splashRadius: spec.splashRadius || 0,
+            critChance: Math.min(0.95, critChance),
+            critMult: critMult,
+            stunChance: stunChance,
+            stunSec: stunSec,
+            bossStunSec: bossStunSec,
+            goldBonus: goldBonus
+          };
         }
         function formatGold(n) {
           return Math.floor(n).toLocaleString('en-US') + 'g';
@@ -3929,7 +4816,7 @@
           return countTowersOfType(tree.towerType) > 0;
         }
         function hasSiblingTalentInTier(talent) {
-          if (!talent) return false;
+          if (!talent || talent.tree === 'arsenal') return false;
           for (var i = 0; i < CONFIG.talents.length; i++) {
             var t = CONFIG.talents[i];
             if (t.tree === talent.tree && t.tier === talent.tier && t.id !== talent.id && hasTalent(t.id)) {
@@ -3949,6 +4836,13 @@
             if (t.tree === talent.tree && t.tier === reqTier && hasTalent(t.id)) return true;
           }
           return false;
+        }
+        function getKingTalentRefundTotal() {
+          var total = 0;
+          for (var i = 0; i < KING_TALENTS.length; i++) {
+            if (hasKingTalent(KING_TALENTS[i].id)) total += KING_TALENTS[i].cost;
+          }
+          return total;
         }
         function getTalentRefundTotal() {
           var total = 0;
@@ -4035,6 +4929,10 @@
           return Math.round((tower.investedGold || 0) * CONFIG.economy.towerSellRefund);
         }
         function canAffordAnythingNew() {
+          for (var kwi = 0; kwi < CONFIG.kingArsenal.length; kwi++) {
+            var kwCost = getKingWeaponNextCost(CONFIG.kingArsenal[kwi].id);
+            if (kwCost !== null && state.gold >= kwCost) return true;
+          }
           var nL = CONFIG.walls[state.wallLevel + 1]; if (nL && state.gold >= nL.cost) return true;
           var slots = state.towerSlots || [];
           var hasEmptySlot = false;
@@ -4134,7 +5032,14 @@
           } catch (_err) {}
         }
         function sfxShoot(style) {
-          if (style === 'cannon') playTone(120, 42, 0.18, 'triangle', 0.075);
+          if (style === 'cannon' || style === 'baguette-launcher') playTone(125, 44, 0.17, 'triangle', 0.07);
+          else if (style === 'honk-megaphone') playTone(380, 290, 0.14, 'sawtooth', 0.04);
+          else if (style === 'chaos-bell') playTone(880, 660, 0.15, 'triangle', 0.045);
+          else if (style === 'rubber-duck-trebuchet') playTone(740, 960, 0.12, 'sine', 0.045);
+          else if (style === 'plunger-crossbow') playTone(290, 140, 0.09, 'square', 0.032);
+          else if (style === 'butter-knife') playTone(520, 320, 0.06, 'triangle', 0.03);
+          else if (style === 'bread-slingshot') playTone(310, 180, 0.075, 'sine', 0.032);
+          else if (style === 'royal-rake') playTone(460, 210, 0.11, 'sawtooth', 0.038);
           else if (style === 'arcane') playTone(620, 260, 0.13, 'sine', 0.045);
           else if (style === 'pebble') playTone(260, 140, 0.055, 'sine', 0.025);
           else playTone(340, 150, 0.07, 'triangle', 0.032);
@@ -4368,6 +5273,7 @@
         function computeKillGold(enemy, source) {
           var base = Math.max(1, enemy.gold);
           var mult = 1;
+          if (hasKingTalent('bread-fund')) mult += KING_TALENT_BY_ID['bread-fund'].goldBonus;
           if (hasTreasury('second-crown')) mult += TREASURY_BY_ID['second-crown'].goldBonus;
           if (hasTreasury('buy-enemy-army')) mult += TREASURY_BY_ID['buy-enemy-army'].goldBonus;
           if (hasTreasury('gold-moat') && enemy.x <= CONFIG.world.wallFrontX + TREASURY_BY_ID['gold-moat'].nearDist) {
@@ -4460,8 +5366,22 @@
             enemy.freezeTimer = Math.max(enemy.freezeTimer || 0, o.freezeDur);
             addFloatText(enemy.x, enemy.y - enemy.radius * 2 - 14, 'FROZEN!', '#a5f3fc', false);
           }
-          if (o.stunDur && o.stunDur > 0 && enemy.type !== 'boss') {
-            enemy.stunTimer = Math.max(enemy.stunTimer || 0, o.stunDur);
+          if (o.stunDur && o.stunDur > 0) {
+            var appliedStun = enemy.type === 'boss' ? (o.bossStunDur || 0) : o.stunDur;
+            if (appliedStun > 0) {
+              enemy.stunTimer = Math.max(enemy.stunTimer || 0, appliedStun);
+            }
+          }
+          if (o.quackStun && source === 'main' && hasKingTalent('quack-stun')) {
+            var qsSpec = KING_TALENT_BY_ID['quack-stun'];
+            if (Math.random() < qsSpec.stunChance) {
+              var qStun = enemy.type === 'boss' ? qsSpec.bossStunSec : qsSpec.stunSec;
+              enemy.stunTimer = Math.max(enemy.stunTimer || 0, qStun);
+              addFloatText(enemy.x, enemy.y - enemy.radius * 2 - 18, 'STUN!', '#fde047', false);
+            }
+          }
+          if (o.plungerSec && o.plungerSec > 0) {
+            enemy.plungerTimer = Math.max(enemy.plungerTimer || 0, o.plungerSec);
           }
           if (o.acidShred && o.acidShred > 0) {
             var maxAcid = o.acidMaxStacks || 3;
@@ -4483,19 +5403,8 @@
               enemy.x = Math.min(getActiveLaneWidth() + 10, enemy.x + appliedKb);
             }
           }
-          if (o.isCrit && source === 'ballista') {
+          if (o.isCrit && (source === 'ballista' || source === 'main')) {
             addFloatText(enemy.x, enemy.y - enemy.radius * 2 - 12, 'CRIT!', '#ffe89a', false);
-          }
-          if (o.isCrit && hasTalent('royal-heckling')) {
-            var hSpec = TALENT_BY_ID['royal-heckling'];
-            var stunDur = enemy.type === 'boss' ? hSpec.bossStunSec : hSpec.stunSec;
-            enemy.stunTimer = Math.max(enemy.stunTimer || 0, stunDur);
-            addFloatText(enemy.x, enemy.y - enemy.radius * 2 - 12, 'CRIT!', '#ffe89a', false);
-            if (combat.heckleBubbleCd <= 0) {
-              combat.heckleBubbleCd = hSpec.bubbleCd;
-              var hLines = CONFIG.KING_LINES.heckle;
-              say(hLines[Math.floor(Math.random() * hLines.length)], { sticky: false });
-            }
           }
           if (source === 'arrow' && hasTalent('plunger-arrows')) {
             enemy.plungerTimer = Math.max(enemy.plungerTimer || 0, TALENT_BY_ID['plunger-arrows'].duration);
@@ -4552,163 +5461,91 @@
         }
 
         function fireMainWeapon(target) {
-          var spec = CONFIG.weapons[state.weaponLevel];
-          var startX = CONFIG.world.wallFrontX - 4;
-          var startY = CONFIG.world.parapetY + 12;
+          var stats = getKingCombatStats();
+          var spec = stats.spec;
+          var startX = CONFIG.world.kingX + 14;
+          var startY = CONFIG.world.kingY - 18;
           var dx = target.x - startX;
           var dy = (target.y - target.radius * 0.9) - startY;
           var dist = Math.max(1, Math.hypot(dx, dy));
-          var speed = spec.projectileSpeed;
-          var gravity = (spec.style === 'cannon' || spec.style === 'stone' || spec.style === 'pebble') ? 170 : 0;
-          var flightTime = dist / speed;
+          var speed = stats.projectileSpeed;
+          var gravity = spec.gravity || 0;
+          var flightTime = Math.max(0.18, dist / speed);
           var vy = (dy / flightTime) - 0.5 * gravity * flightTime;
 
           combat.mainShotCount += 1;
-          var hasGravel = hasTalent('pocket-gravel');
-          var hasHeavy = hasTalent('heavy-rock');
-          var hasCutlery = hasTalent('yeet-cutlery');
-          var hasHeckling = hasTalent('royal-heckling');
           var hasDiamond = hasTreasury('diamond-pebbles');
-
-          var baseDmg = spec.damage * (hasHeavy ? TALENT_BY_ID['heavy-rock'].dmgMult : 1);
-          var knockback = hasHeavy ? TALENT_BY_ID['heavy-rock'].knockback : 0;
-          var isCrit = hasHeckling && Math.random() < TALENT_BY_ID['royal-heckling'].critChance;
-          if (isCrit) baseDmg *= TALENT_BY_ID['royal-heckling'].critMult;
+          var baseDmg = stats.damage;
+          var isCrit = stats.critChance > 0 && Math.random() < stats.critChance;
+          if (isCrit) baseDmg = Math.round(baseDmg * stats.critMult);
 
           anim.weaponRecoil = 1;
-          if (spec.style === 'pebble') anim.handThrow = 1;
-          if (spec.style === 'cannon') {
-            spawnParticles(startX + 10, startY, '#cfd6df', 8, 'smoke', 0.7);
-            spawnParticles(startX + 8, startY, '#ffba52', 6, 'spark', 0.9);
+          anim.handThrow = 1;
+          anim.kingAnimTimer = 0.48;
+          anim.kingAnimType = spec.animStyle;
+
+          if (spec.animStyle === 'butter-knife') {
+            spawnParticles(startX + 4, startY, '#fde047', 4, 'spark', 0.65);
+          } else if (spec.animStyle === 'honk-megaphone') {
+            addFloatText(startX + 18, startY - 10, 'HONK!', '#ffe89a', false);
+            spawnParticles(startX + 8, startY - 2, '#f5c94c', 5, 'spark', 0.7);
+          } else if (spec.animStyle === 'bread-slingshot') {
+            spawnParticles(startX + 4, startY, '#d99b52', 3, 'dust', 0.55);
+          } else if (spec.animStyle === 'chaos-bell') {
+            addFloatText(startX + 12, startY - 14, 'CLANG!', '#fbbf24', false);
+            spawnParticles(startX + 2, startY - 8, '#fde047', 5, 'spark', 0.65);
+          } else if (spec.animStyle === 'baguette-launcher') {
+            spawnParticles(startX + 10, startY, '#cfd6df', 7, 'smoke', 0.7);
+            spawnParticles(startX + 8, startY, '#f5c94c', 5, 'spark', 0.85);
             addShake(2.2);
-          } else if (spec.style === 'arcane') {
-            spawnParticles(startX + 2, startY, '#d7b8ff', 6, 'spark', 0.7);
-          } else if (hasDiamond) {
-            spawnParticles(startX + 4, startY, '#7dd3fc', 4, 'spark', 0.6);
+          } else if (spec.animStyle === 'plunger-crossbow') {
+            spawnParticles(startX + 6, startY, '#fca5a5', 4, 'spark', 0.6);
+          } else if (spec.animStyle === 'rubber-duck-trebuchet') {
+            spawnParticles(startX + 4, startY - 6, '#fde047', 6, 'spark', 0.75);
+            addShake(1.6);
+          } else if (spec.animStyle === 'royal-rake') {
+            spawnParticles(startX + 6, startY, '#4ade80', 5, 'spark', 0.75);
+            if (Math.random() < 0.28) {
+              addFloatText(startX + 34, startY - 16, 'PEACE WAS NEVER AN OPTION', '#ffe89a', false);
+            }
+          }
+          if (hasDiamond) {
+            spawnParticles(startX + 4, startY, '#7dd3fc', 3, 'spark', 0.6);
           }
 
           var projColor = hasDiamond ? '#7dd3fc' : spec.color;
-          if (hasGravel) {
-            var gSpec = TALENT_BY_ID['pocket-gravel'];
-            var xOffsets = [-gSpec.spreadX, 0, gSpec.spreadX];
-            var laneMinX = CONFIG.world.wallFrontX + 8;
-            var laneMaxX = getActiveLaneWidth() + 10;
-            for (var gi = 0; gi < gSpec.count; gi++) {
-              var aimX = clamp(target.x + xOffsets[gi], laneMinX, laneMaxX, target.x);
-              var aimY = (target.y - target.radius * 0.9) + (Math.random() * 2 - 1) * gSpec.jitterY;
-              var gdx = aimX - startX;
-              var gdy = aimY - startY;
-              var gdist = Math.max(1, Math.hypot(gdx, gdy));
-              var gspeed = speed * gSpec.speedMults[gi];
-              var gft = gdist / gspeed;
-              var gvy = (gdy / gft) - 0.5 * gravity * gft;
-              state.projectiles.push({
-                x: startX, y: startY,
-                vx: (gdx / gdist) * gspeed,
-                vy: gvy,
-                gravity: gravity,
-                damage: Math.max(1, Math.round(baseDmg * gSpec.dmgMult)),
-                splashRadius: Math.round(spec.splashRadius * 0.65),
-                color: projColor,
-                style: spec.style,
-                source: 'main',
-                pierceLeft: 0,
-                hitIds: [],
-                knockback: Math.round(knockback * 0.55),
-                isCrit: isCrit && gi === 1,
-                canRicochet: false,
-                isDiamond: hasDiamond,
-                spin: 0,
-                trail: [],
-                tarSpec: null,
-                life: 3.6
-              });
-            }
-          } else {
-            state.projectiles.push({
-              x: startX, y: startY,
-              vx: (dx / dist) * speed, vy: vy,
-              gravity: gravity,
-              damage: Math.max(1, Math.round(baseDmg)),
-              splashRadius: spec.splashRadius,
-              color: projColor,
-              style: spec.style,
-              source: 'main',
-              pierceLeft: 0,
-              hitIds: [],
-              knockback: knockback,
-              isCrit: isCrit,
-              canRicochet: false,
-              isDiamond: hasDiamond,
-              spin: 0,
-              trail: [],
-              tarSpec: null,
-              life: 3.6
-            });
-          }
-
-          if (hasCutlery && combat.mainShotCount % TALENT_BY_ID['yeet-cutlery'].everyN === 0) {
-            var cSpec = TALENT_BY_ID['yeet-cutlery'];
-            var spoonSpeed = Math.max(360, speed);
-            var spoonFt = dist / spoonSpeed;
-            var spoonG = 40;
-            state.projectiles.push({
-              x: startX, y: startY - 3,
-              vx: (dx / dist) * spoonSpeed,
-              vy: (dy / spoonFt) - 0.5 * spoonG * spoonFt,
-              gravity: spoonG,
-              damage: Math.max(1, Math.round(baseDmg * cSpec.dmgMult)),
-              splashRadius: 0,
-              color: '#e6edf3',
-              style: 'spoon',
-              source: 'main',
-              pierceLeft: cSpec.pierce,
-              hitIds: [],
-              knockback: knockback,
-              isCrit: isCrit,
-              canRicochet: false,
-              isDiamond: hasDiamond,
-              spin: 0,
-              trail: [],
-              tarSpec: null,
-              life: 3.6
-            });
-          }
-          sfxShoot(spec.style);
-        }
-
-        function fireTrebuchetBoulder(target) {
-          var tSpec = TALENT_BY_ID['trebuchet-layaway'];
-          var wSpec = CONFIG.weapons[state.weaponLevel];
-          var startX = CONFIG.world.keepX + 42;
-          var startY = CONFIG.world.parapetY - 12;
-          var landX = clamp(target.x - 8, CONFIG.world.wallFrontX + 20, getActiveLaneWidth() - 10, 320);
-          var ft = 0.95;
-          var g = 340;
-          var dmg = Math.round(wSpec.damage * tSpec.dmgMult + tSpec.flatBonus);
-          spawnParticles(startX, startY, '#f97316', 8, 'spark', 0.8);
           state.projectiles.push({
             x: startX, y: startY,
-            vx: (landX - startX) / ft,
-            vy: (CONFIG.world.groundY - 6 - startY - 0.5 * g * ft * ft) / ft,
-            gravity: g,
-            damage: dmg,
-            splashRadius: tSpec.splashRadius,
-            color: '#f97316',
-            style: 'boulder',
-            source: 'trebuchet',
-            pierceLeft: 0,
+            vx: (dx / dist) * speed,
+            vy: vy,
+            gravity: gravity,
+            damage: Math.max(1, Math.round(baseDmg)),
+            splashRadius: stats.splashRadius,
+            color: projColor,
+            style: spec.animStyle,
+            weaponId: spec.id,
+            source: 'main',
+            pierceLeft: spec.pierce || 0,
+            piercedCount: 0,
+            bounceLeft: spec.bounceCount || 0,
             hitIds: [],
-            knockback: 18,
-            isCrit: false,
+            knockback: spec.knockback || 0,
+            armorPierce: 0,
+            heavyBonus: 1,
+            isCrit: isCrit,
+            critMult: stats.critMult,
             canRicochet: false,
-            isDiamond: false,
+            isDiamond: hasDiamond,
+            plungerSec: spec.plungerSec || 0,
+            stunDur: spec.stunSec || 0,
+            bossStunDur: spec.bossStunSec || 0,
+            quackStun: stats.stunChance > 0,
             spin: 0,
             trail: [],
             tarSpec: null,
-            life: 2.8
+            life: 4.0
           });
-          sfxShoot('cannon');
+          sfxShoot(spec.animStyle);
         }
 
         function getTowerFireY(slot, tower) {
@@ -5219,6 +6056,7 @@
           if (anim.bannerTimer > 0) anim.bannerTimer = Math.max(0, anim.bannerTimer - dt);
           if (anim.weaponRecoil > 0) anim.weaponRecoil = Math.max(0, anim.weaponRecoil - dt * 4.5);
           if (anim.handThrow > 0) anim.handThrow = Math.max(0, anim.handThrow - dt * 3.8);
+          if (anim.kingAnimTimer > 0) anim.kingAnimTimer = Math.max(0, anim.kingAnimTimer - dt);
           if (anim.bubblePop > 0) anim.bubblePop = Math.max(0, anim.bubblePop - dt * 5.0);
           if (wallHitLineCooldown > 0) wallHitLineCooldown -= dt;
           if (combat.heckleBubbleCd > 0) combat.heckleBubbleCd = Math.max(0, combat.heckleBubbleCd - dt);
@@ -5373,16 +6211,7 @@
           state.weaponCooldown -= dt * rateMult;
           if (target && state.weaponCooldown <= 0) {
             fireMainWeapon(target);
-            var baseWeaponCd = CONFIG.weapons[state.weaponLevel].fireCooldown;
-            state.weaponCooldown = baseWeaponCd * (hasTalent('heavy-rock') ? TALENT_BY_ID['heavy-rock'].cdMult : 1);
-          }
-
-          if (hasTalent('trebuchet-layaway')) {
-            combat.trebuchetCd -= dt * rateMult;
-            if (target && combat.trebuchetCd <= 0) {
-              fireTrebuchetBoulder(target);
-              combat.trebuchetCd = TALENT_BY_ID['trebuchet-layaway'].cooldown;
-            }
+            state.weaponCooldown = getKingCombatStats().cooldown;
           }
 
           // Per-slot tower simulation (6 independent slots across Wall & Lane)
@@ -5535,7 +6364,18 @@
             proj.x += proj.vx * dt;
             proj.y += proj.vy * dt;
             proj.vy += proj.gravity * dt;
-            if (proj.style === 'spoon') proj.spin = (proj.spin || 0) + dt * 18;
+            if (proj.style === 'spoon' || proj.style === 'butter-knife' || proj.style === 'bread-slingshot' || proj.style === 'rubber-duck-trebuchet' || proj.style === 'royal-rake') {
+              proj.spin = (proj.spin || 0) + dt * (proj.style === 'butter-knife' || proj.style === 'royal-rake' ? 20 : 14);
+            }
+            if (proj.style === 'honk-megaphone') {
+              proj.spin = (proj.spin || 0) + dt * 10;
+            }
+            if (proj.style === 'butter-knife' && Math.random() < dt * 16) {
+              spawnParticles(proj.x, proj.y, '#fde047', 1, 'spark', 0.35);
+            }
+            if (proj.style === 'baguette-launcher' && Math.random() < dt * 20) {
+              spawnParticles(proj.x, proj.y, '#e2e8f0', 1, 'smoke', 0.3);
+            }
             if (proj.style === 'boulder' && Math.random() < dt * 24) {
               spawnParticles(proj.x, proj.y, '#f97316', 1, 'spark', 0.4);
             }
@@ -5569,11 +6409,35 @@
                 if (proj.hitIds && proj.hitIds.indexOf(cand.id) !== -1) continue;
                 if (Math.hypot(proj.x - cand.x, proj.y - (cand.y - cand.radius)) <= cand.radius + 7) {
                   if (proj.splashRadius > 0) {
-                    spawnParticles(proj.x, proj.y, proj.style === 'mortar' ? '#f97316' : proj.color, proj.style === 'cannon' || proj.style === 'boulder' || proj.style === 'mortar' ? 14 : 10, 'spark', 1.1);
-                    if (proj.style === 'cannon' || proj.style === 'boulder' || proj.style === 'mortar') {
-                      spawnParticles(proj.x, proj.y, '#cfd6df', 7, 'smoke', 0.8);
-                      addShake(proj.style === 'boulder' ? 4.4 : (proj.style === 'mortar' ? 2.1 : 3.6));
+                    if (proj.style === 'bread-slingshot') {
+                      spawnParticles(proj.x, proj.y, '#d99b52', 9, 'splinter', 0.9);
+                      spawnParticles(proj.x, proj.y, '#fde68a', 5, 'dust', 0.7);
+                    } else if (proj.style === 'chaos-bell') {
+                      spawnParticles(proj.x, proj.y, '#fbbf24', 9, 'spark', 0.95);
+                      addFloatText(proj.x, proj.y - 12, 'CLANG!', '#fde047', false);
+                    } else if (proj.style === 'baguette-launcher') {
+                      spawnParticles(proj.x, proj.y, '#f5c94c', 11, 'splinter', 1.05);
+                      spawnParticles(proj.x, proj.y, '#cfd6df', 6, 'smoke', 0.75);
+                      addShake(2.8);
+                    } else if (proj.style === 'rubber-duck-trebuchet') {
+                      ['#fde047', '#f472b6', '#38bdf8', '#4ade80'].forEach(function (cc) {
+                        spawnParticles(proj.x, proj.y, cc, 4, 'firework', 0.95);
+                      });
+                      addFloatText(proj.x, proj.y - 14, 'SQUEAK!', '#fde047', false);
+                      addShake(3.2);
+                    } else if (proj.style === 'royal-rake') {
+                      spawnParticles(proj.x, proj.y, '#4ade80', 8, 'splinter', 0.9);
+                      spawnParticles(proj.x, proj.y, '#fde047', 4, 'spark', 0.8);
+                    } else {
+                      spawnParticles(proj.x, proj.y, proj.style === 'mortar' ? '#f97316' : proj.color, proj.style === 'cannon' || proj.style === 'boulder' || proj.style === 'mortar' ? 14 : 10, 'spark', 1.1);
+                      if (proj.style === 'cannon' || proj.style === 'boulder' || proj.style === 'mortar') {
+                        spawnParticles(proj.x, proj.y, '#cfd6df', 7, 'smoke', 0.8);
+                        addShake(proj.style === 'boulder' ? 4.4 : (proj.style === 'mortar' ? 2.1 : 3.6));
+                      }
                     }
+                    var hitCandId = cand.id;
+                    var hitCandX = cand.x;
+                    var hitCandY = cand.y - cand.radius;
                     for (var si = state.enemies.length - 1; si >= 0; si--) {
                       var other = state.enemies[si];
                       if (Math.abs(other.x - proj.x) <= proj.splashRadius) {
@@ -5588,6 +6452,9 @@
                           chillVuln: proj.chillVuln || 0,
                           freezeDur: other === cand ? (proj.freezeDur || 0) : 0,
                           stunDur: proj.stunDur || 0,
+                          bossStunDur: proj.bossStunDur || 0,
+                          quackStun: other === cand && Boolean(proj.quackStun),
+                          plungerSec: other === cand ? (proj.plungerSec || 0) : 0,
                           acidShred: proj.acidShred || 0,
                           acidDur: proj.acidDur || 0,
                           acidMaxStacks: proj.acidMaxStacks || 0
@@ -5600,6 +6467,54 @@
                     if (proj.style === 'mortar' && !proj.isBomblet && hasTalent('cluster-bombard')) {
                       spawnClusterBomblets(proj.x, proj.y, proj);
                     }
+                    if (proj.style === 'royal-rake' && proj.bounceLeft > 0) {
+                      var rBounceTarget = null;
+                      var rBestDist = 140;
+                      for (var rbi = 0; rbi < state.enemies.length; rbi++) {
+                        var rben = state.enemies[rbi];
+                        if (rben.id === hitCandId || (proj.hitIds && proj.hitIds.indexOf(rben.id) !== -1)) continue;
+                        var rbd = Math.abs(rben.x - hitCandX);
+                        if (rbd <= rBestDist) { rBestDist = rbd; rBounceTarget = rben; }
+                      }
+                      if (rBounceTarget) {
+                        var nextHitIds = (proj.hitIds || []).concat([hitCandId]);
+                        var rdx = rBounceTarget.x - hitCandX;
+                        var rdy = (rBounceTarget.y - rBounceTarget.radius) - hitCandY;
+                        var rdist = Math.max(1, Math.hypot(rdx, rdy));
+                        var rspd = 360;
+                        state.projectiles.push({
+                          x: hitCandX, y: hitCandY,
+                          vx: (rdx / rdist) * rspd,
+                          vy: (rdy / rdist) * rspd - 24,
+                          gravity: 70,
+                          damage: Math.max(1, Math.round(proj.damage * 0.82)),
+                          splashRadius: proj.splashRadius,
+                          color: proj.color,
+                          style: 'royal-rake',
+                          weaponId: 'royal-rake',
+                          source: 'main',
+                          pierceLeft: 0,
+                          piercedCount: 0,
+                          bounceLeft: proj.bounceLeft - 1,
+                          hitIds: nextHitIds,
+                          knockback: Math.round((proj.knockback || 0) * 0.65),
+                          armorPierce: 0,
+                          heavyBonus: 1,
+                          isCrit: false,
+                          critMult: 1,
+                          canRicochet: false,
+                          isDiamond: proj.isDiamond,
+                          plungerSec: 0,
+                          stunDur: 0,
+                          bossStunDur: 0,
+                          quackStun: Boolean(proj.quackStun),
+                          spin: proj.spin || 0,
+                          trail: [],
+                          tarSpec: null,
+                          life: 1.5
+                        });
+                      }
+                    }
                     remove = true;
                     break;
                   } else {
@@ -5609,6 +6524,11 @@
                     var hitY = cand.y - cand.radius;
                     var hitId = cand.id;
                     var hitDmg = proj.damage * (1 + ((proj.perPierceBonus || 0) * (proj.piercedCount || 0)));
+                    if (proj.style === 'butter-knife') {
+                      spawnParticles(hitX, hitY, '#fde047', 6, 'splinter', 0.8);
+                    } else if (proj.style === 'plunger-crossbow') {
+                      spawnParticles(hitX, hitY, '#e05a4f', 5, 'spark', 0.7);
+                    }
                     var killed = damageEnemy(cand, hitDmg, proj.color, proj.style, projSrc, {
                       knockback: proj.knockback,
                       armorPierce: proj.armorPierce || 0,
@@ -5619,6 +6539,10 @@
                       chillDur: proj.chillDur || 0,
                       chillVuln: proj.chillVuln || 0,
                       freezeDur: proj.freezeDur || 0,
+                      stunDur: proj.stunDur || 0,
+                      bossStunDur: proj.bossStunDur || 0,
+                      quackStun: Boolean(proj.quackStun),
+                      plungerSec: proj.plungerSec || 0,
                       acidShred: proj.acidShred || 0,
                       acidDur: proj.acidDur || 0,
                       acidMaxStacks: proj.acidMaxStacks || 0
@@ -5694,7 +6618,33 @@
                 }
                 remove = true;
               } else if (!remove && proj.y >= CONFIG.world.groundY + 6) {
-                if (proj.style === 'boulder' && proj.splashRadius > 0) {
+                if (proj.style === 'rubber-duck-trebuchet' && proj.splashRadius > 0) {
+                  ['#fde047', '#f472b6', '#38bdf8', '#4ade80'].forEach(function (cc) {
+                    spawnParticles(proj.x, CONFIG.world.groundY - 4, cc, 4, 'firework', 0.95);
+                  });
+                  addFloatText(proj.x, CONFIG.world.groundY - 18, 'SQUEAK!', '#fde047', false);
+                  addShake(3.2);
+                  for (var di = state.enemies.length - 1; di >= 0; di--) {
+                    var den = state.enemies[di];
+                    if (Math.abs(den.x - proj.x) <= proj.splashRadius) {
+                      if (damageEnemy(den, proj.damage * 0.85, '#fde047', 'rubber-duck-trebuchet', 'main', { knockback: proj.knockback, quackStun: Boolean(proj.quackStun) })) {
+                        state.enemies.splice(di, 1);
+                      }
+                    }
+                  }
+                } else if (proj.style === 'baguette-launcher' && proj.splashRadius > 0) {
+                  spawnParticles(proj.x, CONFIG.world.groundY - 4, '#f5c94c', 10, 'splinter', 1.0);
+                  spawnParticles(proj.x, CONFIG.world.groundY - 4, '#cfd6df', 5, 'smoke', 0.75);
+                  addShake(2.6);
+                  for (var bgi = state.enemies.length - 1; bgi >= 0; bgi--) {
+                    var bgen = state.enemies[bgi];
+                    if (Math.abs(bgen.x - proj.x) <= proj.splashRadius) {
+                      if (damageEnemy(bgen, proj.damage * 0.8, '#e5a95c', 'baguette-launcher', 'main', { knockback: proj.knockback, quackStun: Boolean(proj.quackStun) })) {
+                        state.enemies.splice(bgi, 1);
+                      }
+                    }
+                  }
+                } else if (proj.style === 'boulder' && proj.splashRadius > 0) {
                   spawnParticles(proj.x, CONFIG.world.groundY - 4, '#f97316', 16, 'spark', 1.2);
                   spawnParticles(proj.x, CONFIG.world.groundY - 4, '#cfd6df', 8, 'smoke', 0.85);
                   addShake(4.2);
@@ -6296,8 +7246,13 @@
           var mood = opts.mood || 'humble';
           var bob = (paused ? 0 : (Math.sin(t * 2.8) > 0.45 ? -1 : 0));
           var jump = opts.jump ? -2 : 0;
-          var cy = Math.round(y + bob + jump + (cringe > 0.35 ? 1 : 0));
-          var cx = Math.round(x);
+          var atkT = opts.kingAnimTimer || 0;
+          var atkType = opts.kingAnimType || '';
+          var atkActive = atkT > 0 && !paused;
+          var recoilX = (atkActive && atkType === 'baguette-launcher') ? -2 : (atkActive && atkType === 'honk-megaphone' ? -1 : 0);
+          var recoilY = (atkActive && atkType === 'chaos-bell') ? (Math.floor(t * 28) % 2 === 0 ? -1 : 0) : 0;
+          var cy = Math.round(y + bob + jump + recoilY + (cringe > 0.35 ? 1 : 0));
+          var cx = Math.round(x + recoilX);
 
           var outfitId = outfit && outfit.id ? outfit.id : 'none';
           var kingBaseSprite = getLoadedSprite('king', 'base');
@@ -6346,6 +7301,103 @@
           if (propSp) {
             var pyOff = (!paused && Math.sin(t * 3.4) > 0.5) ? -1 : 0;
             drawSprite(c, propSp.rows, propSp.pal, cx + propSp.ox, cy + propSp.oy + pyOff, false);
+          }
+
+          // Goofy pixel-art weapon attack animations on the Goose King
+          if (opts.equippedWeapon) {
+            var wType = atkActive ? atkType : opts.equippedWeapon;
+            var phase = Math.floor(t * 24) % 2;
+            var swing = atkActive ? (phase === 0 ? -2 : 2) : 0;
+            var wx = cx + 19;
+            var wy = cy + 12;
+
+            if (wType === 'butter-knife') {
+              // Goose frantically waves a silver butter knife + yellow butter pat
+              var ky = wy + (atkActive ? (phase === 0 ? -4 : 1) : 1);
+              pxRect(c, wx - 1, ky, 3, 2, PAL.ink);
+              pxRect(c, wx, ky, 2, 1, PAL.woodMid);
+              pxRect(c, wx + 2, ky - 1, 6, 3, PAL.ink);
+              pxRect(c, wx + 2, ky, 5, 1, '#e2e8f0');
+              pxRect(c, wx + 6, ky - 1, 1, 1, PAL.white);
+              if (atkActive) {
+                pxRect(c, wx + 8, ky - 2 + phase, 2, 2, '#fde047');
+              }
+            } else if (wType === 'honk-megaphone') {
+              // Tiny golden megaphone at the beak with expanding sound arc
+              var my = cy + (atkActive ? 4 : 7);
+              pxRect(c, wx, my, 4, 3, PAL.ink);
+              pxRect(c, wx + 1, my + 1, 2, 1, PAL.goldMid);
+              pxRect(c, wx + 3, my - 1, 4, 5, PAL.ink);
+              pxRect(c, wx + 4, my, 2, 3, PAL.goldLit);
+              if (atkActive) {
+                pxRect(c, wx + 8, my - 2, 1, 7, PAL.goldLit);
+                pxRect(c, wx + 10, my - 3 + phase, 1, 9, '#f5c94c');
+              }
+            } else if (wType === 'bread-slingshot') {
+              // Wooden Y-slingshot pulled back
+              pxRect(c, wx + 1, wy, 2, 6, PAL.ink);
+              pxRect(c, wx + 1, wy + 1, 1, 4, PAL.woodLit);
+              pxRect(c, wx - 1, wy - 2, 2, 3, PAL.woodMid);
+              pxRect(c, wx + 3, wy - 2, 2, 3, PAL.woodMid);
+              if (atkActive) {
+                pxRect(c, wx - 3, wy - 1, 5, 1, '#f5d08a');
+                pxRect(c, wx - 4, wy - 2, 3, 2, '#d99b52');
+              }
+            } else if (wType === 'chaos-bell') {
+              // Brass bell shaken violently above the goose's head
+              var bellX = cx + 13 + (atkActive ? swing : 0);
+              var bellY = cy - (atkActive ? 6 : 2);
+              pxRect(c, bellX, bellY, 6, 5, PAL.ink);
+              pxRect(c, bellX + 1, bellY + 1, 4, 3, PAL.goldMid);
+              pxRect(c, bellX + 2, bellY + 1, 2, 1, PAL.goldLit);
+              pxRect(c, bellX + 2, bellY + 4, 2, 2, PAL.goldDark);
+              if (atkActive) {
+                pxRect(c, bellX - 3, bellY + 1, 2, 1, '#fde047');
+                pxRect(c, bellX + 7, bellY + 1, 2, 1, '#fde047');
+              }
+            } else if (wType === 'baguette-launcher') {
+              // Chunky artillery tube / baguette barrel recoiling on balcony
+              var bx = wx - (atkActive ? 3 : 0);
+              pxRect(c, bx - 2, wy - 1, 12, 5, PAL.ink);
+              pxRect(c, bx - 1, wy, 10, 3, PAL.ironMid);
+              pxRect(c, bx + 4, wy, 5, 3, '#e5a95c');
+              pxRect(c, bx + 5, wy, 3, 1, '#fde68a');
+              if (atkActive) {
+                pxRect(c, bx + 10, wy - 1, 3, 5, PAL.flame);
+                pxRect(c, bx + 11, wy, 2, 3, PAL.goldLit);
+              }
+            } else if (wType === 'plunger-crossbow') {
+              // Wooden crossbow loaded with red rubber plunger
+              pxRect(c, wx - 1, wy, 9, 3, PAL.ink);
+              pxRect(c, wx, wy + 1, 7, 1, PAL.woodLit);
+              pxRect(c, wx + 4, wy - 3, 2, 9, PAL.woodMid);
+              if (!atkActive || phase === 0) {
+                pxRect(c, wx + 7, wy - 1, 3, 5, PAL.ink);
+                pxRect(c, wx + 8, wy, 2, 3, '#e05a4f');
+              }
+            } else if (wType === 'rubber-duck-trebuchet') {
+              // Mini trebuchet arm swinging up with yellow rubber duck
+              var armY = atkActive ? (cy + 1) : (cy + 7);
+              pxRect(c, cx - 2, cy + 12, 4, 7, PAL.ink);
+              pxRect(c, cx - 1, cy + 13, 2, 5, PAL.woodMid);
+              pxRect(c, cx - 1, armY, 2, 12 - (armY - cy), PAL.woodLit);
+              pxRect(c, cx - 2, armY - 3, 5, 4, PAL.ink);
+              pxRect(c, cx - 1, armY - 2, 3, 2, '#fde047');
+              pxRect(c, cx + 2, armY - 1, 2, 1, '#f97316');
+            } else if (wType === 'royal-rake') {
+              // Sweeping garden rake with chaotic green/gold glint
+              var ry = wy + (atkActive ? (phase === 0 ? -4 : 2) : 0);
+              pxRect(c, wx - 1, ry, 9, 2, PAL.ink);
+              pxRect(c, wx, ry, 7, 1, PAL.woodLit);
+              pxRect(c, wx + 7, ry - 3, 3, 8, PAL.ink);
+              pxRect(c, wx + 8, ry - 2, 1, 6, PAL.stoneHi);
+              pxRect(c, wx + 9, ry - 2, 1, 1, PAL.white);
+              pxRect(c, wx + 9, ry, 1, 1, PAL.white);
+              pxRect(c, wx + 9, ry + 2, 1, 1, PAL.white);
+              if (atkActive) {
+                pxRect(c, wx + 10, ry - 3 + phase, 2, 2, '#4ade80');
+              }
+            }
           }
         }
 
@@ -6560,7 +7612,10 @@
             happy: anim.waveClearTimer > 0 || anim.bounce > 0.2,
             jump: anim.bounce > 0.25,
             mood: mood,
-            secondCrown: hasTreasury('second-crown')
+            secondCrown: hasTreasury('second-crown'),
+            equippedWeapon: state.equippedKingWeapon,
+            kingAnimTimer: anim.kingAnimTimer,
+            kingAnimType: anim.kingAnimType
           });
         }
 
@@ -6666,35 +7721,6 @@
                 pxRect(c, gx, gy - 14, 1, 14, PAL.ironLit);
               }
             }
-          }
-
-          // Mounted weapon sprite on front gatehouse ledge
-          var wp = CONFIG.weapons[state.weaponLevel];
-          var rec = anim.weaponRecoil > 0.25 ? -2 : 0;
-          var wx = frontX + frontW - 2 + rec;
-          var wy = topY + 7;
-          if (wp.style === 'stone') {
-            pxRect(c, wx - 4, wy, 2, 7, PAL.woodLit);
-            pxRect(c, wx - 6, wy - 2, 6, 2, PAL.woodLit);
-          } else if (wp.style === 'bolt') {
-            pxRect(c, wx - 8, wy + 2, 9, 2, PAL.ink);
-            pxRect(c, wx - 7, wy + 2, 8, 1, PAL.woodLit);
-            pxRect(c, wx - 2, wy - 2, 2, 9, wp.color);
-          } else if (wp.style === 'spear') {
-            pxRect(c, wx - 10, wy + 1, 12, 3, PAL.ink);
-            pxRect(c, wx - 9, wy + 2, 10, 1, wp.color);
-            pxRect(c, wx + 1, wy - 1, 2, 7, PAL.white);
-          } else if (wp.style === 'cannon') {
-            pxRect(c, wx - 10, wy, 12, 6, PAL.ink);
-            pxRect(c, wx - 9, wy + 1, 10, 4, PAL.ironMid);
-            pxRect(c, wx - 9, wy + 1, 2, 4, PAL.goldMid);
-            pxRect(c, wx - 6, wy + 5, 5, 4, PAL.woodDark);
-          } else if (wp.style === 'arcane') {
-            pxRect(c, wx - 4, wy - 3, 5, 10, PAL.ink);
-            pxRect(c, wx - 3, wy - 2, 3, 8, '#5b3f8c');
-            var glow = Math.floor(anim.time * 6) % 2;
-            pxRect(c, wx - 3 - glow, wy - 6, 4 + glow, 4, PAL.purple);
-            pxRect(c, wx - 2, wy - 5, 2, 2, PAL.white);
           }
 
           // Spite Spikes: tiny iron/silver spikes protruding from front wall
@@ -6841,10 +7867,13 @@
               pxRect(c, badgeX, badgeY, 1, 1, PAL.goldLit);
             }
 
-            // Plunger Arrows debuff cue: tiny pixel plunger stuck on enemy
+            // Plunger debuff cue: red rubber plunger stuck visibly on enemy's head
             if (mob.plungerTimer > 0) {
-              pxRect(c, ex - 2, ey + 1, 2, 2, PAL.red);
-              pxRect(c, ex - 4, ey + 1, 2, 1, PAL.woodLit);
+              var headMidX = ex + Math.floor(rows[0].length / 2);
+              pxRect(c, headMidX - 2, ey - 2, 4, 3, PAL.ink);
+              pxRect(c, headMidX - 1, ey - 1, 2, 2, '#e05a4f');
+              pxRect(c, headMidX - 1, ey - 5, 2, 3, PAL.ink);
+              pxRect(c, headMidX, ey - 5, 1, 3, PAL.woodLit);
             }
 
             // Royal Heckling stun cue: tiny flashing star above enemy
@@ -7251,7 +8280,88 @@
               }
             }
 
-            if (proj.style === 'spoon') {
+            if (proj.style === 'butter-knife') {
+              // Spinning silver butter knife slash + butter pat glint
+              var kf = Math.floor(proj.spin || 0) % 2;
+              if (kf === 0) {
+                pxRect(pxCtx, px - 3, py - 1, 7, 3, PAL.ink);
+                pxRect(pxCtx, px - 2, py, 2, 1, PAL.woodMid);
+                pxRect(pxCtx, px, py, 3, 1, '#e2e8f0');
+                pxRect(pxCtx, px + 2, py - 1, 1, 1, PAL.white);
+              } else {
+                pxRect(pxCtx, px - 1, py - 3, 3, 7, PAL.ink);
+                pxRect(pxCtx, px, py - 2, 1, 2, PAL.woodMid);
+                pxRect(pxCtx, px, py, 1, 3, '#e2e8f0');
+              }
+              pxRect(pxCtx, px - dirX * 2, py + 1, 1, 1, '#fde047');
+            } else if (proj.style === 'honk-megaphone') {
+              // Expanding concentric golden sound rings
+              var rGrow = Math.min(4, Math.floor((proj.spin || 0) * 0.45));
+              var r1 = 2 + rGrow;
+              pxRect(pxCtx, px + 1, py - r1, 1, r1 * 2 + 1, PAL.goldLit);
+              pxRect(pxCtx, px - 1, py - Math.max(1, r1 - 1), 1, Math.max(3, r1 * 2 - 1), PAL.goldMid);
+              pxRect(pxCtx, px - 3, py - Math.max(1, r1 - 2), 1, Math.max(1, r1 * 2 - 3), PAL.amber);
+            } else if (proj.style === 'bread-slingshot') {
+              // Tumbling pixel bread loaf
+              var bf = Math.floor(proj.spin || 0) % 2;
+              if (bf === 0) {
+                pxRect(pxCtx, px - 3, py - 2, 6, 4, PAL.ink);
+                pxRect(pxCtx, px - 2, py - 1, 4, 2, '#d99b52');
+                pxRect(pxCtx, px - 1, py - 1, 2, 1, '#fde68a');
+              } else {
+                pxRect(pxCtx, px - 2, py - 3, 4, 6, PAL.ink);
+                pxRect(pxCtx, px - 1, py - 2, 2, 4, '#d99b52');
+                pxRect(pxCtx, px - 1, py - 1, 1, 2, '#fde68a');
+              }
+            } else if (proj.style === 'chaos-bell') {
+              // Drifting pixel music note
+              pxRect(pxCtx, px - 2, py, 3, 3, PAL.ink);
+              pxRect(pxCtx, px - 1, py + 1, 2, 1, PAL.goldLit);
+              pxRect(pxCtx, px + 1, py - 3, 1, 5, PAL.goldMid);
+              pxRect(pxCtx, px + 2, py - 3, 2, 2, '#fde047');
+            } else if (proj.style === 'baguette-launcher') {
+              // Long flying pixel baguette
+              pxRect(pxCtx, px - 5, py - 2, 10, 4, PAL.ink);
+              pxRect(pxCtx, px - 4, py - 1, 8, 2, '#d99b52');
+              pxRect(pxCtx, px - 3, py - 1, 2, 1, '#fde68a');
+              pxRect(pxCtx, px, py - 1, 2, 1, '#fde68a');
+              pxRect(pxCtx, px + 3, py - 1, 1, 1, '#92400e');
+            } else if (proj.style === 'plunger-crossbow') {
+              // Red rubber plunger with wooden handle
+              pxRect(pxCtx, px - 4, py - 1, 5, 2, PAL.ink);
+              pxRect(pxCtx, px - 3, py, 4, 1, PAL.woodLit);
+              pxRect(pxCtx, px + 1, py - 2, 3, 5, PAL.ink);
+              pxRect(pxCtx, px + 2, py - 1, 2, 3, '#e05a4f');
+              pxRect(pxCtx, px + 2, py - 1, 1, 1, '#fca5a5');
+            } else if (proj.style === 'rubber-duck-trebuchet') {
+              // Chunky bright yellow pixel rubber duck spinning end-over-end
+              var df = Math.floor(proj.spin || 0) % 2;
+              pxRect(pxCtx, px - 3, py - 2, 6, 5, PAL.ink);
+              pxRect(pxCtx, px - 2, py - 1, 4, 3, '#fde047');
+              if (df === 0) {
+                pxRect(pxCtx, px + 2, py - 1, 2, 2, '#f97316');
+                pxRect(pxCtx, px + 1, py - 1, 1, 1, PAL.ink);
+              } else {
+                pxRect(pxCtx, px - 4, py, 2, 2, '#f97316');
+                pxRect(pxCtx, px - 1, py + 1, 1, 1, PAL.ink);
+              }
+            } else if (proj.style === 'royal-rake') {
+              // Spinning garden rake
+              var rf = Math.floor(proj.spin || 0) % 2;
+              if (rf === 0) {
+                pxRect(pxCtx, px - 4, py - 1, 7, 2, PAL.ink);
+                pxRect(pxCtx, px - 3, py, 5, 1, PAL.woodLit);
+                pxRect(pxCtx, px + 2, py - 3, 3, 7, PAL.ink);
+                pxRect(pxCtx, px + 3, py - 2, 1, 5, PAL.stoneHi);
+                pxRect(pxCtx, px + 4, py - 2, 1, 1, '#6ee787');
+                pxRect(pxCtx, px + 4, py + 2, 1, 1, '#6ee787');
+              } else {
+                pxRect(pxCtx, px - 1, py - 4, 2, 7, PAL.ink);
+                pxRect(pxCtx, px, py - 3, 1, 5, PAL.woodLit);
+                pxRect(pxCtx, px - 3, py + 2, 7, 3, PAL.ink);
+                pxRect(pxCtx, px - 2, py + 3, 5, 1, PAL.stoneHi);
+              }
+            } else if (proj.style === 'spoon') {
               var sf = Math.floor(proj.spin || 0) % 2;
               if (sf === 0) {
                 pxRect(pxCtx, px - 2, py, 4, 1, PAL.white);
@@ -7758,11 +8868,22 @@
               wardBits += (state.ownedItems[slot].indexOf(list[wi].id) === -1 && state.gold >= list[wi].cost) ? '1' : '0';
             }
           }
+          var kingWeaponSnap = [];
+          var kingWeaponBits = '';
+          for (var kwi = 0; kwi < CONFIG.kingArsenal.length; kwi++) {
+            var kw = CONFIG.kingArsenal[kwi];
+            var kwLvl = getKingWeaponLevel(kw.id);
+            var kwCost = getKingWeaponNextCost(kw.id);
+            kingWeaponSnap.push(kwLvl);
+            kingWeaponBits += (kwCost !== null && state.gold >= kwCost) ? '1' : '0';
+          }
           var talentKey = Object.keys(state.talents || {}).sort().join(',');
+          var kingTalentKey = Object.keys(state.kingTalents || {}).sort().join(',');
           var treasuryKey = Object.keys(state.treasury || {}).sort().join(',');
           return [
-            activeShopTab, selectedTowerSlot, activeTalentTree, selectedTalentId,
-            state.weaponLevel, state.wallLevel,
+            activeShopTab, selectedTowerSlot, selectedKingWeapon, arsenalSubTab,
+            activeTalentTree, selectedTalentId,
+            state.equippedKingWeapon, kingWeaponSnap.join(','), kingWeaponBits, state.wallLevel,
             slotSnap.join(','), towerBuildBits, towerUpgBits,
             activeShopTab === 'defenses' ? rep.missing : 0,
             activeShopTab === 'defenses' ? rep.cost : 0,
@@ -7770,7 +8891,7 @@
             state.ownedItems.head.length, state.ownedItems.outfit.length,
             state.ownedItems.face.length, state.ownedItems.prop.length,
             state.equipped.head, state.equipped.outfit, state.equipped.face, state.equipped.prop,
-            talentKey, treasuryKey, treeUnlockBits, upgBits, talBits, trBits, wardBits
+            talentKey, kingTalentKey, treasuryKey, treeUnlockBits, upgBits, talBits, trBits, wardBits
           ].join('|');
         }
 
@@ -7869,7 +8990,6 @@
 
         function getTalentSpriteEntry(talentId) {
           switch (talentId) {
-            case 'royal-heckling': return getLoadedSpriteEntry('king', 'base');
             case 'panic-volley': return getLoadedTowerSpriteEntry('archer', 4);
             case 'chunky-gravy': return getLoadedTowerSpriteEntry('tar', 2);
             case 'boiling-oil-surplus': return getLoadedTowerSpriteEntry('tar', 4);
@@ -7897,48 +9017,81 @@
 
           var mappedEntry = getTalentSpriteEntry(talentId);
           if (mappedEntry) {
-            if (talentId === 'royal-heckling') {
-              drawSpriteFitted(tc, mappedEntry, 0, 2, 18, 22);
-              // Tiny pixel speech-bubble accent
-              p(14, 1, 9, 7, PAL.ink);
-              p(15, 2, 7, 5, '#fef3c7');
-              p(14, 7, 3, 2, PAL.ink);
-              p(15, 7, 1, 1, '#fef3c7');
-              p(18, 3, 1, 2, PAL.red);
-              p(18, 6, 1, 1, PAL.red);
-            } else {
-              drawSpriteFitted(tc, mappedEntry, 0, 0, cv.width, cv.height);
-            }
+            drawSpriteFitted(tc, mappedEntry, 0, 0, cv.width, cv.height);
             return cv;
           }
 
           switch (talentId) {
+            case 'fast-flapping':
+              // Flapping white wing + golden speed lines
+              p(3, 6, 4, 2, PAL.goldLit); p(2, 11, 5, 2, PAL.goldMid); p(4, 16, 4, 2, PAL.goldLit);
+              p(9, 5, 11, 13, PAL.ink); p(10, 6, 9, 11, '#f4f6fa');
+              p(11, 7, 7, 3, '#e2e8f0'); p(12, 11, 6, 2, '#cbd5e1'); p(13, 14, 5, 2, '#cbd5e1');
+              break;
+            case 'extra-honk':
+              // Golden megaphone burst
+              p(3, 10, 5, 5, PAL.ink); p(4, 11, 3, 3, PAL.goldMid);
+              p(7, 7, 8, 11, PAL.ink); p(8, 8, 6, 9, PAL.goldLit);
+              p(16, 6, 2, 13, PAL.flame); p(19, 4, 2, 17, PAL.goldMid);
+              break;
             case 'pocket-gravel':
-              p(4, 12, 6, 5, PAL.ink); p(5, 13, 4, 3, PAL.stoneMid); p(5, 13, 2, 1, PAL.stoneLit);
-              p(11, 6, 6, 5, PAL.ink); p(12, 7, 4, 3, PAL.stoneLit); p(12, 7, 2, 1, PAL.white);
-              p(13, 14, 6, 5, PAL.ink); p(14, 15, 4, 3, PAL.stoneDark); p(14, 15, 2, 1, PAL.stoneMid);
+              // Speeding pebbles with motion streaks
+              p(3, 8, 5, 2, '#7dd3fc'); p(9, 6, 6, 5, PAL.ink); p(10, 7, 4, 3, PAL.stoneLit);
+              p(2, 14, 6, 2, '#7dd3fc'); p(10, 12, 6, 5, PAL.ink); p(11, 13, 4, 3, PAL.stoneMid);
+              p(15, 9, 6, 5, PAL.ink); p(16, 10, 4, 3, PAL.white);
               break;
-            case 'heavy-rock':
-              p(5, 6, 14, 13, PAL.ink); p(6, 7, 12, 11, PAL.stoneMid);
-              p(7, 8, 5, 4, PAL.stoneLit); p(12, 13, 5, 4, PAL.stoneDark);
-              p(8, 12, 3, 2, PAL.ink);
+            case 'aggressive-waddle':
+              // Angry orange goose feet stomping fast
+              p(4, 14, 7, 6, PAL.ink); p(5, 15, 5, 4, '#f97316'); p(6, 16, 3, 2, '#fdba74');
+              p(13, 10, 7, 6, PAL.ink); p(14, 11, 5, 4, '#f97316'); p(15, 12, 3, 2, '#fdba74');
+              p(5, 5, 3, 6, PAL.goldLit); p(15, 3, 3, 5, PAL.goldLit);
               break;
-            case 'yeet-cutlery':
-              p(4, 15, 10, 4, PAL.ink); p(5, 16, 8, 2, PAL.stoneHi);
-              p(12, 6, 8, 9, PAL.ink); p(13, 7, 6, 7, '#e2e8f0'); p(14, 8, 3, 2, PAL.white);
-              p(9, 13, 5, 4, PAL.ink); p(10, 14, 3, 2, '#cbd5e1');
+            case 'crumb-crit':
+              // Explosive golden crit star
+              p(10, 2, 4, 20, PAL.goldMid); p(2, 10, 20, 4, PAL.goldMid);
+              p(6, 6, 12, 12, PAL.ink); p(7, 7, 10, 10, PAL.flame);
+              p(9, 9, 6, 6, PAL.goldLit); p(11, 11, 2, 2, PAL.white);
               break;
-            case 'royal-heckling':
-              p(3, 5, 18, 11, PAL.ink); p(4, 6, 16, 9, '#fef3c7');
-              p(7, 15, 4, 4, PAL.ink); p(8, 15, 2, 3, '#fef3c7');
-              p(7, 8, 2, 5, PAL.red); p(11, 8, 2, 3, PAL.red); p(11, 12, 2, 1, PAL.red);
-              p(15, 8, 2, 5, PAL.red);
+            case 'bread-fund':
+              // Golden loaf + coin
+              p(3, 10, 13, 9, PAL.ink); p(4, 11, 11, 7, '#d99b52'); p(5, 12, 9, 2, '#fde68a');
+              p(13, 4, 8, 8, PAL.ink); p(14, 5, 6, 6, PAL.goldMid); p(15, 6, 4, 4, PAL.goldLit);
               break;
-            case 'trebuchet-layaway':
-              p(4, 17, 16, 3, PAL.ink); p(5, 18, 14, 1, PAL.woodMid);
-              p(7, 11, 3, 7, PAL.ink); p(8, 12, 1, 5, PAL.woodLit);
-              p(6, 8, 12, 3, PAL.ink); p(7, 9, 10, 1, PAL.woodLit);
-              p(14, 4, 6, 6, PAL.ink); p(15, 5, 4, 4, PAL.flame); p(16, 6, 2, 2, PAL.goldLit);
+            case 'feather-fury':
+              // Flaming goose feather
+              p(6, 16, 4, 5, PAL.ink); p(7, 17, 2, 3, '#e2e8f0');
+              p(8, 5, 10, 13, PAL.ink); p(9, 6, 8, 11, PAL.flame);
+              p(10, 7, 5, 8, PAL.goldLit); p(11, 8, 2, 5, PAL.white);
+              break;
+            case 'royal-anger':
+              // Furious glowing eyes + crown
+              p(4, 4, 16, 6, PAL.ink); p(5, 5, 14, 4, PAL.goldMid); p(6, 6, 12, 2, PAL.goldLit);
+              p(4, 12, 7, 5, PAL.ink); p(5, 13, 5, 3, PAL.red); p(6, 14, 2, 1, PAL.goldLit);
+              p(13, 12, 7, 5, PAL.ink); p(14, 13, 5, 3, PAL.red); p(15, 14, 2, 1, PAL.goldLit);
+              break;
+            case 'quack-stun':
+              // Dizzy stun stars + spiral
+              p(5, 5, 5, 5, PAL.goldLit); p(14, 4, 5, 5, PAL.goldMid);
+              p(7, 12, 10, 8, PAL.ink); p(8, 13, 8, 6, '#38bdf8');
+              p(10, 15, 4, 2, PAL.white);
+              break;
+            case 'max-honk':
+              // Triple sonic lightning rings
+              p(3, 8, 4, 8, PAL.goldMid); p(8, 5, 4, 14, PAL.goldLit);
+              p(13, 3, 4, 18, PAL.flame); p(18, 6, 3, 12, PAL.white);
+              break;
+            case 'apocalyptic-bread':
+              // Flaming dark-crust mega-loaf
+              p(3, 8, 18, 12, PAL.ink); p(4, 9, 16, 10, '#92400e');
+              p(5, 10, 14, 4, '#d97706'); p(6, 11, 4, 2, '#fde68a'); p(12, 11, 4, 2, '#fde68a');
+              p(6, 3, 4, 6, PAL.flame); p(13, 2, 5, 7, PAL.goldLit);
+              break;
+            case 'peace-never-option':
+              // Crowned goose silhouette with crossed golden glint
+              p(5, 3, 14, 6, PAL.ink); p(6, 4, 12, 4, PAL.goldMid); p(7, 4, 10, 2, PAL.goldLit);
+              p(6, 9, 12, 12, PAL.ink); p(7, 10, 10, 10, '#f4f6fa');
+              p(14, 12, 6, 4, PAL.ink); p(15, 13, 4, 2, '#f97316');
+              p(11, 11, 2, 2, PAL.red);
               break;
             case 'caffeinated-archers':
               // Coffee mug with steam
@@ -8111,6 +9264,400 @@
           return cv;
         }
 
+        function makeKingWeaponIcon(weaponId) {
+          var cv = document.createElement('canvas');
+          cv.width = 24;
+          cv.height = 24;
+          var tc = cv.getContext('2d');
+          tc.imageSmoothingEnabled = false;
+          var p = function (x, y, w, h, col) { pxRect(tc, x, y, w, h, col); };
+
+          switch (weaponId) {
+            case 'butter-knife':
+              p(3, 14, 7, 5, PAL.ink); p(4, 15, 5, 3, PAL.woodMid); p(5, 15, 3, 1, PAL.woodLit);
+              p(9, 9, 12, 7, PAL.ink); p(10, 10, 10, 5, '#cbd5e1'); p(11, 10, 8, 2, PAL.white);
+              p(14, 4, 5, 4, PAL.ink); p(15, 5, 3, 2, '#fde047');
+              break;
+            case 'honk-megaphone':
+              p(3, 10, 5, 5, PAL.ink); p(4, 11, 3, 3, PAL.goldDark);
+              p(7, 7, 9, 11, PAL.ink); p(8, 8, 7, 9, PAL.goldMid); p(9, 9, 5, 3, PAL.goldLit);
+              p(7, 17, 3, 4, PAL.ink); p(8, 17, 1, 3, PAL.woodMid);
+              p(17, 6, 2, 12, PAL.goldLit); p(20, 4, 2, 16, PAL.amber);
+              break;
+            case 'bread-slingshot':
+              p(9, 12, 5, 10, PAL.ink); p(10, 13, 3, 8, PAL.woodMid);
+              p(5, 5, 4, 9, PAL.ink); p(6, 6, 2, 7, PAL.woodLit);
+              p(14, 5, 4, 9, PAL.ink); p(15, 6, 2, 7, PAL.woodLit);
+              p(8, 4, 7, 5, PAL.ink); p(9, 5, 5, 3, '#d99b52'); p(10, 5, 3, 1, '#fde68a');
+              break;
+            case 'chaos-bell':
+              p(9, 3, 6, 4, PAL.ink); p(10, 4, 4, 2, PAL.woodMid);
+              p(6, 6, 12, 11, PAL.ink); p(7, 7, 10, 9, PAL.goldMid); p(8, 8, 4, 6, PAL.goldLit);
+              p(4, 15, 16, 4, PAL.ink); p(5, 16, 14, 2, PAL.goldLit);
+              p(10, 18, 4, 3, PAL.ink); p(11, 18, 2, 2, PAL.goldDark);
+              break;
+            case 'baguette-launcher':
+              p(2, 10, 18, 8, PAL.ink); p(3, 11, 16, 6, '#d99b52'); p(4, 11, 14, 2, '#fde68a');
+              p(6, 12, 2, 3, '#92400e'); p(11, 12, 2, 3, '#92400e'); p(16, 12, 2, 3, '#92400e');
+              p(19, 8, 4, 10, PAL.flame); p(20, 10, 2, 6, PAL.goldLit);
+              break;
+            case 'plunger-crossbow':
+              p(3, 10, 12, 4, PAL.ink); p(4, 11, 10, 2, PAL.woodLit);
+              p(9, 4, 3, 16, PAL.ink); p(10, 5, 1, 14, PAL.woodMid);
+              p(14, 6, 7, 12, PAL.ink); p(15, 7, 5, 10, '#e05a4f'); p(16, 8, 2, 4, '#fca5a5');
+              break;
+            case 'rubber-duck-trebuchet':
+              p(5, 10, 13, 10, PAL.ink); p(6, 11, 11, 8, '#fde047'); p(7, 12, 6, 3, '#fef08a');
+              p(10, 4, 9, 8, PAL.ink); p(11, 5, 7, 6, '#fde047');
+              p(17, 7, 5, 4, PAL.ink); p(18, 8, 3, 2, '#f97316');
+              p(15, 6, 2, 2, PAL.ink);
+              break;
+            case 'royal-rake':
+              p(2, 11, 14, 4, PAL.ink); p(3, 12, 12, 2, PAL.woodLit);
+              p(14, 4, 4, 16, PAL.ink); p(15, 5, 2, 14, PAL.stoneHi);
+              p(17, 4, 4, 3, PAL.ink); p(18, 5, 2, 1, '#6ee787');
+              p(17, 10, 4, 4, PAL.ink); p(18, 11, 2, 2, '#6ee787');
+              p(17, 17, 4, 3, PAL.ink); p(18, 18, 2, 1, '#6ee787');
+              break;
+            default:
+              p(6, 6, 12, 12, PAL.goldMid);
+              break;
+          }
+          return cv;
+        }
+
+        function buildKingTalentTreeElement(onNodeClick, selectedIdForHighlight) {
+          var treeEl = document.createElement('div');
+          treeEl.className = 'ptk-king-tree';
+
+          var tiers = [
+            { num: 1, label: 'TIER 1', cols: 3 },
+            { num: 2, label: 'TIER 2', cols: 3 },
+            { num: 3, label: 'TIER 3', cols: 3 },
+            { num: 4, label: 'TIER 4', cols: 2 },
+            { num: 5, label: 'CAPSTONE', cols: 1 }
+          ];
+
+          var tierOwned = {};
+          for (var ti = 1; ti <= 5; ti++) {
+            tierOwned[ti] = KING_TALENTS.some(function (kt) { return kt.tier === ti && hasKingTalent(kt.id); });
+          }
+
+          tiers.forEach(function (tierMeta, idx) {
+            if (idx > 0) {
+              var conn = document.createElement('div');
+              conn.className = 'ptk-vconn'
+                + (tierMeta.cols === 1 ? ' is-single' : '')
+                + (tierOwned[tierMeta.num - 1] ? ' is-unlocked' : '');
+              treeEl.appendChild(conn);
+            }
+
+            var block = document.createElement('div');
+            block.className = 'ptk-ktier-block';
+
+            var lbl = document.createElement('div');
+            lbl.className = 'ptk-ktier-label';
+            lbl.textContent = tierMeta.label;
+            block.appendChild(lbl);
+
+            var row = document.createElement('div');
+            row.className = 'ptk-ktier-row cols-' + tierMeta.cols;
+
+            var tierNodes = KING_TALENTS.filter(function (kt) { return kt.tier === tierMeta.num; });
+            tierNodes.forEach(function (kt) {
+              var owned = hasKingTalent(kt.id);
+              var unlocked = isTalentUnlocked(kt);
+              var canAfford = state.gold >= kt.cost;
+              var affordable = !owned && unlocked && canAfford && !state.gameOver;
+              var unaffordable = !owned && unlocked && !canAfford;
+
+              var btn = document.createElement('button');
+              btn.type = 'button';
+              btn.className = 'ptk-ktalent-node'
+                + (owned ? ' is-owned' : (!unlocked ? ' is-locked' : (affordable ? ' is-affordable' : (unaffordable ? ' is-unaffordable' : ''))))
+                + (selectedIdForHighlight && selectedIdForHighlight === kt.id ? ' is-selected' : '');
+              btn.title = kt.name + ' (' + formatGold(kt.cost) + '): ' + kt.effect + ' "' + kt.flavor + '"';
+
+              var iconBox = document.createElement('div');
+              iconBox.className = 'ptk-ktalent-node-icon';
+              iconBox.appendChild(makeTalentIcon(kt.id));
+              btn.appendChild(iconBox);
+
+              var nameEl = document.createElement('span');
+              nameEl.className = 'ptk-ktalent-node-name';
+              nameEl.textContent = kt.name;
+              btn.appendChild(nameEl);
+
+              var statEl = document.createElement('span');
+              statEl.className = 'ptk-ktalent-node-stat';
+              statEl.textContent = kt.shortStat || '';
+              btn.appendChild(statEl);
+
+              var costEl = document.createElement('span');
+              costEl.className = 'ptk-ktalent-node-cost';
+              costEl.textContent = owned ? 'Owned' : (!unlocked ? 'Locked' : formatGold(kt.cost));
+              btn.appendChild(costEl);
+
+              if (owned) {
+                var badge = document.createElement('span');
+                badge.className = 'ptk-ktalent-node-badge';
+                badge.textContent = '\u2713';
+                btn.appendChild(badge);
+              }
+
+              btn.addEventListener('click', function () { onNodeClick(kt); });
+              row.appendChild(btn);
+            });
+
+            block.appendChild(row);
+            treeEl.appendChild(block);
+          });
+
+          return treeEl;
+        }
+
+        function renderArsenalTab() {
+          if (!KING_WEAPON_BY_ID[selectedKingWeapon]) {
+            selectedKingWeapon = state.equippedKingWeapon || 'butter-knife';
+          }
+
+          var shell = document.createElement('div');
+          shell.className = 'ptk-arsenal-shell';
+
+          // Mobile sub-tabs (Weapons Arsenal | Talent Tree)
+          var subtabs = document.createElement('div');
+          subtabs.className = 'ptk-arsenal-subtabs';
+
+          var subWeaponsBtn = document.createElement('button');
+          subWeaponsBtn.type = 'button';
+          subWeaponsBtn.className = 'ptk-arsenal-subtab' + (arsenalSubTab === 'weapons' ? ' is-active' : '');
+          subWeaponsBtn.textContent = 'Weapons Arsenal';
+          subWeaponsBtn.addEventListener('click', function () { arsenalSubTab = 'weapons'; renderShop(true); });
+
+          var subTreeBtn = document.createElement('button');
+          subTreeBtn.type = 'button';
+          subTreeBtn.className = 'ptk-arsenal-subtab' + (arsenalSubTab === 'talents' ? ' is-active' : '');
+          subTreeBtn.textContent = "King's Talent Tree";
+          subTreeBtn.addEventListener('click', function () { arsenalSubTab = 'talents'; renderShop(true); });
+
+          subtabs.appendChild(subWeaponsBtn);
+          subtabs.appendChild(subTreeBtn);
+          shell.appendChild(subtabs);
+
+          var split = document.createElement('div');
+          split.className = 'ptk-arsenal-split';
+
+          // Left Panel — Weapons Arsenal (2x4 grid)
+          var leftPanel = document.createElement('div');
+          leftPanel.className = 'ptk-arsenal-panel' + (arsenalSubTab !== 'weapons' ? ' is-mobile-hidden' : '');
+
+          var unlockedCount = 0;
+          CONFIG.kingArsenal.forEach(function (w) { if (getKingWeaponLevel(w.id) >= 1) unlockedCount++; });
+
+          var leftHead = document.createElement('div');
+          leftHead.className = 'ptk-arsenal-panel-head';
+          var leftTitle = document.createElement('span');
+          leftTitle.className = 'ptk-arsenal-panel-title';
+          leftTitle.textContent = 'Weapons Arsenal';
+          var leftSub = document.createElement('span');
+          leftSub.className = 'ptk-arsenal-panel-sub';
+          leftSub.textContent = unlockedCount + '/' + CONFIG.kingArsenal.length + ' Unlocked';
+          leftHead.appendChild(leftTitle);
+          leftHead.appendChild(leftSub);
+          leftPanel.appendChild(leftHead);
+
+          var grid = document.createElement('div');
+          grid.className = 'ptk-arsenal-grid';
+
+          CONFIG.kingArsenal.forEach(function (weapon) {
+            var lvl = getKingWeaponLevel(weapon.id);
+            var isUnlocked = lvl >= 1;
+            var isEquipped = state.equippedKingWeapon === weapon.id;
+            var isSelected = selectedKingWeapon === weapon.id;
+            var canAffordUnlock = !isUnlocked && state.gold >= weapon.unlockCost;
+
+            var card = document.createElement('button');
+            card.type = 'button';
+            card.className = 'ptk-weapon-card'
+              + (!isUnlocked ? (canAffordUnlock ? ' is-affordable-lock' : ' is-locked') : '')
+              + (isEquipped ? ' is-equipped' : '')
+              + (isSelected ? ' is-selected' : '');
+
+            var iconWrap = document.createElement('div');
+            iconWrap.className = 'ptk-weapon-icon';
+            iconWrap.appendChild(makeKingWeaponIcon(weapon.id));
+            card.appendChild(iconWrap);
+
+            var meta = document.createElement('div');
+            meta.className = 'ptk-weapon-meta';
+
+            var nameEl = document.createElement('span');
+            nameEl.className = 'ptk-weapon-name';
+            nameEl.textContent = weapon.name;
+            meta.appendChild(nameEl);
+
+            var tagEl = document.createElement('span');
+            tagEl.className = 'ptk-weapon-tag';
+            tagEl.textContent = weapon.animTag;
+            meta.appendChild(tagEl);
+
+            var badges = document.createElement('div');
+            badges.className = 'ptk-weapon-badges';
+            if (!isUnlocked) {
+              var lockB = document.createElement('span');
+              lockB.className = 'ptk-weapon-badge is-cost';
+              lockB.textContent = '\uD83D\uDD12 ' + formatGold(weapon.unlockCost);
+              badges.appendChild(lockB);
+            } else {
+              var lvlB = document.createElement('span');
+              lvlB.className = 'ptk-weapon-badge is-lvl';
+              lvlB.textContent = 'Lv' + lvl + (lvl >= CONFIG.kingWeaponScaling.maxLevel ? ' MAX' : '');
+              badges.appendChild(lvlB);
+              if (isEquipped) {
+                var eqB = document.createElement('span');
+                eqB.className = 'ptk-weapon-badge is-eq';
+                eqB.textContent = 'Equipped';
+                badges.appendChild(eqB);
+              }
+            }
+            meta.appendChild(badges);
+            card.appendChild(meta);
+
+            card.addEventListener('click', function () {
+              selectedKingWeapon = weapon.id;
+              renderShop(true);
+            });
+            grid.appendChild(card);
+          });
+
+          leftPanel.appendChild(grid);
+          split.appendChild(leftPanel);
+
+          // Right Panel — King's Talent Tree (5-tier vertical flow)
+          var rightPanel = document.createElement('div');
+          rightPanel.className = 'ptk-arsenal-panel' + (arsenalSubTab !== 'talents' ? ' is-mobile-hidden' : '');
+
+          var ktOwned = countOwnedTalents('arsenal');
+          var ktRefund = getKingTalentRefundTotal();
+
+          var rightHead = document.createElement('div');
+          rightHead.className = 'ptk-arsenal-panel-head';
+          var rightTitle = document.createElement('span');
+          rightTitle.className = 'ptk-arsenal-panel-title';
+          rightTitle.textContent = "King's Talent Tree (" + ktOwned + '/' + KING_TALENTS.length + ')';
+
+          var pardonBtn = document.createElement('button');
+          pardonBtn.type = 'button';
+          pardonBtn.className = 'ptk-btn ptk-talent-respec-btn';
+          pardonBtn.textContent = ktRefund > 0 ? 'Royal Pardon (+' + formatGold(ktRefund) + ')' : 'Royal Pardon';
+          pardonBtn.title = 'Refund 100% of gold spent on King Talents';
+          pardonBtn.disabled = ktOwned === 0 || state.gameOver;
+          if (ktOwned > 0 && !state.gameOver) {
+            pardonBtn.addEventListener('click', respecKingTalents);
+          }
+
+          rightHead.appendChild(rightTitle);
+          rightHead.appendChild(pardonBtn);
+          rightPanel.appendChild(rightHead);
+
+          rightPanel.appendChild(buildKingTalentTreeElement(function (kt) {
+            if (!hasKingTalent(kt.id) && isTalentUnlocked(kt) && state.gold >= kt.cost && !state.gameOver) {
+              buyTalent(kt.id);
+            } else if (!hasKingTalent(kt.id) && !isTalentUnlocked(kt)) {
+              showNotice('Unlock any Tier ' + (kt.tier - 1) + ' King Talent first.', false);
+            } else if (!hasKingTalent(kt.id) && state.gold < kt.cost) {
+              showNotice('Need ' + formatGold(kt.cost - Math.floor(state.gold)) + ' more gold for ' + kt.name + '.', false);
+            }
+          }, null));
+
+          split.appendChild(rightPanel);
+          shell.appendChild(split);
+
+          // Bottom Selected Weapon Bar
+          var selWeapon = KING_WEAPON_BY_ID[selectedKingWeapon] || CONFIG.kingArsenal[0];
+          var selLvl = getKingWeaponLevel(selWeapon.id);
+          var selUnlocked = selLvl >= 1;
+          var selEquipped = state.equippedKingWeapon === selWeapon.id;
+          var nextCost = getKingWeaponNextCost(selWeapon.id);
+          var effStats = getKingCombatStats(selWeapon.id, selUnlocked ? selLvl : 1);
+
+          var bottom = document.createElement('div');
+          bottom.className = 'ptk-arsenal-bottom';
+
+          var bInfo = document.createElement('div');
+          bInfo.className = 'ptk-arsenal-bottom-info';
+
+          var bTitle = document.createElement('div');
+          bTitle.className = 'ptk-arsenal-bottom-title';
+          bTitle.textContent = 'SELECTED: ' + selWeapon.name + ' \u2014 ' + (selUnlocked ? ('Level ' + selLvl) : 'Locked');
+          bInfo.appendChild(bTitle);
+
+          var bDesc = document.createElement('div');
+          bDesc.className = 'ptk-arsenal-bottom-desc';
+          bDesc.textContent = selWeapon.desc + ' "' + selWeapon.flavor + '"';
+          bInfo.appendChild(bDesc);
+
+          var atkPerSec = (1 / Math.max(0.05, effStats.cooldown)).toFixed(2);
+          var statParts = [
+            'DMG ' + effStats.damage,
+            atkPerSec + '/s',
+            'Spd ' + effStats.projectileSpeed
+          ];
+          if (effStats.splashRadius > 0) statParts.push('Splash ' + effStats.splashRadius);
+          if (effStats.critChance > 0) statParts.push('Crit ' + Math.round(effStats.critChance * 100) + '%');
+          if (effStats.stunChance > 0) statParts.push('Stun ' + Math.round(effStats.stunChance * 100) + '%');
+          if (selUnlocked && selLvl < CONFIG.kingWeaponScaling.maxLevel) {
+            statParts.push('Next Lv: +25% DMG, +15% Atk Spd');
+          }
+          var bStats = document.createElement('div');
+          bStats.className = 'ptk-arsenal-bottom-stats';
+          bStats.textContent = statParts.join(' \u00b7 ');
+          bInfo.appendChild(bStats);
+
+          var bActions = document.createElement('div');
+          bActions.className = 'ptk-arsenal-bottom-actions';
+
+          var buyBtn = document.createElement('button');
+          buyBtn.type = 'button';
+          buyBtn.className = 'ptk-arsenal-btn-gold';
+          if (!selUnlocked) {
+            buyBtn.textContent = 'UNLOCK: ' + formatGold(nextCost);
+            buyBtn.disabled = state.gold < nextCost || state.gameOver;
+          } else if (nextCost !== null) {
+            buyBtn.textContent = 'UPGRADE: ' + formatGold(nextCost);
+            buyBtn.disabled = state.gold < nextCost || state.gameOver;
+          } else {
+            buyBtn.textContent = 'MAX LEVEL';
+            buyBtn.disabled = true;
+          }
+          if (!buyBtn.disabled) {
+            buyBtn.addEventListener('click', function () { unlockOrUpgradeKingWeapon(selWeapon.id); });
+          }
+          bActions.appendChild(buyBtn);
+
+          var equipBtn = document.createElement('button');
+          equipBtn.type = 'button';
+          equipBtn.className = 'ptk-arsenal-btn-equip' + (!selUnlocked ? ' is-locked-btn' : '');
+          if (!selUnlocked) {
+            equipBtn.textContent = 'LOCKED';
+            equipBtn.disabled = true;
+          } else if (selEquipped) {
+            equipBtn.textContent = 'EQUIPPED';
+            equipBtn.disabled = true;
+          } else {
+            equipBtn.textContent = 'EQUIP WEAPON';
+            equipBtn.disabled = state.gameOver;
+            equipBtn.addEventListener('click', function () { equipKingWeapon(selWeapon.id); });
+          }
+          bActions.appendChild(equipBtn);
+
+          bottom.appendChild(bInfo);
+          bottom.appendChild(bActions);
+          shell.appendChild(bottom);
+
+          el.shopBody.appendChild(shell);
+        }
+
         function renderTalentsTab() {
           if (!TALENT_TREE_BY_ID[activeTalentTree]) activeTalentTree = 'arsenal';
           var selTal = TALENT_BY_ID[selectedTalentId];
@@ -8172,7 +9719,7 @@
             nameEl.textContent = tree.label;
             var countEl = document.createElement('span');
             countEl.className = 'ptk-talent-tab-count';
-            countEl.textContent = ownedInTree + '/3';
+            countEl.textContent = ownedInTree + '/' + (tree.id === 'arsenal' ? KING_TALENTS.length : 3);
             nameRow.appendChild(nameEl);
             nameRow.appendChild(countEl);
             info.appendChild(nameRow);
@@ -8217,13 +9764,15 @@
           stName.textContent = activeTree.title;
           var stSub = document.createElement('span');
           stSub.className = 'ptk-talent-stage-sub';
-          stSub.textContent = '(' + countOwnedTalents(activeTree.id) + '/3 Learned)';
+          stSub.textContent = '(' + countOwnedTalents(activeTree.id) + '/' + (activeTree.id === 'arsenal' ? KING_TALENTS.length : 3) + ' Learned)';
           stageTitle.appendChild(stName);
           stageTitle.appendChild(stSub);
 
           var rulePill = document.createElement('span');
           rulePill.className = 'ptk-talent-rule-pill';
-          rulePill.textContent = 'Tier Choice: Only 1 node allowed per Tier';
+          rulePill.textContent = activeTree.id === 'arsenal'
+            ? 'General King Stats: Any Tier N unlocks Tier N+1'
+            : 'Tier Choice: Only 1 node allowed per Tier';
           stageHead.appendChild(stageTitle);
           stageHead.appendChild(rulePill);
           stage.appendChild(stageHead);
@@ -8235,92 +9784,100 @@
             stage.appendChild(lockBanner);
           }
 
-          var byTier = { 1: [], 2: [], 3: [] };
-          CONFIG.talents.forEach(function (t) {
-            if (t.tree === activeTree.id) byTier[t.tier].push(t);
-          });
-          var t1Owned = byTier[1].some(function (t) { return hasTalent(t.id); });
-          var t2Owned = byTier[2].some(function (t) { return hasTalent(t.id); });
+          if (activeTree.id === 'arsenal') {
+            stage.appendChild(buildKingTalentTreeElement(function (kt) {
+              selectedTalentId = kt.id;
+              activeTalentTree = 'arsenal';
+              renderShop(true);
+            }, selectedTalentId));
+          } else {
+            var byTier = { 1: [], 2: [], 3: [] };
+            CONFIG.talents.forEach(function (t) {
+              if (t.tree === activeTree.id) byTier[t.tier].push(t);
+            });
+            var t1Owned = byTier[1].some(function (t) { return hasTalent(t.id); });
+            var t2Owned = byTier[2].some(function (t) { return hasTalent(t.id); });
 
-          var tierHeaders = document.createElement('div');
-          tierHeaders.className = 'ptk-talent-tier-headers';
-          ['TIER 1 (PICK 1)', '', 'TIER 2 (PICK 1)', '', 'TIER 3 (PICK 1)'].forEach(function (label) {
-            var h = document.createElement('div');
-            h.className = 'ptk-talent-tier-head';
-            h.textContent = label;
-            tierHeaders.appendChild(h);
-          });
-          stage.appendChild(tierHeaders);
+            var tierHeaders = document.createElement('div');
+            tierHeaders.className = 'ptk-talent-tier-headers';
+            ['TIER 1 (PICK 1)', '', 'TIER 2 (PICK 1)', '', 'TIER 3 (PICK 1)'].forEach(function (label) {
+              var h = document.createElement('div');
+              h.className = 'ptk-talent-tier-head';
+              h.textContent = label;
+              tierHeaders.appendChild(h);
+            });
+            stage.appendChild(tierHeaders);
 
-          var flow = document.createElement('div');
-          flow.className = 'ptk-talent-tree-flow';
+            var flow = document.createElement('div');
+            flow.className = 'ptk-talent-tree-flow';
 
-          [1, 2, 3].forEach(function (tierNum) {
-            if (tierNum === 2) {
-              var conn1 = document.createElement('div');
-              conn1.className = 'ptk-hconn ptk-hconn-branch' + (t1Owned ? ' is-unlocked' : '');
-              flow.appendChild(conn1);
-            } else if (tierNum === 3) {
-              var conn2 = document.createElement('div');
-              conn2.className = 'ptk-hconn ptk-hconn-merge' + (t2Owned ? ' is-unlocked' : '');
-              flow.appendChild(conn2);
-            }
-
-            var col = document.createElement('div');
-            col.className = 'ptk-talent-tier-col' + (tierNum === 3 ? ' is-capstone' : '');
-
-            byTier[tierNum].forEach(function (tal) {
-              var owned = hasTalent(tal.id);
-              var excluded = !owned && hasSiblingTalentInTier(tal);
-              var unlocked = isTalentUnlocked(tal);
-              var canAfford = state.gold >= tal.cost;
-              var affordable = !owned && unlocked && canAfford && !state.gameOver;
-              var unaffordable = !owned && unlocked && !canAfford;
-              var selected = selectedTalentId === tal.id;
-
-              var node = document.createElement('button');
-              node.type = 'button';
-              node.className = 'ptk-talent-node'
-                + (owned ? ' is-owned' : (excluded ? ' is-excluded' : (!unlocked ? ' is-locked' : (unaffordable ? ' is-unaffordable' : (affordable ? ' is-affordable' : '')))))
-                + (selected ? ' is-selected' : '');
-
-              var iconBox = document.createElement('div');
-              iconBox.className = 'ptk-talent-node-icon';
-              iconBox.appendChild(makeTalentIcon(tal.id));
-
-              var body = document.createElement('div');
-              body.className = 'ptk-talent-node-body';
-              var nameEl = document.createElement('span');
-              nameEl.className = 'ptk-talent-node-name';
-              nameEl.textContent = tal.name;
-              var costEl = document.createElement('span');
-              costEl.className = 'ptk-talent-node-cost';
-              costEl.textContent = owned ? 'Owned' : formatGold(tal.cost);
-              body.appendChild(nameEl);
-              body.appendChild(costEl);
-
-              node.appendChild(iconBox);
-              node.appendChild(body);
-
-              if (owned || excluded || !unlocked) {
-                var badge = document.createElement('span');
-                badge.className = 'ptk-talent-node-badge';
-                badge.textContent = owned ? '\u2713' : (excluded ? '\u00d7' : '\uD83D\uDD12');
-                node.appendChild(badge);
+            [1, 2, 3].forEach(function (tierNum) {
+              if (tierNum === 2) {
+                var conn1 = document.createElement('div');
+                conn1.className = 'ptk-hconn ptk-hconn-branch' + (t1Owned ? ' is-unlocked' : '');
+                flow.appendChild(conn1);
+              } else if (tierNum === 3) {
+                var conn2 = document.createElement('div');
+                conn2.className = 'ptk-hconn ptk-hconn-merge' + (t2Owned ? ' is-unlocked' : '');
+                flow.appendChild(conn2);
               }
 
-              node.addEventListener('click', function () {
-                selectedTalentId = tal.id;
-                activeTalentTree = tal.tree;
-                renderShop(true);
+              var col = document.createElement('div');
+              col.className = 'ptk-talent-tier-col' + (tierNum === 3 ? ' is-capstone' : '');
+
+              byTier[tierNum].forEach(function (tal) {
+                var owned = hasTalent(tal.id);
+                var excluded = !owned && hasSiblingTalentInTier(tal);
+                var unlocked = isTalentUnlocked(tal);
+                var canAfford = state.gold >= tal.cost;
+                var affordable = !owned && unlocked && canAfford && !state.gameOver;
+                var unaffordable = !owned && unlocked && !canAfford;
+                var selected = selectedTalentId === tal.id;
+
+                var node = document.createElement('button');
+                node.type = 'button';
+                node.className = 'ptk-talent-node'
+                  + (owned ? ' is-owned' : (excluded ? ' is-excluded' : (!unlocked ? ' is-locked' : (unaffordable ? ' is-unaffordable' : (affordable ? ' is-affordable' : '')))))
+                  + (selected ? ' is-selected' : '');
+
+                var iconBox = document.createElement('div');
+                iconBox.className = 'ptk-talent-node-icon';
+                iconBox.appendChild(makeTalentIcon(tal.id));
+
+                var body = document.createElement('div');
+                body.className = 'ptk-talent-node-body';
+                var nameEl = document.createElement('span');
+                nameEl.className = 'ptk-talent-node-name';
+                nameEl.textContent = tal.name;
+                var costEl = document.createElement('span');
+                costEl.className = 'ptk-talent-node-cost';
+                costEl.textContent = owned ? 'Owned' : formatGold(tal.cost);
+                body.appendChild(nameEl);
+                body.appendChild(costEl);
+
+                node.appendChild(iconBox);
+                node.appendChild(body);
+
+                if (owned || excluded || !unlocked) {
+                  var badge = document.createElement('span');
+                  badge.className = 'ptk-talent-node-badge';
+                  badge.textContent = owned ? '\u2713' : (excluded ? '\u00d7' : '\uD83D\uDD12');
+                  node.appendChild(badge);
+                }
+
+                node.addEventListener('click', function () {
+                  selectedTalentId = tal.id;
+                  activeTalentTree = tal.tree;
+                  renderShop(true);
+                });
+                col.appendChild(node);
               });
-              col.appendChild(node);
+
+              flow.appendChild(col);
             });
 
-            flow.appendChild(col);
-          });
-
-          stage.appendChild(flow);
+            stage.appendChild(flow);
+          }
           main.appendChild(stage);
           shell.appendChild(main);
 
@@ -8856,6 +10413,8 @@
           lastShopRenderKey = key;
 
           el.shopDrawer.classList.toggle('is-talents', activeShopTab === 'talents');
+          el.shopDrawer.classList.toggle('is-arsenal', activeShopTab === 'arsenal');
+          setShopTabState(el.tabArsenal, activeShopTab === 'arsenal');
           setShopTabState(el.tabTowers, activeShopTab === 'towers');
           setShopTabState(el.tabDefenses, activeShopTab === 'defenses');
           setShopTabState(el.tabTalents, activeShopTab === 'talents');
@@ -8863,7 +10422,9 @@
           setShopTabState(el.tabTreasury, activeShopTab === 'treasury');
           el.shopBody.textContent = '';
 
-          if (activeShopTab === 'defenses') {
+          if (activeShopTab === 'arsenal') {
+            renderArsenalTab();
+          } else if (activeShopTab === 'defenses') {
             var curWall = CONFIG.walls[state.wallLevel], nextWall = CONFIG.walls[state.wallLevel + 1];
             el.shopBody.appendChild(makeShopCard(
               curWall.name,
@@ -9074,11 +10635,37 @@
           sfxClick(); saveState(); syncUI(); syncLoop();
         }
 
-        function upgradeWeapon() {
-          var next = CONFIG.weapons[state.weaponLevel + 1];
-          if (!next || state.gold < next.cost || state.gameOver) return;
-          state.gold -= next.cost; state.weaponLevel += 1;
-          sfxClick(); sayTrigger('upgrade', { sticky: isSimPaused() });
+        function unlockOrUpgradeKingWeapon(weaponId) {
+          var spec = KING_WEAPON_BY_ID[weaponId];
+          if (!spec || state.gameOver) return;
+          var lvl = getKingWeaponLevel(weaponId);
+          var cost = getKingWeaponNextCost(weaponId);
+          if (cost === null || state.gold < cost) return;
+          state.gold -= cost;
+          if (!state.kingWeapons) state.kingWeapons = { 'butter-knife': 1 };
+          if (lvl <= 0) {
+            state.kingWeapons[weaponId] = 1;
+            state.equippedKingWeapon = weaponId;
+            sfxBuyWardrobe();
+            spawnParticles(CONFIG.world.kingX, CONFIG.world.kingY - 18, '#f5c94c', 12, 'firework', 0.7);
+            say('Unlocked ' + spec.name + '! ' + spec.flavor, { sticky: isSimPaused(), sound: false });
+          } else {
+            state.kingWeapons[weaponId] = lvl + 1;
+            sfxClick();
+            spawnParticles(CONFIG.world.kingX, CONFIG.world.kingY - 18, '#f5c94c', 8, 'spark', 0.65);
+            sayTrigger('upgrade', { sticky: isSimPaused() });
+          }
+          anim.kingAnimTimer = 0.45;
+          anim.kingAnimType = spec.animStyle;
+          saveState(); syncUI(); render(true);
+        }
+        function equipKingWeapon(weaponId) {
+          if (!KING_WEAPON_BY_ID[weaponId] || getKingWeaponLevel(weaponId) < 1 || state.gameOver) return;
+          state.equippedKingWeapon = weaponId;
+          anim.kingAnimTimer = 0.45;
+          anim.kingAnimType = KING_WEAPON_BY_ID[weaponId].animStyle;
+          anim.bounce = 0.9;
+          sfxClick();
           saveState(); syncUI(); render(true);
         }
         function upgradeWall() {
@@ -9174,16 +10761,32 @@
           var tal = TALENT_BY_ID[id];
           if (!tal || hasTalent(id) || !isTalentUnlocked(tal) || state.gold < tal.cost || state.gameOver) return;
           state.gold -= tal.cost;
-          state.talents[id] = true;
+          if (KING_TALENT_BY_ID[id]) {
+            if (!state.kingTalents) state.kingTalents = {};
+            state.kingTalents[id] = true;
+          } else {
+            if (!state.talents) state.talents = {};
+            state.talents[id] = true;
+          }
           sfxBuyWardrobe();
-          spawnParticles(CONFIG.world.wallX + 33, CONFIG.world.parapetY, '#f5c94c', 10, 'firework', 0.65);
+          spawnParticles(CONFIG.world.kingX, CONFIG.world.kingY - 18, '#f5c94c', 10, 'firework', 0.65);
           say('Learned ' + tal.name + '! ' + tal.flavor, { sticky: isSimPaused(), sound: false });
+          saveState(); syncUI(); render(true);
+        }
+        function respecKingTalents() {
+          var refund = getKingTalentRefundTotal();
+          if (refund <= 0 || state.gameOver) return;
+          state.kingTalents = {};
+          state.gold += refund;
+          sfxCoin();
+          say('Royal Pardon granted! Refunded ' + formatGold(refund) + ' from King Talents.', { sticky: isSimPaused() });
           saveState(); syncUI(); render(true);
         }
         function respecTalents() {
           var refund = getTalentRefundTotal();
           if (refund <= 0 || state.gameOver) return;
           state.talents = {};
+          state.kingTalents = {};
           state.gold += refund;
           combat.mainShotCount = 0;
           combat.boilingOilFx = 0;
@@ -9396,6 +10999,7 @@
         el.optionsBtn.addEventListener('click', function () { setOptionsOpen(el.optionsBackdrop.hidden); });
         el.optionsClose.addEventListener('click', function () { setOptionsOpen(false); });
         el.optionsBackdrop.addEventListener('click', function (event) { if (event.target === el.optionsBackdrop) setOptionsOpen(false); });
+        el.tabArsenal.addEventListener('click', function () { activeShopTab = 'arsenal'; renderShop(true); render(true); });
         el.tabDefenses.addEventListener('click', function () { activeShopTab = 'defenses'; renderShop(true); render(true); });
         el.tabTowers.addEventListener('click', function () { activeShopTab = 'towers'; renderShop(true); render(true); });
         el.tabTalents.addEventListener('click', function () { activeShopTab = 'talents'; renderShop(true); render(true); });
