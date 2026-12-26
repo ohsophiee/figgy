@@ -995,9 +995,9 @@
         min-height: 0;
         overflow-y: auto;
         display: grid;
-        grid-template-columns: minmax(0, 1.08fr) minmax(0, 1fr);
-        gap: 10px;
-        align-items: start;
+        grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr);
+        gap: 12px;
+        align-items: stretch;
       }
 
       .ptk-arsenal-panel {
@@ -1035,7 +1035,7 @@
       .ptk-arsenal-grid {
         display: grid;
         grid-template-columns: repeat(2, minmax(0, 1fr));
-        gap: 7px;
+        gap: 8px;
       }
 
       .ptk-weapon-card {
@@ -1043,8 +1043,8 @@
         appearance: none;
         display: flex;
         align-items: center;
-        gap: 8px;
-        padding: 8px;
+        gap: 9px;
+        padding: 9px 10px;
         border-radius: 10px;
         border: 1.5px solid #2f3b54;
         background: #161d36;
@@ -1095,9 +1095,16 @@
       }
 
       .ptk-weapon-card.is-affordable-lock {
-        opacity: 0.94;
-        border-color: rgba(245, 201, 76, 0.55);
-        background: #1a213d;
+        opacity: 1;
+        border-color: #f5c94c;
+        background: #1c2444;
+        box-shadow: 0 0 8px rgba(245, 201, 76, 0.22);
+      }
+
+      .ptk-weapon-card.is-affordable-lock .ptk-weapon-badge.is-cost {
+        border-color: #f5c94c;
+        background: rgba(245, 201, 76, 0.18);
+        color: #ffe89a;
       }
 
       .ptk-weapon-card.is-equipped {
@@ -1111,20 +1118,20 @@
       }
 
       .ptk-weapon-icon {
-        flex: 0 0 28px;
-        width: 28px;
-        height: 28px;
+        flex: 0 0 36px;
+        width: 36px;
+        height: 36px;
         display: flex;
         align-items: center;
         justify-content: center;
-        border-radius: 7px;
+        border-radius: 8px;
         border: 1px solid #2c3752;
         background: #0b1122;
       }
 
       .ptk-weapon-icon canvas {
-        width: 24px;
-        height: 24px;
+        width: 32px;
+        height: 32px;
         image-rendering: pixelated;
         image-rendering: crisp-edges;
       }
@@ -1141,10 +1148,8 @@
         font-size: 11px;
         font-weight: 700;
         color: var(--text);
-        line-height: 1.18;
-        overflow: hidden;
-        text-overflow: ellipsis;
-        white-space: nowrap;
+        line-height: 1.2;
+        overflow-wrap: anywhere;
       }
 
       .ptk-weapon-tag {
@@ -1454,6 +1459,105 @@
         align-items: center;
         gap: 6px;
         flex: 0 0 auto;
+      }
+
+      /* Right-side Selected Weapon Showcase Panel */
+      .ptk-arsenal-showcase {
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+        padding: 12px;
+        border-radius: 12px;
+        border: 1.5px solid #2f3b54;
+        background: #151b32;
+        min-width: 0;
+      }
+
+      .ptk-showcase-head {
+        display: flex;
+        align-items: flex-start;
+        justify-content: space-between;
+        gap: 8px;
+      }
+
+      .ptk-showcase-title {
+        font-size: 14px;
+        font-weight: 800;
+        color: #f5c94c;
+        line-height: 1.25;
+      }
+
+      .ptk-showcase-pill {
+        flex: 0 0 auto;
+        display: inline-flex;
+        align-items: center;
+        padding: 2px 7px;
+        border-radius: 999px;
+        font-family: var(--font-mono);
+        font-size: 10px;
+        font-weight: 700;
+        border: 1px solid rgba(245, 201, 76, 0.45);
+        background: rgba(245, 201, 76, 0.12);
+        color: #ffe89a;
+        white-space: nowrap;
+      }
+
+      .ptk-showcase-pedestal {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        width: 64px;
+        height: 64px;
+        margin: 2px auto 0;
+        border-radius: 12px;
+        border: 1.5px solid #35415e;
+        background: radial-gradient(circle at 50% 45%, #202a4b 0%, #0d1326 100%);
+        box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06);
+      }
+
+      .ptk-showcase-pedestal canvas {
+        width: 48px;
+        height: 48px;
+        image-rendering: pixelated;
+        image-rendering: crisp-edges;
+      }
+
+      .ptk-showcase-flavor {
+        font-size: 11px;
+        font-style: italic;
+        color: #ffe89a;
+        text-align: center;
+        line-height: 1.35;
+        opacity: 0.92;
+      }
+
+      .ptk-showcase-desc {
+        font-size: 11.5px;
+        color: var(--text);
+        line-height: 1.4;
+      }
+
+      .ptk-showcase-stats {
+        padding: 7px 9px;
+        border-radius: 8px;
+        border: 1px solid #2a344c;
+        background: #0e1427;
+        font-family: var(--font-mono);
+        font-size: 10.5px;
+        color: #b7c4d6;
+        line-height: 1.45;
+      }
+
+      .ptk-showcase-actions {
+        margin-top: auto;
+        display: flex;
+        flex-direction: column;
+        gap: 7px;
+      }
+
+      .ptk-showcase-actions button {
+        width: 100%;
+        justify-content: center;
       }
 
       /* Bottom Selected Weapon Bar */
@@ -16415,32 +16519,12 @@
           var shell = document.createElement('div');
           shell.className = 'ptk-arsenal-shell';
 
-          // Mobile sub-tabs (Weapons Arsenal | Talent Tree)
-          var subtabs = document.createElement('div');
-          subtabs.className = 'ptk-arsenal-subtabs';
-
-          var subWeaponsBtn = document.createElement('button');
-          subWeaponsBtn.type = 'button';
-          subWeaponsBtn.className = 'ptk-arsenal-subtab' + (arsenalSubTab === 'weapons' ? ' is-active' : '');
-          subWeaponsBtn.textContent = 'Weapons Arsenal';
-          subWeaponsBtn.addEventListener('click', function () { arsenalSubTab = 'weapons'; renderShop(true); });
-
-          var subTreeBtn = document.createElement('button');
-          subTreeBtn.type = 'button';
-          subTreeBtn.className = 'ptk-arsenal-subtab' + (arsenalSubTab === 'talents' ? ' is-active' : '');
-          subTreeBtn.textContent = "King's Talent Tree";
-          subTreeBtn.addEventListener('click', function () { arsenalSubTab = 'talents'; renderShop(true); });
-
-          subtabs.appendChild(subWeaponsBtn);
-          subtabs.appendChild(subTreeBtn);
-          shell.appendChild(subtabs);
-
           var split = document.createElement('div');
           split.className = 'ptk-arsenal-split';
 
-          // Left Panel — Weapons Arsenal (2x4 grid)
+          // Left Panel (~60%) — Spacious 2-column Weapons Grid (all 11 weapons)
           var leftPanel = document.createElement('div');
-          leftPanel.className = 'ptk-arsenal-panel' + (arsenalSubTab !== 'weapons' ? ' is-mobile-hidden' : '');
+          leftPanel.className = 'ptk-arsenal-panel';
 
           var unlockedCount = 0;
           CONFIG.kingArsenal.forEach(function (w) { if (getKingWeaponLevel(w.id) >= 1) unlockedCount++; });
@@ -16531,110 +16615,7 @@
           leftPanel.appendChild(grid);
           split.appendChild(leftPanel);
 
-          // Right Panel — King's Talent Tree (5-tier vertical flow)
-          var rightPanel = document.createElement('div');
-          rightPanel.className = 'ptk-arsenal-panel' + (arsenalSubTab !== 'talents' ? ' is-mobile-hidden' : '');
-
-          var ktOwned = countOwnedTalents('arsenal');
-          var ktRefund = getKingTalentRefundTotal();
-
-          var rightHead = document.createElement('div');
-          rightHead.className = 'ptk-arsenal-panel-head';
-          var rightTitle = document.createElement('span');
-          rightTitle.className = 'ptk-arsenal-panel-title';
-          rightTitle.textContent = "King's Talent Tree (" + ktOwned + '/' + KING_TALENTS.length + ')';
-
-          var pardonBtn = document.createElement('button');
-          pardonBtn.type = 'button';
-          pardonBtn.className = 'ptk-btn ptk-talent-respec-btn';
-          pardonBtn.textContent = ktRefund > 0 ? 'Royal Pardon (+' + formatGold(ktRefund) + ')' : 'Royal Pardon';
-          pardonBtn.title = 'Refund 100% of gold spent on King Talents';
-          pardonBtn.disabled = ktOwned === 0 || state.gameOver;
-          if (ktOwned > 0 && !state.gameOver) {
-            pardonBtn.addEventListener('click', respecKingTalents);
-          }
-
-          rightHead.appendChild(rightTitle);
-          rightHead.appendChild(pardonBtn);
-          rightPanel.appendChild(rightHead);
-
-          if (!KING_TALENT_BY_ID[selectedKingTalentId]) {
-            selectedKingTalentId = KING_TALENTS[0] ? KING_TALENTS[0].id : 'fast-flapping';
-          }
-          rightPanel.appendChild(buildKingTalentTreeElement(function (kt) {
-            selectedKingTalentId = kt.id;
-            renderShop(true);
-          }, selectedKingTalentId));
-
-          // Compact King Talent Detail & Buy Row
-          var selKt = KING_TALENT_BY_ID[selectedKingTalentId] || KING_TALENTS[0];
-          if (selKt) {
-            var ktRank = getKingTalentRank(selKt.id);
-            var ktMax = getTalentMaxRank(selKt);
-            var ktMaxed = ktRank >= ktMax;
-            var ktUnlocked = isTalentUnlocked(selKt);
-            var ktBundle = getTalentBuyBundle(selKt, buyQty, state.gold);
-            var ktCanBuy = !ktMaxed && ktUnlocked && ktBundle.affordable && ktBundle.qty >= 1 && !state.gameOver;
-
-            var ktDetail = document.createElement('div');
-            ktDetail.className = 'ptk-ktalent-detail';
-
-            var ktInfo = document.createElement('div');
-            ktInfo.className = 'ptk-ktalent-detail-info';
-
-            var ktTitle = document.createElement('div');
-            ktTitle.className = 'ptk-ktalent-detail-title';
-            ktTitle.textContent = selKt.name + ' \u2014 T' + selKt.tier + ' \u00b7 ' + (ktRank > 0 ? formatTalentRankBadge(selKt, ktRank) : ('R0/' + (ktMax >= 999 ? '\u221e' : ktMax)));
-            ktInfo.appendChild(ktTitle);
-
-            var ktCur = document.createElement('div');
-            ktCur.className = 'ptk-ktalent-detail-bonus';
-            ktCur.textContent = 'Current (R' + ktRank + '): ' + getTalentStatSummary(selKt, ktRank);
-            ktInfo.appendChild(ktCur);
-
-            if (!ktMaxed) {
-              var ktPreviewRank = ktBundle.qty > 0 ? (ktRank + ktBundle.qty) : (ktRank + 1);
-              var ktNext = document.createElement('div');
-              ktNext.className = 'ptk-ktalent-detail-next';
-              ktNext.textContent = 'Next (R' + ktPreviewRank + '): ' + getTalentStatSummary(selKt, ktPreviewRank);
-              ktInfo.appendChild(ktNext);
-            }
-
-            if (!ktUnlocked) {
-              var ktLockWarn = document.createElement('div');
-              ktLockWarn.className = 'ptk-ktalent-detail-warn';
-              ktLockWarn.textContent = 'Unlock any Tier ' + (selKt.tier - 1) + ' King Talent first.';
-              ktInfo.appendChild(ktLockWarn);
-            }
-
-            var ktActions = document.createElement('div');
-            ktActions.className = 'ptk-ktalent-detail-actions';
-
-            var ktBuyBtn = document.createElement('button');
-            ktBuyBtn.type = 'button';
-            ktBuyBtn.className = 'ptk-arsenal-btn-gold';
-            if (ktMaxed) {
-              ktBuyBtn.textContent = 'MAXED';
-            } else if (!ktUnlocked) {
-              ktBuyBtn.textContent = 'LOCKED';
-            } else {
-              ktBuyBtn.textContent = formatTalentBuyLabel(ktBundle);
-            }
-            ktBuyBtn.disabled = !ktCanBuy;
-            if (ktCanBuy) {
-              ktBuyBtn.addEventListener('click', function () { buyTalent(selKt.id); });
-            }
-            ktActions.appendChild(ktBuyBtn);
-
-            ktDetail.appendChild(ktInfo);
-            ktDetail.appendChild(ktActions);
-            rightPanel.appendChild(ktDetail);
-          }
-
-          split.appendChild(rightPanel);
-          shell.appendChild(split);
-
-          // Bottom Selected Weapon Bar
+          // Right Panel (~40%) — Dedicated Selected Weapon Showcase
           var selWeapon = KING_WEAPON_BY_ID[selectedKingWeapon] || CONFIG.kingArsenal[0];
           var selPrestigeUnlocked = isKingWeaponPrestigeUnlocked(selWeapon);
           var selRank = selPrestigeUnlocked ? getKingWeaponRank(selWeapon.id) : 0;
@@ -16647,34 +16628,52 @@
             : null;
           var nextMilestone = Math.floor(Math.max(1, selRank) / 10) * 10 + 10;
 
-          var bottom = document.createElement('div');
-          bottom.className = 'ptk-arsenal-bottom';
+          var showcase = document.createElement('div');
+          showcase.className = 'ptk-arsenal-showcase';
 
-          var bInfo = document.createElement('div');
-          bInfo.className = 'ptk-arsenal-bottom-info';
+          var scHead = document.createElement('div');
+          scHead.className = 'ptk-showcase-head';
 
-          var bTitle = document.createElement('div');
-          bTitle.className = 'ptk-arsenal-bottom-title';
+          var scTitle = document.createElement('div');
+          scTitle.className = 'ptk-showcase-title';
+          scTitle.textContent = selPrestigeUnlocked ? selWeapon.name : 'Secret Weapon';
+
+          var scPill = document.createElement('span');
+          scPill.className = 'ptk-showcase-pill';
           if (!selPrestigeUnlocked) {
-            bTitle.textContent = 'SELECTED: ??? \u2014 Secret Weapon (Requires Prestige P' + selWeapon.requiresPrestige + ')';
+            scPill.textContent = 'P' + selWeapon.requiresPrestige + ' Lock';
+          } else if (!selUnlocked) {
+            scPill.textContent = 'Locked';
           } else {
-            bTitle.textContent = 'SELECTED: ' + selWeapon.name + ' \u2014 ' + (selUnlocked ? ('Rank ' + selRank + ' (Tier ' + selLvl + '/4)') : 'Locked');
+            scPill.textContent = 'Rank ' + selRank + ' \u00b7 Tier ' + selLvl + '/4';
           }
-          bInfo.appendChild(bTitle);
+          scHead.appendChild(scTitle);
+          scHead.appendChild(scPill);
+          showcase.appendChild(scHead);
 
-          var bDesc = document.createElement('div');
-          bDesc.className = 'ptk-arsenal-bottom-desc';
-          if (!selPrestigeUnlocked) {
-            bDesc.textContent = 'Reach Prestige P' + selWeapon.requiresPrestige + ' via the Crown tab to reveal and unlock this absurd royal superweapon.';
-          } else {
-            bDesc.textContent = selWeapon.desc + ' "' + selWeapon.flavor + '"';
+          var scPedestal = document.createElement('div');
+          scPedestal.className = 'ptk-showcase-pedestal';
+          scPedestal.appendChild(makeKingWeaponIcon(selPrestigeUnlocked ? selWeapon.id : 'secret-locked'));
+          showcase.appendChild(scPedestal);
+
+          if (selPrestigeUnlocked && selWeapon.flavor) {
+            var scFlavor = document.createElement('div');
+            scFlavor.className = 'ptk-showcase-flavor';
+            scFlavor.textContent = '"' + selWeapon.flavor + '"';
+            showcase.appendChild(scFlavor);
           }
-          bInfo.appendChild(bDesc);
 
-          var bStats = document.createElement('div');
-          bStats.className = 'ptk-arsenal-bottom-stats';
+          var scDesc = document.createElement('div');
+          scDesc.className = 'ptk-showcase-desc';
+          scDesc.textContent = !selPrestigeUnlocked
+            ? 'Reach Prestige P' + selWeapon.requiresPrestige + ' via the Crown tab to reveal and unlock this absurd royal superweapon.'
+            : selWeapon.desc;
+          showcase.appendChild(scDesc);
+
+          var scStats = document.createElement('div');
+          scStats.className = 'ptk-showcase-stats';
           if (!selPrestigeUnlocked) {
-            bStats.textContent = 'Current Prestige: P' + getPrestigeLevel() + ' / P' + selWeapon.requiresPrestige;
+            scStats.textContent = 'Current Prestige: P' + getPrestigeLevel() + ' / P' + selWeapon.requiresPrestige;
           } else {
             var atkPerSec = (1 / Math.max(0.05, effStats.cooldown)).toFixed(2);
             var statParts = [
@@ -16688,12 +16687,12 @@
             if (selUnlocked) {
               statParts.push('2x Spike @ R' + nextMilestone);
             }
-            bStats.textContent = statParts.join(' \u00b7 ');
+            scStats.textContent = statParts.join(' \u00b7 ');
           }
-          bInfo.appendChild(bStats);
+          showcase.appendChild(scStats);
 
-          var bActions = document.createElement('div');
-          bActions.className = 'ptk-arsenal-bottom-actions';
+          var scActions = document.createElement('div');
+          scActions.className = 'ptk-showcase-actions';
 
           var buyBtn = document.createElement('button');
           buyBtn.type = 'button';
@@ -16711,7 +16710,7 @@
           if (!buyBtn.disabled) {
             buyBtn.addEventListener('click', function () { unlockOrUpgradeKingWeapon(selWeapon.id); });
           }
-          bActions.appendChild(buyBtn);
+          scActions.appendChild(buyBtn);
 
           var equipBtn = document.createElement('button');
           equipBtn.type = 'button';
@@ -16727,7 +16726,7 @@
             equipBtn.disabled = state.gameOver;
             equipBtn.addEventListener('click', function () { equipKingWeapon(selWeapon.id); });
           }
-          bActions.appendChild(equipBtn);
+          scActions.appendChild(equipBtn);
 
           var kingAutoBtn = document.createElement('button');
           kingAutoBtn.type = 'button';
@@ -16736,11 +16735,11 @@
           kingAutoBtn.title = 'Pin equipped King weapon for AFK Auto-Buy';
           kingAutoBtn.setAttribute('aria-pressed', state.autoBuyKing ? 'true' : 'false');
           kingAutoBtn.addEventListener('click', toggleKingAutoBuy);
-          bActions.appendChild(kingAutoBtn);
+          scActions.appendChild(kingAutoBtn);
 
-          bottom.appendChild(bInfo);
-          bottom.appendChild(bActions);
-          shell.appendChild(bottom);
+          showcase.appendChild(scActions);
+          split.appendChild(showcase);
+          shell.appendChild(split);
 
           el.shopBody.appendChild(shell);
         }
@@ -18080,6 +18079,9 @@
 
           el.shopDrawer.classList.toggle('is-talents', activeShopTab === 'talents');
           el.shopDrawer.classList.toggle('is-arsenal', activeShopTab === 'arsenal');
+          if (el.shopQtyBar) {
+            el.shopQtyBar.hidden = (activeShopTab === 'wardrobe' || activeShopTab === 'treasury' || activeShopTab === 'crown' || activeShopTab === 'trophies');
+          }
           setShopTabState(el.tabArsenal, activeShopTab === 'arsenal');
           setShopTabState(el.tabTowers, activeShopTab === 'towers');
           setShopTabState(el.tabDefenses, activeShopTab === 'defenses');
