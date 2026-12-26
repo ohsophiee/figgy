@@ -5887,9 +5887,9 @@
             },
             mortar: {
               id: 'mortar',
-              name: 'Siege Mortar',
-              shortName: 'Mortar',
-              role: 'Heavy anti-armor & anti-boss AoE',
+              name: 'Toadstool Bombardier',
+              shortName: 'Toadstool',
+              role: 'Explosive woodland mushroom artillery vs armor & bosses',
               repeatBuildMult: 1.35,
               range: 340,
               wallRange: 480,
@@ -5897,10 +5897,10 @@
               heavyBonus: 1.25,
               levels: [
                 null,
-                { name: 'Stone Mortar', cost: 135, damage: 22, cooldown: 2.35, splashRadius: 34 },
-                { name: 'Iron Bombard', cost: 290, damage: 36, cooldown: 2.15, splashRadius: 40 },
-                { name: 'Siege Howitzer', cost: 530, damage: 58, cooldown: 1.95, splashRadius: 46 },
-                { name: 'Royal Earthshaker', cost: 920, damage: 90, cooldown: 1.75, splashRadius: 54 }
+                { name: 'Fawn & Log', cost: 135, damage: 22, cooldown: 2.35, splashRadius: 34 },
+                { name: 'Basket Buck', cost: 290, damage: 36, cooldown: 2.15, splashRadius: 40 },
+                { name: 'Moss-Log Stag', cost: 530, damage: 58, cooldown: 1.95, splashRadius: 46 },
+                { name: 'Crowned Truffle Stag', cost: 920, damage: 90, cooldown: 1.75, splashRadius: 54 }
               ]
             },
             frost: {
@@ -6340,7 +6340,7 @@
             { id: 'arsenal', label: "King's Talents", title: "King's Weapon Talents", towerType: null, subtitle: 'Weapon Tree' },
             { id: 'archer', label: 'Songbird Perch', title: 'Songbird Perch', towerType: 'archer', subtitle: 'Flocks & Swoops' },
             { id: 'tar', label: 'Caustic Toad', title: 'Caustic Toad', towerType: 'tar', subtitle: 'Drool & Wall' },
-            { id: 'mortar', label: 'Siege Mortar', title: 'Siege Mortar', towerType: 'mortar', subtitle: 'Explosives & Shelling' },
+            { id: 'mortar', label: 'Toadstool Bombardier', title: 'Toadstool Bombardier', towerType: 'mortar', subtitle: 'Spores & Boom-Logs' },
             { id: 'frost', label: 'Frost Obelisk', title: 'Frost Obelisk', towerType: 'frost', subtitle: 'Chill & Shatter' },
             { id: 'alchemist', label: 'Alchemist Lab', title: 'Alchemist Lab', towerType: 'alchemist', subtitle: 'Acid & Elixirs' },
             { id: 'ballista', label: 'Ballista Turret', title: 'Ballista Turret', towerType: 'ballista', subtitle: 'Piercing Bolts' }
@@ -7257,18 +7257,18 @@
               dmgMultBase: 1.25,
               knockback: 36
             },
-            // Tree 4: Siege Mortar
+            // Tree 4: Toadstool Bombardier
             {
               id: 'extra-gunpowder',
               tree: 'mortar',
               tier: 1,
               code: 'PWD',
-              name: 'Extra Gunpowder',
+              name: 'Overripe Puffballs',
               cost: 230,
               maxRank: 15,
               costGrowth: 1.22,
-              flavor: 'The manual said one scoop. We used the royal soup ladle.',
-              effect: '+18% Mortar splash radius/rank (soft-cap 110px; excess converts into Mortar DMG).',
+              flavor: 'Packed way past the safe harvest date. Stand back.',
+              effect: '+18% Toadstool splash radius/rank (soft-cap 110px; excess converts into Toadstool DMG).',
               splashPerRank: 0.18,
               splashSoftCap: 110
             },
@@ -7277,12 +7277,12 @@
               tree: 'mortar',
               tier: 1,
               code: 'SHP',
-              name: 'Shrapnel Shells',
+              name: 'Hard-Cap Toadstools',
               cost: 260,
               maxRank: 999,
               costGrowth: 1.22,
-              flavor: 'Stuffed with old forks, bent nails, and royal parking tickets.',
-              effect: 'Mortar deals +22% bonus DMG per rank against heavy enemies and bosses.',
+              flavor: 'Foraged under a full moon. Practically made of oak.',
+              effect: 'Toadstool deals +22% bonus DMG per rank against heavy enemies and bosses.',
               heavyBonusPerRank: 0.22
             },
             {
@@ -7290,12 +7290,12 @@
               tree: 'mortar',
               tier: 2,
               code: 'CNC',
-              name: 'Concussive Blast',
+              name: 'Dizzying Spore Cloud',
               cost: 580,
               maxRank: 10,
               costGrowth: 1.24,
-              flavor: 'Rings their helmets like a dinner bell.',
-              effect: 'Mortar hits stun non-boss enemies for 0.6s + 0.11s/rank (up to 1.6s).',
+              flavor: 'One big whiff and they forget which castle they were robbing.',
+              effect: 'Toadstool hits stun non-boss enemies for 0.6s + 0.11s/rank (up to 1.6s).',
               baseStunDur: 0.49,
               stunPerRank: 0.111,
               stunCap: 1.6
@@ -7305,12 +7305,12 @@
               tree: 'mortar',
               tier: 2,
               code: 'RLD',
-              name: 'Rapid Loader',
+              name: 'Two-Hoof Loading',
               cost: 640,
               maxRank: 20,
               costGrowth: 1.24,
-              flavor: 'Two interns and a very risky grease bucket.',
-              effect: 'Siege Mortar cooldown reduced per rank (soft-cap 55% at R20).',
+              flavor: 'No opposable thumbs, just pure woodland determination.',
+              effect: 'Toadstool Bombardier cooldown reduced per rank (soft-cap 55% at R20).',
               baseCdRed: 0.15,
               cdRedCap: 0.55
             },
@@ -7319,12 +7319,12 @@
               tree: 'mortar',
               tier: 3,
               code: 'CLB',
-              name: 'Cluster Bombard',
+              name: 'Truffle Cluster Burst',
               cost: 1450,
               maxRank: 10,
               costGrowth: 1.26,
-              flavor: 'Because one explosion per shell is frankly stingy.',
-              effect: 'Spawns +1 mini-bomblet/rank (3..12) dealing +5% stronger AoE DMG per rank.',
+              flavor: 'Because one giant exploding mushroom per log is frankly stingy.',
+              effect: 'Spawns +1 mini-shroom/rank (3..12) dealing +5% stronger AoE DMG per rank.',
               baseBombletCount: 2,
               baseBombletDmgMult: 0.35,
               bombletDmgPerRank: 0.05,
@@ -7341,7 +7341,7 @@
               maxRank: 999,
               costGrowth: 1.22,
               flavor: 'Frozen armor cracks like cheap pottery.',
-              effect: 'Chilled enemies take +20% bonus DMG per rank from Mortars and Ballistas.',
+              effect: 'Chilled enemies take +20% bonus DMG per rank from Toadstools and Ballistas.',
               bonusPerRank: 0.20
             },
             {
@@ -7632,16 +7632,16 @@
             4: './assets/towers/ballista-lvl4.png'
           },
           frost: {
-            1: './assets/towers/frost-lvl1.png',
-            2: './assets/towers/frost-lvl2.png',
-            3: './assets/towers/frost-lvl3.png',
-            4: './assets/towers/frost-lvl4.png'
+            1: './assets/towers/seal_sentry/snow_seal_lv1.png',
+            2: './assets/towers/seal_sentry/snow_seal_lv2.png',
+            3: './assets/towers/seal_sentry/snow_seal_lv3.png',
+            4: './assets/towers/seal_sentry/snow_seal_lv4.png'
           },
           mortar: {
-            1: './assets/towers/New folder/mushroom_deer_lv1.png',
-            2: './assets/towers/New folder/mushroom_deer_lv2.png',
-            3: './assets/towers/New folder/mushroom_deer_lv3.png',
-            4: './assets/towers/New folder/mushroom_deer_lv4.png'
+            1: './assets/towers/toadstool_bombardier/mushroom_deer_lv1.png',
+            2: './assets/towers/toadstool_bombardier/mushroom_deer_lv2.png',
+            3: './assets/towers/toadstool_bombardier/mushroom_deer_lv3.png',
+            4: './assets/towers/toadstool_bombardier/mushroom_deer_lv4.png'
           },
           tar: {
             1: './assets/towers/caustic_toad/caustic_toad_lv1.png',
@@ -7699,6 +7699,11 @@
           attackFrames: 2,
           projectileFrames: 4
         };
+        var SEAL_SENTRY_SPRITE_META = {
+          idleFrames: 4,
+          attackFrames: 2,
+          projectileFrames: 4
+        };
         var TOWER_SPRITES = {};
         var WORLD_SPRITES = {};
         var SONGBIRD_SPRITES = {
@@ -7713,6 +7718,11 @@
           projectile: {}
         };
         var TOADSTOOL_SPRITES = {
+          idle: {},
+          attack: {},
+          projectile: {}
+        };
+        var SEAL_SENTRY_SPRITES = {
           idle: {},
           attack: {},
           projectile: {}
@@ -7836,9 +7846,17 @@
           TOADSTOOL_SPRITES.attack = {};
           TOADSTOOL_SPRITES.projectile = {};
           for (var tsLvl = 1; tsLvl <= 4; tsLvl++) {
-            TOADSTOOL_SPRITES.idle[tsLvl] = loadSpriteEntry('./assets/towers/New folder/mushroom_deer_lv' + tsLvl + '_idle_4f.png');
-            TOADSTOOL_SPRITES.attack[tsLvl] = loadSpriteEntry('./assets/towers/New folder/mushroom_deer_lv' + tsLvl + '_attack_2f.png');
-            TOADSTOOL_SPRITES.projectile[tsLvl] = loadSpriteEntry('./assets/towers/New folder/mushroom_deer_lv' + tsLvl + '_projectile_4f.png');
+            TOADSTOOL_SPRITES.idle[tsLvl] = loadSpriteEntry('./assets/towers/toadstool_bombardier/mushroom_deer_lv' + tsLvl + '_idle_4f.png');
+            TOADSTOOL_SPRITES.attack[tsLvl] = loadSpriteEntry('./assets/towers/toadstool_bombardier/mushroom_deer_lv' + tsLvl + '_attack_2f.png');
+            TOADSTOOL_SPRITES.projectile[tsLvl] = loadSpriteEntry('./assets/towers/toadstool_bombardier/mushroom_deer_lv' + tsLvl + '_projectile_4f.png');
+          }
+          SEAL_SENTRY_SPRITES.idle = {};
+          SEAL_SENTRY_SPRITES.attack = {};
+          SEAL_SENTRY_SPRITES.projectile = {};
+          for (var ssLvl = 1; ssLvl <= 4; ssLvl++) {
+            SEAL_SENTRY_SPRITES.idle[ssLvl] = loadSpriteEntry('./assets/towers/seal_sentry/snow_seal_lv' + ssLvl + '_idle_4f.png');
+            SEAL_SENTRY_SPRITES.attack[ssLvl] = loadSpriteEntry('./assets/towers/seal_sentry/snow_seal_lv' + ssLvl + '_attack_2f.png');
+            SEAL_SENTRY_SPRITES.projectile[ssLvl] = loadSpriteEntry('./assets/towers/seal_sentry/snow_seal_lv' + ssLvl + '_snowball_4f.png');
           }
         }
 
@@ -7882,6 +7900,14 @@
 
         function getLoadedToadstoolSpriteEntry(category, level) {
           var byCat = TOADSTOOL_SPRITES[category];
+          if (!byCat) return null;
+          var lvl = Math.min(4, Math.max(1, Math.floor(level || 1)));
+          var entry = byCat[lvl];
+          return isSpriteEntryReady(entry) ? entry : null;
+        }
+
+        function getLoadedSealSentrySpriteEntry(category, level) {
+          var byCat = SEAL_SENTRY_SPRITES[category];
           if (!byCat) return null;
           var lvl = Math.min(4, Math.max(1, Math.floor(level || 1)));
           var entry = byCat[lvl];
@@ -10140,11 +10166,11 @@
             case 'concussive-blast':
               return eff.stunDur.toFixed(2) + 's non-boss stun';
             case 'rapid-loader':
-              return '-' + Math.round(eff.cdRed * 100) + '% Mortar CD';
+              return '-' + Math.round(eff.cdRed * 100) + '% Bombardier CD';
             case 'cluster-bombard':
-              return eff.bombletCount + ' bomblets @ ' + Math.round(eff.bombletDmgMult * 100) + '% DMG';
+              return eff.bombletCount + ' mini-shrooms @ ' + Math.round(eff.bombletDmgMult * 100) + '% DMG';
             case 'cryo-brittle':
-              return '+' + Math.round((eff.bonusMult - 1) * 100) + '% Mortar/Ballista DMG';
+              return '+' + Math.round((eff.bonusMult - 1) * 100) + '% Toadstool/Ballista DMG';
             case 'deep-chill':
               return '+' + eff.bonusDur.toFixed(1) + 's chill & +' + Math.round(eff.bonusSlow * 100) + '% slow (60% cap)';
             case 'frostbite-bite':
@@ -12680,6 +12706,9 @@
           var totalCount = (cbEff ? cbEff.bombletCount : 0) + extraB;
           if (totalCount <= 0) return;
           totalCount = Math.min(12, totalCount);
+          if (Math.random() < 0.45 && floatTexts.length < 24) {
+            addFloatText(x, Math.min(y, CONFIG.world.groundY - 12), Math.random() < 0.5 ? 'SPORE!' : 'POOF!', '#fb923c', false);
+          }
           var dmgFrac = cbEff ? cbEff.bombletDmgMult : 0.30;
           var splashFrac = cbEff ? cbEff.bombletSplashMult : 0.50;
           var bDmg = Math.min(CONFIG.ranking.maxStatClamp, Math.max(1, cleanNum(parentProj.damage * dmgFrac)));
@@ -12796,6 +12825,7 @@
           if (ffEff && Math.random() < ffEff.chance) {
             freezeDur = Math.max(freezeDur, ffEff.freezeDur);
           }
+          var frostLvl = Math.min(4, Math.max(1, getRankVisualLevel(tower.rank || 1)));
           spawnParticles(startX, startY - 2, '#a5f3fc', 4, 'spark', 0.45);
           state.projectiles.push({
             x: startX, y: startY,
@@ -12807,6 +12837,7 @@
             color: freezeDur ? '#e0f2fe' : '#67e8f9',
             style: 'frost',
             source: 'frost',
+            towerLvl: frostLvl,
             mutated50: (tower.rank || 1) >= 50,
             pierceLeft: 0,
             piercedCount: 0,
@@ -17693,6 +17724,66 @@
               c.drawImage(tsDrawEntry.img, tsFrameIdx * tsfW, 0, tsfW, tsfH, tsdx, tsdy, tsSize, tsSize);
               c.restore();
             }
+          } else if (tower.type === 'frost' && (towerSprite || getLoadedSealSentrySpriteEntry('idle', getRankVisualLevel(tower.rank || 1)) || getLoadedSealSentrySpriteEntry('attack', getRankVisualLevel(tower.rank || 1)))) {
+            // Grounded Seal Sentry: baked-in outlines (no double-outline), zero vertical bounce or recoil hop, flush to BUF_GY
+            var ssLvl = Math.min(4, Math.max(1, getRankVisualLevel(tower.rank || 1)));
+            var ssSilenced = (tower.silenceTimer || 0) > 0;
+            var ssPaused = isSimPaused();
+            var ssAttackEntry = getLoadedSealSentrySpriteEntry('attack', ssLvl);
+            var ssIdleEntry = getLoadedSealSentrySpriteEntry('idle', ssLvl);
+            var ssStaticEntry = getLoadedTowerSpriteEntry('frost', ssLvl) || towerSpriteEntry;
+            var ssDrawEntry = null;
+            var ssFrameCount = 1;
+            var ssFrameIdx = 0;
+
+            if (!ssSilenced && !ssPaused && tower.recoil > 0.15 && ssAttackEntry && ssAttackEntry.img) {
+              ssDrawEntry = ssAttackEntry;
+              ssFrameCount = SEAL_SENTRY_SPRITE_META.attackFrames;
+              // Frame 1 = snowball-flick pose, Frame 0 = resting pose
+              ssFrameIdx = tower.recoil > 0.40 ? 1 : 0;
+            } else if (!ssSilenced && !ssPaused && ssIdleEntry && ssIdleEntry.img) {
+              ssDrawEntry = ssIdleEntry;
+              ssFrameCount = SEAL_SENTRY_SPRITE_META.idleFrames;
+              ssFrameIdx = Math.floor(anim.time * 4.0 + slotIdx * 1.7) % ssFrameCount;
+            } else if (ssStaticEntry && ssStaticEntry.img) {
+              ssDrawEntry = ssStaticEntry;
+              ssFrameCount = 1;
+              ssFrameIdx = 0;
+            } else if (ssIdleEntry && ssIdleEntry.img) {
+              ssDrawEntry = ssIdleEntry;
+              ssFrameCount = SEAL_SENTRY_SPRITE_META.idleFrames;
+              ssFrameIdx = 0;
+            } else if (ssAttackEntry && ssAttackEntry.img) {
+              ssDrawEntry = ssAttackEntry;
+              ssFrameCount = SEAL_SENTRY_SPRITE_META.attackFrames;
+              ssFrameIdx = 0;
+            }
+
+            if (ssDrawEntry && ssDrawEntry.img) {
+              var ssfW = Math.max(1, Math.floor(ssDrawEntry.img.naturalWidth / ssFrameCount));
+              var ssfH = Math.max(1, ssDrawEntry.img.naturalHeight);
+              var ssSize = slot.zone === 'wall' ? 22 : 30;
+              var ssBounds = ssDrawEntry.bounds || { x: 0, y: 0, w: ssfW, h: ssfH };
+              var ssBottomRatio = Math.min(1, Math.max(0.5, (ssBounds.y + ssBounds.h) / ssfH));
+              var ssBottomPx = Math.round(ssSize * ssBottomRatio);
+              var ssdx = Math.round(sx - ssSize * 0.5);
+              var ssdy = Math.round(sy - (slot.zone === 'wall' ? 1 : 0) - ssBottomPx) + 1;
+              c.save();
+              c.imageSmoothingEnabled = false;
+              c.drawImage(ssDrawEntry.img, ssFrameIdx * ssfW, 0, ssfW, ssfH, ssdx, ssdy, ssSize, ssSize);
+              c.restore();
+            }
+            // Keep Frost Blizzard Totem (Path B) subtle ground chill-aura ticks visible
+            if (tower.branch === 'b') {
+              var ssAura = getTowerLevelSpec(tower);
+              if (ssAura && ssAura.chillAuraRadius) {
+                var ssAMin = Math.max(2, Math.min(BUF_W - 3, wxToPx(slot.x - ssAura.chillAuraRadius)));
+                var ssAMax = Math.max(2, Math.min(BUF_W - 3, wxToPx(slot.x + ssAura.chillAuraRadius)));
+                for (var ssAx = ssAMin; ssAx <= ssAMax; ssAx += 6) {
+                  pxRect(c, ssAx, BUF_GY, 2, 1, '#67e8f9');
+                }
+              }
+            }
           } else if (towerSprite) {
             c.imageSmoothingEnabled = false;
             if (slot.zone === 'wall' && towerSpriteEntry.bounds) {
@@ -18576,6 +18667,8 @@
                 pxRect(pxCtx, bTipX, bTipY, 1, 1, PAL.goldLit);
               }
             } else if (proj.style === 'frost' || proj.style === 'shard') {
+              var ssProjLvl = Math.min(4, Math.max(1, Math.floor(proj.towerLvl || 1)));
+              var ssProjEntry = proj.style === 'frost' ? getLoadedSealSentrySpriteEntry('projectile', ssProjLvl) : null;
               if (proj.mutated50 && proj.style === 'frost') {
                 // Rank 50+ Mutation: Tumbling miniature pixel refrigerator!
                 var frF = Math.floor(proj.spin || 0) % 2;
@@ -18591,6 +18684,31 @@
                   pxRect(pxCtx, px - 1, py - 2, 1, 4, '#94a3b8');
                   pxRect(pxCtx, px - 2, py + 1, 1, 1, '#38bdf8');
                   pxRect(pxCtx, px + 1, py + 1, 2, 1, '#38bdf8');
+                }
+              } else if (ssProjEntry && ssProjEntry.img) {
+                var fpw = Math.max(1, Math.floor(ssProjEntry.img.naturalWidth / SEAL_SENTRY_SPRITE_META.projectileFrames));
+                var fph = Math.max(1, ssProjEntry.img.naturalHeight);
+                var fpElapsed = Math.max(0, 2.2 - (proj.life || 0));
+                // 4-frame snowball progression: 0=launch, 1=forming, 2=cruising w/ speed lines, 3=pre-impact burst
+                var fpFrame = fpElapsed < 0.05 ? 0 : (fpElapsed < 0.12 ? 1 : (proj.life < 0.10 ? 3 : 2));
+                var fpSize = 11;
+                var fpHalf = Math.floor(fpSize * 0.5);
+                var fpxi = Math.round(px);
+                var fpyi = Math.round(py);
+                pxCtx.save();
+                pxCtx.imageSmoothingEnabled = false;
+                if (proj.vx < 0) {
+                  pxCtx.translate(fpxi, fpyi);
+                  pxCtx.scale(-1, 1);
+                  pxCtx.drawImage(ssProjEntry.img, fpFrame * fpw, 0, fpw, fph, -fpHalf, -fpHalf, fpSize, fpSize);
+                } else {
+                  pxCtx.drawImage(ssProjEntry.img, fpFrame * fpw, 0, fpw, fph, fpxi - fpHalf, fpyi - fpHalf, fpSize, fpSize);
+                }
+                pxCtx.restore();
+                // Subtle icy sparkle puffs trailing behind
+                if (Math.floor(anim.time * 18 + fpxi) % 2 === 0) {
+                  pxRect(pxCtx, Math.round(fpxi - ux * 5), Math.round(fpyi - uy * 5), 1, 1, '#e0f2fe');
+                  pxRect(pxCtx, Math.round(fpxi - ux * 7), Math.round(fpyi - uy * 7) + 1, 1, 1, '#7dd3fc');
                 }
               } else {
                 // Crisp angled cyan/ice-blue crystal shard with trailing sparkle
@@ -20539,31 +20657,44 @@
               p(10, 3, 3, 3, PAL.ink); p(11, 4, 1, 1, '#ecfccb');
               break;
             case 'extra-gunpowder':
-              // Gunpowder barrel
-              p(6, 5, 12, 15, PAL.ink); p(7, 6, 10, 13, PAL.woodMid);
-              p(7, 9, 10, 2, PAL.ironDark); p(7, 15, 10, 2, PAL.ironDark);
-              p(10, 11, 4, 4, PAL.red); p(11, 3, 2, 3, PAL.flame);
+              // Bursting puffball mushroom with spore puffs
+              p(7, 8, 10, 10, PAL.ink); p(8, 9, 8, 8, '#fde68a');
+              p(9, 10, 4, 4, '#fffbeb'); p(8, 15, 8, 2, '#d97706');
+              p(4, 6, 3, 3, PAL.ink); p(5, 7, 1, 1, '#fef08a');
+              p(17, 5, 3, 3, PAL.ink); p(18, 6, 1, 1, '#fb923c');
+              p(11, 3, 3, 3, PAL.ink); p(12, 4, 1, 1, '#fef3c7');
+              p(4, 15, 3, 3, PAL.ink); p(5, 16, 1, 1, '#f59e0b');
               break;
             case 'shrapnel-shells':
-              p(6, 6, 12, 12, PAL.ink); p(7, 7, 10, 10, PAL.ironMid);
-              p(8, 8, 4, 4, PAL.ironLit);
-              p(3, 11, 3, 2, PAL.flame); p(18, 11, 3, 2, PAL.flame);
-              p(11, 3, 2, 3, PAL.goldLit); p(11, 18, 2, 3, PAL.goldLit);
+              // Hard-cap red-spotted toadstool mushroom
+              p(9, 14, 6, 6, PAL.ink); p(10, 15, 4, 4, '#fef3c7');
+              p(12, 15, 2, 4, '#e5d5b5');
+              p(4, 7, 16, 8, PAL.ink); p(5, 8, 14, 6, '#dc2626');
+              p(6, 5, 12, 3, PAL.ink); p(7, 6, 10, 2, '#ef4444');
+              p(7, 9, 3, 3, '#fef3c7'); p(14, 9, 3, 3, '#fef3c7');
+              p(11, 6, 2, 2, '#fef3c7');
               break;
             case 'concussive-blast':
-              p(4, 4, 16, 16, PAL.ink); p(5, 5, 14, 14, '#f59e0b');
-              p(7, 7, 10, 10, '#0d1326'); p(9, 9, 6, 6, '#fde047');
-              p(11, 11, 2, 2, PAL.white);
+              // Swirling dizzy spore cloud
+              p(4, 10, 16, 8, PAL.ink); p(5, 11, 14, 6, '#c084fc');
+              p(6, 6, 12, 7, PAL.ink); p(7, 7, 10, 5, '#e879f9');
+              p(8, 8, 6, 3, '#fae8ff'); p(12, 12, 4, 2, '#fde047');
+              p(3, 6, 3, 3, PAL.ink); p(4, 7, 1, 1, '#fde047');
+              p(18, 8, 3, 3, PAL.ink); p(19, 9, 1, 1, '#f59e0b');
               break;
             case 'rapid-loader':
-              p(7, 4, 10, 16, PAL.ink); p(4, 7, 16, 10, PAL.ink);
-              p(8, 5, 8, 14, PAL.ironLit); p(5, 8, 14, 8, PAL.ironLit);
-              p(9, 9, 6, 6, PAL.ink); p(10, 10, 4, 4, PAL.goldMid);
+              // Twin mushroom woven basket (fallback)
+              p(4, 11, 16, 9, PAL.ink); p(5, 12, 14, 7, PAL.woodMid);
+              p(5, 15, 14, 1, PAL.woodDark); p(5, 17, 14, 1, PAL.woodDark);
+              p(5, 6, 7, 6, PAL.ink); p(6, 7, 5, 4, '#ef4444'); p(7, 8, 2, 2, '#fef3c7');
+              p(12, 5, 7, 7, PAL.ink); p(13, 6, 5, 5, '#dc2626'); p(15, 7, 2, 2, '#fef3c7');
               break;
             case 'cluster-bombard':
-              p(4, 12, 7, 7, PAL.ink); p(5, 13, 5, 5, PAL.ironDark); p(7, 10, 2, 2, PAL.flame);
-              p(13, 12, 7, 7, PAL.ink); p(14, 13, 5, 5, PAL.ironDark); p(16, 10, 2, 2, PAL.flame);
-              p(8, 5, 8, 8, PAL.ink); p(9, 6, 6, 6, PAL.ironMid); p(11, 3, 2, 2, PAL.goldLit);
+              // 3-shroom cluster burst (fallback)
+              p(3, 12, 7, 7, PAL.ink); p(4, 13, 5, 3, '#ef4444'); p(5, 16, 3, 2, '#fef3c7');
+              p(14, 12, 7, 7, PAL.ink); p(15, 13, 5, 3, '#f97316'); p(16, 16, 3, 2, '#fef3c7');
+              p(8, 5, 8, 9, PAL.ink); p(9, 6, 6, 4, '#dc2626'); p(10, 7, 2, 2, '#fef3c7');
+              p(10, 10, 4, 3, '#fef3c7'); p(11, 2, 2, 3, PAL.goldLit);
               break;
             case 'cryo-brittle':
               p(7, 4, 10, 16, PAL.ink); p(8, 5, 8, 14, '#38bdf8');
@@ -21790,7 +21921,7 @@
           }
           var mRate = (1 / lvl.cooldown).toFixed(2);
           var mp = [formatNum(lvl.damage) + ' DMG', mRate + '/s', lvl.splashRadius + 'px Splash'];
-          if (lvl.extraBomblets > 0) mp.push('+' + lvl.extraBomblets + ' Shrapnel');
+          if (lvl.extraBomblets > 0) mp.push('+' + lvl.extraBomblets + ' Mini-Shrooms');
           mp.push('50% AP \u00b7 Range ' + range);
           return mp.join(' \u00b7 ');
         }
@@ -21810,7 +21941,7 @@
             parts.push('Pierce ' + curLvl.pierce + '\u2192' + previewLvl.pierce);
           }
           if (tower.type === 'mortar' && previewLvl.extraBomblets !== curLvl.extraBomblets) {
-            parts.push('+' + previewLvl.extraBomblets + ' Bomblets');
+            parts.push('+' + previewLvl.extraBomblets + ' Mini-Shrooms');
           }
           parts.push('2x Spike @ R' + nextMilestone);
           return parts.join(' \u00b7 ');
