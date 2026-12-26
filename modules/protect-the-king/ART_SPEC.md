@@ -2,14 +2,17 @@
 
 ## 1. Canvas, Framing & Rendering Rules
 - **Base Pixel Buffer:** Low-resolution offscreen buffer (currently `360×220`, `groundY = 176`), rendered onto the full-viewport canvas with `imageSmoothingEnabled = false` and `image-rendering: pixelated`.
-- **Viewport Seam Rule:** Extend sky gradient, twinkling stars, horizontal sky bands, and deep earth bands seamlessly to cover tall, square, and ultrawide tiles with zero hard black letterboxing seams.
+- **Viewport Seam Rule:** Extend sky gradient, twinkling stars, horizontal sky bands, and deep earth bands seamlessly to cover tall, square, and ultrawide tiles with zero hard black letterboxing seams. On the left side, extend the stronghold Keep flush to `x = 0` inside `pxCanvas` (no left outer ink border) and draw a matching wall/parapet/foundation continuation from `x = 0` to `sx + 2` whenever `sx > 0` so the castle continues off-screen left at every aspect ratio (wing hills render on the right side only).
 - **Static Camera:** No zoom, wheel-zoom, or drag-to-pan. Anchor the stronghold, grounded tower pads, and enemies cleanly to the ground line (`BUF_GY`).
 - **Pixel Craft:** Integer coordinates only, crisp 1px `#14161f` outlines where helpful, flat 2–3 tone shading, and low-alpha stepped torchlight pools (no soft blurs on pixel layers).
 - **UI Chrome:** Softly rounded (`10–12px`) low-glare dark panels inside the game frame (no top/bottom module strips). Keep speech bubbles, floating combat text, HP bar, and wave banners crisp in screen space.
 
 ## 2. Twilight Palette (Core Reference)
-- **Sky / Atmosphere:** `#070b18` (upper zenith) → `#0b1122` (deep night) → `#1d2240` (indigo) → `#5b3650` (plum) → `#b56e4d` (amber horizon)
-- **Clouds / Mountains:** `#252b4f` (twilight clouds) · `#3d2a49` (far ridge) · `#242442` (mid ridge) · `#181c30` (near ridge)
+- **Sky / Atmosphere:** `#070b18` (upper zenith) → `#0b1122` (deep starry indigo) → `#1e2348` (midnight indigo) → `#4b3d73` (dusty lavender-violet) → `#8d638c` (muted plum-mauve) → `#c9888d` (dusty rose) → `#e5b09f` (warm peach-rose horizon), rendered via shared 4px stepped `SKY_BANDS` with subtle pixel dithering across both the buffer and ultrawide side wings
+- **Moon / Stars / Milky Way:** `#fff6d6` (cream-ivory highlight) · `#f0dda0` (pale gold midtone) · `#d6be82` (warm shadow/crater flecks) · `#a6b6cf` (dim star) · sparse `#9fb3d9` / `#c8a6d6` diagonal nebula wisp speckles
+- **Clouds / Rolling Hills:** `#524670` / `#695382` (layered cloud undersides/body) · `#c8a0ad` / `#dfb5b8` (warm peach-lilac top rims) · `#9d8fb3` (far rolling hills) · `#6a668d` (mid rolling hills) · `#3f4163` (near rolling hills + sparse pine-tree silhouettes)
+- **Horizon Rule:** Keep the distant horizon uncluttered and minimalistic — gentle rolling hills and sparse pines only (no distant castles, floating islands, or ruins).
+- **Moon Presentation:** `26×28` pixel-art shaded crescent moon at `(274, 30)` with a very faint 3-ring stepped octagonal pixel halo (no soft blur).
 - **Ground:** `#26382f` / `#37523f` (grass edge) · `#4e3929` / `#5a4331` (road) · `#35261c` / `#1f1819` (deep earth)
 - **Wood:** `#4e3929` (dark) / `#7b5b3e` (mid) / `#a67f5a` (light)
 - **Stone:** `#353e4c` (dark) / `#606d7d` (mid) / `#93a2b3` (light) / `#b4c0cf` (highlight)
@@ -53,3 +56,14 @@ assets/
   - `plunger-crossbow`: Red rubber plunger with wooden handle that sticks visibly onto the enemy's head (`plungerTimer`).
   - `rubber-duck-trebuchet`: Chunky bright yellow pixel rubber duck spinning end-over-end in a tall arc, detonating into confetti sparks + `"SQUEAK!"` text.
   - `royal-rake`: Spinning garden rake bouncing across enemies, kicking up green grass tufts and occasionally popping `"PEACE WAS NEVER AN OPTION"`.
+- **Enemy Sprites (`ENEMY_SPRITES` — Left-Facing Squirrel Army, 10 types, 1px `#14161f` outlines):**
+  - `footman` (**Squirrel**): `14×11` (`radius: 13`, `march`) russet-brown park squirrel with curled bushy tail and cream belly.
+  - `runner` (**Zippy Squirrel**): `11×8` (`radius: 10`, `march`) compact golden-tan speed squirrel.
+  - `brute` (**Chonky Squirrel**): `22×18` (`radius: 18`, `march`) bulky gray/taupe tank squirrel with oversized fluffy tail.
+  - `ram` (**Flying Squirrel**): `21×13` (`radius: 17`, `glide`, `flying: true`) outstretched gliding squirrel floating ~16–22 world px above ground with a narrow ground shadow anchored to `BUF_GY`.
+  - `boss` (**Mega Squirrel**): `36×30` (`radius: 26`, `march`, `ranged: true`) towering crowned squirrel holding a giant pixel acorn (reused at crisp integer scale in the `VS.` boss intro screen); hurls spinning 6×6 pixel acorns (`#6b4226` cap + `#c9975b` nut) in a parabolic arc at the front wall.
+  - `hopper` (**Springy Squirrel**): `13×10` (`radius: 12`, `hop`) russet-orange squirrel moving in rhythmic parabolic hops (~12 world px peak), vaulting over tar puddles mid-air.
+  - `shielder` (**Acorn-Shell Squirrel**): `18×14` (`radius: 15`, `march`, `armor: 0.42`) dark chestnut squirrel holding a thick gold/tan front acorn-cap shield.
+  - `burrower` (**Tunnel Squirrel**): `14×11` (`radius: 12`, `burrow`) earthy taupe-brown squirrel that moves as a `14×5` rumbling dirt mound (`BURROW_MOUND_SPRITE`) until ~55% of the lane before popping up with a dirt burst.
+  - `swooper` (**Acrobat Squirrel**): `18×11` (`radius: 14`, `swoop`, `flying: true`) teal-tinted gliding squirrel weaving in a wide sine wave (10–34 world px above ground).
+  - `sapper` (**Pine-Cone Sapper**): `14×12` (`radius: 13`, `dash`, `sapper: true`) fiery rust-red squirrel carrying a lit pine-cone bomb with a flickering flame fuse (`#fde047`/`#f97316`), sprinting in dashes to detonate once against the wall.

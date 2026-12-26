@@ -1,11 +1,22 @@
 # CONTEXT.md — Protect the King
 
-**Current Bug / Next Task:** Replaced the King's linear weapon list with the **Goose King's Royal Arsenal & Talent Tree** (8 unlockable Lv1–Lv4 silly weapons with distinct balcony animations/projectiles + 5-tier general-stat King's Talent Tree); next: visually verify all 8 weapon animations, Arsenal split-view UI, and save persistence at `http://127.0.0.1:8000`.
+**Current Bug / Next Task:** Extended the stronghold Keep flush to the left viewport edge (inside `pxCanvas` and across widescreen `sx > 0` margins with zero left gap/seam), scaled up all 5 original squirrel sprites (~1.4×–1.6×) and radii, and doubled enemy variety to **10 squirrels** with distinct movement styles (`hopper`, `shielder`, `burrower`, `swooper`, `sapper`) woven progressively across W1–W10; next: visually verify at `http://127.0.0.1:8000` (left-edge keep in normal + maximized view at Lv0/Lv2+, enlarged sprites, and new enemy waves W3/W4/W6/W7/W8).
 
 ## Snapshot (Where Things Stand)
 - **Module Path:** `modules/protect-the-king/index.html` (vanilla HTML/CSS/JS, zero build step).
 - **Save Key:** `fidget.protect-the-king.v1.state` (keep all v1 migration fallbacks intact).
 - **Campaign & Endless:** 20 campaign waves (`hpScalePerWave: 1.135`, `dmgScalePerWave: 1.055`, `goldScalePerWave: 1.07`) plus Endless Mode (`W21+`, `endlessHpScalePerWave: 1.19`). Includes Farming Mode (loops previous safe wave on breach or auto-farm) and `Exit Farming & Advance` push button.
+- **Enemy Army (Squirrel Army — 10 types, v1-compatible internal keys):**
+  - `footman` → **Squirrel** (`14×11`, `radius: 13`, russet-brown park squirrel)
+  - `runner` → **Zippy Squirrel** (`11×8`, `radius: 10`, fast golden-tan squirrel)
+  - `brute` → **Chonky Squirrel** (`22×18`, `radius: 18`, bulky gray/taupe tank squirrel)
+  - `ram` → **Flying Squirrel** (`21×13`, `radius: 17`, `flying: true`; floats ~16–22 world px above ground, skips ground tar puddles, and dives smoothly at the wall)
+  - `boss` → **Mega Squirrel** (`36×30`, `radius: 26`, `ranged: true, throwRange: 135`; towering crowned squirrel that stops short to hurl giant spinning pixel acorns in a parabolic arc)
+  - `hopper` → **Springy Squirrel** (`13×10`, `radius: 12`, `moveStyle: 'hop'`, russet-orange; rhythmic parabolic hops that vault over ground tar mid-air)
+  - `shielder` → **Acorn-Shell Squirrel** (`18×14`, `radius: 15`, `moveStyle: 'march'`, `armor: 0.42`, `slowResist: 0.25`; heavy chestnut squirrel with thick front acorn-cap shield)
+  - `burrower` → **Tunnel Squirrel** (`14×11`, `radius: 12`, `moveStyle: 'burrow'`; travels as a rumbling dirt mound ignoring ground tar with reduced hit profile until ~55% of the lane, then pops up with a dirt burst)
+  - `swooper` → **Acrobat Squirrel** (`18×11`, `radius: 14`, `moveStyle: 'swoop'`, `flying: true`; fast teal-tinted gliding squirrel swooping in a wide sine wave 10–34px above ground)
+  - `sapper` → **Pine-Cone Sapper** (`14×12`, `radius: 13`, `moveStyle: 'dash'`, `sapper: true`; alternates sprint dashes and pauses carrying a lit pine-cone bomb, detonating once on the wall for burst damage + shake while still awarding gold)
 - **Towers (Bloons-style 6 slots):**
   - Slots: `wall-1`, `wall-2`, `lane-1`, `lane-2`, `lane-3`, `lane-4`.
   - Types (Lv1–Lv4): `archer`, `tar`, `mortar`, `frost`, `alchemist`, `ballista` — with Lv3 A/B branching on Frost, Alchemist, and Ballista, per-tower targeting (`First`, `Strong`, `Close`, `Last`), and 75% sell refund.
@@ -22,7 +33,7 @@
   - `assets/towers/{archer,tar,mortar,frost,alchemist,ballista}-lvl1..4.png` (`32×48`) — wired on live canvas, shop previews, and `makeTalentIcon()`
   - `assets/wall-lvl0.png`–`wall-lvl4.png` (`48×72`) — wired for `makeTalentIcon()` (`duct-tape-masonry`, `spite-spikes`); live front gatehouse stays procedural in `drawFrontWall()` so grounded `wall-1`/`wall-2` courtyard slots remain unobstructed
   - `assets/keep-lvl0.png`–`keep-lvl4.png` (`64×96`) — preloaded/reserved in `WORLD_SPRITE_SOURCES`; live Keep + elevated royal balcony stays procedural in `drawKeepBack()` so all 5 tiers frame King Reginald cleanly
-- **Recent Polish Done:** Seamless extended twilight sky/stars behind canvas (no hard horizontal cutoff), stepped road/earth bands, drifting low-contrast clouds, warm stepped torchlight pools, and directional pixel projectiles.
+- **Recent Polish Done:** Left-edge connected Keep (`x = 0` inside `pxCanvas` plus widescreen `sx > 0` wall continuation so no sky/hill gap ever shows on the left), cohesive dithered twilight sky gradient (`SKY_BANDS`) seamlessly extended across tall/square/ultrawide viewports, `26×28` shaded crescent moon with stepped octagonal halo, sparse 1px + 4-point sparkle stars and faint Milky Way wisp, 4 softly rounded layered twilight clouds with fixed smooth drift/wrap (paused when sleeping/hidden), 3 sinusoidal rolling hill silhouettes with sparse distant pine clusters (uncluttered horizon, zero castles/islands), stepped road/earth bands, warm stepped torchlight pools, and directional pixel projectiles.
 
 ## Decisions Locked
 - **UI Style:** Softly rounded (`10–12px`) Twilight-themed controls inside the game viewport.

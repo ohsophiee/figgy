@@ -604,6 +604,142 @@
         font-size: 11px;
       }
 
+      /* TODO (DEV ONLY): Remove Dev Console styles before final release */
+      .ptk-dev-console {
+        position: absolute;
+        left: 10px;
+        bottom: 10px;
+        z-index: 26;
+        width: min(310px, calc(100% - 16px));
+        max-height: calc(100% - 64px);
+        overflow-y: auto;
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+        padding: 10px;
+        border-radius: 12px;
+        border: 1.5px solid #2f3b54;
+        background: #0b1122;
+        box-shadow: 0 10px 28px rgba(0, 0, 0, 0.55);
+        color: var(--text);
+        font-size: 11.5px;
+      }
+
+      .ptk-dev-console[hidden] {
+        display: none;
+      }
+
+      .ptk-dev-head {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+        padding-bottom: 6px;
+        border-bottom: 1px solid #2f3b54;
+      }
+
+      .ptk-dev-title {
+        font-size: 11px;
+        font-weight: 800;
+        letter-spacing: 0.06em;
+        text-transform: uppercase;
+        color: #f5c94c;
+      }
+
+      .ptk-dev-close {
+        width: 24px;
+        height: 24px;
+        padding: 0;
+        border-radius: 7px;
+        border: 1px solid #2f3b54;
+        background: #151b32;
+        color: var(--text);
+        font-size: 15px;
+        line-height: 1;
+        cursor: pointer;
+      }
+
+      .ptk-dev-close:hover {
+        border-color: #f5c94c;
+        color: #f5c94c;
+      }
+
+      .ptk-dev-section {
+        display: flex;
+        flex-direction: column;
+        gap: 5px;
+      }
+
+      .ptk-dev-label {
+        font-size: 10px;
+        font-weight: 700;
+        letter-spacing: 0.05em;
+        text-transform: uppercase;
+        color: #93a2b3;
+      }
+
+      .ptk-dev-row {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 4px;
+        align-items: center;
+      }
+
+      .ptk-dev-btn {
+        padding: 4px 7px;
+        border-radius: 6px;
+        border: 1px solid #2f3b54;
+        background: #151b32;
+        color: var(--text);
+        font-size: 11px;
+        font-weight: 600;
+        cursor: pointer;
+        white-space: nowrap;
+      }
+
+      .ptk-dev-btn:hover {
+        border-color: #f5c94c;
+        color: #f5c94c;
+      }
+
+      .ptk-dev-btn:active {
+        transform: translateY(1px);
+      }
+
+      .ptk-dev-btn-gold {
+        border-color: rgba(245, 201, 76, 0.55);
+        color: #f5c94c;
+      }
+
+      .ptk-dev-btn-flex {
+        flex: 1 1 0;
+        text-align: center;
+      }
+
+      .ptk-dev-input {
+        flex: 1 1 70px;
+        min-width: 0;
+        height: 26px;
+        padding: 0 7px;
+        border-radius: 6px;
+        border: 1px solid #2f3b54;
+        background: #070b17;
+        color: var(--text);
+        font-size: 11.5px;
+        font-family: inherit;
+      }
+
+      .ptk-dev-input:focus {
+        outline: none;
+        border-color: #f5c94c;
+      }
+
+      .ptk-dev-status {
+        min-height: 14px;
+        font-size: 10.5px;
+        color: #93a2b3;
+      }
+
       .ptk-px-icon {
         display: block;
         flex-shrink: 0;
@@ -2578,6 +2714,14 @@
                 </div>
               </div>
             </div>
+
+            <!-- TODO (DEV ONLY): Remove Dev Console button before final release -->
+            <div class="ptk-options-section">
+              <div class="ptk-options-row">
+                <span class="ptk-options-label">Testing Tools</span>
+                <button type="button" id="btn-dev-console" class="ptk-btn" title="Toggle Dev Console (`)">Dev Console</button>
+              </div>
+            </div>
           </div>
         </div>
       </div>
@@ -2619,6 +2763,55 @@
           </div>
         </div>
       </div>
+
+      <!-- TODO (DEV ONLY): Remove Dev Console markup before final release -->
+      <aside id="dev-console" class="ptk-dev-console" aria-label="Dev Console" hidden>
+        <div class="ptk-dev-head">
+          <span class="ptk-dev-title">Dev Console</span>
+          <button type="button" id="btn-dev-close" class="ptk-dev-close" aria-label="Close Dev Console">&times;</button>
+        </div>
+
+        <div class="ptk-dev-section">
+          <span class="ptk-dev-label">Gold</span>
+          <div class="ptk-dev-row">
+            <button type="button" class="ptk-dev-btn ptk-dev-btn-gold" data-dev-gold="100">+100g</button>
+            <button type="button" class="ptk-dev-btn ptk-dev-btn-gold" data-dev-gold="1000">+1k</button>
+            <button type="button" class="ptk-dev-btn ptk-dev-btn-gold" data-dev-gold="10000">+10k</button>
+            <button type="button" class="ptk-dev-btn ptk-dev-btn-gold" data-dev-gold="100000">+100k</button>
+            <button type="button" class="ptk-dev-btn ptk-dev-btn-gold" data-dev-gold="1000000">+1M</button>
+          </div>
+          <div class="ptk-dev-row">
+            <input type="number" id="dev-gold-input" class="ptk-dev-input" min="1" max="999999999" step="1" placeholder="Custom gold" aria-label="Custom gold amount" />
+            <button type="button" id="btn-dev-gold-add" class="ptk-dev-btn ptk-dev-btn-gold">Add</button>
+          </div>
+        </div>
+
+        <div class="ptk-dev-section">
+          <span class="ptk-dev-label">Skip to Wave</span>
+          <div class="ptk-dev-row">
+            <input type="number" id="dev-wave-input" class="ptk-dev-input" min="1" max="9999" step="1" aria-label="Target wave number" />
+            <button type="button" id="btn-dev-wave-go" class="ptk-dev-btn ptk-dev-btn-gold">Go</button>
+          </div>
+          <div class="ptk-dev-row">
+            <button type="button" id="btn-dev-wave-next" class="ptk-dev-btn">Next</button>
+            <button type="button" class="ptk-dev-btn" data-dev-wave="5">W5</button>
+            <button type="button" class="ptk-dev-btn" data-dev-wave="7">W7</button>
+            <button type="button" class="ptk-dev-btn" data-dev-wave="10">W10</button>
+            <button type="button" class="ptk-dev-btn" data-dev-wave="20">W20</button>
+            <button type="button" class="ptk-dev-btn" data-dev-wave="21">W21</button>
+          </div>
+        </div>
+
+        <div class="ptk-dev-section">
+          <span class="ptk-dev-label">Quick Helpers</span>
+          <div class="ptk-dev-row">
+            <button type="button" id="btn-dev-heal" class="ptk-dev-btn ptk-dev-btn-flex">Heal Wall</button>
+            <button type="button" id="btn-dev-kill-wave" class="ptk-dev-btn ptk-dev-btn-flex">Kill Wave</button>
+          </div>
+        </div>
+
+        <div id="dev-status" class="ptk-dev-status" role="status" aria-live="polite"></div>
+      </aside>
     </main>
 
     <script src="../../shell/bridge.js"></script>
@@ -2649,19 +2842,28 @@
           },
           palette: {
             ink: '#14161f',
-            // Twilight sky bands (flat, no soft gradients)
+            // Cohesive twilight sky gradient stops (indigo -> lavender -> plum -> peach-rose)
+            skyZenith: '#070b18',
             sky0: '#0b1122',
-            sky1: '#1d2240',
-            sky2: '#5b3650',
-            sky3: '#b56e4d',
+            sky1: '#1e2348',
+            sky2: '#4b3d73',
+            sky3: '#8d638c',
+            sky4: '#c9888d',
+            sky5: '#e5b09f',
             // Minimal moon & stars
             moonHi: '#fff6d6',
-            moonMid: '#e8d49c',
-            starDim: '#93a2b3',
-            // Layered fantasy mountain silhouettes
-            mtnFar: '#3d2a49',
-            mtnMid: '#242442',
-            mtnNear: '#181c30',
+            moonMid: '#f0dda0',
+            moonSh: '#d6be82',
+            starDim: '#a6b6cf',
+            // Layered whimsical twilight clouds
+            cloudDark: '#524670',
+            cloudMid: '#695382',
+            cloudRim: '#c8a0ad',
+            cloudHi: '#dfb5b8',
+            // Layered rolling fantasy hill silhouettes
+            mtnFar: '#9d8fb3',
+            mtnMid: '#6a668d',
+            mtnNear: '#3f4163',
             // Quiet foreground ground
             grassDark: '#26382f',
             grassMid: '#37523f',
@@ -3070,7 +3272,7 @@
             scout: {
               id: 'scout',
               label: 'Scout',
-              name: 'Scout Party',
+              name: 'Squirrel Scouts',
               bursts: [
                 { gap: 0.4, interval: 3.6, items: ['footman', 'footman', 'footman', 'footman'] },
                 { gap: 9.5, interval: 3.6, items: ['footman', 'footman'] }
@@ -3079,94 +3281,94 @@
             skirmish: {
               id: 'skirmish',
               label: 'Skirmish',
-              name: 'Skirmish',
+              name: 'Park Skirmish',
               bursts: [
-                { gap: 0.4, interval: 4.6, items: ['footman', 'footman', 'runner'] },
-                { gap: 8.5, interval: 4.2, items: ['footman', 'runner', 'runner', 'footman'] }
+                { gap: 0.4, interval: 4.4, items: ['footman', 'footman', 'runner'] },
+                { gap: 8.5, interval: 4.0, items: ['footman', 'runner', 'runner', 'footman'] }
               ]
             },
             horde: {
               id: 'horde',
-              label: 'Horde',
-              name: 'Goblin Horde',
+              label: 'Swarm',
+              name: 'Springy Swarm',
               bursts: [
-                { gap: 0.4, interval: 2.1, items: ['footman', 'runner', 'footman', 'runner'] },
-                { gap: 7.5, interval: 2.0, items: ['runner', 'footman', 'footman', 'runner', 'footman'] },
-                { gap: 8.0, interval: 2.2, items: ['footman', 'runner', 'footman', 'footman'] }
+                { gap: 0.4, interval: 2.2, items: ['footman', 'runner', 'hopper', 'footman'] },
+                { gap: 7.5, interval: 2.1, items: ['runner', 'hopper', 'footman', 'runner', 'hopper'] },
+                { gap: 8.0, interval: 2.2, items: ['footman', 'hopper', 'footman', 'runner'] }
               ]
             },
             march: {
               id: 'march',
               label: 'March',
-              name: 'Heavy March',
+              name: 'Shielded March',
               bursts: [
-                { gap: 0.4, interval: 5.2, items: ['brute', 'footman', 'footman'] },
-                { gap: 10.0, interval: 4.8, items: ['brute', 'footman', 'runner'] },
-                { gap: 10.0, interval: 5.0, items: ['brute', 'footman'] }
+                { gap: 0.4, interval: 5.0, items: ['shielder', 'footman', 'footman'] },
+                { gap: 9.5, interval: 4.8, items: ['brute', 'shielder', 'footman'] },
+                { gap: 10.0, interval: 4.8, items: ['shielder', 'brute', 'footman'] }
               ]
             },
             miniboss: {
               id: 'miniboss',
               label: 'Mini-Boss',
-              name: 'Mini-Boss',
+              name: 'Giant Squirrel',
               bossHpMult: 0.65,
               bursts: [
-                { gap: 0.4, interval: 4.2, items: ['footman', 'footman', 'footman'] },
-                { gap: 7.0, interval: 5.0, items: ['boss', 'footman', 'footman'] },
-                { gap: 10.5, interval: 4.5, items: ['footman', 'runner', 'footman'] }
+                { gap: 0.4, interval: 4.0, items: ['footman', 'hopper', 'footman'] },
+                { gap: 7.0, interval: 4.8, items: ['boss', 'hopper', 'footman'] },
+                { gap: 10.5, interval: 4.2, items: ['hopper', 'footman', 'hopper'] }
               ]
             },
             rush: {
               id: 'rush',
               label: 'Rush',
-              name: 'Sprint Rush',
+              name: 'Tunnel Rush',
               bursts: [
-                { gap: 0.4, interval: 1.5, items: ['runner', 'runner', 'runner', 'runner'] },
-                { gap: 8.5, interval: 1.4, items: ['runner', 'runner', 'runner', 'runner', 'runner'] },
-                { gap: 9.0, interval: 1.5, items: ['runner', 'runner', 'runner', 'runner'] }
+                { gap: 0.4, interval: 1.8, items: ['runner', 'hopper', 'burrower', 'runner'] },
+                { gap: 8.0, interval: 1.7, items: ['burrower', 'runner', 'hopper', 'burrower', 'runner'] },
+                { gap: 8.5, interval: 1.8, items: ['runner', 'burrower', 'hopper', 'runner'] }
               ]
             },
             siege: {
               id: 'siege',
-              label: 'Siege',
-              name: 'Siege Column',
+              label: 'Air Raid',
+              name: 'Flying Raid',
               bursts: [
-                { gap: 0.4, interval: 4.6, items: ['brute', 'ram', 'footman'] },
-                { gap: 11.5, interval: 4.6, items: ['brute', 'footman', 'footman'] },
-                { gap: 11.0, interval: 4.8, items: ['ram', 'brute'] }
+                { gap: 0.4, interval: 4.4, items: ['shielder', 'ram', 'swooper'] },
+                { gap: 10.5, interval: 4.4, items: ['brute', 'swooper', 'shielder'] },
+                { gap: 10.5, interval: 4.6, items: ['ram', 'swooper', 'brute'] }
               ]
             },
             megahorde: {
               id: 'megahorde',
-              label: 'Mega Horde',
-              name: 'Mega Horde',
+              label: 'Mega Swarm',
+              name: 'Sapper Swarm',
               bursts: [
-                { gap: 0.4, interval: 1.8, items: ['footman', 'runner', 'footman', 'runner', 'footman'] },
-                { gap: 7.0, interval: 1.7, items: ['runner', 'brute', 'runner', 'footman', 'runner'] },
-                { gap: 7.5, interval: 1.8, items: ['footman', 'footman', 'runner', 'runner', 'footman'] },
-                { gap: 7.0, interval: 1.9, items: ['brute', 'footman', 'runner'] }
+                { gap: 0.4, interval: 1.9, items: ['footman', 'runner', 'hopper', 'burrower', 'footman'] },
+                { gap: 7.0, interval: 1.8, items: ['runner', 'sapper', 'hopper', 'footman', 'burrower'] },
+                { gap: 7.5, interval: 1.9, items: ['footman', 'burrower', 'runner', 'sapper', 'hopper'] },
+                { gap: 7.0, interval: 1.9, items: ['sapper', 'footman', 'runner'] }
               ]
             },
             combined: {
               id: 'combined',
               label: 'Combined',
-              name: 'Combined Arms',
+              name: 'Nutcase Assault',
               bursts: [
-                { gap: 0.4, interval: 3.4, items: ['brute', 'footman', 'runner', 'runner'] },
-                { gap: 8.5, interval: 3.8, items: ['ram', 'footman', 'brute'] },
-                { gap: 9.5, interval: 3.2, items: ['runner', 'runner', 'footman', 'brute', 'footman'] }
+                { gap: 0.4, interval: 3.4, items: ['shielder', 'burrower', 'swooper', 'sapper'] },
+                { gap: 8.5, interval: 3.6, items: ['ram', 'shielder', 'brute', 'swooper'] },
+                { gap: 9.0, interval: 3.2, items: ['burrower', 'sapper', 'ram', 'brute', 'shielder'] }
               ]
             },
             boss: {
               id: 'boss',
               label: 'Boss Siege',
-              name: 'Royal Boss Siege',
+              name: 'Mega Squirrel Siege',
               bossHpMult: 1.0,
               bursts: [
-                { gap: 0.4, interval: 3.6, items: ['footman', 'runner', 'footman'] },
-                { gap: 7.5, interval: 4.5, items: ['boss', 'brute', 'footman'] },
-                { gap: 11.0, interval: 3.6, items: ['footman', 'runner', 'footman', 'runner'] },
-                { gap: 10.0, interval: 4.2, items: ['brute', 'ram'] }
+                { gap: 0.4, interval: 3.4, items: ['shielder', 'swooper', 'sapper'] },
+                { gap: 7.5, interval: 4.2, items: ['boss', 'shielder', 'swooper'] },
+                { gap: 10.5, interval: 3.4, items: ['sapper', 'swooper', 'shielder', 'sapper'] },
+                { gap: 9.5, interval: 4.0, items: ['shielder', 'sapper', 'swooper'] }
               ]
             }
           },
@@ -3183,11 +3385,16 @@
             'boss'
           ],
           enemies: {
-            footman: { name: 'Footman', hp: 38, speed: 28, damage: 6, attackCd: 1.20, gold: 2, armor: 0.0, slowResist: 0.0, radius: 10, color: '#cf6f68', accent: '#8c3f3b' },
-            runner:  { name: 'Runner',  hp: 18, speed: 53, damage: 3, attackCd: 0.95, gold: 2, armor: 0.0, slowResist: 0.0, radius: 8,  color: '#e8a656', accent: '#9c6324' },
-            brute:   { name: 'Brute',   hp: 120, speed: 13, damage: 11, attackCd: 1.50, gold: 9, armor: 0.15, slowResist: 0.0, radius: 14, color: '#976cb5', accent: '#56376b' },
-            ram:     { name: 'Siege Ram', hp: 156, speed: 10, damage: 21, attackCd: 2.00, gold: 15, armor: 0.15, slowResist: 0.50, radius: 16, color: '#946f4c', accent: '#543b24' },
-            boss:    { name: 'Warlord', hp: 480, speed: 8.5, damage: 22, attackCd: 1.85, gold: 35, armor: 0.20, slowResist: 0.50, radius: 21, color: '#df5555', accent: '#f5c94c' }
+            footman:  { name: 'Squirrel',             hp: 38,  speed: 28,  damage: 6,  attackCd: 1.20, gold: 2,  armor: 0.0,  slowResist: 0.0,  radius: 13, color: '#b5673b', accent: '#753c1e', moveStyle: 'march' },
+            runner:   { name: 'Zippy Squirrel',       hp: 18,  speed: 53,  damage: 3,  attackCd: 0.95, gold: 2,  armor: 0.0,  slowResist: 0.0,  radius: 10, color: '#d99b4e', accent: '#945f22', moveStyle: 'march' },
+            brute:    { name: 'Chonky Squirrel',      hp: 120, speed: 13,  damage: 11, attackCd: 1.50, gold: 9,  armor: 0.15, slowResist: 0.0,  radius: 18, color: '#8f8b96', accent: '#55525e', moveStyle: 'march' },
+            ram:      { name: 'Flying Squirrel',      hp: 156, speed: 10,  damage: 21, attackCd: 2.00, gold: 15, armor: 0.15, slowResist: 0.50, radius: 17, color: '#a37b56', accent: '#61452d', flying: true, moveStyle: 'glide' },
+            boss:     { name: 'Mega Squirrel',        hp: 480, speed: 8.5, damage: 22, attackCd: 1.85, gold: 35, armor: 0.20, slowResist: 0.50, radius: 26, color: '#9c5230', accent: '#5c2b16', ranged: true, throwRange: 135, moveStyle: 'march' },
+            hopper:   { name: 'Springy Squirrel',     hp: 34,  speed: 29,  damage: 5,  attackCd: 1.15, gold: 3,  armor: 0.0,  slowResist: 0.15, radius: 12, color: '#e07a38', accent: '#994314', moveStyle: 'hop' },
+            shielder: { name: 'Acorn-Shell Squirrel', hp: 96,  speed: 17,  damage: 8,  attackCd: 1.35, gold: 6,  armor: 0.42, slowResist: 0.25, radius: 15, color: '#6e472b', accent: '#3e2412', moveStyle: 'march' },
+            burrower: { name: 'Tunnel Squirrel',      hp: 52,  speed: 25,  damage: 7,  attackCd: 1.15, gold: 5,  armor: 0.10, slowResist: 0.20, radius: 12, color: '#9a7f67', accent: '#5e4938', moveStyle: 'burrow' },
+            swooper:  { name: 'Acrobat Squirrel',     hp: 72,  speed: 24,  damage: 11, attackCd: 1.35, gold: 8,  armor: 0.05, slowResist: 0.35, radius: 14, color: '#5f8f96', accent: '#35555b', flying: true, moveStyle: 'swoop' },
+            sapper:   { name: 'Pine-Cone Sapper',     hp: 46,  speed: 31,  damage: 24, attackCd: 1.00, gold: 7,  armor: 0.0,  slowResist: 0.10, radius: 13, color: '#c94d3b', accent: '#7a2318', moveStyle: 'dash', sapper: true }
           },
           bubbleDurationSec: 4.5,
           autosaveIntervalSec: 1.5,
@@ -3275,9 +3482,9 @@
               royal: ['VICTORY! Throw confetti immediately!', 'Another legendary triumph!']
             },
             boss: {
-              humble: ['Um... he is significantly bigger than my shed.', 'We are going to need bigger pebbles.'],
-              smug: ['Whoa, extra shoulder pads over there.', 'Focus fire on the big fella!'],
-              royal: ['A worthy foe for my immaculate attire!', 'Aim squarely for his oversized ego!']
+              humble: ['Um... that squirrel is significantly bigger than my shed.', 'We are going to need bigger pebbles for that Mega Squirrel.'],
+              smug: ['Whoa, look at the size of that acorn!', 'Focus fire on the giant fuzzy menace!'],
+              royal: ['A worthy rodent for my immaculate attire!', 'Duck! Incoming royal-grade acorns!']
             },
             gameOver: {
               humble: ['Well, at least the shed was cheap.', 'Next time: two planks.'],
@@ -3285,11 +3492,11 @@
               royal: ['Alas! Fetch the gilded escape wheelbarrow!', 'We rebuild... right after tea.']
             },
             heckle: [
-              'Nice helmet! Did you lose a bet?',
-              'My grandmother marches faster than that!',
-              'Do you call that a siege? Adorable!',
-              'Tell your warlord his boots are untied!',
-              'Bold strategy walking straight into rocks!'
+              'Nice bushy tail! Did you lose a bet?',
+              'My grandmother scampers faster than that!',
+              'Do you call that an acorn siege? Adorable!',
+              'Hands off the royal birdseed, fuzzballs!',
+              'Bold strategy scurrying straight into rocks!'
             ],
             payroll: [
               'Remember, you are all on my payroll!',
@@ -4093,44 +4300,126 @@
 
         // Deterministic sparse scenery arrays inside 360 x 220 buffer
         var STARS = [
-          { x: 18, y: 14, phase: 0.4 },
-          { x: 54, y: 28, phase: 1.9 },
-          { x: 92, y: 16, phase: 3.1 },
-          { x: 128, y: 40, phase: 0.9 },
-          { x: 164, y: 20, phase: 2.5 },
-          { x: 196, y: 50, phase: 4.0 },
-          { x: 224, y: 12, phase: 1.2 },
-          { x: 252, y: 34, phase: 2.9 },
-          { x: 274, y: 18, phase: 0.2 },
-          { x: 318, y: 14, phase: 3.7 },
-          { x: 342, y: 38, phase: 1.6 },
-          { x: 76, y: 54, phase: 4.8 },
-          { x: 148, y: 62, phase: 2.1 },
-          { x: 238, y: 58, phase: 0.7 },
-          { x: 36, y: 46, phase: 3.3 },
-          { x: 288, y: 52, phase: 1.5 }
+          { x: 18, y: 14, phase: 0.4, sparkle: false },
+          { x: 54, y: 26, phase: 1.9, sparkle: true },
+          { x: 92, y: 14, phase: 3.1, sparkle: false },
+          { x: 128, y: 38, phase: 0.9, sparkle: false },
+          { x: 164, y: 18, phase: 2.5, sparkle: true },
+          { x: 196, y: 46, phase: 4.0, sparkle: false },
+          { x: 224, y: 12, phase: 1.2, sparkle: false },
+          { x: 250, y: 32, phase: 2.9, sparkle: true },
+          { x: 318, y: 16, phase: 3.7, sparkle: false },
+          { x: 342, y: 38, phase: 1.6, sparkle: true },
+          { x: 76, y: 52, phase: 4.8, sparkle: false },
+          { x: 148, y: 58, phase: 2.1, sparkle: false },
+          { x: 234, y: 56, phase: 0.7, sparkle: false },
+          { x: 36, y: 44, phase: 3.3, sparkle: false },
+          { x: 332, y: 64, phase: 1.5, sparkle: false },
+          { x: 112, y: 28, phase: 5.1, sparkle: false },
+          { x: 208, y: 26, phase: 2.3, sparkle: false },
+          { x: 260, y: 70, phase: 4.3, sparkle: false }
         ];
+        // Sparse faint Milky Way / nebula speckles curving softly across the upper sky
+        var NEBULA_WISPS = (function () {
+          var pts = [];
+          var seed = 1337;
+          var rand = function () {
+            seed = (seed * 16807) % 2147483647;
+            return (seed - 1) / 2147483646;
+          };
+          for (var i = 0; i < 64; i++) {
+            var u = i / 63;
+            var cx = u * BUF_W;
+            var cy = 62 - u * 44 + Math.sin(u * Math.PI * 1.6) * 8;
+            var spread = 14 + Math.sin(u * Math.PI) * 14;
+            var ox = (rand() - 0.5) * 18;
+            var oy = (rand() - 0.5) * spread * 2;
+            var px = Math.round(cx + ox);
+            var py = Math.round(cy + oy);
+            if (px < 0 || px >= BUF_W || py < 2 || py > 92) continue;
+            pts.push({
+              x: px,
+              y: py,
+              w: rand() > 0.78 ? 2 : 1,
+              a: 0.06 + rand() * 0.11,
+              cool: rand() > 0.35
+            });
+          }
+          return pts;
+        })();
         var CLOUDS = [
-          { x: 52, y: 44, w: 42, h: 7, speed: 1.9 },
-          { x: 214, y: 66, w: 52, h: 8, speed: 1.3 }
+          { x: 24,  y: 52, w: 54, h: 10, speed: 1.4, layer: 0 },
+          { x: 176, y: 40, w: 46, h: 8,  speed: 1.0, layer: 0 },
+          { x: 102, y: 82, w: 68, h: 11, speed: 1.9, layer: 1 },
+          { x: 264, y: 74, w: 60, h: 10, speed: 1.6, layer: 1 }
         ];
         var UPPER_STARS = [
-          { fx: 0.06, fy: 0.14, phase: 0.3 },
-          { fx: 0.15, fy: 0.38, phase: 1.7 },
-          { fx: 0.24, fy: 0.20, phase: 2.8 },
-          { fx: 0.33, fy: 0.56, phase: 0.9 },
-          { fx: 0.42, fy: 0.12, phase: 4.1 },
-          { fx: 0.51, fy: 0.44, phase: 2.2 },
-          { fx: 0.62, fy: 0.18, phase: 3.5 },
-          { fx: 0.71, fy: 0.62, phase: 1.1 },
-          { fx: 0.80, fy: 0.28, phase: 4.6 },
-          { fx: 0.89, fy: 0.16, phase: 0.5 },
-          { fx: 0.94, fy: 0.52, phase: 2.9 },
-          { fx: 0.11, fy: 0.74, phase: 3.2 },
-          { fx: 0.38, fy: 0.80, phase: 1.4 },
-          { fx: 0.57, fy: 0.72, phase: 5.0 },
-          { fx: 0.76, fy: 0.84, phase: 2.0 },
-          { fx: 0.91, fy: 0.78, phase: 3.8 }
+          { fx: 0.06, fy: 0.14, phase: 0.3, sparkle: false },
+          { fx: 0.15, fy: 0.38, phase: 1.7, sparkle: true },
+          { fx: 0.24, fy: 0.20, phase: 2.8, sparkle: false },
+          { fx: 0.33, fy: 0.56, phase: 0.9, sparkle: false },
+          { fx: 0.42, fy: 0.12, phase: 4.1, sparkle: true },
+          { fx: 0.51, fy: 0.44, phase: 2.2, sparkle: false },
+          { fx: 0.62, fy: 0.18, phase: 3.5, sparkle: false },
+          { fx: 0.71, fy: 0.62, phase: 1.1, sparkle: true },
+          { fx: 0.80, fy: 0.28, phase: 4.6, sparkle: false },
+          { fx: 0.89, fy: 0.16, phase: 0.5, sparkle: false },
+          { fx: 0.94, fy: 0.52, phase: 2.9, sparkle: false },
+          { fx: 0.11, fy: 0.74, phase: 3.2, sparkle: false },
+          { fx: 0.38, fy: 0.80, phase: 1.4, sparkle: false },
+          { fx: 0.57, fy: 0.72, phase: 5.0, sparkle: true },
+          { fx: 0.76, fy: 0.84, phase: 2.0, sparkle: false },
+          { fx: 0.91, fy: 0.78, phase: 3.8, sparkle: false }
+        ];
+        // Precomputed cohesive twilight sky gradient bands (shared by drawAtmosphere & render wings)
+        var SKY_BANDS = (function () {
+          var stops = [
+            { y: 0,   rgb: [11, 17, 34] },    // #0b1122 deep starry indigo
+            { y: 38,  rgb: [30, 35, 72] },    // #1e2348 midnight indigo
+            { y: 78,  rgb: [75, 61, 115] },   // #4b3d73 dusty lavender-violet
+            { y: 114, rgb: [141, 99, 140] },  // #8d638c muted plum-mauve
+            { y: 146, rgb: [201, 136, 141] }, // #c9888d dusty rose
+            { y: 176, rgb: [229, 176, 159] }  // #e5b09f warm peach-rose
+          ];
+          var toHex = function (r, g, b) {
+            var h = function (v) {
+              var s = Math.max(0, Math.min(255, Math.round(v))).toString(16);
+              return s.length === 1 ? '0' + s : s;
+            };
+            return '#' + h(r) + h(g) + h(b);
+          };
+          var bands = [];
+          var bandH = 4;
+          for (var y = 0; y < BUF_GY; y += bandH) {
+            var sampleY = y + bandH * 0.5;
+            var a = stops[0], b = stops[stops.length - 1];
+            for (var si = 0; si < stops.length - 1; si++) {
+              if (sampleY >= stops[si].y && sampleY <= stops[si + 1].y) {
+                a = stops[si];
+                b = stops[si + 1];
+                break;
+              }
+            }
+            var f = (sampleY - a.y) / Math.max(1, b.y - a.y);
+            f = Math.max(0, Math.min(1, f));
+            bands.push({
+              y: y,
+              h: Math.min(bandH, BUF_GY - y),
+              color: toHex(
+                a.rgb[0] + (b.rgb[0] - a.rgb[0]) * f,
+                a.rgb[1] + (b.rgb[1] - a.rgb[1]) * f,
+                a.rgb[2] + (b.rgb[2] - a.rgb[2]) * f
+              )
+            });
+          }
+          return bands;
+        })();
+        // Sparse distant pine-tree clusters along lowest rolling hill crests
+        var DISTANT_PINES = [
+          { x: 118, count: 3, spread: 4, h: 6 },
+          { x: 192, count: 4, spread: 4, h: 7 },
+          { x: 256, count: 2, spread: 5, h: 6 },
+          { x: 318, count: 3, spread: 4, h: 7 }
         ];
         var ROAD_STONES = [
           { x: 6, y: BUF_GY + 3, w: 5 }, { x: 22, y: BUF_GY + 5, w: 4 }, { x: 38, y: BUF_GY + 3, w: 6 },
@@ -4177,6 +4466,18 @@
           optionsBackdrop: document.getElementById('options-backdrop'),
           optionsDrawer: document.getElementById('options-drawer'),
           optionsClose: document.getElementById('btn-options-close'),
+          // TODO (DEV ONLY): Remove Dev Console element refs before final release
+          devConsole: document.getElementById('dev-console'),
+          devConsoleBtn: document.getElementById('btn-dev-console'),
+          devCloseBtn: document.getElementById('btn-dev-close'),
+          devGoldInput: document.getElementById('dev-gold-input'),
+          devGoldAddBtn: document.getElementById('btn-dev-gold-add'),
+          devWaveInput: document.getElementById('dev-wave-input'),
+          devWaveGoBtn: document.getElementById('btn-dev-wave-go'),
+          devWaveNextBtn: document.getElementById('btn-dev-wave-next'),
+          devHealBtn: document.getElementById('btn-dev-heal'),
+          devKillWaveBtn: document.getElementById('btn-dev-kill-wave'),
+          devStatus: document.getElementById('dev-status'),
           defeatBackdrop: document.getElementById('defeat-backdrop'),
           defeatTitle: document.getElementById('defeat-title'),
           defeatRestartBtn: document.getElementById('btn-defeat-restart'),
@@ -4519,8 +4820,29 @@
         };
         var particles = [];
         var floatTexts = [];
+        var enemyProjectiles = [];
         var lastLowHpWarned = false;
         var wallHitLineCooldown = 0;
+
+        // Transient (non-saved) Mortal Kombat-style "VS." boss/miniboss intro overlay state
+        var bossIntro = {
+          active: false,
+          timer: 0,
+          duration: 2.8,
+          wave: 1,
+          archId: 'boss',
+          title: '',
+          sub: '',
+          slammed: false
+        };
+        var bossIntroKingCanvas = document.createElement('canvas');
+        bossIntroKingCanvas.width = 48;
+        bossIntroKingCanvas.height = 48;
+        var bossIntroKingCtx = bossIntroKingCanvas.getContext('2d');
+        var bossIntroEnemyCanvas = document.createElement('canvas');
+        bossIntroEnemyCanvas.width = 36;
+        bossIntroEnemyCanvas.height = 30;
+        var bossIntroEnemyCtx = bossIntroEnemyCanvas.getContext('2d');
 
         function getActiveLaneWidth() {
           return CONFIG.world.baseWidth;
@@ -4673,11 +4995,15 @@
           var type = CONFIG.enemies[raw.type] ? raw.type : 'footman';
           var spec = CONFIG.enemies[type];
           var maxHp = clamp(raw.maxHp, 1, 1000000000, spec.hp);
+          var isFlying = Boolean(spec.flying);
+          var moveStyle = spec.moveStyle || (isFlying ? 'glide' : 'march');
+          var isBurrow = moveStyle === 'burrow';
+          var popped = Boolean(raw.popped);
           return {
             id: Math.max(1, Math.floor(clamp(raw.id, 1, 1e9, 1))),
             type: type,
             x: clamp(raw.x, CONFIG.world.wallFrontX - 4, CONFIG.world.maxLaneWidth + 120, CONFIG.world.baseWidth + 20),
-            y: CONFIG.world.groundY,
+            y: isFlying ? CONFIG.world.groundY - 19 : CONFIG.world.groundY,
             hp: clamp(raw.hp, 1, maxHp, maxHp),
             maxHp: maxHp,
             speed: clamp(raw.speed, 4, 150, spec.speed),
@@ -4688,6 +5014,16 @@
             armor: clamp(raw.armor, 0, 0.75, spec.armor),
             slowResist: clamp(typeof raw.slowResist === 'number' ? raw.slowResist : spec.slowResist, 0, 0.9, spec.slowResist || 0),
             radius: spec.radius,
+            flying: isFlying,
+            ranged: Boolean(spec.ranged),
+            throwRange: spec.throwRange || 0,
+            moveStyle: moveStyle,
+            sapper: Boolean(spec.sapper),
+            hopY: 0,
+            moveTimer: clamp(raw.moveTimer, 0, 20, 0),
+            burrowed: isBurrow && !popped && (typeof raw.burrowed === 'boolean' ? raw.burrowed : true),
+            popped: popped,
+            burrowDustTimer: 0,
             slowTimer: clamp(raw.slowTimer, 0, 10, 0),
             slowFactor: clamp(raw.slowFactor, 0, CONFIG.economy.tarSlowCap, 0),
             chillTimer: clamp(raw.chillTimer, 0, 10, 0),
@@ -5305,6 +5641,11 @@
           playTone(base, base * 1.15, 0.06, 'sine', 0.028);
         }
         function sfxWallHit(heavy) { playTone(heavy ? 88 : 112, 42, heavy ? 0.16 : 0.1, 'square', heavy ? 0.04 : 0.024); }
+        function sfxBossIntro() {
+          playTone(110, 82, 0.34, 'sawtooth', 0.055);
+          window.setTimeout(function () { playTone(82, 55, 0.45, 'sawtooth', 0.065); }, 110);
+          window.setTimeout(function () { playTone(165, 110, 0.28, 'triangle', 0.045); }, 390);
+        }
 
         function addShake(amount) {
           anim.shakeMag = Math.min(8, Math.max(anim.shakeMag, amount));
@@ -5451,32 +5792,49 @@
           state.spawnTimer = state.spawnQueue.length > 0 ? state.spawnQueue[0].delay : 0.4;
           state.waveInProgress = true;
           var isBossWave = arch.id === 'boss' || arch.id === 'miniboss';
-          var prefix = state.wave > CONFIG.campaignWaves ? 'ENDLESS WAVE ' + state.wave : 'WAVE ' + state.wave;
-          anim.bannerText = prefix + (isBossWave ? '!' : '');
-          anim.bannerSub = arch.name + (state.farmingMode ? ' \u00b7 Farming' : '');
-          anim.bannerTimer = 2.4;
-          if (isBossWave) addShake(3.0);
+          if (isBossWave && !state.farmingMode) {
+            bossIntro.active = true;
+            bossIntro.timer = bossIntro.duration;
+            bossIntro.wave = state.wave;
+            bossIntro.archId = arch.id;
+            bossIntro.title = arch.id === 'boss' ? 'MEGA SQUIRREL' : 'MINI-BOSS';
+            bossIntro.sub = 'WAVE ' + state.wave + ' \u00b7 ' + arch.name.toUpperCase();
+            bossIntro.slammed = false;
+            anim.bannerText = '';
+            anim.bannerSub = '';
+            anim.bannerTimer = 0;
+            sfxBossIntro();
+          } else {
+            var prefix = state.wave > CONFIG.campaignWaves ? 'ENDLESS WAVE ' + state.wave : 'WAVE ' + state.wave;
+            anim.bannerText = prefix + (isBossWave ? '!' : '');
+            anim.bannerSub = arch.name + (state.farmingMode ? ' \u00b7 Farming' : '');
+            anim.bannerTimer = 2.4;
+            if (isBossWave) addShake(3.0);
+          }
           sayTrigger(isBossWave ? 'boss' : 'start', { sticky: false });
           saveState();
         }
 
         function spawnEnemy(type) {
-          var spec = CONFIG.enemies[type] || CONFIG.enemies.footman;
+          var safeType = CONFIG.enemies[type] ? type : 'footman';
+          var spec = CONFIG.enemies[safeType];
           var arch = CONFIG.waveArchetypes[state.waveArchetype] || getWaveArchetype(state.wave);
           var w = Math.max(1, state.wave);
           var hpScale = Math.pow(CONFIG.economy.hpScalePerWave, Math.min(w, CONFIG.campaignWaves) - 1)
             * Math.pow(CONFIG.economy.endlessHpScalePerWave, Math.max(0, w - CONFIG.campaignWaves));
-          if (type === 'boss' && typeof arch.bossHpMult === 'number') {
+          if (safeType === 'boss' && typeof arch.bossHpMult === 'number') {
             hpScale *= arch.bossHpMult;
           }
           var dmgScale = Math.pow(CONFIG.economy.dmgScalePerWave, w - 1);
           var goldScale = Math.pow(CONFIG.economy.goldScalePerWave, w - 1);
           var maxHp = Math.max(1, Math.round(spec.hp * hpScale));
+          var isFlying = Boolean(spec.flying);
+          var moveStyle = spec.moveStyle || (isFlying ? 'glide' : 'march');
           state.enemies.push({
             id: state.nextEntityId++,
-            type: type,
+            type: safeType,
             x: getSpawnX(),
-            y: CONFIG.world.groundY,
+            y: isFlying ? CONFIG.world.groundY - 19 : CONFIG.world.groundY,
             hp: maxHp,
             maxHp: maxHp,
             speed: spec.speed,
@@ -5487,6 +5845,16 @@
             armor: spec.armor,
             slowResist: spec.slowResist || 0,
             radius: spec.radius,
+            flying: isFlying,
+            ranged: Boolean(spec.ranged),
+            throwRange: spec.throwRange || 0,
+            moveStyle: moveStyle,
+            sapper: Boolean(spec.sapper),
+            hopY: 0,
+            moveTimer: moveStyle === 'hop' ? ((state.nextEntityId * 0.23) % 0.5) : 0,
+            burrowed: moveStyle === 'burrow',
+            popped: false,
+            burrowDustTimer: 0,
             slowTimer: 0,
             slowFactor: 0,
             chillTimer: 0,
@@ -5537,9 +5905,10 @@
 
         function awardEnemyKill(enemy, source) {
           var earned = computeKillGold(enemy, source);
+          var spec = CONFIG.enemies[enemy.type] || CONFIG.enemies.footman;
           state.gold += earned;
           addFloatText(enemy.x, enemy.y - enemy.radius * 2 - 6, '+' + formatGold(earned), '#f5c94c', true);
-          spawnParticles(enemy.x, enemy.y - enemy.radius, CONFIG.enemies[enemy.type].color, enemy.type === 'boss' ? 22 : 10, 'splinter');
+          spawnParticles(enemy.x, enemy.y - enemy.radius, spec.color, enemy.type === 'boss' ? 22 : 10, 'splinter');
           if (enemy.type === 'boss') addShake(5.5);
           sfxCoin();
           if (state.focusEnemyId === enemy.id) state.focusEnemyId = null;
@@ -5589,10 +5958,10 @@
           if (source === 'main' && enemy.inTar && hasTalent('flaming-croutons')) {
             effectiveRaw *= TALENT_BY_ID['flaming-croutons'].mainDmgMult;
           }
-          if (source === 'main' && hasTreasury('diamond-pebbles') && (enemy.type === 'brute' || enemy.type === 'ram' || enemy.type === 'boss')) {
+          if (source === 'main' && hasTreasury('diamond-pebbles') && (enemy.type === 'brute' || enemy.type === 'ram' || enemy.type === 'shielder' || enemy.type === 'boss')) {
             effectiveRaw *= TREASURY_BY_ID['diamond-pebbles'].heavyDmgMult;
           }
-          if (o.heavyBonus && o.heavyBonus > 1 && (enemy.type === 'brute' || enemy.type === 'ram' || enemy.type === 'boss')) {
+          if (o.heavyBonus && o.heavyBonus > 1 && (enemy.type === 'brute' || enemy.type === 'ram' || enemy.type === 'shielder' || enemy.type === 'boss')) {
             effectiveRaw *= o.heavyBonus;
           }
           if (enemy.chillTimer > 0) {
@@ -5646,7 +6015,7 @@
           spawnParticles(enemy.x, enemy.y - enemy.radius, color || '#f5d08a', o.isCrit ? 7 : 4, style === 'arcane' || style === 'frost' || style === 'shard' || o.isDiamond ? 'spark' : 'dust');
 
           if (o.knockback && o.knockback > 0 && enemy.type !== 'boss') {
-            var heavyKbMult = (enemy.type === 'brute' || enemy.type === 'ram') ? 0.45 : 1;
+            var heavyKbMult = (enemy.type === 'brute' || enemy.type === 'ram' || enemy.type === 'shielder') ? 0.45 : 1;
             var appliedKb = o.knockback * (1 - (enemy.slowResist || 0)) * heavyKbMult;
             if (appliedKb > 0) {
               enemy.x = Math.min(getActiveLaneWidth() + 10, enemy.x + appliedKb);
@@ -6234,6 +6603,7 @@
 
         function completeWave() {
           state.waveInProgress = false;
+          enemyProjectiles = [];
           var cleared = state.wave;
           var bonus = Math.max(1, Math.round((state.waveEnemyGold || 15) * CONFIG.economy.waveBonusRatio));
           var hitCampaignVictory = cleared === CONFIG.campaignWaves && !state.campaignCleared;
@@ -6332,7 +6702,7 @@
 
           CLOUDS.forEach(function (cl) {
             cl.x += cl.speed * dt;
-            if (cl.x > BUF_W + 6) cl.x = -cl.w - 4;
+            if (cl.x > BUF_W + 24) cl.x = -cl.w - 20;
           });
           AMBIENT.forEach(function (a) {
             a.phase += dt * 2.4;
@@ -6384,6 +6754,7 @@
               state.wallHp = getWallSpec().maxHp;
               state.enemies = [];
               state.projectiles = [];
+              enemyProjectiles = [];
               state.tarZones = [];
               state.spawnQueue = [];
               state.focusEnemyId = null;
@@ -6420,7 +6791,8 @@
           for (var ei = state.enemies.length - 1; ei >= 0; ei--) {
             var en = state.enemies[ei];
             en.inTar = false;
-            if (state.tarZones.length > 0) {
+            var airborneHop = en.moveStyle === 'hop' && (en.hopY || 0) > 2;
+            if (state.tarZones.length > 0 && !en.flying && !en.burrowed && !airborneHop) {
               var maxDps = 0;
               var maxSlow = 0;
               for (var zi = 0; zi < state.tarZones.length; zi++) {
@@ -6648,8 +7020,9 @@
               spawnParticles(proj.x, CONFIG.world.groundY - 3, hasTreasury('gold-moat') ? '#f5c94c' : '#1d222b', 12, 'smoke', 0.65);
               spawnParticles(proj.x, CONFIG.world.groundY - 3, hasTreasury('gold-moat') ? '#ffe89a' : '#f59e0b', 6, 'spark', 0.7);
               for (var ti = state.enemies.length - 1; ti >= 0; ti--) {
-                if (Math.abs(state.enemies[ti].x - proj.x) <= ts.radius) {
-                  if (damageEnemy(state.enemies[ti], proj.damage, '#f59e0b', 'tar', 'tar')) state.enemies.splice(ti, 1);
+                var tMob = state.enemies[ti];
+                if (!tMob.flying && !tMob.burrowed && !(tMob.moveStyle === 'hop' && (tMob.hopY || 0) > 2) && Math.abs(tMob.x - proj.x) <= ts.radius) {
+                  if (damageEnemy(tMob, proj.damage, '#f59e0b', 'tar', 'tar')) state.enemies.splice(ti, 1);
                 }
               }
               remove = true;
@@ -6658,7 +7031,9 @@
               for (var hi = state.enemies.length - 1; hi >= 0; hi--) {
                 var cand = state.enemies[hi];
                 if (proj.hitIds && proj.hitIds.indexOf(cand.id) !== -1) continue;
-                if (Math.hypot(proj.x - cand.x, proj.y - (cand.y - cand.radius)) <= cand.radius + 7) {
+                var hitCenterY = cand.burrowed ? (cand.y - 4) : (cand.y - cand.radius);
+                var hitRad = cand.burrowed ? Math.max(4, cand.radius * 0.48) : cand.radius;
+                if (Math.hypot(proj.x - cand.x, proj.y - hitCenterY) <= hitRad + 7) {
                   if (proj.splashRadius > 0) {
                     if (proj.style === 'bread-slingshot') {
                       spawnParticles(proj.x, proj.y, '#d99b52', 9, 'splinter', 0.9);
@@ -6919,7 +7294,91 @@
           var wallArmor = getWallSpec().armor;
           var hasSpikes = hasTalent('spite-spikes');
           var hasTape = hasTalent('duct-tape-masonry');
-          for (var e = state.enemies.length - 1; e >= 0; e--) {
+
+          function applyWallHit(rawWallDmg, hitOpts) {
+            var ho = hitOpts || {};
+            if (hasTape && Math.random() < TALENT_BY_ID['duct-tape-masonry'].blockChance) {
+              addFloatText(CONFIG.world.wallFrontX + 12, CONFIG.world.groundY - 50, 'CLONK!', '#b4c0cf', false);
+              sfxClick();
+              return false;
+            }
+            var dmgTaken = Math.max(1, Math.round(rawWallDmg * (1 - wallArmor)));
+            state.wallHp = Math.max(0, state.wallHp - dmgTaken);
+            var heavy = Boolean(ho.heavy);
+            var impactY = typeof ho.impactY === 'number' ? ho.impactY : (CONFIG.world.groundY - 24);
+            anim.hitFlash = 1;
+            anim.cringe = 1;
+            addShake(ho.isAcorn ? 4.8 : (heavy ? 5.2 : 2.3));
+            sfxWallHit(heavy || ho.isAcorn);
+            if (ho.isAcorn) {
+              spawnParticles(CONFIG.world.wallFrontX + 4, impactY, '#8b5a2b', 8, 'splinter', 1.0);
+              spawnParticles(CONFIG.world.wallFrontX + 4, impactY, '#d2a679', 6, 'dust', 0.85);
+            }
+            spawnParticles(CONFIG.world.wallFrontX + 2, impactY, state.wallLevel <= 1 ? '#99714d' : '#a0aec0', heavy ? 9 : 4, 'splinter');
+            addFloatText(CONFIG.world.wallFrontX + 12, CONFIG.world.groundY - 48, '-' + dmgTaken, '#f85149', false);
+
+            var hpPct = state.wallHp / getWallSpec().maxHp;
+            if (hpPct <= 0.3 && state.wallHp > 0 && !lastLowHpWarned) {
+              lastLowHpWarned = true;
+              sayTrigger('lowHp', { sticky: false });
+            } else if (wallHitLineCooldown <= 0 && state.wallHp > 0) {
+              wallHitLineCooldown = 7;
+              sayTrigger('wallDamaged', { sticky: false });
+            }
+            if (state.wallHp <= 0) {
+              state.wallHp = 0;
+              state.waveInProgress = false;
+              state.spawnQueue = [];
+              state.enemies = [];
+              state.projectiles = [];
+              enemyProjectiles = [];
+              state.tarZones = [];
+              state.focusEnemyId = null;
+              if (state.wave > state.bestWave) state.bestWave = state.wave;
+              var dropWave = Math.max(1, state.wave - 1);
+              if (state.autoFarmOnDefeat) {
+                state.respawnTimer = CONFIG.economy.farmRespawnSec;
+                say('Fence breached! Catching our breath, then farming W' + dropWave + '...', { sticky: false });
+                anim.bannerText = 'WALL BREACHED';
+                anim.bannerSub = 'Recovering for Farming W' + dropWave + '...';
+                anim.bannerTimer = CONFIG.economy.farmRespawnSec;
+              } else {
+                defeatModalOpen = true;
+                setShopOpen(false);
+                setOptionsOpen(false);
+                sayTrigger('gameOver', { sticky: true });
+                anim.bannerTimer = 0;
+              }
+              saveState();
+              syncUI();
+              syncLoop();
+              return true;
+            }
+            return false;
+          }
+
+          var wallBreached = false;
+          for (var ep = enemyProjectiles.length - 1; ep >= 0; ep--) {
+            var eProj = enemyProjectiles[ep];
+            eProj.x += eProj.vx * dt;
+            eProj.y += eProj.vy * dt;
+            eProj.vy += eProj.gravity * dt;
+            eProj.spin = (eProj.spin || 0) + dt * 16;
+            eProj.life -= dt;
+            if (eProj.x <= CONFIG.world.wallFrontX + 5 || eProj.y >= CONFIG.world.groundY || eProj.life <= 0) {
+              var hitWall = eProj.x <= CONFIG.world.wallFrontX + 10;
+              var hitY = clamp(eProj.y, CONFIG.world.groundY - 56, CONFIG.world.groundY - 8, CONFIG.world.groundY - 26);
+              enemyProjectiles.splice(ep, 1);
+              if (hitWall) {
+                if (applyWallHit(eProj.damage, { heavy: true, isAcorn: true, impactY: hitY })) {
+                  wallBreached = true;
+                  break;
+                }
+              }
+            }
+          }
+
+          for (var e = state.enemies.length - 1; !wallBreached && e >= 0; e--) {
             var mob = state.enemies[e];
             if (mob.hitFlash > 0) mob.hitFlash = Math.max(0, mob.hitFlash - dt * 4);
             if (mob.slowTimer > 0) {
@@ -6956,18 +7415,136 @@
               mob.stunTimer = Math.max(0, mob.stunTimer - dt);
               continue;
             }
-            var stopX = CONFIG.world.wallFrontX + mob.radius * 0.75;
+            var stopX = mob.ranged
+              ? (CONFIG.world.wallFrontX + (mob.throwRange || 135))
+              : (CONFIG.world.wallFrontX + mob.radius * 0.75);
+            var mStyle = mob.moveStyle || (mob.flying ? 'glide' : 'march');
+            var totalSlow = Math.min(0.75, (mob.slowFactor || 0) + (mob.chillSlow || 0));
+            var baseSpd = mob.speed * (1 - totalSlow);
+
             if (mob.x > stopX) {
-              var totalSlow = Math.min(0.75, (mob.slowFactor || 0) + (mob.chillSlow || 0));
-              var spd = mob.speed * (1 - totalSlow);
+              var moveMult = 1.0;
+              if (mStyle === 'hop') {
+                mob.moveTimer = ((mob.moveTimer || 0) + dt) % 0.78;
+                if (mob.moveTimer < 0.22) {
+                  mob.hopY = 0;
+                  moveMult = 0.14;
+                } else {
+                  var uHop = (mob.moveTimer - 0.22) / 0.56;
+                  mob.hopY = 4 * uHop * (1 - uHop) * 12;
+                  moveMult = 1.48;
+                }
+                mob.y = CONFIG.world.groundY - mob.hopY;
+              } else if (mStyle === 'dash') {
+                mob.moveTimer = ((mob.moveTimer || 0) + dt) % 1.35;
+                if (mob.moveTimer < 0.75) {
+                  moveMult = 1.65;
+                  if (Math.random() < dt * 8) {
+                    spawnParticles(mob.x + 2, mob.y - mob.radius - 4, '#f97316', 1, 'spark', 0.45);
+                  }
+                } else {
+                  moveMult = 0.22;
+                  if (Math.random() < dt * 6) {
+                    spawnParticles(mob.x + 2, mob.y - mob.radius - 4, '#cbd5e1', 1, 'smoke', 0.35);
+                  }
+                }
+              } else if (mStyle === 'burrow' && mob.burrowed) {
+                mob.burrowDustTimer = (mob.burrowDustTimer || 0) + dt;
+                if (mob.burrowDustTimer >= 0.16) {
+                  mob.burrowDustTimer = 0;
+                  spawnParticles(mob.x, CONFIG.world.groundY - 2, '#9a7f67', 2, 'dust', 0.45);
+                }
+              }
+              var spd = baseSpd * moveMult;
               mob.x = Math.max(stopX, mob.x - spd * dt);
-              mob.bobPhase += dt * (spd * 0.16);
-            } else {
+              mob.bobPhase += dt * (spd * (mob.type === 'runner' ? 0.24 : 0.16));
+
+              if (mStyle === 'burrow' && mob.burrowed) {
+                var emergeX = Math.max(CONFIG.world.wallFrontX + 120, getActiveLaneWidth() * 0.55);
+                if (mob.x <= emergeX || mob.x <= stopX + 6) {
+                  mob.burrowed = false;
+                  mob.popped = true;
+                  spawnParticles(mob.x, CONFIG.world.groundY - 4, '#b08f6e', 10, 'dust', 0.9);
+                  spawnParticles(mob.x, CONFIG.world.groundY - 2, '#6b4e35', 6, 'splinter', 0.75);
+                  addFloatText(mob.x, CONFIG.world.groundY - 28, 'POP!', '#ebd1a7', false);
+                }
+              }
+            } else if (mStyle === 'hop') {
+              mob.hopY = 0;
+              mob.y = CONFIG.world.groundY;
+            } else if (mStyle === 'burrow' && mob.burrowed) {
+              mob.burrowed = false;
+              mob.popped = true;
+              spawnParticles(mob.x, CONFIG.world.groundY - 4, '#b08f6e', 8, 'dust', 0.8);
+            }
+
+            if (mob.flying) {
+              if (mob.x <= stopX) mob.bobPhase += dt * 3.0;
+              var diveT = clamp((mob.x - stopX) / 56, 0, 1, 1);
+              if (mStyle === 'swoop') {
+                // Wide sine-wave swoop between 10 and 34 world px above ground
+                var swoopWave = 22 + Math.sin(mob.bobPhase * 1.15) * 12;
+                var hoverSwoop = 8 + (swoopWave - 8) * diveT;
+                mob.y = CONFIG.world.groundY - hoverSwoop;
+              } else {
+                var hoverH = 7 + 12 * diveT;
+                mob.y = CONFIG.world.groundY - hoverH + Math.sin(mob.bobPhase * 1.45) * (1.2 + 1.8 * diveT);
+              }
+            }
+
+            if (mob.x <= stopX) {
+              // Pine-Cone Sapper: detonates once for heavy burst damage + screen shake, then awards gold
+              if (mob.sapper) {
+                var boomDmg = Math.round(mob.damage * 2.2);
+                spawnParticles(CONFIG.world.wallFrontX + 6, CONFIG.world.groundY - 20, '#f97316', 18, 'spark', 1.25);
+                spawnParticles(CONFIG.world.wallFrontX + 8, CONFIG.world.groundY - 16, '#fde047', 10, 'firework', 1.0);
+                spawnParticles(CONFIG.world.wallFrontX + 4, CONFIG.world.groundY - 18, '#64748b', 12, 'smoke', 0.95);
+                addFloatText(CONFIG.world.wallFrontX + 18, CONFIG.world.groundY - 44, 'BOOM!', '#f97316', false);
+                addShake(4.8);
+                sfxShoot('boulder');
+                awardEnemyKill(mob, 'sapper');
+                state.enemies.splice(e, 1);
+                if (applyWallHit(boomDmg, { heavy: true, impactY: CONFIG.world.groundY - 22 })) {
+                  wallBreached = true;
+                  break;
+                }
+                continue;
+              }
+
               mob.attackTimer -= dt;
               if (mob.attackTimer <= 0) {
                 mob.attackTimer = mob.attackCd;
 
-                // Spite Spikes thorns damage on wall attackers
+                var rawWallDmg = mob.damage;
+                if (mob.plungerTimer > 0) {
+                  rawWallDmg *= (1 - TALENT_BY_ID['plunger-arrows'].dmgReduction);
+                }
+
+                if (mob.ranged) {
+                  // Mega Squirrel hurls a giant spinning pixel acorn in a high parabolic arc at the wall
+                  var startX = mob.x - 10;
+                  var startY = mob.y - mob.radius * 1.3;
+                  var targetX = CONFIG.world.wallFrontX + 2;
+                  var targetY = CONFIG.world.groundY - 26;
+                  var gAcorn = 240;
+                  var ftAcorn = 0.78;
+                  enemyProjectiles.push({
+                    x: startX,
+                    y: startY,
+                    vx: (targetX - startX) / ftAcorn,
+                    vy: (targetY - startY - 0.5 * gAcorn * ftAcorn * ftAcorn) / ftAcorn,
+                    gravity: gAcorn,
+                    damage: rawWallDmg,
+                    spin: 0,
+                    life: 2.0,
+                    style: 'acorn'
+                  });
+                  spawnParticles(startX, startY, '#d2a679', 4, 'dust', 0.55);
+                  sfxShoot('boulder');
+                  continue;
+                }
+
+                // Spite Spikes thorns damage on melee wall attackers only
                 if (hasSpikes) {
                   var spSpec = TALENT_BY_ID['spite-spikes'];
                   var thornsDmg = spSpec.baseThorns + state.wallLevel * spSpec.perWallLevel;
@@ -6977,61 +7554,8 @@
                   }
                 }
 
-                // Duct Tape Masonry 20% shrug-off chance
-                if (hasTape && Math.random() < TALENT_BY_ID['duct-tape-masonry'].blockChance) {
-                  addFloatText(CONFIG.world.wallFrontX + 12, CONFIG.world.groundY - 50, 'CLONK!', '#b4c0cf', false);
-                  sfxClick();
-                  continue;
-                }
-
-                var rawWallDmg = mob.damage;
-                if (mob.plungerTimer > 0) {
-                  rawWallDmg *= (1 - TALENT_BY_ID['plunger-arrows'].dmgReduction);
-                }
-                var dmgTaken = Math.max(1, Math.round(rawWallDmg * (1 - wallArmor)));
-                state.wallHp = Math.max(0, state.wallHp - dmgTaken);
-                var heavy = mob.type === 'ram' || mob.type === 'boss';
-                anim.hitFlash = 1;
-                anim.cringe = 1;
-                addShake(heavy ? 5.2 : 2.3);
-                sfxWallHit(heavy);
-                spawnParticles(CONFIG.world.wallFrontX + 2, CONFIG.world.groundY - 24, state.wallLevel <= 1 ? '#99714d' : '#a0aec0', heavy ? 9 : 4, 'splinter');
-                addFloatText(CONFIG.world.wallFrontX + 12, CONFIG.world.groundY - 48, '-' + dmgTaken, '#f85149', false);
-
-                var hpPct = state.wallHp / getWallSpec().maxHp;
-                if (hpPct <= 0.3 && state.wallHp > 0 && !lastLowHpWarned) {
-                  lastLowHpWarned = true;
-                  sayTrigger('lowHp', { sticky: false });
-                } else if (wallHitLineCooldown <= 0 && state.wallHp > 0) {
-                  wallHitLineCooldown = 7;
-                  sayTrigger('wallDamaged', { sticky: false });
-                }
-                if (state.wallHp <= 0) {
-                  state.wallHp = 0;
-                  state.waveInProgress = false;
-                  state.spawnQueue = [];
-                  state.enemies = [];
-                  state.projectiles = [];
-                  state.tarZones = [];
-                  state.focusEnemyId = null;
-                  if (state.wave > state.bestWave) state.bestWave = state.wave;
-                  var dropWave = Math.max(1, state.wave - 1);
-                  if (state.autoFarmOnDefeat) {
-                    state.respawnTimer = CONFIG.economy.farmRespawnSec;
-                    say('Fence breached! Catching our breath, then farming W' + dropWave + '...', { sticky: false });
-                    anim.bannerText = 'WALL BREACHED';
-                    anim.bannerSub = 'Recovering for Farming W' + dropWave + '...';
-                    anim.bannerTimer = CONFIG.economy.farmRespawnSec;
-                  } else {
-                    defeatModalOpen = true;
-                    setShopOpen(false);
-                    setOptionsOpen(false);
-                    sayTrigger('gameOver', { sticky: true });
-                    anim.bannerTimer = 0;
-                  }
-                  saveState();
-                  syncUI();
-                  syncLoop();
+                if (applyWallHit(rawWallDmg, { heavy: mob.type === 'ram' || mob.type === 'boss', impactY: CONFIG.world.groundY - 24 })) {
+                  wallBreached = true;
                   break;
                 }
               }
@@ -7145,105 +7669,246 @@
           drawSprite(c, flameRows, { g: PAL.goldMid, o: PAL.flame, f: PAL.goldLit }, ix - 1, iy - 4, false);
         }
 
-        function drawTwilightClouds(c, t) {
+        function drawTwilightClouds(c) {
           for (var ci = 0; ci < CLOUDS.length; ci++) {
             var cl = CLOUDS[ci];
-            var wrapW = BUF_W + cl.w + 32;
-            var cx = Math.floor(((cl.x + t * cl.speed) % wrapW) - cl.w - 16);
+            var cx = Math.floor(cl.x);
             var cy = cl.y;
-            // Smoothly fade near buffer left/right edges so clouds never clip harshly in wider tiles
+            var w = cl.w;
+            var h = cl.h;
+            // Smoothly fade near buffer left/right edges so clouds never clip harshly
             var edgeFade = 1;
-            if (cx < 14) edgeFade = Math.max(0, (cx + cl.w) / (cl.w + 14));
-            else if (cx + cl.w > BUF_W - 14) edgeFade = Math.max(0, (BUF_W - cx) / (cl.w + 14));
+            if (cx < 18) edgeFade = Math.max(0, (cx + w) / (w + 18));
+            else if (cx + w > BUF_W - 18) edgeFade = Math.max(0, (BUF_W - cx) / (w + 18));
             if (edgeFade <= 0.02) continue;
+
+            var bodyAlpha = (cl.layer === 0 ? 0.36 : 0.48) * edgeFade;
+            var rimAlpha = (cl.layer === 0 ? 0.32 : 0.42) * edgeFade;
+
+            var lobe1X = cx + Math.floor(w * 0.14);
+            var lobe1W = Math.floor(w * 0.28);
+            var lobe2X = cx + Math.floor(w * 0.34);
+            var lobe2W = Math.floor(w * 0.36);
+            var lobe3X = cx + Math.floor(w * 0.62);
+            var lobe3W = Math.floor(w * 0.24);
+
             c.save();
-            // Subtle stepped low-contrast twilight cloud silhouette behind mountain peaks
-            c.fillStyle = '#252b4f';
-            c.globalAlpha = 0.48 * edgeFade;
-            c.fillRect(cx + 4, cy, cl.w - 8, cl.h);
-            c.fillRect(cx, cy + 2, cl.w, Math.max(2, cl.h - 3));
-            c.fillRect(cx + Math.floor(cl.w * 0.22), cy - 2, Math.floor(cl.w * 0.36), 2);
-            // Faint twilight rim on bottom edge
-            c.fillStyle = '#473659';
-            c.globalAlpha = 0.36 * edgeFade;
-            c.fillRect(cx + 3, cy + cl.h - 1, Math.max(4, cl.w - 6), 1);
+            // Soft rounded twilight cloud body (muted plum-violet)
+            c.fillStyle = PAL.cloudMid;
+            c.globalAlpha = bodyAlpha;
+            c.fillRect(cx + 3, cy + 4, w - 6, Math.max(2, h - 5));
+            c.fillRect(cx, cy + 5, w, Math.max(2, h - 7));
+            // Three gentle rounded upper puffs
+            c.fillRect(lobe1X, cy + 1, lobe1W, 4);
+            c.fillRect(lobe1X + 2, cy, Math.max(2, lobe1W - 4), 2);
+            c.fillRect(lobe2X, cy - 1, lobe2W, 6);
+            c.fillRect(lobe2X + 3, cy - 2, Math.max(2, lobe2W - 6), 2);
+            c.fillRect(lobe3X, cy + 2, lobe3W, 3);
+            c.fillRect(lobe3X + 2, cy + 1, Math.max(2, lobe3W - 4), 2);
+
+            // Soft muted lavender-plum underside shadow
+            c.fillStyle = PAL.cloudDark;
+            c.globalAlpha = bodyAlpha * 0.85;
+            c.fillRect(cx + 2, cy + h - 2, w - 4, 2);
+            c.fillRect(cx + 5, cy + h - 1, Math.max(4, w - 10), 1);
+
+            // Warm peach-lilac top rim catching twilight light
+            c.fillStyle = PAL.cloudRim;
+            c.globalAlpha = rimAlpha;
+            c.fillRect(lobe1X + 2, cy, Math.max(2, lobe1W - 4), 1);
+            c.fillRect(lobe2X + 3, cy - 2, Math.max(2, lobe2W - 6), 1);
+            c.fillRect(lobe3X + 2, cy + 1, Math.max(2, lobe3W - 4), 1);
+
+            c.fillStyle = PAL.cloudHi;
+            c.globalAlpha = rimAlpha * 0.85;
+            c.fillRect(lobe2X + 5, cy - 2, Math.max(2, lobe2W - 10), 1);
             c.restore();
           }
         }
 
-        function drawSteppedRidge(c, pts, fillColor, rimColor) {
+        // Gentle sinusoidal rolling hill height function shared between buffer & side wings
+        function getHillY(x, base, amp1, freq1, phase1, amp2, freq2, phase2) {
+          return Math.round(
+            base +
+            Math.sin(x * freq1 + phase1) * amp1 +
+            Math.cos(x * freq2 + phase2) * amp2
+          );
+        }
+
+        function drawRollingHill(c, fn, fillColor, rimColor) {
           var step = 2;
           for (var mx = 0; mx < BUF_W; mx += step) {
-            var mh = BUF_GY;
-            var rising = false;
-            for (var mi = 0; mi < pts.length - 1; mi++) {
-              var a = pts[mi], b = pts[mi + 1];
-              if (mx >= a[0] && mx <= b[0]) {
-                var frac = (mx - a[0]) / Math.max(1, b[0] - a[0]);
-                mh = Math.round(a[1] + (b[1] - a[1]) * frac);
-                rising = b[1] < a[1];
-                break;
-              }
-            }
+            var mh = Math.min(BUF_GY - 2, fn(mx));
             pxRect(c, mx, mh, step, BUF_GY - mh, fillColor);
-            if (rimColor && rising) {
-              pxRect(c, mx, mh, step, 1, rimColor);
+            if (rimColor) {
+              c.save();
+              c.fillStyle = rimColor;
+              c.globalAlpha = 0.28;
+              c.fillRect(mx, mh, step, 1);
+              c.restore();
             }
           }
         }
 
+        function drawDistantPine(c, px, baseY, h, color) {
+          var x = Math.round(px);
+          var y = Math.round(baseY);
+          pxRect(c, x, y - h, 1, h, color);
+          if (h >= 6) {
+            pxRect(c, x - 1, y - h + 2, 3, 2, color);
+            pxRect(c, x - 2, y - h + 4, 5, 2, color);
+          } else {
+            pxRect(c, x - 1, y - h + 2, 3, 2, color);
+          }
+        }
+
+        // Detailed 26x28 pixel-art crescent moon with soft warm shading & crater flecks
         var MOON_SPRITE = [
-          '..hhh..',
-          '.hhmm..',
-          'hhm....',
-          'hm.....',
-          'hm.....',
-          'hhm....',
-          '.hhmm..',
-          '..hhh..'
+          '............hhhhhhhh......',
+          '..........hhhmmmmmmhh.....',
+          '.........hhmmsssmmmmhh....',
+          '........hhmmmmmmmmmmhh....',
+          '.......hhmsmmmmmmsmh......',
+          '......hhmmmmmmmmmhh.......',
+          '.....hhmmmmmsmmmh.........',
+          '....hhmmmmmmmmhh..........',
+          '....hmmmmmmmmh............',
+          '...hhmsmmmmmmh............',
+          '...hmmmmmmsmh.............',
+          '...hmmmmmmmmh.............',
+          '..hhmmmmmmmmh.............',
+          '..hhmsmmmmmmh.............',
+          '..hhmmmmmmmmh.............',
+          '..hhmmmmmsmmh.............',
+          '...hmmmmmmmmh.............',
+          '...hmmmmmsmmh.............',
+          '...hhmmmmmmmmh............',
+          '....hmmmmmmmmh............',
+          '....hhmmmmmsmmhh..........',
+          '.....hhmmmmmmmmmh.........',
+          '......hhmsmmmmmmmhh.......',
+          '.......hhmmmmmmmmmsh......',
+          '........hhmmmmsmmmmmhh....',
+          '.........hhmmmmmmmmmmhh...',
+          '..........hhhmmmmmmmhh....',
+          '............hhhhhhhh......'
         ];
+
+        function drawMoonHalo(c, mx, my, mw, mh) {
+          var cx = Math.round(mx + mw * 0.5 - 2);
+          var cy = Math.round(my + mh * 0.5);
+          var rings = [
+            { r: 22, a: 0.045 },
+            { r: 17, a: 0.075 },
+            { r: 13, a: 0.11 }
+          ];
+          c.save();
+          c.fillStyle = PAL.moonHi;
+          for (var ri = 0; ri < rings.length; ri++) {
+            var r = rings[ri].r;
+            var cut = Math.floor(r * 0.36);
+            c.globalAlpha = rings[ri].a;
+            c.fillRect(cx - r, cy - (r - cut), r * 2, (r - cut) * 2);
+            c.fillRect(cx - (r - cut), cy - r, (r - cut) * 2, r * 2);
+          }
+          c.restore();
+        }
+
+        function drawSparkleStar(c, x, y, tw, color, dimColor) {
+          var bright = tw > 0.35;
+          c.save();
+          c.fillStyle = bright ? color : dimColor;
+          c.globalAlpha = Math.max(0.25, Math.min(1, 0.55 + tw * 0.45));
+          c.fillRect(x, y, 1, 1);
+          if (tw > 0.05) {
+            c.globalAlpha = Math.max(0.12, Math.min(0.65, (tw + 0.1) * 0.5));
+            c.fillRect(x - 1, y, 1, 1);
+            c.fillRect(x + 1, y, 1, 1);
+            c.fillRect(x, y - 1, 1, 1);
+            c.fillRect(x, y + 1, 1, 1);
+          }
+          c.restore();
+        }
 
         function drawAtmosphere(c) {
           var t = anim.time;
           var GY = BUF_GY;
 
-          // Clean, flat horizontal twilight sky bands proportioned for 360 x 220 buffer
-          pxRect(c, 0, 0, BUF_W, 48, PAL.sky0);
-          pxRect(c, 0, 48, BUF_W, 46, PAL.sky1);
-          pxRect(c, 0, 94, BUF_W, 42, PAL.sky2);
-          pxRect(c, 0, 136, BUF_W, GY - 136, PAL.sky3);
+          // Smooth, cohesive twilight sky gradient using fine stepped bands (no harsh stripes)
+          for (var bi = 0; bi < SKY_BANDS.length; bi++) {
+            var bd = SKY_BANDS[bi];
+            pxRect(c, 0, bd.y, BUF_W, bd.h, bd.color);
+            // Subtle pixel-art dither transition row between adjacent bands
+            if (bi < SKY_BANDS.length - 1) {
+              var nextColor = SKY_BANDS[bi + 1].color;
+              var dy = bd.y + bd.h - 1;
+              c.fillStyle = nextColor;
+              for (var dx = (bi % 2) * 2; dx < BUF_W; dx += 4) {
+                c.fillRect(dx, dy, 1, 1);
+              }
+            }
+          }
 
-          // Sparse crisp 1px stars in the upper night sky
-          STARS.forEach(function (st) {
-            var tw = Math.sin(t * 1.4 + st.phase);
-            if (tw < -0.55) return;
-            c.fillStyle = tw > 0.5 ? PAL.moonHi : PAL.starDim;
-            c.fillRect(st.x, st.y, 1, 1);
-          });
+          // Faint diagonal dusty-blue / lavender Milky Way pixel wisp
+          c.save();
+          for (var ni = 0; ni < NEBULA_WISPS.length; ni++) {
+            var nw = NEBULA_WISPS[ni];
+            c.fillStyle = nw.cool ? '#9fb3d9' : '#c8a6d6';
+            c.globalAlpha = nw.a;
+            c.fillRect(nw.x, nw.y, nw.w, 1);
+          }
+          c.restore();
 
-          // Minimal crisp pixel crescent moon
-          drawSprite(c, MOON_SPRITE, { h: PAL.moonHi, m: PAL.moonMid }, 296, 26, false);
+          // Sparse calm stars: crisp 1px dots + twinkling 4-point sparkle stars
+          for (var si = 0; si < STARS.length; si++) {
+            var st = STARS[si];
+            var tw = Math.sin(t * 1.35 + st.phase);
+            if (tw < -0.55) continue;
+            if (st.sparkle) {
+              drawSparkleStar(c, st.x, st.y, tw, PAL.moonHi, PAL.starDim);
+            } else {
+              c.save();
+              c.fillStyle = tw > 0.45 ? PAL.moonHi : PAL.starDim;
+              c.globalAlpha = Math.max(0.28, Math.min(0.95, 0.55 + tw * 0.4));
+              c.fillRect(st.x, st.y, 1, 1);
+              c.restore();
+            }
+          }
 
-          // Slow, low-contrast twilight clouds drifting behind mountain peaks
-          drawTwilightClouds(c, t);
+          // Shaded 26x28 crescent moon with very faint stepped octagonal halo
+          var moonX = 274;
+          var moonY = 30;
+          drawMoonHalo(c, moonX, moonY, 26, 28);
+          drawSprite(c, MOON_SPRITE, { h: PAL.moonHi, m: PAL.moonMid, s: PAL.moonSh }, moonX, moonY, false);
 
-          // 3 layered, low-noise fantasy mountain silhouettes pushed higher into the twilight sky
-          var farPeaks = [
-            [0, 118], [28, 86], [58, 108], [92, 74], [126, 104], [164, 68],
-            [202, 102], [238, 78], [276, 110], [312, 82], [344, 104], [360, 94]
-          ];
-          drawSteppedRidge(c, farPeaks, PAL.mtnFar, null);
+          // Soft, whimsical layered clouds drifting slowly behind the hills
+          drawTwilightClouds(c);
 
-          var midPeaks = [
-            [0, 140], [40, 110], [76, 134], [120, 114], [156, 138],
-            [198, 108], [242, 136], [288, 112], [326, 138], [360, 122]
-          ];
-          drawSteppedRidge(c, midPeaks, PAL.mtnMid, null);
+          // 3 gentle rolling misty hill silhouettes (no castles, no floating islands)
+          var farHillFn = function (x) {
+            return getHillY(x, 118, 12, 0.022, 0.4, 6, 0.048, 1.8);
+          };
+          var midHillFn = function (x) {
+            return getHillY(x, 138, 9, 0.026, 2.2, 4, 0.056, 0.7);
+          };
+          var nearHillFn = function (x) {
+            return getHillY(x, 158, 5, 0.030, 1.1, 2, 0.064, 2.9);
+          };
 
-          var nearRidge = [
-            [0, 158], [48, 146], [104, 160], [162, 148], [220, 160], [278, 147], [332, 159], [360, 152]
-          ];
-          drawSteppedRidge(c, nearRidge, PAL.mtnNear, null);
+          drawRollingHill(c, farHillFn, PAL.mtnFar, '#cfc2df');
+          drawRollingHill(c, midHillFn, PAL.mtnMid, '#9a92ba');
+          drawRollingHill(c, nearHillFn, PAL.mtnNear, '#696891');
+
+          // Very sparse distant pine-tree silhouette clusters along lowest hill crests
+          for (var pi = 0; pi < DISTANT_PINES.length; pi++) {
+            var clp = DISTANT_PINES[pi];
+            for (var ti = 0; ti < clp.count; ti++) {
+              var tx = clp.x + ti * clp.spread;
+              var ty = nearHillFn(tx);
+              var th = clp.h + (ti % 2 === 1 ? 1 : -1);
+              drawDistantPine(c, tx, ty + 1, th, PAL.mtnNear);
+            }
+          }
 
           // Crisp 2px grass/moss edge along y = BUF_GY with sparse pixel tufts
           pxRect(c, 0, GY - 1, BUF_W, 2, PAL.grassDark);
@@ -7681,17 +8346,18 @@
         function drawKeepBack(c) {
           var kx = wxToPx(CONFIG.world.keepX); // 7
           var kw = Math.round(CONFIG.world.keepW * WORLD_TO_PX); // 54 (x = 7..61)
+          var keepEndX = kx + kw; // 61
           var wallRightX = wxToPx(CONFIG.world.wallFrontX); // 104
           var gy = BUF_GY; // 176
           var balY = getBalconyFloorY(); // 136 (40px above ground)
           var lvl = state.wallLevel;
 
-          // Continuous stronghold foundation bridging Keep -> Curtain -> Front Gatehouse along BUF_GY
-          pxRect(c, kx - 2, gy - 2, wallRightX - kx + 3, 3, PAL.ink);
-          pxRect(c, kx - 1, gy - 1, wallRightX - kx + 1, 1, lvl <= 1 ? PAL.woodDark : PAL.stoneDark);
+          // Continuous stronghold foundation bridging left viewport edge (x=0) -> Keep -> Curtain -> Front Gatehouse
+          pxRect(c, 0, gy - 2, wallRightX + 1, 3, PAL.ink);
+          pxRect(c, 0, gy - 1, wallRightX, 1, lvl <= 1 ? PAL.woodDark : PAL.stoneDark);
 
           // Connecting lower bastion curtain wall (visually unifies Keep & Front Wall with zero air gap)
-          var curX = kx + kw - 3;
+          var curX = keepEndX - 3;
           var curW = wallRightX - curX;
           var curH = lvl === 0 ? 22 : (lvl === 1 ? 26 : (lvl === 2 ? 30 : (lvl === 3 ? 33 : 35)));
           var curTopY = gy - curH;
@@ -7717,68 +8383,81 @@
             }
           }
 
-          // Main Keep Tower supporting the elevated Royal Balcony at balY
+          // Main Keep Tower supporting the elevated Royal Balcony at balY, extended flush to x = 0 (no left outer border)
           var keepH = gy - balY; // 40px base supporting balcony
           if (lvl === 0) {
-            // Tier 0: Sturdy scrap-timber watchtower gatehouse (not a sagging shack)
-            pxRect(c, kx + 1, balY, kw - 2, keepH - 1, PAL.ink);
-            pxRect(c, kx + 2, balY + 1, kw - 4, keepH - 3, PAL.woodMid);
-            pxRect(c, kx + 2, balY + 1, kw - 4, 2, PAL.woodLit);
+            // Tier 0: Sturdy scrap-timber watchtower extending off-screen left
+            pxRect(c, 0, balY, keepEndX - 1, keepH - 1, PAL.ink);
+            pxRect(c, 0, balY + 1, keepEndX - 2, keepH - 3, PAL.woodMid);
+            pxRect(c, 0, balY + 1, keepEndX - 2, 2, PAL.woodLit);
             // Vertical timber framing posts & cross-braces
-            for (var px0 = kx + 6; px0 < kx + kw - 4; px0 += 8) {
+            for (var px0 = 2; px0 < keepEndX - 4; px0 += 8) {
               pxRect(c, px0, balY + 2, 1, keepH - 4, PAL.woodDark);
             }
-            pxRect(c, kx + 3, balY + 14, kw - 6, 3, PAL.ink);
-            pxRect(c, kx + 3, balY + 15, kw - 6, 1, PAL.woodLit);
-            // Corner support posts rising beside the elevated wooden balcony
-            pxRect(c, kx + 2, balY - 14, 4, 15, PAL.ink);
-            pxRect(c, kx + 3, balY - 13, 2, 13, PAL.woodLit);
-            pxRect(c, kx + kw - 6, balY - 14, 4, 15, PAL.ink);
-            pxRect(c, kx + kw - 5, balY - 13, 2, 13, PAL.woodLit);
+            pxRect(c, 0, balY + 14, keepEndX - 3, 3, PAL.ink);
+            pxRect(c, 0, balY + 15, keepEndX - 3, 1, PAL.woodLit);
+            // Left wall parapet & corner support posts rising beside the elevated wooden balcony
+            pxRect(c, 0, balY - 14, kx + 6, 15, PAL.ink);
+            pxRect(c, 0, balY - 13, kx + 5, 13, PAL.woodMid);
+            pxRect(c, 0, balY - 13, kx + 5, 2, PAL.woodLit);
+            pxRect(c, kx + 2, balY - 13, 3, 13, PAL.woodLit);
+            pxRect(c, keepEndX - 6, balY - 14, 4, 15, PAL.ink);
+            pxRect(c, keepEndX - 5, balY - 13, 2, 13, PAL.woodLit);
             drawKeepDoorwayInterior(c, kx, kw, gy);
           } else if (lvl === 1) {
-            // Tier 1: Reinforced timber bastion with wooden parapet gallery
-            pxRect(c, kx, balY, kw, keepH - 1, PAL.ink);
-            pxRect(c, kx + 1, balY + 1, kw - 2, keepH - 3, PAL.woodMid);
-            pxRect(c, kx + 1, balY + 1, kw - 2, 2, PAL.woodLit);
-            for (var tx = kx + 6; tx < kx + kw - 4; tx += 7) {
+            // Tier 1: Reinforced timber bastion with wooden parapet gallery extending off-screen left
+            pxRect(c, 0, balY, keepEndX, keepH - 1, PAL.ink);
+            pxRect(c, 0, balY + 1, keepEndX - 1, keepH - 3, PAL.woodMid);
+            pxRect(c, 0, balY + 1, keepEndX - 1, 2, PAL.woodLit);
+            for (var tx = 2; tx < keepEndX - 4; tx += 7) {
               pxRect(c, tx, balY + 2, 1, keepH - 4, PAL.woodDark);
             }
             // Iron-banded timber crossbeam
-            pxRect(c, kx + 1, balY + 15, kw - 2, 4, PAL.ink);
-            pxRect(c, kx + 2, balY + 16, kw - 4, 2, PAL.woodDark);
+            pxRect(c, 0, balY + 15, keepEndX - 1, 4, PAL.ink);
+            pxRect(c, 0, balY + 16, keepEndX - 2, 2, PAL.woodDark);
             pxRect(c, kx + 5, balY + 16, 2, 2, PAL.stoneHi);
-            pxRect(c, kx + kw - 7, balY + 16, 2, 2, PAL.stoneHi);
-            // Flanking timber gallery corner towers behind King
-            pxRect(c, kx, balY - 18, 9, 19, PAL.ink);
-            pxRect(c, kx + 1, balY - 17, 7, 17, PAL.woodMid);
-            pxRect(c, kx + 1, balY - 17, 7, 2, PAL.woodLit);
-            pxRect(c, kx + kw - 9, balY - 18, 9, 19, PAL.ink);
-            pxRect(c, kx + kw - 8, balY - 17, 7, 17, PAL.woodMid);
-            pxRect(c, kx + kw - 8, balY - 17, 7, 2, PAL.woodLit);
+            pxRect(c, keepEndX - 7, balY + 16, 2, 2, PAL.stoneHi);
+            // Flanking timber gallery parapet (left extends to x=0) behind King
+            pxRect(c, 0, balY - 18, kx + 9, 19, PAL.ink);
+            pxRect(c, 0, balY - 17, kx + 8, 17, PAL.woodMid);
+            pxRect(c, 0, balY - 17, kx + 8, 2, PAL.woodLit);
+            pxRect(c, keepEndX - 9, balY - 18, 9, 19, PAL.ink);
+            pxRect(c, keepEndX - 8, balY - 17, 7, 17, PAL.woodMid);
+            pxRect(c, keepEndX - 8, balY - 17, 7, 2, PAL.woodLit);
             drawKeepDoorwayInterior(c, kx, kw, gy);
           } else {
-            // Tiers 2-4: Stone Keep / Dark Royal Fortress / Iron Citadel
+            // Tiers 2-4: Stone Keep / Dark Royal Fortress / Iron Citadel extending flush to x = 0
             var body = lvl === 2 ? PAL.stoneMid : (lvl === 3 ? '#465264' : PAL.ironMid);
             var lit = lvl === 2 ? PAL.stoneLit : (lvl === 3 ? PAL.stoneLit : PAL.ironLit);
             var dark = lvl === 2 ? PAL.stoneDark : (lvl === 3 ? PAL.stoneDark : PAL.ironDark);
-            drawPixelMasonryBlock(c, kx, balY, kw, keepH - 1, body, lit, dark);
+            // Open left edge body fill (top, bottom, right crisp PAL.ink borders)
+            pxRect(c, 0, balY, keepEndX, keepH - 1, PAL.ink);
+            pxRect(c, 0, balY + 1, keepEndX - 1, keepH - 3, body);
+            pxRect(c, 0, balY + 1, keepEndX - 1, 1, lit);
+            for (var ry0 = balY + 7; ry0 < balY + keepH - 4; ry0 += 7) {
+              pxRect(c, 0, ry0, keepEndX - 2, 1, dark);
+            }
             drawKeepDoorwayInterior(c, kx, kw, gy);
 
-            // Flanking castle turrets rising cleanly behind left & right edges of the balcony
+            // Flanking castle turrets rising cleanly behind left (extended to x=0) & right edges of the balcony
             var turH = lvl === 4 ? 26 : (lvl === 3 ? 23 : 19);
             var turTop = balY - turH;
-            drawPixelMasonryBlock(c, kx, turTop, 11, turH + 1, body, lit, dark);
-            drawPixelMasonryBlock(c, kx + kw - 11, turTop, 11, turH + 1, body, lit, dark);
+            pxRect(c, 0, turTop, kx + 11, turH + 1, PAL.ink);
+            pxRect(c, 0, turTop + 1, kx + 10, turH - 1, body);
+            pxRect(c, 0, turTop + 1, kx + 10, 1, lit);
+            for (var ry1 = turTop + 7; ry1 < balY - 2; ry1 += 7) {
+              pxRect(c, 0, ry1, kx + 9, 1, dark);
+            }
+            drawPixelMasonryBlock(c, keepEndX - 11, turTop, 11, turH + 1, body, lit, dark);
             // Recessed back wall behind King's balcony so it reads as a grand royal loggia
             pxRect(c, kx + 11, balY - 14, kw - 22, 15, PAL.ink);
             pxRect(c, kx + 12, balY - 13, kw - 24, 13, dark);
 
-            // Turret battlements
-            [kx, kx + 6, kx + kw - 11, kx + kw - 5].forEach(function (bx) {
+            // Turret battlements (extending across x=0 left turret parapet too)
+            [0, kx, kx + 6, keepEndX - 11, keepEndX - 5].forEach(function (bx) {
               pxRect(c, bx, turTop - 4, 5, 5, PAL.ink);
-              pxRect(c, bx + 1, turTop - 3, 3, 3, lit);
-              pxRect(c, bx + 1, turTop - 3, 3, 1, PAL.stoneHi);
+              pxRect(c, bx + (bx === 0 ? 0 : 1), turTop - 3, bx === 0 ? 4 : 3, 3, lit);
+              pxRect(c, bx + (bx === 0 ? 0 : 1), turTop - 3, bx === 0 ? 4 : 3, 1, PAL.stoneHi);
               if (lvl === 4) pxRect(c, bx + 2, turTop - 6, 1, 2, PAL.stoneHi);
             });
 
@@ -7797,17 +8476,17 @@
             // Citadel corner braziers + warm torchlight pools (tier 4)
             if (lvl === 4) {
               drawTorchlightPool(c, kx + 5, turTop - 2, 12, 8, anim.time, 0.2);
-              drawTorchlightPool(c, kx + kw - 6, turTop - 2, 12, 8, anim.time, 1.8);
+              drawTorchlightPool(c, keepEndX - 6, turTop - 2, 12, 8, anim.time, 1.8);
               drawPixelTorch(c, kx + 5, turTop - 5, anim.time, false);
-              drawPixelTorch(c, kx + kw - 6, turTop - 5, anim.time + 0.4, false);
+              drawPixelTorch(c, keepEndX - 6, turTop - 5, anim.time + 0.4, false);
             }
           }
 
           // Treasury: Buy the Enemy Army subtle golden trim on the Keep
           if (hasTreasury('buy-enemy-army')) {
-            pxRect(c, kx + 3, balY + 1, kw - 6, 1, PAL.goldMid);
+            pxRect(c, 0, balY + 1, keepEndX - 3, 1, PAL.goldMid);
             pxRect(c, kx + 16, gy - 19, 1, 18, PAL.goldMid);
-            pxRect(c, kx + kw - 17, gy - 19, 1, 18, PAL.goldMid);
+            pxRect(c, keepEndX - 17, gy - 19, 1, 18, PAL.goldMid);
           }
         }
 
@@ -7993,85 +8672,194 @@
           }
         }
 
-        // ---- Pixel Enemy Sprites ----
+        // ---- Pixel Enemy Sprites (Left-Facing Squirrel Army — 10 types) ----
         var ENEMY_SPRITES = {
           footman: [
-            '..oooo..',
-            '.oCCCCo.',
-            'oCAeeACo',
-            'oCCCCCCo',
-            '.oAAAAo.',
-            '.oo..oo.'
+            '..oo....oooo..',
+            '.oCCo..oCCCCo.',
+            'oCeCCooCCACCo.',
+            'oCiCCoCCACCCC.',
+            'oCCCtCCoCACCCo',
+            '.oCCtCCoCCCCo.',
+            '..oCtCCCCoCo..',
+            '..oCtCCCCCo...',
+            '...oCCCCCCo...',
+            '...oAAooAAo...',
+            '...ooo..ooo...'
           ],
           runner: [
-            '..ooo..',
-            '.oCCCo.',
-            'oCeCeCo',
-            '.oAAAo.',
-            'oo...oo'
+            '..oo...ooo.',
+            '.oCCo.oCCCo',
+            'oCeCCoCACCo',
+            'oCCCtCCACCo',
+            '.oCtCCCCCo.',
+            '..oCCCCCCo.',
+            '..oAAooAAo.',
+            '..ooo..ooo.'
           ],
           brute: [
-            '....ooooooo....',
-            '...oAAAAAAAo...',
-            '..oACCCCCCCAo..',
-            '..oACeCCeCCAo..',
-            '.ooACCCCCCCCAoo',
-            'oAAoCCCCCCCCoAo',
-            'oACoCCCCCCCCoCo',
-            'oACoAAAAAAAAoCo',
-            'oCCoCCCCCCCCoCo',
-            '.ooACCCCCCCCAoo',
-            '..oCCCC..CCCCo.',
-            '..oAAAA..AAAAo.',
-            '..ooooo..ooooo.'
+            '....ooo......oooooo...',
+            '...oCCCo...ooCCCCCCoo.',
+            '..oCCCCCo.oCCAAAAACCo.',
+            '.oCCeCCCCoCCACCCCCCCCo',
+            'oCCCiCCCCoCCoACCCCCCCo',
+            'oCCCCCCCCoCCoCACCCCCCo',
+            'oCCCttCCCoCCoCCCCCCCCo',
+            '.oCCtttCCCooCCCCCCACCo',
+            '.oACtttCCCCoCCCCCCACo.',
+            'oCCCttttCCCCooCCCCCo..',
+            'oACCttttCCCCCCoCCCo...',
+            'oCCCttttCCCCCCoCCo....',
+            '.oACttttCCCCCCCCo.....',
+            '.oAACttCCCCCCCCo......',
+            '..oAACCCCCCCCCo.......',
+            '...oAAAAooAAAAo.......',
+            '...oAAAAooAAAAo.......',
+            '...ooooo..ooooo.......'
           ],
           ram: [
-            '.....ooooooooooooo...',
-            '....oCCCCCCCCCCCCCo..',
-            '...oCCAAAAAAAAAAACCo.',
-            '..oCCCCCCCCCCCCCCCCCo',
-            'ooowwAAAAAAAAAAAAAAAo',
-            'ogowwCCCCCCCCCCCCCCCo',
-            'ooowwAAAAAAAAAAAAAAAo',
-            '..oowwooooooooooowwoo',
-            '...oAAo.........oAAo.',
-            '...owwo.........owwo.',
-            '....oo...........oo..'
+            '.....ooo.............',
+            '....oCCCo......oooo..',
+            '...oCeCCCo...ooCCCCo.',
+            '..oCiCCCCoo.oCCAAACCo',
+            '.ooCCCCCCooooCACCCCCo',
+            'oAAtCCCCCCCCCCCCCCCoo',
+            'oAAttCCCCCCCCCCCCAAo.',
+            'oAAtttCCCCCCCCCAAoo..',
+            '.ooAttttCCCCCAAoo....',
+            '...ooAttttCAAoo......',
+            '.....ooAAAAoo........',
+            '......oAAAAo.........',
+            '.......oooo..........'
           ],
           boss: [
-            '..oo...o..oo..o...oo..',
-            '.oAAo.ogooggoggo.oAAo.',
-            '.oCAo.oggggggggo.oACo.',
-            '..oCCoogggAAgggooCCo..',
-            '...oCCoCCCCCCCCoCCo...',
-            '...oCCoCeeCCeeCoCCo...',
-            '...oCCoCCCCCCCCoCCo...',
-            '..ooCCoCAAAAACCoCCoo..',
-            '.oAAAAoCCCCCCCCoAAAAo.',
-            'oACCCCooCCCCCCooCCCCAo',
-            'oACCCCooAAAAAAooCCCCAo',
-            'oACCCCoCCCCCCCCoCCCCAo',
-            'oACCCCoggggggggoCCCCAo',
-            '.oAAAAoCCCCCCCCoAAAAo.',
-            '..oooo.oCCooCCo.oooo..',
-            '.......oCCooCCo.......',
-            '.......oAAooAAo.......',
-            '.......oAAooAAo.......',
-            '.......ooo..ooo.......'
+            '.........o..o..o........oooooooo....',
+            '........ogggggggo.....ooCCCCCCCCoo..',
+            '.......ooggCCCggoo...oCCAAAAAAAACCo.',
+            '......ooCCCCCCCCCCo.oCCACCCCCCCCCCCo',
+            '.....oCCeCCCCCCCCCooCCACCCCCCCCCCCCo',
+            '....oCCeiCCCCCCCACoCCACCCCCCCCCCCCCo',
+            '...oCCCeeCCCCCCoCCoCCoAAACCCCCCCCCCo',
+            '...oCCCCCCCCCCCoCCoCCoCCCCCCCCCCCCCo',
+            '....oCCCttCCCCCooCCooCCCCCCCCCCCCCo.',
+            '...ooboCCtttCCCCCCoCCCCCCCCCCCCCCCo.',
+            '..obbbboCCtttCCCCCoCCCCCCCCCCCCCCCo.',
+            '.obbbbboACtttCCCCCoCCCCCCCCCCCCACCo.',
+            '.onnnnnoACttttCCCCoCCCCCCCCCCCACCo..',
+            '.onnnnnoACttttCCCCooCCCCCCCCCCACo...',
+            '..onnnnoAACtttCCCCCoCCCCCCCCCACo....',
+            '...onnooAACttttCCCCoCCCCCCCCCo......',
+            '....oo..oACttttCCCCCooCCCCCCo.......',
+            '........oACCttttCCCCCCoCCCCo........',
+            '........oCCCttttCCCCCCCCCCo.........',
+            '........oCCCttttCCCCCCCCCo..........',
+            '........oACCttttCCCCCCCCo...........',
+            '........oAACtttCCCCCCCCo............',
+            '.........oAACCCCCCCCCCoo............',
+            '.........oCCCCCCCCCCCCo.............',
+            '..........oCCCCCCCCCCo..............',
+            '..........oCCCCooCCCCo..............',
+            '..........oAAAAooAAAAo..............',
+            '.........oAAAAAoAAAAAAo.............',
+            '.........oAAAAAoAAAAAAo.............',
+            '.........oooooooooooooo.............'
+          ],
+          hopper: [
+            '..oo....ooo..',
+            '.oCCo..oCCCo.',
+            'oCeCCooCACCo.',
+            'oCCCtCCACCCC.',
+            '.oCCtCCCCoCo.',
+            '..oCCCCCCCo..',
+            '...oCCCCCo...',
+            '..oAAo..oAo..',
+            '.oAAo...oAAo.',
+            '.ooo.....ooo.'
+          ],
+          shielder: [
+            '..oo..oo....oooo..',
+            '.obbooCCo..oCCCCo.',
+            'obbbboCeCooCCACCo.',
+            'onnnboCCCoCCACCCC.',
+            'onnnboCCtCCoCCCCCo',
+            'onnnboCCtCCoCCCCo.',
+            'onnnboACtCCCCACo..',
+            'onnnboAACCCCCCCo..',
+            'obbbboAACCCCCCo...',
+            'obbbboACCCCCCCo...',
+            '.obbo.oCCCCCCo....',
+            '..oo..oAAooAAo....',
+            '......oAAooAAo....',
+            '......ooo..ooo....'
+          ],
+          burrower: [
+            '..oo....oooo..',
+            '.oCCo..oCCCCo.',
+            'oCeCCooCCACCo.',
+            'oCiCCoCCACCCC.',
+            'oCCCtCCoCACCCo',
+            '.oCCtCCoCCCCo.',
+            '..oAtCCCCoCo..',
+            '..oAtCCCCCo...',
+            '...oCCCCCCo...',
+            '..oAAAooAAAo..',
+            '..oooo..oooo..'
+          ],
+          swooper: [
+            '....oo.......ooo..',
+            '...oCCo....ooCCCo.',
+            '..oCeCCo..oCCACCo.',
+            '.ooCCCCoooCACCCCCo',
+            'oAAtCCCCCCCCCCCCoo',
+            'oAAttCCCCCCCCCAAo.',
+            '.ooAttttCCCCAAoo..',
+            '...ooAttttAAoo....',
+            '.....oAAAAoo......',
+            '......oAAo........',
+            '.......oo.........'
+          ],
+          sapper: [
+            '..oo...f..ooo.',
+            '.oCCo.ogoCCCCo',
+            'oCeCCobbbCACCo',
+            'oCiCCobnnCCCCo',
+            'oCCCtConbCCCC.',
+            '.oCCtCobnCCCo.',
+            '..oCtCCCCoCo..',
+            '..oCtCCCCCo...',
+            '...oCCCCCCo...',
+            '...oAAooAAo...',
+            '...oAAooAAo...',
+            '...ooo..ooo...'
           ]
         };
 
+        var BURROW_MOUND_SPRITE = [
+          '....oooooo....',
+          '..ooAAAAAAoo..',
+          '.oAAoCCCCoAAo.',
+          'oAACCCttCCCAAo',
+          'oAAAAAAAAAAAoo'
+        ];
+
         function drawEnemies(c) {
           state.enemies.forEach(function (mob) {
-            var spec = CONFIG.enemies[mob.type];
-            var rows = ENEMY_SPRITES[mob.type] || ENEMY_SPRITES.footman;
-            var moving = mob.x > CONFIG.world.wallFrontX + mob.radius * 0.8;
-            var bounce = moving ? (Math.floor(mob.bobPhase * 2) % 2 === 0 ? 0 : -1) : 0;
+            var spec = CONFIG.enemies[mob.type] || CONFIG.enemies.footman;
+            var isBurrowed = Boolean(mob.burrowed);
+            var rows = isBurrowed ? BURROW_MOUND_SPRITE : (ENEMY_SPRITES[mob.type] || ENEMY_SPRITES.footman);
+            var stopX = mob.ranged
+              ? (CONFIG.world.wallFrontX + (mob.throwRange || 135))
+              : (CONFIG.world.wallFrontX + mob.radius * 0.8);
+            var moving = mob.x > stopX;
+            var isHopper = mob.moveStyle === 'hop';
+            var bounce = (!mob.flying && !isHopper && !isBurrowed && moving) ? (Math.floor(mob.bobPhase * 2) % 2 === 0 ? 0 : -1) : 0;
             var ex = wxToPx(mob.x) - Math.floor(rows[0].length / 2);
-            var ey = BUF_GY - rows.length + bounce;
+            var baseY = (mob.flying || isHopper) ? wyToPx(mob.y) : BUF_GY;
+            var ey = baseY - rows.length + bounce;
 
-          // Ground shadow anchored cleanly to y = 176 (BUF_GY)
-            pxRect(c, ex + 1, BUF_GY, Math.max(4, rows[0].length - 2), 1, PAL.ink);
+            // Ground shadow anchored cleanly to y = 176 (BUF_GY)
+            var shadowPad = mob.flying ? 3 : (isHopper && (mob.hopY || 0) > 2 ? 2 : 1);
+            pxRect(c, ex + shadowPad, BUF_GY, Math.max(4, rows[0].length - shadowPad * 2), 1, PAL.ink);
 
             // Focus-fire pixel reticle
             if (state.focusEnemyId === mob.id) {
@@ -8089,13 +8877,19 @@
 
             var mainCol = mob.hitFlash > 0 ? PAL.white : (mob.freezeTimer > 0 ? '#bae6fd' : (mob.chillTimer > 0 ? '#67e8f9' : (mob.slowTimer > 0 ? '#6ca0d8' : spec.color)));
             var accCol = mob.hitFlash > 0 ? PAL.white : (mob.freezeTimer > 0 ? '#e0f2fe' : spec.accent);
+            var bellyCol = mob.hitFlash > 0 ? PAL.white : (mob.freezeTimer > 0 ? '#f0f9ff' : '#ebd1a7');
+            var fuseCol = (Math.floor(anim.time * 14) % 2 === 0) ? '#fde047' : '#f97316';
             drawSprite(c, rows, {
               o: PAL.ink,
               C: mainCol,
               A: accCol,
+              t: bellyCol,
               e: PAL.ink,
-              w: PAL.woodDark,
-              g: PAL.goldMid
+              i: PAL.white,
+              b: mob.hitFlash > 0 ? PAL.white : '#6b4226',
+              n: mob.hitFlash > 0 ? PAL.white : '#c9975b',
+              g: PAL.goldMid,
+              f: fuseCol
             }, ex, ey, false);
 
             // Acid shred cue: tiny green droplet pips on top-right
@@ -8106,12 +8900,13 @@
             }
             // Frozen ice crystal cue at base
             if (mob.freezeTimer > 0) {
-              pxRect(c, ex - 1, BUF_GY - 2, rows[0].length + 2, 2, '#e0f2fe');
-              pxRect(c, ex, BUF_GY - 1, rows[0].length, 1, '#38bdf8');
+              var iceY = (mob.flying || isHopper) ? (ey + rows.length - 2) : (BUF_GY - 2);
+              pxRect(c, ex - 1, iceY, rows[0].length + 2, 2, '#e0f2fe');
+              pxRect(c, ex, iceY + 1, rows[0].length, 1, '#38bdf8');
             }
 
             // Treasury: Buy the Enemy Army tiny 2x2 gold royal badge on every enemy
-            if (hasTreasury('buy-enemy-army')) {
+            if (!isBurrowed && hasTreasury('buy-enemy-army')) {
               var badgeX = ex + Math.floor(rows[0].length * 0.5);
               var badgeY = ey + Math.max(2, Math.floor(rows.length * 0.45));
               pxRect(c, badgeX, badgeY, 2, 2, PAL.goldMid);
@@ -8120,7 +8915,7 @@
 
             // Plunger debuff cue: red rubber plunger stuck visibly on enemy's head
             if (mob.plungerTimer > 0) {
-              var headMidX = ex + Math.floor(rows[0].length / 2);
+              var headMidX = ex + Math.floor(rows[0].length * 0.35);
               pxRect(c, headMidX - 2, ey - 2, 4, 3, PAL.ink);
               pxRect(c, headMidX - 1, ey - 1, 2, 2, '#e05a4f');
               pxRect(c, headMidX - 1, ey - 5, 2, 3, PAL.ink);
@@ -8136,8 +8931,8 @@
 
             // Chunky pixel HP bar (larger for brute, distinct gold-trimmed bar for boss)
             var isBoss = mob.type === 'boss';
-            var isBrute = mob.type === 'brute';
-            var bw = isBoss ? 26 : (isBrute ? 18 : Math.max(10, rows[0].length + 2));
+            var isBrute = mob.type === 'brute' || mob.type === 'shielder';
+            var bw = isBoss ? 34 : (isBrute ? 20 : Math.max(12, rows[0].length + 2));
             var bh = isBoss ? 5 : (isBrute ? 4 : 3);
             var bx = Math.round(wxToPx(mob.x) - bw / 2);
             var by = ey - (isBoss ? 7 : 5);
@@ -8148,7 +8943,7 @@
               pxRect(c, bx + bw, by + 1, 1, bh - 2, PAL.goldMid);
             }
             if (pct > 0) {
-              var barColor = isBoss ? PAL.goldMid : (isBrute ? '#b68df5' : PAL.red);
+              var barColor = isBoss ? PAL.goldMid : (mob.type === 'shielder' ? '#d4a359' : (mob.type === 'sapper' ? '#f97316' : (mob.type === 'brute' ? '#b68df5' : PAL.red)));
               pxRect(c, bx + 1, by + 1, Math.max(1, Math.round((bw - 2) * pct)), bh - 2, barColor);
             }
           });
@@ -8697,6 +9492,39 @@
             }
           });
 
+          // Enemy ranged projectiles (Mega Squirrel giant spinning pixel acorns)
+          enemyProjectiles.forEach(function (ep) {
+            var ax = wxToPx(ep.x);
+            var ay = wyToPx(ep.y);
+            var af = Math.floor(ep.spin || 0) % 4;
+            pxRect(pxCtx, ax - 3, ay - 3, 6, 6, PAL.ink);
+            if (af === 0) {
+              // Cap top, nut bottom
+              pxRect(pxCtx, ax - 2, ay - 2, 4, 2, '#6b4226');
+              pxRect(pxCtx, ax - 1, ay - 3, 2, 1, '#4a2c18');
+              pxRect(pxCtx, ax - 2, ay, 4, 2, '#c9975b');
+              pxRect(pxCtx, ax - 1, ay, 2, 1, '#ebd1a7');
+            } else if (af === 1) {
+              // Cap right, nut left
+              pxRect(pxCtx, ax, ay - 2, 2, 4, '#6b4226');
+              pxRect(pxCtx, ax + 2, ay - 1, 1, 2, '#4a2c18');
+              pxRect(pxCtx, ax - 2, ay - 2, 2, 4, '#c9975b');
+              pxRect(pxCtx, ax - 2, ay - 1, 1, 2, '#ebd1a7');
+            } else if (af === 2) {
+              // Cap bottom, nut top
+              pxRect(pxCtx, ax - 2, ay, 4, 2, '#6b4226');
+              pxRect(pxCtx, ax - 1, ay + 2, 2, 1, '#4a2c18');
+              pxRect(pxCtx, ax - 2, ay - 2, 4, 2, '#c9975b');
+              pxRect(pxCtx, ax - 1, ay - 2, 2, 1, '#ebd1a7');
+            } else {
+              // Cap left, nut right
+              pxRect(pxCtx, ax - 2, ay - 2, 2, 4, '#6b4226');
+              pxRect(pxCtx, ax - 3, ay - 1, 1, 2, '#4a2c18');
+              pxRect(pxCtx, ax, ay - 2, 2, 4, '#c9975b');
+              pxRect(pxCtx, ax, ay - 1, 1, 2, '#ebd1a7');
+            }
+          });
+
           // Pixel spark/splinter/smoke/firework particles
           particles.forEach(function (pt) {
             var sz = pt.kind === 'smoke' ? 3 : (pt.kind === 'splinter' ? 2 : 1);
@@ -8713,8 +9541,8 @@
 
           if (sy > 0) {
             var skyGrad = ctx.createLinearGradient(0, 0, 0, sy + 1);
-            skyGrad.addColorStop(0, '#070b18');
-            skyGrad.addColorStop(1, PAL.sky0);
+            skyGrad.addColorStop(0, PAL.skyZenith);
+            skyGrad.addColorStop(1, SKY_BANDS[0].color);
             ctx.fillStyle = skyGrad;
             ctx.fillRect(0, 0, cw, sy + 1);
 
@@ -8724,19 +9552,27 @@
               var utw = Math.sin(anim.time * 1.3 + ust.phase);
               if (utw < -0.5) continue;
               var ustSz = Math.max(1, Math.round(cam.scale * 0.8));
-              ctx.fillStyle = utw > 0.55 ? PAL.moonHi : PAL.starDim;
-              ctx.fillRect(Math.round(ust.fx * cw), Math.round(ust.fy * sy), ustSz, ustSz);
+              var ux = Math.round(ust.fx * cw);
+              var uy = Math.round(ust.fy * sy);
+              ctx.save();
+              ctx.fillStyle = utw > 0.5 ? PAL.moonHi : PAL.starDim;
+              ctx.globalAlpha = Math.max(0.28, Math.min(0.95, 0.55 + utw * 0.4));
+              ctx.fillRect(ux, uy, ustSz, ustSz);
+              if (ust.sparkle && utw > 0.1) {
+                ctx.globalAlpha = Math.max(0.12, Math.min(0.55, utw * 0.5));
+                ctx.fillRect(ux - ustSz, uy, ustSz, ustSz);
+                ctx.fillRect(ux + ustSz, uy, ustSz, ustSz);
+                ctx.fillRect(ux, uy - ustSz, ustSz, ustSz);
+                ctx.fillRect(ux, uy + ustSz, ustSz, ustSz);
+              }
+              ctx.restore();
             }
 
             // Rare pixel-art Easter egg flybys in the extended upper sky
             drawSkyEvents('upper', sy);
           }
 
-          // Extend horizontal sky, ridges & ground bands across full width so ultrawide/maximized tiles never show side seams
-          var y0 = sy;
-          var y48 = Math.round(sy + 48 * cam.scale);
-          var y94 = Math.round(sy + 94 * cam.scale);
-          var y136 = Math.round(sy + 136 * cam.scale);
+          // Extend horizontal sky, rolling hills & ground bands across full width (zero side seams)
           var yGrassTop = Math.round(sy + (BUF_GY - 1) * cam.scale);
           var yGy = Math.round(sy + BUF_GY * cam.scale);
           var yRoadTop = Math.round(sy + (BUF_GY + 1) * cam.scale);
@@ -8750,44 +9586,128 @@
           var yBot = sy + bh;
 
           if (sx > 0 || sx + bw < cw) {
-            // Flat twilight sky bands matching drawAtmosphere()
-            ctx.fillStyle = PAL.sky0;
-            ctx.fillRect(0, Math.max(0, y0), cw, Math.max(0, y48 - Math.max(0, y0)));
-            ctx.fillStyle = PAL.sky1;
-            ctx.fillRect(0, y48, cw, Math.max(0, y94 - y48));
-            ctx.fillStyle = PAL.sky2;
-            ctx.fillRect(0, y94, cw, Math.max(0, y136 - y94));
-            ctx.fillStyle = PAL.sky3;
-            ctx.fillRect(0, y136, cw, Math.max(0, yGy - y136));
+            // Matching cohesive twilight sky bands across the full width
+            for (var sbi = 0; sbi < SKY_BANDS.length; sbi++) {
+              var sbd = SKY_BANDS[sbi];
+              var by0 = Math.round(sy + sbd.y * cam.scale);
+              var by1 = Math.round(sy + (sbd.y + sbd.h) * cam.scale);
+              if (by1 > by0) {
+                ctx.fillStyle = sbd.color;
+                ctx.fillRect(0, by0, cw, by1 - by0);
+              }
+            }
 
-            // Stepped background ridge extensions matching buffer edge heights at x=0 and x=BUF_W
+            // Seamless rolling hill extensions matching getHillY() continuously past x=0 and x=BUF_W
             var stepPx = Math.max(1, Math.round(2 * cam.scale));
-            var drawWingRidge = function (xStart, xEnd, edgeY, dir, amp, phase, color) {
+            var drawWingHill = function (xStart, xEnd, originBufX, dir, fn, color, rimColor) {
               if (xEnd <= xStart) return;
-              ctx.fillStyle = color;
               for (var rx = xStart; rx < xEnd; rx += stepPx) {
                 var rw = Math.min(stepPx, xEnd - rx);
                 var dist = dir < 0 ? (xEnd - rx) : (rx - xStart);
-                var bDist = dist / Math.max(0.5, cam.scale);
-                var wave = Math.sin(bDist * 0.065 + phase) * 0.55 + Math.cos(bDist * 0.14 + phase * 1.7) * 0.45;
-                var blend = Math.min(1, bDist / 28);
-                var rh = Math.round(edgeY + wave * amp * blend);
+                var bufX = originBufX + dir * (dist / Math.max(0.5, cam.scale));
+                var rh = Math.min(BUF_GY - 2, fn(bufX));
                 var ry = Math.round(sy + rh * cam.scale);
                 if (ry < yGy) {
+                  ctx.fillStyle = color;
                   ctx.fillRect(rx, ry, rw, yGy - ry);
+                  if (rimColor) {
+                    ctx.save();
+                    ctx.fillStyle = rimColor;
+                    ctx.globalAlpha = 0.28;
+                    ctx.fillRect(rx, ry, rw, Math.max(1, Math.round(cam.scale)));
+                    ctx.restore();
+                  }
                 }
               }
             };
             var rxRight = sx + bw;
-            // Far peaks: left edge y=118, right edge y=94
-            drawWingRidge(0, sx, 118, -1, 16, 0.4, PAL.mtnFar);
-            drawWingRidge(rxRight, cw, 94, 1, 16, 1.9, PAL.mtnFar);
-            // Mid peaks: left edge y=140, right edge y=122
-            drawWingRidge(0, sx, 140, -1, 13, 2.3, PAL.mtnMid);
-            drawWingRidge(rxRight, cw, 122, 1, 13, 0.8, PAL.mtnMid);
-            // Near ridge: left edge y=158, right edge y=152
-            drawWingRidge(0, sx, 158, -1, 6, 1.1, PAL.mtnNear);
-            drawWingRidge(rxRight, cw, 152, 1, 6, 3.0, PAL.mtnNear);
+            var farWingFn = function (bx) { return getHillY(bx, 118, 12, 0.022, 0.4, 6, 0.048, 1.8); };
+            var midWingFn = function (bx) { return getHillY(bx, 138, 9, 0.026, 2.2, 4, 0.056, 0.7); };
+            var nearWingFn = function (bx) { return getHillY(bx, 158, 5, 0.030, 1.1, 2, 0.064, 2.9); };
+
+            drawWingHill(rxRight, cw, BUF_W, 1, farWingFn, PAL.mtnFar, '#cfc2df');
+            drawWingHill(rxRight, cw, BUF_W, 1, midWingFn, PAL.mtnMid, '#9a92ba');
+            drawWingHill(rxRight, cw, BUF_W, 1, nearWingFn, PAL.mtnNear, '#696891');
+
+            // Widescreen left-edge keep continuation: castle continues off-screen left with zero seam
+            if (sx > 0) {
+              var lvlExt = state.wallLevel;
+              var sc = cam.scale;
+              var extW = sx + 2;
+              var balBufY = getBalconyFloorY();
+              var kBody = lvlExt <= 1 ? PAL.woodMid : (lvlExt === 2 ? PAL.stoneMid : (lvlExt === 3 ? '#465264' : PAL.ironMid));
+              var kLit = lvlExt <= 1 ? PAL.woodLit : (lvlExt === 2 ? PAL.stoneLit : (lvlExt === 3 ? PAL.stoneLit : PAL.ironLit));
+              var kDark = lvlExt <= 1 ? PAL.woodDark : (lvlExt === 2 ? PAL.stoneDark : (lvlExt === 3 ? PAL.stoneDark : PAL.ironDark));
+              var turHExt = lvlExt === 0 ? 14 : (lvlExt === 1 ? 18 : (lvlExt === 4 ? 26 : (lvlExt === 3 ? 23 : 19)));
+              var yTurTop = Math.round(sy + (balBufY - turHExt) * sc);
+              var yBal = Math.round(sy + balBufY * sc);
+              var pxU = Math.max(1, Math.round(sc));
+
+              // Upper parapet/turret continuation (from turTop down to balY)
+              ctx.fillStyle = PAL.ink;
+              ctx.fillRect(0, yTurTop, extW, Math.max(1, yBal - yTurTop + pxU));
+              ctx.fillStyle = kBody;
+              ctx.fillRect(0, yTurTop + pxU, extW, Math.max(1, yBal - yTurTop));
+              ctx.fillStyle = kLit;
+              ctx.fillRect(0, yTurTop + pxU, extW, Math.max(1, (lvlExt <= 1 ? 2 : 1) * sc));
+
+              // Main lower keep wall continuation (from balY down to BUF_GY)
+              ctx.fillStyle = PAL.ink;
+              ctx.fillRect(0, yBal, extW, Math.max(1, yGy - yBal));
+              ctx.fillStyle = kBody;
+              ctx.fillRect(0, yBal + pxU, extW, Math.max(1, yGy - yBal - pxU * 2));
+              ctx.fillStyle = kLit;
+              ctx.fillRect(0, yBal + pxU, extW, Math.max(1, (lvlExt <= 1 ? 2 : 1) * sc));
+
+              if (lvlExt === 0) {
+                // Horizontal reinforcement beam matching Tier 0 drawKeepBack()
+                var yBeam0 = Math.round(sy + (balBufY + 14) * sc);
+                ctx.fillStyle = PAL.ink;
+                ctx.fillRect(0, yBeam0, extW, Math.round(3 * sc));
+                ctx.fillStyle = PAL.woodLit;
+                ctx.fillRect(0, Math.round(sy + (balBufY + 15) * sc), extW, pxU);
+              } else if (lvlExt === 1) {
+                // Iron-banded timber crossbeam matching Tier 1 drawKeepBack()
+                var yBeam1 = Math.round(sy + (balBufY + 15) * sc);
+                ctx.fillStyle = PAL.ink;
+                ctx.fillRect(0, yBeam1, extW, Math.round(4 * sc));
+                ctx.fillStyle = PAL.woodDark;
+                ctx.fillRect(0, Math.round(sy + (balBufY + 16) * sc), extW, Math.round(2 * sc));
+              } else {
+                // Horizontal masonry brick lines matching Tiers 2–4 drawKeepBack()
+                ctx.fillStyle = kDark;
+                for (var bRow1 = balBufY - turHExt + 7; bRow1 < balBufY - 2; bRow1 += 7) {
+                  ctx.fillRect(0, Math.round(sy + bRow1 * sc), extW, pxU);
+                }
+                for (var bRow2 = balBufY + 7; bRow2 < BUF_GY - 4; bRow2 += 7) {
+                  ctx.fillRect(0, Math.round(sy + bRow2 * sc), extW, pxU);
+                }
+                // Continuing battlements along the upper parapet
+                var merStep = Math.round(6 * sc);
+                var merW = Math.round(5 * sc);
+                var merH = Math.round(5 * sc);
+                var yMer = Math.round(sy + (balBufY - turHExt - 4) * sc);
+                for (var mxExt = sx - merStep; mxExt > -merW; mxExt -= merStep) {
+                  ctx.fillStyle = PAL.ink;
+                  ctx.fillRect(mxExt, yMer, merW, merH);
+                  ctx.fillStyle = kLit;
+                  ctx.fillRect(mxExt + pxU, yMer + pxU, Math.max(1, merW - pxU * 2), Math.max(1, merH - pxU * 2));
+                }
+              }
+
+              // Gold trim if Treasury: Buy the Enemy Army is owned
+              if (hasTreasury('buy-enemy-army')) {
+                ctx.fillStyle = PAL.goldMid;
+                ctx.fillRect(0, yBal + pxU, extW, pxU);
+              }
+
+              // Foundation trim along BUF_GY matching drawKeepBack()
+              var yFound = Math.round(sy + (BUF_GY - 2) * sc);
+              ctx.fillStyle = PAL.ink;
+              ctx.fillRect(0, yFound, extW, Math.round(3 * sc));
+              ctx.fillStyle = lvlExt <= 1 ? PAL.woodDark : PAL.stoneDark;
+              ctx.fillRect(0, Math.round(sy + (BUF_GY - 1) * sc), extW, pxU);
+            }
 
             // Grass/moss strip along BUF_GY - 1 .. BUF_GY + 1
             ctx.fillStyle = PAL.grassDark;
@@ -8925,7 +9845,278 @@
             ctx.restore();
           }
 
-          drawSpeechBubbleScreen(ctx);
+          if (bossIntro.active) {
+            drawBossIntro(ctx, cw, ch);
+          } else {
+            drawSpeechBubbleScreen(ctx);
+          }
+        }
+
+        function skipBossIntro() {
+          if (!bossIntro.active) return;
+          bossIntro.active = false;
+          bossIntro.timer = 0;
+          bossIntro.slammed = false;
+          sfxClick();
+          render(true);
+        }
+
+        function drawBossIntro(ctx, cw, ch) {
+          var elapsed = clamp(bossIntro.duration - bossIntro.timer, 0, bossIntro.duration, 0);
+          var dur = bossIntro.duration;
+
+          // Fade-out over 2.35s - 2.80s
+          var fadeAlpha = elapsed > 2.35 ? clamp((dur - elapsed) / (dur - 2.35), 0, 1, 0) : 1;
+          // Slide-in progress 0.0s - 0.45s (easeOutCubic)
+          var slideRaw = clamp(elapsed / 0.45, 0, 1, 1);
+          var slideT = 1 - Math.pow(1 - slideRaw, 3);
+          var slant = clamp(cw * 0.075, 22, 76, 48);
+          var halfX = cw * 0.5;
+          var slideOffset = (1 - slideT) * (halfX + slant + 40);
+
+          ctx.save();
+          ctx.globalAlpha = fadeAlpha;
+
+          // Dim backdrop behind sliding panels
+          ctx.fillStyle = 'rgba(5, 8, 18, 0.72)';
+          ctx.fillRect(0, 0, cw, ch);
+
+          // Left panel (Goose King — royal blue / gold)
+          ctx.save();
+          ctx.translate(-slideOffset, 0);
+          ctx.beginPath();
+          ctx.moveTo(-40, 0);
+          ctx.lineTo(halfX + slant, 0);
+          ctx.lineTo(halfX - slant, ch);
+          ctx.lineTo(-40, ch);
+          ctx.closePath();
+          var leftGrad = ctx.createLinearGradient(0, 0, halfX + slant, ch);
+          leftGrad.addColorStop(0, '#0b1c40');
+          leftGrad.addColorStop(0.65, '#132d63');
+          leftGrad.addColorStop(1, '#09152e');
+          ctx.fillStyle = leftGrad;
+          ctx.fill();
+          ctx.strokeStyle = '#f5c94c';
+          ctx.lineWidth = 4;
+          ctx.beginPath();
+          ctx.moveTo(halfX + slant, 0);
+          ctx.lineTo(halfX - slant, ch);
+          ctx.stroke();
+
+          // Subtle diagonal gold speed stripes
+          ctx.save();
+          ctx.clip();
+          ctx.fillStyle = 'rgba(245, 201, 76, 0.06)';
+          for (var ls = -ch; ls < cw; ls += 34) {
+            ctx.beginPath();
+            ctx.moveTo(ls + 120, 0);
+            ctx.lineTo(ls + 134, 0);
+            ctx.lineTo(ls + 134 - slant * 2, ch);
+            ctx.lineTo(ls + 120 - slant * 2, ch);
+            ctx.closePath();
+            ctx.fill();
+          }
+          ctx.restore();
+
+          // Render live Goose King into crisp 48x48 offscreen pixel buffer
+          bossIntroKingCtx.clearRect(0, 0, 48, 48);
+          bossIntroKingCtx.imageSmoothingEnabled = false;
+          drawKingPixel(
+            bossIntroKingCtx,
+            getEquippedItem('outfit'),
+            state.equipped.face,
+            state.equipped.head,
+            state.equipped.prop,
+            10,
+            14,
+            {
+              secondCrown: hasTreasury('second-crown'),
+              equippedWeapon: state.equippedKingWeapon,
+              paused: false,
+              mood: getAutoPersonality(),
+              time: anim.time,
+              blinkOpen: anim.blinkOpen
+            }
+          );
+
+          var kingScale = Math.max(2, Math.floor(clamp(Math.min(ch * 0.0155, cw * 0.0085), 3, 6, 4)));
+          var kingDrawW = 48 * kingScale;
+          var kingDrawH = 48 * kingScale;
+          var kingCX = halfX * 0.46;
+          var kingCY = ch * 0.46;
+          ctx.imageSmoothingEnabled = false;
+          ctx.drawImage(
+            bossIntroKingCanvas,
+            Math.round(kingCX - kingDrawW * 0.5),
+            Math.round(kingCY - kingDrawH * 0.52),
+            kingDrawW,
+            kingDrawH
+          );
+
+          // Left nameplate: kingName
+          var nameSize = Math.round(clamp(Math.min(cw * 0.032, ch * 0.068), 14, 28, 22));
+          var nameY = Math.min(ch - 62, Math.round(kingCY + kingDrawH * 0.42));
+          ctx.font = '900 ' + nameSize + 'px ' + theme.fontUi;
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.lineJoin = 'round';
+          ctx.lineWidth = 5;
+          ctx.strokeStyle = PAL.ink;
+          var kingLabel = String(state.kingName || 'GOOSE KING').toUpperCase();
+          ctx.strokeText(kingLabel, kingCX, nameY);
+          ctx.fillStyle = '#f5c94c';
+          ctx.fillText(kingLabel, kingCX, nameY);
+          ctx.restore();
+
+          // Right panel (Boss — crimson / dark charcoal)
+          ctx.save();
+          ctx.translate(slideOffset, 0);
+          ctx.beginPath();
+          ctx.moveTo(halfX + slant, 0);
+          ctx.lineTo(cw + 40, 0);
+          ctx.lineTo(cw + 40, ch);
+          ctx.lineTo(halfX - slant, ch);
+          ctx.closePath();
+          var rightGrad = ctx.createLinearGradient(halfX - slant, 0, cw, ch);
+          rightGrad.addColorStop(0, '#3a0d16');
+          rightGrad.addColorStop(0.55, '#1d1016');
+          rightGrad.addColorStop(1, '#12090d');
+          ctx.fillStyle = rightGrad;
+          ctx.fill();
+          ctx.strokeStyle = '#df5555';
+          ctx.lineWidth = 4;
+          ctx.beginPath();
+          ctx.moveTo(halfX + slant, 0);
+          ctx.lineTo(halfX - slant, ch);
+          ctx.stroke();
+
+          // Subtle diagonal crimson stripes
+          ctx.save();
+          ctx.clip();
+          ctx.fillStyle = 'rgba(223, 85, 85, 0.07)';
+          for (var rs = 0; rs < cw + ch; rs += 34) {
+            ctx.beginPath();
+            ctx.moveTo(halfX + rs * 0.6, 0);
+            ctx.lineTo(halfX + rs * 0.6 + 14, 0);
+            ctx.lineTo(halfX + rs * 0.6 + 14 - slant * 2, ch);
+            ctx.lineTo(halfX + rs * 0.6 - slant * 2, ch);
+            ctx.closePath();
+            ctx.fill();
+          }
+          ctx.restore();
+
+          // Render left-facing Mega Squirrel sprite into crisp offscreen buffer
+          var bossRows = ENEMY_SPRITES.boss;
+          var bossSpW = bossRows[0].length;
+          var bossSpH = bossRows.length;
+          if (bossIntroEnemyCanvas.width !== bossSpW || bossIntroEnemyCanvas.height !== bossSpH) {
+            bossIntroEnemyCanvas.width = bossSpW;
+            bossIntroEnemyCanvas.height = bossSpH;
+          }
+          bossIntroEnemyCtx.clearRect(0, 0, bossSpW, bossSpH);
+          bossIntroEnemyCtx.imageSmoothingEnabled = false;
+          drawSprite(
+            bossIntroEnemyCtx,
+            bossRows,
+            {
+              o: PAL.ink,
+              C: CONFIG.enemies.boss.color,
+              A: CONFIG.enemies.boss.accent,
+              t: '#ebd1a7',
+              e: PAL.ink,
+              i: PAL.white,
+              b: '#6b4226',
+              n: '#c9975b',
+              g: PAL.goldMid
+            },
+            0,
+            0,
+            false
+          );
+
+          var bossScale = Math.max(2, Math.floor(clamp(Math.min(ch * 0.025, cw * 0.013), 3, 8, 5)));
+          var bossDrawW = bossSpW * bossScale;
+          var bossDrawH = bossSpH * bossScale;
+          var bossCX = cw - halfX * 0.46;
+          var bossCY = ch * 0.46;
+          ctx.imageSmoothingEnabled = false;
+          ctx.drawImage(
+            bossIntroEnemyCanvas,
+            Math.round(bossCX - bossDrawW * 0.5),
+            Math.round(bossCY - bossDrawH * 0.52),
+            bossDrawW,
+            bossDrawH
+          );
+
+          // Right nameplate: boss title
+          ctx.font = '900 ' + nameSize + 'px ' + theme.fontUi;
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.lineJoin = 'round';
+          ctx.lineWidth = 5;
+          ctx.strokeStyle = PAL.ink;
+          ctx.strokeText(bossIntro.title, bossCX, nameY);
+          ctx.fillStyle = bossIntro.archId === 'boss' ? '#ff6b6b' : '#f5c94c';
+          ctx.fillText(bossIntro.title, bossCX, nameY);
+          ctx.restore();
+
+          // Center "VS" slam emblem (0.40s - 0.55s)
+          if (elapsed >= 0.40) {
+            var slamT = clamp((elapsed - 0.40) / 0.15, 0, 1, 1);
+            var vsScale = slamT < 1
+              ? (2.4 - 1.4 * slamT)
+              : (1 + Math.sin(clamp((elapsed - 0.55) / 0.16, 0, 1, 1) * Math.PI) * 0.14);
+            var vsSize = Math.round(clamp(Math.min(cw * 0.11, ch * 0.22), 38, 86, 62));
+
+            ctx.save();
+            ctx.translate(halfX, ch * 0.46);
+            ctx.rotate(-0.14);
+            ctx.scale(vsScale, vsScale);
+            ctx.font = '900 italic ' + vsSize + 'px ' + theme.fontUi;
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.lineJoin = 'round';
+            ctx.lineWidth = Math.max(6, Math.round(vsSize * 0.14));
+            ctx.strokeStyle = PAL.ink;
+            ctx.strokeText('VS', 0, 0);
+            ctx.fillStyle = '#f5c94c';
+            ctx.fillText('VS', 0, 0);
+            ctx.restore();
+          }
+
+          // Quick white flash right at the VS slam
+          if (elapsed >= 0.40 && elapsed <= 0.58) {
+            var flashA = (1 - (elapsed - 0.40) / 0.18) * 0.55;
+            ctx.fillStyle = 'rgba(255, 255, 255, ' + flashA.toFixed(3) + ')';
+            ctx.fillRect(0, 0, cw, ch);
+          }
+
+          // Footer wave pill + skip hint
+          var subSize = Math.round(clamp(cw * 0.022, 11, 15, 13));
+          ctx.font = '800 ' + subSize + 'px ' + theme.fontUi;
+          var subW = ctx.measureText(bossIntro.sub).width;
+          var pillW = Math.min(cw - 24, subW + 34);
+          var pillH = subSize + 14;
+          var pillX = Math.round(halfX - pillW * 0.5);
+          var pillY = Math.round(ch - pillH - 22);
+
+          ctx.fillStyle = 'rgba(11, 17, 34, 0.92)';
+          ctx.strokeStyle = '#f5c94c';
+          ctx.lineWidth = 2;
+          roundRectPath(ctx, pillX, pillY, pillW, pillH, 999);
+          ctx.fill();
+          ctx.stroke();
+
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.fillStyle = '#f5c94c';
+          ctx.fillText(bossIntro.sub, halfX, pillY + pillH * 0.5);
+
+          ctx.font = '600 ' + Math.round(clamp(cw * 0.016, 10, 12, 11)) + 'px ' + theme.fontUi;
+          ctx.fillStyle = 'rgba(230, 237, 243, 0.72)';
+          ctx.fillText('Click or Space to skip', halfX, ch - 10);
+
+          ctx.restore();
         }
         function stopLoop() {
           if (rafId !== null) { window.cancelAnimationFrame(rafId); rafId = null; }
@@ -8934,9 +10125,31 @@
         function tick(nowMs) {
           if (isSimPaused() || state.gameOver) { stopLoop(); render(true); return; }
           if (lastFrameMs === null) lastFrameMs = nowMs;
-          var dt = Math.min(CONFIG.maxDtSec, Math.max(0, (nowMs - lastFrameMs) / 1000)) * state.speed;
+          var rawDt = Math.min(CONFIG.maxDtSec, Math.max(0, (nowMs - lastFrameMs) / 1000));
           lastFrameMs = nowMs;
-          stepSim(dt);
+          if (bossIntro.active) {
+            anim.time += rawDt;
+            bossIntro.timer = Math.max(0, bossIntro.timer - rawDt);
+            var elapsed = bossIntro.duration - bossIntro.timer;
+            if (!bossIntro.slammed && elapsed >= 0.40) {
+              bossIntro.slammed = true;
+              addShake(5.5);
+            }
+            if (anim.shakeMag > 0.05) {
+              anim.shakeX = (Math.random() - 0.5) * anim.shakeMag * 2;
+              anim.shakeY = (Math.random() - 0.5) * anim.shakeMag * 1.4;
+              anim.shakeMag = Math.max(0, anim.shakeMag - rawDt * 18);
+            } else {
+              anim.shakeMag = 0; anim.shakeX = 0; anim.shakeY = 0;
+            }
+            if (bossIntro.timer <= 0) {
+              bossIntro.active = false;
+              bossIntro.timer = 0;
+              bossIntro.slammed = false;
+            }
+          } else {
+            stepSim(rawDt * state.speed);
+          }
           syncUI();
           render(false);
           if (!isSimPaused() && !state.gameOver) rafId = window.requestAnimationFrame(tick);
@@ -11161,6 +12374,7 @@
           state.wallHp = getWallSpec().maxHp;
           state.enemies = [];
           state.projectiles = [];
+          enemyProjectiles = [];
           state.tarZones = [];
           state.spawnQueue = [];
           state.focusEnemyId = null;
@@ -11183,6 +12397,7 @@
           state.wallHp = getWallSpec().maxHp;
           state.enemies = [];
           state.projectiles = [];
+          enemyProjectiles = [];
           state.tarZones = [];
           state.spawnQueue = [];
           state.focusEnemyId = null;
@@ -11206,7 +12421,7 @@
             treasury: state.treasury
           });
           combat = createCombatCounters();
-          particles = []; floatTexts = []; lastLowHpWarned = false; anim.shakeMag = 0;
+          particles = []; floatTexts = []; enemyProjectiles = []; lastLowHpWarned = false; anim.shakeMag = 0;
           sayTrigger('paused', { sticky: true });
           saveState(); syncUI(); syncLoop();
         }
@@ -11216,7 +12431,7 @@
           setOptionsOpen(false);
           state = createDefaultState();
           combat = createCombatCounters();
-          particles = []; floatTexts = []; lastLowHpWarned = false; anim.shakeMag = 0;
+          particles = []; floatTexts = []; enemyProjectiles = []; lastLowHpWarned = false; anim.shakeMag = 0;
           sayTrigger('paused', { sticky: true });
           saveState(); syncUI(); syncLoop();
           showNotice('Wiped all progress, wardrobe, and treasury.', true);
@@ -11247,7 +12462,7 @@
             defeatModalOpen = false;
             state = sanitizeState(parsed.data);
             combat = createCombatCounters();
-            particles = []; floatTexts = []; anim.shakeMag = 0;
+            particles = []; floatTexts = []; enemyProjectiles = []; anim.shakeMag = 0;
             saveState(); syncUI(); syncLoop();
             showNotice('Imported save at Wave ' + state.wave + '.', true);
           };
@@ -11256,6 +12471,11 @@
 
         // Direct click/tap hit testing mapped to the static world transform
         el.canvas.addEventListener('click', function (event) {
+          if (bossIntro.active) {
+            event.preventDefault();
+            skipBossIntro();
+            return;
+          }
           var pt = screenToWorld(event.clientX, event.clientY);
           // 1) King hitbox on the elevated royal balcony
           if (pt.x >= CONFIG.world.kingX - 24 && pt.x <= CONFIG.world.kingX + 24 &&
@@ -11327,15 +12547,181 @@
         el.confirmRun.addEventListener('click', resetRunKeepWardrobe);
         el.confirmWipe.addEventListener('click', wipeAll);
 
+        // TODO (DEV ONLY): Remove Dev / Cheat Console before final release
+        function setDevStatus(msg) {
+          if (el.devStatus) el.devStatus.textContent = String(msg || '');
+        }
+        function refreshDevWaveInput() {
+          if (el.devWaveInput) el.devWaveInput.value = String(Math.min(9999, Math.max(1, state.wave + 1)));
+        }
+        function setDevConsoleOpen(open) {
+          if (!el.devConsole) return;
+          el.devConsole.hidden = !open;
+          if (open) {
+            refreshDevWaveInput();
+            setDevStatus('');
+          }
+        }
+        function devAddGold(rawAmount) {
+          var amount = Math.floor(Number(rawAmount));
+          if (!isFinite(amount) || amount <= 0) {
+            setDevStatus('Enter a valid gold amount.');
+            return;
+          }
+          state.gold = Math.min(999999999, Math.max(0, state.gold + amount));
+          sfxCoin();
+          saveState();
+          syncUI();
+          if (typeof renderShop === 'function' && el.shopBackdrop && !el.shopBackdrop.hidden) {
+            renderShop(true);
+          }
+          setDevStatus('Added +' + formatGold(amount) + ' (Total: ' + formatGold(state.gold) + ')');
+        }
+        function devSkipToWave(rawWave) {
+          var targetWave = Math.floor(Number(rawWave));
+          if (!isFinite(targetWave) || targetWave < 1) {
+            setDevStatus('Enter a wave between 1 and 9999.');
+            return;
+          }
+          targetWave = Math.min(9999, targetWave);
+          state.enemies = [];
+          state.projectiles = [];
+          state.tarZones = [];
+          state.spawnQueue = [];
+          if (typeof enemyProjectiles !== 'undefined' && Array.isArray(enemyProjectiles)) {
+            enemyProjectiles = [];
+          }
+          state.focusEnemyId = null;
+          state.respawnTimer = 0;
+          state.farmingMode = false;
+          state.gameOver = false;
+          defeatModalOpen = false;
+          state.waveInProgress = false;
+          state.wallHp = getWallSpec().maxHp;
+          lastLowHpWarned = false;
+          state.wave = targetWave;
+          state.bestWave = Math.max(state.bestWave, targetWave);
+          state.endlessMode = targetWave > CONFIG.campaignWaves;
+          if (bossIntro.active) skipBossIntro();
+          state.userPaused = false;
+          beginWave();
+          saveState();
+          syncUI();
+          syncLoop();
+          refreshDevWaveInput();
+          setDevStatus('Jumped to Wave ' + targetWave + (state.endlessMode ? ' (Endless)' : ''));
+        }
+        function devHealWall() {
+          var maxHp = getWallSpec().maxHp;
+          state.wallHp = maxHp;
+          lastLowHpWarned = false;
+          saveState();
+          syncUI();
+          render(true);
+          setDevStatus('Wall healed to ' + Math.round(maxHp) + ' HP.');
+        }
+        function devKillWave() {
+          state.enemies = [];
+          state.spawnQueue = [];
+          state.focusEnemyId = null;
+          if (typeof enemyProjectiles !== 'undefined' && Array.isArray(enemyProjectiles)) {
+            enemyProjectiles = [];
+          }
+          if (state.waveInProgress) {
+            completeWave();
+            refreshDevWaveInput();
+            setDevStatus('Wave cleared.');
+          } else {
+            saveState();
+            syncUI();
+            render(true);
+            setDevStatus('Cleared active enemies.');
+          }
+          syncLoop();
+        }
+        if (el.devConsoleBtn) {
+          el.devConsoleBtn.addEventListener('click', function () {
+            var nextOpen = el.devConsole ? el.devConsole.hidden : false;
+            setOptionsOpen(false);
+            setDevConsoleOpen(nextOpen);
+          });
+        }
+        if (el.devCloseBtn) {
+          el.devCloseBtn.addEventListener('click', function () { setDevConsoleOpen(false); });
+        }
+        if (el.devConsole) {
+          el.devConsole.querySelectorAll('[data-dev-gold]').forEach(function (btn) {
+            btn.addEventListener('click', function () {
+              devAddGold(btn.getAttribute('data-dev-gold'));
+            });
+          });
+          el.devConsole.querySelectorAll('[data-dev-wave]').forEach(function (btn) {
+            btn.addEventListener('click', function () {
+              devSkipToWave(btn.getAttribute('data-dev-wave'));
+            });
+          });
+        }
+        if (el.devGoldAddBtn) {
+          el.devGoldAddBtn.addEventListener('click', function () {
+            devAddGold(el.devGoldInput ? el.devGoldInput.value : 0);
+          });
+        }
+        if (el.devGoldInput) {
+          el.devGoldInput.addEventListener('keydown', function (event) {
+            if (event.key === 'Enter') {
+              event.preventDefault();
+              devAddGold(el.devGoldInput.value);
+            }
+          });
+        }
+        if (el.devWaveGoBtn) {
+          el.devWaveGoBtn.addEventListener('click', function () {
+            devSkipToWave(el.devWaveInput ? el.devWaveInput.value : 0);
+          });
+        }
+        if (el.devWaveInput) {
+          el.devWaveInput.addEventListener('keydown', function (event) {
+            if (event.key === 'Enter') {
+              event.preventDefault();
+              devSkipToWave(el.devWaveInput.value);
+            }
+          });
+        }
+        if (el.devWaveNextBtn) {
+          el.devWaveNextBtn.addEventListener('click', function () {
+            devSkipToWave(state.wave + 1);
+          });
+        }
+        if (el.devHealBtn) {
+          el.devHealBtn.addEventListener('click', devHealWall);
+        }
+        if (el.devKillWaveBtn) {
+          el.devKillWaveBtn.addEventListener('click', devKillWave);
+        }
+
         window.addEventListener('keydown', function (event) {
           if (event.repeat) return;
+          if (bossIntro.active && (event.code === 'Space' || event.key === 'Enter' || event.key === 'Escape')) {
+            event.preventDefault();
+            skipBossIntro();
+            return;
+          }
           if (event.key === 'Escape') {
+            // TODO (DEV ONLY): Close Dev Console on Escape
+            if (el.devConsole && !el.devConsole.hidden) { event.preventDefault(); setDevConsoleOpen(false); return; }
             if (!el.optionsBackdrop.hidden) { event.preventDefault(); setOptionsOpen(false); return; }
             if (!el.shopBackdrop.hidden) { event.preventDefault(); setShopOpen(false); return; }
           }
           var target = event.target;
           var tag = target && target.tagName ? target.tagName.toUpperCase() : '';
-          if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || tag === 'BUTTON' || (target && target.isContentEditable)) return;
+          var isTextField = tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || (target && target.isContentEditable);
+          // TODO (DEV ONLY): Toggle Dev Console on backtick (`)
+          if (event.key === '`' && !isTextField) {
+            event.preventDefault();
+            setDevConsoleOpen(el.devConsole ? el.devConsole.hidden : false);
+            return;
+          }
+          if (isTextField || tag === 'BUTTON') return;
           if (event.code === 'Space' || event.key === 'p' || event.key === 'P') {
             event.preventDefault(); togglePlayPause();
           }
