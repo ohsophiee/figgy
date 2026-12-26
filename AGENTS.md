@@ -5,9 +5,10 @@ A calm, low-glare dark, modular dashboard designed to sit on a second monitor.
 Two friends develop modules asynchronously in a single private monorepo with a **$0 budget**.
 The project is **local-first** (served via `http://127.0.0.1:8000`) and completely **static** — no backend server, no database, no user accounts.
 
-Current v1 modules:
+Current modules:
 - `modules/cannon-cat/` — Flash-style 2D physics launcher game (vanilla HTML/CSS/JS)
 - `modules/game-goals/` — Quiet local notebook & goals checklist with JSON backup
+- `modules/protect-the-king/` — Side-monitor medieval tower defense game (vanilla HTML/CSS/JS, static pixel art)
 
 ## 2. Architecture & Folder Map
 - `index.html` + `shell/` — Shared dashboard chrome (GridStack vendored in `shell/vendor/`, `shell/theme.css`, `shell/bridge.js`).
@@ -34,6 +35,7 @@ Current v1 modules:
 5. **Namespaced, versioned storage:** Prefix ALL `localStorage` keys with `fidget.<id>.v1.` (matching `toy.json`'s `storagePrefix`). Wrap saved JSON with `{ moduleId, schemaVersion: 1, exportedAt, data }`. Guard `JSON.parse` in `try/catch` so corrupt saves fall back cleanly instead of crashing.
 6. **Low-glare chrome compatibility:** Utility modules should use CSS variables from `shell/theme.css`. Games may keep their own colorful cartoon/Flash art style inside their canvas.
 7. **Relative paths only:** Never use root-relative paths like `/assets/...` or `/shell/...`. Use `./assets/...` and `../../shell/...` (or `../../../shell/...` from `dist/`), and set `base: './'` in `vite.config.ts` for bundled modules.
+8. **Static pixel rendering (for pixel modules):** Use `imageSmoothingEnabled = false`, `image-rendering: pixelated`, integer coordinates, and static camera framing (no wheel-zoom or drag-to-pan).
 
 ## 5. Judgment Boundaries
 
@@ -59,8 +61,10 @@ Current v1 modules:
 - Make one small, testable change per request so rollbacks stay painless.
 - When editing a `"bundled"` module, rebuild `dist/` (and run typecheck if TypeScript is present) and confirm the change compiles before finishing.
 - Update `toy.json` whenever controls, size limits, audio capability, or entry path change.
+- **Documentation sync:** When a change shifts scope, layout, visuals, or architecture inside a module, update that module's `CONTEXT.md` (and `ART_SPEC.md` if present) to match.
 - Remind the user what to test in the browser at `http://127.0.0.1:8000` after finishing an edit.
 - Include Export/Import JSON backup controls on modules holding data users want to keep, and compute idle/timer background progress from a saved `lastSavedAt` timestamp rather than running hidden loops.
+- **Suggested commit message:** End every coding task with a single, concise, copy-pasteable Conventional Commit message (e.g., `feat(protect-the-king): move King to elevated balcony and ground wall towers`) in a plain code block so the user can paste it straight into GitHub Desktop (this feeds the automated `CHANGELOG.md` GitHub Action).
 
 ## 6. Creating a New Module
 1. Copy `_template/` to `modules/<new-id>/` (lowercase kebab-case).
