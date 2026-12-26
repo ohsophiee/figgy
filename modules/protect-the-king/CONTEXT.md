@@ -1,6 +1,6 @@
 # CONTEXT.md — Honk & Hold (folder: `modules/protect-the-king/`)
 
-**Current Bug / Next Task:** Completed **Caustic Toad** (`tar` tower) transition — renamed tower & Lv1–Lv4 tiers (`Lilypad Toad` / `Hollow-Log Toad` / `Toadstool Spitter` / `Crowned Toad King`), re-flavored all 5 `Drool & Wall` talents + `gold-moat` description, replaced the 5 talent icons with custom `24×24` `#14161f`-outlined pixel art, and added lime-gold `'SPLAT!'` float text on `Tidal Drool Surge` while keeping internal keys and `fidget.protect-the-king.v1.state` saves untouched. **2 of 6 Woodland Allies done** (**Songbird Perch** & **Caustic Toad**). Next up: remaining 4 Woodland Ally tower overhauls (`mortar`, `frost`, `alchemist`, `ballista`).
+**Current Bug / Next Task:** Wired **Toadstool Bombardier** (`mortar` tower) art & animations from `assets/towers/New folder/` (static `lv1..lv4`, `idle_4f`, `attack_2f`, and `projectile_4f` strips with grounded no-double-outline rendering, spore impact bursts, and procedural mushroom fallback) — ready for Prompt 2 (naming & talent re-flavor). Internal key `'mortar'` and `fidget.protect-the-king.v1.state` saves remain untouched. **2 of 6 Woodland Allies fully re-flavored** (**Songbird Perch** & **Caustic Toad**).
 
 ## Snapshot (Where Things Stand)
 - **Module Path:** `modules/protect-the-king/index.html` (vanilla HTML/CSS/JS, zero build step).
