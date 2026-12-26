@@ -237,10 +237,10 @@
       }
 
       .ptk-stage {
-        position: relative;
-        flex: 1 1 auto;
-        width: 100%;
-        height: 100%;
+        position: fixed;
+        inset: 0;
+        width: 100vw;
+        height: 100vh;
         min-height: 120px;
         min-width: 0;
         background: linear-gradient(180deg, #070b18 0%, #0b1122 55%, #131933 100%);
@@ -248,6 +248,8 @@
       }
 
       .ptk-canvas {
+        position: absolute;
+        inset: 0;
         display: block;
         width: 100%;
         height: 100%;
@@ -642,14 +644,25 @@
 
       .ptk-shop-modal.is-arsenal {
         width: min(760px, 100%);
+        max-height: 100%;
+        display: flex;
+        flex-direction: column;
+      }
+
+      .ptk-shop-modal.is-arsenal .ptk-shop-body {
+        overflow: hidden;
+        display: flex;
+        flex-direction: column;
       }
 
       /* Goose King's Royal Arsenal & Talent Tree */
       .ptk-arsenal-shell {
+        flex: 1 1 auto;
         display: flex;
         flex-direction: column;
         gap: 10px;
         min-height: 0;
+        overflow: hidden;
       }
 
       .ptk-arsenal-subtabs {
@@ -677,6 +690,9 @@
       }
 
       .ptk-arsenal-split {
+        flex: 1 1 auto;
+        min-height: 0;
+        overflow-y: auto;
         display: grid;
         grid-template-columns: minmax(0, 1.08fr) minmax(0, 1fr);
         gap: 10px;
@@ -1047,6 +1063,7 @@
 
       /* Bottom Selected Weapon Bar */
       .ptk-arsenal-bottom {
+        flex: 0 0 auto;
         display: flex;
         align-items: center;
         justify-content: space-between;
@@ -8478,17 +8495,25 @@
             }
           }
 
-          // Extend horizontal sky & ground bands across full width so ultrawide tiles never show side bars
+          // Extend horizontal sky, ridges & ground bands across full width so ultrawide/maximized tiles never show side seams
           var y0 = sy;
           var y48 = Math.round(sy + 48 * cam.scale);
           var y94 = Math.round(sy + 94 * cam.scale);
           var y136 = Math.round(sy + 136 * cam.scale);
+          var yGrassTop = Math.round(sy + (BUF_GY - 1) * cam.scale);
           var yGy = Math.round(sy + BUF_GY * cam.scale);
+          var yRoadTop = Math.round(sy + (BUF_GY + 1) * cam.scale);
+          var yRoadMain = Math.round(sy + (BUF_GY + 2) * cam.scale);
+          var yRoadWear = Math.round(sy + (BUF_GY + 4) * cam.scale);
+          var yRoadWearEnd = Math.round(sy + (BUF_GY + 6) * cam.scale);
+          var yRoadEdge = Math.round(sy + (BUF_GY + 10) * cam.scale);
           var yRoad = Math.round(sy + (BUF_GY + 12) * cam.scale);
           var yEarth = Math.round(sy + (BUF_GY + 24) * cam.scale);
+          var yDeep = Math.round(sy + (BUF_GY + 34) * cam.scale);
           var yBot = sy + bh;
 
           if (sx > 0 || sx + bw < cw) {
+            // Flat twilight sky bands matching drawAtmosphere()
             ctx.fillStyle = PAL.sky0;
             ctx.fillRect(0, Math.max(0, y0), cw, Math.max(0, y48 - Math.max(0, y0)));
             ctx.fillStyle = PAL.sky1;
@@ -8497,12 +8522,59 @@
             ctx.fillRect(0, y94, cw, Math.max(0, y136 - y94));
             ctx.fillStyle = PAL.sky3;
             ctx.fillRect(0, y136, cw, Math.max(0, yGy - y136));
+
+            // Stepped background ridge extensions matching buffer edge heights at x=0 and x=BUF_W
+            var stepPx = Math.max(1, Math.round(2 * cam.scale));
+            var drawWingRidge = function (xStart, xEnd, edgeY, dir, amp, phase, color) {
+              if (xEnd <= xStart) return;
+              ctx.fillStyle = color;
+              for (var rx = xStart; rx < xEnd; rx += stepPx) {
+                var rw = Math.min(stepPx, xEnd - rx);
+                var dist = dir < 0 ? (xEnd - rx) : (rx - xStart);
+                var bDist = dist / Math.max(0.5, cam.scale);
+                var wave = Math.sin(bDist * 0.065 + phase) * 0.55 + Math.cos(bDist * 0.14 + phase * 1.7) * 0.45;
+                var blend = Math.min(1, bDist / 28);
+                var rh = Math.round(edgeY + wave * amp * blend);
+                var ry = Math.round(sy + rh * cam.scale);
+                if (ry < yGy) {
+                  ctx.fillRect(rx, ry, rw, yGy - ry);
+                }
+              }
+            };
+            var rxRight = sx + bw;
+            // Far peaks: left edge y=118, right edge y=94
+            drawWingRidge(0, sx, 118, -1, 16, 0.4, PAL.mtnFar);
+            drawWingRidge(rxRight, cw, 94, 1, 16, 1.9, PAL.mtnFar);
+            // Mid peaks: left edge y=140, right edge y=122
+            drawWingRidge(0, sx, 140, -1, 13, 2.3, PAL.mtnMid);
+            drawWingRidge(rxRight, cw, 122, 1, 13, 0.8, PAL.mtnMid);
+            // Near ridge: left edge y=158, right edge y=152
+            drawWingRidge(0, sx, 158, -1, 6, 1.1, PAL.mtnNear);
+            drawWingRidge(rxRight, cw, 152, 1, 6, 3.0, PAL.mtnNear);
+
+            // Grass/moss strip along BUF_GY - 1 .. BUF_GY + 1
+            ctx.fillStyle = PAL.grassDark;
+            ctx.fillRect(0, yGrassTop, cw, Math.max(1, yRoadTop - yGrassTop));
+            ctx.fillStyle = PAL.grassMid;
+            ctx.fillRect(0, yGrassTop, cw, Math.max(1, yGy - yGrassTop));
+
+            // Stepped road strip matching drawAtmosphere()
+            ctx.fillStyle = '#3b2c20';
+            ctx.fillRect(0, yRoadTop, cw, Math.max(1, yRoadMain - yRoadTop));
             ctx.fillStyle = PAL.dirt0;
-            ctx.fillRect(0, yGy, cw, Math.max(0, yRoad - yGy));
+            ctx.fillRect(0, yRoadMain, cw, Math.max(0, yRoadEdge - yRoadMain));
+            ctx.fillStyle = '#5a4331';
+            ctx.fillRect(0, yRoadWear, cw, Math.max(1, yRoadWearEnd - yRoadWear));
+            ctx.fillStyle = PAL.dirt1;
+            ctx.fillRect(0, yRoadEdge, cw, Math.max(0, yRoad - yRoadEdge));
+
+            // Lower earth bands matching drawAtmosphere()
             ctx.fillStyle = PAL.dirt1;
             ctx.fillRect(0, yRoad, cw, Math.max(0, yEarth - yRoad));
             ctx.fillStyle = '#271d1a';
-            ctx.fillRect(0, yEarth, cw, Math.max(0, yBot - yEarth));
+            ctx.fillRect(0, yEarth, cw, Math.max(0, yDeep - yEarth));
+            ctx.fillStyle = PAL.dirt2;
+            ctx.fillRect(0, yDeep, cw, Math.max(0, yBot - yDeep));
           }
 
           if (yBot < ch) {
@@ -10657,16 +10729,18 @@
           }
           anim.kingAnimTimer = 0.45;
           anim.kingAnimType = spec.animStyle;
-          saveState(); syncUI(); render(true);
+          selectedKingWeapon = weaponId;
+          saveState(); syncUI(); renderShop(true); render(true);
         }
         function equipKingWeapon(weaponId) {
           if (!KING_WEAPON_BY_ID[weaponId] || getKingWeaponLevel(weaponId) < 1 || state.gameOver) return;
           state.equippedKingWeapon = weaponId;
+          selectedKingWeapon = weaponId;
           anim.kingAnimTimer = 0.45;
           anim.kingAnimType = KING_WEAPON_BY_ID[weaponId].animStyle;
           anim.bounce = 0.9;
           sfxClick();
-          saveState(); syncUI(); render(true);
+          saveState(); syncUI(); renderShop(true); render(true);
         }
         function upgradeWall() {
           var prevMax = getWallSpec().maxHp;
@@ -11029,10 +11103,9 @@
         document.addEventListener('visibilitychange', function () { if (document.hidden) saveState(); syncUI(); syncLoop(); });
         window.addEventListener('beforeunload', saveState);
         if (typeof window.ResizeObserver === 'function') {
-          new window.ResizeObserver(function () { render(true); }).observe(el.stage);
-        } else {
-          window.addEventListener('resize', function () { render(true); });
+          new window.ResizeObserver(function () { render(); }).observe(el.stage);
         }
+        window.addEventListener('resize', function () { render(); });
 
         bridge = window.FiggyBridge.init({
           id: CONFIG.moduleId,
