@@ -962,7 +962,8 @@
         overflow: hidden;
       }
 
-      .ptk-shop-modal.is-arsenal .ptk-shop-body {
+      .ptk-shop-modal.is-arsenal .ptk-shop-body,
+      .ptk-shop-modal.is-talents .ptk-shop-body {
         overflow: hidden;
         display: flex;
         flex-direction: column;
@@ -1050,7 +1051,7 @@
       .ptk-arsenal-grid {
         display: grid;
         grid-template-columns: repeat(2, minmax(0, 1fr));
-        gap: 8px;
+        gap: 6px;
       }
 
       .ptk-weapon-card {
@@ -1058,8 +1059,8 @@
         appearance: none;
         display: flex;
         align-items: center;
-        gap: 9px;
-        padding: 9px 10px;
+        gap: 6px;
+        padding: 7px 9px;
         border-radius: 10px;
         border: 1.5px solid #2f3b54;
         background: #161d36;
@@ -1259,7 +1260,7 @@
       .ptk-ktier-block {
         display: flex;
         flex-direction: column;
-        gap: 4px;
+        gap: 3px;
       }
 
       .ptk-ktier-label {
@@ -1283,17 +1284,17 @@
 
       .ptk-ktier-row.cols-2 {
         grid-template-columns: repeat(2, minmax(0, 1fr));
-        padding: 0 12px;
+        padding: 0 28px;
       }
 
       .ptk-ktier-row.cols-1 {
         grid-template-columns: minmax(0, 1fr);
-        padding: 0 28px;
+        padding: 0 112px;
       }
 
       .ptk-vconn {
         position: relative;
-        height: 14px;
+        height: 9px;
         width: 100%;
       }
 
@@ -1332,16 +1333,16 @@
         position: relative;
         appearance: none;
         display: flex;
-        flex-direction: column;
+        flex-direction: row;
         align-items: center;
-        gap: 3px;
-        padding: 6px 5px;
+        gap: 7px;
+        padding: 6px 8px;
         border-radius: 10px;
         border: 1.5px solid #2e3852;
         background: #161d36;
         color: var(--text);
         font-family: var(--font-ui);
-        text-align: center;
+        text-align: left;
         cursor: pointer;
         transition: border-color 110ms ease, background-color 110ms ease, transform 80ms ease, opacity 110ms ease;
         min-width: 0;
@@ -1392,40 +1393,66 @@
       }
 
       .ptk-ktalent-node-icon {
-        width: 24px;
-        height: 24px;
+        width: 28px;
+        height: 28px;
+        flex: 0 0 28px;
         display: flex;
         align-items: center;
         justify-content: center;
-        border-radius: 6px;
+        border-radius: 7px;
         border: 1px solid #2c3752;
         background: #0b1122;
       }
 
       .ptk-ktalent-node-icon canvas {
-        width: 22px;
-        height: 22px;
+        width: 24px;
+        height: 24px;
         image-rendering: pixelated;
       }
 
+      .ptk-ktalent-node-body {
+        display: flex;
+        flex-direction: column;
+        gap: 2px;
+        min-width: 0;
+        flex: 1 1 auto;
+      }
+
       .ptk-ktalent-node-name {
-        font-size: 9.5px;
+        font-size: 10.5px;
         font-weight: 700;
         line-height: 1.15;
         color: var(--text);
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        padding-right: 18px;
+      }
+
+      .ptk-ktalent-node-meta {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 5px;
+        min-width: 0;
       }
 
       .ptk-ktalent-node-stat {
-        font-size: 8.5px;
+        font-size: 9.5px;
         line-height: 1.15;
         color: #9bb0cc;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        min-width: 0;
       }
 
       .ptk-ktalent-node-cost {
         font-family: var(--font-mono);
-        font-size: 9px;
+        font-size: 10px;
         font-weight: 700;
         color: #f5c94c;
+        flex-shrink: 0;
       }
 
       .ptk-ktalent-node.is-owned .ptk-ktalent-node-cost {
@@ -1515,8 +1542,8 @@
       .ptk-arsenal-showcase {
         display: flex;
         flex-direction: column;
-        gap: 10px;
-        padding: 12px;
+        gap: 7px;
+        padding: 10px;
         border-radius: 12px;
         border: 1.5px solid rgba(245, 201, 76, 0.45);
         background: linear-gradient(180deg, #1f2240 0%, #121528 100%);
@@ -1558,9 +1585,9 @@
         display: flex;
         align-items: center;
         justify-content: center;
-        width: 80px;
-        height: 80px;
-        margin: 2px auto 0;
+        width: 68px;
+        height: 68px;
+        margin: 0 auto;
         border-radius: 12px;
         border: 1.5px solid rgba(245, 201, 76, 0.34);
         background: radial-gradient(circle at 50% 58%, rgba(245, 201, 76, 0.16) 0%, #101528 74%);
@@ -1571,10 +1598,10 @@
       .ptk-showcase-pedestal::after {
         content: '';
         position: absolute;
-        left: 11px;
-        right: 11px;
-        bottom: 6px;
-        height: 5px;
+        left: 10px;
+        right: 10px;
+        bottom: 5px;
+        height: 4px;
         border-radius: 999px;
         background: rgba(245, 201, 76, 0.24);
         border: 1px solid rgba(245, 201, 76, 0.38);
@@ -1583,8 +1610,8 @@
       .ptk-showcase-pedestal canvas {
         position: relative;
         z-index: 1;
-        width: 64px;
-        height: 64px;
+        width: 52px;
+        height: 52px;
         image-rendering: pixelated;
         image-rendering: crisp-edges;
       }
@@ -2534,6 +2561,9 @@
 
       /* Talent Tree & Treasury UI */
       .ptk-talent-shell {
+        flex: 1 1 auto;
+        min-height: 0;
+        overflow: hidden;
         display: flex;
         flex-direction: column;
         gap: 8px;
@@ -2541,8 +2571,11 @@
       }
 
       .ptk-talent-main {
+        flex: 1 1 auto;
+        min-height: 0;
+        overflow: hidden;
         display: grid;
-        grid-template-columns: 168px minmax(0, 1fr);
+        grid-template-columns: 160px minmax(0, 1fr);
         gap: 8px;
         min-width: 0;
         align-items: stretch;
@@ -2557,6 +2590,8 @@
         border: 1px solid #262f47;
         background: #0f1529;
         min-width: 0;
+        min-height: 0;
+        overflow-y: auto;
       }
 
       .ptk-talent-tab {
@@ -2683,12 +2718,14 @@
       .ptk-talent-tree-stage {
         display: flex;
         flex-direction: column;
-        gap: 8px;
-        padding: 9px 10px 10px;
+        gap: 7px;
+        padding: 8px 10px 9px;
         border-radius: 11px;
         border: 1px solid #262f47;
         background: #10162b;
         min-width: 0;
+        min-height: 0;
+        overflow-y: auto;
       }
 
       .ptk-talent-stage-head {
@@ -3026,11 +3063,12 @@
       }
 
       .ptk-talent-detail {
+        flex: 0 0 auto;
         display: flex;
         align-items: center;
         justify-content: space-between;
         gap: 12px;
-        padding: 10px 12px;
+        padding: 9px 12px;
         border-radius: 11px;
         border: 1px solid #353e4c;
         background: #151b32;
@@ -3160,6 +3198,44 @@
         font-style: italic;
         color: #93a2b3;
         line-height: 1.25;
+      }
+
+      .ptk-wardrobe-grid,
+      .ptk-treasury-grid {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 8px;
+        align-items: stretch;
+      }
+
+      .ptk-wardrobe-grid .ptk-shop-card,
+      .ptk-treasury-grid .ptk-shop-card {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 7px;
+        padding: 9px 10px;
+      }
+
+      .ptk-wardrobe-card-top,
+      .ptk-treasury-card-top {
+        display: flex;
+        align-items: flex-start;
+        gap: 9px;
+        min-width: 0;
+        flex: 1 1 auto;
+      }
+
+      .ptk-wardrobe-grid .ptk-shop-sub {
+        white-space: normal;
+        overflow: visible;
+        text-overflow: clip;
+        line-height: 1.3;
+      }
+
+      .ptk-wardrobe-grid .ptk-btn,
+      .ptk-treasury-grid .ptk-btn {
+        align-self: flex-end;
+        margin-top: auto;
       }
 
       /* Bloons-style Multi-Slot Towers Tab */
@@ -4046,8 +4122,19 @@
       }
 
       @media (max-width: 600px) {
+        .ptk-wardrobe-grid,
+        .ptk-treasury-grid {
+          grid-template-columns: minmax(0, 1fr);
+        }
+
+        .ptk-ktier-row.cols-2,
+        .ptk-ktier-row.cols-1 {
+          padding: 0;
+        }
+
         .ptk-talent-main {
           grid-template-columns: 1fr;
+          grid-template-rows: auto minmax(0, 1fr);
         }
 
         .ptk-talent-sidebar {
@@ -16861,20 +16948,29 @@
               iconBox.appendChild(makeTalentIcon(kt.id));
               btn.appendChild(iconBox);
 
+              var body = document.createElement('div');
+              body.className = 'ptk-ktalent-node-body';
+
               var nameEl = document.createElement('span');
               nameEl.className = 'ptk-ktalent-node-name';
               nameEl.textContent = kt.name;
-              btn.appendChild(nameEl);
+              body.appendChild(nameEl);
+
+              var metaEl = document.createElement('div');
+              metaEl.className = 'ptk-ktalent-node-meta';
 
               var statEl = document.createElement('span');
               statEl.className = 'ptk-ktalent-node-stat';
               statEl.textContent = owned ? getTalentStatSummary(kt, rank) : (kt.shortStat || '');
-              btn.appendChild(statEl);
+              metaEl.appendChild(statEl);
 
               var costEl = document.createElement('span');
               costEl.className = 'ptk-ktalent-node-cost';
               costEl.textContent = maxed ? 'MAXED' : (!unlocked ? 'Locked' : formatGold(bundle.cost));
-              btn.appendChild(costEl);
+              metaEl.appendChild(costEl);
+
+              body.appendChild(metaEl);
+              btn.appendChild(body);
 
               if (owned) {
                 var badge = document.createElement('span');
@@ -17528,13 +17624,19 @@
           note.textContent = 'Absurdly expensive permanent royal flexes. Kept forever across Run Resets.';
           el.shopBody.appendChild(note);
 
+          var grid = document.createElement('div');
+          grid.className = 'ptk-treasury-grid';
+
           CONFIG.treasury.forEach(function (item) {
             var owned = hasTreasury(item.id);
             var canBuy = !owned && state.gold >= item.cost && !state.gameOver;
 
             var card = document.createElement('div');
             card.className = 'ptk-shop-card ptk-shop-card-wrap' + (owned ? ' is-equipped' : (canBuy ? ' is-affordable' : ''));
-            card.appendChild(makeTreasuryThumb(item.id));
+
+            var top = document.createElement('div');
+            top.className = 'ptk-treasury-card-top';
+            top.appendChild(makeTreasuryThumb(item.id));
 
             var info = document.createElement('div');
             info.className = 'ptk-shop-info';
@@ -17561,6 +17663,7 @@
             info.appendChild(trow);
             info.appendChild(flv);
             info.appendChild(sub);
+            top.appendChild(info);
 
             var btn = document.createElement('button');
             btn.type = 'button';
@@ -17569,10 +17672,12 @@
             btn.disabled = !canBuy;
             if (canBuy) btn.addEventListener('click', function () { buyTreasuryItem(item.id); });
 
-            card.appendChild(info);
+            card.appendChild(top);
             card.appendChild(btn);
-            el.shopBody.appendChild(card);
+            grid.appendChild(card);
           });
+
+          el.shopBody.appendChild(grid);
         }
 
         function makeRankPillEl(rank) {
@@ -18667,6 +18772,9 @@
               head.textContent = SLOT_LABELS[slot];
               el.shopBody.appendChild(head);
 
+              var wGrid = document.createElement('div');
+              wGrid.className = 'ptk-wardrobe-grid';
+
               CONFIG.WARDROBE_CATALOG[slot].forEach(function (item) {
                 var isOwned = state.ownedItems[slot].indexOf(item.id) !== -1;
                 var isEq = state.equipped[slot] === item.id;
@@ -18675,12 +18783,22 @@
                 var label = isEq ? 'Equipped' : (isOwned ? 'Equip' : 'Buy ' + formatGold(item.cost));
                 var disabled = isEq || (!isOwned && state.gold < item.cost);
                 var sub = item.flavor || (item.cost === 0 ? 'Free starter' : (isOwned ? 'Swap anytime (0g)' : formatGold(item.cost) + ' \u00b7 Cosmetic'));
-                el.shopBody.appendChild(makeShopCard(
+                var card = makeShopCard(
                   item.name, sub, label, disabled, isEq, tagText, tagCls,
                   makeWardrobeThumb(slot, item),
                   function () { if (isOwned) equipWardrobeItem(slot, item.id); else buyWardrobeItem(slot, item.id); }
-                ));
+                );
+                var topWrap = document.createElement('div');
+                topWrap.className = 'ptk-wardrobe-card-top';
+                var thumbNode = card.querySelector('.ptk-thumb');
+                var infoNode = card.querySelector('.ptk-shop-info');
+                if (thumbNode) topWrap.appendChild(thumbNode);
+                if (infoNode) topWrap.appendChild(infoNode);
+                card.insertBefore(topWrap, card.firstChild);
+                wGrid.appendChild(card);
               });
+
+              el.shopBody.appendChild(wGrid);
             });
           }
         }
