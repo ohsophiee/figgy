@@ -6796,8 +6796,7 @@
           leafVortices: [],
           brunchLasers: []
         };
-        function resetPrestigeFx() {
-          prestigeFx.goldRain.length = 0;
+        function clearWaveFx() {
           prestigeFx.laserBeams.length = 0;
           prestigeFx.parachuteDucks.length = 0;
           prestigeFx.toastBeams.length = 0;
@@ -6831,13 +6830,32 @@
             combat.compostCd = 0;
             combat.leafSwooshCd = 0;
             combat.rakeFloatCd = 0;
+            combat.sporeChainDepth = 0;
+          }
+        }
+        function resetPrestigeFx() {
+          prestigeFx.goldRain.length = 0;
+          clearWaveFx();
+          if (combat) {
+            combat.mainShotCount = 0;
+            combat.heckleBubbleCd = 0;
+            combat.boilingOilCd = 4.0;
+            combat.boilingOilFx = 0;
+            combat.hypemanCd = 10.0;
+            combat.hypemanBuffRemaining = 0;
+            combat.hypemanNoteTimer = 0;
+            combat.honkChoirCd = CONFIG.prestigeRewards.honkChoirIntervalSec;
+            combat.honkChoirBuffRemaining = 0;
+            combat.honkChoirFlapTimer = 0;
+            combat.duckDropCd = CONFIG.prestigeRewards.duckDropIntervalSec;
+            combat.skyPinataHasteRemaining = 0;
+            combat.honkProtocolHasteRemaining = 0;
             combat.sealHitCount = 0;
             combat.kingCortadoTimer = 0;
             combat.kingCortadoCrit = false;
             combat.happyHourRemaining = 0;
             combat.happyHourCd = 0;
             combat.baristaCritCount = 0;
-            combat.sporeChainDepth = 0;
           }
         }
         function pushCappedTarZone(zone) {
@@ -7584,7 +7602,12 @@
             hasteTimer: clamp(raw.hasteTimer, 0, 20, 0),
             hasteBonus: clamp(raw.hasteBonus, 0, 1.5, 0),
             hasteCrit: clamp(raw.hasteCrit, 0, 1.0, 0),
-            silenceTimer: clamp(raw.silenceTimer, 0, 10, 0)
+            hasteCritMult: clamp(raw.hasteCritMult, 0, 5, 0),
+            hasteJittery: Boolean(raw.hasteJittery),
+            silenceTimer: clamp(raw.silenceTimer, 0, 10, 0),
+            shotCount: Math.floor(clamp(raw.shotCount, 0, 1e9, 0)),
+            iglooCd: clamp(raw.iglooCd, 0, 30, 0),
+            belchCd: clamp(raw.belchCd, 0, 10, 0)
           };
         }
 
@@ -7615,7 +7638,13 @@
               recoil: 0,
               hasteTimer: 0,
               hasteBonus: 0,
-              hasteCrit: 0
+              hasteCrit: 0,
+              hasteCritMult: 0,
+              hasteJittery: false,
+              silenceTimer: 0,
+              shotCount: 0,
+              iglooCd: 0,
+              belchCd: 0
             };
           }
           if (oldTar > 0) {
@@ -7634,7 +7663,13 @@
               recoil: 0,
               hasteTimer: 0,
               hasteBonus: 0,
-              hasteCrit: 0
+              hasteCrit: 0,
+              hasteCritMult: 0,
+              hasteJittery: false,
+              silenceTimer: 0,
+              shotCount: 0,
+              iglooCd: 0,
+              belchCd: 0
             };
           }
           return slots;
@@ -7642,13 +7677,30 @@
 
         function sanitizeTarZone(raw) {
           if (!raw || typeof raw !== 'object') return null;
-          return {
+          var isUtilityZeroDps = Boolean(raw.coffeePuddle || raw.garlicButter || raw.aisleSpill);
+          var zone = {
             x: clamp(raw.x, CONFIG.world.wallFrontX + 10, Math.max(CONFIG.world.maxLaneWidth - 10, getActiveRightWorldX() - 10), 320),
             radius: clamp(raw.radius, 20, 90, 38),
-            slow: clamp(raw.slow, 0.1, 0.75, 0.34),
-            dps: clamp(raw.dps, 1, CONFIG.ranking.maxStatClamp, 5),
+            slow: clamp(raw.slow, 0, 0.75, raw.coffeePuddle ? 0 : 0.34),
+            dps: clamp(raw.dps, 0, CONFIG.ranking.maxStatClamp, isUtilityZeroDps ? 0 : 5),
             remaining: clamp(raw.remaining, 0.1, 15, 3)
           };
+          if (raw.coffeePuddle) {
+            zone.coffeePuddle = true;
+            zone.acidShred = clamp(raw.acidShred, 0.05, 0.75, 0.14);
+            zone.acidDur = clamp(raw.acidDur, 0.5, 15, 4.0);
+            zone.acidMaxStacks = Math.floor(clamp(raw.acidMaxStacks, 1, 10, 3));
+          }
+          if (raw.garlicButter) zone.garlicButter = true;
+          if (raw.soapZone) zone.soapZone = true;
+          if (raw.aisleSpill) zone.aisleSpill = true;
+          if (raw.mutated50) zone.mutated50 = true;
+          if (typeof raw.jacuzziTimer === 'number' && raw.jacuzziTimer > 0) {
+            zone.jacuzziTimer = clamp(raw.jacuzziTimer, 0, 15, 0);
+            zone.jacuzziTick = clamp(raw.jacuzziTick, 0, 2, 0.35);
+            zone.jacuzziDmg = clamp(raw.jacuzziDmg, 0, CONFIG.ranking.maxStatClamp, 0);
+          }
+          return zone;
         }
 
         function sanitizeSpawnEntry(raw) {
@@ -7876,7 +7928,7 @@
               sticky: Boolean(raw.bubble.sticky)
             } : null
           };
-          if (clean.wave < clean.bestWave && raw.farmingMode === undefined) clean.farmingMode = false;
+          if (clean.wave < clean.bestWave && raw.farmingMode === undefined && !wasDefeated) clean.farmingMode = false;
           var maxId = 0;
           for (var i = 0; i < clean.enemies.length; i++) {
             if (clean.enemies[i].id > maxId) maxId = clean.enemies[i].id;
@@ -13118,33 +13170,7 @@
           state.waveInProgress = false;
           enemyProjectiles = [];
           songbirds = [];
-          if (combat.pendingEchoes) combat.pendingEchoes.length = 0;
-          if (combat.fallingBells) combat.fallingBells.length = 0;
-          if (combat.chorusWaves) combat.chorusWaves.length = 0;
-          if (combat.psaBeams) combat.psaBeams.length = 0;
-          if (combat.rallyRings) combat.rallyRings.length = 0;
-          if (combat.highCWaves) combat.highCWaves.length = 0;
-          if (combat.belfryPulses) combat.belfryPulses.length = 0;
-          if (combat.tongueLashes) combat.tongueLashes.length = 0;
-          if (combat.sporeClouds) combat.sporeClouds.length = 0;
-          if (combat.fairyRings) combat.fairyRings.length = 0;
-          if (combat.iglooBlocks) combat.iglooBlocks.length = 0;
-          if (combat.tetherLines) combat.tetherLines.length = 0;
-          if (combat.breadWalls) combat.breadWalls.length = 0;
-          if (combat.waterGeysers) combat.waterGeysers.length = 0;
-          if (combat.soapBubbles) combat.soapBubbles.length = 0;
-          if (combat.rakeTornadoes) combat.rakeTornadoes.length = 0;
-          if (combat.gooseNados) combat.gooseNados.length = 0;
-          if (combat.prismBeams) combat.prismBeams.length = 0;
-          if (combat.toasterPods) combat.toasterPods.length = 0;
-          if (combat.storeDoors) combat.storeDoors.length = 0;
-          if (combat.talentFx) combat.talentFx.length = 0;
-          combat.wallRippleTimer = 0;
-          if (prestigeFx.leafVortices) prestigeFx.leafVortices.length = 0;
-          if (prestigeFx.comboBursts) prestigeFx.comboBursts.length = 0;
-          combat.compostCd = 0;
-          combat.leafSwooshCd = 0;
-          combat.rakeFloatCd = 0;
+          clearWaveFx();
           var cleared = state.wave;
           var bonus = Math.min(CONFIG.ranking.maxStatClamp, Math.max(1, cleanNum((state.waveEnemyGold || 15) * CONFIG.economy.waveBonusRatio * getPrestigeGoldMult())));
           var hitW100Clear = cleared === CONFIG.campaignWaves && !state.farmingMode;
@@ -13515,6 +13541,7 @@
               state.spawnQueue = [];
               state.focusEnemyId = null;
               state.waveInProgress = false;
+              clearWaveFx();
               state.farmLoops = (state.farmLoops || 0) + 1;
               lastLowHpWarned = false;
               say('Wall patched! Farming W' + farmWave + ' safely until you advance.', { sticky: false });
@@ -16135,10 +16162,7 @@
               songbirds = [];
               state.tarZones = [];
               state.focusEnemyId = null;
-              prestigeFx.leafVortices.length = 0;
-              if (combat.rakeTornadoes) combat.rakeTornadoes.length = 0;
-              combat.leafSwooshCd = 0;
-              combat.rakeFloatCd = 0;
+              clearWaveFx();
               if (state.wave > state.bestWave) state.bestWave = state.wave;
               var dropWave = state.farmingMode ? state.wave : Math.max(1, state.wave - 1);
               if (state.seenFarmTutorial && (state.autoFarmOnDefeat || state.farmingMode)) {
@@ -27080,7 +27104,13 @@
             recoil: 0,
             hasteTimer: 0,
             hasteBonus: 0,
-            hasteCrit: 0
+            hasteCrit: 0,
+            hasteCritMult: 0,
+            hasteJittery: false,
+            silenceTimer: 0,
+            shotCount: 0,
+            iglooCd: 0,
+            belchCd: 0
           };
           sfxClick();
           spawnParticles(slot.x, slot.y - 12, '#f5c94c', 8, 'spark', 0.65);
@@ -27254,10 +27284,7 @@
           state.spawnQueue = [];
           state.focusEnemyId = null;
           state.waveInProgress = false;
-          prestigeFx.leafVortices.length = 0;
-          if (combat.rakeTornadoes) combat.rakeTornadoes.length = 0;
-          combat.leafSwooshCd = 0;
-          combat.rakeFloatCd = 0;
+          clearWaveFx();
           state.farmLoops = (state.farmLoops || 0) + 1;
           lastLowHpWarned = false;
           state.userPaused = false;
@@ -27292,10 +27319,7 @@
           state.spawnQueue = [];
           state.focusEnemyId = null;
           state.waveInProgress = false;
-          prestigeFx.leafVortices.length = 0;
-          if (combat.rakeTornadoes) combat.rakeTornadoes.length = 0;
-          combat.leafSwooshCd = 0;
-          combat.rakeFloatCd = 0;
+          clearWaveFx();
           lastLowHpWarned = false;
           if (state.wave > CONFIG.campaignWaves) state.endlessMode = true;
           state.userPaused = false;
@@ -27369,9 +27393,25 @@
               showNotice('Import rejected: expected a Honk & Hold v1 backup.', false); return;
             }
             defeatModalOpen = false;
+            autofarmTipOpen = false;
+            offlineModalOpen = false;
+            crownConfirmOpen = false;
+            if (el.defeatRestartConfirm) el.defeatRestartConfirm.hidden = true;
+            if (el.confirmBar) el.confirmBar.hidden = true;
+            if (el.offlineBackdrop) el.offlineBackdrop.hidden = true;
+            if (victoryCelebration.active) {
+              victoryCelebration.active = false;
+              victoryCelebration.pendingNextWave = false;
+              victoryCelebration.particles = [];
+              if (el.victoryBackdrop) el.victoryBackdrop.hidden = true;
+            }
+            bossIntro.active = false;
+            bossIntro.timer = 0;
+            bossIntro.slammed = false;
             state = sanitizeState(parsed.data);
             combat = createCombatCounters();
-            particles = []; floatTexts = []; enemyProjectiles = []; songbirds = []; anim.shakeMag = 0;
+            resetPrestigeFx();
+            particles = []; floatTexts = []; enemyProjectiles = []; songbirds = []; lastLowHpWarned = false; anim.shakeMag = 0; anim.bannerTimer = 0; anim.bossFlashTimer = 0; anim.bossHitStopTimer = 0;
             saveState(); syncUI(); syncLoop();
             showNotice('Imported save at Wave ' + state.wave + '.', true);
           };
