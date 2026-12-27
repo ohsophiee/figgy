@@ -9531,6 +9531,8 @@
             toasterPods: [],
             storeDoors: [],
             compostCd: 0,
+            leafSwooshCd: 0,
+            rakeFloatCd: 0,
             sealHitCount: 0,
             kingCortadoTimer: 0,
             kingCortadoCrit: false,
@@ -9608,6 +9610,8 @@
             if (combat.toasterPods) combat.toasterPods.length = 0;
             if (combat.storeDoors) combat.storeDoors.length = 0;
             combat.compostCd = 0;
+            combat.leafSwooshCd = 0;
+            combat.rakeFloatCd = 0;
             combat.sealHitCount = 0;
             combat.kingCortadoTimer = 0;
             combat.kingCortadoCrit = false;
@@ -15660,7 +15664,10 @@
           if (combat.prismBeams) combat.prismBeams.length = 0;
           if (combat.toasterPods) combat.toasterPods.length = 0;
           if (combat.storeDoors) combat.storeDoors.length = 0;
+          if (prestigeFx.leafVortices) prestigeFx.leafVortices.length = 0;
           combat.compostCd = 0;
+          combat.leafSwooshCd = 0;
+          combat.rakeFloatCd = 0;
           var cleared = state.wave;
           var bonus = Math.min(CONFIG.ranking.maxStatClamp, Math.max(1, cleanNum((state.waveEnemyGold || 15) * CONFIG.economy.waveBonusRatio * getPrestigeGoldMult())));
           var hitCampaignVictory = cleared === CONFIG.campaignWaves && !state.campaignCleared;
@@ -16187,6 +16194,8 @@
           }
 
           if (combat.compostCd > 0) combat.compostCd = Math.max(0, combat.compostCd - dt);
+          if (combat.leafSwooshCd > 0) combat.leafSwooshCd = Math.max(0, combat.leafSwooshCd - dt);
+          if (combat.rakeFloatCd > 0) combat.rakeFloatCd = Math.max(0, combat.rakeFloatCd - dt);
 
           // Step Baguette Launcher T3B (Leaning Tower of Bread): stalls non-bosses then explodes outward for 180% shot DMG
           if (combat.breadWalls && combat.breadWalls.length > 0) {
@@ -17287,27 +17296,52 @@
                       }
                       addShake(proj.megaDuck ? 4.4 : (proj.isDuckling ? 1.2 : (proj.augmented ? 3.8 : 3.2)));
                     } else if (proj.style === 'royal-rake') {
-                      spawnParticles(proj.x, proj.y, proj.augmented ? '#f5c94c' : '#4ade80', proj.augmented ? 10 : 8, 'splinter', 0.9);
-                      spawnParticles(proj.x, proj.y, '#fde047', proj.augmented ? 7 : 4, 'spark', 0.85);
-                      if (proj.rrSlapstick && Math.random() < 0.7) {
-                        addFloatText(proj.x, proj.y - 14, 'WHACK!', '#fef08a', false);
-                      } else if (proj.rrIntoLake && Math.random() < 0.65) {
-                        addFloatText(proj.x, proj.y - 16, 'INTO THE LAKE!', '#7dd3fc', false);
-                      } else if (proj.rrSabotage && Math.random() < 0.65) {
-                        addFloatText(proj.x, proj.y - 14, 'STOLEN!', '#f5c94c', false);
-                      } else if (proj.augmented) {
-                        addFloatText(proj.x, proj.y - 12, 'CHAOS!', '#fef08a', false);
+                      spawnParticles(proj.x, proj.y, proj.augmented ? '#f5c94c' : '#4ade80', proj.augmented ? 3 : 2, 'splinter', 0.7);
+                      spawnParticles(proj.x, proj.y, '#fde047', proj.augmented ? 2 : 1, 'spark', 0.65);
+                      if (!(combat.rakeFloatCd > 0) && floatTexts.length < 22) {
+                        if (proj.rrSlapstick && Math.random() < 0.7) {
+                          addFloatText(proj.x, proj.y - 14, 'WHACK!', '#fef08a', false);
+                          combat.rakeFloatCd = 0.28;
+                        } else if (proj.rrIntoLake && Math.random() < 0.65) {
+                          addFloatText(proj.x, proj.y - 16, 'INTO THE LAKE!', '#7dd3fc', false);
+                          combat.rakeFloatCd = 0.28;
+                        } else if (proj.rrSabotage && Math.random() < 0.65) {
+                          addFloatText(proj.x, proj.y - 14, 'STOLEN!', '#f5c94c', false);
+                          combat.rakeFloatCd = 0.28;
+                        } else if (proj.augmented) {
+                          addFloatText(proj.x, proj.y - 12, 'CHAOS!', '#fef08a', false);
+                          combat.rakeFloatCd = 0.28;
+                        }
                       }
                       if (proj.rrCyclone) {
-                        addFloatText(proj.x, proj.y - 22, 'SWOOSH!', '#4ade80', false);
-                        if (prestigeFx.leafVortices.length >= 8) prestigeFx.leafVortices.shift();
-                        prestigeFx.leafVortices.push({ x: proj.x, y: Math.min(proj.y, CONFIG.world.groundY - 12), life: 0.45, maxLife: 0.45 });
-                        prestigeFx.comboBursts.push({
-                          x: proj.x,
-                          radius: 46,
-                          dmg: Math.max(1, cleanNum(proj.damage * 0.65)),
-                          color: '#4ade80'
-                        });
+                        if (!(combat.leafSwooshCd > 0) && floatTexts.length < 22) {
+                          addFloatText(proj.x, proj.y - 22, 'SWOOSH!', '#4ade80', false);
+                          combat.leafSwooshCd = 0.30;
+                        }
+                        var lvY = Math.min(proj.y, CONFIG.world.groundY - 12);
+                        var mergedVortex = false;
+                        for (var lvm = 0; lvm < prestigeFx.leafVortices.length; lvm++) {
+                          var existingLv = prestigeFx.leafVortices[lvm];
+                          if (Math.abs(existingLv.x - proj.x) <= 28) {
+                            existingLv.x = existingLv.x * 0.6 + proj.x * 0.4;
+                            existingLv.y = Math.min(existingLv.y, lvY);
+                            existingLv.life = existingLv.maxLife;
+                            mergedVortex = true;
+                            break;
+                          }
+                        }
+                        if (!mergedVortex) {
+                          if (prestigeFx.leafVortices.length >= 6) prestigeFx.leafVortices.shift();
+                          prestigeFx.leafVortices.push({ x: proj.x, y: lvY, life: 0.45, maxLife: 0.45 });
+                        }
+                        if (prestigeFx.comboBursts.length < 18) {
+                          prestigeFx.comboBursts.push({
+                            x: proj.x,
+                            radius: 46,
+                            dmg: Math.max(1, cleanNum(proj.damage * 0.65)),
+                            color: '#4ade80'
+                          });
+                        }
                       }
                     } else {
                       spawnParticles(proj.x, proj.y, proj.style === 'mortar' ? '#f97316' : proj.color, proj.style === 'cannon' || proj.style === 'boulder' || proj.style === 'mortar' ? 14 : 10, 'spark', 1.1);
@@ -18425,6 +18459,10 @@
               songbirds = [];
               state.tarZones = [];
               state.focusEnemyId = null;
+              prestigeFx.leafVortices.length = 0;
+              if (combat.rakeTornadoes) combat.rakeTornadoes.length = 0;
+              combat.leafSwooshCd = 0;
+              combat.rakeFloatCd = 0;
               if (state.wave > state.bestWave) state.bestWave = state.wave;
               var dropWave = state.farmingMode ? state.wave : Math.max(1, state.wave - 1);
               if (state.seenFarmTutorial && (state.autoFarmOnDefeat || state.farmingMode)) {
@@ -23074,26 +23112,7 @@
             }
           }
 
-          // Royal Rake T3B (Runaway Lawn-Rake): spinning green-and-gold garden tornado
-          if (combat.rakeTornadoes && combat.rakeTornadoes.length > 0) {
-            for (var rti = 0; rti < combat.rakeTornadoes.length; rti++) {
-              var rt = combat.rakeTornadoes[rti];
-              var rtx = Math.round(wxToPx(rt.x));
-              var rPh = Math.floor(anim.time * 18 + rti * 3) % 2;
-              pxCtx.save();
-              pxCtx.globalAlpha = 0.92;
-              pxRect(pxCtx, rtx - 8, BUF_GY - 26, 16, 6, PAL.ink);
-              pxRect(pxCtx, rtx - 7, BUF_GY - 25, 14, 4, rPh ? '#4ade80' : '#fde047');
-              pxRect(pxCtx, rtx - 6, BUF_GY - 20, 12, 6, PAL.ink);
-              pxRect(pxCtx, rtx - 5, BUF_GY - 19, 10, 4, rPh ? '#fde047' : '#22c55e');
-              pxRect(pxCtx, rtx - 4, BUF_GY - 14, 8, 6, PAL.ink);
-              pxCtx.fillStyle = '#4ade80';
-              pxRect(pxCtx, rtx - 3, BUF_GY - 13, 6, 4, '#4ade80');
-              pxRect(pxCtx, rtx - 3, BUF_GY - 8, 6, 8, PAL.ink);
-              pxRect(pxCtx, rtx - 2, BUF_GY - 7, 4, 7, '#bbf7d0');
-              pxCtx.restore();
-            }
-          }
+          // Royal Rake T3B (Runaway Lawn-Rake) is drawn unclipped on main ctx after pxCanvas blit.
 
           // Yeet-a-Goose T3B (Category-5 Goosenado): spinning white feather funnel mid-lane
           if (combat.gooseNados && combat.gooseNados.length > 0) {
@@ -23368,26 +23387,7 @@
             }
           }
 
-          // Royal Rake T1B (Leaf-Blower Cyclone): spinning green grass-and-leaf vortices
-          if (prestigeFx.leafVortices.length > 0) {
-            for (var lvi = 0; lvi < prestigeFx.leafVortices.length; lvi++) {
-              var lv = prestigeFx.leafVortices[lvi];
-              var lvx = wxToPx(lv.x);
-              var lvy = wyToPx(lv.y);
-              var lvRatio = clamp(lv.life / Math.max(0.01, lv.maxLife), 0, 1, 0);
-              var spinPh = Math.floor(anim.time * 22 + lvi * 3);
-              pxCtx.save();
-              pxCtx.globalAlpha = Math.min(1, lvRatio * 1.4);
-              for (var ring = 0; ring < 3; ring++) {
-                var rw = 4 + ring * 4;
-                var ry = lvy + 4 - ring * 5;
-                var rxOff = ((spinPh + ring) % 2 === 0) ? -1 : 1;
-                pxRect(pxCtx, lvx - rw + rxOff, ry, rw * 2, 2, PAL.ink);
-                pxRect(pxCtx, lvx - rw + 1 + rxOff, ry, rw * 2 - 2, 1, ring === 1 ? '#bbf7d0' : '#4ade80');
-              }
-              pxCtx.restore();
-            }
-          }
+          // Royal Rake T1B (Leaf-Blower Cyclone) is drawn unclipped on main ctx after pxCanvas blit.
 
           // P8+: Twin cyan/gold laser eye beams spanning straight across the lane
           if (prestigeFx.laserBeams.length > 0) {
@@ -23598,6 +23598,83 @@
           ctx.imageSmoothingEnabled = false;
           drawCameos(ctx);
           drawEnemies(ctx);
+          // Draw Royal Rake tornadoes & leaf-blower cyclones unclipped in pixel-buffer space
+          if (combat.rakeTornadoes && combat.rakeTornadoes.length > 0) {
+            for (var rti = 0; rti < combat.rakeTornadoes.length; rti++) {
+              var rt = combat.rakeTornadoes[rti];
+              var rtx = Math.round(wxToPx(rt.x));
+              var rPh = Math.floor(anim.time * 18 + rti * 3) % 4;
+              var rBase = Math.round(BUF_GY);
+              ctx.save();
+              ctx.globalCompositeOperation = 'source-over';
+              ctx.globalAlpha = 0.94;
+              // Swirling stepped green-and-gold funnel with crisp 1px #14161f outlines
+              var tRings = [
+                { y: rBase - 5, w: 6, col: '#bbf7d0' },
+                { y: rBase - 10, w: 8, col: rPh % 2 === 0 ? '#4ade80' : '#22c55e' },
+                { y: rBase - 15, w: 12, col: rPh % 2 === 0 ? '#fde047' : '#4ade80' },
+                { y: rBase - 20, w: 16, col: rPh % 2 === 0 ? '#22c55e' : '#fde047' },
+                { y: rBase - 25, w: 20, col: rPh % 2 === 0 ? '#fde047' : '#4ade80' }
+              ];
+              for (var tr = 0; tr < tRings.length; tr++) {
+                var rObj = tRings[tr];
+                var rHalf = Math.round(rObj.w * 0.5);
+                var rOff = ((rPh + tr) % 2 === 0) ? -1 : 1;
+                pxRect(ctx, rtx - rHalf - 1 + rOff, rObj.y - 1, rObj.w + 2, 5, PAL.ink);
+                pxRect(ctx, rtx - rHalf + rOff, rObj.y, rObj.w, 3, rObj.col);
+                if (tr >= 2) {
+                  pxRect(ctx, rtx - rHalf + 1 + rOff, rObj.y, Math.max(2, Math.round(rObj.w * 0.35)), 1, '#fef9c3');
+                }
+              }
+              // 3 tiny spinning leaf pixels orbiting the funnel
+              var lf1x = rtx + (rPh === 0 ? -11 : (rPh === 1 ? 0 : (rPh === 2 ? 10 : 2)));
+              var lf2x = rtx + (rPh === 0 ? 10 : (rPh === 1 ? -9 : (rPh === 2 ? -3 : 11)));
+              var lf3x = rtx + (rPh === 0 ? -4 : (rPh === 1 ? 9 : (rPh === 2 ? -10 : 5)));
+              pxRect(ctx, lf1x - 1, rBase - 23, 3, 2, PAL.ink);
+              pxRect(ctx, lf1x, rBase - 22, 1, 1, '#4ade80');
+              pxRect(ctx, lf2x - 1, rBase - 14, 3, 2, PAL.ink);
+              pxRect(ctx, lf2x, rBase - 13, 1, 1, '#fde047');
+              pxRect(ctx, lf3x - 1, rBase - 8, 3, 2, PAL.ink);
+              pxRect(ctx, lf3x, rBase - 7, 1, 1, '#bbf7d0');
+              ctx.restore();
+            }
+          }
+          if (prestigeFx.leafVortices.length > 0) {
+            for (var lvi = 0; lvi < prestigeFx.leafVortices.length; lvi++) {
+              var lv = prestigeFx.leafVortices[lvi];
+              var lvx = Math.round(wxToPx(lv.x));
+              var lvy = Math.round(wyToPx(lv.y));
+              var lvRatio = clamp(lv.life / Math.max(0.01, lv.maxLife), 0, 1, 0);
+              var spinPh = Math.floor(anim.time * 20 + lvi * 3) % 4;
+              ctx.save();
+              ctx.globalCompositeOperation = 'source-over';
+              ctx.globalAlpha = Math.min(1, lvRatio * 1.35);
+              // Compact spinning green-and-gold pixel cyclone silhouette (3 stepped rings)
+              var vRings = [
+                { dy: 4, w: 8, col: '#bbf7d0' },
+                { dy: -1, w: 12, col: spinPh % 2 === 0 ? '#4ade80' : '#fde047' },
+                { dy: -6, w: 16, col: spinPh % 2 === 0 ? '#22c55e' : '#4ade80' }
+              ];
+              for (var vr = 0; vr < vRings.length; vr++) {
+                var vObj = vRings[vr];
+                var vHalf = Math.round(vObj.w * 0.5);
+                var vOff = ((spinPh + vr) % 2 === 0) ? -1 : 1;
+                pxRect(ctx, lvx - vHalf - 1 + vOff, lvy + vObj.dy - 1, vObj.w + 2, 4, PAL.ink);
+                pxRect(ctx, lvx - vHalf + vOff, lvy + vObj.dy, vObj.w, 2, vObj.col);
+                if (vr === 2) {
+                  pxRect(ctx, lvx - vHalf + 1 + vOff, lvy + vObj.dy, 4, 1, '#fef08a');
+                }
+              }
+              // 2 tiny orbiting leaf pixels
+              var olx1 = lvx + (spinPh < 2 ? -9 : 8);
+              var olx2 = lvx + (spinPh % 2 === 0 ? 7 : -8);
+              pxRect(ctx, olx1 - 1, lvy - 9, 3, 2, PAL.ink);
+              pxRect(ctx, olx1, lvy - 8, 1, 1, '#4ade80');
+              pxRect(ctx, olx2 - 1, lvy - 3, 3, 2, PAL.ink);
+              pxRect(ctx, olx2, lvy - 2, 1, 1, '#fde047');
+              ctx.restore();
+            }
+          }
           particles.forEach(function (pt) {
             var sz = pt.kind === 'smoke' ? 3 : (pt.kind === 'splinter' ? 2 : 1);
             pxRect(ctx, wxToPx(pt.x), wyToPx(pt.y), sz, sz, pt.color);
@@ -28504,6 +28581,10 @@
           state.spawnQueue = [];
           state.focusEnemyId = null;
           state.waveInProgress = false;
+          prestigeFx.leafVortices.length = 0;
+          if (combat.rakeTornadoes) combat.rakeTornadoes.length = 0;
+          combat.leafSwooshCd = 0;
+          combat.rakeFloatCd = 0;
           state.farmLoops = (state.farmLoops || 0) + 1;
           lastLowHpWarned = false;
           state.userPaused = false;
@@ -28538,6 +28619,10 @@
           state.spawnQueue = [];
           state.focusEnemyId = null;
           state.waveInProgress = false;
+          prestigeFx.leafVortices.length = 0;
+          if (combat.rakeTornadoes) combat.rakeTornadoes.length = 0;
+          combat.leafSwooshCd = 0;
+          combat.rakeFloatCd = 0;
           lastLowHpWarned = false;
           if (state.wave > CONFIG.campaignWaves) state.endlessMode = true;
           state.userPaused = false;

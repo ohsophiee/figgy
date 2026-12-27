@@ -1,6 +1,6 @@
 # CONTEXT.md — Honk & Hold (folder: `modules/protect-the-king/`)
 
-**Current Bug / Next Task:** Completed the Goose King Weapon & Talent Overhaul: unified `Royal Rank` (`state.kingRank`), steep T1–T3 weapon talent pricing, and all 11 Goose King weapons expanded to full `3 × 3 × 2` (88 mechanical & cross-tower synergy weapon talents + 48 tower talents = **136 total set-and-forget talents**) sharing the P1–P5 tier-pick unlock ladder, with custom `24×24` pixel icons and capped battlefield FX. Ready for next polish or feature drop.
+**Current Bug / Next Task:** Fixed the Royal Rake cyclone artifact/capping bug (`rr-leaf-cyclone` / `rr-lawnmower-stampede`): moved rendering to the unclipped main `ctx` pixel-buffer layer with crisp `1px #14161f` green-and-gold cyclone silhouettes, capped/coalesced `leafVortices` (max `6`, `28px` merge) and `comboBursts`, throttled `SWOOSH!`/rake float text (`0.30s`/`0.28s` CD) and per-bounce particles, and cleared vortices on wave complete/defeat/farm transitions. Ready for next polish or feature drop.
 
 ## Snapshot (Where Things Stand)
 - **Module Path:** `modules/protect-the-king/index.html` (vanilla HTML/CSS/JS, zero build step).
