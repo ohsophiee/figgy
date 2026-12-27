@@ -6422,7 +6422,7 @@ function render() {
   }
 
   // 3) Crisp screen-space floating gold/damage texts, wave banner & speech bubble
-  // (Under-tower R[N] rank-up & Talent Available badges render via #tower-badges-layer DOM overlay)
+  // (Under-tower named rank-up & Talent Available badges render via #tower-badges-layer DOM overlay)
 
   if (floatTexts.length > 0) {
     ctx.save();
@@ -6446,6 +6446,7 @@ function render() {
   var gateHpPct = Math.max(0, Math.min(1, state.wallHp / wallMaxHp));
   var wallCenterX = CONFIG.world.wallX + CONFIG.world.wallW * 0.5;
   var badgeRefPos = worldToScreen(wallCenterX, CONFIG.world.groundY + 1);
+  var badgeDropPx = Math.round(clamp(cam.scale * 4.5, 9, 14, 11));
   var wallSlotsOccupied = Boolean((state.towerSlots && state.towerSlots[0]) || (state.towerSlots && state.towerSlots[1]));
   var wallSlotsHaveTalent = Boolean(
     (state.towerSlots && state.towerSlots[0] && canAffordAnyTalentForTower(state.towerSlots[0].type)) ||
@@ -6453,16 +6454,16 @@ function render() {
   );
   var isCompactBadges = cam.scale < 1.75;
   var wallBadgeClearH = wallSlotsOccupied
-    ? (wallSlotsHaveTalent ? (isCompactBadges ? 40 : 48) : (isCompactBadges ? 26 : 31))
+    ? (wallSlotsHaveTalent ? (isCompactBadges ? 43 : 51) : (isCompactBadges ? 26 : 31))
     : 0;
-  var rankBottomY = Math.round(badgeRefPos.y + 2) + wallBadgeClearH;
-  var gatePos = worldToScreen(wallCenterX, CONFIG.world.groundY + 24);
+  var rankBottomY = Math.round(badgeRefPos.y + badgeDropPx) + wallBadgeClearH;
+  var gatePos = worldToScreen(wallCenterX, CONFIG.world.groundY + 28);
   var barW = Math.round(clamp(CONFIG.world.wallW * WORLD_TO_PX * cam.scale * 1.15, 76, 128, 96));
   var barH = Math.round(clamp(cam.scale * 5.2, 9, 12, 10));
   var labelFontSz = Math.round(clamp(cam.scale * 5.6, 10.5, 12.5, 11.5));
   var barX = Math.round(gatePos.x - barW * 0.5);
   var maxBarY = Math.max(rankBottomY + 2, ch - barH - labelFontSz - 6);
-  var barY = Math.round(Math.min(maxBarY, Math.max(rankBottomY + 4, gatePos.y)));
+  var barY = Math.round(Math.min(maxBarY, Math.max(rankBottomY + 5, gatePos.y)));
   if (barY + barH + labelFontSz + 4 > ch) {
     barY = Math.max(4, ch - barH - labelFontSz - 4);
   }

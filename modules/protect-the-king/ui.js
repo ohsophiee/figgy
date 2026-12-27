@@ -3963,16 +3963,22 @@ function initTowerBadges() {
       var rankBtn = document.createElement('button');
       rankBtn.type = 'button';
       rankBtn.className = 'ptk-tb-rank is-unaffordable';
-      rankBtn.textContent = 'R1';
       rankBtn.addEventListener('pointerdown', function (event) { event.stopPropagation(); });
       rankBtn.addEventListener('click', function (event) {
         event.stopPropagation();
         handleUnderTowerRankClick(slotIdx);
       });
 
+      var nameEl = document.createElement('span');
+      nameEl.className = 'ptk-tb-name';
+      nameEl.textContent = 'Tower';
+
       var costEl = document.createElement('span');
-      costEl.className = 'ptk-tb-cost is-unaffordable';
+      costEl.className = 'ptk-tb-cost';
       costEl.textContent = '0g';
+
+      rankBtn.appendChild(nameEl);
+      rankBtn.appendChild(costEl);
 
       var talentBtn = document.createElement('button');
       talentBtn.type = 'button';
@@ -3987,7 +3993,6 @@ function initTowerBadges() {
       });
 
       group.appendChild(rankBtn);
-      group.appendChild(costEl);
       group.appendChild(talentBtn);
       el.towerBadgesLayer.appendChild(group);
 
@@ -3995,12 +4000,13 @@ function initTowerBadges() {
         slotIdx: slotIdx,
         group: group,
         rankBtn: rankBtn,
+        nameEl: nameEl,
         costEl: costEl,
         talentBtn: talentBtn,
         visible: false,
         x: null,
         y: null,
-        rankText: '',
+        nameText: '',
         costText: '',
         stateClass: '',
         showTalent: false,
@@ -4038,6 +4044,7 @@ function syncTowerBadges(forceLayout) {
     el.towerBadgesLayer.classList.toggle('is-compact', isCompact);
   }
 
+  var badgeDropPx = Math.round(clamp(cam.scale * 4.5, 9, 14, 11));
   var slots = state.towerSlots || [];
   var wall0 = slots[0];
   var wall1 = slots[1];
@@ -4047,9 +4054,12 @@ function syncTowerBadges(forceLayout) {
     var wp1 = worldToScreen(CONFIG.towerSlots[1].x, CONFIG.world.groundY + 1);
     wallDistPx = Math.abs(wp1.x - wp0.x);
   }
-  var wallNeedsNudge = Boolean(wall0 && wall1 && wallDistPx < 48);
+  var minWallSpacing = isCompact ? 56 : 68;
+  var wallNudgeMag = (wall0 && wall1 && wallDistPx < minWallSpacing)
+    ? Math.ceil((minWallSpacing - wallDistPx) * 0.5)
+    : 0;
   var wallBothTalent = Boolean(wall0 && wall1 && canAffordAnyTalentForTower(wall0.type) && canAffordAnyTalentForTower(wall1.type));
-  var wallTight = Boolean(wallBothTalent && wallDistPx < 96);
+  var wallTight = Boolean(wall0 && wall1 && (wallBothTalent ? wallDistPx < 104 : wallDistPx < 66));
 
   for (var i = 0; i < towerBadgeWidgets.length; i++) {
     var w = towerBadgeWidgets[i];
@@ -4064,6 +4074,8 @@ function syncTowerBadges(forceLayout) {
 
     var slot = CONFIG.towerSlots[i];
     var spec = CONFIG.towerTypes[tower.type];
+    var fullName = spec ? spec.name : 'Tower';
+    var badgeLabel = (spec && spec.shortName) ? spec.shortName : fullName;
     var curRank = Math.max(1, Math.floor(tower.rank || 1));
     var isCapped = curRank >= CONFIG.ranking.maxRank;
     var plan = isCapped
@@ -4072,39 +4084,29 @@ function syncTowerBadges(forceLayout) {
     var isAffordable = Boolean(!isCapped && plan.affordable && plan.qty >= 1 && state.gold >= plan.cost);
     var showTalent = canAffordAnyTalentForTower(tower.type);
 
-    var rankText;
-    if (isCapped) {
-      rankText = 'R' + curRank;
-    } else if (plan.qty > 1) {
-      rankText = 'R' + curRank + ' +' + plan.qty;
-    } else if (isAffordable) {
-      rankText = 'R' + curRank + ' \u2191';
-    } else {
-      rankText = 'R' + curRank;
-    }
     var costText = isCapped ? 'MAX' : formatGold(plan.cost);
     var stateClass = isCapped ? 'is-capped' : (isAffordable ? 'is-affordable' : 'is-unaffordable');
     var nextTitle = isCapped
-      ? ((spec ? spec.name : 'Tower') + ' \u2014 Max Rank')
-      : ('Rank Up ' + (spec ? spec.name : 'Tower') + ' (+' + Math.max(1, plan.qty) + ') \u2014 ' + costText + (isAffordable ? '' : ' (Not enough gold)'));
+      ? (fullName + ' \u00b7 Rank ' + curRank + ' \u2014 Max Rank')
+      : (fullName + ' \u00b7 Rank ' + curRank + (plan.qty > 1 ? ' (+' + plan.qty + ')' : '') + ' \u2014 ' + costText + (isAffordable ? '' : ' (Not enough gold)'));
 
     var isWallSlot = i === 0 || i === 1;
     var slotWallTight = isWallSlot && wallTight;
     var nudgeX = 0;
-    if (wallNeedsNudge) {
-      nudgeX = i === 0 ? -6 : (i === 1 ? 6 : 0);
+    if (wallNudgeMag > 0) {
+      nudgeX = i === 0 ? -wallNudgeMag : (i === 1 ? wallNudgeMag : 0);
     }
 
     var anchor = worldToScreen(slot.x, CONFIG.world.groundY + 1);
-    var estHalfW = showTalent ? (slotWallTight ? 28 : (isCompact ? 34 : 40)) : (isCompact ? 17 : 21);
+    var estHalfW = showTalent ? (slotWallTight ? 28 : (isCompact ? 34 : 40)) : (isCompact ? 24 : 30);
     var sx = Math.round(anchor.x + nudgeX);
     if (sx < estHalfW + 4) sx = estHalfW + 4;
     if (sx > cam.cw - estHalfW - 4) sx = Math.max(estHalfW + 4, cam.cw - estHalfW - 4);
 
     var estH = showTalent
-      ? (slotWallTight ? (isCompact ? 46 : 54) : (isCompact ? 40 : 48))
-      : (isCompact ? 25 : 30);
-    var sy = Math.round(anchor.y + 2);
+      ? (slotWallTight ? (isCompact ? 46 : 54) : (isCompact ? 42 : 50))
+      : (isCompact ? 26 : 31);
+    var sy = Math.round(anchor.y + badgeDropPx);
     if (sy + estH > cam.ch - 4) {
       sy = Math.max(4, cam.ch - estH - 4);
     }
@@ -4125,9 +4127,9 @@ function syncTowerBadges(forceLayout) {
       w.y = sy;
       w.group.style.top = sy + 'px';
     }
-    if (w.rankText !== rankText) {
-      w.rankText = rankText;
-      w.rankBtn.textContent = rankText;
+    if (w.nameText !== badgeLabel) {
+      w.nameText = badgeLabel;
+      w.nameEl.textContent = badgeLabel;
     }
     if (w.costText !== costText) {
       w.costText = costText;
@@ -4136,7 +4138,6 @@ function syncTowerBadges(forceLayout) {
     if (w.stateClass !== stateClass) {
       w.stateClass = stateClass;
       w.rankBtn.className = 'ptk-tb-rank ' + stateClass;
-      w.costEl.className = 'ptk-tb-cost ' + stateClass;
       w.rankBtn.setAttribute('aria-disabled', isAffordable ? 'false' : 'true');
     }
     if (w.title !== nextTitle) {
