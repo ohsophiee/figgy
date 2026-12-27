@@ -7200,7 +7200,7 @@
             tier3: [550000, 650000, 750000]
           },
           talents: [
-            // Tree 2: Songbird Perch
+            // Tree 2: Songbird Perch (3 x 3 x 2)
             {
               id: 'caffeinated-archers',
               tree: 'archer',
@@ -7210,10 +7210,10 @@
               cost: 1800,
               maxRank: 1,
               flavor: 'Triple-shot sunflower seeds. Their tiny wings are vibrating at 60Hz.',
-              effect: 'Fires rapid 3-drop bursts with +20% burst DMG (scales to 5 drops & +80% DMG with Songbird Rank).',
-              baseBurstCount: 3,
-              burstGap: 0.12,
-              cdMult: 1.50
+              effect: 'Switches to rapid 4-drop burst swoops (+1 drop per 25 Songbird Ranks, cap 7) followed by a short sip pause.',
+              baseBurstCount: 4,
+              burstGap: 0.10,
+              cdMult: 1.55
             },
             {
               id: 'ricochet-feathers',
@@ -7224,8 +7224,19 @@
               cost: 2100,
               maxRank: 1,
               flavor: 'Suspiciously springy hazelnuts raided from behind the bakery.',
-              effect: 'Songbird drops bounce to 2 nearby targets (75px) at 65% DMG (scales to 5 bounces & 100% DMG with Rank).',
-              range: 75
+              effect: 'Drops ricochet to nearby squirrels within 85px (2 bounces + 1 per 25 Ranks, cap 5) for 65% of current shot DMG.',
+              range: 85
+            },
+            {
+              id: 'dive-bomber-flock',
+              tree: 'archer',
+              tier: 1,
+              code: 'SKY',
+              name: 'Sky-Watchers',
+              cost: 2400,
+              maxRank: 1,
+              flavor: 'Air traffic control, enforced exclusively by territorial robins.',
+              effect: 'Prioritizes flying/airborne threats with fast diving strikes that knock flyers downward and apply MARKED! (+25% Crit chance from all towers for 3s).'
             },
             {
               id: 'plunger-arrows',
@@ -7236,8 +7247,8 @@
               cost: 28000,
               maxRank: 1,
               flavor: 'Hard to besiege a castle after a songbird air-drops a mini plunger on your nose.',
-              effect: 'Songbird hits cut enemy Wall DMG by 35% for 4.5s (scales up to 60% / 7.0s with Songbird Rank).',
-              redCap: 0.60
+              effect: 'Sticks mini-plungers on hit squirrels, cutting Wall DMG by 35% (scales gently to 55% with Rank) and briefly interrupting them on first hit.',
+              redCap: 0.55
             },
             {
               id: 'tax-collection',
@@ -7248,7 +7259,18 @@
               cost: 33000,
               maxRank: 1,
               flavor: 'Trained exclusively to mug squirrels for shiny loose change.',
-              effect: 'Enemies defeated by Songbird drops pay +50% bonus gold (scales up to +150% with Songbird Rank).'
+              effect: 'Squirrels tagged by Songbirds drop +45% bonus kill gold (+1% per 5 Ranks, cap +85%) and peck loose an instant coin chip on Crits (YOINK!).'
+            },
+            {
+              id: 'synergy-songbird-chill',
+              tree: 'archer',
+              tier: 2,
+              code: 'PKO',
+              name: 'Migratory Pecking Order',
+              cost: 38000,
+              maxRank: 1,
+              flavor: 'Nothing unites woodland birds like piling onto a shivering squirrel.',
+              effect: 'Hitting a Chilled (Seal) or Acid-Shredded (Badger) enemy summons a twin dive-bombing songbird (70% tower DMG) and refreshes the chill/acid timer (TWEET-COMBO!).'
             },
             {
               id: 'panic-volley',
@@ -7259,10 +7281,21 @@
               cost: 550000,
               maxRank: 1,
               flavor: '"THEY ARE TOO CLOSE! OPEN EVERY BIRDHOUSE DOOR!"',
-              effect: 'Capstone: Enemies within 115px trigger a 7-drop flock swoop on a 4.0s CD (scales to 15 drops / 2.0s CD with Rank).',
-              triggerDist: 115
+              effect: 'Capstone: When any enemy gets within 120px of the Wall, unleashes a 6-bird fan barrage (+1 per 25 Ranks, cap 12; 3.5s CD) knocking non-bosses back (FLOCK!).',
+              triggerDist: 120
             },
-            // Tree 3: Caustic Toad
+            {
+              id: 'symphony-of-feathers',
+              tree: 'archer',
+              tier: 3,
+              code: 'CHR',
+              name: 'Dawn Chorus Conductor',
+              cost: 650000,
+              maxRank: 1,
+              flavor: '5:00 AM outside every bedroom window, weaponized for castle defense.',
+              effect: 'Capstone: Every 8th attack sends a golden musical wave down the lane dealing 150% tower DMG to all marked/debuffed enemies and shaving 0.6s off nearby placed tower cooldowns (CHORUS!).'
+            },
+            // Tree 3: Caustic Toad (3 x 3 x 2)
             {
               id: 'chunky-gravy',
               tree: 'tar',
@@ -7272,7 +7305,7 @@
               cost: 1800,
               maxRank: 1,
               flavor: 'Allergies plus swamp snacks equals industrial-strength road glue.',
-              effect: 'Acid puddles last +2.2s longer and slow +10% harder (scales up to +5.0s / 60% cap with Toad Rank).'
+              effect: 'Drool puddles are +35% wider, last +2.5s longer, raise the slow cap to 60%, and coat jumpers/skaters so they cannot hop or kickflip over the puddle.'
             },
             {
               id: 'spite-spikes',
@@ -7283,9 +7316,20 @@
               cost: 2100,
               maxRank: 1,
               flavor: 'Nailed prickly swamp thorns to the wall purely out of pettiness.',
-              effect: 'Melee wall attackers take 8% Wall Max HP + wall-scaled thorns (scales up to 24% Max HP with Toad Rank).',
+              effect: 'Coats the wall in living swamp thorns—melee attackers take thorns DMG scaling off Wall Max HP + highest Toad Rank and get coated in drool (PRICKLY!).',
               baseThorns: 12,
               perWallLevel: 8
+            },
+            {
+              id: 'tongue-snatch',
+              tree: 'tar',
+              tier: 1,
+              code: 'TNG',
+              name: 'Sticky Tongue Lash',
+              cost: 2400,
+              maxRank: 1,
+              flavor: '"Get back here, I wasn\'t done drooling on you."',
+              effect: 'Every 2nd action snaps out an elastic pixel tongue grabbing the closest non-boss squirrel to the wall and yanking it 35px backward into the nearest drool puddle (YOINK!).'
             },
             {
               id: 'flaming-croutons',
@@ -7295,19 +7339,30 @@
               name: 'Spicy Acid Reflux',
               cost: 28000,
               maxRank: 1,
-              flavor: 'He ate a jalapeño beetle. Now everybody on the road regrets it.',
-              effect: 'Enemies in drool take 1.65x acid burn DPS and 1.35x King DMG (scales up to 3.5x / 2.2x with Toad Rank).'
+              flavor: 'He ate a jalape\u00f1o beetle. Now everybody on the road regrets it.',
+              effect: 'Drool puddles bubble with ember-acid (scaling burn DoT off Toad Rank) and detonate in a fiery AoE splash (+45% Toad DMG) when a drool-soaked enemy is hit by The King or a Toadstool Bombardier (SIZZLE!).'
             },
             {
               id: 'duct-tape-masonry',
               tree: 'tar',
               tier: 2,
               code: 'TAP',
-              name: 'Duct Tape Masonry',
+              name: 'Swamp-Glue Masonry',
               cost: 33000,
               maxRank: 1,
-              flavor: 'If a plank wiggles, slap another glob of toad mortar on it.',
-              effect: 'Wall auto-heals 25% HP on wave clear and has a 25% hit-block chance (scales to 55% / 45% with Toad Rank).'
+              flavor: 'If a plank wiggles, slap another glob of rubbery toad mortar on it.',
+              effect: 'Auto-heals 25% Wall HP on wave clear (scales up to 45% with highest Toad Rank) and grants a 25% chance to bounce off wall hits with a rubbery BOING!.'
+            },
+            {
+              id: 'synergy-toad-barista',
+              tree: 'tar',
+              tier: 2,
+              code: 'BOG',
+              name: 'Swamp Espresso Bog',
+              cost: 38000,
+              maxRank: 1,
+              flavor: 'Dark roast + swamp gas = OSHA-violating espresso foam.',
+              effect: 'Enemies in drool suffer 2x Acid-Shred duration from Badger Baristas; whenever a Barista buffs a Toad, the Toad belches a free bonus puddle onto the densest cluster (BURP!).'
             },
             {
               id: 'boiling-oil-surplus',
@@ -7315,39 +7370,61 @@
               tier: 3,
               code: 'OIL',
               name: 'Tidal Drool Surge',
-              cost: 600000,
+              cost: 550000,
               maxRank: 1,
               flavor: 'A polite warning croak, then a massive wall-front splash of swamp regret.',
-              effect: 'Capstone: Unleashes a wall-front AoE acid wave with knockback every 10s (DMG & CD scale with Toad Rank).',
-              triggerDist: 95,
+              effect: 'Capstone: Every 8s when foes crowd within 100px of the wall, blasts a sizzling wall-front wave of swamp acid (scaling off highest Toad Rank + Wall Max HP) scorching and shoving them back (SPLAT!).',
+              triggerDist: 100,
               baseDmg: 28,
               perWallLevel: 14,
               perTarLevel: 12,
-              knockback: 38
+              knockback: 40
             },
-            // Tree 4: Toadstool Bombardier
+            {
+              id: 'ribbit-monsoon',
+              tree: 'tar',
+              tier: 3,
+              code: 'RIB',
+              name: 'Amphibian Downpour',
+              cost: 650000,
+              maxRank: 1,
+              flavor: 'Forecast: 100% chance of sticky swamp drizzle.',
+              effect: 'Capstone: Every 4th spit splits into 3 raining acid globs blanketing the road in mini-puddles; enemies crossing into a puddle are briefly rooted in sticky muck for 0.8s (RIBBIT!).'
+            },
+            // Tree 4: Toadstool Bombardier (3 x 3 x 2)
             {
               id: 'extra-gunpowder',
               tree: 'mortar',
               tier: 1,
               code: 'PWD',
               name: 'Overripe Puffballs',
-              cost: 1900,
+              cost: 1800,
               maxRank: 1,
               flavor: 'Packed way past the safe harvest date. Stand back.',
-              effect: '+35% Toadstool splash radius (scales with Rank; excess past 110px soft-cap converts directly into DMG).',
-              splashSoftCap: 110
+              effect: 'Explosions leave a 3s drifting purple-green Spore Cloud (+35% radius, capped safely) pulsing AoE spore DMG (scales off Toadstool Rank) and slowing enemy wall-attack speed by 20%.',
+              splashSoftCap: 95
             },
             {
               id: 'shrapnel-shells',
               tree: 'mortar',
               tier: 1,
               code: 'SHP',
-              name: 'Hard-Cap Toadstools',
-              cost: 2200,
+              name: 'Bouncing Truffle-Balls',
+              cost: 2100,
               maxRank: 1,
-              flavor: 'Foraged under a full moon. Practically made of oak.',
-              effect: 'Toadstool shells deal +50% bonus DMG to heavy enemies and bosses (scales up to +220% with Rank).'
+              flavor: 'Foraged under a full moon. Practically made of oak—and oddly bouncy.',
+              effect: 'Heavy oak-hard truffles bounce twice forward along the lane, exploding on each bounce (100% \u2192 70% \u2192 45% tower DMG) and cracking armor by -15% (CLONK!).'
+            },
+            {
+              id: 'mortar-arc-barrage',
+              tree: 'mortar',
+              tier: 1,
+              code: 'LOG',
+              name: 'Mushroom Scatter-Log',
+              cost: 2400,
+              maxRank: 1,
+              flavor: 'Why fire one toadstool when three fit comfortably on the same moss log?',
+              effect: 'Replaces the single shell with a 3-mushroom horizontal carpet spread (55% tower DMG each) blanketing swarms along the road.'
             },
             {
               id: 'concussive-blast',
@@ -7355,21 +7432,32 @@
               tier: 2,
               code: 'CNC',
               name: 'Dizzying Spore Cloud',
-              cost: 30000,
+              cost: 28000,
               maxRank: 1,
               flavor: 'One big whiff and they forget which castle they were robbing.',
-              effect: 'Toadstool explosions stun non-boss enemies for 0.85s (scales up to 1.60s with Bombardier Rank).'
+              effect: 'Blasts emit a concussive ring stunning non-bosses for 0.9s (0.3s vs bosses) and stripping enemy Bard speed buffs (BONK!).'
             },
             {
               id: 'rapid-loader',
               tree: 'mortar',
               tier: 2,
               code: 'RLD',
-              name: 'Two-Hoof Loading',
-              cost: 35000,
+              name: 'Mycelium Chain-Fuse',
+              cost: 33000,
               maxRank: 1,
-              flavor: 'No opposable thumbs, just pure woodland determination.',
-              effect: 'Cuts Toadstool Bombardier reload cooldown by 28% (scales up to 50% cap with Bombardier Rank).'
+              flavor: 'Wood-wide web? More like wood-wide fuse.',
+              effect: 'Hit enemies become Spore-Primed for 4s; when a primed enemy dies from any tower, it explodes for 65% of the Toadstool\'s shot DMG in a chain reaction (POP!).'
+            },
+            {
+              id: 'synergy-mortar-frost',
+              tree: 'mortar',
+              tier: 2,
+              code: 'THM',
+              name: 'Thermal Shock Truffles',
+              cost: 38000,
+              maxRank: 1,
+              flavor: 'Hot fungal steam meets Seal frostbite. Physics does the rest.',
+              effect: 'Blasting a Chilled or Frozen (Seal) enemy triggers a steam-shatter burst dealing +60% Toadstool DMG in a wide ring and flinging icy shrapnel backward (SHATTER-BOOM!).'
             },
             {
               id: 'cluster-bombard',
@@ -7377,11 +7465,22 @@
               tier: 3,
               code: 'CLB',
               name: 'Truffle Cluster Burst',
-              cost: 620000,
+              cost: 550000,
               maxRank: 1,
               flavor: 'Because one giant exploding mushroom per log is frankly stingy.',
-              effect: 'Capstone: Shells burst into 4 mini-shrooms at 45% AoE DMG (scales to 10 shrooms & 80% DMG with Rank).',
+              effect: 'Capstone: Main blasts burst into 4 bouncing mini-shrooms (+1 per 25 Ranks, cap 8) each dealing 45% tower DMG (SPORE!).',
               bombletSplashMult: 0.55
+            },
+            {
+              id: 'fairy-ring-artillery',
+              tree: 'mortar',
+              tier: 3,
+              code: 'FRY',
+              name: 'The Fairy Ring',
+              cost: 650000,
+              maxRank: 1,
+              flavor: 'Step inside the glowing toadstool circle at your own explosive peril.',
+              effect: 'Capstone: Every 5th lob plants a glowing pixel mushroom ring on the road for 5s (max 2 active); whenever any projectile from another tower passes over it, pops a bonus mini-spore shell (50% Toadstool DMG) at the closest squirrel (FAIRY RING!).'
             },
             // Tree 5: Seal Sentry
             {
@@ -8964,7 +9063,12 @@
             skyPinataHasteRemaining: 0,
             honkProtocolHasteRemaining: 0,
             pendingEchoes: [],
-            fallingBells: []
+            fallingBells: [],
+            chorusWaves: [],
+            tongueLashes: [],
+            sporeClouds: [],
+            fairyRings: [],
+            sporeChainDepth: 0
           };
         }
         var combat = createCombatCounters();
@@ -9015,6 +9119,13 @@
           prestigeFx.comboBursts.length = 0;
           prestigeFx.leafVortices.length = 0;
           prestigeFx.brunchLasers.length = 0;
+          if (combat) {
+            if (combat.chorusWaves) combat.chorusWaves.length = 0;
+            if (combat.tongueLashes) combat.tongueLashes.length = 0;
+            if (combat.sporeClouds) combat.sporeClouds.length = 0;
+            if (combat.fairyRings) combat.fairyRings.length = 0;
+            combat.sporeChainDepth = 0;
+          }
         }
         function pushCappedTarZone(zone) {
           if (state.tarZones.length >= 24) state.tarZones.shift();
@@ -10155,80 +10266,148 @@
             scaleRank = Math.max(1, Math.floor(towerOrOpts.rank));
           }
           var scale = getTowerTalentScale(tal.tree, scaleRank);
+          var tRank = scale.rank;
           var ms = scale.milestones;
           switch (id) {
-            // Songbird Perch (archer)
+            // Songbird Perch (archer) — 3 x 3 x 2
             case 'caffeinated-archers': return {
-              burstCount: Math.min(5, (tal.baseBurstCount || 3) + Math.floor(ms / 2)),
-              burstGap: tal.burstGap || 0.12,
-              cdMult: tal.cdMult || 1.50,
-              dmgMult: Math.min(1.80, 1.20 + ms * 0.10)
+              burstCount: Math.min(7, (tal.baseBurstCount || 4) + Math.floor(tRank / 25)),
+              burstGap: tal.burstGap || 0.10,
+              cdMult: tal.cdMult || 1.55,
+              dmgMult: 1.0
             };
             case 'ricochet-feathers': return {
-              range: tal.range || 75,
-              bounces: Math.min(5, 2 + Math.floor(ms / 2)),
-              dmgMult: Math.min(1.00, 0.65 + ms * 0.06)
+              range: tal.range || 85,
+              bounces: Math.min(5, 2 + Math.floor(tRank / 25)),
+              dmgMult: 0.65
+            };
+            case 'dive-bomber-flock': return {
+              markDur: 3.0,
+              markCritBonus: 0.25,
+              flyerDropPx: 20
             };
             case 'plunger-arrows': return {
-              duration: Math.min(7.0, 4.5 + ms * 0.4),
-              dmgReduction: Math.min(tal.redCap || 0.60, 0.35 + ms * 0.04)
+              duration: 5.0,
+              dmgReduction: Math.min(tal.redCap || 0.55, 0.35 + Math.floor(tRank / 25) * 0.05),
+              interruptSec: 0.35
             };
             case 'tax-collection': return {
-              goldBonus: Math.min(1.50, 0.50 + ms * 0.15)
+              goldBonus: Math.min(0.85, 0.45 + Math.floor(tRank / 5) * 0.01),
+              critChipFrac: 0.08,
+              maxYoinksPerEnemy: 3
+            };
+            case 'synergy-songbird-chill': return {
+              twinDmgMult: 0.70,
+              refreshSec: 2.5
             };
             case 'panic-volley': {
-              var rawArrows = 7 + ms * 2;
-              var cappedArrows = Math.min(15, rawArrows);
+              var pArrows = Math.min(12, 6 + Math.floor(tRank / 25));
               return {
-                triggerDist: tal.triggerDist || 115,
-                arrowCount: rawArrows,
-                renderArrows: cappedArrows,
-                overflowDmgMult: rawArrows > cappedArrows ? (1 + (rawArrows - cappedArrows) * 0.12) : 1,
-                cooldown: Math.max(2.0, 4.0 - ms * 0.35)
+                triggerDist: tal.triggerDist || 120,
+                arrowCount: pArrows,
+                renderArrows: pArrows,
+                overflowDmgMult: 1,
+                knockback: 22,
+                cooldown: 3.5
               };
             }
-            // Caustic Toad (tar)
+            case 'symphony-of-feathers': return {
+              everyN: 8,
+              waveDmgMult: 1.50,
+              cdShaveSec: 0.60,
+              shaveRange: 170
+            };
+            // Caustic Toad (tar) — 3 x 3 x 2
             case 'chunky-gravy': return {
-              bonusDuration: Math.min(5.0, 2.2 + ms * 0.4),
-              bonusSlow: Math.min(0.24, 0.10 + ms * 0.025)
+              radiusMult: 1.35,
+              bonusDuration: 2.5,
+              bonusSlow: 0.14,
+              slowCap: 0.60,
+              coatDur: 2.8
             };
             case 'spite-spikes': return {
-              wallHpFrac: Math.min(0.24, 0.08 + ms * 0.025),
-              flatMult: 1 + Math.min(6, ms) * 0.35
+              wallHpFrac: Math.min(0.18, 0.08 + Math.floor(tRank / 25) * 0.025),
+              flatMult: 1 + Math.min(8, ms) * 0.30,
+              droolDur: 2.5
+            };
+            case 'tongue-snatch': return {
+              everyN: 2,
+              yankPx: 35
             };
             case 'flaming-croutons': return {
-              tarDpsMult: Math.min(3.50, 1.65 + ms * 0.25),
-              mainDmgMult: Math.min(2.20, 1.35 + ms * 0.12)
+              burnDpsMult: 0.65,
+              splashDmgMult: 0.45,
+              splashRadius: 48,
+              detonateCd: 0.60
             };
             case 'duct-tape-masonry': return {
-              waveHealFrac: Math.min(0.55, 0.25 + ms * 0.05),
-              blockChance: Math.min(0.45, 0.25 + ms * 0.03)
+              waveHealFrac: Math.min(0.45, 0.25 + Math.floor(tRank / 25) * 0.05),
+              blockChance: 0.25
+            };
+            case 'synergy-toad-barista': return {
+              acidDurMult: 2.0,
+              belchCd: 1.5
             };
             case 'boiling-oil-surplus': return {
-              cooldown: Math.max(5.5, 10.0 - ms * 0.75),
-              triggerDist: tal.triggerDist || 95,
-              dmgMult: 1.85 + Math.min(8, ms) * 0.35,
-              knockback: tal.knockback || 38
+              cooldown: 8.0,
+              triggerDist: tal.triggerDist || 100,
+              wallHpFrac: 0.06,
+              dmgMult: 1.65 + Math.min(8, ms) * 0.25,
+              knockback: tal.knockback || 40
             };
-            // Toadstool Bombardier (mortar)
+            case 'ribbit-monsoon': return {
+              everyN: 4,
+              globCount: 3,
+              rootDur: 0.80,
+              rootImmuneCd: 3.5
+            };
+            // Toadstool Bombardier (mortar) — 3 x 3 x 2
             case 'extra-gunpowder': return {
-              splashMult: Math.min(2.40, 1.35 + ms * 0.15),
-              splashSoftCap: tal.splashSoftCap || 110
+              cloudDur: 3.0,
+              cloudRadiusMult: 1.35,
+              splashSoftCap: tal.splashSoftCap || 95,
+              cloudDpsMult: 0.35,
+              wallAtkSlow: 0.20
             };
             case 'shrapnel-shells': return {
-              heavyBonusMult: Math.min(3.20, 1.50 + ms * 0.22)
+              bounces: 2,
+              bounceDmgMults: [1.0, 0.70, 0.45],
+              armorCrack: 0.15,
+              armorCrackDur: 4.0
+            };
+            case 'mortar-arc-barrage': return {
+              shellCount: 3,
+              dmgMult: 0.55,
+              spreadPx: 38
             };
             case 'concussive-blast': return {
-              stunDur: Math.min(1.60, 0.85 + ms * 0.12)
+              stunDur: 0.90,
+              bossStunDur: 0.30
             };
-            case 'rapid-loader': {
-              var mRed = Math.min(0.50, 0.28 + ms * 0.04);
-              return { cdRed: mRed, cdMult: 1 - mRed };
-            }
+            case 'rapid-loader': return {
+              primeDur: 4.0,
+              chainDmgMult: 0.65,
+              chainRadius: 52,
+              maxChainDepth: 2
+            };
+            case 'synergy-mortar-frost': return {
+              bonusDmgMult: 0.60,
+              ringRadius: 68,
+              knockback: 20,
+              procCd: 0.80
+            };
             case 'cluster-bombard': return {
-              bombletCount: Math.min(10, 4 + Math.floor(ms / 2)),
-              bombletDmgMult: Math.min(0.80, 0.45 + ms * 0.05),
+              bombletCount: Math.min(8, 4 + Math.floor(tRank / 25)),
+              bombletDmgMult: 0.45,
               bombletSplashMult: tal.bombletSplashMult || 0.55
+            };
+            case 'fairy-ring-artillery': return {
+              everyN: 5,
+              ringDur: 5.0,
+              maxRings: 2,
+              ringRadius: 34,
+              miniDmgMult: 0.50,
+              internalCd: 0.35
             };
             // Seal Sentry (frost)
             case 'cryo-brittle': return {
@@ -10310,35 +10489,53 @@
           if (!eff) return '';
           switch (tal.id) {
             case 'caffeinated-archers':
-              return eff.burstCount + '-drop burst & +' + Math.round((eff.dmgMult - 1) * 100) + '% DMG';
+              return eff.burstCount + '-drop rapid burst swoop';
             case 'ricochet-feathers':
-              return eff.bounces + ' bounces @ ' + Math.round(eff.dmgMult * 100) + '% DMG';
+              return eff.bounces + ' bounces (85px) @ 65% DMG';
+            case 'dive-bomber-flock':
+              return 'Anti-air dive + MARKED! (+25% Crit, 3s)';
             case 'plunger-arrows':
-              return '-' + Math.round(eff.dmgReduction * 100) + '% Wall DMG (' + eff.duration.toFixed(1) + 's)';
+              return '-' + Math.round(eff.dmgReduction * 100) + '% Wall DMG + first-hit interrupt';
             case 'tax-collection':
-              return '+' + Math.round(eff.goldBonus * 100) + '% Songbird Kill Gold';
+              return '+' + Math.round(eff.goldBonus * 100) + '% tagged kill gold + Crit YOINK!';
+            case 'synergy-songbird-chill':
+              return 'Twin 70% dive-bird + refresh Chill/Acid';
             case 'panic-volley':
-              return eff.renderArrows + ' flock drops (' + eff.cooldown.toFixed(1) + 's CD)';
+              return eff.renderArrows + '-bird KB fan (120px, 3.5s CD)';
+            case 'symphony-of-feathers':
+              return 'Every 8th: 150% wave + -0.6s nearby CD';
             case 'chunky-gravy':
-              return '+' + eff.bonusDuration.toFixed(1) + 's dur & +' + Math.round(eff.bonusSlow * 100) + '% slow';
+              return '+35% wide, +2.5s dur, 60% slow, anti-hop';
             case 'spite-spikes':
-              return Math.round(eff.wallHpFrac * 100) + '% Wall Max HP + flat thorns';
+              return Math.round(eff.wallHpFrac * 100) + '% Wall HP thorns + drool coat';
+            case 'tongue-snatch':
+              return 'Every 2nd: yank closest foe 35px back';
             case 'flaming-croutons':
-              return formatMultShort(eff.tarDpsMult) + ' Acid DPS & ' + formatMultShort(eff.mainDmgMult) + ' King DMG';
+              return 'Ember burn + 45% fiery splash (King/Toadstool)';
             case 'duct-tape-masonry':
-              return Math.round(eff.waveHealFrac * 100) + '% wave heal & ' + Math.round(eff.blockChance * 100) + '% block';
+              return Math.round(eff.waveHealFrac * 100) + '% wave heal + 25% BOING! block';
+            case 'synergy-toad-barista':
+              return '2x Acid-Shred dur + Barista buff BURP!';
             case 'boiling-oil-surplus':
-              return formatMultShort(eff.dmgMult) + ' Surge DMG (' + eff.cooldown.toFixed(1) + 's CD)';
+              return '8s wall wave (' + formatMultShort(eff.dmgMult) + ' + 6% Wall HP)';
+            case 'ribbit-monsoon':
+              return 'Every 4th: 3 globs + 0.8s puddle root';
             case 'extra-gunpowder':
-              return '+' + Math.round((eff.splashMult - 1) * 100) + '% splash (110px cap -> DMG)';
+              return '3s Spore Cloud (+35% rad, -20% enemy atk spd)';
             case 'shrapnel-shells':
-              return '+' + Math.round((eff.heavyBonusMult - 1) * 100) + '% Heavy/Boss DMG';
+              return '2 bounces (100%\u219270%\u219245%) + -15% armor';
+            case 'mortar-arc-barrage':
+              return '3-shroom carpet spread (55% DMG each)';
             case 'concussive-blast':
-              return eff.stunDur.toFixed(2) + 's non-boss stun';
+              return '0.9s stun (0.3s boss) + strip Bard buff';
             case 'rapid-loader':
-              return '-' + Math.round(eff.cdRed * 100) + '% Bombardier CD';
+              return '4s Spore-Prime \u2192 65% DMG death POP!';
+            case 'synergy-mortar-frost':
+              return '+60% steam-shatter ring vs Chilled/Frozen';
             case 'cluster-bombard':
-              return eff.bombletCount + ' mini-shrooms @ ' + Math.round(eff.bombletDmgMult * 100) + '% DMG';
+              return eff.bombletCount + ' mini-shrooms @ 45% DMG';
+            case 'fairy-ring-artillery':
+              return 'Every 5th: 5s ring pops 50% mini-shells';
             case 'cryo-brittle':
               return '+' + Math.round((eff.bonusMult - 1) * 100) + '% Toadstool/Marksman DMG';
             case 'deep-chill':
@@ -11668,7 +11865,7 @@
           if (enemy.rakeSabotaged) {
             total = Math.max(1, cleanNum(total * 1.35));
           }
-          if (source === 'arrow') {
+          if (source === 'arrow' || enemy.songbirdTagged) {
             var taxEff = getTalentEffect('tax-collection');
             if (taxEff) {
               total += Math.max(1, cleanNum(total * taxEff.goldBonus));
@@ -11729,6 +11926,18 @@
               if (candidates[fi].id === state.focusEnemyId) return candidates[fi];
             }
           }
+          // Songbird Sky-Watchers: prioritize flying/airborne threats
+          if (tower.type === 'archer' && hasTalent('dive-bomber-flock')) {
+            var flyers = [];
+            for (var fli = 0; fli < candidates.length; fli++) {
+              var flc = candidates[fli];
+              var isAirborne = Boolean(flc.flying)
+                || (flc.moveStyle === 'hop' && (flc.hopY || 0) > 2)
+                || (flc.moveStyle === 'skate' && (flc.vaultTimer || 0) > 0);
+              if (isAirborne) flyers.push(flc);
+            }
+            if (flyers.length > 0) candidates = flyers;
+          }
           var mode = tower.targetMode || 'first';
           var best = candidates[0];
           for (var j = 1; j < candidates.length; j++) {
@@ -11757,9 +11966,25 @@
           if (source === 'main' && spec.kingBonusMult && spec.kingBonusMult > 1) {
             effectiveRaw *= spec.kingBonusMult;
           }
-          if (source === 'main' && enemy.inTar) {
+          // Caustic Toad T2 (Spicy Acid Reflux): King or Toadstool hitting a drool-soaked enemy detonates a fiery AoE splash
+          if (!o.isCombo && enemy.inTar && (source === 'main' || source === 'mortar') && !(enemy.refluxCd > 0)) {
             var fcEff = getTalentEffect('flaming-croutons');
-            if (fcEff) effectiveRaw *= fcEff.mainDmgMult;
+            if (fcEff) {
+              enemy.refluxCd = fcEff.detonateCd || 0.60;
+              var toadBaseDps = CONFIG.towerTypes.tar.levels[0].dps * getRankPowerMult(Math.max(1, getMaxTowerRank('tar')));
+              var refluxDmg = Math.min(CONFIG.ranking.maxStatClamp, Math.max(1, cleanNum(toadBaseDps * 1.6 * fcEff.splashDmgMult)));
+              spawnParticles(enemy.x, enemy.y - enemy.radius, '#f97316', 7, 'spark', 0.9);
+              spawnParticles(enemy.x, enemy.y - enemy.radius, '#bef264', 4, 'spark', 0.8);
+              if (floatTexts.length < 22) {
+                addFloatText(enemy.x, enemy.y - enemy.radius * 2 - 18, 'SIZZLE!', '#fb923c', false);
+              }
+              prestigeFx.comboBursts.push({
+                x: enemy.x,
+                radius: fcEff.splashRadius || 48,
+                dmg: refluxDmg,
+                color: '#f97316'
+              });
+            }
           }
           // Elemental Combo #2 — TOASTED!: baguette-launcher or orbital-toast hitting an enemy inTar deals +40% instant burst DMG
           var triggeredToasted = false;
@@ -11883,10 +12108,23 @@
             var maxAcid = o.acidMaxStacks || 3;
             enemy.acidStacks = Math.min(maxAcid, (enemy.acidStacks || 0) + 1);
             enemy.acidShred = Math.max(enemy.acidShred || 0, o.acidShred);
-            enemy.acidTimer = Math.max(enemy.acidTimer || 0, o.acidDur || 4.0);
+            var baseAcidDur = o.acidDur || 4.0;
+            if (enemy.inTar && hasTalent('synergy-toad-barista')) {
+              baseAcidDur *= 2.0;
+            }
+            enemy.acidTimer = Math.max(enemy.acidTimer || 0, baseAcidDur);
+          }
+          if (o.truffleCrack && o.truffleCrack > 0) {
+            enemy.truffleCrackAmt = Math.max(enemy.truffleCrackAmt || 0, o.truffleCrack);
+            enemy.truffleCrackTimer = Math.max(enemy.truffleCrackTimer || 0, o.truffleCrackDur || 4.0);
+          }
+          if (o.sporePrimeDmg && o.sporePrimeDmg > 0) {
+            enemy.sporePrimedTimer = Math.max(enemy.sporePrimedTimer || 0, o.sporePrimeDur || 4.0);
+            enemy.sporePrimedDmg = Math.max(enemy.sporePrimedDmg || 0, o.sporePrimeDmg);
           }
           var totalAcidShred = Math.min(CONFIG.ranking.alchemistShredCap, (enemy.acidStacks || 0) * (enemy.acidShred || 0));
-          var baseShreddedArmor = Math.max(0, (enemy.armor || 0) - totalAcidShred);
+          var truffleShred = (enemy.truffleCrackTimer || 0) > 0 ? (enemy.truffleCrackAmt || 0) : 0;
+          var baseShreddedArmor = Math.max(0, (enemy.armor || 0) - totalAcidShred - truffleShred);
           var effArmor = Math.max(0, baseShreddedArmor * (1 - clamp(o.armorPierce, 0, 1, 0)));
           var dmg = Math.min(CONFIG.ranking.maxStatClamp, Math.max(1, cleanNum(effectiveRaw * (1 - effArmor))));
           var prevHp = enemy.hp;
@@ -11921,6 +12159,42 @@
             });
           }
 
+          // Toadstool T2 (Thermal Shock Truffles): blasting a Chilled/Frozen enemy triggers +60% steam-shatter ring + icy shrapnel knockback
+          if (!o.isCombo && isChilledOrFrozen && source === 'mortar' && !(enemy.thermalShockCd > 0)) {
+            var thmEff = getTalentEffect('synergy-mortar-frost');
+            if (thmEff) {
+              enemy.thermalShockCd = thmEff.procCd || 0.80;
+              spawnParticles(enemy.x, enemy.y - enemy.radius, '#e0f2fe', 8, 'spark', 1.0);
+              spawnParticles(enemy.x, enemy.y - enemy.radius, '#38bdf8', 6, 'firework', 0.95);
+              if (floatTexts.length < 22) {
+                addFloatText(enemy.x, enemy.y - enemy.radius * 2 - 22, 'SHATTER-BOOM!', '#67e8f9', false);
+              }
+              prestigeFx.comboBursts.push({
+                x: enemy.x,
+                radius: thmEff.ringRadius || 68,
+                dmg: Math.min(CONFIG.ranking.maxStatClamp, Math.max(1, cleanNum(effectiveRaw * thmEff.bonusDmgMult))),
+                color: '#67e8f9',
+                knockback: thmEff.knockback || 20
+              });
+            }
+          }
+
+          // Songbird T1 (Sky-Watchers): diving strike knocks flyers downward & applies MARKED! (+25% Crit chance for 3s)
+          if (o.diveStrike && source === 'arrow') {
+            var skyEff = getTalentEffect('dive-bomber-flock');
+            if (skyEff) {
+              var wasMarked = (enemy.markedTimer || 0) > 0;
+              enemy.markedTimer = Math.max(enemy.markedTimer || 0, skyEff.markDur || 3.0);
+              if (enemy.flying) {
+                enemy.y = Math.min(CONFIG.world.groundY, enemy.y + (skyEff.flyerDropPx || 20));
+                enemy.diveKnockTimer = 1.1;
+              }
+              if (!wasMarked && floatTexts.length < 22) {
+                addFloatText(enemy.x, enemy.y - enemy.radius * 2 - 14, 'MARKED!', '#fde047', false);
+              }
+            }
+          }
+
           // Party Balloon Squirrel: at <= 50% HP, balloons pop and it drops to ground with PLOP! + 0.8s stun
           if (enemy.type === 'balloonist' && enemy.hp > 0 && !enemy.poppedBalloon && enemy.hp <= enemy.maxHp * 0.5) {
             enemy.poppedBalloon = true;
@@ -11946,19 +12220,96 @@
             addFloatText(enemy.x, enemy.y - enemy.radius * 2 - 12, 'CRIT!', '#ffe89a', false);
           }
           if (source === 'arrow') {
+            enemy.songbirdTagged = true;
             var plgEff = getTalentEffect('plunger-arrows');
             if (plgEff) {
               enemy.plungerTimer = Math.max(enemy.plungerTimer || 0, plgEff.duration);
+              if (!enemy.plungerInterrupted && !bossFlag) {
+                enemy.plungerInterrupted = true;
+                enemy.stunTimer = Math.max(enemy.stunTimer || 0, plgEff.interruptSec || 0.35);
+              }
+            }
+            // Magpie Tax Collectors: instant coin chip on Crits (capped per enemy)
+            var taxHitEff = getTalentEffect('tax-collection');
+            if (taxHitEff && o.isCrit && (enemy.yoinkCount || 0) < (taxHitEff.maxYoinksPerEnemy || 3)) {
+              enemy.yoinkCount = (enemy.yoinkCount || 0) + 1;
+              var chipGold = Math.max(1, cleanNum(computeKillGold(enemy, 'arrow') * (taxHitEff.critChipFrac || 0.08)));
+              state.gold = Math.min(CONFIG.ranking.maxStatClamp, state.gold + chipGold);
+              spawnParticles(enemy.x, enemy.y - enemy.radius, '#f5c94c', 4, 'spark', 0.7);
+              if (floatTexts.length < 22) {
+                addFloatText(enemy.x, enemy.y - enemy.radius * 2 - 16, 'YOINK!', '#fde047', false);
+              }
+            }
+            // Migratory Pecking Order: hitting Chilled or Acid-Shredded enemy summons twin dive-bird & refreshes timer
+            if (!o.isTwinBird && !(enemy.tweetComboCd > 0) && ((enemy.chillTimer || 0) > 0 || (enemy.freezeTimer || 0) > 0 || ((enemy.acidTimer || 0) > 0 && (enemy.acidStacks || 0) > 0))) {
+              var pkoEff = getTalentEffect('synergy-songbird-chill');
+              if (pkoEff) {
+                enemy.tweetComboCd = 0.45;
+                if ((enemy.chillTimer || 0) > 0) enemy.chillTimer = Math.max(enemy.chillTimer, pkoEff.refreshSec || 2.5);
+                if ((enemy.acidTimer || 0) > 0) enemy.acidTimer = Math.max(enemy.acidTimer, pkoEff.refreshSec || 2.5);
+                var twinDmg = Math.min(CONFIG.ranking.maxStatClamp, Math.max(1, cleanNum(rawDmg * (pkoEff.twinDmgMult || 0.70))));
+                spawnAttackSongbird(enemy.x - 42, Math.max(24, enemy.y - 78), enemy.x, enemy.y - enemy.radius, Math.min(4, Math.max(1, getMaxTowerLevel('archer'))), 0);
+                pushCappedProjectile({
+                  x: enemy.x - 28, y: Math.max(26, enemy.y - 54),
+                  vx: 220, vy: 340,
+                  gravity: 60,
+                  damage: twinDmg,
+                  splashRadius: 0,
+                  color: '#7dd3fc',
+                  style: 'arrow',
+                  source: 'arrow',
+                  isTwinBird: true,
+                  towerLvl: Math.min(4, Math.max(1, getMaxTowerLevel('archer'))),
+                  pierceLeft: 0,
+                  hitIds: [],
+                  knockback: 0,
+                  armorPierce: 0,
+                  heavyBonus: 1,
+                  isCrit: false,
+                  isSuperCrit: false,
+                  canRicochet: false,
+                  ricochetLeft: 0,
+                  isDiamond: false,
+                  spin: 0,
+                  trail: [],
+                  tarSpec: null,
+                  life: 0.55
+                });
+                if (floatTexts.length < 22) {
+                  addFloatText(enemy.x, enemy.y - enemy.radius * 2 - 22, 'TWEET-COMBO!', '#7dd3fc', false);
+                }
+              }
             }
           }
           if (enemy.hp <= 0) {
             if (opts) opts.overkill = Math.max(0, dmg - prevHp);
             var wasChilled = (enemy.chillTimer || 0) > 0;
             var wasPlungered = (enemy.plungerTimer || 0) > 0;
+            var wasSporePrimed = (enemy.sporePrimedTimer || 0) > 0 && (enemy.sporePrimedDmg || 0) > 0;
+            var primedBoomDmg = enemy.sporePrimedDmg || 0;
             var dieX = enemy.x;
             var dieY = enemy.y - enemy.radius;
             var dieMaxHp = enemy.maxHp;
             awardEnemyKill(enemy, source);
+            // Toadstool T2 (Mycelium Chain-Fuse): Spore-Primed enemies explode on death (max 2 chain depth per frame)
+            if (wasSporePrimed && (combat.sporeChainDepth || 0) < 2) {
+              var chainEff = getTalentEffect('rapid-loader');
+              if (chainEff) {
+                combat.sporeChainDepth = (combat.sporeChainDepth || 0) + 1;
+                spawnParticles(dieX, dieY, '#c084fc', 8, 'spark', 0.9);
+                spawnParticles(dieX, dieY, '#4ade80', 5, 'smoke', 0.75);
+                if (floatTexts.length < 22) {
+                  addFloatText(dieX, dieY - 16, 'POP!', '#e879f9', false);
+                }
+                prestigeFx.comboBursts.push({
+                  x: dieX,
+                  radius: chainEff.chainRadius || 52,
+                  dmg: Math.min(CONFIG.ranking.maxStatClamp, Math.max(1, cleanNum(primedBoomDmg))),
+                  color: '#c084fc',
+                  isSporeChain: true
+                });
+              }
+            }
             if (wasPlungered && !o.isSuctionPop && hasEquippedKingTalent('pc-suction-pop')) {
               var spKing = getKingCombatStats();
               var popDmg = Math.min(CONFIG.ranking.maxStatClamp, Math.max(1, cleanNum(spKing.damage * 1.20)));
@@ -12043,7 +12394,8 @@
           var hasDiamond = hasTreasury('diamond-pebbles');
           var baseDmg = stats.damage * (speedOverflowMult || 1);
           var guaranteedCrit = hasPrestigePerk(7) && (combat.mainShotCount % CONFIG.prestigeRewards.lawnSignCritEvery === 0);
-          var isCrit = guaranteedCrit || (stats.critChance > 0 && Math.random() < stats.critChance);
+          var kingCritChance = stats.critChance + ((target && (target.markedTimer || 0) > 0) ? 0.25 : 0);
+          var isCrit = guaranteedCrit || (kingCritChance > 0 && Math.random() < kingCritChance);
           var isSuperCrit = isCrit && stats.superCritChance > 0 && Math.random() < stats.superCritChance;
           if (isSuperCrit) baseDmg = baseDmg * stats.critMult * 1.5;
           else if (isCrit) baseDmg = baseDmg * stats.critMult;
@@ -12840,12 +13192,22 @@
           var spec = getTowerLevelSpec(tower);
           if (!slot || !spec || spec.volleys <= 0) return;
           tower.recoil = 1;
+          if (!fanCount) tower.shotCount = (tower.shotCount || 0) + 1;
           var count = fanCount || spec.volleys;
           var towerLvl = Math.min(4, Math.max(1, tower.level || getRankVisualLevel(tower.rank || 1)));
           var ricEff = getTalentEffect('ricochet-feathers', tower);
           var cafEff = getTalentEffect('caffeinated-archers', tower);
+          var skyEff = getTalentEffect('dive-bomber-flock', tower);
+          var panicEff = fanCount ? getTalentEffect('panic-volley', tower) : null;
+          var chorusEff = !fanCount ? getTalentEffect('symphony-of-feathers', tower) : null;
           var baseY = getTowerFireY(slot, tower);
-          var shotDmg = Math.min(CONFIG.ranking.maxStatClamp, Math.max(1, cleanNum(spec.damage * (speedOverflowMult || 1) * (cafEff ? cafEff.dmgMult : 1))));
+          var critChance = ((tower.hasteTimer > 0 && tower.hasteCrit) ? tower.hasteCrit : 0)
+            + ((target && (target.markedTimer || 0) > 0) ? 0.25 : 0)
+            + (hasTalent('tax-collection') ? 0.12 : 0);
+          var isCrit = critChance > 0 && Math.random() < critChance;
+          var baseShotDmg = spec.damage * (speedOverflowMult || 1) * (cafEff ? cafEff.dmgMult : 1);
+          var shotDmg = Math.min(CONFIG.ranking.maxStatClamp, Math.max(1, cleanNum(isCrit ? baseShotDmg * 1.5 : baseShotDmg)));
+          var ricDmg = ricEff ? Math.min(CONFIG.ranking.maxStatClamp, Math.max(1, cleanNum(shotDmg * ricEff.dmgMult))) : 0;
           var birdSpawns = fanCount ? Math.min(3, count) : Math.min(2, count);
           for (var bsi = 0; bsi < birdSpawns; bsi++) {
             var bSpread = birdSpawns > 1 ? (bsi - (birdSpawns - 1) * 0.5) : 0;
@@ -12858,24 +13220,26 @@
             var dx = target.x - startX + spreadIdx * (fanCount ? 14 : 9);
             var dy = (target.y - target.radius) - startY + (fanCount ? spreadIdx * 6 : 0);
             var dist = Math.max(1, Math.hypot(dx, dy));
-            var speed = 465;
-            state.projectiles.push({
+            var speed = skyEff ? 560 : 465;
+            pushCappedProjectile({
               x: startX, y: startY,
-              vx: (dx / dist) * speed, vy: (dy / dist) * speed - 18 + (fanCount ? spreadIdx * 16 : spreadIdx * 6),
-              gravity: 38,
+              vx: (dx / dist) * speed, vy: (dy / dist) * speed - (skyEff ? 10 : 18) + (fanCount ? spreadIdx * 16 : spreadIdx * 6),
+              gravity: skyEff ? 24 : 38,
               damage: shotDmg,
+              ricochetDmg: ricDmg,
               splashRadius: 0,
-              color: '#dbeafe',
+              color: isCrit ? '#fde047' : '#dbeafe',
               style: 'arrow',
               source: 'arrow',
               towerLvl: towerLvl,
               mutated50: (tower.rank || 1) >= 50,
+              diveStrike: Boolean(skyEff),
               pierceLeft: 0,
               hitIds: [],
-              knockback: 0,
+              knockback: panicEff ? (panicEff.knockback || 22) : 0,
               armorPierce: 0,
               heavyBonus: 1,
-              isCrit: false,
+              isCrit: isCrit,
               isSuperCrit: false,
               canRicochet: Boolean(ricEff),
               ricochetLeft: ricEff ? ricEff.bounces : 0,
@@ -12886,6 +13250,31 @@
               life: 3.0
             });
           }
+          // Dawn Chorus Conductor: every 8th attack sends a golden musical wave down the lane & shaves 0.6s off nearby towers
+          if (chorusEff && (tower.shotCount % chorusEff.everyN === 0)) {
+            var waveDmg = Math.min(CONFIG.ranking.maxStatClamp, Math.max(1, cleanNum(spec.damage * (speedOverflowMult || 1) * chorusEff.waveDmgMult)));
+            if (combat.chorusWaves.length >= 4) combat.chorusWaves.shift();
+            combat.chorusWaves.push({
+              x: slot.x + 8,
+              y: baseY,
+              vx: 380,
+              damage: waveDmg,
+              hitIds: [],
+              life: 1.8
+            });
+            for (var csi = 0; csi < CONFIG.towerSlots.length; csi++) {
+              var otherT = state.towerSlots[csi];
+              if (!otherT || csi === slotIdx) continue;
+              if (Math.abs(CONFIG.towerSlots[csi].x - slot.x) <= chorusEff.shaveRange) {
+                otherT.cooldown = Math.max(0, (otherT.cooldown || 0) - chorusEff.cdShaveSec);
+                spawnParticles(CONFIG.towerSlots[csi].x, CONFIG.towerSlots[csi].y - 16, '#fde047', 4, 'spark', 0.6);
+              }
+            }
+            spawnParticles(slot.x + 6, baseY - 6, '#fde047', 8, 'spark', 0.85);
+            if (floatTexts.length < 22) {
+              addFloatText(slot.x, baseY - 14, 'CHORUS!', '#fde047', false);
+            }
+          }
           sfxShoot('bolt');
         }
 
@@ -12894,43 +13283,97 @@
           var spec = getTowerLevelSpec(tower);
           if (!slot || !spec || spec.radius <= 0) return;
           tower.recoil = 1;
+          tower.shotCount = (tower.shotCount || 0) + 1;
           var startX = slot.x;
           var startY = getTowerFireY(slot, tower);
-          var landX = clamp(target.x - 8, CONFIG.world.wallFrontX + 20, getActiveLaneWidth() - 24, target.x);
-          var ft = clamp(Math.abs(landX - startX) / 260, 0.45, 0.85, 0.68);
+          var laneW = getActiveLaneWidth();
+          var landX = clamp(target.x - 8, CONFIG.world.wallFrontX + 20, laneW - 24, target.x);
           var g = 320;
           var gravyEff = getTalentEffect('chunky-gravy', tower);
+          var tongueEff = getTalentEffect('tongue-snatch', tower);
+          var monsoonEff = getTalentEffect('ribbit-monsoon', tower);
           var slowVal = Math.min(getTarSlowCap(), spec.slow);
+          var radVal = Math.min(90, Math.round(spec.radius * (gravyEff ? gravyEff.radiusMult : 1)));
           var durVal = spec.duration + (gravyEff ? gravyEff.bonusDuration : 0);
           var effDps = Math.min(CONFIG.ranking.maxStatClamp, Math.max(1, cleanNum(spec.dps * (speedOverflowMult || 1))));
           var toadLvl = Math.min(4, Math.max(1, getRankVisualLevel(tower.rank || 1)));
           spawnParticles(startX, startY - 4, hasTreasury('gold-moat') ? '#f5c94c' : '#84cc16', 6, 'spark', 0.65);
-          state.projectiles.push({
-            x: startX, y: startY,
-            vx: (landX - startX) / ft,
-            vy: (CONFIG.world.groundY - startY - 0.5 * g * ft * ft) / ft,
-            gravity: g,
-            damage: Math.max(1, cleanNum(effDps * 0.8)),
-            splashRadius: spec.radius,
-            color: hasTreasury('gold-moat') ? '#f5c94c' : '#84cc16',
-            style: 'tar',
-            source: 'tar',
-            towerLvl: toadLvl,
-            mutated50: (tower.rank || 1) >= 50,
-            pierceLeft: 0,
-            hitIds: [],
-            knockback: 0,
-            armorPierce: 0,
-            heavyBonus: 1,
-            isCrit: false,
-            canRicochet: false,
-            ricochetLeft: 0,
-            isDiamond: false,
-            spin: 0,
-            trail: [],
-            tarSpec: { slow: slowVal, dps: effDps, radius: spec.radius, duration: durVal, mutated50: (tower.rank || 1) >= 50 },
-            life: 2.5
-          });
+
+          // Sticky Tongue Lash: every 2nd action grabs closest non-boss squirrel to the wall & yanks it 35px back into nearest puddle
+          if (tongueEff && (tower.shotCount % tongueEff.everyN === 0)) {
+            var toadRange = getTowerRange(slotIdx, tower);
+            var closestMob = null;
+            for (var tli = 0; tli < state.enemies.length; tli++) {
+              var tcand = state.enemies[tli];
+              if (isBossEnemy(tcand)) continue;
+              if (Math.abs(tcand.x - slot.x) > toadRange + 40) continue;
+              if (!closestMob || tcand.x < closestMob.x) closestMob = tcand;
+            }
+            if (closestMob) {
+              var destX = Math.min(laneW - 14, closestMob.x + (tongueEff.yankPx || 35));
+              var bestPuddleX = null;
+              var bestPuddleDist = 70;
+              for (var pzi = 0; pzi < state.tarZones.length; pzi++) {
+                var pz = state.tarZones[pzi];
+                if (pz.x >= closestMob.x + 8) {
+                  var pd = Math.abs(pz.x - destX);
+                  if (pd < bestPuddleDist) { bestPuddleDist = pd; bestPuddleX = pz.x; }
+                }
+              }
+              if (bestPuddleX !== null) destX = clamp(bestPuddleX, CONFIG.world.wallFrontX + 24, laneW - 14, destX);
+              if (combat.tongueLashes.length >= 4) combat.tongueLashes.shift();
+              combat.tongueLashes.push({
+                x1: startX + 4, y1: startY - 2,
+                x2: closestMob.x, y2: closestMob.y - closestMob.radius,
+                life: 0.24, maxLife: 0.24
+              });
+              closestMob.x = destX;
+              closestMob.stunTimer = Math.max(closestMob.stunTimer || 0, 0.25);
+              spawnParticles(destX, closestMob.y - closestMob.radius, '#f472b6', 5, 'spark', 0.7);
+              if (floatTexts.length < 22) {
+                addFloatText(destX, closestMob.y - closestMob.radius * 2 - 14, 'YOINK!', '#f472b6', false);
+              }
+            }
+          }
+
+          // Amphibian Downpour: every 4th spit splits into 3 raining acid globs
+          var isMonsoon = Boolean(monsoonEff && (tower.shotCount % monsoonEff.everyN === 0));
+          var globOffsets = isMonsoon ? [-38, 0, 38] : [0];
+          if (isMonsoon && floatTexts.length < 22) {
+            addFloatText(startX, startY - 14, 'RIBBIT!', '#bef264', false);
+          }
+          for (var gi = 0; gi < globOffsets.length; gi++) {
+            var gLandX = clamp(landX + globOffsets[gi], CONFIG.world.wallFrontX + 20, laneW - 24, landX);
+            var ft = clamp(Math.abs(gLandX - startX) / 260, 0.42, 0.85, 0.65);
+            var gRad = isMonsoon ? Math.max(24, Math.round(radVal * 0.78)) : radVal;
+            var gDur = isMonsoon ? Math.max(2.6, durVal * 0.85) : durVal;
+            pushCappedProjectile({
+              x: startX, y: startY,
+              vx: (gLandX - startX) / ft,
+              vy: (CONFIG.world.groundY - startY - 0.5 * g * ft * ft) / ft,
+              gravity: g,
+              damage: Math.max(1, cleanNum(effDps * (isMonsoon ? 0.55 : 0.8))),
+              splashRadius: gRad,
+              color: hasTreasury('gold-moat') ? '#f5c94c' : '#84cc16',
+              style: 'tar',
+              source: 'tar',
+              towerLvl: toadLvl,
+              mutated50: (tower.rank || 1) >= 50,
+              pierceLeft: 0,
+              hitIds: [],
+              knockback: 0,
+              armorPierce: 0,
+              heavyBonus: 1,
+              isCrit: false,
+              canRicochet: false,
+              ricochetLeft: 0,
+              isDiamond: false,
+              spin: 0,
+              trail: [],
+              tarSpec: { slow: slowVal, dps: effDps, radius: gRad, duration: gDur, mutated50: (tower.rank || 1) >= 50 },
+              life: 2.5
+            });
+          }
         }
 
         function spawnClusterBomblets(x, y, parentProj) {
@@ -12948,7 +13391,7 @@
           var bSplash = Math.max(18, Math.min(64, Math.round((parentProj.splashRadius || 32) * splashFrac)));
           for (var i = 0; i < totalCount; i++) {
             var spread = totalCount === 1 ? 0 : ((i / (totalCount - 1)) * 2 - 1);
-            state.projectiles.push({
+            pushCappedProjectile({
               x: x, y: Math.min(y, CONFIG.world.groundY - 6),
               vx: spread * 88 + (Math.random() - 0.5) * 18,
               vy: -118 - (1 - Math.abs(spread)) * 30,
@@ -12986,52 +13429,78 @@
           var spec = getTowerLevelSpec(tower);
           if (!slot || !spec) return;
           tower.recoil = 1;
+          tower.shotCount = (tower.shotCount || 0) + 1;
           var startX = slot.x;
           var startY = getTowerFireY(slot, tower);
-          var landX = clamp(target.x - 4, CONFIG.world.wallFrontX + 16, getActiveLaneWidth() - 10, target.x);
+          var laneW = getActiveLaneWidth();
+          var baseLandX = clamp(target.x - 4, CONFIG.world.wallFrontX + 16, laneW - 10, target.x);
           var g = 280;
-          var ft = clamp(Math.abs(landX - startX) / 220, 0.55, 1.15, 0.82);
           var egEff = getTalentEffect('extra-gunpowder', tower);
-          var rawSplash = spec.splashRadius * (egEff ? egEff.splashMult : 1);
-          var splashCap = egEff ? egEff.splashSoftCap : CONFIG.ranking.mortarSplashCap;
-          var splashRad = Math.min(splashCap, Math.round(rawSplash));
-          var splashOverflowMult = rawSplash > splashCap ? (rawSplash / splashCap) : 1;
           var shEff = getTalentEffect('shrapnel-shells', tower);
-          var heavyMult = typeSpec.heavyBonus * (shEff ? shEff.heavyBonusMult : 1);
+          var arcEff = getTalentEffect('mortar-arc-barrage', tower);
           var cbEff = getTalentEffect('concussive-blast', tower);
-          var stunDur = cbEff ? cbEff.stunDur : 0;
-          var shotDmg = Math.min(CONFIG.ranking.maxStatClamp, Math.max(1, cleanNum(spec.damage * (speedOverflowMult || 1) * splashOverflowMult)));
+          var chainEff = getTalentEffect('rapid-loader', tower);
+          var fairyEff = getTalentEffect('fairy-ring-artillery', tower);
+          var splashRad = Math.min(CONFIG.ranking.mortarSplashCap, Math.round(spec.splashRadius));
+          var critChance = ((tower.hasteTimer > 0 && tower.hasteCrit) ? tower.hasteCrit : 0)
+            + ((target && (target.markedTimer || 0) > 0) ? 0.25 : 0);
+          var isCrit = critChance > 0 && Math.random() < critChance;
+          var rawBaseDmg = spec.damage * (speedOverflowMult || 1) * (isCrit ? 1.5 : 1);
+          var shellOffsets = arcEff ? [-arcEff.spreadPx, 0, arcEff.spreadPx] : [0];
+          var shellDmgMult = arcEff ? arcEff.dmgMult : 1.0;
+          var shotDmg = Math.min(CONFIG.ranking.maxStatClamp, Math.max(1, cleanNum(rawBaseDmg * shellDmgMult)));
+          var plantRing = Boolean(fairyEff && (tower.shotCount % fairyEff.everyN === 0));
+          var sporeCloudRad = egEff ? Math.min(egEff.splashSoftCap || 95, Math.round(splashRad * egEff.cloudRadiusMult)) : 0;
+          var sporeCloudDps = egEff ? Math.min(CONFIG.ranking.maxStatClamp, Math.max(1, cleanNum(spec.damage * egEff.cloudDpsMult))) : 0;
+          var fairyMiniDmg = fairyEff ? Math.min(CONFIG.ranking.maxStatClamp, Math.max(1, cleanNum(spec.damage * fairyEff.miniDmgMult))) : 0;
           spawnParticles(startX + 4, startY - 4, '#cfd6df', 6, 'smoke', 0.65);
           spawnParticles(startX + 4, startY - 4, '#f97316', 5, 'spark', 0.75);
-          state.projectiles.push({
-            x: startX, y: startY,
-            vx: (landX - startX) / ft,
-            vy: (CONFIG.world.groundY - 4 - startY - 0.5 * g * ft * ft) / ft,
-            gravity: g,
-            damage: shotDmg,
-            splashRadius: splashRad,
-            color: '#f59e0b',
-            style: 'mortar',
-            source: 'mortar',
-            towerLvl: Math.min(4, Math.max(1, Math.floor(getRankVisualLevel(tower.rank || 1)))),
-            mutated50: (tower.rank || 1) >= 50,
-            isBomblet: false,
-            extraBomblets: spec.extraBomblets || 0,
-            pierceLeft: 0,
-            hitIds: [],
-            knockback: 0,
-            armorPierce: typeSpec.armorPierce,
-            heavyBonus: heavyMult,
-            stunDur: stunDur,
-            isCrit: false,
-            canRicochet: false,
-            ricochetLeft: 0,
-            isDiamond: false,
-            spin: 0,
-            trail: [],
-            tarSpec: null,
-            life: 3.0
-          });
+          for (var si = 0; si < shellOffsets.length; si++) {
+            var landX = clamp(baseLandX + shellOffsets[si], CONFIG.world.wallFrontX + 16, laneW - 10, baseLandX);
+            var ft = clamp(Math.abs(landX - startX) / 220, 0.52, 1.15, 0.80);
+            var isPrimary = (si === Math.floor(shellOffsets.length / 2));
+            pushCappedProjectile({
+              x: startX, y: startY,
+              vx: (landX - startX) / ft,
+              vy: (CONFIG.world.groundY - 4 - startY - 0.5 * g * ft * ft) / ft,
+              gravity: g,
+              damage: shotDmg,
+              truffleBaseDmg: shotDmg,
+              splashRadius: splashRad,
+              color: '#f59e0b',
+              style: 'mortar',
+              source: 'mortar',
+              towerLvl: Math.min(4, Math.max(1, Math.floor(getRankVisualLevel(tower.rank || 1)))),
+              mutated50: (tower.rank || 1) >= 50,
+              isBomblet: false,
+              extraBomblets: isPrimary ? (spec.extraBomblets || 0) : 0,
+              truffleBouncesLeft: shEff ? shEff.bounces : 0,
+              truffleCrack: shEff ? shEff.armorCrack : 0,
+              spawnSporeCloud: Boolean(egEff && isPrimary),
+              sporeCloudRad: sporeCloudRad,
+              sporeCloudDps: sporeCloudDps,
+              sporePrimeDmg: chainEff ? Math.min(CONFIG.ranking.maxStatClamp, Math.max(1, cleanNum(shotDmg * chainEff.chainDmgMult))) : 0,
+              plantFairyRing: Boolean(plantRing && isPrimary),
+              fairyRingDmg: fairyMiniDmg,
+              pierceLeft: 0,
+              hitIds: [],
+              knockback: 0,
+              armorPierce: typeSpec.armorPierce,
+              heavyBonus: typeSpec.heavyBonus,
+              stunDur: cbEff ? cbEff.stunDur : 0,
+              bossStunDur: cbEff ? cbEff.bossStunDur : 0,
+              stripBardBuff: Boolean(cbEff),
+              concussiveBonk: Boolean(cbEff),
+              isCrit: isCrit,
+              canRicochet: false,
+              ricochetLeft: 0,
+              isDiamond: false,
+              spin: 0,
+              trail: [],
+              tarSpec: null,
+              life: 3.0
+            });
+          }
           sfxShoot('cannon');
         }
 
@@ -13046,7 +13515,9 @@
           var dy = (target.y - target.radius) - startY;
           var dist = Math.max(1, Math.hypot(dx, dy));
           var speed = 410;
-          var isCrit = tower.hasteTimer > 0 && tower.hasteCrit > 0 && Math.random() < tower.hasteCrit;
+          var frostCritChance = ((tower.hasteTimer > 0 && tower.hasteCrit) ? tower.hasteCrit : 0)
+            + ((target && (target.markedTimer || 0) > 0) ? 0.25 : 0);
+          var isCrit = frostCritChance > 0 && Math.random() < frostCritChance;
           var baseDmg = spec.damage * (speedOverflowMult || 1);
           var dmg = Math.min(CONFIG.ranking.maxStatClamp, Math.max(1, cleanNum(isCrit ? baseDmg * 1.5 : baseDmg)));
           var deepEff = getTalentEffect('deep-chill', tower);
@@ -13139,6 +13610,38 @@
               spawnParticles(adjSlot.x, adjSlot.y - 18, '#86efac', 7, 'spark', 0.65);
               spawnParticles(adjSlot.x, adjSlot.y - 22, '#fde047', 4, 'spark', 0.55);
               addFloatText(adjSlot.x, adjSlot.y - 26, isKegProc ? 'KEG HASTE!' : 'ESPRESSO!', isKegProc ? '#fde047' : '#86efac', false);
+              // Swamp Espresso Bog: when Barista buffs a Toad, Toad immediately belches a free puddle onto the densest cluster!
+              if (adj.type === 'tar' && !(adj.belchCd > 0) && state.enemies.length > 0 && hasTalent('synergy-toad-barista')) {
+                var bogEff = getTalentEffect('synergy-toad-barista', adj);
+                adj.belchCd = bogEff ? bogEff.belchCd : 1.5;
+                var bestClusterX = state.enemies[0].x;
+                var bestClusterCnt = 0;
+                for (var bci = 0; bci < state.enemies.length; bci++) {
+                  var cx = state.enemies[bci].x;
+                  var cnt = 0;
+                  for (var bcj = 0; bcj < state.enemies.length; bcj++) {
+                    if (Math.abs(state.enemies[bcj].x - cx) <= 46) cnt++;
+                  }
+                  if (cnt > bestClusterCnt) { bestClusterCnt = cnt; bestClusterX = cx; }
+                }
+                var toadSpec = getTowerLevelSpec(adj);
+                var gBog = getTalentEffect('chunky-gravy', adj);
+                var bogRad = Math.min(90, Math.round(((toadSpec && toadSpec.radius) || 40) * (gBog ? gBog.radiusMult : 1)));
+                var bogDur = ((toadSpec && toadSpec.duration) || 4.4) + (gBog ? gBog.bonusDuration : 0);
+                var bogX = clamp(bestClusterX, CONFIG.world.wallFrontX + 20, getActiveLaneWidth() - 24, bestClusterX);
+                pushCappedTarZone({
+                  x: bogX,
+                  radius: bogRad,
+                  slow: Math.min(getTarSlowCap(), (toadSpec && toadSpec.slow) || 0.34),
+                  dps: (toadSpec && toadSpec.dps) || 10,
+                  remaining: bogDur,
+                  mutated50: (adj.rank || 1) >= 50
+                });
+                spawnParticles(bogX, CONFIG.world.groundY - 4, '#84cc16', 10, 'spark', 0.85);
+                if (floatTexts.length < 22) {
+                  addFloatText(bogX, CONFIG.world.groundY - 26, 'BURP!', '#bef264', false);
+                }
+              }
             }
           }
 
@@ -13153,7 +13656,9 @@
             var landX = clamp(flaskTarget.x - 4, CONFIG.world.wallFrontX + 16, getActiveLaneWidth() - 10, flaskTarget.x);
             var g = 260;
             var ft = clamp(Math.abs(landX - startX) / 240, 0.35, 0.80, 0.55);
-            var isCrit = tower.hasteTimer > 0 && tower.hasteCrit > 0 && Math.random() < tower.hasteCrit;
+            var alcCritChance = ((tower.hasteTimer > 0 && tower.hasteCrit) ? tower.hasteCrit : 0)
+              + ((flaskTarget && (flaskTarget.markedTimer || 0) > 0) ? 0.25 : 0);
+            var isCrit = alcCritChance > 0 && Math.random() < alcCritChance;
             var baseDmg = Math.max(4, (spec.damage || 8) * (speedOverflowMult || 1));
             if (corrEff) baseDmg = baseDmg * corrEff.dmgMult;
             var dmg = Math.min(CONFIG.ranking.maxStatClamp, Math.max(1, cleanNum(isCrit ? baseDmg * 1.5 : baseDmg)));
@@ -13215,7 +13720,9 @@
           var skEff = getTalentEffect('siege-skewer', tower);
           var isRail = Boolean(skEff && (tower.shotCount % skEff.everyN === 0));
           var speed = isRail ? skEff.speed : 560;
-          var critChance = (spec.critChance || 0) + ((tower.hasteTimer > 0 && tower.hasteCrit) ? tower.hasteCrit : 0);
+          var critChance = (spec.critChance || 0)
+            + ((tower.hasteTimer > 0 && tower.hasteCrit) ? tower.hasteCrit : 0)
+            + ((target && (target.markedTimer || 0) > 0) ? 0.25 : 0);
           var isCrit = critChance > 0 && Math.random() < critChance;
           var critMult = spec.critMult || 1.8;
           var hbEff = getTalentEffect('heavy-bolts', tower);
@@ -13281,7 +13788,8 @@
           combat.boilingOilCd = oEff.cooldown;
           combat.boilingOilFx = 0.65;
           var tarMult = getRankPowerMult(Math.max(1, getMaxTowerRank('tar')));
-          var oilDmg = Math.min(CONFIG.ranking.maxStatClamp, cleanNum((oSpec.baseDmg + state.wallLevel * oSpec.perWallLevel + getMaxTowerLevel('tar') * oSpec.perTarLevel) * tarMult * oEff.dmgMult));
+          var wallHpBonus = getWallSpec().maxHp * (oEff.wallHpFrac || 0.06);
+          var oilDmg = Math.min(CONFIG.ranking.maxStatClamp, cleanNum((oSpec.baseDmg + state.wallLevel * oSpec.perWallLevel + getMaxTowerLevel('tar') * oSpec.perTarLevel) * tarMult * oEff.dmgMult + wallHpBonus));
           spawnParticles(CONFIG.world.wallFrontX + 28, CONFIG.world.groundY - 12, '#84cc16', 14, 'spark', 1.0);
           spawnParticles(CONFIG.world.wallFrontX + 24, CONFIG.world.groundY - 6, '#bef264', 10, 'smoke', 0.75);
           addFloatText(CONFIG.world.wallFrontX + 34, CONFIG.world.groundY - 44, 'SPLAT!', '#bef264', false);
@@ -13312,6 +13820,10 @@
           state.waveInProgress = false;
           enemyProjectiles = [];
           songbirds = [];
+          if (combat.chorusWaves) combat.chorusWaves.length = 0;
+          if (combat.tongueLashes) combat.tongueLashes.length = 0;
+          if (combat.sporeClouds) combat.sporeClouds.length = 0;
+          if (combat.fairyRings) combat.fairyRings.length = 0;
           var cleared = state.wave;
           var bonus = Math.min(CONFIG.ranking.maxStatClamp, Math.max(1, cleanNum((state.waveEnemyGold || 15) * CONFIG.economy.waveBonusRatio * getPrestigeGoldMult())));
           var hitCampaignVictory = cleared === CONFIG.campaignWaves && !state.campaignCleared;
@@ -13639,16 +14151,97 @@
             }
           }
 
+          combat.sporeChainDepth = 0;
+          var laneWSim = getActiveLaneWidth();
+
+          // Step Songbird Dawn Chorus musical waves
+          if (combat.chorusWaves && combat.chorusWaves.length > 0) {
+            for (var cwi = combat.chorusWaves.length - 1; cwi >= 0; cwi--) {
+              var cw = combat.chorusWaves[cwi];
+              cw.x += cw.vx * dt;
+              cw.life -= dt;
+              for (var cwei = state.enemies.length - 1; cwei >= 0; cwei--) {
+                var cwen = state.enemies[cwei];
+                if (cw.hitIds.indexOf(cwen.id) !== -1) continue;
+                if (Math.abs(cwen.x - cw.x) <= cwen.radius + 14) {
+                  var isDebuffed = Boolean(
+                    (cwen.markedTimer || 0) > 0 || cwen.inTar || (cwen.chillTimer || 0) > 0
+                    || (cwen.freezeTimer || 0) > 0 || (cwen.acidTimer || 0) > 0
+                    || (cwen.plungerTimer || 0) > 0 || (cwen.sporePrimedTimer || 0) > 0
+                    || (cwen.truffleCrackTimer || 0) > 0
+                  );
+                  if (isDebuffed) {
+                    cw.hitIds.push(cwen.id);
+                    if (damageEnemy(cwen, cw.damage, '#fde047', 'arrow', 'arrow', { isCombo: true })) {
+                      state.enemies.splice(cwei, 1);
+                    }
+                  }
+                }
+              }
+              if (cw.life <= 0 || cw.x > laneWSim + 30) combat.chorusWaves.splice(cwi, 1);
+            }
+          }
+
+          // Step Caustic Toad elastic tongue lashes
+          if (combat.tongueLashes && combat.tongueLashes.length > 0) {
+            for (var tli2 = combat.tongueLashes.length - 1; tli2 >= 0; tli2--) {
+              combat.tongueLashes[tli2].life -= dt;
+              if (combat.tongueLashes[tli2].life <= 0) combat.tongueLashes.splice(tli2, 1);
+            }
+          }
+
+          // Step Toadstool Overripe Puffballs drifting Spore Clouds
+          if (combat.sporeClouds && combat.sporeClouds.length > 0) {
+            for (var sci = combat.sporeClouds.length - 1; sci >= 0; sci--) {
+              var sc = combat.sporeClouds[sci];
+              sc.remaining -= dt;
+              sc.x += sc.driftVx * dt;
+              sc.tickTimer -= dt;
+              if (sc.tickTimer <= 0) {
+                sc.tickTimer = 0.5;
+                var pulseDmg = Math.max(1, cleanNum(sc.dps * 0.5));
+                for (var scei = state.enemies.length - 1; scei >= 0; scei--) {
+                  var scen = state.enemies[scei];
+                  if (Math.abs(scen.x - sc.x) <= sc.radius) {
+                    scen.sporeSlowTimer = Math.max(scen.sporeSlowTimer || 0, 0.75);
+                    if (damageEnemy(scen, pulseDmg, '#a855f7', 'mortar', 'mortar', { isCombo: true })) {
+                      state.enemies.splice(scei, 1);
+                    }
+                  }
+                }
+              }
+              if (sc.remaining <= 0) combat.sporeClouds.splice(sci, 1);
+            }
+          }
+
+          // Step Toadstool Fairy Rings
+          if (combat.fairyRings && combat.fairyRings.length > 0) {
+            for (var fri = combat.fairyRings.length - 1; fri >= 0; fri--) {
+              var fr = combat.fairyRings[fri];
+              fr.remaining -= dt;
+              if (fr.cd > 0) fr.cd = Math.max(0, fr.cd - dt);
+              if (fr.remaining <= 0) combat.fairyRings.splice(fri, 1);
+            }
+          }
+
           for (var z = state.tarZones.length - 1; z >= 0; z--) {
             state.tarZones[z].remaining -= dt;
             if (state.tarZones[z].remaining <= 0) state.tarZones.splice(z, 1);
           }
           var croutonsEff = getTalentEffect('flaming-croutons');
+          var chunkyEff = getTalentEffect('chunky-gravy');
+          var monsoonRootEff = getTalentEffect('ribbit-monsoon');
           for (var ei = state.enemies.length - 1; ei >= 0; ei--) {
             var en = state.enemies[ei];
             var enSpec = CONFIG.enemies[en.type] || CONFIG.enemies.footman;
             if (en.glacialQuackCd > 0) en.glacialQuackCd = Math.max(0, en.glacialQuackCd - dt);
             if (en.toastedTextCd > 0) en.toastedTextCd = Math.max(0, en.toastedTextCd - dt);
+            if (en.refluxCd > 0) en.refluxCd = Math.max(0, en.refluxCd - dt);
+            if (en.tweetComboCd > 0) en.tweetComboCd = Math.max(0, en.tweetComboCd - dt);
+            if (en.thermalShockCd > 0) en.thermalShockCd = Math.max(0, en.thermalShockCd - dt);
+            if (en.rootImmuneCd > 0) en.rootImmuneCd = Math.max(0, en.rootImmuneCd - dt);
+            if (en.droolCoated > 0) en.droolCoated = Math.max(0, en.droolCoated - dt);
+            var wasInTar = Boolean(en.inTar);
             en.inTar = false;
             // Roomba-Riding Bear Cub vacuums/deletes any ground tar puddle it rolls across!
             if (enSpec.slurpsTar && state.tarZones.length > 0) {
@@ -13662,7 +14255,7 @@
                 }
               }
             }
-            var airborneHop = (en.moveStyle === 'hop' && (en.hopY || 0) > 2) || (en.moveStyle === 'skate' && (en.vaultTimer || 0) > 0);
+            var airborneHop = !chunkyEff && ((en.moveStyle === 'hop' && (en.hopY || 0) > 2) || (en.moveStyle === 'skate' && (en.vaultTimer || 0) > 0));
             if (state.tarZones.length > 0 && !en.flying && !en.burrowed && !airborneHop) {
               var maxDps = 0;
               var maxSlow = 0;
@@ -13676,8 +14269,8 @@
                   if (zone.dps > maxDps) maxDps = zone.dps;
                 }
               }
-              // Kickflip Squirrel vaults cleanly over tar puddles!
-              if (touchedTar && en.moveStyle === 'skate' && (en.vaultCd || 0) <= 0) {
+              // Kickflip Squirrel vaults cleanly over tar puddles — unless coated by Extra Chunky Drool!
+              if (touchedTar && en.moveStyle === 'skate' && (en.vaultCd || 0) <= 0 && !chunkyEff && !(en.droolCoated > 0)) {
                 en.vaultTimer = 0.58;
                 en.vaultCd = 1.05;
                 addFloatText(en.x, en.y - 30, 'KICKFLIP!', '#38bdf8', false);
@@ -13688,8 +14281,21 @@
                 en.inTar = true;
                 en.slowTimer = Math.max(en.slowTimer, 0.25);
                 en.slowFactor = Math.max(en.slowFactor, maxSlow);
+                if (chunkyEff) {
+                  en.droolCoated = Math.max(en.droolCoated || 0, chunkyEff.coatDur || 2.8);
+                  if (en.vaultTimer > 0) en.vaultTimer = 0;
+                  if (en.hopY > 0) { en.hopY = 0; en.y = CONFIG.world.groundY; }
+                }
+                if (monsoonRootEff && !wasInTar && !(en.rootImmuneCd > 0) && !isBossEnemy(en)) {
+                  en.rootTimer = Math.max(en.rootTimer || 0, monsoonRootEff.rootDur || 0.80);
+                  en.rootImmuneCd = monsoonRootEff.rootImmuneCd || 3.5;
+                  spawnParticles(en.x, CONFIG.world.groundY - 3, '#84cc16', 5, 'spark', 0.65);
+                  if (floatTexts.length < 22) {
+                    addFloatText(en.x, en.y - en.radius * 2 - 12, 'RIBBIT!', '#bef264', false);
+                  }
+                }
                 if (croutonsEff) {
-                  maxDps *= croutonsEff.tarDpsMult;
+                  maxDps *= (1 + (croutonsEff.burnDpsMult || 0.65));
                   if (Math.random() < dt * 4.5) {
                     spawnParticles(en.x, en.y - en.radius, '#f97316', 1, 'spark', 0.45);
                   }
@@ -13867,6 +14473,7 @@
             if (!tower) continue;
             if (tower.recoil > 0) tower.recoil = Math.max(0, tower.recoil - dt * 4.0);
             if (tower.panicCd > 0) tower.panicCd = Math.max(0, tower.panicCd - dt);
+            if (tower.belchCd > 0) tower.belchCd = Math.max(0, tower.belchCd - dt);
             if (tower.hasteTimer > 0) {
               tower.hasteTimer = Math.max(0, tower.hasteTimer - dt);
               if (tower.hasteTimer === 0) { tower.hasteBonus = 0; tower.hasteCrit = 0; }
@@ -13940,9 +14547,7 @@
                 }
               }
             } else if (tower.type === 'mortar') {
-              var rapidEff = getTalentEffect('rapid-loader', tower);
-              var mBaseCd = tLvlSpec.cooldown * (rapidEff ? rapidEff.cdMult : 1);
-              var mRawCd = mBaseCd / Math.max(0.01, towerRateMult);
+              var mRawCd = tLvlSpec.cooldown / Math.max(0.01, towerRateMult);
               var mOverflow = mRawCd < towerMinCd ? (towerMinCd / mRawCd) : 1;
               tower.cooldown -= dt;
               if (tower.cooldown <= 0) {
@@ -14108,9 +14713,62 @@
             proj.life -= dt;
             var remove = proj.life <= 0 || proj.x > laneW + 80 || proj.x < -30;
 
+            // Toadstool T3 (The Fairy Ring): any non-mortar projectile passing over an active ring pops a bonus mini-spore shell!
+            if (!remove && proj.source !== 'mortar' && combat.fairyRings && combat.fairyRings.length > 0 && state.enemies.length > 0) {
+              for (var pfr = 0; pfr < combat.fairyRings.length; pfr++) {
+                var ring = combat.fairyRings[pfr];
+                if (ring.cd > 0) continue;
+                if (Math.abs(proj.x - ring.x) <= ring.radius && proj.y >= CONFIG.world.groundY - 70) {
+                  ring.cd = 0.35;
+                  var nearMob = state.enemies[0];
+                  var nearD = Math.abs(nearMob.x - ring.x);
+                  for (var nmi = 1; nmi < state.enemies.length; nmi++) {
+                    var nmd = Math.abs(state.enemies[nmi].x - ring.x);
+                    if (nmd < nearD) { nearD = nmd; nearMob = state.enemies[nmi]; }
+                  }
+                  var fdx = nearMob.x - ring.x;
+                  var fdy = (nearMob.y - nearMob.radius) - (CONFIG.world.groundY - 8);
+                  var fdist = Math.max(1, Math.hypot(fdx, fdy));
+                  pushCappedProjectile({
+                    x: ring.x, y: CONFIG.world.groundY - 10,
+                    vx: (fdx / fdist) * 260,
+                    vy: -130,
+                    gravity: 300,
+                    damage: ring.damage,
+                    splashRadius: 28,
+                    color: '#e879f9',
+                    style: 'mortar',
+                    source: 'mortar',
+                    towerLvl: 4,
+                    isBomblet: true,
+                    extraBomblets: 0,
+                    pierceLeft: 0,
+                    hitIds: [],
+                    knockback: 0,
+                    armorPierce: 0.50,
+                    heavyBonus: 1,
+                    stunDur: 0,
+                    isCrit: false,
+                    canRicochet: false,
+                    ricochetLeft: 0,
+                    isDiamond: false,
+                    spin: 0,
+                    trail: [],
+                    tarSpec: null,
+                    life: 1.4
+                  });
+                  spawnParticles(ring.x, CONFIG.world.groundY - 6, '#e879f9', 6, 'spark', 0.85);
+                  if (floatTexts.length < 22) {
+                    addFloatText(ring.x, CONFIG.world.groundY - 24, 'FAIRY RING!', '#f0abfc', false);
+                  }
+                  break;
+                }
+              }
+            }
+
             if (proj.style === 'tar' && proj.y >= CONFIG.world.groundY - 2) {
               var ts = proj.tarSpec || { slow: 0.34, dps: 7, radius: 40, duration: 4.4 };
-              state.tarZones.push({
+              pushCappedTarZone({
                 x: clamp(proj.x, CONFIG.world.wallFrontX + 20, laneW - 24, 320),
                 radius: ts.radius,
                 slow: ts.slow,
@@ -14337,9 +14995,13 @@
                           burnDur: proj.bsOven ? 3.0 : 0,
                           migraineDur: proj.cbMigraine ? 3.5 : 0,
                           migraineVuln: proj.cbMigraine ? 0.22 : 0,
-                          stripBardBuff: Boolean(proj.rdSqueaker),
+                          stripBardBuff: Boolean(proj.rdSqueaker || proj.stripBardBuff),
                           bathSaltsBonus: Boolean(proj.rdBathSalts),
                           rakeSabotage: Boolean(proj.rrSabotage),
+                          truffleCrack: proj.truffleCrack || 0,
+                          truffleCrackDur: 4.0,
+                          sporePrimeDmg: proj.sporePrimeDmg || 0,
+                          sporePrimeDur: 4.0,
                           augSlowFactor: proj.giantChallah ? 0.35 : ((proj.augmented && proj.style === 'bread-slingshot') ? 0.20 : ((proj.augmented && proj.style === 'rubber-duck-trebuchet') ? 0.25 : (proj.bkCold ? 0.25 : 0))),
                           augSlowDur: proj.giantChallah ? 3.5 : ((proj.augmented && proj.style === 'bread-slingshot') ? 2.0 : ((proj.augmented && proj.style === 'rubber-duck-trebuchet') ? 2.5 : (proj.bkCold ? 2.5 : 0))),
                           acidShred: proj.acidShred || 0,
@@ -14409,8 +15071,51 @@
                       proj.damage = Math.max(1, cleanNum(proj.damage * 0.85));
                       break;
                     }
-                    if (proj.style === 'mortar' && !proj.isBomblet && (hasTalent('cluster-bombard') || (proj.extraBomblets || 0) > 0)) {
-                      spawnClusterBomblets(proj.x, proj.y, proj);
+                    if (proj.style === 'mortar') {
+                      if (proj.concussiveBonk && floatTexts.length < 22) {
+                        addFloatText(proj.x, proj.y - 16, 'BONK!', '#e879f9', false);
+                      }
+                      if (proj.spawnSporeCloud && proj.sporeCloudRad > 0) {
+                        if (combat.sporeClouds.length >= 10) combat.sporeClouds.shift();
+                        combat.sporeClouds.push({
+                          x: clamp(proj.x, CONFIG.world.wallFrontX + 18, laneW - 18, proj.x),
+                          radius: proj.sporeCloudRad,
+                          dps: proj.sporeCloudDps || 4,
+                          driftVx: (Math.random() - 0.5) * 14,
+                          tickTimer: 0.25,
+                          remaining: 3.0,
+                          maxLife: 3.0
+                        });
+                        proj.spawnSporeCloud = false;
+                      }
+                      if (proj.plantFairyRing && proj.fairyRingDmg > 0) {
+                        if (combat.fairyRings.length >= 2) combat.fairyRings.shift();
+                        combat.fairyRings.push({
+                          x: clamp(proj.x, CONFIG.world.wallFrontX + 24, laneW - 24, proj.x),
+                          radius: 34,
+                          damage: proj.fairyRingDmg,
+                          cd: 0,
+                          remaining: 5.0,
+                          maxLife: 5.0
+                        });
+                        proj.plantFairyRing = false;
+                      }
+                      if (!proj.isBomblet && (hasTalent('cluster-bombard') || (proj.extraBomblets || 0) > 0)) {
+                        spawnClusterBomblets(proj.x, proj.y, proj);
+                      }
+                      if ((proj.truffleBouncesLeft || 0) > 0 && !proj.isBomblet) {
+                        var nextBounceDmgMult = proj.truffleBouncesLeft === 2 ? 0.70 : 0.45;
+                        proj.truffleBouncesLeft -= 1;
+                        proj.vx = Math.max(115, Math.abs(proj.vx) * 0.65);
+                        proj.vy = -135;
+                        proj.y = Math.min(proj.y, CONFIG.world.groundY - 10);
+                        proj.hitIds = [hitCandId];
+                        proj.damage = Math.max(1, cleanNum((proj.truffleBaseDmg || proj.damage) * nextBounceDmgMult));
+                        if (floatTexts.length < 22) {
+                          addFloatText(proj.x, proj.y - 12, 'CLONK!', '#fde68a', false);
+                        }
+                        break;
+                      }
                     }
                     if (proj.style === 'royal-rake' && proj.bounceLeft > 0) {
                       var rBounceTarget = null;
@@ -14565,6 +15270,7 @@
                       acidShred: proj.acidShred || 0,
                       acidDur: proj.acidDur || 0,
                       acidMaxStacks: proj.acidMaxStacks || 0,
+                      diveStrike: Boolean(proj.diveStrike),
                       overkill: 0
                     };
                     var killed = damageEnemy(cand, hitDmg, proj.color, proj.style, projSrc, hitOptsSingle);
@@ -14691,18 +15397,20 @@
                           var bspd = 420;
                           var nextRicIds = (proj.hitIds || []).slice(0, 20);
                           if (nextRicIds.indexOf(hitId) === -1) nextRicIds.push(hitId);
-                          state.projectiles.push({
+                          pushCappedProjectile({
                             x: hitX, y: hitY,
                             vx: (bdx / bdist) * bspd,
                             vy: (bdy / bdist) * bspd - 14,
                             gravity: 40,
-                            damage: Math.min(CONFIG.ranking.maxStatClamp, Math.max(1, cleanNum(proj.damage * rEff.dmgMult))),
+                            damage: proj.ricochetDmg || Math.min(CONFIG.ranking.maxStatClamp, Math.max(1, cleanNum(proj.damage * rEff.dmgMult))),
+                            ricochetDmg: proj.ricochetDmg || 0,
                             splashRadius: 0,
                             color: '#ffe89a',
                             style: 'arrow',
                             source: 'arrow',
                             towerLvl: Math.min(4, Math.max(1, Math.floor(proj.towerLvl || 1))),
                             mutated50: Boolean(proj.mutated50),
+                            diveStrike: Boolean(proj.diveStrike),
                             pierceLeft: 0,
                             hitIds: nextRicIds,
                             knockback: 0,
@@ -14738,18 +15446,69 @@
                 spawnParticles(proj.x, CONFIG.world.groundY - 4, '#f5c94c', 3, 'spark', 0.9);
                 spawnParticles(proj.x, CONFIG.world.groundY - 4, '#cfd6df', 7, 'smoke', 0.8);
                 addShake(2.0);
+                if (proj.concussiveBonk && floatTexts.length < 22) {
+                  addFloatText(proj.x, CONFIG.world.groundY - 20, 'BONK!', '#e879f9', false);
+                }
                 for (var mi = state.enemies.length - 1; mi >= 0; mi--) {
                   var men = state.enemies[mi];
                   if (Math.abs(men.x - proj.x) <= proj.splashRadius) {
-                    if (damageEnemy(men, proj.damage, '#f59e0b', 'mortar', 'mortar', { armorPierce: proj.armorPierce || 0, heavyBonus: proj.heavyBonus || 1, stunDur: proj.stunDur || 0 })) {
+                    if (damageEnemy(men, proj.damage, '#f59e0b', 'mortar', 'mortar', {
+                      armorPierce: proj.armorPierce || 0,
+                      heavyBonus: proj.heavyBonus || 1,
+                      stunDur: proj.stunDur || 0,
+                      bossStunDur: proj.bossStunDur || 0,
+                      stripBardBuff: Boolean(proj.stripBardBuff),
+                      truffleCrack: proj.truffleCrack || 0,
+                      truffleCrackDur: 4.0,
+                      sporePrimeDmg: proj.sporePrimeDmg || 0,
+                      sporePrimeDur: 4.0
+                    })) {
                       state.enemies.splice(mi, 1);
                     }
                   }
                 }
+                if (proj.spawnSporeCloud && proj.sporeCloudRad > 0) {
+                  if (combat.sporeClouds.length >= 10) combat.sporeClouds.shift();
+                  combat.sporeClouds.push({
+                    x: clamp(proj.x, CONFIG.world.wallFrontX + 18, laneW - 18, proj.x),
+                    radius: proj.sporeCloudRad,
+                    dps: proj.sporeCloudDps || 4,
+                    driftVx: (Math.random() - 0.5) * 14,
+                    tickTimer: 0.25,
+                    remaining: 3.0,
+                    maxLife: 3.0
+                  });
+                  proj.spawnSporeCloud = false;
+                }
+                if (proj.plantFairyRing && proj.fairyRingDmg > 0) {
+                  if (combat.fairyRings.length >= 2) combat.fairyRings.shift();
+                  combat.fairyRings.push({
+                    x: clamp(proj.x, CONFIG.world.wallFrontX + 24, laneW - 24, proj.x),
+                    radius: 34,
+                    damage: proj.fairyRingDmg,
+                    cd: 0,
+                    remaining: 5.0,
+                    maxLife: 5.0
+                  });
+                  proj.plantFairyRing = false;
+                }
                 if (!proj.isBomblet && (hasTalent('cluster-bombard') || (proj.extraBomblets || 0) > 0)) {
                   spawnClusterBomblets(proj.x, CONFIG.world.groundY - 4, proj);
                 }
-                remove = true;
+                if ((proj.truffleBouncesLeft || 0) > 0 && !proj.isBomblet) {
+                  var gNextMult = proj.truffleBouncesLeft === 2 ? 0.70 : 0.45;
+                  proj.truffleBouncesLeft -= 1;
+                  proj.vx = Math.max(115, Math.abs(proj.vx) * 0.65);
+                  proj.vy = -135;
+                  proj.y = CONFIG.world.groundY - 10;
+                  proj.hitIds = [];
+                  proj.damage = Math.max(1, cleanNum((proj.truffleBaseDmg || proj.damage) * gNextMult));
+                  if (floatTexts.length < 22) {
+                    addFloatText(proj.x, CONFIG.world.groundY - 18, 'CLONK!', '#fde68a', false);
+                  }
+                } else {
+                  remove = true;
+                }
               } else if (!remove && proj.y >= CONFIG.world.groundY + 6) {
                 if (proj.style === 'rubber-duck-trebuchet' && proj.splashRadius > 0) {
                   var gdCols = proj.megaDuck ? ['#fde047', '#f472b6', '#38bdf8', '#4ade80', '#e879f9', '#fb923c'] : ['#fde047', '#f472b6', '#38bdf8', '#4ade80'];
@@ -14868,7 +15627,7 @@
             for (var cbi = state.enemies.length - 1; cbi >= 0; cbi--) {
               var cben = state.enemies[cbi];
               if (Math.abs(cben.x - cb.x) <= cb.radius) {
-                if (damageEnemy(cben, cb.dmg, cb.color || '#a5f3fc', 'combo', 'combo', { isCombo: true, isSuctionPop: Boolean(cb.isSuctionPop) })) {
+                if (damageEnemy(cben, cb.dmg, cb.color || '#a5f3fc', 'combo', 'combo', { isCombo: true, isSuctionPop: Boolean(cb.isSuctionPop), knockback: cb.knockback || 0 })) {
                   state.enemies.splice(cbi, 1);
                 }
               }
@@ -14884,7 +15643,7 @@
           function applyWallHit(rawWallDmg, hitOpts) {
             var ho = hitOpts || {};
             if (tapeEff && Math.random() < tapeEff.blockChance) {
-              addFloatText(CONFIG.world.wallFrontX + 12, CONFIG.world.groundY - 50, 'CLONK!', '#b4c0cf', false);
+              addFloatText(CONFIG.world.wallFrontX + 12, CONFIG.world.groundY - 50, 'BOING!', '#a3e635', false);
               sfxClick();
               return false;
             }
@@ -15013,6 +15772,18 @@
               mob.acidTimer = Math.max(0, mob.acidTimer - dt);
               if (mob.acidTimer === 0) { mob.acidStacks = 0; mob.acidShred = 0; }
             }
+            if (mob.markedTimer > 0) mob.markedTimer = Math.max(0, mob.markedTimer - dt);
+            if (mob.diveKnockTimer > 0) mob.diveKnockTimer = Math.max(0, mob.diveKnockTimer - dt);
+            if (mob.truffleCrackTimer > 0) {
+              mob.truffleCrackTimer = Math.max(0, mob.truffleCrackTimer - dt);
+              if (mob.truffleCrackTimer === 0) mob.truffleCrackAmt = 0;
+            }
+            if (mob.sporePrimedTimer > 0) {
+              mob.sporePrimedTimer = Math.max(0, mob.sporePrimedTimer - dt);
+              if (mob.sporePrimedTimer === 0) mob.sporePrimedDmg = 0;
+            }
+            if (mob.sporeSlowTimer > 0) mob.sporeSlowTimer = Math.max(0, mob.sporeSlowTimer - dt);
+            if (mob.rootTimer > 0) mob.rootTimer = Math.max(0, mob.rootTimer - dt);
             if (mob.plungerTimer > 0) {
               mob.plungerTimer = Math.max(0, mob.plungerTimer - dt);
               if (mob.plungerTimer === 0) { mob.plungerAug = false; mob.plungerBlind = false; }
@@ -15087,12 +15858,12 @@
             var mStyle = mob.moveStyle || (mob.flying ? 'glide' : 'march');
             var totalSlow = Math.min(0.75, (mob.slowFactor || 0) + (mob.chillSlow || 0));
             var bardMult = (mob.bardBuffTimer || 0) > 0 ? 1.20 : 1.0;
-            var baseSpd = mob.speed * (1 - totalSlow) * bardMult;
+            var baseSpd = (mob.rootTimer || 0) > 0 ? 0 : (mob.speed * (1 - totalSlow) * bardMult);
 
             if (mob.x > stopX) {
               var moveMult = 1.0;
               if (mStyle === 'skate') {
-                if ((mob.vaultTimer || 0) > 0) {
+                if ((mob.vaultTimer || 0) > 0 && !(mob.droolCoated > 0)) {
                   mob.vaultTimer = Math.max(0, mob.vaultTimer - dt);
                   var uVault = 1 - (mob.vaultTimer / 0.58);
                   mob.hopY = Math.sin(uVault * Math.PI) * 16;
@@ -15103,16 +15874,22 @@
                   mob.y = CONFIG.world.groundY;
                 }
               } else if (mStyle === 'hop') {
-                mob.moveTimer = ((mob.moveTimer || 0) + dt) % 0.78;
-                if (mob.moveTimer < 0.22) {
+                if ((mob.droolCoated || 0) > 0) {
                   mob.hopY = 0;
-                  moveMult = 0.14;
+                  mob.y = CONFIG.world.groundY;
+                  moveMult = 0.85;
                 } else {
-                  var uHop = (mob.moveTimer - 0.22) / 0.56;
-                  mob.hopY = 4 * uHop * (1 - uHop) * 12;
-                  moveMult = 1.48;
+                  mob.moveTimer = ((mob.moveTimer || 0) + dt) % 0.78;
+                  if (mob.moveTimer < 0.22) {
+                    mob.hopY = 0;
+                    moveMult = 0.14;
+                  } else {
+                    var uHop = (mob.moveTimer - 0.22) / 0.56;
+                    mob.hopY = 4 * uHop * (1 - uHop) * 12;
+                    moveMult = 1.48;
+                  }
+                  mob.y = CONFIG.world.groundY - mob.hopY;
                 }
-                mob.y = CONFIG.world.groundY - mob.hopY;
               } else if (mStyle === 'dash') {
                 mob.moveTimer = ((mob.moveTimer || 0) + dt) % 1.35;
                 if (mob.moveTimer < 0.75) {
@@ -15233,7 +16010,8 @@
                 }
               }
 
-              mob.attackTimer -= dt;
+              var atkDt = (mob.sporeSlowTimer || 0) > 0 ? (dt * 0.80) : dt;
+              mob.attackTimer -= atkDt;
               if (mob.attackTimer <= 0) {
                 mob.attackTimer = mob.attackCd;
 
@@ -15252,13 +16030,20 @@
                   continue;
                 }
 
-                // Spite Spikes thorns damage on melee wall attackers only
+                // Spite Spikes thorns damage on melee wall attackers + coats them in swamp drool
                 if (spikesEff) {
                   var spSpec = TALENT_BY_ID['spite-spikes'];
                   var wallMaxHp = getWallSpec().maxHp;
                   var flatThorns = (spSpec.baseThorns + state.wallLevel * spSpec.perWallLevel) * getWallPowerMult(state.wallRank) * spikesEff.flatMult;
                   var thornsDmg = Math.min(CONFIG.ranking.maxStatClamp, Math.max(1, cleanNum(wallMaxHp * spikesEff.wallHpFrac + flatThorns)));
-                  if (damageEnemy(mob, thornsDmg, '#b4c0cf', 'thorns', 'thorns')) {
+                  mob.inTar = true;
+                  mob.slowTimer = Math.max(mob.slowTimer || 0, spikesEff.droolDur || 2.5);
+                  mob.slowFactor = Math.max(mob.slowFactor || 0, 0.35);
+                  mob.droolCoated = Math.max(mob.droolCoated || 0, spikesEff.droolDur || 2.5);
+                  if (floatTexts.length < 22 && Math.random() < 0.5) {
+                    addFloatText(mob.x, mob.y - mob.radius * 2 - 14, 'PRICKLY!', '#bef264', false);
+                  }
+                  if (damageEnemy(mob, thornsDmg, '#bef264', 'thorns', 'thorns')) {
                     state.enemies.splice(e, 1);
                     continue;
                   }
@@ -18553,7 +19338,35 @@
               pxRect(pxCtx, zx - Math.floor(zr * 0.4), BUF_GY + 1, 2, 1, goldMoat ? PAL.white : PAL.goldMid);
               pxRect(pxCtx, zx + Math.floor(zr * 0.3), BUF_GY + 2, 2, 1, goldMoat ? PAL.goldDark : PAL.woodMid);
             }
+            if (!isSoapZone && !isAisleSpill && !isGarlicButter && hasTalent('flaming-croutons')) {
+              var embPh = Math.floor(anim.time * 10 + zx);
+              for (var ex = -zr + 4; ex <= zr - 4; ex += 8) {
+                var ePop = ((embPh + ex) % 3 === 0);
+                pxRect(pxCtx, zx + ex, BUF_GY - (ePop ? 1 : 0), 2, 2, ePop ? '#fde047' : '#f97316');
+              }
+            }
           });
+
+          // Toadstool T3 (The Fairy Ring): glowing pixel mushroom rings on the road
+          if (combat.fairyRings && combat.fairyRings.length > 0) {
+            for (var fri = 0; fri < combat.fairyRings.length; fri++) {
+              var fr = combat.fairyRings[fri];
+              var frx = wxToPx(fr.x);
+              var frr = Math.max(10, Math.round(fr.radius * WORLD_TO_PX));
+              var frPulse = Math.floor(anim.time * 8 + fri) % 2;
+              pxCtx.save();
+              pxCtx.globalAlpha = Math.min(0.95, (fr.remaining / Math.max(0.1, fr.maxLife)) * 2.0);
+              pxRect(pxCtx, frx - frr, BUF_GY + 1, frr * 2, 2, frPulse ? '#e879f9' : '#c084fc');
+              pxRect(pxCtx, frx - frr + 2, BUF_GY + 2, frr * 2 - 4, 1, '#fae8ff');
+              // Tiny glowing toadstools ringing the perimeter
+              [-frr + 1, -Math.floor(frr * 0.45), Math.floor(frr * 0.45), frr - 3].forEach(function (ox) {
+                pxRect(pxCtx, frx + ox, BUF_GY - 2, 3, 2, PAL.ink);
+                pxRect(pxCtx, frx + ox + 1, BUF_GY - 2, 1, 1, frPulse ? '#f0abfc' : '#fde047');
+                pxRect(pxCtx, frx + ox + 1, BUF_GY, 1, 1, '#fef3c7');
+              });
+              pxCtx.restore();
+            }
+          }
 
           // Brief charred toast ground patches left by Orbital Toast Satellite
           if (prestigeFx.toastPatches.length > 0) {
@@ -19258,6 +20071,90 @@
           });
 
           // Pixel spark/splinter/smoke/firework particles drawn unclipped on main canvas after enemies
+
+          // Toadstool T1 (Overripe Puffballs): drifting purple-green pixel Spore Clouds
+          if (combat.sporeClouds && combat.sporeClouds.length > 0) {
+            for (var sci = 0; sci < combat.sporeClouds.length; sci++) {
+              var sc = combat.sporeClouds[sci];
+              var scx = wxToPx(sc.x);
+              var scr = Math.max(8, Math.round(sc.radius * WORLD_TO_PX));
+              var scRatio = clamp(sc.remaining / Math.max(0.1, sc.maxLife), 0, 1, 0);
+              var spPh = Math.floor(anim.time * 6 + sci * 5);
+              pxCtx.save();
+              pxCtx.globalAlpha = Math.min(0.55, scRatio * 0.9);
+              pxRect(pxCtx, scx - scr, BUF_GY - 11, scr * 2, 10, '#6b21a8');
+              pxRect(pxCtx, scx - Math.floor(scr * 0.75), BUF_GY - 14, Math.floor(scr * 1.5), 6, '#9333ea');
+              pxCtx.globalAlpha = Math.min(0.85, scRatio * 1.2);
+              for (var spx = -scr + 3; spx <= scr - 3; spx += 6) {
+                var bob = ((spPh + spx) % 3) - 1;
+                pxRect(pxCtx, scx + spx, BUF_GY - 8 + bob * 2, 2, 2, ((spPh + spx) % 2 === 0) ? '#a3e635' : '#e879f9');
+              }
+              pxCtx.restore();
+            }
+          }
+
+          // Caustic Toad T1 (Sticky Tongue Lash): elastic pink pixel tongue snap
+          if (combat.tongueLashes && combat.tongueLashes.length > 0) {
+            for (var tli = 0; tli < combat.tongueLashes.length; tli++) {
+              var tl = combat.tongueLashes[tli];
+              var tx1 = wxToPx(tl.x1);
+              var ty1 = wyToPx(tl.y1);
+              var tx2 = wxToPx(tl.x2);
+              var ty2 = wyToPx(tl.y2);
+              var steps = Math.max(4, Math.min(28, Math.round(Math.hypot(tx2 - tx1, ty2 - ty1) / 2)));
+              for (var ts = 0; ts <= steps; ts++) {
+                var u = ts / steps;
+                var lx = Math.round(tx1 + (tx2 - tx1) * u);
+                var ly = Math.round(ty1 + (ty2 - ty1) * u);
+                pxRect(pxCtx, lx, ly - 1, 2, 3, PAL.ink);
+                pxRect(pxCtx, lx, ly, 2, 1, ts === steps ? '#fbcfe8' : '#f472b6');
+              }
+              pxRect(pxCtx, tx2 - 1, ty2 - 1, 3, 3, '#f472b6');
+            }
+          }
+
+          // Songbird T3 (Dawn Chorus Conductor): golden musical wave sweeping down the lane
+          if (combat.chorusWaves && combat.chorusWaves.length > 0) {
+            for (var cwi = 0; cwi < combat.chorusWaves.length; cwi++) {
+              var cw = combat.chorusWaves[cwi];
+              var cwx = wxToPx(cw.x);
+              var cwy = wyToPx(cw.y);
+              var noteBob = Math.round(Math.sin(anim.time * 18 + cwi) * 3);
+              pxCtx.save();
+              pxCtx.globalAlpha = 0.88;
+              pxRect(pxCtx, cwx - 2, BUF_GY - 42, 4, 42, '#f59e0b');
+              pxRect(pxCtx, cwx - 1, BUF_GY - 44, 2, 44, '#fde047');
+              pxRect(pxCtx, cwx - 4, BUF_GY - 34, 2, 28, '#fef08a');
+              // Pixel music note riding the wave crest
+              pxRect(pxCtx, cwx + 2, cwy - 4 + noteBob, 3, 3, PAL.ink);
+              pxRect(pxCtx, cwx + 3, cwy - 3 + noteBob, 1, 1, '#fef08a');
+              pxRect(pxCtx, cwx + 4, cwy - 8 + noteBob, 1, 5, '#fde047');
+              pxRect(pxCtx, cwx + 5, cwy - 8 + noteBob, 2, 2, '#fde047');
+              pxCtx.restore();
+            }
+          }
+
+          // Enemy talent status overlays (MARKED! reticle, Spore-Primed glint, Muck Root vines)
+          for (var esi = 0; esi < state.enemies.length; esi++) {
+            var em = state.enemies[esi];
+            var ex = wxToPx(em.x);
+            var ey = wyToPx(em.y - em.radius * 2);
+            if ((em.markedTimer || 0) > 0) {
+              pxRect(pxCtx, ex - 3, ey - 8, 7, 1, '#fde047');
+              pxRect(pxCtx, ex, ey - 11, 1, 7, '#fde047');
+              pxRect(pxCtx, ex - 1, ey - 9, 3, 3, PAL.ink);
+              pxRect(pxCtx, ex, ey - 8, 1, 1, '#ef4444');
+            }
+            if ((em.sporePrimedTimer || 0) > 0) {
+              var spB = Math.floor(anim.time * 12 + esi) % 2;
+              pxRect(pxCtx, ex + 3, ey + 2, 2, 2, spB ? '#e879f9' : '#a855f7');
+            }
+            if ((em.rootTimer || 0) > 0) {
+              pxRect(pxCtx, ex - 4, BUF_GY - 1, 8, 2, PAL.ink);
+              pxRect(pxCtx, ex - 3, BUF_GY - 1, 6, 1, '#84cc16');
+              pxRect(pxCtx, ex - 1, BUF_GY - 3, 2, 2, '#bef264');
+            }
+          }
 
           // Secret P4 Weapon: Thick vertical glowing golden Orbital Toast Satellite beams
           if (prestigeFx.toastBeams.length > 0) {
@@ -20571,8 +21468,6 @@
 
         function getTalentSpriteEntry(talentId) {
           switch (talentId) {
-            case 'rapid-loader': return getLoadedTowerSpriteEntry('mortar', 3);
-            case 'cluster-bombard': return getLoadedTowerSpriteEntry('mortar', 4);
             case 'deep-chill': return getLoadedTowerSpriteEntry('frost', 2);
             case 'shatter-storm': return getLoadedTowerSpriteEntry('frost', 4);
             case 'corrosive-mix': return getLoadedTowerSpriteEntry('alchemist', 2);
@@ -21063,14 +21958,77 @@
               p(11, 3, 3, 3, PAL.ink); p(12, 4, 1, 1, '#fef3c7');
               p(4, 15, 3, 3, PAL.ink); p(5, 16, 1, 1, '#f59e0b');
               break;
+            case 'dive-bomber-flock':
+              // Diving robin + golden target reticle
+              p(3, 3, 9, 6, PAL.ink); p(4, 4, 7, 4, '#38bdf8'); p(6, 6, 4, 2, '#ef4444'); p(11, 5, 3, 2, '#fde047');
+              p(11, 11, 10, 10, PAL.ink); p(12, 12, 8, 8, '#fde047'); p(13, 13, 6, 6, PAL.ink);
+              p(15, 11, 2, 10, '#fde047'); p(11, 15, 10, 2, '#fde047'); p(15, 15, 2, 2, '#ef4444');
+              break;
+            case 'synergy-songbird-chill':
+              // Twin icy-blue & lime dive-birds swooping in tandem
+              p(3, 4, 9, 6, PAL.ink); p(4, 5, 7, 4, '#38bdf8'); p(11, 6, 3, 2, '#fde047');
+              p(10, 12, 10, 6, PAL.ink); p(11, 13, 8, 4, '#4ade80'); p(19, 14, 3, 2, '#fde047');
+              p(4, 14, 4, 4, PAL.ink); p(5, 15, 2, 2, '#e0f2fe');
+              p(15, 3, 4, 4, PAL.ink); p(16, 4, 2, 2, '#bef264');
+              break;
+            case 'symphony-of-feathers':
+              // Golden musical note + rising sunrise sound bars
+              p(3, 13, 7, 7, PAL.ink); p(4, 14, 5, 5, '#fde047'); p(5, 15, 2, 2, PAL.white);
+              p(8, 4, 4, 13, PAL.ink); p(9, 5, 2, 11, '#f59e0b');
+              p(11, 4, 8, 5, PAL.ink); p(12, 5, 6, 3, '#fde047');
+              p(15, 11, 3, 9, PAL.ink); p(16, 12, 1, 7, '#fef08a');
+              p(19, 9, 3, 11, PAL.ink); p(20, 10, 1, 9, '#f59e0b');
+              break;
+            case 'tongue-snatch':
+              // Elastic pink frog tongue curling out to grab a squirrel
+              p(2, 9, 14, 6, PAL.ink); p(3, 10, 12, 4, '#f472b6'); p(4, 10, 10, 1, '#fbcfe8');
+              p(14, 6, 8, 12, PAL.ink); p(15, 7, 6, 10, '#ec4899'); p(16, 8, 4, 4, '#fbcfe8');
+              p(4, 5, 3, 3, '#bef264'); p(9, 16, 3, 3, '#84cc16');
+              break;
+            case 'synergy-toad-barista':
+              // Steaming espresso mug bubbling with lime swamp foam
+              p(4, 9, 12, 11, PAL.ink); p(5, 10, 10, 9, '#f1f5f9');
+              p(5, 10, 10, 4, '#65a30d'); p(6, 11, 8, 2, '#bef264');
+              p(15, 11, 4, 6, PAL.ink); p(16, 12, 2, 4, '#f1f5f9');
+              p(6, 3, 4, 5, PAL.ink); p(7, 4, 2, 3, '#a3e635');
+              p(11, 2, 4, 6, PAL.ink); p(12, 3, 2, 4, '#84cc16');
+              break;
+            case 'ribbit-monsoon':
+              // 3 raining acid globs splashing into sticky muck roots
+              p(4, 3, 4, 6, PAL.ink); p(5, 4, 2, 4, '#bef264');
+              p(10, 2, 4, 7, PAL.ink); p(11, 3, 2, 5, '#84cc16');
+              p(16, 4, 4, 6, PAL.ink); p(17, 5, 2, 4, '#bef264');
+              p(2, 15, 20, 6, PAL.ink); p(3, 16, 18, 4, '#4d7c0f');
+              p(5, 12, 3, 5, PAL.ink); p(6, 13, 1, 3, '#a3e635');
+              p(15, 12, 3, 5, PAL.ink); p(16, 13, 1, 3, '#a3e635');
+              break;
+            case 'mortar-arc-barrage':
+              // 3 red-spotted toadstools in a horizontal carpet spread
+              p(2, 11, 7, 8, PAL.ink); p(3, 12, 5, 3, '#dc2626'); p(4, 15, 3, 3, '#fef3c7');
+              p(8, 5, 8, 9, PAL.ink); p(9, 6, 6, 4, '#ef4444'); p(10, 10, 4, 3, '#fef3c7'); p(11, 7, 2, 2, '#fef3c7');
+              p(15, 11, 7, 8, PAL.ink); p(16, 12, 5, 3, '#dc2626'); p(17, 15, 3, 3, '#fef3c7');
+              break;
+            case 'synergy-mortar-frost':
+              // Frost-cracked mushroom exploding in icy cyan steam
+              p(7, 8, 10, 11, PAL.ink); p(8, 9, 8, 5, '#38bdf8'); p(9, 10, 2, 2, PAL.white); p(13, 10, 2, 2, '#e0f2fe');
+              p(9, 14, 6, 4, '#bae6fd');
+              p(3, 4, 4, 4, PAL.ink); p(4, 5, 2, 2, '#67e8f9');
+              p(17, 4, 4, 4, PAL.ink); p(18, 5, 2, 2, '#fde047');
+              p(10, 2, 4, 4, PAL.ink); p(11, 3, 2, 2, PAL.white);
+              break;
+            case 'fairy-ring-artillery':
+              // Glowing violet-gold circle of tiny mushrooms
+              p(3, 12, 18, 8, PAL.ink); p(4, 13, 16, 6, '#7e22ce'); p(5, 14, 14, 4, '#e879f9'); p(7, 15, 10, 2, '#4c1d95');
+              p(3, 8, 5, 5, PAL.ink); p(4, 9, 3, 2, '#fde047'); p(5, 11, 1, 1, '#fef3c7');
+              p(10, 5, 5, 6, PAL.ink); p(11, 6, 3, 2, '#f0abfc'); p(12, 8, 1, 2, '#fef3c7');
+              p(16, 8, 5, 5, PAL.ink); p(17, 9, 3, 2, '#fde047'); p(18, 11, 1, 1, '#fef3c7');
+              break;
             case 'shrapnel-shells':
-              // Hard-cap red-spotted toadstool mushroom
-              p(9, 14, 6, 6, PAL.ink); p(10, 15, 4, 4, '#fef3c7');
-              p(12, 15, 2, 4, '#e5d5b5');
-              p(4, 7, 16, 8, PAL.ink); p(5, 8, 14, 6, '#dc2626');
-              p(6, 5, 12, 3, PAL.ink); p(7, 6, 10, 2, '#ef4444');
-              p(7, 9, 3, 3, '#fef3c7'); p(14, 9, 3, 3, '#fef3c7');
-              p(11, 6, 2, 2, '#fef3c7');
+              // Bouncing oak-hard truffle ball + impact hop arc
+              p(2, 17, 5, 3, '#fde68a'); p(7, 13, 4, 3, '#f59e0b');
+              p(10, 5, 11, 11, PAL.ink); p(11, 6, 9, 9, '#92400e');
+              p(12, 7, 4, 4, '#d97706'); p(15, 10, 2, 4, PAL.ink);
+              p(3, 5, 4, 4, PAL.ink); p(4, 6, 2, 2, '#cbd5e1');
               break;
             case 'concussive-blast':
               // Swirling dizzy spore cloud
@@ -21081,11 +22039,11 @@
               p(18, 8, 3, 3, PAL.ink); p(19, 9, 1, 1, '#f59e0b');
               break;
             case 'rapid-loader':
-              // Twin mushroom woven basket (fallback)
-              p(4, 11, 16, 9, PAL.ink); p(5, 12, 14, 7, PAL.woodMid);
-              p(5, 15, 14, 1, PAL.woodDark); p(5, 17, 14, 1, PAL.woodDark);
-              p(5, 6, 7, 6, PAL.ink); p(6, 7, 5, 4, '#ef4444'); p(7, 8, 2, 2, '#fef3c7');
-              p(12, 5, 7, 7, PAL.ink); p(13, 6, 5, 5, '#dc2626'); p(15, 7, 2, 2, '#fef3c7');
+              // Glowing purple mycelium chain-fuse detonating spores
+              p(3, 14, 6, 6, PAL.ink); p(4, 15, 4, 4, '#a855f7'); p(5, 16, 2, 2, '#fae8ff');
+              p(9, 10, 6, 4, PAL.ink); p(10, 11, 4, 2, '#4ade80');
+              p(13, 3, 8, 8, PAL.ink); p(14, 4, 6, 6, '#e879f9'); p(16, 6, 2, 2, '#fde047');
+              p(16, 13, 5, 5, PAL.ink); p(17, 14, 3, 3, '#f97316');
               break;
             case 'cluster-bombard':
               // 3-shroom cluster burst (fallback)
