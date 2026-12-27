@@ -877,6 +877,166 @@
         font-size: 11px;
       }
 
+      @keyframes ptk-victory-shimmer {
+        0%, 100% {
+          border-color: #f5c94c;
+          box-shadow: 0 18px 48px rgba(0, 0, 0, 0.72), 0 0 0 1px rgba(245, 201, 76, 0.25), 0 0 22px rgba(245, 201, 76, 0.26);
+        }
+        50% {
+          border-color: #fef08a;
+          box-shadow: 0 18px 48px rgba(0, 0, 0, 0.72), 0 0 0 2px rgba(254, 240, 138, 0.42), 0 0 34px rgba(245, 201, 76, 0.45);
+        }
+      }
+
+      .ptk-victory-backdrop {
+        position: absolute;
+        inset: 0;
+        z-index: 22;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 12px;
+        background: rgba(6, 9, 20, 0.76);
+        overflow: hidden;
+      }
+
+      .ptk-victory-backdrop[hidden] {
+        display: none;
+      }
+
+      .ptk-victory-fx-canvas {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        pointer-events: none;
+        image-rendering: pixelated;
+        image-rendering: crisp-edges;
+      }
+
+      .ptk-victory-modal {
+        position: relative;
+        z-index: 1;
+        width: min(440px, 100%);
+        max-height: min(94%, 560px);
+        overflow-y: auto;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 10px;
+        padding: 18px 18px 16px;
+        border-radius: 14px;
+        background: linear-gradient(180deg, rgba(20, 26, 48, 0.97) 0%, rgba(12, 16, 30, 0.98) 100%);
+        border: 2px solid #f5c94c;
+        text-align: center;
+        animation: ptk-victory-shimmer 2.6s ease-in-out infinite;
+      }
+
+      .ptk-victory-eyebrow {
+        font-size: 10px;
+        font-weight: 800;
+        letter-spacing: 0.14em;
+        text-transform: uppercase;
+        color: #fef08a;
+        background: rgba(245, 201, 76, 0.14);
+        border: 1px solid rgba(245, 201, 76, 0.4);
+        border-radius: 999px;
+        padding: 3px 10px;
+      }
+
+      .ptk-victory-stage {
+        display: flex;
+        align-items: flex-end;
+        justify-content: center;
+        min-height: 92px;
+        padding: 6px 14px 4px;
+        border-radius: 12px;
+        background: radial-gradient(circle at 50% 65%, rgba(245, 201, 76, 0.18), rgba(11, 17, 34, 0.72) 72%);
+        border: 1px solid rgba(245, 201, 76, 0.25);
+      }
+
+      .ptk-victory-king-canvas {
+        display: block;
+        image-rendering: pixelated;
+        image-rendering: crisp-edges;
+      }
+
+      .ptk-victory-title {
+        margin: 0;
+        font-size: clamp(20px, 4vw, 26px);
+        font-weight: 900;
+        letter-spacing: 0.03em;
+        color: #f5c94c;
+        text-shadow: 0 2px 0 #14161f;
+      }
+
+      .ptk-victory-sub {
+        font-size: 12.5px;
+        line-height: 1.4;
+        color: #e6edf3;
+        max-width: 36ch;
+      }
+
+      .ptk-victory-payoff {
+        width: 100%;
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
+        padding: 10px 12px;
+        border-radius: 10px;
+        background: rgba(11, 17, 34, 0.78);
+        border: 1px solid rgba(245, 201, 76, 0.34);
+      }
+
+      .ptk-victory-payoff-title {
+        font-size: 12px;
+        font-weight: 800;
+        color: #fef08a;
+      }
+
+      .ptk-victory-payoff-detail {
+        font-size: 11px;
+        line-height: 1.38;
+        color: #b4c0cf;
+      }
+
+      .ptk-victory-actions {
+        width: 100%;
+        display: flex;
+        flex-direction: column;
+        gap: 7px;
+        margin-top: 2px;
+      }
+
+      .ptk-victory-btn-primary {
+        width: 100%;
+        padding: 9px 14px;
+        font-size: 12.5px;
+        font-weight: 800;
+        color: #14161f;
+        background: linear-gradient(180deg, #fde047 0%, #f5c94c 100%);
+        border: 1px solid #fef08a;
+        border-radius: 10px;
+        cursor: pointer;
+      }
+
+      .ptk-victory-btn-primary:hover {
+        filter: brightness(1.06);
+      }
+
+      .ptk-victory-btn-secondary {
+        width: 100%;
+        padding: 8px 12px;
+        font-size: 12px;
+        font-weight: 700;
+        border-radius: 10px;
+      }
+
+      .ptk-victory-hint {
+        font-size: 10px;
+        color: #8b949e;
+      }
+
       /* TODO (DEV ONLY): Remove Dev Console styles before final release */
       .ptk-dev-console {
         position: absolute;
@@ -5227,6 +5387,25 @@
         </div>
       </div>
 
+      <div id="victory-backdrop" class="ptk-victory-backdrop" hidden>
+        <canvas id="victory-fx-canvas" class="ptk-victory-fx-canvas" aria-hidden="true"></canvas>
+        <div id="victory-modal" class="ptk-victory-modal" role="dialog" aria-modal="true" aria-labelledby="victory-title">
+          <div id="victory-eyebrow" class="ptk-victory-eyebrow">Campaign Complete</div>
+          <div id="victory-stage" class="ptk-victory-stage"></div>
+          <h2 id="victory-title" class="ptk-victory-title">WAVE 100 CLEARED!</h2>
+          <div id="victory-sub" class="ptk-victory-sub">The Biblically Accurate Squirrel has been honked into orbit.</div>
+          <div class="ptk-victory-payoff">
+            <div id="victory-payoff-title" class="ptk-victory-payoff-title">Royal Abdication Ready!</div>
+            <div id="victory-payoff-detail" class="ptk-victory-payoff-detail"></div>
+          </div>
+          <div class="ptk-victory-actions">
+            <button type="button" id="btn-victory-crown" class="ptk-victory-btn-primary">Open Crown / Abdicate</button>
+            <button type="button" id="btn-victory-endless" class="ptk-btn ptk-victory-btn-secondary">Continue to W101+ (Endless)</button>
+          </div>
+          <div class="ptk-victory-hint">Space, Enter, or Esc to continue</div>
+        </div>
+      </div>
+
       <div id="trophy-toast" class="ptk-trophy-toast" role="status" aria-live="polite" hidden>
         <div class="ptk-trophy-toast-badge" aria-hidden="true">&#9733;</div>
         <div class="ptk-trophy-toast-copy">
@@ -5300,6 +5479,9 @@
           <div class="ptk-dev-row">
             <button type="button" id="btn-dev-cameo" class="ptk-dev-btn ptk-dev-btn-flex">Spawn Cameo</button>
             <button type="button" id="btn-dev-honk" class="ptk-dev-btn ptk-dev-btn-gold ptk-dev-btn-flex">Trigger HONK</button>
+          </div>
+          <div class="ptk-dev-row">
+            <button type="button" id="btn-dev-victory-100" class="ptk-dev-btn ptk-dev-btn-gold ptk-dev-btn-flex">Preview W100 Victory</button>
           </div>
         </div>
 
@@ -5826,7 +6008,18 @@
           devSkyEggBtn: document.getElementById('btn-dev-sky-egg'),
           devCameoBtn: document.getElementById('btn-dev-cameo'),
           devHonkBtn: document.getElementById('btn-dev-honk'),
+          devVictory100Btn: document.getElementById('btn-dev-victory-100'),
           devStatus: document.getElementById('dev-status'),
+          victoryBackdrop: document.getElementById('victory-backdrop'),
+          victoryFxCanvas: document.getElementById('victory-fx-canvas'),
+          victoryEyebrow: document.getElementById('victory-eyebrow'),
+          victoryStage: document.getElementById('victory-stage'),
+          victoryTitle: document.getElementById('victory-title'),
+          victorySub: document.getElementById('victory-sub'),
+          victoryPayoffTitle: document.getElementById('victory-payoff-title'),
+          victoryPayoffDetail: document.getElementById('victory-payoff-detail'),
+          victoryCrownBtn: document.getElementById('btn-victory-crown'),
+          victoryEndlessBtn: document.getElementById('btn-victory-endless'),
           trophyToast: document.getElementById('trophy-toast'),
           trophyToastTitle: document.getElementById('trophy-toast-title'),
           trophyToastSub: document.getElementById('trophy-toast-sub'),
@@ -6676,6 +6869,11 @@
           bannerTimer: 0,
           bannerText: '',
           bannerSub: '',
+          bannerIsBoss: false,
+          bossBannerWave: 0,
+          bossHitStopTimer: 0,
+          bossFlashTimer: 0,
+          bossFlashDur: 0.34,
           blinkTimer: 3.0,
           blinkOpen: 1,
           weaponRecoil: 0,
@@ -6714,6 +6912,17 @@
         bossIntroEnemyCanvas.width = 36;
         bossIntroEnemyCanvas.height = 30;
         var bossIntroEnemyCtx = bossIntroEnemyCanvas.getContext('2d');
+
+        // Transient (non-saved) Wave 100 Campaign Victory celebration overlay state
+        var victoryCelebration = {
+          active: false,
+          preview: false,
+          pendingNextWave: false,
+          timer: 0,
+          fireworkTimer: 0,
+          particles: [],
+          bonusGold: 0
+        };
 
         function getActiveLaneWidth() {
           return CONFIG.world.baseWidth;
@@ -8919,6 +9128,18 @@
           window.setTimeout(function () { playTone(82, 55, 0.45, 'sawtooth', 0.065); }, 110);
           window.setTimeout(function () { playTone(165, 110, 0.28, 'triangle', 0.045); }, 390);
         }
+        function sfxBossDefeat() {
+          playTone(130.81, 196.0, 0.22, 'sawtooth', 0.055);
+          playTone(261.63, 261.63, 0.16, 'triangle', 0.055);
+          window.setTimeout(function () {
+            playTone(196.0, 261.63, 0.24, 'sawtooth', 0.05);
+            playTone(329.63, 392.0, 0.20, 'triangle', 0.058);
+          }, 95);
+          window.setTimeout(function () {
+            playTone(523.25, 659.25, 0.28, 'sine', 0.062);
+            playTone(783.99, 1046.5, 0.34, 'triangle', 0.052);
+          }, 195);
+        }
         function sfxPrestigeFanfare() {
           playTone(392, 392, 0.12, 'triangle', 0.055);
           window.setTimeout(function () { playTone(523.25, 523.25, 0.14, 'triangle', 0.06); }, 100);
@@ -9318,18 +9539,26 @@
             var bossSubName = arch.id === 'boss' ? waveBossSpec.name.toUpperCase() : arch.name.toUpperCase();
             bossIntro.sub = 'WAVE ' + state.wave + ' \u00b7 ' + bossSubName;
             bossIntro.slammed = false;
+            anim.bannerIsBoss = false;
+            anim.bossBannerWave = 0;
             anim.bannerText = '';
             anim.bannerSub = '';
             anim.bannerTimer = 0;
             sfxBossIntro();
+            sayTrigger('boss', { sticky: false });
           } else {
-            var prefix = state.wave > CONFIG.campaignWaves ? 'ENDLESS WAVE ' + state.wave : 'WAVE ' + state.wave;
-            anim.bannerText = prefix + (isBossWave ? '!' : '');
-            anim.bannerSub = (arch.id === 'boss' ? waveBossSpec.name : arch.name) + (state.farmingMode ? ' \u00b7 Farming' : '');
-            anim.bannerTimer = 2.4;
+            var keepBossDefeatBanner = anim.bannerIsBoss && anim.bannerTimer > 0.2 && !state.farmingMode;
+            if (!keepBossDefeatBanner) {
+              anim.bannerIsBoss = false;
+              anim.bossBannerWave = 0;
+              var prefix = state.wave > CONFIG.campaignWaves ? 'ENDLESS WAVE ' + state.wave : 'WAVE ' + state.wave;
+              anim.bannerText = prefix + (isBossWave ? '!' : '');
+              anim.bannerSub = (arch.id === 'boss' ? waveBossSpec.name : arch.name) + (state.farmingMode ? ' \u00b7 Farming' : '');
+              anim.bannerTimer = 2.4;
+              sayTrigger(isBossWave ? 'boss' : 'start', { sticky: false });
+            }
             if (isBossWave) addShake(3.0);
           }
-          sayTrigger(isBossWave ? 'boss' : 'start', { sticky: false });
           saveState();
         }
 
@@ -9481,9 +9710,43 @@
             }
           }
           if (bossFlag) {
-            addShake(5.5);
             if (state.wallHp > 0 && state.wallHp / Math.max(1, getWallSpec().maxHp) < 0.05) {
               incStat('bossLowHpKills', 1);
+            }
+            if (!state.farmingMode) {
+              var bFan = CONFIG.bossDefeatFanfare || {};
+              var bMap = bFan.byType || {};
+              var bEntry = bMap[enemy.type] || bMap.boss;
+              anim.bossHitStopTimer = bFan.hitStopSec || 0.30;
+              anim.bossFlashDur = bFan.flashSec || 0.34;
+              anim.bossFlashTimer = anim.bossFlashDur;
+              addShake(bFan.shakeMag || 6.5);
+              var confCols = ['#f5c94c', '#fef08a', '#ffffff', '#f472b6', '#38bdf8', '#4ade80'];
+              for (var bci = 0; bci < confCols.length; bci++) {
+                spawnParticles(enemy.x, enemy.y - enemy.radius, confCols[bci], 4, bci < 3 ? 'spark' : 'firework', 1.05);
+              }
+              addFloatText(
+                enemy.x,
+                enemy.y - enemy.radius * 2 - 22,
+                (bEntry && bEntry.pop) || 'DEFEATED!',
+                (bEntry && bEntry.popColor) || '#fde047',
+                false
+              );
+              sfxBossDefeat();
+              var isMiniBossWave = state.waveArchetype === 'miniboss' && enemy.type === 'boss';
+              anim.bannerText = isMiniBossWave
+                ? 'MINI-BOSS DEFEATED!'
+                : ((bEntry && bEntry.title) || 'BOSS DEFEATED!');
+              anim.bannerSub = '+' + formatGold(earned) + ' Bounty';
+              anim.bannerTimer = bFan.bannerSec || 2.8;
+              anim.bannerIsBoss = true;
+              anim.bossBannerWave = state.wave;
+              if (bEntry && bEntry.quips && bEntry.quips.length) {
+                var bQuip = bEntry.quips[Math.floor(Math.random() * bEntry.quips.length)];
+                say(bQuip, { sticky: false });
+              }
+            } else {
+              addShake(5.5);
             }
           }
           sfxCoin();
@@ -12696,12 +12959,15 @@
           combat.rakeFloatCd = 0;
           var cleared = state.wave;
           var bonus = Math.min(CONFIG.ranking.maxStatClamp, Math.max(1, cleanNum((state.waveEnemyGold || 15) * CONFIG.economy.waveBonusRatio * getPrestigeGoldMult())));
-          var hitCampaignVictory = cleared === CONFIG.campaignWaves && !state.campaignCleared;
+          var hitW100Clear = cleared === CONFIG.campaignWaves && !state.farmingMode;
+          var hitCampaignVictory = hitW100Clear && !state.campaignCleared;
           if (hitCampaignVictory) {
             state.campaignCleared = true;
             state.endlessMode = true;
             state.victoryBanner = true;
             bonus += CONFIG.campaignBonusGold;
+          } else if (hitW100Clear) {
+            state.endlessMode = true;
           }
           state.gold = Math.min(CONFIG.ranking.maxStatClamp, state.gold + bonus);
           var dtmEff = getTalentEffect('duct-tape-masonry');
@@ -12716,18 +12982,23 @@
           }
           addFloatText(CONFIG.world.kingX, CONFIG.world.kingY - 48, 'Wave +' + formatGold(bonus), '#f5c94c', true);
           anim.waveClearTimer = 2.0;
-          anim.bannerText = hitCampaignVictory
-            ? 'CAMPAIGN CLEARED!'
-            : 'WAVE ' + cleared + ' COMPLETE!';
-          anim.bannerSub = hitCampaignVictory
-            ? 'Endless Mode (W' + (CONFIG.campaignWaves + 1) + '+) \u00b7 +' + formatGold(bonus) + ' Bonus'
-            : '+' + formatGold(bonus) + ' Bonus';
-          anim.bannerTimer = hitCampaignVictory ? 3.5 : 2.3;
+          var preserveBossBanner = !hitW100Clear && anim.bannerIsBoss && anim.bossBannerWave === cleared && anim.bannerTimer > 0.2;
+          if (!preserveBossBanner) {
+            anim.bannerIsBoss = false;
+            anim.bossBannerWave = 0;
+            anim.bannerText = hitCampaignVictory
+              ? 'CAMPAIGN CLEARED!'
+              : 'WAVE ' + cleared + ' COMPLETE!';
+            anim.bannerSub = hitCampaignVictory
+              ? 'Endless Mode (W' + (CONFIG.campaignWaves + 1) + '+) \u00b7 +' + formatGold(bonus) + ' Bonus'
+              : '+' + formatGold(bonus) + ' Bonus';
+            anim.bannerTimer = hitCampaignVictory ? 3.5 : 2.3;
+          }
           anim.bounce = 1;
           sfxCoin();
 
           var fwColors = ['#f5c94c', '#58a6ff', '#3fb950', '#f59e0b', '#c49dff'];
-          var fwCount = hitCampaignVictory ? 6 : 3;
+          var fwCount = hitW100Clear ? 6 : 3;
           for (var fw = 0; fw < fwCount; fw++) {
             spawnParticles(220 + fw * 68, 56 + (fw % 2) * 24, fwColors[fw % fwColors.length], 14, 'firework', 1.0);
           }
@@ -12744,12 +13015,19 @@
 
           if (hitCampaignVictory) {
             say('All ' + CONFIG.campaignWaves + ' waves defeated! Endless Mode unlocked — keep the gold rolling!', { sticky: false });
-          } else {
+          } else if (!preserveBossBanner) {
             sayTrigger('waveClear', { sticky: !state.autoNextWave });
           }
           maybeAnnouncePrestigeReady();
 
-          if (!state.autoNextWave) {
+          if (hitW100Clear) {
+            if (!state.autoNextWave) state.userPaused = true;
+            openVictoryCelebration({
+              preview: false,
+              bonusGold: bonus,
+              pendingNextWave: Boolean(state.autoNextWave)
+            });
+          } else if (!state.autoNextWave) {
             state.userPaused = true;
           } else {
             beginWave();
@@ -12772,7 +13050,13 @@
           if (anim.hitFlash > 0) anim.hitFlash = Math.max(0, anim.hitFlash - dt * 3.2);
           if (anim.cringe > 0) anim.cringe = Math.max(0, anim.cringe - dt * 2.2);
           if (anim.waveClearTimer > 0) anim.waveClearTimer = Math.max(0, anim.waveClearTimer - dt);
-          if (anim.bannerTimer > 0) anim.bannerTimer = Math.max(0, anim.bannerTimer - dt);
+          if (anim.bannerTimer > 0) {
+            anim.bannerTimer = Math.max(0, anim.bannerTimer - dt);
+            if (anim.bannerTimer <= 0) {
+              anim.bannerIsBoss = false;
+              anim.bossBannerWave = 0;
+            }
+          }
           if (anim.weaponRecoil > 0) anim.weaponRecoil = Math.max(0, anim.weaponRecoil - dt * 4.5);
           if (anim.handThrow > 0) anim.handThrow = Math.max(0, anim.handThrow - dt * 3.8);
           if (anim.kingAnimTimer > 0) anim.kingAnimTimer = Math.max(0, anim.kingAnimTimer - dt);
@@ -15646,7 +15930,7 @@
                 mob.burnTick = 0.5;
                 spawnParticles(mob.x, mob.y - mob.radius, '#fb923c', 3, 'spark', 0.55);
                 if (damageEnemy(mob, Math.max(1, cleanNum(mob.burnDps * 0.5)), '#fb923c', 'burn', 'main', {})) {
-                  state.enemies.splice(i, 1);
+                  state.enemies.splice(e, 1);
                   continue;
                 }
               }
@@ -20835,48 +21119,71 @@
           ctx.restore();
           ctx.textAlign = 'left';
 
+          if (anim.bossFlashTimer > 0) {
+            var bfAlpha = clamp(anim.bossFlashTimer / Math.max(0.05, anim.bossFlashDur || 0.34), 0, 1, 0) * 0.42;
+            ctx.save();
+            ctx.fillStyle = 'rgba(255, 240, 170, ' + bfAlpha.toFixed(3) + ')';
+            ctx.fillRect(0, 0, cw, ch);
+            ctx.restore();
+          }
+
           if (anim.bannerTimer > 0 && anim.bannerText) {
             var ba = Math.min(1, anim.bannerTimer * 1.6);
+            var isBossBanner = Boolean(anim.bannerIsBoss);
             var hasSub = Boolean(anim.bannerSub);
-            var titleSize = Math.round(clamp(cw * 0.036, 19, 24, 22));
-            var subSize = Math.round(clamp(cw * 0.022, 12, 14, 13));
+            var titleSize = isBossBanner
+              ? Math.round(clamp(cw * 0.042, 20, 28, 25))
+              : Math.round(clamp(cw * 0.036, 19, 24, 22));
+            var subSize = isBossBanner
+              ? Math.round(clamp(cw * 0.025, 13, 16, 14))
+              : Math.round(clamp(cw * 0.022, 12, 14, 13));
 
             ctx.save();
             ctx.globalAlpha = ba;
-            ctx.font = '800 ' + titleSize + 'px ' + theme.fontUi;
+            ctx.font = (isBossBanner ? '900 ' : '800 ') + titleSize + 'px ' + theme.fontUi;
             var titleW = ctx.measureText(anim.bannerText).width;
             var subW = 0;
             if (hasSub) {
-              ctx.font = '600 ' + subSize + 'px ' + theme.fontUi;
+              ctx.font = (isBossBanner ? '700 ' : '600 ') + subSize + 'px ' + theme.fontUi;
               subW = ctx.measureText(anim.bannerSub).width;
             }
-            var cardW = Math.min(cw - 28, Math.max(titleW, subW) + 52);
-            var cardH = hasSub ? (titleSize + subSize + 32) : (titleSize + 28);
+            var padX = isBossBanner ? 64 : 52;
+            var cardW = Math.min(cw - 24, Math.max(titleW, subW) + padX);
+            var cardH = hasSub
+              ? (titleSize + subSize + (isBossBanner ? 40 : 32))
+              : (titleSize + (isBossBanner ? 34 : 28));
             var cardX = Math.round((cw - cardW) * 0.5);
             var cardY = Math.round((ch - cardH) * 0.5);
 
-            ctx.shadowColor = 'rgba(0, 0, 0, 0.55)';
-            ctx.shadowBlur = 18;
+            ctx.shadowColor = isBossBanner ? 'rgba(245, 201, 76, 0.35)' : 'rgba(0, 0, 0, 0.55)';
+            ctx.shadowBlur = isBossBanner ? 24 : 18;
             ctx.shadowOffsetY = 6;
-            ctx.fillStyle = 'rgba(15, 20, 34, 0.92)';
+            ctx.fillStyle = isBossBanner ? 'rgba(18, 22, 40, 0.96)' : 'rgba(15, 20, 34, 0.92)';
             ctx.strokeStyle = '#f5c94c';
-            ctx.lineWidth = 2;
+            ctx.lineWidth = isBossBanner ? 3 : 2;
             roundRectPath(ctx, cardX, cardY, cardW, cardH, 14);
             ctx.fill();
             ctx.shadowColor = 'transparent';
             ctx.stroke();
 
+            if (isBossBanner) {
+              ctx.strokeStyle = 'rgba(254, 240, 138, 0.55)';
+              ctx.lineWidth = 1;
+              roundRectPath(ctx, cardX + 4, cardY + 4, cardW - 8, cardH - 8, 10);
+              ctx.stroke();
+            }
+
             ctx.textAlign = 'center';
             ctx.textBaseline = 'middle';
-            ctx.font = '800 ' + titleSize + 'px ' + theme.fontUi;
-            ctx.fillStyle = '#f5c94c';
-            var titleY = hasSub ? (cardY + 14 + titleSize * 0.5) : (cardY + cardH * 0.5);
+            ctx.font = (isBossBanner ? '900 ' : '800 ') + titleSize + 'px ' + theme.fontUi;
+            ctx.fillStyle = isBossBanner ? '#fef08a' : '#f5c94c';
+            var titleY = hasSub ? (cardY + (isBossBanner ? 17 : 14) + titleSize * 0.5) : (cardY + cardH * 0.5);
             ctx.fillText(anim.bannerText, cw * 0.5, titleY);
 
             if (hasSub) {
-              ctx.font = '600 ' + subSize + 'px ' + theme.fontUi;
-              ctx.fillStyle = '#e6edf3';
-              ctx.fillText(anim.bannerSub, cw * 0.5, cardY + cardH - 13 - subSize * 0.45);
+              ctx.font = (isBossBanner ? '700 ' : '600 ') + subSize + 'px ' + theme.fontUi;
+              ctx.fillStyle = isBossBanner ? '#f5c94c' : '#e6edf3';
+              ctx.fillText(anim.bannerSub, cw * 0.5, cardY + cardH - (isBossBanner ? 16 : 13) - subSize * 0.45);
             }
             ctx.restore();
           }
@@ -21188,16 +21495,259 @@
 
           ctx.restore();
         }
+        function makeVictoryKingCanvas() {
+          var pLvl = getPrestigeLevel();
+          var crownH = getPrestigeCrownPixelHeight(pLvl);
+          var hasHat = state.equipped.head && state.equipped.head !== 'none';
+          var hasSecond = hasTreasury('second-crown');
+          var bufW = pLvl >= 6 ? 52 : 36;
+          var topMargin = Math.max(6, crownH + (hasHat ? 6 : 3) + (hasSecond ? 6 : 0) + 4);
+          var bufH = Math.max(38, topMargin + 30);
+          var buf = document.createElement('canvas');
+          buf.width = bufW;
+          buf.height = bufH;
+          var bc = buf.getContext('2d');
+          bc.imageSmoothingEnabled = false;
+          var drawX = Math.floor((bufW - 24) / 2);
+          drawKingPixel(
+            bc,
+            getEquippedItem('outfit'),
+            state.equipped.face,
+            state.equipped.head,
+            state.equipped.prop,
+            drawX,
+            topMargin,
+            {
+              time: anim.time || 0,
+              blinkOpen: 1,
+              mood: 'royal',
+              happy: true,
+              paused: false,
+              prestigeLevel: pLvl,
+              secondCrown: hasSecond,
+              equippedWeapon: state.equippedKingWeapon
+            }
+          );
+          var scale = bufH > 54 ? 2 : 3;
+          var cv = document.createElement('canvas');
+          cv.width = bufW * scale;
+          cv.height = bufH * scale;
+          cv.className = 'ptk-victory-king-canvas';
+          var tc = cv.getContext('2d');
+          tc.imageSmoothingEnabled = false;
+          tc.drawImage(buf, 0, 0, bufW, bufH, 0, 0, cv.width, cv.height);
+          return cv;
+        }
+
+        function spawnVictoryBurst(cw, ch, cx, cy) {
+          var cols = ['#f5c94c', '#fef08a', '#38bdf8', '#f472b6', '#4ade80', '#ffffff'];
+          for (var i = 0; i < 14; i++) {
+            var ang = (Math.PI * 2 * i) / 14 + (Math.random() - 0.5) * 0.28;
+            var spd = 48 + Math.random() * 88;
+            victoryCelebration.particles.push({
+              x: cx,
+              y: cy,
+              vx: Math.cos(ang) * spd,
+              vy: Math.sin(ang) * spd - 24,
+              size: i % 3 === 0 ? 4 : 3,
+              color: cols[i % cols.length],
+              kind: 'firework',
+              life: 0.9 + Math.random() * 0.6,
+              maxLife: 1.5
+            });
+          }
+          if (victoryCelebration.particles.length > 72) {
+            victoryCelebration.particles.splice(0, victoryCelebration.particles.length - 72);
+          }
+        }
+
+        function stepVictoryCelebrationFx(rawDt) {
+          var cv = el.victoryFxCanvas;
+          if (!cv || !victoryCelebration.active) return;
+          var cw = Math.max(1, Math.round(cv.clientWidth || cam.cw || 640));
+          var ch = Math.max(1, Math.round(cv.clientHeight || cam.ch || 360));
+          victoryCelebration.timer += rawDt;
+          victoryCelebration.fireworkTimer -= rawDt;
+          if (victoryCelebration.fireworkTimer <= 0) {
+            victoryCelebration.fireworkTimer = 0.72 + Math.random() * 0.55;
+            var fx = cw * (0.14 + Math.random() * 0.72);
+            var fy = ch * (0.12 + Math.random() * 0.34);
+            spawnVictoryBurst(cw, ch, fx, fy);
+          }
+          // Gentle falling golden breadcrumbs & confetti
+          if (victoryCelebration.particles.length < 72 && Math.random() < rawDt * 18) {
+            var crumbCols = ['#f5c94c', '#fef08a', '#fbbf24', '#f472b6', '#38bdf8'];
+            victoryCelebration.particles.push({
+              x: Math.random() * cw,
+              y: -6,
+              vx: (Math.random() - 0.5) * 26,
+              vy: 34 + Math.random() * 44,
+              size: Math.random() < 0.5 ? 3 : 4,
+              color: crumbCols[Math.floor(Math.random() * crumbCols.length)],
+              kind: 'crumb',
+              life: 3.4,
+              maxLife: 3.4
+            });
+          }
+          for (var i = victoryCelebration.particles.length - 1; i >= 0; i--) {
+            var p = victoryCelebration.particles[i];
+            p.life -= rawDt;
+            if (p.kind === 'firework') {
+              p.vy += 95 * rawDt;
+              p.vx *= Math.pow(0.92, rawDt * 60);
+            } else {
+              p.vx += Math.sin(victoryCelebration.timer * 3 + i) * 14 * rawDt;
+            }
+            p.x += p.vx * rawDt;
+            p.y += p.vy * rawDt;
+            if (p.life <= 0 || p.y > ch + 12) {
+              victoryCelebration.particles.splice(i, 1);
+            }
+          }
+        }
+
+        function drawVictoryCelebrationFx() {
+          var cv = el.victoryFxCanvas;
+          if (!cv || !victoryCelebration.active) return;
+          var cw = Math.max(1, Math.round(cv.clientWidth || cam.cw || 640));
+          var ch = Math.max(1, Math.round(cv.clientHeight || cam.ch || 360));
+          if (cv.width !== cw || cv.height !== ch) {
+            cv.width = cw;
+            cv.height = ch;
+          }
+          var vctx = cv.getContext('2d');
+          vctx.clearRect(0, 0, cw, ch);
+          vctx.imageSmoothingEnabled = false;
+          for (var i = 0; i < victoryCelebration.particles.length; i++) {
+            var p = victoryCelebration.particles[i];
+            var alpha = clamp(p.life / Math.max(0.2, p.maxLife * 0.45), 0, 1, 1);
+            var px = Math.round(p.x);
+            var py = Math.round(p.y);
+            var sz = Math.max(2, Math.round(p.size));
+            vctx.globalAlpha = alpha;
+            vctx.fillStyle = PAL.ink;
+            vctx.fillRect(px - 1, py - 1, sz + 2, sz + 2);
+            vctx.fillStyle = p.color;
+            vctx.fillRect(px, py, sz, sz);
+          }
+          vctx.globalAlpha = 1;
+        }
+
+        function openVictoryCelebration(opts) {
+          var o = opts || {};
+          if (!el.victoryBackdrop) return;
+          var curP = getPrestigeLevel();
+          var atMaxP = curP >= CONFIG.prestige.maxPrestige;
+          var nextP = atMaxP ? curP : (curP + 1);
+          var nextCrown = getPrestigeCrownInfo(nextP);
+          var nextPerk = null;
+          if (!atMaxP && CONFIG.prestigeRewards && CONFIG.prestigeRewards.ladder) {
+            for (var li = 0; li < CONFIG.prestigeRewards.ladder.length; li++) {
+              if (CONFIG.prestigeRewards.ladder[li].minP === nextP) {
+                nextPerk = CONFIG.prestigeRewards.ladder[li];
+                break;
+              }
+            }
+          }
+
+          if (!el.optionsBackdrop.hidden) setOptionsOpen(false);
+          if (!el.shopBackdrop.hidden) setShopOpen(false);
+          if (el.bestiaryBackdrop && !el.bestiaryBackdrop.hidden) setBestiaryOpen(false);
+
+          victoryCelebration.active = true;
+          victoryCelebration.preview = Boolean(o.preview);
+          victoryCelebration.pendingNextWave = Boolean(o.pendingNextWave);
+          victoryCelebration.timer = 0;
+          victoryCelebration.fireworkTimer = 0.08;
+          victoryCelebration.particles = [];
+          victoryCelebration.bonusGold = o.bonusGold || 0;
+
+          if (el.victoryEyebrow) {
+            el.victoryEyebrow.textContent = curP > 0
+              ? ('Prestige ' + curP + ' Campaign Complete')
+              : 'Campaign Complete';
+          }
+          if (el.victoryTitle) {
+            el.victoryTitle.textContent = 'WAVE 100 CLEARED!';
+          }
+          if (el.victorySub) {
+            el.victorySub.textContent = curP > 0
+              ? ('Prestige ' + curP + ' conquered! The Biblically Accurate Squirrel has been honked into orbit \u2014 again.')
+              : 'The Biblically Accurate Squirrel has been honked into orbit.';
+          }
+          if (el.victoryStage) {
+            el.victoryStage.textContent = '';
+            el.victoryStage.appendChild(makeVictoryKingCanvas());
+          }
+          if (el.victoryPayoffTitle && el.victoryPayoffDetail) {
+            if (!atMaxP && (isPrestigeReady() || victoryCelebration.preview)) {
+              el.victoryPayoffTitle.textContent = 'Royal Abdication Ready! (P' + nextP + ')';
+              var perkBit = nextPerk ? (' \u00b7 Unlocks: ' + nextPerk.name) : '';
+              el.victoryPayoffDetail.textContent = 'Next Crown: ' + nextCrown.title + perkBit + ' \u00b7 Permanent DMG & Gold multipliers await in the Crown tab.';
+            } else {
+              el.victoryPayoffTitle.textContent = 'Endless Mode Unlocked (W101+)';
+              el.victoryPayoffDetail.textContent = 'Your sovereign stack is at peak Prestige! Push into Endless Mode for infinite chaos and bragging rights.';
+            }
+          }
+          if (el.victoryCrownBtn) {
+            el.victoryCrownBtn.hidden = atMaxP;
+          }
+
+          el.victoryBackdrop.hidden = false;
+          var cw = Math.max(320, Math.round(el.victoryFxCanvas ? (el.victoryFxCanvas.clientWidth || cam.cw || 640) : 640));
+          var ch = Math.max(240, Math.round(el.victoryFxCanvas ? (el.victoryFxCanvas.clientHeight || cam.ch || 360) : 360));
+          spawnVictoryBurst(cw, ch, cw * 0.25, ch * 0.22);
+          spawnVictoryBurst(cw, ch, cw * 0.75, ch * 0.24);
+          drawVictoryCelebrationFx();
+          sfxPrestigeFanfare();
+          syncUI();
+          syncLoop();
+        }
+
+        function closeVictoryCelebration(openCrownTab) {
+          if (!victoryCelebration.active) return;
+          var wasPreview = victoryCelebration.preview;
+          var shouldBeginNext = !wasPreview && victoryCelebration.pendingNextWave && !state.waveInProgress && !state.userPaused && state.autoNextWave;
+          victoryCelebration.active = false;
+          victoryCelebration.preview = false;
+          victoryCelebration.pendingNextWave = false;
+          victoryCelebration.particles = [];
+          if (el.victoryBackdrop) el.victoryBackdrop.hidden = true;
+          sfxClick();
+          if (shouldBeginNext) {
+            beginWave();
+          }
+          if (openCrownTab) {
+            activeShopTab = 'crown';
+            setShopOpen(true);
+          }
+          syncUI();
+          syncLoop();
+          render(true);
+        }
+
+        function shouldRunLoop() {
+          if (shellSleeping || document.hidden || state.gameOver) return false;
+          if (victoryCelebration.active) return true;
+          return !isSimPaused();
+        }
         function stopLoop() {
           if (rafId !== null) { window.cancelAnimationFrame(rafId); rafId = null; }
           lastFrameMs = null;
         }
         function tick(nowMs) {
-          if (isSimPaused() || state.gameOver) { stopLoop(); render(true); return; }
+          if (!shouldRunLoop()) { stopLoop(); render(true); return; }
           if (lastFrameMs === null) lastFrameMs = nowMs;
           var rawDt = Math.min(CONFIG.maxDtSec, Math.max(0, (nowMs - lastFrameMs) / 1000));
           lastFrameMs = nowMs;
-          if (bossIntro.active) {
+          if (anim.bossFlashTimer > 0) {
+            anim.bossFlashTimer = Math.max(0, anim.bossFlashTimer - rawDt);
+          }
+          if (victoryCelebration.active) {
+            anim.time += rawDt;
+            stepVictoryCelebrationFx(rawDt);
+            drawVictoryCelebrationFx();
+          } else if (bossIntro.active) {
             anim.time += rawDt;
             bossIntro.timer = Math.max(0, bossIntro.timer - rawDt);
             var elapsed = bossIntro.duration - bossIntro.timer;
@@ -21217,16 +21767,20 @@
               bossIntro.timer = 0;
               bossIntro.slammed = false;
             }
+          } else if (anim.bossHitStopTimer > 0) {
+            anim.bossHitStopTimer = Math.max(0, anim.bossHitStopTimer - rawDt);
+            var hsScale = (CONFIG.bossDefeatFanfare && CONFIG.bossDefeatFanfare.hitStopTimeScale) || 0.14;
+            stepSim(rawDt * state.speed * hsScale);
           } else {
             stepSim(rawDt * state.speed);
           }
           syncUI();
           render(false);
-          if (!isSimPaused() && !state.gameOver) rafId = window.requestAnimationFrame(tick);
+          if (shouldRunLoop()) rafId = window.requestAnimationFrame(tick);
           else stopLoop();
         }
         function syncLoop() {
-          if (isSimPaused() || state.gameOver) { stopLoop(); render(true); }
+          if (!shouldRunLoop()) { stopLoop(); render(true); }
           else if (rafId === null) { lastFrameMs = null; rafId = window.requestAnimationFrame(tick); }
         }
 
@@ -24282,6 +24836,13 @@
           defeatModalOpen = false;
           autofarmTipOpen = false;
           crownConfirmOpen = false;
+          if (victoryCelebration.active) {
+            victoryCelebration.active = false;
+            victoryCelebration.preview = false;
+            victoryCelebration.pendingNextWave = false;
+            victoryCelebration.particles = [];
+            if (el.victoryBackdrop) el.victoryBackdrop.hidden = true;
+          }
           el.confirmBar.hidden = true;
           if (el.defeatRestartConfirm) el.defeatRestartConfirm.hidden = true;
           setOptionsOpen(false);
@@ -26366,9 +26927,30 @@
             setDevStatus('Triggered MAXIMUM HONK!');
           });
         }
+        if (el.devVictory100Btn) {
+          el.devVictory100Btn.addEventListener('click', function () {
+            openVictoryCelebration({ preview: true });
+            setDevStatus('Previewing Wave 100 Victory celebration.');
+          });
+        }
+        if (el.victoryCrownBtn) {
+          el.victoryCrownBtn.addEventListener('click', function () {
+            closeVictoryCelebration(true);
+          });
+        }
+        if (el.victoryEndlessBtn) {
+          el.victoryEndlessBtn.addEventListener('click', function () {
+            closeVictoryCelebration(false);
+          });
+        }
 
         window.addEventListener('keydown', function (event) {
           if (event.repeat) return;
+          if (victoryCelebration.active && (event.code === 'Space' || event.key === 'Enter' || event.key === 'Escape')) {
+            event.preventDefault();
+            closeVictoryCelebration(false);
+            return;
+          }
           if (bossIntro.active && (event.code === 'Space' || event.key === 'Enter' || event.key === 'Escape')) {
             event.preventDefault();
             skipBossIntro();

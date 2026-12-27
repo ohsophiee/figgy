@@ -972,6 +972,65 @@
         stripe: 'rgba(253, 224, 71, 0.10)'
       }
     },
+    bossDefeatFanfare: {
+      hitStopSec: 0.30,
+      hitStopTimeScale: 0.14,
+      flashSec: 0.34,
+      bannerSec: 2.8,
+      shakeMag: 6.5,
+      byType: {
+        boss: {
+          pop: 'SPLAT!',
+          popColor: '#fde047',
+          title: 'MEGA SQUIRREL DEFEATED!',
+          quips: [
+            'Back to the oak tree, oversized rodent.',
+            'Big acorn energy, zero follow-through.',
+            'Sweep up the fluff. I have crumbs to eat.'
+          ]
+        },
+        'birdfeeder-mech': {
+          pop: 'JAMMED!',
+          popColor: '#fbbf24',
+          title: 'BIRD-FEEDER MECH SCRAPPED!',
+          quips: [
+            'Warranty voided. Seeds confiscated.',
+            'Out of order! Please insert more squirrels.',
+            'That is what you get for rationing sunflower seeds.'
+          ]
+        },
+        'hoa-president': {
+          pop: 'EVICTED!',
+          popColor: '#fca5a5',
+          title: 'HOA PRESIDENT EVICTED!',
+          quips: [
+            'My lawn height is legally sovereign, Gerald.',
+            'Take your clipboard and waddle off my moat.',
+            'Fine denied. Appeal denied. Honk approved.'
+          ]
+        },
+        'roomba-bear': {
+          pop: 'UNPLUGGED!',
+          popColor: '#7dd3fc',
+          title: 'ROOMBA BEAR UNPLUGGED!',
+          quips: [
+            'Return to charging dock immediately, bear.',
+            'Error 404: Floor suction revoked.',
+            'Who gave a bear a smart vacuum anyway?'
+          ]
+        },
+        'biblically-accurate-squirrel': {
+          pop: 'BE NOT AFRAID!',
+          popColor: '#fef08a',
+          title: 'DIVINE SQUIRREL HONKED!',
+          quips: [
+            'Too many eyes, not enough dodge.',
+            'Honked straight back into the higher plane.',
+            'Googly eyes are no match for royal bureaucracy.'
+          ]
+        }
+      }
+    },
     bubbleDurationSec: 4.5,
     autosaveIntervalSec: 1.5,
     maxDtSec: 0.05,
