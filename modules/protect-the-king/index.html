@@ -628,10 +628,6 @@
         color: #79c0ff;
       }
 
-      .ptk-hud-pill.ptk-stat-farm {
-        display: none !important;
-      }
-
       .ptk-hud-btn[hidden],
       .ptk-hud-pill[hidden] {
         display: none !important;
@@ -5081,7 +5077,6 @@
               <span>Prestige Ready!</span>
             </button>
             <span id="stat-buff" class="ptk-hud-pill ptk-stat-buff" hidden></span>
-            <span id="stat-farm" class="ptk-hud-pill ptk-stat-farm" hidden>FARMING</span>
           </div>
 
           <div class="ptk-hud" aria-label="Gold and Shop">
@@ -5974,7 +5969,6 @@
           pushBtn: document.getElementById('btn-push'),
           prestigeHudBtn: document.getElementById('btn-prestige-hud'),
           statWave: document.getElementById('stat-wave'),
-          statFarm: document.getElementById('stat-farm'),
           farmingOverlay: document.getElementById('farming-overlay'),
           statGold: document.getElementById('stat-gold'),
           statBuff: document.getElementById('stat-buff'),
@@ -6749,6 +6743,8 @@
             prismBeams: [],
             toasterPods: [],
             storeDoors: [],
+            talentFx: [],
+            wallRippleTimer: 0,
             compostCd: 0,
             leafSwooshCd: 0,
             rakeFloatCd: 0,
@@ -6810,6 +6806,8 @@
           prestigeFx.leafVortices.length = 0;
           prestigeFx.brunchLasers.length = 0;
           if (combat) {
+            if (combat.pendingEchoes) combat.pendingEchoes.length = 0;
+            if (combat.fallingBells) combat.fallingBells.length = 0;
             if (combat.chorusWaves) combat.chorusWaves.length = 0;
             if (combat.psaBeams) combat.psaBeams.length = 0;
             if (combat.rallyRings) combat.rallyRings.length = 0;
@@ -6828,6 +6826,8 @@
             if (combat.prismBeams) combat.prismBeams.length = 0;
             if (combat.toasterPods) combat.toasterPods.length = 0;
             if (combat.storeDoors) combat.storeDoors.length = 0;
+            if (combat.talentFx) combat.talentFx.length = 0;
+            combat.wallRippleTimer = 0;
             combat.compostCd = 0;
             combat.leafSwooshCd = 0;
             combat.rakeFloatCd = 0;
@@ -6848,6 +6848,12 @@
           if (state.projectiles.length >= 150) return false;
           state.projectiles.push(proj);
           return true;
+        }
+        function pushTalentFx(fx) {
+          if (!combat) return;
+          if (!combat.talentFx) combat.talentFx = [];
+          if (combat.talentFx.length >= 40) combat.talentFx.shift();
+          combat.talentFx.push(fx);
         }
 
         // Static viewport transform (no zoom or pan)
@@ -7498,7 +7504,6 @@
             plungerSec: clamp(raw.plungerSec, 0, 15, 0),
             stunDur: clamp(raw.stunDur, 0, 5, 0),
             bossStunDur: clamp(raw.bossStunDur, 0, 3, 0),
-            quackStun: Boolean(raw.quackStun),
             weaponId: typeof raw.weaponId === 'string' && KING_WEAPON_BY_ID[raw.weaponId] ? raw.weaponId : null,
             chillSlow: clamp(raw.chillSlow, 0, 0.75, 0),
             chillDur: clamp(raw.chillDur, 0, 15, 0),
@@ -8595,9 +8600,6 @@
             critChance: critChance,
             superCritChance: superCritChance,
             critMult: critMult,
-            stunChance: 0,
-            stunSec: 0,
-            bossStunSec: 0,
             goldMult: goldMult
           };
         }
@@ -8857,8 +8859,10 @@
             var gravyEff = getTalentEffect('chunky-gravy', rank);
             var rawTarSlow = baseLv1.slow + Math.floor(rank / 5) * 0.02 + (gravyEff ? gravyEff.bonusSlow : 0);
             var tarSlow = Math.min(tarSlowCap, rawTarSlow);
-            var tarRadius = Math.min(68, baseLv1.radius + Math.floor(rank / 8) * 2);
-            var tarDur = Math.min(7.5, baseLv1.duration + Math.floor(rank / 10) * 0.3);
+            var baseTarRadius = Math.min(68, baseLv1.radius + Math.floor(rank / 8) * 2);
+            var tarRadius = gravyEff ? Math.min(90, Math.round(baseTarRadius * gravyEff.radiusMult)) : baseTarRadius;
+            var baseTarDur = Math.min(7.5, baseLv1.duration + Math.floor(rank / 10) * 0.3);
+            var tarDur = baseTarDur + (gravyEff ? gravyEff.bonusDuration : 0);
             return {
               name: tierName,
               rank: rank,
@@ -9864,6 +9868,17 @@
                 dmg: refluxDmg,
                 color: '#f97316'
               });
+              pushTalentFx({
+                kind: 'ring',
+                style: 'fire-lime',
+                x: enemy.x,
+                y: enemy.y - enemy.radius * 0.5,
+                maxR: fcEff.splashRadius || 48,
+                color: '#f97316',
+                color2: '#bef264',
+                life: 0.34,
+                maxLife: 0.34
+              });
             }
           }
           // Elemental Combo #2 — TOASTED!: baguette-launcher or orbital-toast hitting an enemy inTar deals +40% instant burst DMG
@@ -10010,14 +10025,6 @@
               enemy.stunTimer = Math.max(enemy.stunTimer || 0, appliedStun);
             }
           }
-          if (o.quackStun && source === 'main') {
-            var qsEff = getTalentEffect('quack-stun');
-            if (qsEff && Math.random() < qsEff.stunChance) {
-              var qStun = bossFlag ? qsEff.bossStunSec : qsEff.stunSec;
-              enemy.stunTimer = Math.max(enemy.stunTimer || 0, qStun);
-              addFloatText(enemy.x, enemy.y - enemy.radius * 2 - 18, 'STUN!', '#fde047', false);
-            }
-          }
           if (o.plungerSec && o.plungerSec > 0) {
             enemy.plungerTimer = Math.max(enemy.plungerTimer || 0, o.plungerSec);
             if (o.plungerAug) enemy.plungerAug = true;
@@ -10135,6 +10142,20 @@
               if (!o.isCrit) {
                 o.isCrit = true;
                 effectiveRaw *= (o.critMult || 1.8);
+              }
+              if (typeof o.originX === 'number' && typeof o.originY === 'number') {
+                pushTalentFx({
+                  kind: 'line',
+                  kind2: 'sniper',
+                  x1: o.originX,
+                  y1: o.originY,
+                  x2: enemy.x,
+                  y2: enemy.y - enemy.radius,
+                  color: '#ef4444',
+                  color2: '#fde047',
+                  life: 0.24,
+                  maxLife: 0.24
+                });
               }
               if (floatTexts.length < 22) {
                 addFloatText(enemy.x, enemy.y - enemy.radius * 2 - 20, 'BULLSEYE!', '#fde047', false);
@@ -10372,6 +10393,17 @@
                 color: '#67e8f9',
                 knockback: thmEff.knockback || 20
               });
+              pushTalentFx({
+                kind: 'ring',
+                style: 'steam',
+                x: enemy.x,
+                y: enemy.y - enemy.radius * 0.6,
+                maxR: thmEff.ringRadius || 68,
+                color: '#e0f2fe',
+                color2: '#38bdf8',
+                life: 0.38,
+                maxLife: 0.38
+              });
             }
           }
 
@@ -10394,6 +10426,17 @@
                 color: '#7dd3fc',
                 chillSlow: twEff.chillSlow || 0.24,
                 chillDur: twEff.chillDur || 2.5
+              });
+              pushTalentFx({
+                kind: 'ring',
+                style: 'wind',
+                x: enemy.x,
+                y: enemy.y - enemy.radius * 0.7,
+                maxR: twEff.radius || 56,
+                color: '#7dd3fc',
+                color2: '#e0f2fe',
+                life: 0.34,
+                maxLife: 0.34
               });
             }
           }
@@ -10481,6 +10524,18 @@
               var chipGold = Math.max(1, cleanNum(computeKillGold(enemy, 'arrow') * (taxHitEff.critChipFrac || 0.08)));
               state.gold = Math.min(CONFIG.ranking.maxStatClamp, state.gold + chipGold);
               spawnParticles(enemy.x, enemy.y - enemy.radius, '#f5c94c', 4, 'spark', 0.7);
+              pushTalentFx({
+                kind: 'arc',
+                item: 'coin',
+                x1: enemy.x,
+                y1: enemy.y - enemy.radius,
+                x2: CONFIG.world.kingX + 10,
+                y2: CONFIG.world.kingY - 12,
+                arcH: 38,
+                color: '#f5c94c',
+                life: 0.45,
+                maxLife: 0.45
+              });
               if (floatTexts.length < 22) {
                 addFloatText(enemy.x, enemy.y - enemy.radius * 2 - 16, 'YOINK!', '#fde047', false);
               }
@@ -10490,10 +10545,11 @@
               var pkoEff = getTalentEffect('synergy-songbird-chill');
               if (pkoEff) {
                 enemy.tweetComboCd = 0.45;
+                var twinCol = ((enemy.chillTimer || 0) > 0 || (enemy.freezeTimer || 0) > 0) ? '#7dd3fc' : '#a3e635';
                 if ((enemy.chillTimer || 0) > 0) enemy.chillTimer = Math.max(enemy.chillTimer, pkoEff.refreshSec || 2.5);
                 if ((enemy.acidTimer || 0) > 0) enemy.acidTimer = Math.max(enemy.acidTimer, pkoEff.refreshSec || 2.5);
                 var twinDmg = Math.min(CONFIG.ranking.maxStatClamp, Math.max(1, cleanNum(rawDmg * (pkoEff.twinDmgMult || 0.70))));
-                spawnAttackSongbird(enemy.x - 42, Math.max(24, enemy.y - 78), enemy.x, enemy.y - enemy.radius, Math.min(4, Math.max(1, getMaxTowerLevel('archer'))), 0);
+                spawnAttackSongbird(enemy.x - 42, Math.max(24, enemy.y - 78), enemy.x, enemy.y - enemy.radius, Math.min(4, Math.max(1, getMaxTowerLevel('archer'))), 0, twinCol);
                 pushCappedProjectile({
                   x: enemy.x - 28, y: Math.max(26, enemy.y - 54),
                   vx: 220, vy: 340,
@@ -10547,6 +10603,17 @@
               var miniDmg = Math.min(CONFIG.ranking.maxStatClamp, Math.max(1, cleanNum(rawDmg * (execBurstEff ? execBurstEff.miniDmgMult : 0.60))));
               addFloatText(dieX, dieY - 18, 'SNIPED!', '#fde047', true);
               spawnParticles(dieX, dieY, '#fde047', 12, 'spark', 1.0);
+              pushTalentFx({
+                kind: 'ring',
+                style: 'execute',
+                x: dieX,
+                y: dieY,
+                maxR: 34,
+                color: '#ef4444',
+                color2: '#fde047',
+                life: 0.34,
+                maxLife: 0.34
+              });
               for (var mqi = 0; mqi < miniCnt; mqi++) {
                 var mqAng = (mqi / miniCnt) * Math.PI * 2;
                 pushCappedProjectile({
@@ -10618,6 +10685,17 @@
               if (floatTexts.length < 22) {
                 addFloatText(dieX, dieY - 14, 'SHATTER!', '#67e8f9', false);
               }
+              pushTalentFx({
+                kind: 'ring',
+                style: 'starburst',
+                x: dieX,
+                y: dieY,
+                maxR: 32,
+                color: '#7dd3fc',
+                color2: '#e0f2fe',
+                life: 0.30,
+                maxLife: 0.30
+              });
               var sealBaseRankDmg = CONFIG.towerTypes.frost.levels[1].damage * getRankPowerMult(Math.max(1, getMaxTowerRank('frost'))) * getPrestigeDamageMult();
               var sDmg = Math.min(CONFIG.ranking.maxStatClamp, Math.max(1, cleanNum(sealBaseRankDmg * (ssEff.sealDmgMult || 0.55))));
               for (var si = 0; si < ssEff.shardCount; si++) {
@@ -10794,7 +10872,6 @@
                     isCrit: allowCrit && oen === target && isCrit,
                     isSuperCrit: allowCrit && oen === target && isSuperCrit,
                     isDiamond: hasDiamond,
-                    quackStun: oen === target && stats.stunChance > 0,
                     burnDps: isAug && aug ? Math.max(1, cleanNum(bDmg * (aug.dotDpsRatio || 0.55))) : 0,
                     burnDur: isAug && aug ? (aug.dotSec || 3.6) : 0,
                     jamDur: otJamDrip ? 3.5 : 0,
@@ -11077,7 +11154,6 @@
               plungerBlind: pcBlind,
               stunDur: typeof ov.stunDur === 'number' ? ov.stunDur : (stats.weaponStunSec || 0),
               bossStunDur: typeof ov.bossStunDur === 'number' ? ov.bossStunDur : (stats.weaponBossStunSec || 0),
-              quackStun: false,
               bkCold: bkCold,
               bkSkim: Boolean(ov.bkSkim),
               bkHotSkillet: bkHotSkillet,
@@ -12001,7 +12077,6 @@
               plungerSec: 0,
               stunDur: 0,
               bossStunDur: 0,
-              quackStun: false,
               spin: 0,
               trail: [],
               tarSpec: null,
@@ -12107,7 +12182,7 @@
           return slot.zone === 'wall' ? (baseY - 24) : (baseY - 20);
         }
 
-        function spawnAttackSongbird(startX, startY, targetX, targetY, lvl, spreadIdx) {
+        function spawnAttackSongbird(startX, startY, targetX, targetY, lvl, spreadIdx, ghostColor) {
           var maxBirds = SONGBIRD_SPRITE_META.maxSwoopBirds;
           if (songbirds.length >= maxBirds) {
             var dropped = false;
@@ -12138,6 +12213,7 @@
             swoopDur: 0.28,
             returnDur: 0.44,
             exitHigh: Math.abs(dropX - startX) > 220,
+            ghostColor: ghostColor || null,
             seed: Math.random() * 6.28
           });
         }
@@ -12189,6 +12265,7 @@
               source: 'arrow',
               towerLvl: towerLvl,
               mutated50: (tower.rank || 1) >= 50,
+              caffeinated: Boolean(cafEff),
               diveStrike: Boolean(skyEff),
               pierceLeft: 0,
               hitIds: [],
@@ -12226,6 +12303,17 @@
               if (Math.abs(CONFIG.towerSlots[csi].x - slot.x) <= chorusEff.shaveRange) {
                 otherT.cooldown = Math.max(0, (otherT.cooldown || 0) - chorusEff.cdShaveSec);
                 spawnParticles(CONFIG.towerSlots[csi].x, CONFIG.towerSlots[csi].y - 16, '#fde047', 4, 'spark', 0.6);
+                pushTalentFx({
+                  kind: 'ring',
+                  style: 'shave',
+                  x: CONFIG.towerSlots[csi].x,
+                  y: CONFIG.towerSlots[csi].y - 14,
+                  maxR: 22,
+                  color: '#fde047',
+                  color2: '#fef08a',
+                  life: 0.34,
+                  maxLife: 0.34
+                });
               }
             }
             spawnParticles(slot.x + 6, baseY - 6, '#fde047', 8, 'spark', 0.85);
@@ -12247,12 +12335,11 @@
           var laneW = getActiveLaneWidth();
           var landX = clamp(target.x - 8, CONFIG.world.wallFrontX + 20, laneW - 24, target.x);
           var g = 320;
-          var gravyEff = getTalentEffect('chunky-gravy', tower);
           var tongueEff = getTalentEffect('tongue-snatch', tower);
           var monsoonEff = getTalentEffect('ribbit-monsoon', tower);
           var slowVal = Math.min(getTarSlowCap(), spec.slow);
-          var radVal = Math.min(90, Math.round(spec.radius * (gravyEff ? gravyEff.radiusMult : 1)));
-          var durVal = spec.duration + (gravyEff ? gravyEff.bonusDuration : 0);
+          var radVal = Math.min(90, Math.round(spec.radius));
+          var durVal = spec.duration;
           var effDps = Math.min(CONFIG.ranking.maxStatClamp, Math.max(1, cleanNum(spec.dps * (speedOverflowMult || 1))));
           var toadLvl = Math.min(4, Math.max(1, getRankVisualLevel(tower.rank || 1)));
           spawnParticles(startX, startY - 4, hasTreasury('gold-moat') ? '#f5c94c' : '#84cc16', 6, 'spark', 0.65);
@@ -12658,6 +12745,18 @@
           if (cortadoEff && (tower.shotCount % (cortadoEff.everyN || 3) === 0)) {
             combat.kingCortadoTimer = Math.max(combat.kingCortadoTimer || 0, cortadoEff.kingDur || 4.0);
             combat.kingCortadoCrit = true;
+            pushTalentFx({
+              kind: 'arc',
+              item: 'cortado',
+              x1: slot.x,
+              y1: getTowerFireY(slot, tower),
+              x2: CONFIG.world.kingX + 12,
+              y2: CONFIG.world.kingY - 12,
+              arcH: 42,
+              color: '#fde047',
+              life: 0.42,
+              maxLife: 0.42
+            });
             spawnParticles(CONFIG.world.kingX + 6, CONFIG.world.kingY - 26, '#fde047', 8, 'spark', 0.85);
             spawnParticles(CONFIG.world.kingX + 4, CONFIG.world.kingY - 24, '#d97706', 5, 'smoke', 0.7);
             addFloatText(CONFIG.world.kingX + 6, CONFIG.world.kingY - 46, 'CAFFEINATED!', '#fde047', false);
@@ -12689,6 +12788,20 @@
               }
               spawnParticles(adjSlot.x, adjSlot.y - 18, '#86efac', 7, 'spark', 0.65);
               spawnParticles(adjSlot.x, adjSlot.y - 22, '#fde047', 4, 'spark', 0.55);
+              if (splashEff) {
+                pushTalentFx({
+                  kind: 'arc',
+                  item: 'mug',
+                  x1: slot.x,
+                  y1: getTowerFireY(slot, tower),
+                  x2: adjSlot.x,
+                  y2: adjSlot.y - 16,
+                  arcH: 26,
+                  color: '#fef3c7',
+                  life: 0.36,
+                  maxLife: 0.36
+                });
+              }
               if (floatTexts.length < 22) {
                 var hastePop = isKegProc ? 'DOUBLE TAP!' : (splashEff ? 'REFILL!' : 'ESPRESSO!');
                 addFloatText(adjSlot.x, adjSlot.y - 26, hastePop, isKegProc ? '#fde047' : '#86efac', false);
@@ -12708,9 +12821,8 @@
                   if (cnt > bestClusterCnt) { bestClusterCnt = cnt; bestClusterX = cx; }
                 }
                 var toadSpec = getTowerLevelSpec(adj);
-                var gBog = getTalentEffect('chunky-gravy', adj);
-                var bogRad = Math.min(90, Math.round(((toadSpec && toadSpec.radius) || 40) * (gBog ? gBog.radiusMult : 1)));
-                var bogDur = ((toadSpec && toadSpec.duration) || 4.4) + (gBog ? gBog.bonusDuration : 0);
+                var bogRad = Math.min(90, Math.round((toadSpec && toadSpec.radius) || 40));
+                var bogDur = (toadSpec && toadSpec.duration) || 4.4;
                 var bogX = clamp(bestClusterX, CONFIG.world.wallFrontX + 20, getActiveLaneWidth() - 24, bestClusterX);
                 pushCappedTarZone({
                   x: bogX,
@@ -12721,6 +12833,14 @@
                   mutated50: (adj.rank || 1) >= 50
                 });
                 spawnParticles(bogX, CONFIG.world.groundY - 4, '#84cc16', 10, 'spark', 0.85);
+                pushTalentFx({
+                  kind: 'burpCloud',
+                  x: bogX,
+                  y: CONFIG.world.groundY - 12,
+                  r: 24,
+                  life: 0.55,
+                  maxLife: 0.55
+                });
                 if (floatTexts.length < 22) {
                   addFloatText(bogX, CONFIG.world.groundY - 26, 'BURP!', '#bef264', false);
                 }
@@ -12837,6 +12957,18 @@
 
           if (isRail) {
             spawnParticles(startX + 4, startY, '#f5c94c', 10, 'spark', 0.8);
+            pushTalentFx({
+              kind: 'line',
+              kind2: 'rail',
+              x1: startX,
+              y1: startY,
+              x2: getActiveLaneWidth() + 12,
+              y2: startY,
+              color: '#f5c94c',
+              color2: '#fef9c3',
+              life: 0.34,
+              maxLife: 0.34
+            });
             if (floatTexts.length < 22) {
               addFloatText(slot.x, startY - 12, 'RAIL-QUILL!', '#fde047', false);
             }
@@ -12861,6 +12993,9 @@
               towerLvl: Math.min(4, Math.max(1, getRankVisualLevel(tower.rank || 1))),
               mutated50: (tower.rank || 1) >= 50,
               isRailQuill: isRail,
+              isHeavyBolt: Boolean(hbEff),
+              originX: startX,
+              originY: startY,
               pierceLeft: Math.max(0, pierceCount - 1),
               piercedCount: 0,
               hitIds: [],
@@ -12935,6 +13070,8 @@
           state.waveInProgress = false;
           enemyProjectiles = [];
           songbirds = [];
+          if (combat.pendingEchoes) combat.pendingEchoes.length = 0;
+          if (combat.fallingBells) combat.fallingBells.length = 0;
           if (combat.chorusWaves) combat.chorusWaves.length = 0;
           if (combat.psaBeams) combat.psaBeams.length = 0;
           if (combat.rallyRings) combat.rallyRings.length = 0;
@@ -12953,6 +13090,8 @@
           if (combat.prismBeams) combat.prismBeams.length = 0;
           if (combat.toasterPods) combat.toasterPods.length = 0;
           if (combat.storeDoors) combat.storeDoors.length = 0;
+          if (combat.talentFx) combat.talentFx.length = 0;
+          combat.wallRippleTimer = 0;
           if (prestigeFx.leafVortices) prestigeFx.leafVortices.length = 0;
           combat.compostCd = 0;
           combat.leafSwooshCd = 0;
@@ -13315,6 +13454,15 @@
           combat.sporeChainDepth = 0;
           var laneWSim = getActiveLaneWidth();
 
+          // Step transient tower talent VFX pool
+          if (combat.wallRippleTimer > 0) combat.wallRippleTimer = Math.max(0, combat.wallRippleTimer - dt);
+          if (combat.talentFx && combat.talentFx.length > 0) {
+            for (var tfxi = combat.talentFx.length - 1; tfxi >= 0; tfxi--) {
+              combat.talentFx[tfxi].life -= dt;
+              if (combat.talentFx[tfxi].life <= 0) combat.talentFx.splice(tfxi, 1);
+            }
+          }
+
           // Step Songbird Dawn Chorus musical waves
           if (combat.chorusWaves && combat.chorusWaves.length > 0) {
             for (var cwi = combat.chorusWaves.length - 1; cwi >= 0; cwi--) {
@@ -13482,6 +13630,17 @@
                 if (floatTexts.length < 22) {
                   addFloatText(ig.x, CONFIG.world.groundY - 30, 'IGLOO NOVA!', '#67e8f9', false);
                 }
+                pushTalentFx({
+                  kind: 'ring',
+                  style: 'nova',
+                  x: ig.x,
+                  y: CONFIG.world.groundY - 10,
+                  maxR: ig.novaRadius || 72,
+                  color: '#7dd3fc',
+                  color2: '#e0f2fe',
+                  life: 0.42,
+                  maxLife: 0.42
+                });
                 prestigeFx.comboBursts.push({
                   x: ig.x,
                   radius: ig.novaRadius || 72,
@@ -13924,7 +14083,6 @@
                   plungerSec: 0,
                   stunDur: 0,
                   bossStunDur: 0,
-                  quackStun: false,
                   hmWide: pe.hmWide,
                   hmSub: pe.hmSub,
                   hmEarRing: pe.hmEarRing,
@@ -14081,9 +14239,18 @@
                 }
                 if (closeEnemy) {
                   var pSlot = CONFIG.towerSlots[tsi];
+                  var pFireY = getTowerFireY(pSlot, tower);
                   fireArcherTower(tsi, tower, closeEnemy, panicEff.renderArrows, aOverflow * panicEff.overflowDmgMult);
                   tower.panicCd = panicEff.cooldown;
-                  addFloatText(pSlot.x, getTowerFireY(pSlot, tower) - 12, (Math.random() < 0.5 ? 'FLOCK!' : 'CHIRP!'), '#ffe89a', false);
+                  pushTalentFx({
+                    kind: 'fan',
+                    x: pSlot.x,
+                    y: pFireY,
+                    dir: closeEnemy.x >= pSlot.x ? 1 : -1,
+                    life: 0.34,
+                    maxLife: 0.34
+                  });
+                  addFloatText(pSlot.x, pFireY - 12, (Math.random() < 0.5 ? 'FLOCK!' : 'CHIRP!'), '#ffe89a', false);
                 }
               }
             } else if (tower.type === 'tar') {
@@ -14669,10 +14836,28 @@
                     var hitCandX = cand.x;
                     var hitCandY = cand.y - cand.radius;
                     if (proj.style === 'acid') {
-                      if (proj.corrosiveSplash && floatTexts.length < 22) {
-                        addFloatText(proj.x, proj.y - 14, 'SCALDED!', '#bef264', false);
-                      } else if (proj.icedCoffee && floatTexts.length < 22) {
-                        addFloatText(proj.x, proj.y - 14, 'ICED!', '#7dd3fc', false);
+                      if (proj.corrosiveSplash) {
+                        pushTalentFx({
+                          kind: 'ring',
+                          style: 'foam',
+                          x: proj.x,
+                          y: proj.y,
+                          maxR: proj.splashRadius || 46,
+                          color: '#fef3c7',
+                          color2: '#86efac',
+                          life: 0.32,
+                          maxLife: 0.32
+                        });
+                        if (floatTexts.length < 22) addFloatText(proj.x, proj.y - 14, 'SCALDED!', '#bef264', false);
+                      } else if (proj.icedCoffee) {
+                        pushTalentFx({
+                          kind: 'iceSplash',
+                          x: proj.x,
+                          y: proj.y,
+                          life: 0.40,
+                          maxLife: 0.40
+                        });
+                        if (floatTexts.length < 22) addFloatText(proj.x, proj.y - 14, 'ICED!', '#7dd3fc', false);
                       }
                       if (proj.coffeePuddle) {
                         pushCappedTarZone({
@@ -14712,7 +14897,6 @@
                           freezeDur: other === cand ? (proj.freezeDur || 0) : 0,
                           stunDur: proj.stunDur || 0,
                           bossStunDur: proj.bossStunDur || 0,
-                          quackStun: other === cand && Boolean(proj.quackStun),
                           plungerSec: other === cand ? (proj.plungerSec || 0) : 0,
                           burnDps: proj.bsOven ? Math.max(1, cleanNum((proj.kingShotDmg || proj.damage) * 0.38)) : 0,
                           burnDur: proj.bsOven ? 3.0 : 0,
@@ -14854,8 +15038,19 @@
                       break;
                     }
                     if (proj.style === 'mortar') {
-                      if (proj.concussiveBonk && floatTexts.length < 22) {
-                        addFloatText(proj.x, proj.y - 16, 'BONK!', '#e879f9', false);
+                      if (proj.concussiveBonk) {
+                        pushTalentFx({
+                          kind: 'ring',
+                          style: 'concussive',
+                          x: proj.x,
+                          y: proj.y,
+                          maxR: Math.max(36, proj.splashRadius || 44),
+                          color: '#e879f9',
+                          color2: '#fde047',
+                          life: 0.36,
+                          maxLife: 0.36
+                        });
+                        if (floatTexts.length < 22) addFloatText(proj.x, proj.y - 16, 'BONK!', '#e879f9', false);
                       }
                       if (proj.spawnSporeCloud && proj.sporeCloudRad > 0) {
                         if (combat.sporeClouds.length >= 10) combat.sporeClouds.shift();
@@ -14896,6 +15091,17 @@
                         if (floatTexts.length < 22) {
                           addFloatText(proj.x, proj.y - 12, 'CLONK!', '#fde68a', false);
                         }
+                        pushTalentFx({
+                          kind: 'ring',
+                          style: 'dust',
+                          x: proj.x,
+                          y: CONFIG.world.groundY - 2,
+                          maxR: 26,
+                          color: '#d6c1a3',
+                          color2: '#fde68a',
+                          life: 0.28,
+                          maxLife: 0.28
+                        });
                         break;
                       }
                     }
@@ -14952,7 +15158,6 @@
                           plungerSec: 0,
                           stunDur: proj.stunDur || 0,
                           bossStunDur: proj.bossStunDur || 0,
-                          quackStun: Boolean(proj.quackStun),
                           rrSlapstick: Boolean(proj.rrSlapstick),
                           rrCyclone: Boolean(proj.rrCyclone),
                           rrHedge: Boolean(proj.rrHedge),
@@ -15170,6 +15375,8 @@
                       bleedDps: proj.bleedDps || 0,
                       bleedDur: proj.bleedDur || 0,
                       isMiniQuill: Boolean(proj.isMiniQuill),
+                      originX: proj.originX,
+                      originY: proj.originY,
                       stripBardBuff: Boolean(proj.stripBardBuff || proj.pcDrain),
                       stripShieldBuff: Boolean(proj.stripShieldBuff || proj.pcDrain),
                       pcDrainGuaranteedCrit: Boolean(proj.pcDrain),
@@ -15180,7 +15387,6 @@
                       freezeDur: proj.freezeDur || 0,
                       stunDur: proj.stunDur || 0,
                       bossStunDur: proj.bossStunDur || 0,
-                      quackStun: Boolean(proj.quackStun),
                       plungerSec: proj.plungerSec || 0,
                       plungerAug: Boolean(proj.augmented && proj.style === 'plunger-crossbow'),
                       plungerBlind: Boolean(proj.plungerBlind),
@@ -15386,6 +15592,18 @@
                           if (rd <= bestDist) { bestDist = rd; bounceTarget = rem; }
                         }
                         if (bounceTarget) {
+                          pushTalentFx({
+                            kind: 'arc',
+                            item: 'dash',
+                            x1: hitX,
+                            y1: hitY,
+                            x2: bounceTarget.x,
+                            y2: bounceTarget.y - bounceTarget.radius,
+                            arcH: 14,
+                            color: '#fde047',
+                            life: 0.24,
+                            maxLife: 0.24
+                          });
                           var bdx = bounceTarget.x - hitX;
                           var bdy = (bounceTarget.y - bounceTarget.radius) - hitY;
                           var bdist = Math.max(1, Math.hypot(bdx, bdy));
@@ -15433,6 +15651,13 @@
                       proj.pierceLeft = Math.max(proj.pierceLeft || 0, 2);
                       proj.hitIds = [hitId];
                       proj.life = Math.max(proj.life, 0.90);
+                      pushTalentFx({
+                        kind: 'reboundFlash',
+                        x: hitX,
+                        y: hitY,
+                        life: 0.26,
+                        maxLife: 0.26
+                      });
                       if (floatTexts.length < 22) {
                         addFloatText(hitX, hitY - 14, 'REBOUND!', '#7dd3fc', false);
                       }
@@ -15514,6 +15739,17 @@
                   if (floatTexts.length < 22) {
                     addFloatText(proj.x, CONFIG.world.groundY - 18, 'CLONK!', '#fde68a', false);
                   }
+                  pushTalentFx({
+                    kind: 'ring',
+                    style: 'dust',
+                    x: proj.x,
+                    y: CONFIG.world.groundY - 2,
+                    maxR: 26,
+                    color: '#d6c1a3',
+                    color2: '#fde68a',
+                    life: 0.28,
+                    maxLife: 0.28
+                  });
                 } else {
                   remove = true;
                 }
@@ -15586,7 +15822,7 @@
                   for (var di = state.enemies.length - 1; di >= 0; di--) {
                     var den = state.enemies[di];
                     if (Math.abs(den.x - proj.x) <= proj.splashRadius) {
-                      if (damageEnemy(den, proj.damage * 0.85, '#fde047', 'rubber-duck-trebuchet', 'main', { knockback: proj.knockback, quackStun: Boolean(proj.quackStun), stripBardBuff: Boolean(proj.rdSqueaker), bathSaltsBonus: Boolean(proj.rdBathSalts), kingShotDmg: proj.kingShotDmg || proj.damage })) {
+                      if (damageEnemy(den, proj.damage * 0.85, '#fde047', 'rubber-duck-trebuchet', 'main', { knockback: proj.knockback, stripBardBuff: Boolean(proj.rdSqueaker), bathSaltsBonus: Boolean(proj.rdBathSalts), kingShotDmg: proj.kingShotDmg || proj.damage })) {
                         state.enemies.splice(di, 1);
                       }
                     }
@@ -15631,7 +15867,7 @@
                   for (var bgi = state.enemies.length - 1; bgi >= 0; bgi--) {
                     var bgen = state.enemies[bgi];
                     if (Math.abs(bgen.x - proj.x) <= proj.splashRadius) {
-                      if (damageEnemy(bgen, proj.damage * 0.8, '#e5a95c', 'baguette-launcher', 'main', { knockback: proj.knockback, quackStun: Boolean(proj.quackStun), sourdoughCrack: proj.blHeavy ? 0.25 : 0, sourdoughCrackDur: proj.blHeavy ? 4.0 : 0, blHeavyGround: Boolean(proj.blHeavy), blTruffle: Boolean(proj.blTruffle), kingShotDmg: proj.kingShotDmg || proj.damage })) {
+                      if (damageEnemy(bgen, proj.damage * 0.8, '#e5a95c', 'baguette-launcher', 'main', { knockback: proj.knockback, sourdoughCrack: proj.blHeavy ? 0.25 : 0, sourdoughCrackDur: proj.blHeavy ? 4.0 : 0, blHeavyGround: Boolean(proj.blHeavy), blTruffle: Boolean(proj.blTruffle), kingShotDmg: proj.kingShotDmg || proj.damage })) {
                         state.enemies.splice(bgi, 1);
                       }
                     }
@@ -15725,6 +15961,8 @@
           function applyWallHit(rawWallDmg, hitOpts) {
             var ho = hitOpts || {};
             if (tapeEff && Math.random() < tapeEff.blockChance) {
+              combat.wallRippleTimer = 0.34;
+              spawnParticles(CONFIG.world.wallFrontX + 4, CONFIG.world.groundY - 26, '#a3e635', 6, 'spark', 0.7);
               addFloatText(CONFIG.world.wallFrontX + 12, CONFIG.world.groundY - 50, 'BOING!', '#a3e635', false);
               sfxClick();
               return false;
@@ -15850,6 +16088,7 @@
                   if (mob.inTar && floatTexts.length < 22 && Math.random() < 0.35) {
                     addFloatText(mob.x, mob.y - mob.radius * 2 - 16, 'FREEZER BURN!', '#67e8f9', false);
                   }
+                  spawnParticles(mob.x, mob.y - mob.radius, mob.inTar ? '#a3e635' : '#bae6fd', 2, mob.inTar ? 'smoke' : 'spark', 0.45);
                   if (damageEnemy(mob, fbDmg, '#67e8f9', 'frost', 'frost', { armorPierce: fbEff.armorPierce, isCombo: true })) {
                     state.enemies.splice(e, 1);
                     continue;
@@ -17786,6 +18025,24 @@
               pxRect(c, zx, zy + 2, 3, 1, '#a5b4fc');
             }
           }
+
+          // Badger Barista T2C (Royal Cortado Delivery): golden steam aura around The King while active
+          if (combat.kingCortadoTimer > 0) {
+            var cPh = paused ? 0 : Math.floor(anim.time * 8) % 4;
+            var cFlick = paused ? 0 : (Math.floor(anim.time * 12) % 2);
+            // Tiny steaming cortado cup sitting on the balcony ledge beside The King
+            pxRect(c, kx + 22, balY - 7, 5, 6, PAL.ink);
+            pxRect(c, kx + 23, balY - 6, 3, 4, '#f8fafc');
+            pxRect(c, kx + 23, balY - 6, 3, 1, '#d97706');
+            pxRect(c, kx + 27, balY - 5, 1, 2, '#f8fafc');
+            // Golden steam wisps & warm aura sparkles framing The King
+            pxRect(c, kx + 23 + (cPh % 2), balY - 9 - (cPh % 3), 1, 2, '#fef08a');
+            pxRect(c, kx + 25 - (cPh % 2), balY - 11 - ((cPh + 1) % 3), 1, 1, '#fde047');
+            pxRect(c, kx + 2 + cFlick, ky + 6 - (cPh % 3), 1, 2, '#fde047');
+            pxRect(c, kx + 20 - cFlick, ky + 4 - ((cPh + 2) % 3), 1, 2, '#fef08a');
+            pxRect(c, kx + 5, ky + 14 - cFlick, 1, 1, '#f59e0b');
+            pxRect(c, kx + 19, ky + 12 + cFlick, 1, 1, '#fde047');
+          }
         }
 
         function drawKeepFrontArch(c) {
@@ -17949,22 +18206,75 @@
             }
           }
 
-          // Spite Spikes: tiny iron/silver spikes protruding from front wall
+          // Caustic Toad T2 (Swamp-Glue Masonry): grey-and-lime pixel "swamp-tape" cross-braces on the Front Wall
+          if (hasTalent('duct-tape-masonry')) {
+            var tapeY1 = Math.max(topY + 4, gy - 26);
+            var tapeY2 = gy - 14;
+            // Upper X-brace
+            pxRect(c, frontX + 1, tapeY1, 9, 4, PAL.ink);
+            pxRect(c, frontX + 2, tapeY1 + 1, 7, 2, '#94a3b8');
+            pxRect(c, frontX + 3, tapeY1 + 1, 2, 1, '#a3e635');
+            pxRect(c, frontX + 6, tapeY1 + 2, 2, 1, '#bef264');
+            // Lower diagonal patch
+            pxRect(c, frontX + 2, tapeY2, 7, 4, PAL.ink);
+            pxRect(c, frontX + 3, tapeY2 + 1, 5, 2, '#cbd5e1');
+            pxRect(c, frontX + 4, tapeY2 + 1, 3, 1, '#84cc16');
+          }
+
+          // Caustic Toad T1 (Spiteful Brambles): lime-dripping swamp brambles along Front Wall
           if (hasTalent('spite-spikes')) {
+            var brDrip = isSimPaused() ? 0 : (Math.floor(anim.time * 4) % 2);
             for (var sy = topY + 6; sy <= gy - 6; sy += 6) {
-              pxRect(c, frontX + frontW + 1, sy, 2, 2, PAL.ink);
-              pxRect(c, frontX + frontW + 1, sy, 2, 1, PAL.stoneHi);
-              pxRect(c, frontX + frontW + 3, sy, 1, 1, PAL.white);
+              pxRect(c, frontX + frontW, sy - 1, 4, 4, PAL.ink);
+              pxRect(c, frontX + frontW + 1, sy, 2, 2, '#3f6212');
+              pxRect(c, frontX + frontW + 2, sy, 2, 1, '#84cc16');
+              pxRect(c, frontX + frontW + 3, sy + brDrip, 1, 1, '#bef264');
             }
           }
 
-          // Boiling Oil Surplus sizzling wave VFX in front of wall
+          // Caustic Toad T3 (Tidal Drool Surge): bubbling swamp-cauldron spout on the wall parapet
+          if (hasTalent('boiling-oil-surplus')) {
+            var spY = topY - 4;
+            var spBub = isSimPaused() ? 0 : (Math.floor(anim.time * 6) % 3);
+            pxRect(c, frontX + 4, spY - 3, 8, 6, PAL.ink);
+            pxRect(c, frontX + 5, spY - 2, 6, 4, PAL.ironDark);
+            pxRect(c, frontX + 5, spY - 2, 6, 1, '#84cc16');
+            // Pour spout jutting right
+            pxRect(c, frontX + 11, spY - 2, 3, 3, PAL.ink);
+            pxRect(c, frontX + 11, spY - 1, 2, 1, '#a3e635');
+            // Bubbling lime droplets above cauldron
+            pxRect(c, frontX + 6 + (spBub % 2), spY - 4 - (spBub === 2 ? 1 : 0), 2, 1, '#bef264');
+            pxRect(c, frontX + 12, spY + 1 + (spBub % 2), 1, 1, '#84cc16');
+          }
+
+          // Duct-Tape Masonry BOING! green shield-ripple flash on Front Wall
+          if (combat.wallRippleTimer > 0) {
+            var wrFrac = clamp(combat.wallRippleTimer / 0.34, 0, 1, 0);
+            var wrOff = Math.round((1 - wrFrac) * 6);
+            c.save();
+            c.globalAlpha = Math.min(0.95, wrFrac * 1.4);
+            pxRect(c, frontX + frontW + wrOff, topY, 3, gy - topY, '#84cc16');
+            pxRect(c, frontX + frontW + wrOff + 1, topY + 2, 1, Math.max(4, gy - topY - 4), '#ecfccb');
+            c.restore();
+          }
+
+          // Boiling Oil Surplus (Tidal Drool Surge): tall crested lime-gold tidal wave VFX in front of wall
           if (combat.boilingOilFx > 0) {
             var waveFrac = 1 - combat.boilingOilFx / 0.65;
-            var waveW = Math.round(12 + waveFrac * 44);
-            pxRect(c, frontX + frontW, gy - 3, waveW, 4, PAL.flame);
-            pxRect(c, frontX + frontW + 2, gy - 4, Math.max(4, waveW - 6), 2, PAL.goldLit);
-            pxRect(c, frontX + frontW + waveW - 4, gy - 5, 3, 2, PAL.amber);
+            var waveW = Math.round(14 + waveFrac * 52);
+            var waveH = Math.max(6, Math.round(16 * Math.sin(clamp(waveFrac, 0.08, 0.95, 0.5) * Math.PI) + 4));
+            var wx0 = frontX + frontW;
+            // Tall crested lime-gold acid wave with 1px #14161f outline
+            pxRect(c, wx0, gy - Math.round(waveH * 0.55) - 1, waveW + 1, Math.round(waveH * 0.55) + 2, PAL.ink);
+            pxRect(c, wx0, gy - Math.round(waveH * 0.55), waveW, Math.round(waveH * 0.55), '#65a30d');
+            pxRect(c, wx0 + 2, gy - Math.round(waveH * 0.55), Math.max(4, waveW - 4), 2, '#a3e635');
+            // Crested leading curl
+            var crestX = wx0 + waveW - 8;
+            pxRect(c, crestX - 1, gy - waveH - 1, 10, waveH + 2, PAL.ink);
+            pxRect(c, crestX, gy - waveH, 8, waveH, '#84cc16');
+            pxRect(c, crestX + 1, gy - waveH, 6, 3, '#bef264');
+            pxRect(c, crestX + 3, gy - waveH - 1, 4, 2, '#fef08a');
+            pxRect(c, crestX + 7, gy - waveH + 2, 2, 2, '#fde047');
           }
         }
 
@@ -18583,17 +18893,88 @@
               pxRect(c, ex + drawW - 2, ey - 3 - nBob, 2, 2, '#fde047');
             }
 
-            // Acid shred cue: tiny green droplet pips on top-right
-            if (mob.acidStacks > 0) {
-              for (var ap = 0; ap < Math.min(3, mob.acidStacks); ap++) {
-                pxRect(c, ex + drawW - 1 + ap * 2, ey + 1, 1, 2, '#4ade80');
+            // Cryo-Brittle sharp cyan fracture glints on chilled enemies
+            if ((mob.chillTimer || 0) > 0 && hasTalent('cryo-brittle')) {
+              var cbPh = Math.floor(anim.time * 10 + mob.id) % 3;
+              pxRect(c, ex + 1 + cbPh, ey + 2, 2, 1, '#e0f2fe');
+              pxRect(c, ex + drawW - 3 - (cbPh % 2), ey + Math.max(2, drawH - 5), 1, 2, '#7dd3fc');
+              pxRect(c, ex + Math.floor(drawW * 0.5), ey + 1, 1, 2, '#bae6fd');
+            }
+
+            // Extra Chunky Drool: tiny dripping lime slime pixels on droolCoated enemies
+            if ((mob.droolCoated || 0) > 0) {
+              var drPh = Math.floor(anim.time * 8 + mob.id) % 4;
+              pxRect(c, ex + 2, ey + drawH - 3 + (drPh % 2), 1, 2, '#84cc16');
+              pxRect(c, ex + drawW - 3, ey + drawH - 4 + ((drPh + 1) % 3), 1, 2, '#bef264');
+            }
+
+            // Barbed Bleed Quills: periodic tiny crimson pixel bleed droplets falling off the enemy
+            if ((mob.bleedTimer || 0) > 0) {
+              var blPh = Math.floor(anim.time * 10 + mob.id * 3) % 5;
+              if (blPh < 4) {
+                pxRect(c, ex + Math.floor(drawW * 0.35), ey + Math.floor(drawH * 0.45) + blPh, 1, 2, '#ef4444');
+                if (blPh >= 2) {
+                  pxRect(c, ex + Math.floor(drawW * 0.65), ey + Math.floor(drawH * 0.35) + (blPh - 1), 1, 1, '#f87171');
+                }
               }
             }
-            // Frozen ice crystal cue at base
+
+            // Magpie Tax Collectors: subtle tiny gold coin glint on Songbird-tagged enemies
+            if (mob.songbirdTagged && hasTalent('tax-collection')) {
+              var txPh = Math.floor(anim.time * 6 + mob.id) % 3;
+              var tcx = ex + drawW - 2;
+              var tcy = ey + 2;
+              pxRect(c, tcx - 1, tcy - 1, 4, 4, PAL.ink);
+              pxRect(c, tcx, tcy, 2, 2, txPh === 0 ? '#fef08a' : '#f5c94c');
+            }
+
+            // Flash-Freeze / Brain Freeze: encase enemy in a crisp translucent cyan pixel ice cube
             if (mob.freezeTimer > 0) {
-              var iceY = (mob.flying || isHopper) ? (ey + drawH - 2) : (BUF_GY - 2);
-              pxRect(c, ex - 1, iceY, drawW + 2, 2, '#e0f2fe');
-              pxRect(c, ex, iceY + 1, drawW, 1, '#38bdf8');
+              var icX = ex - 2;
+              var icY = ey - 2;
+              var icW = drawW + 4;
+              var icH = drawH + 3;
+              c.save();
+              c.globalAlpha = 0.42;
+              pxRect(c, icX + 1, icY + 1, icW - 2, icH - 2, '#38bdf8');
+              c.globalAlpha = 0.92;
+              // 1px #14161f outer outline + #bae6fd ice border
+              pxRect(c, icX, icY, icW, 1, PAL.ink);
+              pxRect(c, icX, icY + icH - 1, icW, 1, PAL.ink);
+              pxRect(c, icX, icY, 1, icH, PAL.ink);
+              pxRect(c, icX + icW - 1, icY, 1, icH, PAL.ink);
+              pxRect(c, icX + 1, icY + 1, icW - 2, 1, '#bae6fd');
+              pxRect(c, icX + 1, icY + icH - 2, icW - 2, 1, '#7dd3fc');
+              pxRect(c, icX + 1, icY + 1, 1, icH - 2, '#bae6fd');
+              pxRect(c, icX + icW - 2, icY + 1, 1, icH - 2, '#7dd3fc');
+              // Crisp white diagonal corner glare
+              pxRect(c, icX + 2, icY + 2, 2, 1, PAL.white);
+              pxRect(c, icX + 2, icY + 3, 1, 1, PAL.white);
+              c.restore();
+            }
+
+            // Amphibian Downpour: crisp pixel swamp vines / lime tendrils wrapping enemy's feet to the road
+            if ((mob.rootTimer || 0) > 0) {
+              var rtY = BUF_GY - 3;
+              pxRect(c, ex - 2, rtY + 1, drawW + 4, 3, PAL.ink);
+              pxRect(c, ex - 1, rtY + 2, drawW + 2, 1, '#4d7c0f');
+              pxRect(c, ex, rtY + 1, Math.max(3, drawW - 2), 1, '#84cc16');
+              pxRect(c, ex - 1, rtY - 1, 2, 3, '#a3e635');
+              pxRect(c, ex + drawW - 1, rtY - 2, 2, 3, '#bef264');
+              pxRect(c, ex + Math.floor(drawW * 0.5), rtY, 2, 2, '#84cc16');
+            }
+
+            // Mycelium Chain-Fuse (Spore-Primed): tiny pulsing red-spotted pixel mushroom cap on top of head!
+            if ((mob.sporePrimedTimer || 0) > 0) {
+              var spPulse = Math.floor(anim.time * 10 + mob.id) % 2;
+              var spX = ex + Math.floor(drawW * 0.5) - 3;
+              var spY = ey - 4 - spPulse;
+              pxRect(c, spX, spY, 7, 4, PAL.ink);
+              pxRect(c, spX + 1, spY + 1, 5, 2, spPulse ? '#ef4444' : '#dc2626');
+              pxRect(c, spX + 2, spY + 1, 1, 1, '#fef3c7');
+              pxRect(c, spX + 4, spY + 2, 1, 1, '#fef3c7');
+              pxRect(c, spX + 2, spY + 3, 3, 2, PAL.ink);
+              pxRect(c, spX + 3, spY + 3, 1, 1, '#fef3c7');
             }
 
             // Treasury: Buy the Enemy Army tiny 2x2 gold royal badge on every enemy
@@ -18644,6 +19025,33 @@
             if (pct > 0) {
               var barColor = isBoss ? PAL.goldMid : (mob.type === 'shielder' || mob.type === 'raccoon-tank' ? '#d4a359' : (mob.type === 'sapper' ? '#f97316' : (mob.type === 'brute' ? '#b68df5' : PAL.red)));
               pxRect(c, bx + 1, by + 1, Math.max(1, Math.round((bw - 2) * pct)), bh - 2, barColor);
+            }
+
+            // Acid-Shred bubbling lime armor-shred pips & Truffle-Crack broken-shield pip near HP bar
+            if (mob.acidStacks > 0) {
+              var acBub = Math.floor(anim.time * 8 + mob.id) % 2;
+              for (var ap = 0; ap < Math.min(3, mob.acidStacks); ap++) {
+                pxRect(c, bx + bw + 1 + ap * 2, by - acBub, 2, 3, PAL.ink);
+                pxRect(c, bx + bw + 1 + ap * 2, by + 1 - acBub, 1, 1, '#4ade80');
+              }
+            }
+            if ((mob.truffleCrackTimer || 0) > 0) {
+              var shX = bx - 5;
+              var shY = by - 1;
+              pxRect(c, shX, shY, 4, 4, PAL.ink);
+              pxRect(c, shX + 1, shY + 1, 2, 2, '#d4a359');
+              pxRect(c, shX + 2, shY + 1, 1, 2, '#ef4444');
+            }
+
+            // Sky-Watchers / Red Rubber Bullseye: pulsing gold/red pixel target crosshair floating above HP bar
+            if ((mob.markedTimer || 0) > 0) {
+              var mkPh = Math.floor(anim.time * 10 + mob.id) % 2;
+              var mkX = Math.round(wxToPx(mob.x));
+              var mkY = by - 5 - mkPh;
+              pxRect(c, mkX - 3, mkY, 7, 1, mkPh ? '#fde047' : '#ef4444');
+              pxRect(c, mkX, mkY - 3, 1, 7, mkPh ? '#fde047' : '#ef4444');
+              pxRect(c, mkX - 1, mkY - 1, 3, 3, PAL.ink);
+              pxRect(c, mkX, mkY, 1, 1, mkPh ? '#ef4444' : '#fde047');
             }
           });
         }
@@ -19214,14 +19622,29 @@
             }
           }
 
+          // Visible on-tower talent props & mutations (1px #14161f outlined, pad-anchored, never obscuring faces/rank pips)
+          drawTowerTalentProps(c, slot, tower, sx, sy, slotIdx);
+
           // Floating haste elixir / espresso-steam spark cue when buffed by Alchemist / Badger Barista
           if (tower.hasteTimer > 0) {
-            var hBob = Math.floor(anim.time * 8 + slotIdx) % 2;
-            var hSteam = Math.floor(anim.time * 5 + slotIdx) % 3;
+            var hPaused = isSimPaused();
+            var hBob = hPaused ? 0 : (Math.floor(anim.time * 8 + slotIdx) % 2);
+            var hSteam = hPaused ? 0 : (Math.floor(anim.time * 5 + slotIdx) % 3);
             pxRect(c, sx + 4, sy - 18 - hBob, 3, 3, PAL.ink);
             pxRect(c, sx + 5, sy - 17 - hBob, 1, 1, '#86efac');
             pxRect(c, sx + 5, sy - 19 - hBob, 1, 1, '#fde047');
             pxRect(c, sx + 4 + (hSteam % 2), sy - 21 - hSteam, 1, 1, '#fef3c7');
+            // Badger Barista T2A (Jittery Crit-Shots): jittery yellow caffeine sparks on buffed towers
+            if (tower.hasteJittery && !hPaused) {
+              var jPh = Math.floor(anim.time * 16 + slotIdx * 3) % 4;
+              var jx1 = sx - 7 + (jPh % 2) * 2;
+              var jy1 = sy - 14 - (jPh % 3) * 3;
+              var jx2 = sx + 7 - ((jPh + 1) % 2) * 2;
+              var jy2 = sy - 10 - ((jPh + 2) % 3) * 3;
+              pxRect(c, jx1, jy1, 2, 1, '#fde047');
+              pxRect(c, jx1, jy1 - 1, 1, 1, PAL.white);
+              pxRect(c, jx2, jy2, 1, 2, '#facc15');
+            }
           }
 
           // HOA President Gerald FINED! violation slip / paused cue on silenced towers
@@ -19256,6 +19679,281 @@
               pxRect(c, minPx, BUF_GY + 4, maxPx - minPx + 1, 1, PAL.goldMid);
               pxRect(c, minPx, BUF_GY + 3, 1, 3, PAL.goldLit);
               pxRect(c, maxPx, BUF_GY + 3, 1, 3, PAL.goldLit);
+            }
+          }
+        }
+
+        function drawTowerTalentProps(c, slot, tower, sx, sy, slotIdx) {
+          var isWall = slot.zone === 'wall';
+          var paused = isSimPaused();
+          var t = anim.time;
+          var ph2 = paused ? 0 : (Math.floor(t * 6 + slotIdx * 1.7) % 2);
+          var ph3 = paused ? 0 : (Math.floor(t * 5 + slotIdx * 1.3) % 3);
+          var ph4 = paused ? 0 : (Math.floor(t * 7 + slotIdx * 2.1) % 4);
+          var baseY = sy - (isWall ? 2 : 1);
+
+          if (tower.type === 'archer') {
+            var roofY = sy - (isWall ? 30 : 38);
+            // T1A: tiny steaming white espresso mug perched on the post/base
+            if (hasTalent('caffeinated-archers')) {
+              var mx = sx - 8;
+              var my = baseY - 5;
+              pxRect(c, mx, my, 5, 5, PAL.ink);
+              pxRect(c, mx + 1, my + 1, 3, 3, '#f8fafc');
+              pxRect(c, mx + 1, my + 1, 3, 1, '#92400e');
+              pxRect(c, mx + 4, my + 2, 1, 2, '#e2e8f0');
+              if (!paused) {
+                pxRect(c, mx + 1 + ph2, my - 2 - (ph3 % 2), 1, 2, '#fef3c7');
+              }
+            }
+            // T2A: mini red rubber plunger propped against the perch base
+            if (hasTalent('plunger-arrows')) {
+              var px0 = sx + 5;
+              var py0 = baseY - 6;
+              pxRect(c, px0, py0, 2, 4, PAL.ink);
+              pxRect(c, px0 + 1, py0, 1, 3, PAL.woodLit);
+              pxRect(c, px0 - 1, py0 + 3, 4, 3, PAL.ink);
+              pxRect(c, px0, py0 + 4, 2, 2, '#ef4444');
+              pxRect(c, px0, py0 + 4, 1, 1, '#fca5a5');
+            }
+            // T2B: tiny gleaming gold coin sack hanging from the perch peg
+            if (hasTalent('tax-collection')) {
+              var cx0 = sx - 7;
+              var cy0 = sy - (isWall ? 16 : 20);
+              pxRect(c, cx0 + 1, cy0 - 1, 2, 1, PAL.woodMid);
+              pxRect(c, cx0, cy0, 4, 5, PAL.ink);
+              pxRect(c, cx0 + 1, cy0 + 1, 2, 3, '#d97706');
+              pxRect(c, cx0 + 1, cy0 + 2, 2, 1, ph2 ? '#fef08a' : '#f5c94c');
+            }
+            // T1C: small brass spyglass/goggles glint near the roof
+            if (hasTalent('dive-bomber-flock')) {
+              var gx0 = sx + 4;
+              var gy0 = roofY + 6;
+              pxRect(c, gx0, gy0, 5, 3, PAL.ink);
+              pxRect(c, gx0 + 1, gy0 + 1, 3, 1, '#f59e0b');
+              pxRect(c, gx0 + 3, gy0 + 1, 1, 1, ph2 ? PAL.white : '#7dd3fc');
+            }
+            // T3A: golden feather crest above birdhouse
+            if (hasTalent('panic-volley')) {
+              pxRect(c, sx - 3, roofY - 4, 6, 4, PAL.ink);
+              pxRect(c, sx - 2, roofY - 3, 4, 2, '#f5c94c');
+              pxRect(c, sx - 1, roofY - 4, 2, 2, '#fef08a');
+            }
+            // T3B: drifting tiny gold pixel music notes above birdhouse
+            if (hasTalent('symphony-of-feathers')) {
+              var ny = roofY - 5 - ph3;
+              pxRect(c, sx + 3, ny, 3, 3, PAL.ink);
+              pxRect(c, sx + 4, ny + 1, 1, 1, '#fde047');
+              pxRect(c, sx + 5, ny - 3, 1, 4, '#fde047');
+              pxRect(c, sx + 6, ny - 3, 2, 1, '#fef08a');
+            }
+          } else if (tower.type === 'tar') {
+            // T1A: tiny bubbling lime drip-puddle right under the toad's log
+            if (hasTalent('chunky-gravy')) {
+              pxRect(c, sx - 9, sy, 18, 2, PAL.ink);
+              pxRect(c, sx - 8, sy, 16, 1, '#84cc16');
+              pxRect(c, sx - 5 + ph3 * 3, sy - 1, 2, 1, '#bef264');
+            }
+            // T2A: flickering pixel jalapeno/amber flame bobbing beside the toad
+            if (hasTalent('flaming-croutons')) {
+              var fx0 = sx + (isWall ? 7 : 10);
+              var fy0 = baseY - 6 - ph2;
+              pxRect(c, fx0 - 1, fy0 - 1, 4, 6, PAL.ink);
+              pxRect(c, fx0, fy0, 2, 4, '#f97316');
+              pxRect(c, fx0, fy0 + 1, 2, 2, '#fde047');
+              pxRect(c, fx0 + ph2, fy0 - 2, 1, 2, '#fb923c');
+            }
+            // T3B: tiny glowing raincloud droplets above the toad
+            if (hasTalent('ribbit-monsoon')) {
+              var ry0 = sy - (isWall ? 24 : 31);
+              pxRect(c, sx - 5, ry0, 10, 4, PAL.ink);
+              pxRect(c, sx - 4, ry0 + 1, 8, 2, '#64748b');
+              pxRect(c, sx - 3, ry0 + 1, 5, 1, '#cbd5e1');
+              pxRect(c, sx - 3, ry0 + 4 + ph3, 1, 2, '#bef264');
+              pxRect(c, sx + 1, ry0 + 5 + ((ph3 + 1) % 3), 1, 2, '#84cc16');
+            }
+          } else if (tower.type === 'mortar') {
+            // T1A: faint drifting purple-coral spore motes around the log barrel
+            if (hasTalent('extra-gunpowder')) {
+              var smY = sy - (isWall ? 16 : 22);
+              pxRect(c, sx - 8 + ph3, smY - ph2, 2, 2, '#c084fc');
+              pxRect(c, sx + 7 - ph2, smY - 3 - (ph3 % 2), 2, 2, '#fb7185');
+            }
+            // T1C / T2B: extra stacked red-spotted mini-shrooms beside the deer's feet
+            if (hasTalent('rapid-loader') || hasTalent('mortar-arc-barrage')) {
+              var shx = sx - (isWall ? 9 : 12);
+              var shy = baseY - 5;
+              pxRect(c, shx, shy, 5, 5, PAL.ink);
+              pxRect(c, shx + 1, shy + 1, 3, 2, '#dc2626');
+              pxRect(c, shx + 2, shy + 1, 1, 1, '#fef3c7');
+              pxRect(c, shx + 2, shy + 3, 1, 2, '#fef3c7');
+              if (hasTalent('mortar-arc-barrage')) {
+                pxRect(c, shx + 3, shy + 1, 4, 4, PAL.ink);
+                pxRect(c, shx + 4, shy + 2, 2, 1, '#ef4444');
+                pxRect(c, shx + 4, shy + 3, 2, 1, '#fef3c7');
+              }
+            }
+            // T3A: glowing golden-rimmed truffle bomb by the barrel
+            if (hasTalent('cluster-bombard')) {
+              var tbx = sx + (isWall ? 6 : 10);
+              var tby = baseY - 6;
+              pxRect(c, tbx, tby, 6, 6, PAL.ink);
+              pxRect(c, tbx + 1, tby + 1, 4, 4, '#92400e');
+              pxRect(c, tbx + 1, tby + 1, 4, 1, '#f5c94c');
+              pxRect(c, tbx + 2, tby - 1, 2, 1, ph2 ? '#fef08a' : '#f97316');
+            }
+            // T3B: 3 tiny glowing ring-mushrooms sprouting around the pad base
+            if (hasTalent('fairy-ring-artillery')) {
+              [-9, 0, 8].forEach(function (ox, idx) {
+                var fmx = sx + ox;
+                var fmy = baseY - 3;
+                pxRect(c, fmx - 1, fmy, 3, 3, PAL.ink);
+                pxRect(c, fmx, fmy, 1, 1, (ph2 === (idx % 2)) ? '#f0abfc' : '#fde047');
+                pxRect(c, fmx, fmy + 1, 1, 1, '#fef3c7');
+              });
+            }
+          } else if (tower.type === 'frost') {
+            // T1A: stacked snowboulders jutting out of the seal's snowbank
+            if (hasTalent('deep-chill')) {
+              var sbx = sx + (isWall ? 6 : 9);
+              var sby = baseY - 5;
+              pxRect(c, sbx, sby, 5, 5, PAL.ink);
+              pxRect(c, sbx + 1, sby + 1, 3, 3, '#e0f2fe');
+              pxRect(c, sbx + 1, sby + 1, 2, 1, PAL.white);
+              pxRect(c, sbx + 1, sby - 3, 4, 4, PAL.ink);
+              pxRect(c, sbx + 2, sby - 2, 2, 2, '#f8fafc');
+            }
+            // T1C: sharp cyan icicle spikes jutting out of snowbank
+            if (hasTalent('icicle-hail')) {
+              var icx = sx - (isWall ? 9 : 11);
+              var icy = baseY - 7;
+              pxRect(c, icx, icy, 4, 7, PAL.ink);
+              pxRect(c, icx + 1, icy + 1, 2, 5, '#38bdf8');
+              pxRect(c, icx + 1, icy + 1, 1, 3, '#e0f2fe');
+            }
+            // T2B / T1B: shimmering pale-cyan frost crystal floating behind the seal
+            if (hasTalent('flash-freeze') || hasTalent('cryo-brittle')) {
+              var crx = sx - (isWall ? 7 : 9);
+              var cry = sy - (isWall ? 18 : 24) - ph2;
+              pxRect(c, crx, cry, 4, 6, PAL.ink);
+              pxRect(c, crx + 1, cry + 1, 2, 4, '#7dd3fc');
+              pxRect(c, crx + 1, cry + 1, 1, 2, PAL.white);
+            }
+            // T3A: miniature orbiting frost shards
+            if (hasTalent('shatter-storm')) {
+              var shOx = ph4 === 0 ? -9 : (ph4 === 1 ? 0 : (ph4 === 2 ? 9 : 2));
+              var shOy = sy - (isWall ? 15 : 21) + (ph4 % 2 === 0 ? -1 : 1);
+              pxRect(c, sx + shOx - 1, shOy - 1, 3, 3, PAL.ink);
+              pxRect(c, sx + shOx, shOy, 1, 1, '#e0f2fe');
+            }
+            // T3B: tiny crisp snow-block bricks flanking the snowbank
+            if (hasTalent('glacier-barricade')) {
+              pxRect(c, sx - (isWall ? 10 : 12), baseY - 4, 5, 4, PAL.ink);
+              pxRect(c, sx - (isWall ? 9 : 11), baseY - 3, 3, 2, '#bae6fd');
+              pxRect(c, sx + (isWall ? 5 : 8), baseY - 4, 5, 4, PAL.ink);
+              pxRect(c, sx + (isWall ? 6 : 9), baseY - 3, 3, 2, '#e0f2fe');
+            }
+          } else if (tower.type === 'alchemist') {
+            // T1A: chunky silver thermos sitting on the booth counter
+            if (hasTalent('double-corked')) {
+              var thx = sx + (isWall ? 5 : 8);
+              var thy = baseY - 7;
+              pxRect(c, thx, thy, 4, 7, PAL.ink);
+              pxRect(c, thx + 1, thy + 1, 2, 5, '#cbd5e1');
+              pxRect(c, thx + 1, thy + 1, 2, 1, '#14161f');
+              pxRect(c, thx + 1, thy + 2, 1, 3, PAL.white);
+            }
+            // T1C: blue-rimmed iced-coffee cup on the counter
+            if (hasTalent('iced-coffee-tonic')) {
+              var iccx = sx - (isWall ? 8 : 11);
+              var iccy = baseY - 6;
+              pxRect(c, iccx, iccy, 4, 6, PAL.ink);
+              pxRect(c, iccx + 1, iccy + 1, 2, 4, '#78350f');
+              pxRect(c, iccx + 1, iccy + 1, 2, 1, '#38bdf8');
+              pxRect(c, iccx + 2, iccy - 2, 1, 3, '#7dd3fc');
+            }
+            // T2A: jittery yellow caffeine sparks beside the booth
+            if (hasTalent('liquid-courage') && !paused) {
+              pxRect(c, sx - 8 + ph2 * 2, sy - 16 - ph3, 2, 1, '#fde047');
+              pxRect(c, sx + 8 - ph2, sy - 14 - ((ph3 + 1) % 3), 1, 2, '#facc15');
+            }
+            // T2B: extra stacked to-go cups beside the booth
+            if (hasTalent('splash-brew')) {
+              var cpx = sx + (isWall ? 6 : 10);
+              var cpy = baseY - 6;
+              pxRect(c, cpx, cpy, 4, 6, PAL.ink);
+              pxRect(c, cpx + 1, cpy + 1, 2, 2, '#f8fafc');
+              pxRect(c, cpx + 1, cpy + 3, 2, 2, '#e2e8f0');
+              pxRect(c, cpx + 1, cpy + 1, 2, 1, '#86efac');
+            }
+            // T3A: gleaming twin-tap copper cold-brew keg beside the stand
+            if (hasTalent('philosophers-keg')) {
+              var kgx = sx - (isWall ? 10 : 13);
+              var kgy = baseY - 7;
+              pxRect(c, kgx, kgy, 6, 7, PAL.ink);
+              pxRect(c, kgx + 1, kgy + 1, 4, 5, '#b45309');
+              pxRect(c, kgx + 1, kgy + 2, 4, 1, '#f59e0b');
+              pxRect(c, kgx + 1, kgy + 4, 4, 1, '#f59e0b');
+              pxRect(c, kgx + 2, kgy - 2, 1, 2, '#fde047');
+              pxRect(c, kgx + 4, kgy - 2, 1, 2, '#fde047');
+            }
+            // T3B: warm golden cafe awning twinkle lights
+            if (hasTalent('espresso-overdrive')) {
+              var awY = sy - (isWall ? 20 : 27);
+              pxRect(c, sx - 7, awY, 15, 1, PAL.ink);
+              [-6, -2, 2, 6].forEach(function (lx, idx) {
+                var lit = ((ph2 + idx) % 2 === 0);
+                pxRect(c, sx + lx, awY + 1, 2, 2, lit ? '#fef08a' : '#f59e0b');
+              });
+            }
+          } else if (tower.type === 'ballista') {
+            // T1A: crimson-tipped quill quiver resting by the sniper post
+            if (hasTalent('barbed-tips')) {
+              var qvx = sx - (isWall ? 8 : 11);
+              var qvy = baseY - 7;
+              pxRect(c, qvx, qvy, 4, 7, PAL.ink);
+              pxRect(c, qvx + 1, qvy + 2, 2, 4, PAL.woodMid);
+              pxRect(c, qvx + 1, qvy, 1, 2, '#ef4444');
+              pxRect(c, qvx + 2, qvy + 1, 1, 1, '#fca5a5');
+            }
+            // T2B: heavy steel-banded bolts resting by the post
+            if (hasTalent('heavy-bolts')) {
+              var hbx = sx + (isWall ? 6 : 9);
+              var hby = baseY - 4;
+              pxRect(c, hbx, hby, 6, 4, PAL.ink);
+              pxRect(c, hbx + 1, hby + 1, 4, 2, '#94a3b8');
+              pxRect(c, hbx + 2, hby + 1, 1, 2, '#f8fafc');
+              pxRect(c, hbx + 4, hby + 1, 1, 2, '#e2e8f0');
+            }
+            // T1C: coiled bright-green thorny vine spool beside the porcupine
+            if (hasTalent('harpooning-tether')) {
+              var vnx = sx - (isWall ? 9 : 12);
+              var vny = baseY - 4;
+              pxRect(c, vnx, vny, 5, 4, PAL.ink);
+              pxRect(c, vnx + 1, vny + 1, 3, 2, '#22c55e');
+              pxRect(c, vnx + 2, vny + 1, 1, 1, '#bbf7d0');
+            }
+            // T2C: glinting crimson laser-lens dot on the scope
+            if (hasTalent('synergy-marksman-debuff')) {
+              var scx = sx + (isWall ? 5 : 8);
+              var scy = sy - (isWall ? 13 : 18);
+              pxRect(c, scx - 1, scy - 1, 3, 3, PAL.ink);
+              pxRect(c, scx, scy, 1, 1, ph2 ? '#ef4444' : '#fca5a5');
+            }
+            // T3A: gleaming golden rail-trim along the sniper rest
+            if (hasTalent('siege-skewer')) {
+              var rty = sy - (isWall ? 10 : 14);
+              pxRect(c, sx - 1, rty, 9, 2, PAL.ink);
+              pxRect(c, sx, rty, 7, 1, ph2 ? '#fef08a' : '#f5c94c');
+            }
+            // T3B: crossed mini-quill emblem on the pad
+            if (hasTalent('quill-storm-execute')) {
+              pxRect(c, sx + 4, sy - 3, 5, 4, PAL.ink);
+              pxRect(c, sx + 5, sy - 2, 1, 1, '#fde047');
+              pxRect(c, sx + 7, sy - 2, 1, 1, '#fde047');
+              pxRect(c, sx + 6, sy - 1, 1, 1, '#ef4444');
+              pxRect(c, sx + 5, sy, 1, 1, '#fde047');
+              pxRect(c, sx + 7, sy, 1, 1, '#fde047');
             }
           }
         }
@@ -19403,7 +20101,18 @@
               frameIdx = ru < 0.28 ? 4 : (ru < 0.56 ? 5 : (1 + (Math.floor(bird.t * 14) % 2))); // recoil -> return -> flap
             }
             var drawSize = bird.lvl >= 3 ? 13 : 12;
-            drawSongbirdFrame(c, atkEntry, SONGBIRD_SPRITE_META.birdAttackFrames, frameIdx, Math.round(wxToPx(bird.x)), Math.round(wyToPx(bird.y)), drawSize, bird.dir, bird.lvl);
+            var bpx = Math.round(wxToPx(bird.x));
+            var bpy = Math.round(wyToPx(bird.y));
+            if (bird.ghostColor) {
+              c.save();
+              c.globalAlpha = 0.72;
+              pxRect(c, bpx - 4, bpy - 2, 8, 4, bird.ghostColor);
+              pxRect(c, bpx - 2, bpy - 4, 4, 2, '#e0f2fe');
+              drawSongbirdFrame(c, atkEntry, SONGBIRD_SPRITE_META.birdAttackFrames, frameIdx, bpx, bpy, drawSize, bird.dir, bird.lvl);
+              c.restore();
+            } else {
+              drawSongbirdFrame(c, atkEntry, SONGBIRD_SPRITE_META.birdAttackFrames, frameIdx, bpx, bpy, drawSize, bird.dir, bird.lvl);
+            }
           }
         }
 
@@ -19445,12 +20154,16 @@
             var isCoffeePuddle = Boolean(zone.coffeePuddle);
             pxRect(pxCtx, zx - zr, BUF_GY + 1, zr * 2, 4, PAL.ink);
             if (isCoffeePuddle) {
+              // Extra-Large Thermos: espresso-brown & lime swirling crema puddle with rising steam
               pxRect(pxCtx, zx - zr + 1, BUF_GY + 2, zr * 2 - 2, 2, '#451a03');
               pxRect(pxCtx, zx - zr + 2, BUF_GY + 1, zr * 2 - 4, 1, '#92400e');
               var cfPh = Math.floor(anim.time * 7 + zx);
-              for (var cfx = -zr + 3; cfx <= zr - 4; cfx += 6) {
-                var cfPop = ((cfPh + cfx) % 3 === 0);
-                pxRect(pxCtx, zx + cfx, BUF_GY - (cfPop ? 2 : 0), 1, cfPop ? 2 : 1, cfPop ? '#fef3c7' : '#86efac');
+              for (var cfx = -zr + 3; cfx <= zr - 4; cfx += 5) {
+                var cfSwirl = ((cfPh + Math.abs(cfx)) % 3);
+                pxRect(pxCtx, zx + cfx, BUF_GY + 1 + (cfSwirl === 1 ? 1 : 0), 2, 1, cfSwirl === 0 ? '#d97706' : (cfSwirl === 1 ? '#86efac' : '#fef3c7'));
+                if (cfSwirl === 0) {
+                  pxRect(pxCtx, zx + cfx, BUF_GY - 2 - (cfPh % 2), 1, 2, '#fef3c7');
+                }
               }
             } else if (isSoapZone) {
               pxRect(pxCtx, zx - zr + 1, BUF_GY + 2, zr * 2 - 2, 2, '#38bdf8');
@@ -19493,9 +20206,13 @@
                 }
               }
             }
-            if (chunkyGravy) {
-              pxRect(pxCtx, zx - Math.floor(zr * 0.4), BUF_GY + 1, 2, 1, goldMoat ? PAL.white : PAL.goldMid);
-              pxRect(pxCtx, zx + Math.floor(zr * 0.3), BUF_GY + 2, 2, 1, goldMoat ? PAL.goldDark : PAL.woodMid);
+            if (chunkyGravy && !isCoffeePuddle && !isSoapZone && !isAisleSpill && !isGarlicButter) {
+              var cgPh = Math.floor(anim.time * 7 + zx);
+              for (var cgx = -zr + 4; cgx <= zr - 5; cgx += 7) {
+                var cgPop = ((cgPh + Math.abs(cgx)) % 3 === 0);
+                pxRect(pxCtx, zx + cgx - 1, BUF_GY - (cgPop ? 2 : 0), 4, cgPop ? 3 : 2, PAL.ink);
+                pxRect(pxCtx, zx + cgx, BUF_GY - (cgPop ? 1 : 0), 2, cgPop ? 2 : 1, goldMoat ? '#fef08a' : '#bef264');
+              }
             }
             if (!isSoapZone && !isAisleSpill && !isGarlicButter && !isCoffeePuddle && hasTalent('flaming-croutons')) {
               var embPh = Math.floor(anim.time * 10 + zx);
@@ -19556,6 +20273,19 @@
               pxRect(pxCtx, igx - 5, BUF_GY - 8, 10, 1, '#7dd3fc');
               pxRect(pxCtx, igx - 3, BUF_GY - 4, 6, 4, PAL.ink);
               pxRect(pxCtx, igx - 2, BUF_GY - 3, 4, 3, '#0c4a6e');
+              // Progressive melt cracks as igloo nears nova detonation
+              var igRatio = ig.remaining / Math.max(0.1, ig.maxLife);
+              if (igRatio < 0.6) {
+                pxRect(pxCtx, igx - 4, BUF_GY - 11, 1, 3, '#0284c7');
+                pxRect(pxCtx, igx - 3, BUF_GY - 9, 2, 1, '#0284c7');
+              }
+              if (igRatio < 0.3) {
+                pxRect(pxCtx, igx + 3, BUF_GY - 10, 1, 4, PAL.ink);
+                pxRect(pxCtx, igx + 2, BUF_GY - 7, 2, 1, PAL.ink);
+                if (Math.floor(anim.time * 16) % 2 === 0) {
+                  pxRect(pxCtx, igx - 6, BUF_GY - 12, 12, 1, PAL.white);
+                }
+              }
               pxCtx.restore();
             }
           }
@@ -19580,7 +20310,7 @@
             }
           }
 
-          // Quill Marksman / Plunger Harpoon pixel tether lines
+          // Quill Marksman / Plunger Harpoon bold pixel thorny vine tether lines
           if (combat.tetherLines && combat.tetherLines.length > 0) {
             for (var tlni = 0; tlni < combat.tetherLines.length; tlni++) {
               var tl = combat.tetherLines[tlni];
@@ -19588,16 +20318,20 @@
               var ty1 = Math.round(wyToPx(tl.y1));
               var tx2 = Math.round(wxToPx(tl.x2));
               var ty2 = Math.round(wyToPx(tl.y2));
-              var steps = Math.max(4, Math.min(24, Math.round(Math.hypot(tx2 - tx1, ty2 - ty1) / 3)));
-              var c1 = tl.color || '#4ade80';
-              var c2 = tl.color ? '#fca5a5' : '#16a34a';
+              var steps = Math.max(4, Math.min(26, Math.round(Math.hypot(tx2 - tx1, ty2 - ty1) / 3)));
+              var c1 = tl.color || '#22c55e';
+              var c2 = tl.color ? '#fca5a5' : '#86efac';
               pxCtx.save();
               pxCtx.globalAlpha = Math.min(1, tl.life / Math.max(0.05, tl.maxLife || 0.32));
               for (var ts2 = 0; ts2 <= steps; ts2++) {
                 var u = ts2 / steps;
                 var vx = Math.round(tx1 + (tx2 - tx1) * u);
                 var vy = Math.round(ty1 + (ty2 - ty1) * u + Math.sin(u * Math.PI) * 2);
+                pxRect(pxCtx, vx - 1, vy - 1, 4, 3, PAL.ink);
                 pxRect(pxCtx, vx, vy, 2, 1, (ts2 % 2 === 0) ? c1 : c2);
+                if (!tl.color && ts2 > 0 && ts2 < steps && ts2 % 3 === 0) {
+                  pxRect(pxCtx, vx, vy + ((ts2 % 2 === 0) ? -2 : 2), 1, 1, '#bef264');
+                }
               }
               pxCtx.restore();
             }
@@ -19637,6 +20371,22 @@
 
           drawFrontWall(pxCtx);
           drawTowerSlotsByZone(pxCtx, 'wall');
+          // Badger Barista T3B (Rush-Hour Frenzy): warm golden cafe shimmer across the tower row while Happy Hour is active
+          if (combat.happyHourRemaining > 0) {
+            var hhPh = Math.floor(anim.time * 12) % 6;
+            pxCtx.save();
+            pxCtx.globalAlpha = 0.24;
+            pxRect(pxCtx, wxToPx(CONFIG.world.wallX) - 4, BUF_GY - 26, wxToPx(540) - wxToPx(CONFIG.world.wallX) + 8, 26, '#f59e0b');
+            pxCtx.globalAlpha = 0.85;
+            for (var hhi = 0; hhi < CONFIG.towerSlots.length; hhi++) {
+              if (!state.towerSlots[hhi]) continue;
+              var hhsx = wxToPx(CONFIG.towerSlots[hhi].x);
+              var hhy = BUF_GY - 22 - ((hhPh + hhi) % 4) * 2;
+              pxRect(pxCtx, hhsx - 6 + ((hhPh + hhi * 2) % 12), hhy, 2, 2, '#fef08a');
+              pxRect(pxCtx, hhsx + 5 - ((hhPh + hhi) % 10), hhy + 5, 1, 1, '#fde047');
+            }
+            pxCtx.restore();
+          }
           drawHypeman(pxCtx);
           drawAmbientSongbirds(pxCtx);
           drawSwoopingSongbirds(pxCtx);
@@ -19955,7 +20705,18 @@
             } else if (proj.style === 'mortar') {
               var tsProjLvl = Math.min(4, Math.max(1, Math.floor(proj.towerLvl || 1)));
               var tsProjEntry = getLoadedToadstoolSpriteEntry('projectile', tsProjLvl);
-              if (proj.mutated50) {
+              if (proj.isBomblet) {
+                // Cluster Bombard: distinct tiny red-spotted pixel toadstool bomblet with 1px #14161f outline
+                pxRect(pxCtx, px - 3, py - 3, 7, 4, PAL.ink);
+                pxRect(pxCtx, px - 2, py - 2, 5, 2, '#ef4444');
+                pxRect(pxCtx, px - 1, py - 2, 1, 1, '#fef3c7');
+                pxRect(pxCtx, px + 1, py - 1, 1, 1, '#fef3c7');
+                pxRect(pxCtx, px - 2, py + 1, 5, 3, PAL.ink);
+                pxRect(pxCtx, px - 1, py + 1, 3, 2, '#fef3c7');
+                if (Math.floor(anim.time * 18 + px) % 2 === 0) {
+                  pxRect(pxCtx, px - dirX * 4, py - 1, 1, 1, '#fb923c');
+                }
+              } else if (proj.mutated50) {
                 // Rank 50+ Mutation: Giant flaming pixel bowling ball / golden truffle!
                 pxRect(pxCtx, px - 4, py - 4, 8, 8, PAL.ink);
                 pxRect(pxCtx, px - 3, py - 3, 6, 6, '#1e1b4b');
@@ -20023,10 +20784,18 @@
                 var spHalf = Math.floor(spSize * 0.5);
                 var pxi = Math.round(px);
                 var pyi = Math.round(py);
-                // Subtle golden glint/sparkle trail
+                // Subtle golden glint/sparkle trail (plus coffee-steam trail for caffeinated-archers & ghost aura for twin bird)
                 var gtX = Math.round(pxi - ux * 4);
                 var gtY = Math.round(pyi - uy * 4);
-                pxRect(pxCtx, gtX, gtY, 2, 1, '#fde047');
+                pxRect(pxCtx, gtX, gtY, 2, 1, proj.isTwinBird ? '#7dd3fc' : '#fde047');
+                if (proj.caffeinated) {
+                  pxRect(pxCtx, Math.round(pxi - ux * 5), Math.round(pyi - uy * 5) - 1, 2, 2, '#fef3c7');
+                  pxRect(pxCtx, Math.round(pxi - ux * 8), Math.round(pyi - uy * 8) - 2, 1, 1, '#d97706');
+                }
+                if (proj.isTwinBird) {
+                  pxRect(pxCtx, pxi - spHalf, pyi - 1, spSize, 2, '#7dd3fc');
+                  pxRect(pxCtx, pxi - 1, pyi - spHalf, 2, spSize, '#a3e635');
+                }
                 if (Math.floor(anim.time * 18 + pxi) % 2 === 0) {
                   pxRect(pxCtx, Math.round(pxi - ux * 6), Math.round(pyi - uy * 6) - 1, 1, 1, '#fef9c3');
                 }
@@ -20077,7 +20846,19 @@
             } else if (proj.style === 'bolt' || proj.style === 'spear') {
               var qmProjLvl = Math.min(4, Math.max(1, Math.floor(proj.towerLvl || 1)));
               var qmProjEntry = proj.style === 'bolt' ? getLoadedQuillMarksmanSpriteEntry('projectile', qmProjLvl) : null;
-              if (proj.isRailQuill && proj.style === 'bolt') {
+              if (proj.isMiniQuill && proj.style === 'bolt') {
+                // Crowned Executioner: spinning radial mini-quill
+                var mqf = Math.floor(anim.time * 24 + px) % 2;
+                if (mqf === 0) {
+                  pxRect(pxCtx, px - 3, py - 1, 7, 3, PAL.ink);
+                  pxRect(pxCtx, px - 2, py, 4, 1, '#fde047');
+                  pxRect(pxCtx, px + 2, py, 1, 1, '#ef4444');
+                } else {
+                  pxRect(pxCtx, px - 1, py - 3, 3, 7, PAL.ink);
+                  pxRect(pxCtx, px, py - 2, 1, 4, '#fde047');
+                  pxRect(pxCtx, px, py + 2, 1, 1, '#ef4444');
+                }
+              } else if (proj.isRailQuill && proj.style === 'bolt') {
                 // Blinding golden rail-quill beam streak
                 pxRect(pxCtx, Math.round(px - ux * 12), py - 1, 14, 3, PAL.ink);
                 pxRect(pxCtx, Math.round(px - ux * 11), py, 13, 1, '#fef08a');
@@ -20109,9 +20890,12 @@
                 var qpHalf = Math.floor(qpSize * 0.5);
                 var qpxi = Math.round(px);
                 var qpyi = Math.round(py);
-                // Faint royal-blue / cream speed streak trailing behind the piercing quill (gleaming gold if Combo Kebabs active)
-                pxRect(pxCtx, Math.round(qpxi - ux * 6), Math.round(qpyi - uy * 6), 2, 1, (proj.perPierceBonus && proj.piercedCount > 0) ? '#fde047' : '#5b9ef0');
-                pxRect(pxCtx, Math.round(qpxi - ux * 9), Math.round(qpyi - uy * 9), 1, 1, (proj.perPierceBonus && proj.piercedCount > 0) ? PAL.white : '#fef3c7');
+                // Progressive heat-color/trail brightening per pierce for Combo Kebabs (silver -> gold -> fiery orange-white)
+                var pHeat = proj.perPierceBonus ? (proj.piercedCount || 0) : 0;
+                var trailC1 = pHeat >= 2 ? '#f97316' : (pHeat >= 1 ? '#fde047' : '#5b9ef0');
+                var trailC2 = pHeat >= 2 ? '#fef9c3' : (pHeat >= 1 ? PAL.white : '#fef3c7');
+                pxRect(pxCtx, Math.round(qpxi - ux * 6), Math.round(qpyi - uy * 6), pHeat >= 2 ? 4 : 2, pHeat >= 2 ? 2 : 1, trailC1);
+                pxRect(pxCtx, Math.round(qpxi - ux * 9), Math.round(qpyi - uy * 9), pHeat >= 1 ? 2 : 1, 1, trailC2);
                 pxCtx.save();
                 pxCtx.imageSmoothingEnabled = false;
                 if (proj.vx < 0) {
@@ -20122,6 +20906,16 @@
                   pxCtx.drawImage(qmProjEntry.img, qpFrame * qpw, 0, qpw, qph, qpxi - qpHalf, qpyi - qpHalf, qpSize, qpSize);
                 }
                 pxCtx.restore();
+                // Barbed Bleed Quills: crimson-barbed tip accent
+                if ((proj.bleedDps || 0) > 0) {
+                  pxRect(pxCtx, Math.round(qpxi + ux * 4), Math.round(qpyi + uy * 4) - 1, 3, 3, PAL.ink);
+                  pxRect(pxCtx, Math.round(qpxi + ux * 5), Math.round(qpyi + uy * 5), 2, 1, '#ef4444');
+                }
+                // Heavy Bolts: steel-banded jumbo collar
+                if (proj.isHeavyBolt) {
+                  pxRect(pxCtx, qpxi - 1, qpyi - 2, 3, 5, PAL.ink);
+                  pxRect(pxCtx, qpxi, qpyi - 1, 1, 3, '#cbd5e1');
+                }
               } else if (proj.style === 'bolt') {
                 // Procedural fallback: Crisp directional cream/royal-blue/gold quill with 1px #14161f outline
                 var qTipX = Math.round(px + ux * 3);
@@ -20157,19 +20951,25 @@
               var ssProjLvl = Math.min(4, Math.max(1, Math.floor(proj.towerLvl || 1)));
               var ssProjEntry = proj.style === 'frost' ? getLoadedSealSentrySpriteEntry('projectile', ssProjLvl) : null;
               if (proj.rollingBoulder && proj.style === 'frost') {
-                // Rolling Snowboulder: grows visually as it rolls along the road!
+                // Rolling Snowboulder: grows visually as it rolls along the road with trailing snow puffs!
                 var growR = Math.min(6, 3 + Math.floor((proj.rollDist || 0) / 55));
                 pxRect(pxCtx, px - growR - 1, py - growR - 1, growR * 2 + 2, growR * 2 + 2, PAL.ink);
                 pxRect(pxCtx, px - growR, py - growR, growR * 2, growR * 2, '#e0f2fe');
                 pxRect(pxCtx, px - growR + 1, py - growR, Math.max(2, growR), Math.max(2, growR - 1), PAL.white);
                 var spOff = Math.floor(proj.spin || 0) % 2;
                 pxRect(pxCtx, px + (spOff ? 1 : -2), py + (spOff ? -1 : 1), 2, 1, '#38bdf8');
+                // Trailing snow puffs behind the rolling boulder
+                pxRect(pxCtx, px - dirX * (growR + 3), py + growR - 2, 3, 2, '#e0f2fe');
+                pxRect(pxCtx, px - dirX * (growR + 6), py + growR - 3 - spOff, 2, 2, '#bae6fd');
               } else if (proj.isIcicle && proj.style === 'frost') {
-                // Sharp arcing cyan icicle
-                pxRect(pxCtx, px - 2, py - 3, 5, 6, PAL.ink);
-                pxRect(pxCtx, px - 1, py - 2, 3, 3, '#7dd3fc');
+                // Sharp angled translucent cyan icicle
+                pxCtx.save();
+                pxCtx.globalAlpha = 0.92;
+                pxRect(pxCtx, px - 2, py - 4, 5, 7, PAL.ink);
+                pxRect(pxCtx, px - 1, py - 3, 3, 4, '#38bdf8');
+                pxRect(pxCtx, px - 1, py - 3, 1, 3, PAL.white);
                 pxRect(pxCtx, px, py + 1, 1, 2, '#e0f2fe');
-                pxRect(pxCtx, px - 1, py - 2, 1, 2, PAL.white);
+                pxCtx.restore();
               } else if (proj.mutated50 && proj.style === 'frost') {
                 // Rank 50+ Mutation: Tumbling miniature pixel refrigerator!
                 var frF = Math.floor(proj.spin || 0) % 2;
@@ -20637,28 +21437,6 @@
             }
           }
 
-          // Enemy talent status overlays (MARKED! reticle, Spore-Primed glint, Muck Root vines)
-          for (var esi = 0; esi < state.enemies.length; esi++) {
-            var em = state.enemies[esi];
-            var ex = wxToPx(em.x);
-            var ey = wyToPx(em.y - em.radius * 2);
-            if ((em.markedTimer || 0) > 0) {
-              pxRect(pxCtx, ex - 3, ey - 8, 7, 1, '#fde047');
-              pxRect(pxCtx, ex, ey - 11, 1, 7, '#fde047');
-              pxRect(pxCtx, ex - 1, ey - 9, 3, 3, PAL.ink);
-              pxRect(pxCtx, ex, ey - 8, 1, 1, '#ef4444');
-            }
-            if ((em.sporePrimedTimer || 0) > 0) {
-              var spB = Math.floor(anim.time * 12 + esi) % 2;
-              pxRect(pxCtx, ex + 3, ey + 2, 2, 2, spB ? '#e879f9' : '#a855f7');
-            }
-            if ((em.rootTimer || 0) > 0) {
-              pxRect(pxCtx, ex - 4, BUF_GY - 1, 8, 2, PAL.ink);
-              pxRect(pxCtx, ex - 3, BUF_GY - 1, 6, 1, '#84cc16');
-              pxRect(pxCtx, ex - 1, BUF_GY - 3, 2, 2, '#bef264');
-            }
-          }
-
           // Secret P4 Weapon: Thick vertical glowing golden Orbital Toast Satellite beams
           if (prestigeFx.toastBeams.length > 0) {
             for (var tbi = 0; tbi < prestigeFx.toastBeams.length; tbi++) {
@@ -20908,6 +21686,126 @@
           ctx.imageSmoothingEnabled = false;
           drawCameos(ctx);
           drawEnemies(ctx);
+          // Render transient tower talent VFX unclipped in pixel-buffer space
+          if (combat.talentFx && combat.talentFx.length > 0) {
+            for (var tfxIdx = 0; tfxIdx < combat.talentFx.length; tfxIdx++) {
+              var fx = combat.talentFx[tfxIdx];
+              var fxFrac = clamp(fx.life / Math.max(0.01, fx.maxLife || 0.3), 0, 1, 0);
+              var fxProg = 1 - fxFrac;
+              ctx.save();
+              ctx.globalAlpha = Math.min(1, fxFrac * 1.5);
+              if (fx.kind === 'ring') {
+                var rcx = Math.round(wxToPx(fx.x));
+                var rcy = Math.round(wyToPx(fx.y));
+                var radPx = Math.max(4, Math.round((fx.maxR || 40) * WORLD_TO_PX * (0.25 + 0.75 * fxProg)));
+                var pts = fx.style === 'starburst' || fx.style === 'execute' ? 8 : 12;
+                for (var rp = 0; rp < pts; rp++) {
+                  var rang = (rp / pts) * Math.PI * 2 + (fx.style === 'wind' ? fxProg * 2.4 : 0);
+                  var rpx = Math.round(rcx + Math.cos(rang) * radPx);
+                  var rpy = Math.round(rcy + Math.sin(rang) * Math.round(radPx * (fx.style === 'dust' ? 0.32 : 0.58)));
+                  if (fx.style === 'starburst' || fx.style === 'execute') {
+                    pxRect(ctx, rpx - 1, rpy - 1, 3, 3, PAL.ink);
+                    pxRect(ctx, rpx, rpy, 2, 2, rp % 2 === 0 ? fx.color : (fx.color2 || PAL.white));
+                  } else {
+                    pxRect(ctx, rpx, rpy, 2, 2, rp % 2 === 0 ? fx.color : (fx.color2 || fx.color));
+                  }
+                }
+                if (fx.style === 'concussive') {
+                  // Shattered music notes flying off concussive blast
+                  pxRect(ctx, rcx - radPx, rcy - 6 - Math.round(fxProg * 6), 2, 2, '#fde047');
+                  pxRect(ctx, rcx + radPx - 2, rcy - 5 - Math.round(fxProg * 5), 2, 2, '#e879f9');
+                }
+              } else if (fx.kind === 'arc') {
+                var ax1 = Math.round(wxToPx(fx.x1));
+                var ay1 = Math.round(wyToPx(fx.y1));
+                var ax2 = Math.round(wxToPx(fx.x2));
+                var ay2 = Math.round(wyToPx(fx.y2));
+                var arcPxH = Math.round((fx.arcH || 20) * WORLD_TO_PX);
+                if (fx.item === 'dash') {
+                  var dSteps = 7;
+                  for (var ds = 0; ds <= dSteps; ds++) {
+                    if (ds % 2 === 1) continue;
+                    var du = ds / dSteps;
+                    var dxp = Math.round(ax1 + (ax2 - ax1) * du);
+                    var dyp = Math.round(ay1 + (ay2 - ay1) * du - Math.sin(du * Math.PI) * arcPxH);
+                    pxRect(ctx, dxp, dyp, 2, 1, fx.color || '#fde047');
+                  }
+                } else {
+                  var pu = clamp(fxProg, 0, 1, 0);
+                  var curX = Math.round(ax1 + (ax2 - ax1) * pu);
+                  var curY = Math.round(ay1 + (ay2 - ay1) * pu - Math.sin(pu * Math.PI) * arcPxH);
+                  if (fx.item === 'coin') {
+                    pxRect(ctx, curX - 2, curY - 2, 4, 4, PAL.ink);
+                    pxRect(ctx, curX - 1, curY - 1, 2, 2, '#f5c94c');
+                    pxRect(ctx, curX - 1, curY - 1, 1, 1, '#fef08a');
+                  } else if (fx.item === 'mug' || fx.item === 'cortado') {
+                    pxRect(ctx, curX - 2, curY - 2, 5, 5, PAL.ink);
+                    pxRect(ctx, curX - 1, curY - 1, 3, 3, '#f8fafc');
+                    pxRect(ctx, curX - 1, curY - 1, 3, 1, fx.item === 'cortado' ? '#f59e0b' : '#78350f');
+                    pxRect(ctx, curX, curY - 4, 1, 2, '#fef3c7');
+                  }
+                }
+              } else if (fx.kind === 'line') {
+                var lx1 = Math.round(wxToPx(fx.x1));
+                var ly1 = Math.round(wyToPx(fx.y1));
+                var lx2 = Math.round(wxToPx(fx.x2));
+                var ly2 = Math.round(wyToPx(fx.y2));
+                if (fx.kind2 === 'rail') {
+                  var rw = Math.max(8, lx2 - lx1);
+                  pxRect(ctx, lx1, ly1 - 2, rw, 5, PAL.ink);
+                  pxRect(ctx, lx1, ly1 - 1, rw, 3, fx.color || '#f5c94c');
+                  pxRect(ctx, lx1, ly1, rw, 1, fx.color2 || '#fef9c3');
+                  // Supersonic golden rings along the rail beam
+                  for (var rrx = lx1 + 14; rrx < lx2 - 6; rrx += 26) {
+                    pxRect(ctx, rrx, ly1 - 4, 2, 9, '#fde047');
+                  }
+                } else {
+                  // Brief red-gold sniper laser sightline
+                  var lSteps = Math.max(4, Math.min(36, Math.round(Math.hypot(lx2 - lx1, ly2 - ly1) / 3)));
+                  for (var ls = 0; ls <= lSteps; ls++) {
+                    var lu = ls / lSteps;
+                    pxRect(ctx, Math.round(lx1 + (lx2 - lx1) * lu), Math.round(ly1 + (ly2 - ly1) * lu), 2, 1, ls % 3 === 0 ? (fx.color2 || '#fde047') : (fx.color || '#ef4444'));
+                  }
+                }
+              } else if (fx.kind === 'fan') {
+                var fanX = Math.round(wxToPx(fx.x));
+                var fanY = Math.round(wyToPx(fx.y));
+                var fDir = fx.dir || 1;
+                var fRad = Math.round(10 + fxProg * 20);
+                for (var fa = -3; fa <= 3; fa++) {
+                  var fAng = fa * 0.24;
+                  var fpx = Math.round(fanX + fDir * Math.cos(fAng) * fRad);
+                  var fpy = Math.round(fanY + Math.sin(fAng) * fRad);
+                  pxRect(ctx, fpx - 1, fpy - 1, 3, 2, PAL.ink);
+                  pxRect(ctx, fpx, fpy, 2, 1, fa % 2 === 0 ? '#fde047' : '#fef08a');
+                }
+              } else if (fx.kind === 'burpCloud') {
+                var bcx = Math.round(wxToPx(fx.x));
+                var bcy = Math.round(wyToPx(fx.y)) - Math.round(fxProg * 8);
+                var bcr = Math.round((fx.r || 22) * WORLD_TO_PX * (0.6 + 0.5 * fxProg));
+                pxRect(ctx, bcx - bcr, bcy - 4, bcr * 2, 8, '#4d7c0f');
+                pxRect(ctx, bcx - Math.floor(bcr * 0.7), bcy - 6, Math.floor(bcr * 1.4), 5, '#78350f');
+                pxRect(ctx, bcx - 3, bcy - 3, 2, 2, '#bef264');
+                pxRect(ctx, bcx + 2, bcy - 5, 2, 2, '#a3e635');
+              } else if (fx.kind === 'iceSplash') {
+                var isx = Math.round(wxToPx(fx.x));
+                var isy = Math.round(wyToPx(fx.y)) - Math.round(fxProg * 6);
+                [-5, 0, 5].forEach(function (ox, idx) {
+                  var cyo = isy + (idx === 1 ? -3 : 1);
+                  pxRect(ctx, isx + ox - 1, cyo - 1, 4, 4, PAL.ink);
+                  pxRect(ctx, isx + ox, cyo, 2, 2, '#bae6fd');
+                  pxRect(ctx, isx + ox, cyo, 1, 1, PAL.white);
+                });
+              } else if (fx.kind === 'reboundFlash') {
+                var rfx = Math.round(wxToPx(fx.x));
+                var rfy = Math.round(wyToPx(fx.y));
+                pxRect(ctx, rfx - 4, rfy - 3, 4, 7, PAL.ink);
+                pxRect(ctx, rfx - 3, rfy - 2, 2, 5, '#7dd3fc');
+                pxRect(ctx, rfx - 1, rfy - 1, 2, 3, PAL.white);
+              }
+              ctx.restore();
+            }
+          }
           // Draw Royal Rake tornadoes & leaf-blower cyclones unclipped in pixel-buffer space
           if (combat.rakeTornadoes && combat.rakeTornadoes.length > 0) {
             for (var rti = 0; rti < combat.rakeTornadoes.length; rti++) {
@@ -23683,7 +24581,6 @@
             if (effStats.pierce > 0) addStatPill('Pierce ' + effStats.pierce, false);
             if (effStats.bounceCount > 0) addStatPill('Bounce ' + effStats.bounceCount, false);
             if (effStats.critChance > 0) addStatPill('Crit ' + (effStats.critChance * 100).toFixed(1).replace(/\.0$/, '') + '%', false);
-            if (effStats.stunChance > 0) addStatPill('Stun ' + Math.round(effStats.stunChance * 100) + '%', false);
           }
           showcase.appendChild(scStats);
 
@@ -25722,7 +26619,6 @@
           var waveLabel = 'Wave ' + state.wave + ' \u2014 ' + arch.name + (state.wave > CONFIG.campaignWaves ? ' \u221e' : '');
           el.statWave.textContent = waveLabel;
           el.statWave.title = arch.name + (state.farmingMode ? ' (Farming)' : '') + (state.wave > CONFIG.campaignWaves ? ' \u00b7 Endless Mode' : ' \u00b7 Campaign');
-          if (el.statFarm) el.statFarm.hidden = true;
           syncFarmingOverlay();
           el.statGold.textContent = formatGold(state.gold);
           el.shopGold.textContent = formatGold(state.gold);
