@@ -3125,120 +3125,96 @@
         background: rgba(245, 201, 76, 0.32);
       }
 
-      .ptk-mastery-strip {
+      .ptk-royal-rank-bar {
         margin-top: 8px;
         padding: 8px 10px;
         border-radius: 10px;
-        border: 1px solid #26314a;
-        background: rgba(11, 16, 30, 0.72);
-        display: flex;
-        flex-direction: column;
-        gap: 6px;
-      }
-      .ptk-mastery-strip.is-locked {
-        opacity: 0.72;
-        border-style: dashed;
-        border-color: #334155;
-        flex-direction: row;
-        align-items: center;
-        justify-content: center;
-        padding: 9px 12px;
-        font-size: 10.5px;
-        color: #93a2b3;
-        text-align: center;
-      }
-      .ptk-mastery-head {
+        border: 1px solid #2b3854;
+        background: rgba(11, 16, 30, 0.78);
         display: flex;
         align-items: center;
         justify-content: space-between;
-        gap: 8px;
+        gap: 10px;
         flex-wrap: wrap;
       }
-      .ptk-mastery-title {
-        font-size: 10.5px;
-        font-weight: 700;
-        color: #f5c94c;
-        letter-spacing: 0.03em;
-        text-transform: uppercase;
+      .ptk-royal-rank-left {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        flex-wrap: wrap;
+        min-width: 0;
+        flex: 1 1 220px;
       }
-      .ptk-mastery-auto-btn {
+      .ptk-royal-rank-badge {
+        display: inline-flex;
+        align-items: center;
+        padding: 3px 8px;
+        border-radius: 999px;
+        border: 1px solid #a67f5a;
+        font-family: var(--font-mono);
+        font-size: 10px;
+        font-weight: 800;
+        letter-spacing: 0.04em;
+        white-space: nowrap;
+        flex: 0 0 auto;
+      }
+      .ptk-royal-rank-stats {
+        font-family: var(--font-mono);
+        font-size: 10px;
+        color: #cbd5e1;
+        line-height: 1.3;
+        min-width: 0;
+      }
+      .ptk-royal-rank-actions {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        flex: 0 0 auto;
+      }
+      .ptk-royal-rank-buy-btn {
+        appearance: none;
+        height: 30px;
+        padding: 0 11px;
+        border-radius: 8px;
+        border: 1px solid rgba(245, 201, 76, 0.78);
+        background: linear-gradient(180deg, #f5c94c 0%, #d49b27 100%);
+        color: #1a1203;
+        font-family: var(--font-mono);
+        font-size: 10.5px;
+        font-weight: 800;
+        cursor: pointer;
+        white-space: nowrap;
+        transition: filter 120ms ease, transform 80ms ease;
+      }
+      .ptk-royal-rank-buy-btn:hover:not(:disabled) {
+        filter: brightness(1.07);
+      }
+      .ptk-royal-rank-buy-btn:active:not(:disabled) {
+        transform: translateY(1px);
+      }
+      .ptk-royal-rank-buy-btn:disabled {
+        border-color: #2f3b52;
+        background: #172035;
+        color: #7c8aa1;
+        cursor: default;
+        filter: none;
+      }
+      .ptk-royal-rank-auto-btn {
+        height: 30px;
         border: 1px solid #334155;
         background: #141c31;
         color: #93a2b3;
         border-radius: 999px;
-        padding: 2px 8px;
-        font-size: 9.5px;
-        font-weight: 700;
-        cursor: pointer;
-      }
-      .ptk-mastery-auto-btn.is-on {
-        border-color: rgba(245, 201, 76, 0.65);
-        background: rgba(245, 201, 76, 0.18);
-        color: #fef08a;
-      }
-      .ptk-mastery-grid {
-        display: grid;
-        grid-template-columns: repeat(4, minmax(0, 1fr));
-        gap: 6px;
-      }
-      @media (max-width: 640px) {
-        .ptk-mastery-grid {
-          grid-template-columns: repeat(2, minmax(0, 1fr));
-        }
-      }
-      .ptk-mastery-pill {
-        display: flex;
-        flex-direction: column;
-        gap: 3px;
-        padding: 6px 7px;
-        border-radius: 8px;
-        border: 1px solid #283450;
-        background: #11182c;
-        color: var(--text);
-        text-align: left;
-        cursor: pointer;
-        transition: border-color 120ms ease, background 120ms ease;
-      }
-      .ptk-mastery-pill.is-affordable {
-        border-color: rgba(245, 201, 76, 0.72);
-        background: rgba(245, 201, 76, 0.09);
-      }
-      .ptk-mastery-pill:disabled {
-        opacity: 0.56;
-        cursor: default;
-      }
-      .ptk-mastery-pill-top {
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        gap: 4px;
-      }
-      .ptk-mastery-pill-name {
+        padding: 0 10px;
         font-size: 10px;
         font-weight: 700;
-        color: var(--text);
+        cursor: pointer;
         white-space: nowrap;
-        overflow: hidden;
-        text-overflow: ellipsis;
       }
-      .ptk-mastery-pill-rank {
-        font-family: var(--font-mono);
-        font-size: 9.5px;
-        font-weight: 700;
-        color: #f5c94c;
-        flex: 0 0 auto;
-      }
-      .ptk-mastery-pill-bonus {
-        font-family: var(--font-mono);
-        font-size: 9px;
-        color: #93a2b3;
-      }
-      .ptk-mastery-pill-cost {
-        font-family: var(--font-mono);
-        font-size: 9.5px;
-        font-weight: 700;
-        color: #fde68a;
-        margin-top: 1px;
+      .ptk-royal-rank-auto-btn.is-on {
+        border-color: rgba(245, 201, 76, 0.72);
+        background: rgba(245, 201, 76, 0.18);
+        color: #fef08a;
       }
 
       .ptk-talent-lock-banner {
@@ -5081,7 +5057,7 @@
               </div>
               <div class="ptk-options-row">
                 <span class="ptk-options-label">AFK Auto-Buy</span>
-                <button type="button" id="btn-autobuy" class="ptk-btn" aria-pressed="false" title="Automatically buy +1 rank of the cheapest pinned Tower, King Mastery, or Wall every 0.5s">Auto-Buy: OFF</button>
+                <button type="button" id="btn-autobuy" class="ptk-btn" aria-pressed="false" title="Automatically buy +1 rank of the cheapest pinned Tower, Royal Rank, or Wall every 0.5s">Auto-Buy: OFF</button>
               </div>
               <div class="ptk-options-note">Farming Mode loops the safe wave even when Auto-next is ON. When Auto-farm is ON, breaches skip the defeat popup and enter Farming Mode automatically. Pin items with ★ Auto in the Shop for AFK Auto-Buy.</div>
             </div>
@@ -6460,56 +6436,29 @@
             'orbital-toast': 'Orbital Toast',
             'destiny-cart': 'Destiny Cart'
           },
-          kingMastery: [
-            {
-              key: 'dmg',
-              id: 'mastery-dmg',
-              name: 'Sharpened Honk',
-              shortStat: '1.11x DMG/R',
-              cost: 450,
-              costGrowth: 1.24,
-              maxRank: 999,
-              global: false,
-              flavor: 'Honed daily on the royal whetstone and sheer audacity.',
-              effect: 'Multiplicative 1.11^rank King Damage for this weapon.'
-            },
-            {
-              key: 'spd',
-              id: 'mastery-spd',
-              name: 'Frantic Flapping',
-              shortStat: '+8% Spd/R',
-              cost: 400,
-              costGrowth: 1.24,
-              maxRank: 999,
-              global: false,
-              flavor: 'Cardio fuelled entirely by stolen park breadcrumbs.',
-              effect: '+8% Attack Speed per rank (cooldown cap overflows into DMG).'
-            },
-            {
-              key: 'crit',
-              id: 'mastery-crit',
-              name: 'Crumb Crits',
-              shortStat: '+8% Crit/R',
-              cost: 650,
-              costGrowth: 1.24,
-              maxRank: 999,
-              global: false,
-              flavor: 'Aimed straight for the shins and dignity.',
-              effect: '+8% Crit Chance/rank (1.75x); past R12 unlocks Super Crits & +0.20x Crit DMG/rank.'
-            },
-            {
-              key: 'gold',
-              id: 'mastery-gold',
-              name: 'Bread Fund',
-              shortStat: '1.09x Gold/R',
-              cost: 850,
-              costGrowth: 1.28,
-              maxRank: 999,
-              global: true,
-              flavor: 'Every defeated invader contributes to the royal bakery.',
-              effect: 'Global 1.09^rank gold boost on all enemy kills and offline earnings (shared across all weapons).'
-            }
-          ],
+          kingRanking: {
+            baseCost: 160,
+            costGrowth: 1.17,
+            powerGrowth: 1.09,
+            milestoneEvery: 10,
+            milestoneMult: 1.60,
+            atkSpdPerRank: 0.015,
+            critPerRank: 0.005,
+            goldPerMilestone: 0.06
+          },
+          kingWeaponTierCosts: {
+            'butter-knife':          { t1: [1500, 1800, 2100],                t2: [24000, 28000, 32000],                t3: [450000, 550000] },
+            'honk-megaphone':        { t1: [2400, 2800, 3200],                t2: [36000, 42000, 48000],                t3: [650000, 780000] },
+            'bread-slingshot':       { t1: [8000, 9500, 11000],               t2: [110000, 130000, 150000],             t3: [1800000, 2200000] },
+            'chaos-bell':            { t1: [40000, 48000, 56000],             t2: [520000, 620000, 720000],             t3: [8500000, 10500000] },
+            'baguette-launcher':     { t1: [220000, 260000, 300000],          t2: [2800000, 3300000, 3800000],          t3: [42000000, 52000000] },
+            'plunger-crossbow':      { t1: [1200000, 1500000, 1800000],       t2: [16000000, 19000000, 22000000],       t3: [240000000, 300000000] },
+            'rubber-duck-trebuchet': { t1: [8000000, 9500000, 11000000],      t2: [105000000, 125000000, 145000000],    t3: [1600000000, 2000000000] },
+            'royal-rake':            { t1: [58000000, 70000000, 82000000],    t2: [750000000, 900000000, 1050000000],   t3: [11000000000, 14000000000] },
+            'yeet-a-goose':          { t1: [320000000, 380000000, 450000000], t2: [4200000000, 5000000000, 5800000000], t3: [65000000000, 80000000000] },
+            'orbital-toast':         { t1: [3200000000, 3800000000, 4500000000], t2: [42000000000, 50000000000, 58000000000], t3: [650000000000, 800000000000] },
+            'destiny-cart':          { t1: [32000000000, 38000000000, 45000000000], t2: [420000000000, 500000000000, 580000000000], t3: [6500000000000, 8000000000000] }
+          },
           kingWeaponTalents: {
             'butter-knife': [
               {
@@ -6519,7 +6468,7 @@
                 tier: 1,
                 code: 'SPR',
                 name: 'Double-Sided Spread',
-                cost: 180,
+                cost: 1500,
                 maxRank: 1,
                 flavor: 'Why butter one side when you can menace both?',
                 effect: 'Throws 2 butter knives in a tight V-fan (SPREAD!) at 70% DMG each.'
@@ -6531,7 +6480,7 @@
                 tier: 1,
                 code: 'CLD',
                 name: 'Cold Fridge Butter',
-                cost: 180,
+                cost: 1800,
                 maxRank: 1,
                 flavor: 'Straight from the back shelf. Tears toast and shins alike.',
                 effect: '+45% DMG, slows hit foes 25% for 2.5s, and knocks non-bosses back (SLIP!).'
@@ -6543,7 +6492,7 @@
                 tier: 2,
                 code: 'BMR',
                 name: 'Toast Boomerang',
-                cost: 650,
+                cost: 24000,
                 maxRank: 1,
                 flavor: 'Good cutlery always returns to the monarch.',
                 effect: 'Knives pause mid-lane and spin back toward the Keep, slicing foes a 2nd time for 80% DMG (SWISH!).'
@@ -6555,7 +6504,7 @@
                 tier: 2,
                 code: 'RIC',
                 name: 'Margarine Ricochet',
-                cost: 650,
+                cost: 28000,
                 maxRank: 1,
                 flavor: 'Suspiciously slippery and legally distinct from butter.',
                 effect: 'Knives bounce up to 2 times to nearby squirrels within 85px, splattering yellow butter pats (BOING!).'
@@ -6567,7 +6516,7 @@
                 tier: 3,
                 code: 'BRN',
                 name: 'Full Breakfast Barrage',
-                cost: 2200,
+                cost: 450000,
                 maxRank: 1,
                 flavor: 'Brunch is now a mandatory combat ordinance.',
                 effect: 'Capstone: Every 5th attack unleashes a 5-knife spinning cutlery fan + explosive toast crumbs (BRUNCH!).'
@@ -6581,7 +6530,7 @@
                 tier: 1,
                 code: 'WID',
                 name: 'Wide-Angle Feedback',
-                cost: 600,
+                cost: 2400,
                 maxRank: 1,
                 flavor: 'Screeches at a frequency only squirrels and glassware resent.',
                 effect: 'Tall, wide sound cone strikes flying and burrowed squirrels alike (+25% hitbox height, EEEE!).'
@@ -6593,7 +6542,7 @@
                 tier: 1,
                 code: 'SUB',
                 name: 'Subwoofer Honk',
-                cost: 600,
+                cost: 2800,
                 maxRank: 1,
                 flavor: 'Bass boosted to illegal neighborhood decibels.',
                 effect: 'Heavy low-frequency blast (+40% DMG) that shoves non-boss squirrels backward (BWOMP!).'
@@ -6605,7 +6554,7 @@
                 tier: 2,
                 code: 'ECH',
                 name: 'Echo Chamber',
-                cost: 1800,
+                cost: 36000,
                 maxRank: 1,
                 flavor: 'My favorite person to agree with is myself, 0.35 seconds later.',
                 effect: 'Every 3rd honk fires a delayed ghost echo ring 0.35s later for 75% DMG (HONK...honk).'
@@ -6617,7 +6566,7 @@
                 tier: 2,
                 code: 'RNG',
                 name: 'Ear-Ringing Panic',
-                cost: 1800,
+                cost: 42000,
                 maxRank: 1,
                 flavor: 'No, I said GET OFF MY LAWN!',
                 effect: 'Honked foes suffer 2.5s disorientation (-25% move speed and +15% damage taken from all sources, WHAT?!).'
@@ -6629,7 +6578,7 @@
                 tier: 3,
                 code: 'VOL',
                 name: 'Megaphone Feedback Loop',
-                cost: 5500,
+                cost: 650000,
                 maxRank: 1,
                 flavor: 'Held two megaphones together. The birds have left the zip code.',
                 effect: 'Capstone: Every 6th shot blasts a huge golden lane-wide sonic boom stunning non-bosses for 1.0s (MAX VOLUME!).'
@@ -6643,7 +6592,7 @@
                 tier: 1,
                 code: 'STL',
                 name: 'Stale Sourdough',
-                cost: 3200,
+                cost: 8000,
                 maxRank: 1,
                 flavor: 'Baked in 2019. Technically classified as masonry.',
                 effect: 'Rock-hard loaves ignore 50% armor and deal +65% DMG vs heavy/armored foes (CLONK!).'
@@ -6655,7 +6604,7 @@
                 tier: 1,
                 code: 'CRM',
                 name: 'Sesame Scatter',
-                cost: 3200,
+                cost: 9500,
                 maxRank: 1,
                 flavor: 'Gets in every keyboard and every squirrel eye.',
                 effect: 'Impact bursts into 4 flying crumb pellets targeting nearby squirrels for 40% DMG (CRUMB!).'
@@ -6667,7 +6616,7 @@
                 tier: 2,
                 code: 'YST',
                 name: 'Double-Yeast Bounce',
-                cost: 9500,
+                cost: 110000,
                 maxRank: 1,
                 flavor: 'Proofed twice for maximum kinetic disrespect.',
                 effect: 'Loaves bounce twice forward along the road, triggering splash damage on every bounce (BOUNCE!).'
@@ -6679,7 +6628,7 @@
                 tier: 2,
                 code: 'OVN',
                 name: 'Fresh Outta the Oven',
-                cost: 9500,
+                cost: 130000,
                 maxRank: 1,
                 flavor: 'Do not touch the crust. Seriously, it is 450 degrees.',
                 effect: 'Splashed enemies catch fire for 3s of fiery toast DoT (TOASTY!).'
@@ -6691,7 +6640,7 @@
                 tier: 3,
                 code: 'CRB',
                 name: 'Carb Coma',
-                cost: 28000,
+                cost: 1800000,
                 maxRank: 1,
                 flavor: 'One bite and they need a three-hour couch nap.',
                 effect: 'Capstone: Every 5th shot lobs a giant braided Challah loaf exploding in a huge AoE & slowing foes 35% for 3.5s (CARB COMA!).'
@@ -6705,7 +6654,7 @@
                 tier: 1,
                 code: 'DSC',
                 name: 'Discordant Jingle',
-                cost: 16000,
+                cost: 40000,
                 maxRank: 1,
                 flavor: 'Tuned exclusively to the key of pure nuisance.',
                 effect: 'Shakes out 3 wavy musical notes in a staggered chord (60% DMG each, DING-DONG!).'
@@ -6717,7 +6666,7 @@
                 tier: 1,
                 code: 'LIB',
                 name: 'Cracked Liberty Bell',
-                cost: 16000,
+                cost: 48000,
                 maxRank: 1,
                 flavor: 'The crack just adds acoustic character.',
                 effect: 'Massive toll with +50% AoE splash radius and +0.35s longer stun (CLANG!).'
@@ -6729,7 +6678,7 @@
                 tier: 2,
                 code: 'SRV',
                 name: 'Ring for Service',
-                cost: 48000,
+                cost: 520000,
                 maxRank: 1,
                 flavor: 'Ding-ding! Faster birds, people, I am paying you in breadcrumbs!',
                 effect: 'Every bell shockwave hypes the nearest placed tower (+22% fire rate for 2.5s, SERVICE!).'
@@ -6741,7 +6690,7 @@
                 tier: 2,
                 code: 'MGR',
                 name: 'Migraine Aura',
-                cost: 48000,
+                cost: 620000,
                 maxRank: 1,
                 flavor: 'A ringing headache that makes armor feel purely decorative.',
                 effect: 'Bell-struck enemies take +22% bonus damage from all towers for 3.5s (MY EARS!).'
@@ -6753,7 +6702,7 @@
                 tier: 3,
                 code: 'TLL',
                 name: 'Midnight Carillon',
-                cost: 140000,
+                cost: 8500000,
                 maxRank: 1,
                 flavor: 'Ask not for whom the goose tolls. It tolls for thee.',
                 effect: 'Capstone: Every 5th ring drops a huge phantom golden bell from the sky onto the densest cluster for 2.2x AoE DMG (TOLL!).'
@@ -6767,7 +6716,7 @@
                 tier: 1,
                 code: 'LNC',
                 name: 'Extra-Long Artisan',
-                cost: 95000,
+                cost: 220000,
                 maxRank: 1,
                 flavor: 'Four feet of crusty Parisian jousting superiority.',
                 effect: 'Turns the baguette into a horizontal jousting lance piercing up to 4 enemies (HON HON!).'
@@ -6779,7 +6728,7 @@
                 tier: 1,
                 code: 'FRG',
                 name: 'Crust Fragmentation',
-                cost: 95000,
+                cost: 260000,
                 maxRank: 1,
                 flavor: 'Shatters like a croissant dropped on a dark carpet.',
                 effect: '+45% blast radius and launches crunchy crust sparks damaging nearby foes (CRACK!).'
@@ -6791,7 +6740,7 @@
                 tier: 2,
                 code: 'GRL',
                 name: 'Butter-Greased Barrel',
-                cost: 280000,
+                cost: 2800000,
                 maxRank: 1,
                 flavor: 'Smells heavenly, slows rodents ruthlessly.',
                 effect: 'Impacts leave a 3s sizzling garlic-butter puddle slowing foes 30% (GARLIC!).'
@@ -6803,7 +6752,7 @@
                 tier: 2,
                 code: 'HVY',
                 name: 'Boulangerie Heavy Shell',
-                cost: 280000,
+                cost: 3300000,
                 maxRank: 1,
                 flavor: 'Dense enough to dent a medieval siege shield.',
                 effect: 'Strong knockback + +55% bonus damage vs Armored & Boss enemies (SOURDOUGH!).'
@@ -6815,7 +6764,7 @@
                 tier: 3,
                 code: 'SLV',
                 name: 'French Artillery Salvo',
-                cost: 820000,
+                cost: 42000000,
                 maxRank: 1,
                 flavor: 'Oui, we brought the entire bakery rack.',
                 effect: 'Capstone: Every 4th shot arcs 3 staggered baguettes in a carpet-bombing run (VIVE LE PAIN!).'
@@ -6829,7 +6778,7 @@
                 tier: 1,
                 code: 'PLP',
                 name: 'Double-Barreled Plumber',
-                cost: 550000,
+                cost: 1200000,
                 maxRank: 1,
                 flavor: 'Two clogs, one royal waterfowl.',
                 effect: 'Fires 2 plungers simultaneously at the two leading threats (PLOP x2!).'
@@ -6841,7 +6790,7 @@
                 tier: 1,
                 code: 'DRN',
                 name: 'Industrial Drain-Clearer',
-                cost: 550000,
+                cost: 1500000,
                 maxRank: 1,
                 flavor: 'Rated for industrial pipes and stubborn rodent helmets.',
                 effect: 'Ignores 60% armor and gains +30% Crit Chance for 2.2x Crit DMG (UNCLOGGED!).'
@@ -6853,7 +6802,7 @@
                 tier: 2,
                 code: 'BLD',
                 name: 'Blindfolded Panic',
-                cost: 1600000,
+                cost: 16000000,
                 maxRank: 1,
                 flavor: 'Hard to besiege a castle with rubber suction on your nose.',
                 effect: 'Plungered foes stumble slightly backward and deal -50% Wall DMG while blind (CAN\'T SEE!).'
@@ -6865,7 +6814,7 @@
                 tier: 2,
                 code: 'POP',
                 name: 'Suction Cup Detonation',
-                cost: 1600000,
+                cost: 19000000,
                 maxRank: 1,
                 flavor: 'The vacuum seal releases with violent comedic timing.',
                 effect: 'When a plungered enemy dies, its plunger pops off in a loud AoE blast dealing 120% weapon DMG (THWOP!).'
@@ -6877,7 +6826,7 @@
                 tier: 3,
                 code: 'FLS',
                 name: 'Tactical Toilet Siege',
-                cost: 4800000,
+                cost: 240000000,
                 maxRank: 1,
                 flavor: '24-karat plumbing equipment for VIP emergencies.',
                 effect: 'Capstone: Every 5th shot fires a Giant Golden Plunger pinning its target (1.8s stun / 0.6s boss) & shoving nearby foes back (FLUSHED!).'
@@ -6891,7 +6840,7 @@
                 tier: 1,
                 code: 'SUD',
                 name: 'Bubble-Bath Barrage',
-                cost: 3500000,
+                cost: 8000000,
                 maxRank: 1,
                 flavor: 'Scrub-a-dub-dub, three rodents in a tactical tub.',
                 effect: 'Impact leaves a foamy blue-white soap zone for 3.5s that slows foes 30% and deals bubbly DoT (SUDS!).'
@@ -6903,7 +6852,7 @@
                 tier: 1,
                 code: 'PEP',
                 name: 'Duckling Cluster',
-                cost: 3500000,
+                cost: 9500000,
                 maxRank: 1,
                 flavor: 'Adorable, buoyant, and wildly non-compliant with peace treaties.',
                 effect: 'Main duck splits on impact into 3 tiny bouncing yellow ducklings that each pop for 45% AoE DMG (PEEP!).'
@@ -6915,7 +6864,7 @@
                 tier: 2,
                 code: 'SQK',
                 name: 'Squeaker Shockwave',
-                cost: 11000000,
+                cost: 105000000,
                 maxRank: 1,
                 flavor: 'One resonant rubber squeak ruins every lute solo on the road.',
                 effect: 'Confetti blast knocks non-bosses noticeably backward and strips enemy Bard speed buffs (SQUEAK!).'
@@ -6927,7 +6876,7 @@
                 tier: 2,
                 code: 'FIZ',
                 name: 'Bath-Salt Overcharge',
-                cost: 11000000,
+                cost: 125000000,
                 maxRank: 1,
                 flavor: 'Eucalyptus-scented chemical warfare at spa temperatures.',
                 effect: '+55% splash radius and deals +50% bonus DMG against tarred or chilled enemies (FIZZ!).'
@@ -6939,7 +6888,7 @@
                 tier: 3,
                 code: 'QKZ',
                 name: 'Release the Mega-Duck',
-                cost: 32000000,
+                cost: 1600000000,
                 maxRank: 1,
                 flavor: 'History shows again and again how bath time points out the folly of squirrels.',
                 effect: 'Capstone: Every 4th lob launches a giant crowned Bathzilla Duck dealing 2.5x AoE DMG in a rainbow confetti storm (QUACKZILLA!).'
@@ -6953,7 +6902,7 @@
                 tier: 1,
                 code: 'WHK',
                 name: 'Stepped-On Slapstick',
-                cost: 25000000,
+                cost: 58000000,
                 maxRank: 1,
                 flavor: 'Classic cartoon physics. Works every single time.',
                 effect: 'Rake gains +3 extra bounces and stuns every enemy it smacks in the face for 0.55s (WHACK!).'
@@ -6965,7 +6914,7 @@
                 tier: 1,
                 code: 'SWS',
                 name: 'Leaf-Blower Cyclone',
-                cost: 25000000,
+                cost: 70000000,
                 maxRank: 1,
                 flavor: 'Sunday morning lawn care at 7:01 AM sharp.',
                 effect: 'Every bounce spawns a spinning green grass-and-leaf vortex dealing 65% AoE slash DMG around the target (SWOOSH!).'
@@ -6977,7 +6926,7 @@
                 tier: 2,
                 code: 'LAK',
                 name: 'Lake-Bound Drag',
-                cost: 78000000,
+                cost: 750000000,
                 maxRank: 1,
                 flavor: 'Check item four off the list: drag trespassers into the lake.',
                 effect: 'Each hit drags non-boss squirrels noticeably backward away from the wall (INTO THE LAKE!).'
@@ -6989,7 +6938,7 @@
                 tier: 2,
                 code: 'STL',
                 name: 'Garden Sabotage',
-                cost: 78000000,
+                cost: 900000000,
                 maxRank: 1,
                 flavor: 'Your keys, your sandwich, and your lunch money are now royal property.',
                 effect: 'Enemies struck by the rake drop +35% bonus gold on death and take +25% Crit DMG (STOLEN!).'
@@ -7001,7 +6950,7 @@
                 tier: 3,
                 code: 'TSK',
                 name: 'Task List Complete',
-                cost: 240000000,
+                cost: 11000000000,
                 maxRank: 1,
                 flavor: 'Every box is crossed out in bold goose ink.',
                 effect: 'Capstone: Every 5th throw launches 3 chaotic crisscrossed rakes tearing through the swarm (PEACE DENIED!).'
@@ -7015,7 +6964,7 @@
                 tier: 1,
                 code: 'VFM',
                 name: 'V-Formation Squadron',
-                cost: 150000000,
+                cost: 320000000,
                 maxRank: 1,
                 flavor: 'Aerodynamic fury migrating directly through their front line.',
                 effect: 'Launches 3 smaller angry geese in a tight flying V (60% DMG each, HONK SQUAD!).'
@@ -7027,7 +6976,7 @@
                 tier: 1,
                 code: 'GND',
                 name: 'Heavyweight Gander',
-                cost: 150000000,
+                cost: 380000000,
                 maxRank: 1,
                 flavor: 'Twelve pounds of solid muscle, feathers, and zero self-preservation.',
                 effect: 'Oversized fearless gander with unlimited pierce, +50% DMG, and double knockback (GET OUT!).'
@@ -7039,7 +6988,7 @@
                 tier: 2,
                 code: 'MLT',
                 name: 'Feather-Storm Molt',
-                cost: 480000000,
+                cost: 4200000000,
                 maxRank: 1,
                 flavor: 'Good luck climbing a castle wall with pillow stuffing in your eyes.',
                 effect: 'Slapped enemies get buried in blinding white feathers (-35% speed and +22% DMG taken for 3s, MOLT!).'
@@ -7051,7 +7000,7 @@
                 tier: 2,
                 code: 'CMP',
                 name: 'Biting Dive-Bomb',
-                cost: 480000000,
+                cost: 5000000000,
                 maxRank: 1,
                 flavor: 'Thought it flew past you? Rookie mistake.',
                 effect: 'Each launched goose snaps back at the strongest enemy it pierced for an extra 90% DMG beak-bite (CHOMP!).'
@@ -7063,7 +7012,7 @@
                 tier: 3,
                 code: 'FLK',
                 name: 'Unleashed Flock',
-                cost: 1500000000,
+                cost: 65000000000,
                 maxRank: 1,
                 flavor: 'Someone opened the park gate and forgot to bring bread.',
                 effect: 'Capstone: Every 4th cannon shot blasts a chaotic 5-goose stampede across the entire lane (FLOCK OFF!).'
@@ -7077,7 +7026,7 @@
                 tier: 1,
                 code: 'TWN',
                 name: 'Twin-Slot Toaster',
-                cost: 1500000000,
+                cost: 3200000000,
                 maxRank: 1,
                 flavor: 'Two slices pop up, two squirrel squads evaporate.',
                 effect: 'Calls down 2 simultaneous narrower orbital beams on separate enemy clusters (70% DMG each, POP-UP!).'
@@ -7089,7 +7038,7 @@
                 tier: 1,
                 code: 'BRN',
                 name: 'Setting 10: Burnt',
-                cost: 1500000000,
+                cost: 3800000000,
                 maxRank: 1,
                 flavor: 'Who even uses setting ten? The King does.',
                 effect: 'Widens the beam by +45% and leaves blazing 4s charred-toast fire patches dealing heavy DoT (BURNT!).'
@@ -7101,7 +7050,7 @@
                 tier: 2,
                 code: 'JAM',
                 name: 'Jam & Marmalade Drip',
-                cost: 4800000000,
+                cost: 42000000000,
                 maxRank: 1,
                 flavor: 'Sticky artisanal preserves deployed from low Earth orbit.',
                 effect: 'Scorched ground coats enemies in sticky berry jam (40% slow + +25% DMG taken for 3.5s, JAMMED!).'
@@ -7113,7 +7062,7 @@
                 tier: 2,
                 code: 'CRS',
                 name: 'Solar Crumb Focusing',
-                cost: 4800000000,
+                cost: 50000000000,
                 maxRank: 1,
                 flavor: 'Concentrated brunch photons calibrated for big armored targets.',
                 effect: 'Orbital beam deals +85% bonus DMG to Heavy enemies and Bosses (EXTRA CRISPY!).'
@@ -7125,7 +7074,7 @@
                 tier: 3,
                 code: 'BRL',
                 name: 'Orbital Brunch Strike',
-                cost: 15000000000,
+                cost: 650000000000,
                 maxRank: 1,
                 flavor: 'Bottomless mimosas not included. Scorched earth is.',
                 effect: 'Capstone: Every 4th strike sweeps a creeping golden toaster laser horizontally across the road scorching everything in its path (BRUNCH LASER!).'
@@ -7139,7 +7088,7 @@
                 tier: 1,
                 code: 'DRF',
                 name: 'Squeaky Wheel Drift',
-                cost: 15000000000,
+                cost: 32000000000,
                 maxRank: 1,
                 flavor: 'Front-left caster wheel has a mind of its own and zero respect for airspace.',
                 effect: 'Cart zig-zags wildly across the lane, hitting flying enemies too and stunning hit foes for 0.6s (SQUEEEAK!).'
@@ -7151,7 +7100,7 @@
                 tier: 1,
                 code: 'BLK',
                 name: 'Bulk-Buy Payload',
-                cost: 15000000000,
+                cost: 38000000000,
                 maxRank: 1,
                 flavor: 'Came in for one loaf, left with four hundred pounds of canned beans.',
                 effect: 'Cart overflows with giant sourdough & cans—+75% base DMG and massive bowling knockback (BULK DEAL!).'
@@ -7163,7 +7112,7 @@
                 tier: 2,
                 code: 'SPL',
                 name: 'Aisle-Seven Spill',
-                cost: 48000000000,
+                cost: 420000000000,
                 maxRank: 1,
                 flavor: 'Caution: wet floor, spilled milk, and rolling soup cans.',
                 effect: 'Rolling cart leaves a slick trail of spilled groceries behind it slowing the lane 30% for 3.5s (SPILL!).'
@@ -7175,7 +7124,7 @@
                 tier: 2,
                 code: 'TAX',
                 name: 'Checkout Lane Tax',
-                cost: 48000000000,
+                cost: 500000000000,
                 maxRank: 1,
                 flavor: 'Unexpected item in the bagging area. Please deposit coins immediately.',
                 effect: 'Every enemy bowled over by the cart sprays instant bonus coins on hit (5% of enemy kill bounty, capped per enemy, CHA-CHING!).'
@@ -7187,7 +7136,7 @@
                 tier: 3,
                 code: 'CRL',
                 name: 'Parking Lot Corral',
-                cost: 150000000000,
+                cost: 6500000000000,
                 maxRank: 1,
                 flavor: 'Nobody returned their carts and now they are everyone\'s problem.',
                 effect: 'Capstone: Every 4th launch sends a linked train of 3 golden shopping carts barreling down the road (CLEANUP ON AISLE 1!).'
@@ -9086,10 +9035,16 @@
           'siege-skewer':        { cost: 1450, costGrowth: 1.28, maxRank: 10 }
         };
 
+        // Pre-overhaul 4-stat King Mastery costs for lossless v1 save refund migration
+        var LEGACY_KING_MASTERY_META = {
+          dmg:  { cost: 450, costGrowth: 1.24, global: false },
+          spd:  { cost: 400, costGrowth: 1.24, global: false },
+          crit: { cost: 650, costGrowth: 1.24, global: false },
+          gold: { cost: 850, costGrowth: 1.28, global: true }
+        };
+
         var KING_WEAPON_BY_ID = {};
         CONFIG.kingArsenal.forEach(function (w) { KING_WEAPON_BY_ID[w.id] = w; });
-        var KING_MASTERY_BY_KEY = {};
-        CONFIG.kingMastery.forEach(function (m) { KING_MASTERY_BY_KEY[m.key] = m; });
         var TALENT_TREE_BY_ID = {};
         CONFIG.talentTrees.forEach(function (tr) { TALENT_TREE_BY_ID[tr.id] = tr; });
         var TALENT_BY_ID = {};
@@ -9357,9 +9312,8 @@
             weaponLevel: 0,
             kingWeapons: { 'butter-knife': 1 },
             equippedKingWeapon: 'butter-knife',
+            kingRank: 1,
             kingTalents: {},
-            kingMastery: {},
-            kingMasteryGold: 0,
             wallLevel: 0,
             wallRank: 1,
             towerSlots: defaultTowerSlots(),
@@ -10083,10 +10037,10 @@
           var equippedKingWeapon = (typeof raw.equippedKingWeapon === 'string' && kingWeapons[raw.equippedKingWeapon] >= 1)
             ? raw.equippedKingWeapon
             : 'butter-knife';
+          var kingRank = Math.floor(clamp(raw.kingRank, 1, CONFIG.ranking.maxRank, 1));
           var kingTalents = {};
           var rawKt = (raw.kingTalents && typeof raw.kingTalents === 'object') ? raw.kingTalents : {};
           var rawTal = (raw.talents && typeof raw.talents === 'object') ? raw.talents : {};
-          var kingMasteryGold = Math.floor(clamp(raw.kingMasteryGold, 0, 999, 0));
           var migratedRefund = 0;
           Object.keys(rawKt).forEach(function (tid) {
             var val = rawKt[tid];
@@ -10095,13 +10049,11 @@
             if (KING_TALENT_BY_ID[tid]) {
               kingTalents[tid] = 1;
             } else if (LEGACY_KING_TALENTS_META[tid]) {
-              if (tid === 'bread-fund') {
-                if (raw.kingMasteryGold === undefined) {
-                  kingMasteryGold = Math.min(999, Math.max(kingMasteryGold, r));
-                }
-              } else {
-                var meta = LEGACY_KING_TALENTS_META[tid];
-                migratedRefund += getRankCost(meta.cost, meta.costGrowth, Math.min(999, r));
+              if (tid === 'bread-fund' && raw.kingMasteryGold !== undefined) return;
+              var meta = LEGACY_KING_TALENTS_META[tid];
+              var legRef = getRankCost(meta.cost, meta.costGrowth, Math.min(999, r));
+              if (Number.isFinite(legRef) && legRef > 0) {
+                migratedRefund = Math.min(maxClamp, migratedRefund + legRef);
               }
             }
           });
@@ -10111,24 +10063,42 @@
             var val = rawTal[tid];
             var r = val === true ? 1 : (typeof val === 'number' && Number.isFinite(val) && val > 0 ? Math.floor(val) : 0);
             if (r <= 0) return;
-            if (tid === 'bread-fund') {
-              if (raw.kingMasteryGold === undefined) kingMasteryGold = Math.min(999, Math.max(kingMasteryGold, r));
-            } else if (!rawKt[tid]) {
+            if (tid === 'bread-fund' && raw.kingMasteryGold !== undefined) return;
+            if (!rawKt[tid]) {
               var meta = LEGACY_KING_TALENTS_META[tid];
-              migratedRefund += getRankCost(meta.cost, meta.costGrowth, Math.min(999, r));
+              var legRef2 = getRankCost(meta.cost, meta.costGrowth, Math.min(999, r));
+              if (Number.isFinite(legRef2) && legRef2 > 0) {
+                migratedRefund = Math.min(maxClamp, migratedRefund + legRef2);
+              }
             }
           });
-          var kingMastery = {};
+          // Lossless v1 migration: refund 100% of gold spent on legacy King Mastery (per-weapon dmg/spd/crit + global Bread Fund)
+          var legacyMasteryGoldRanks = Math.floor(clamp(raw.kingMasteryGold, 0, 999, 0));
+          if (legacyMasteryGoldRanks > 0) {
+            var gmSpec = LEGACY_KING_MASTERY_META.gold;
+            var gmRef = getRankCost(gmSpec.cost, gmSpec.costGrowth, legacyMasteryGoldRanks);
+            if (Number.isFinite(gmRef) && gmRef > 0) {
+              migratedRefund = Math.min(maxClamp, migratedRefund + gmRef);
+            }
+          }
           if (raw.kingMastery && typeof raw.kingMastery === 'object') {
+            var legacyStatKeys = ['dmg', 'spd', 'crit'];
             Object.keys(raw.kingMastery).forEach(function (wid) {
-              if (!KING_WEAPON_BY_ID[wid]) return;
+              var weaponSpec = KING_WEAPON_BY_ID[wid];
+              if (!weaponSpec) return;
               var entry = raw.kingMastery[wid];
               if (!entry || typeof entry !== 'object') return;
-              kingMastery[wid] = {
-                dmg: Math.floor(clamp(entry.dmg, 0, 999, 0)),
-                spd: Math.floor(clamp(entry.spd, 0, 999, 0)),
-                crit: Math.floor(clamp(entry.crit, 0, 999, 0))
-              };
+              for (var lsi = 0; lsi < legacyStatKeys.length; lsi++) {
+                var sk = legacyStatKeys[lsi];
+                var lRank = Math.floor(clamp(entry[sk], 0, 999, 0));
+                if (lRank <= 0) continue;
+                var lSpec = LEGACY_KING_MASTERY_META[sk];
+                var lBaseCost = Math.max(lSpec.cost, Math.round((weaponSpec.unlockCost || 0) * 0.30));
+                var lRef = getRankCost(lBaseCost, lSpec.costGrowth, lRank);
+                if (Number.isFinite(lRef) && lRef > 0) {
+                  migratedRefund = Math.min(maxClamp, migratedRefund + lRef);
+                }
+              }
             });
           }
           // Migrate legacy multi-rank tower talents (rank > 1): clamp to 1 and refund removed ranks 2..oldRank
@@ -10173,9 +10143,8 @@
             weaponLevel: Math.floor(clamp(raw.weaponLevel, 0, 5, 0)),
             kingWeapons: kingWeapons,
             equippedKingWeapon: equippedKingWeapon,
+            kingRank: kingRank,
             kingTalents: kingTalents,
-            kingMastery: kingMastery,
-            kingMasteryGold: kingMasteryGold,
             wallLevel: wallLevel,
             wallRank: wallRank,
             towerSlots: sanitizeTowerSlots(raw),
@@ -10815,98 +10784,64 @@
           if (!kt || kt.weaponId !== weaponId) return false;
           return hasKingTalent(id);
         }
-        function isKingMasteryUnlocked(weaponId) {
-          var wid = weaponId || state.equippedKingWeapon || 'butter-knife';
-          var list = CONFIG.kingWeaponTalents[wid];
-          if (!list || list.length === 0) return true;
-          for (var i = 0; i < list.length; i++) {
-            if (list[i].tier === 3 && hasKingTalent(list[i].id)) return true;
-          }
-          return false;
+        function getKingRankFirstCost(rank) {
+          var r = Math.max(1, Math.floor(rank || 1));
+          return Math.max(1, CONFIG.kingRanking.baseCost * Math.pow(CONFIG.kingRanking.costGrowth, r - 1) * getPrestigeRankCostDiscount());
         }
-        function getKingMasteryRank(statKey, weaponId) {
-          if (statKey === 'gold') {
-            return Math.max(0, Math.floor(state.kingMasteryGold || 0));
-          }
-          var wid = weaponId || state.equippedKingWeapon || 'butter-knife';
-          var entry = state.kingMastery && state.kingMastery[wid];
-          return entry && typeof entry[statKey] === 'number' ? Math.max(0, Math.floor(entry[statKey])) : 0;
+        function getKingRankPowerMult(rank) {
+          var r = Math.max(1, Math.floor(rank || 1));
+          return Math.pow(CONFIG.kingRanking.powerGrowth, r - 1)
+            * Math.pow(CONFIG.kingRanking.milestoneMult, Math.floor(r / CONFIG.kingRanking.milestoneEvery));
         }
-        function getKingMasteryNextCost(statKey, fromRank, weaponId) {
-          var spec = KING_MASTERY_BY_KEY[statKey];
-          if (!spec) return Infinity;
-          var r = Math.max(0, Math.floor(fromRank || 0));
-          var baseCost = spec.cost;
-          if (!spec.global) {
-            var wid = weaponId || (state && state.equippedKingWeapon) || 'butter-knife';
-            var weaponSpec = KING_WEAPON_BY_ID[wid];
-            if (weaponSpec) {
-              baseCost = Math.max(spec.cost, Math.round((weaponSpec.unlockCost || 0) * 0.30));
-            }
-          }
-          return baseCost * Math.pow(spec.costGrowth || 1.24, r);
-        }
-        function getKingMasteryBuyBundle(statKey, mode, gold, weaponId) {
-          var spec = KING_MASTERY_BY_KEY[statKey];
-          if (!spec) return { qty: 0, cost: 0, affordable: false, isMax: mode === 'max', capped: true, nextRank: 0 };
-          var curRank = getKingMasteryRank(statKey, weaponId);
-          var maxRank = spec.maxRank || 999;
-          var remaining = Math.max(0, maxRank - curRank);
-          if (remaining <= 0) {
-            return { qty: 0, cost: 0, affordable: false, isMax: mode === 'max', capped: true, nextRank: curRank };
-          }
-          var firstCost = getKingMasteryNextCost(statKey, curRank, weaponId);
-          var growth = spec.costGrowth || 1.24;
-          if (mode === 'max') {
-            var afford = Math.min(remaining, getMaxAffordableRanks(gold, firstCost, growth));
-            if (afford >= 1) {
-              return { qty: afford, cost: getRankCost(firstCost, growth, afford), affordable: true, isMax: true, capped: false, nextRank: curRank + afford };
-            }
-            return { qty: 0, cost: getRankCost(firstCost, growth, 1), affordable: false, isMax: true, capped: false, nextRank: curRank + 1 };
-          }
-          var want = Math.max(1, Math.floor(Number(mode) || 1));
-          var q = Math.min(remaining, want);
-          var cost = getRankCost(firstCost, growth, q);
-          return { qty: q, cost: cost, affordable: Number.isFinite(cost) && gold >= cost, isMax: false, capped: false, nextRank: curRank + q };
-        }
-        function getKingMasteryStatSummary(statKey, rank) {
-          var r = Math.max(0, Math.floor(rank || 0));
-          if (statKey === 'dmg') return formatMultShort(Math.pow(1.11, r)) + ' DMG';
-          if (statKey === 'spd') return '+' + Math.round(r * 8) + '% Spd';
-          if (statKey === 'crit') {
-            var raw = r * 8;
-            var sc = Math.max(0, raw - 100);
-            var cm = 1.75 + Math.max(0, r - 12) * 0.20;
-            return Math.min(100, raw) + '% (' + cm.toFixed(2) + 'x)' + (sc > 0 ? ' +' + Math.min(100, sc) + '% SC' : '');
-          }
-          if (statKey === 'gold') return formatMultShort(Math.pow(1.09, r)) + ' Gold';
-          return '';
+        function getKingRankGoldMult(rankOverride) {
+          var r = typeof rankOverride === 'number'
+            ? Math.max(1, Math.floor(rankOverride))
+            : Math.max(1, Math.floor((state && state.kingRank) || 1));
+          var milestones = Math.floor(r / CONFIG.kingRanking.milestoneEvery);
+          return 1 + milestones * CONFIG.kingRanking.goldPerMilestone;
         }
         function getBreadFundGoldMult() {
-          var r = Math.max(0, Math.floor(state.kingMasteryGold || 0));
-          return r > 0 ? Math.pow(1.09, r) : 1;
+          return getKingRankGoldMult();
         }
-        function buyKingMastery(statKey, opts) {
-          var o = opts || {};
-          var wid = state.equippedKingWeapon || 'butter-knife';
-          if (!isKingMasteryUnlocked(wid) || state.gameOver) return false;
-          var spec = KING_MASTERY_BY_KEY[statKey];
-          if (!spec) return false;
-          var mode = typeof o.qtyOverride === 'number' ? o.qtyOverride : buyQty;
-          var bundle = getKingMasteryBuyBundle(statKey, mode, state.gold, wid);
-          if (bundle.capped || !bundle.affordable || bundle.qty < 1) return false;
-          state.gold = Math.max(0, state.gold - bundle.cost);
-          if (statKey === 'gold') {
-            state.kingMasteryGold = Math.min(spec.maxRank || 999, getKingMasteryRank('gold', wid) + bundle.qty);
-          } else {
-            if (!state.kingMastery) state.kingMastery = {};
-            if (!state.kingMastery[wid]) state.kingMastery[wid] = { dmg: 0, spd: 0, crit: 0 };
-            state.kingMastery[wid][statKey] = Math.min(spec.maxRank || 999, getKingMasteryRank(statKey, wid) + bundle.qty);
+        function getKingRankBuyPlan(mode, goldOverride) {
+          var curRank = Math.max(1, Math.floor((state && state.kingRank) || 1));
+          var maxRank = CONFIG.ranking.maxRank;
+          var remaining = Math.max(0, maxRank - curRank);
+          var g = typeof goldOverride === 'number' ? goldOverride : state.gold;
+          var useMode = mode !== undefined ? mode : buyQty;
+          if (remaining <= 0) {
+            return { qty: 0, cost: 0, affordable: false, isMax: useMode === 'max', capped: true };
           }
-          if (!o.silent) {
+          var firstCost = getKingRankFirstCost(curRank);
+          var growth = CONFIG.kingRanking.costGrowth;
+          if (useMode === 'max') {
+            var afford = Math.min(remaining, getMaxAffordableRanks(g, firstCost, growth));
+            if (afford >= 1) {
+              return { qty: afford, cost: getRankCost(firstCost, growth, afford), affordable: true, isMax: true, capped: false };
+            }
+            return { qty: 0, cost: getRankCost(firstCost, growth, 1), affordable: false, isMax: true, capped: false };
+          }
+          var want = Math.max(1, Math.floor(Number(useMode) || 1));
+          var q = Math.min(remaining, want);
+          var cost = getRankCost(firstCost, growth, q);
+          return { qty: q, cost: cost, affordable: Number.isFinite(cost) && g >= cost, isMax: false, capped: false };
+        }
+        function buyKingRank(mode, opts) {
+          var o = opts || {};
+          if (state.gameOver) return false;
+          var useMode = mode !== undefined ? mode : (typeof o.qtyOverride === 'number' ? o.qtyOverride : buyQty);
+          var plan = getKingRankBuyPlan(useMode, state.gold);
+          if (plan.capped || !plan.affordable || plan.qty < 1 || state.gold < plan.cost) return false;
+          var curRank = Math.max(1, Math.floor(state.kingRank || 1));
+          state.gold = Math.max(0, state.gold - plan.cost);
+          state.kingRank = Math.min(CONFIG.ranking.maxRank, curRank + plan.qty);
+          if (o.silent) {
+            spawnParticles(CONFIG.world.kingX, CONFIG.world.kingY - 18, '#ffe89a', 4, 'spark', 0.5);
+          } else {
             sfxBuyWardrobe();
-            spawnParticles(CONFIG.world.kingX, CONFIG.world.kingY - 18, '#f5c94c', bundle.qty > 1 ? 12 : 7, 'spark', 0.6);
-            saveState(); syncUI(); render(true);
+            spawnParticles(CONFIG.world.kingX, CONFIG.world.kingY - 18, '#f5c94c', plan.qty >= 10 ? 12 : 7, 'spark', 0.65);
+            sayTrigger('upgrade', { sticky: isSimPaused() });
+            saveState(); syncUI(); renderShop(true); render(true);
           }
           return true;
         }
@@ -10917,23 +10852,24 @@
           var aug = isAugmented ? spec.augment : null;
           var augDmgMult = aug ? (aug.dmgMult || 1.65) : 1;
 
-          var rDmg = getKingMasteryRank('dmg', spec.id);
-          var rSpd = getKingMasteryRank('spd', spec.id);
-          var rCrit = getKingMasteryRank('crit', spec.id);
-          var goldMult = getBreadFundGoldMult();
+          var kingRank = Math.max(1, Math.floor((state && state.kingRank) || 1));
+          var rankSteps = kingRank - 1;
+          var goldMult = getKingRankGoldMult(kingRank);
 
-          var tDmgMult = Math.pow(1.11, rDmg);
+          var tDmgMult = getKingRankPowerMult(kingRank);
           if (hasWeaponTalentFor(spec.id, 'bk-cold-butter')) tDmgMult *= 1.45;
           if (hasWeaponTalentFor(spec.id, 'hm-subwoofer')) tDmgMult *= 1.40;
           if (hasWeaponTalentFor(spec.id, 'yg-heavy-gander')) tDmgMult *= 1.50;
           if (hasWeaponTalentFor(spec.id, 'dc-bulk-payload')) tDmgMult *= 1.75;
 
-          var tAtkSpdBonus = rSpd * 0.08;
-          var rawCrit = rCrit * 0.08;
-          if (hasWeaponTalentFor(spec.id, 'pc-drain-clearer')) rawCrit += 0.30;
+          var tAtkSpdBonus = rankSteps * CONFIG.kingRanking.atkSpdPerRank;
+          var rankCrit = rankSteps * CONFIG.kingRanking.critPerRank;
+          var rawCrit = rankCrit + (hasWeaponTalentFor(spec.id, 'pc-drain-clearer') ? 0.30 : 0);
           var critChance = Math.min(1.0, rawCrit);
           var superCritChance = Math.min(1.0, Math.max(0, rawCrit - 1.0));
-          var critMult = 1.75 + Math.max(0, rCrit - 12) * 0.20;
+          var critCapSteps = Math.round(1 / CONFIG.kingRanking.critPerRank);
+          var overflowCritSteps = Math.max(0, rankSteps - critCapSteps);
+          var critMult = 1.75 + (overflowCritSteps / 10) * 0.20;
           if (hasWeaponTalentFor(spec.id, 'pc-drain-clearer')) critMult = Math.max(critMult, 2.20);
 
           var atkSpdMult = 1 + tAtkSpdBonus;
@@ -11085,20 +11021,21 @@
           if (isKing ? hasKingTalent(talent.id) : hasTalent(talent.id)) return false;
           return isTierFull(talent.tree, talent.tier, talent.weaponId);
         }
-        function getTierFullUnlockHint(tier, prestigeLevel, isKingTree) {
+        function getTierFullUnlockHint(tier, prestigeLevel, tierNodeCount) {
           var p = typeof prestigeLevel === 'number' ? prestigeLevel : getPrestigeLevel();
+          var nodeCount = typeof tierNodeCount === 'number' ? tierNodeCount : (tier === 3 ? 2 : 3);
           if (tier === 1) {
-            if (p < 1) return 'Tier 1 full \u2014 Prestige 1 unlocks +1 T1 choice!';
-            if (!isKingTree && p < 3) return 'Tier 1 full \u2014 Prestige 3 unlocks +2 T1 choices!';
+            if (p < 1 && nodeCount >= 2) return 'Tier 1 full \u2014 Prestige 1 unlocks +1 T1 choice!';
+            if (p < 3 && nodeCount >= 3) return 'Tier 1 full \u2014 Prestige 3 unlocks +2 T1 choices!';
             return 'Tier 1 full.';
           }
           if (tier === 2) {
-            if (p < 2) return 'Tier 2 full \u2014 Prestige 2 unlocks +1 T2 choice!';
-            if (!isKingTree && p < 4) return 'Tier 2 full \u2014 Prestige 4 unlocks +2 T2 choices!';
+            if (p < 2 && nodeCount >= 2) return 'Tier 2 full \u2014 Prestige 2 unlocks +1 T2 choice!';
+            if (p < 4 && nodeCount >= 3) return 'Tier 2 full \u2014 Prestige 4 unlocks +2 T2 choices!';
             return 'Tier 2 full.';
           }
           if (tier === 3) {
-            if (!isKingTree && p < 5) return 'Tier 3 full \u2014 Prestige 5 unlocks +1 T3 choice!';
+            if (p < 5 && nodeCount >= 2) return 'Tier 3 full \u2014 Prestige 5 unlocks +1 T3 choice!';
             return 'Tier 3 full.';
           }
           return 'Tier full.';
@@ -11429,12 +11366,8 @@
             var ktal = eqWeaponTals[kti];
             if (isTalentUnlocked(ktal) && !hasKingTalent(ktal.id) && state.gold >= ktal.cost) return true;
           }
-          if (isKingMasteryUnlocked(state.equippedKingWeapon)) {
-            for (var kmi = 0; kmi < CONFIG.kingMastery.length; kmi++) {
-              var kmBundle = getKingMasteryBuyBundle(CONFIG.kingMastery[kmi].key, buyQty, state.gold, state.equippedKingWeapon);
-              if (!kmBundle.capped && kmBundle.affordable && kmBundle.qty >= 1) return true;
-            }
-          }
+          var kingRankPlan = getKingRankBuyPlan(buyQty, state.gold);
+          if (!kingRankPlan.capped && kingRankPlan.affordable && kingRankPlan.qty >= 1) return true;
           for (var tri = 0; tri < CONFIG.treasury.length; tri++) {
             var tr = CONFIG.treasury[tri];
             if (!hasTreasury(tr.id) && state.gold >= tr.cost) return true;
@@ -12052,7 +11985,7 @@
 
         function computeKillGold(enemy, source) {
           var base = Math.max(1, enemy.gold);
-          var mult = getPrestigeGoldMult() * getBreadFundGoldMult();
+          var mult = getPrestigeGoldMult() * getKingRankGoldMult();
           var flatBonus = 1;
           if (hasTreasury('second-crown')) flatBonus += TREASURY_BY_ID['second-crown'].goldBonus;
           if (hasTreasury('buy-enemy-army')) flatBonus += TREASURY_BY_ID['buy-enemy-army'].goldBonus;
@@ -16902,22 +16835,13 @@
               candidates.push({ kind: 'tower', slotIdx: i, cost: tCost });
             }
           }
-          if (state.autoBuyKing && isKingMasteryUnlocked(state.equippedKingWeapon)) {
-            var widAuto = state.equippedKingWeapon || 'butter-knife';
-            var cheapestKey = null;
-            var cheapestCost = Infinity;
-            for (var mi = 0; mi < CONFIG.kingMastery.length; mi++) {
-              var mSpec = CONFIG.kingMastery[mi];
-              var mCur = getKingMasteryRank(mSpec.key, widAuto);
-              if (mCur >= (mSpec.maxRank || 999)) continue;
-              var mCost = getKingMasteryNextCost(mSpec.key, mCur, widAuto);
-              if (Number.isFinite(mCost) && mCost < cheapestCost) {
-                cheapestCost = mCost;
-                cheapestKey = mSpec.key;
+          if (state.autoBuyKing) {
+            var curKingRank = Math.max(1, Math.floor(state.kingRank || 1));
+            if (curKingRank < CONFIG.ranking.maxRank) {
+              var kCost = getRankCost(getKingRankFirstCost(curKingRank), CONFIG.kingRanking.costGrowth, 1);
+              if (Number.isFinite(kCost)) {
+                candidates.push({ kind: 'king-rank', cost: kCost });
               }
-            }
-            if (cheapestKey) {
-              candidates.push({ kind: 'king-mastery', statKey: cheapestKey, cost: cheapestCost });
             }
           }
           if (state.autoBuyWall) {
@@ -16944,8 +16868,8 @@
           autoBuyCursor = (chosenIdx + 1) % n;
           if (chosen.kind === 'tower') {
             upgradeTower(chosen.slotIdx, { qtyOverride: 1, silent: true });
-          } else if (chosen.kind === 'king-mastery') {
-            buyKingMastery(chosen.statKey, { qtyOverride: 1, silent: true });
+          } else if (chosen.kind === 'king-rank') {
+            buyKingRank(1, { silent: true });
           } else if (chosen.kind === 'wall') {
             upgradeWall({ qtyOverride: 1, silent: true });
           }
@@ -22088,26 +22012,13 @@
               kingTalBits += state.gold >= ktal.cost ? 'A' : 'U';
             }
           }
-          var kingMasterySnap = [];
-          var kingMasteryBits = '';
-          var masteryUnlocked = isKingMasteryUnlocked(eqWid);
-          for (var kmi = 0; kmi < CONFIG.kingMastery.length; kmi++) {
-            var kmSpec = CONFIG.kingMastery[kmi];
-            var kmRank = getKingMasteryRank(kmSpec.key, eqWid);
-            kingMasterySnap.push(kmRank);
-            if (!masteryUnlocked) {
-              kingMasteryBits += 'L';
-            } else {
-              var kmBundle = getKingMasteryBuyBundle(kmSpec.key, buyQty, state.gold, eqWid);
-              if (kmBundle.capped) {
-                kingMasteryBits += 'M';
-              } else if (buyQty === 'max' && activeShopTab === 'talents' && activeTalentTree === 'arsenal') {
-                kingMasteryBits += '(' + kmBundle.qty + ')';
-              } else {
-                kingMasteryBits += kmBundle.affordable ? 'A' : 'U';
-              }
-            }
-          }
+          var curKingRank = Math.max(1, Math.floor(state.kingRank || 1));
+          var krPlan = getKingRankBuyPlan(buyQty, state.gold);
+          var kingRankBit = krPlan.capped
+            ? 'M'
+            : ((buyQty === 'max' && activeShopTab === 'talents' && activeTalentTree === 'arsenal')
+              ? ('(' + krPlan.qty + ')')
+              : (krPlan.affordable ? 'A' : 'U'));
           var trBits = '';
           for (var tri = 0; tri < CONFIG.treasury.length; tri++) {
             var tr = CONFIG.treasury[tri];
@@ -22169,7 +22080,7 @@
             getPrestigeLevel(), getMaxPicksForTier(1) + ',' + getMaxPicksForTier(2) + ',' + getMaxPicksForTier(3), state.prestigeBestWave || 1, state.totalAbdications || 0,
             isPrestigeReady() ? 1 : 0, activeShopTab === 'crown' ? Math.max(0, (state.bestWave || 1) - 1) : 0, crownConfirmOpen ? 1 : 0,
             trophyBits, trophyProgKey,
-            talentKey, kingTalentKey, kingTalBits, kingMasterySnap.join(','), kingMasteryBits,
+            talentKey, kingTalentKey, kingTalBits, curKingRank, kingRankBit,
             treasuryKey, treeUnlockBits, upgBits, talBits, trBits, wardBits
           ].join('|');
         }
@@ -22287,13 +22198,10 @@
                 }
               }
             }
-            if (!canTalents && isKingMasteryUnlocked(state.equippedKingWeapon)) {
-              for (var kmi = 0; kmi < CONFIG.kingMastery.length; kmi++) {
-                var kmb = getKingMasteryBuyBundle(CONFIG.kingMastery[kmi].key, buyQty, state.gold, state.equippedKingWeapon);
-                if (!kmb.capped && kmb.affordable && kmb.qty >= 1) {
-                  canTalents = true;
-                  break;
-                }
+            if (!canTalents) {
+              var krActPlan = getKingRankBuyPlan(buyQty, state.gold);
+              if (!krActPlan.capped && krActPlan.affordable && krActPlan.qty >= 1) {
+                canTalents = true;
               }
             }
           }
@@ -23542,7 +23450,7 @@
             if (effStats.splashRadius > 0) addStatPill('Splash ' + effStats.splashRadius, false);
             if (effStats.pierce > 0) addStatPill('Pierce ' + effStats.pierce, false);
             if (effStats.bounceCount > 0) addStatPill('Bounce ' + effStats.bounceCount, false);
-            if (effStats.critChance > 0) addStatPill('Crit ' + Math.round(effStats.critChance * 100) + '%', false);
+            if (effStats.critChance > 0) addStatPill('Crit ' + (effStats.critChance * 100).toFixed(1).replace(/\.0$/, '') + '%', false);
             if (effStats.stunChance > 0) addStatPill('Stun ' + Math.round(effStats.stunChance * 100) + '%', false);
           }
           showcase.appendChild(scStats);
@@ -23621,84 +23529,70 @@
           el.shopBody.appendChild(shell);
         }
 
-        function buildKingMasteryStripElement(weaponId) {
-          var wid = weaponId || state.equippedKingWeapon || 'butter-knife';
-          var unlocked = isKingMasteryUnlocked(wid);
-          var strip = document.createElement('div');
-          strip.className = 'ptk-mastery-strip' + (unlocked ? '' : ' is-locked');
+        function buildRoyalRankBarElement() {
+          var r = Math.max(1, Math.floor(state.kingRank || 1));
+          var rankSteps = r - 1;
+          var badgeTier = getRankBadgeTier(r);
+          var dmgMult = getKingRankPowerMult(r);
+          var spdPct = Math.round(rankSteps * CONFIG.kingRanking.atkSpdPerRank * 100);
+          var rawCritPct = rankSteps * CONFIG.kingRanking.critPerRank * 100;
+          var critStr = rawCritPct > 100
+            ? ('+100% Crit (+' + Math.min(100, Math.round(rawCritPct - 100)) + '% SC)')
+            : ('+' + rawCritPct.toFixed(1).replace(/\.0$/, '') + '% Crit');
+          var goldPct = Math.round((getKingRankGoldMult(r) - 1) * 100);
+          var nextMilestone = Math.floor(r / CONFIG.kingRanking.milestoneEvery) * CONFIG.kingRanking.milestoneEvery + CONFIG.kingRanking.milestoneEvery;
+          var plan = getKingRankBuyPlan(buyQty, state.gold);
+          var canBuy = !plan.capped && plan.affordable && plan.qty >= 1 && !state.gameOver;
 
-          if (!unlocked) {
-            strip.textContent = '\uD83D\uDD12 Endless Mastery (DMG / Atk Spd / Crit / Gold) \u2014 Unlock this weapon\'s Tier 3 Capstone first!';
-            return strip;
+          var bar = document.createElement('div');
+          bar.className = 'ptk-royal-rank-bar';
+
+          var left = document.createElement('div');
+          left.className = 'ptk-royal-rank-left';
+
+          var badge = document.createElement('span');
+          badge.className = 'ptk-royal-rank-badge';
+          badge.textContent = 'ROYAL RANK ' + r;
+          badge.style.backgroundColor = badgeTier.bg;
+          badge.style.borderColor = badgeTier.border;
+          badge.style.color = badgeTier.text;
+          badge.title = badgeTier.name + ' Tier \u00b7 Next ' + CONFIG.kingRanking.milestoneMult.toFixed(2) + 'x DMG & +' + Math.round(CONFIG.kingRanking.goldPerMilestone * 100) + '% Gold milestone at R' + nextMilestone;
+          left.appendChild(badge);
+
+          var stats = document.createElement('span');
+          stats.className = 'ptk-royal-rank-stats';
+          stats.textContent = 'DMG x' + formatMultShort(dmgMult).replace(/x$/, '') + ' \u00b7 +' + spdPct + '% Spd \u00b7 ' + critStr + ' \u00b7 +' + goldPct + '% Gold';
+          stats.title = 'Applies to every King weapon. Next milestone at Royal Rank ' + nextMilestone + '.';
+          left.appendChild(stats);
+
+          var actions = document.createElement('div');
+          actions.className = 'ptk-royal-rank-actions';
+
+          var buyBtn = document.createElement('button');
+          buyBtn.type = 'button';
+          buyBtn.className = 'ptk-royal-rank-buy-btn';
+          buyBtn.textContent = plan.capped ? 'MAX RANK' : formatRankBuyLabel(plan);
+          buyBtn.disabled = !canBuy;
+          if (canBuy) {
+            buyBtn.addEventListener('click', function () {
+              buyKingRank(buyQty);
+            });
           }
-
-          var head = document.createElement('div');
-          head.className = 'ptk-mastery-head';
-          var title = document.createElement('span');
-          title.className = 'ptk-mastery-title';
-          title.textContent = 'Endless Mastery \u00b7 ' + getKingWeaponShortName(wid) + ' (+ Global Bread Fund)';
-          head.appendChild(title);
+          actions.appendChild(buyBtn);
 
           var autoBtn = document.createElement('button');
           autoBtn.type = 'button';
-          autoBtn.className = 'ptk-mastery-auto-btn' + (state.autoBuyKing ? ' is-on' : '');
-          autoBtn.textContent = (state.autoBuyKing ? '\u2605 Auto: ON' : '\u2606 Auto');
-          autoBtn.title = 'When AFK Auto-Buy is enabled, automatically buys the cheapest unlocked Mastery stat for the equipped weapon.';
+          autoBtn.className = 'ptk-royal-rank-auto-btn' + (state.autoBuyKing ? ' is-on' : '');
+          autoBtn.textContent = state.autoBuyKing ? '\u2605 Auto: ON' : '\u2606 Auto';
+          autoBtn.title = 'When AFK Auto-Buy is enabled, automatically buys +1 Royal Rank in the upgrade rotation.';
           autoBtn.addEventListener('click', function () {
-            state.autoBuyKing = !state.autoBuyKing;
-            sfxClick();
-            saveState(); syncUI(); renderShop(true);
+            toggleKingAutoBuy();
           });
-          head.appendChild(autoBtn);
-          strip.appendChild(head);
+          actions.appendChild(autoBtn);
 
-          var grid = document.createElement('div');
-          grid.className = 'ptk-mastery-grid';
-          CONFIG.kingMastery.forEach(function (spec) {
-            var rank = getKingMasteryRank(spec.key, wid);
-            var bundle = getKingMasteryBuyBundle(spec.key, buyQty, state.gold, wid);
-            var canBuy = !bundle.capped && bundle.affordable && bundle.qty >= 1 && !state.gameOver;
-
-            var pill = document.createElement('button');
-            pill.type = 'button';
-            pill.className = 'ptk-mastery-pill' + (canBuy ? ' is-affordable' : '');
-            pill.disabled = !canBuy;
-            pill.title = spec.name + ' (R' + rank + '): ' + spec.effect + ' "' + spec.flavor + '"';
-
-            var top = document.createElement('div');
-            top.className = 'ptk-mastery-pill-top';
-            var nm = document.createElement('span');
-            nm.className = 'ptk-mastery-pill-name';
-            nm.textContent = spec.name;
-            var rk = document.createElement('span');
-            rk.className = 'ptk-mastery-pill-rank';
-            rk.textContent = 'R' + rank;
-            top.appendChild(nm);
-            top.appendChild(rk);
-
-            var bonus = document.createElement('div');
-            bonus.className = 'ptk-mastery-pill-bonus';
-            bonus.textContent = getKingMasteryStatSummary(spec.key, rank) + (spec.global ? ' (Global)' : '');
-
-            var cost = document.createElement('div');
-            cost.className = 'ptk-mastery-pill-cost';
-            cost.textContent = bundle.capped
-              ? 'MAXED'
-              : ('BUY +' + Math.max(1, bundle.qty) + ' \u00b7 ' + formatGold(bundle.cost));
-
-            pill.appendChild(top);
-            pill.appendChild(bonus);
-            pill.appendChild(cost);
-
-            if (canBuy) {
-              pill.addEventListener('click', function () {
-                buyKingMastery(spec.key);
-              });
-            }
-            grid.appendChild(pill);
-          });
-          strip.appendChild(grid);
-          return strip;
+          bar.appendChild(left);
+          bar.appendChild(actions);
+          return bar;
         }
 
         function syncSelectedTalentForTree(treeId, eqWeaponId) {
@@ -23920,7 +23814,7 @@
           stage.appendChild(flow);
 
           if (isKingTree && !compact) {
-            stage.appendChild(buildKingMasteryStripElement(eqWeaponId));
+            stage.appendChild(buildRoyalRankBarElement());
           }
 
           // 2. Bottom Description & Action Box
@@ -23976,6 +23870,15 @@
                 : ('Auto-scales w/ ' + selTree.label + ' Rank');
               bonusRow.appendChild(scaleNote);
               detailLeft.appendChild(bonusRow);
+            } else {
+              var kRankLive = Math.max(1, Math.floor(state.kingRank || 1));
+              var kBonusRow = document.createElement('div');
+              kBonusRow.className = 'ptk-talent-bonus-row';
+              var kScaleSpan = document.createElement('span');
+              kScaleSpan.className = 'ptk-talent-bonus-cur';
+              kScaleSpan.textContent = 'Scales with Royal Rank (currently R' + kRankLive + ')';
+              kBonusRow.appendChild(kScaleSpan);
+              detailLeft.appendChild(kBonusRow);
             }
 
             if (!selOwned) {
@@ -23987,7 +23890,7 @@
               } else if (selExcluded) {
                 var sibWarn = document.createElement('div');
                 sibWarn.className = 'ptk-talent-req is-warn';
-                sibWarn.textContent = getTierFullUnlockHint(selTal.tier, curP, selIsKing);
+                sibWarn.textContent = getTierFullUnlockHint(selTal.tier, curP, (byTier[selTal.tier] || []).length);
                 detailLeft.appendChild(sibWarn);
               } else if (!selUnlocked) {
                 var tierWarn = document.createElement('div');
@@ -26147,7 +26050,7 @@
             ? state.waveEnemyGold
             : computeWaveEnemyGold(buildWaveQueue(state.wave, getWaveArchetype(state.wave).id), state.wave);
           var pMult = getPrestigeGoldMult();
-          var bfMult = getBreadFundGoldMult();
+          var bfMult = getKingRankGoldMult();
           var flatMult = 1;
           if (hasTreasury('second-crown')) flatMult += TREASURY_BY_ID['second-crown'].goldBonus;
           if (hasTreasury('buy-enemy-army')) flatMult += TREASURY_BY_ID['buy-enemy-army'].goldBonus;
@@ -26377,7 +26280,7 @@
           var enemyGold = computeWaveEnemyGold(queue, farmWave);
           var pGoldMult = getPrestigeGoldMult();
           var clearBonus = Math.max(1, cleanNum(enemyGold * CONFIG.economy.waveBonusRatio * pGoldMult));
-          var goldMult = pGoldMult * getBreadFundGoldMult();
+          var goldMult = pGoldMult * getKingRankGoldMult();
           var flatOffBonus = 1;
           if (hasTreasury('second-crown')) flatOffBonus += TREASURY_BY_ID['second-crown'].goldBonus;
           if (hasTreasury('buy-enemy-army')) flatOffBonus += TREASURY_BY_ID['buy-enemy-army'].goldBonus;
