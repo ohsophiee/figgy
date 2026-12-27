@@ -7482,41 +7482,51 @@
               flavor: 'Step inside the glowing toadstool circle at your own explosive peril.',
               effect: 'Capstone: Every 5th lob plants a glowing pixel mushroom ring on the road for 5s (max 2 active); whenever any projectile from another tower passes over it, pops a bonus mini-spore shell (50% Toadstool DMG) at the closest squirrel (FAIRY RING!).'
             },
-            // Tree 5: Seal Sentry
-            {
-              id: 'cryo-brittle',
-              tree: 'frost',
-              tier: 1,
-              code: 'BRV',
-              name: 'Frozen Solid',
-              cost: 1900,
-              maxRank: 1,
-              flavor: 'Chilled armor cracks like cheap lawn furniture.',
-              effect: 'Chilled enemies take +45% bonus DMG from Toadstools and Marksmen (scales up to +160% with Seal Rank).'
-            },
+            // Tree 5: Seal Sentry (3 x 3 x 2)
             {
               id: 'deep-chill',
               tree: 'frost',
               tier: 1,
-              code: 'DCH',
-              name: 'Extra Scarf Weather',
-              cost: 2200,
+              code: 'BLD',
+              name: 'Rolling Snowboulder',
+              cost: 1800,
               maxRank: 1,
-              flavor: 'Imported straight from the royal walk-in freezer.',
-              effect: 'Seal chill lasts +1.6s longer and slows +10% harder (scales up to +4.5s / 60% cap with Seal Rank).',
-              slowCap: 0.60
+              flavor: 'Starts as a polite snowball. Ends as a squirrel bowling league.',
+              effect: 'Replaces snowballs with a ground-rolling snowboulder (pierces up to 4 squirrels, grows as it rolls, extends chill +2s, slows up to 50%).',
+              slowCap: 0.50
+            },
+            {
+              id: 'cryo-brittle',
+              tree: 'frost',
+              tier: 1,
+              code: 'BRT',
+              name: 'Shatter-Marked Ice',
+              cost: 2100,
+              maxRank: 1,
+              flavor: 'Chilled armor cracks like cheap lawn furniture.',
+              effect: 'Chilled enemies become Brittle—taking +35% bonus DMG from Toadstool Bombardiers and Quill Marksmen, and cracking armor by -15% while chilled (CRACK!).'
+            },
+            {
+              id: 'icicle-hail',
+              tree: 'frost',
+              tier: 1,
+              code: 'HAL',
+              name: 'Sleety Hailstorm',
+              cost: 2400,
+              maxRank: 1,
+              flavor: 'Forecast: three sharp icicles aimed directly at balloons.',
+              effect: 'Fires a high-arcing burst of 3 freezing icicles (55% tower DMG each) hitting ground and air—instantly popping Party Balloons and knocking flyers down (HAIL!).'
             },
             {
               id: 'frostbite-bite',
               tree: 'frost',
               tier: 2,
               code: 'FRB',
-              name: 'Cold Nose Boop',
-              cost: 30000,
+              name: 'Permafrost Crust',
+              cost: 28000,
               maxRank: 1,
-              flavor: 'Should have worn mittens to the siege.',
-              effect: 'Chilled enemies suffer rank-scaled frostbite DPS ignoring 50% armor (scales continuously with Seal Rank).',
-              dps: 14,
+              flavor: 'Should have worn mittens—especially in the toad swamp.',
+              effect: 'Chilled enemies take frostbite DoT (scaling off Seal Rank DMG, ignoring 50% armor) that ticks 2x faster while standing in Caustic Toad drool (FREEZER BURN!).',
               armorPierce: 0.50
             },
             {
@@ -7525,10 +7535,21 @@
               tier: 2,
               code: 'FFZ',
               name: 'Brain Freeze',
-              cost: 35000,
+              cost: 33000,
               maxRank: 1,
               flavor: 'One rapid snowball straight to the forehead.',
-              effect: 'Seal hits have a 28% chance to freeze non-bosses for 0.95s (scales up to 55% / 1.60s with Seal Rank).'
+              effect: 'Every 3rd Seal hit reliably flash-freezes non-bosses solid for 1.1s (0.35s vs bosses), turning frozen squirrels into icy obstacles that slow passersby (FROZEN!).'
+            },
+            {
+              id: 'synergy-seal-songbird',
+              tree: 'frost',
+              tier: 2,
+              code: 'TWD',
+              name: 'Arctic Tailwind',
+              cost: 38000,
+              maxRank: 1,
+              flavor: 'Feather-drafts plus frostbite equals instant sub-zero gusts.',
+              effect: 'Whenever a Songbird or Quill Marksman projectile hits a chilled enemy, kicks up a freezing windburst (+25% bonus ice AoE splash scaling off Seal Rank) spreading chill nearby (CHILL WIND!).'
             },
             {
               id: 'shatter-storm',
@@ -7536,36 +7557,57 @@
               tier: 3,
               code: 'SHZ',
               name: 'Belly-Slide Blizzard',
-              cost: 620000,
+              cost: 550000,
               maxRank: 1,
               flavor: 'When a frozen squirrel pops, everybody gets a snowy souvenir.',
-              effect: 'Capstone: Chilled kills burst into 5 chilling ice shards at 50% enemy HP (scales to 10 shards & 85% with Seal Rank).',
-              shardBaseDmg: 22,
-              chillSlow: 0.24,
+              effect: 'Capstone: Chilled/frozen enemies killed by any source burst into 5 razor ice shards (+1 per 25 Seal Ranks, cap 10) dealing 55% Seal DMG and chilling hit foes (SHATTER!).',
+              chillSlow: 0.25,
               chillDur: 2.5
             },
-            // Tree 6: Badger Barista
+            {
+              id: 'glacier-barricade',
+              tree: 'frost',
+              tier: 3,
+              code: 'IGL',
+              name: 'Emergency Igloo Wall',
+              cost: 650000,
+              maxRank: 1,
+              flavor: 'Cozy real estate, terrible traffic hazard for invading rodents.',
+              effect: 'Capstone: Every 14s in combat, slides a pixel Igloo Block onto mid-lane for 4.5s (max 1 per Seal) stalling non-boss squirrels and detonating in a 180% Seal DMG freezing nova on melt (IGLOO!).'
+            },
+            // Tree 6: Badger Barista (3 x 3 x 2)
             {
               id: 'double-corked',
               tree: 'alchemist',
               tier: 1,
               code: 'CRK',
               name: 'Extra-Large Thermos',
-              cost: 2100,
+              cost: 1800,
               maxRank: 1,
               flavor: 'Twice the caffeine, zero decaf in the entire forest.',
-              effect: 'Barista buffs & debuffs last +2.2s longer and add +15% haste (scales up to +5.0s / +85% cap with Rank).'
+              effect: 'Brew splashes leave a steaming 3.5s coffee puddle applying Acid-Shred to passing squirrels and extending all Barista haste buffs by +2s.'
             },
             {
               id: 'corrosive-mix',
               tree: 'alchemist',
               tier: 1,
               code: 'COR',
-              name: 'Over-Extracted Brew',
+              name: 'Latte Art Acid-Splash',
+              cost: 2100,
+              maxRank: 1,
+              flavor: 'A delicate swan foam pour that dissolves chainmail on contact.',
+              effect: 'Dark-roast shots burst in a foaming splash hitting up to 4 enemies, deepening armor shred cap to -65% and stripping enemy Bard/shield buffs (SCALDED!).'
+            },
+            {
+              id: 'iced-coffee-tonic',
+              tree: 'alchemist',
+              tier: 1,
+              code: 'ICD',
+              name: 'Iced Espresso Shot',
               cost: 2400,
               maxRank: 1,
-              flavor: 'So bitter it dissolves chainmail and morning grumpiness.',
-              effect: 'Dark-roast splashes deal 1.55x DMG and shred -14% extra armor (scales up to 3.0x / -65% cap with Rank).'
+              flavor: 'Over ice, oat milk optional, frostbite combos mandatory.',
+              effect: 'Serves chilled cold-brew cups applying both a 20% chill slow (2.5s—triggering Seal brittle/shatter combos!) and Acid-Shred simultaneously (ICED!).'
             },
             {
               id: 'liquid-courage',
@@ -7573,10 +7615,10 @@
               tier: 2,
               code: 'CRG',
               name: 'Jittery Crit-Shots',
-              cost: 32000,
+              cost: 28000,
               maxRank: 1,
               flavor: 'Tastes like burnt hazelnut and reckless optimism.',
-              effect: 'Barista haste buffs grant affected towers +22% crit chance (scales up to +65% with Barista Rank).'
+              effect: 'Towers buffed by Barista espresso gain +25% Crit Chance (1.8x Crit DMG) and fire jittery golden sparks applying bonus armor-shred ticks (JITTERY!).'
             },
             {
               id: 'splash-brew',
@@ -7584,10 +7626,21 @@
               tier: 2,
               code: 'SPB',
               name: 'Round for the Table',
-              cost: 38000,
+              cost: 33000,
               maxRank: 1,
               flavor: 'Free refills are a feature, not a health-code violation.',
-              effect: 'Haste Elixir buffs 3 nearest towers at once (scales up to all 6 slots with Barista Rank).'
+              effect: 'Haste Elixir arcs to the 3 nearest towers (expanding to all 6 slots once the Barista hits Rank 50!) instead of just 1 (REFILL!).'
+            },
+            {
+              id: 'synergy-barista-king',
+              tree: 'alchemist',
+              tier: 2,
+              code: 'CRT',
+              name: 'Royal Cortado Delivery',
+              cost: 38000,
+              maxRank: 1,
+              flavor: 'Express balcony service for His Majesty—extra foam, zero mercy.',
+              effect: 'Every 3rd Barista brew tosses a steaming espresso cup up to The King\'s balcony, granting +35% King attack speed for 4s and a guaranteed Crit on his next shot (CAFFEINATED!).'
             },
             {
               id: 'philosophers-keg',
@@ -7595,34 +7648,56 @@
               tier: 3,
               code: 'KEG',
               name: 'Bottomless Cold-Brew Keg',
-              cost: 650000,
+              cost: 550000,
               maxRank: 1,
               flavor: 'Two taps, zero sleep, maximum woodland productivity.',
-              effect: 'Capstone: Fires both Acid Flask + Haste Elixir every 3 shots (scales to every shot & +55% haste with Rank).',
+              effect: 'Capstone: Every 2nd action (every action at Rank 50+) fires both an Acid Roast Splash and a Haste Elixir simultaneously regardless of Path A/B choice (DOUBLE TAP!).',
               fallbackHasteDur: 3.5
             },
-            // Tree 7: Quill Marksman
+            {
+              id: 'espresso-overdrive',
+              tree: 'alchemist',
+              tier: 3,
+              code: 'HPY',
+              name: 'Rush-Hour Frenzy',
+              cost: 650000,
+              maxRank: 1,
+              flavor: 'Ding-ding! Half-price shots and double-speed mayhem.',
+              effect: 'Capstone: Every 6th Crit by any Barista-buffed tower (or Heavy/Boss kill while buffed) rings the cafe bell for a 3.5s courtyard Happy Hour (+30% fire rate & +25% kill gold, 8s CD, HAPPY HOUR!).'
+            },
+            // Tree 7: Quill Marksman (3 x 3 x 2)
             {
               id: 'barbed-tips',
               tree: 'ballista',
               tier: 1,
               code: 'BRB',
-              name: 'Extra-Pointy Quills',
-              cost: 2000,
+              name: 'Barbed Bleed Quills',
+              cost: 1800,
               maxRank: 1,
-              flavor: 'Freshly shed and mildly rude to chainmail.',
-              effect: 'Marksman quills deal 1.45x multiplicative base DMG (scales up to 2.8x with Marksman Rank).'
+              flavor: 'Freshly shed, deeply petty, and terrible for cardio.',
+              effect: 'Quills lodge in squirrels causing bleeding DoT (45% Marksman shot DMG/s for 3s, ignoring armor) dealing 1.5x ticks to fast-moving enemies (BLEED!).'
             },
             {
               id: 'quick-crank',
               tree: 'ballista',
               tier: 1,
-              code: 'CRN',
-              name: 'Speedy Reload',
+              code: 'FAN',
+              name: 'Fan-of-Quills Volley',
+              cost: 2100,
+              maxRank: 1,
+              flavor: 'Why aim at one squirrel when three are standing politely in a row?',
+              effect: 'Fires a tight 3-quill horizontal fan (55% tower DMG each) instead of a single needle, slicing across swarms and flyers (FAN!).'
+            },
+            {
+              id: 'harpooning-tether',
+              tree: 'ballista',
+              tier: 1,
+              code: 'PIN',
+              name: 'Tethered Pin-Quill',
               cost: 2400,
               maxRank: 1,
-              flavor: 'Plucks faster after two sips of Badger espresso.',
-              effect: 'Cuts Quill Marksman cooldown by 28% (scales up to 50% cap with Marksman Rank).'
+              flavor: 'Forest vine rope: now with mandatory group bonding.',
+              effect: 'Piercing quills string hit squirrels together with a pixel vine line, yanking the leading squirrel backward toward the rear pierced foe and briefly slowing the bunch (PINNED!).'
             },
             {
               id: 'piercing-momentum',
@@ -7630,21 +7705,32 @@
               tier: 2,
               code: 'SKW',
               name: 'Combo Kebabs',
-              cost: 32000,
+              cost: 28000,
               maxRank: 1,
               flavor: 'Each squirrel simply polishes the quill for the next one.',
-              effect: 'Quills gain +30% DMG for each enemy already pierced (scales up to +75% per pierce with Rank).'
+              effect: 'Each enemy pierced boosts the quill\'s remaining DMG by +35% (+5% per 25 Marksman Ranks) with a gleaming skewer trail (KEBAB!).'
             },
             {
               id: 'heavy-bolts',
               tree: 'ballista',
               tier: 2,
-              code: 'HBL',
-              name: 'Jumbo Quills',
+              code: 'RBN',
+              name: 'Ricochet Wall-Quills',
+              cost: 33000,
+              maxRank: 1,
+              flavor: 'Spring-loaded quills that double-check their work on the way back.',
+              effect: 'Adds +2 pierce and heavy knockback; once a quill finishes piercing or hits a Heavy/Boss, it rebounds backward once to strike squirrels from behind (REBOUND!).'
+            },
+            {
+              id: 'synergy-marksman-debuff',
+              tree: 'ballista',
+              tier: 2,
+              code: 'SCP',
+              name: 'Spotter\'s Scope',
               cost: 38000,
               maxRank: 1,
-              flavor: 'Basically sharpened fence posts wearing royal-blue stripes.',
-              effect: '+3 pierce (excess past cap adds DMG) and +12 knockback (scales up to +8 pierce / +26 KB with Rank).'
+              flavor: 'If a squirrel is already soggy, frosty, and grumpy, it\'s practically glowing.',
+              effect: 'Quills deal guaranteed Crits and ignore 60% armor against any enemy afflicted by 2+ status effects (Drool, Chill, Acid, Plunger, Marked, Spore-Primed, etc.) (BULLSEYE!).'
             },
             {
               id: 'siege-skewer',
@@ -7652,12 +7738,23 @@
               tier: 3,
               code: 'SKR',
               name: 'Golden Rail-Quill',
-              cost: 650000,
+              cost: 550000,
               maxRank: 1,
               flavor: 'Lines up the whole squirrel wave like a royal snack skewer.',
-              effect: 'Capstone: Every 4th shot fires a lane-piercing 2.75x golden rail-quill (scales to every 2nd shot & 5.5x with Rank).',
+              effect: 'Capstone: Every 3rd shot fires a blinding golden rail-quill piercing the entire lane (pierce 99, speed 700) for 2.5x current Marksman shot DMG (RAIL-QUILL!).',
               pierce: 99,
               speed: 700
+            },
+            {
+              id: 'quill-storm-execute',
+              tree: 'ballista',
+              tier: 3,
+              code: 'EXE',
+              name: 'Crowned Executioner',
+              cost: 650000,
+              maxRank: 1,
+              flavor: 'One dramatic final quill, six gratuitous souvenir mini-quills.',
+              effect: 'Capstone: Enemies below 20% HP (10% for Bosses) struck by a Marksman quill are instantly executed in a radial burst of 6 mini-quills (60% tower DMG each) (SNIPED!).'
             }
           ],
           treasury: [
@@ -9068,6 +9165,14 @@
             tongueLashes: [],
             sporeClouds: [],
             fairyRings: [],
+            iglooBlocks: [],
+            tetherLines: [],
+            sealHitCount: 0,
+            kingCortadoTimer: 0,
+            kingCortadoCrit: false,
+            happyHourRemaining: 0,
+            happyHourCd: 0,
+            baristaCritCount: 0,
             sporeChainDepth: 0
           };
         }
@@ -9124,6 +9229,14 @@
             if (combat.tongueLashes) combat.tongueLashes.length = 0;
             if (combat.sporeClouds) combat.sporeClouds.length = 0;
             if (combat.fairyRings) combat.fairyRings.length = 0;
+            if (combat.iglooBlocks) combat.iglooBlocks.length = 0;
+            if (combat.tetherLines) combat.tetherLines.length = 0;
+            combat.sealHitCount = 0;
+            combat.kingCortadoTimer = 0;
+            combat.kingCortadoCrit = false;
+            combat.happyHourRemaining = 0;
+            combat.happyHourCd = 0;
+            combat.baristaCritCount = 0;
             combat.sporeChainDepth = 0;
           }
         }
@@ -10409,70 +10522,136 @@
               miniDmgMult: 0.50,
               internalCd: 0.35
             };
-            // Seal Sentry (frost)
-            case 'cryo-brittle': return {
-              bonusMult: Math.min(2.60, 1.45 + ms * 0.18)
-            };
+            // Seal Sentry (frost) — 3 x 3 x 2
             case 'deep-chill': return {
-              bonusDur: Math.min(4.5, 1.6 + ms * 0.4),
-              bonusSlow: Math.min(0.24, 0.10 + ms * 0.025),
-              slowCap: tal.slowCap || 0.60
+              pierce: 4,
+              bonusDur: 2.0,
+              bonusSlow: 0.16,
+              slowCap: 0.50
+            };
+            case 'cryo-brittle': return {
+              bonusMult: 1.35,
+              armorCrack: 0.15
+            };
+            case 'icicle-hail': return {
+              icicleCount: 3,
+              dmgMult: 0.55
             };
             case 'frostbite-bite': return {
-              dps: (tal.dps || 14) * (1 + Math.min(8, ms) * 0.25),
+              dpsMult: 0.65,
+              droolRateMult: 2.0,
               armorPierce: tal.armorPierce || 0.50
             };
             case 'flash-freeze': return {
-              chance: Math.min(0.55, 0.28 + ms * 0.045),
-              freezeDur: Math.min(1.60, 0.95 + ms * 0.10)
+              everyN: 3,
+              freezeDur: 1.1,
+              bossFreezeDur: 0.35,
+              bumpSlow: 0.35,
+              bumpDur: 0.45
+            };
+            case 'synergy-seal-songbird': return {
+              bonusMult: 0.25,
+              sealDmgMult: 0.45,
+              radius: 56,
+              chillSlow: 0.24,
+              chillDur: 2.5,
+              procCd: 0.55
             };
             case 'shatter-storm': return {
-              shardCount: Math.min(10, 5 + Math.floor(ms / 2)),
-              shardDmgFrac: Math.min(0.85, 0.50 + ms * 0.06),
-              shardBaseDmg: (tal.shardBaseDmg || 22) * (1 + Math.min(8, ms) * 0.25),
-              chillSlow: tal.chillSlow || 0.24,
+              shardCount: Math.min(10, 5 + Math.floor(tRank / 25)),
+              sealDmgMult: 0.55,
+              chillSlow: tal.chillSlow || 0.25,
               chillDur: tal.chillDur || 2.5
             };
-            // Badger Barista (alchemist)
+            case 'glacier-barricade': return {
+              interval: 14.0,
+              duration: 4.5,
+              novaDmgMult: 1.80,
+              novaRadius: 72,
+              chillSlow: 0.35,
+              chillDur: 3.0
+            };
+            // Badger Barista (alchemist) — 3 x 3 x 2
             case 'double-corked': return {
-              bonusDur: Math.min(5.0, 2.2 + ms * 0.45),
-              bonusBuff: Math.min(0.35, 0.15 + ms * 0.035)
+              puddleDur: 3.5,
+              puddleRadius: 34,
+              bonusDur: 2.0
             };
             case 'corrosive-mix': return {
-              dmgMult: Math.min(3.00, 1.55 + ms * 0.22),
-              bonusShred: Math.min(0.35, 0.14 + ms * 0.035)
+              maxSplashTargets: 4,
+              splashRadius: 46,
+              shredCap: 0.65,
+              bonusShred: 0.14
+            };
+            case 'iced-coffee-tonic': return {
+              chillSlow: 0.20,
+              chillDur: 2.5
             };
             case 'liquid-courage': return {
-              critBonus: Math.min(0.65, 0.22 + ms * 0.06)
+              critBonus: 0.25,
+              critMult: 1.8,
+              sparkShred: 0.08,
+              sparkDur: 3.0
             };
             case 'splash-brew': return {
-              buffTargets: Math.min(6, 3 + Math.floor(ms / 2))
+              buffTargets: tRank >= 50 ? 6 : 3
+            };
+            case 'synergy-barista-king': return {
+              everyN: 3,
+              kingAtkSpdBonus: 0.35,
+              kingDur: 4.0
             };
             case 'philosophers-keg': return {
-              everyN: Math.max(1, 3 - Math.floor(ms / 2)),
-              fallbackHaste: Math.min(0.55, 0.28 + ms * 0.045),
-              fallbackHasteDur: tal.fallbackHasteDur || 3.5
+              everyN: tRank >= 50 ? 1 : 2,
+              fallbackHaste: 0.30,
+              fallbackHasteDur: tal.fallbackHasteDur || 3.5,
+              fallbackAcidShred: 0.14,
+              fallbackAcidStacks: 3
             };
-            // Quill Marksman (ballista)
+            case 'espresso-overdrive': return {
+              critEvery: 6,
+              duration: 3.5,
+              fireRateBonus: 0.30,
+              goldBonus: 0.25,
+              cooldown: 8.0
+            };
+            // Quill Marksman (ballista) — 3 x 3 x 2
             case 'barbed-tips': return {
-              dmgMult: Math.min(2.80, 1.45 + ms * 0.20)
+              bleedDpsFrac: 0.45,
+              bleedDur: 3.0,
+              fastTickMult: 1.5
             };
-            case 'quick-crank': {
-              var bRed = Math.min(0.50, 0.28 + ms * 0.04);
-              return { cdRed: bRed, cdMult: 1 - bRed };
-            }
+            case 'quick-crank': return {
+              quillCount: 3,
+              dmgMult: 0.55
+            };
+            case 'harpooning-tether': return {
+              yankFrac: 0.65,
+              slowFactor: 0.30,
+              slowDur: 1.5
+            };
             case 'piercing-momentum': return {
-              perPierceBonus: Math.min(0.75, 0.30 + ms * 0.07)
+              perPierceBonus: 0.35 + Math.floor(tRank / 25) * 0.05
             };
             case 'heavy-bolts': return {
-              bonusPierce: Math.min(8, 3 + Math.floor(ms / 2)),
-              bonusKnockback: Math.min(26, 12 + ms * 2)
+              bonusPierce: 2,
+              bonusKnockback: 16
+            };
+            case 'synergy-marksman-debuff': return {
+              minEffects: 2,
+              armorPierce: 0.60
             };
             case 'siege-skewer': return {
-              everyN: Math.max(2, 4 - Math.floor(ms / 2)),
-              dmgMult: Math.min(5.50, 2.75 + ms * 0.40),
+              everyN: 3,
+              dmgMult: 2.5,
               pierce: tal.pierce || 99,
               speed: tal.speed || 700
+            };
+            case 'quill-storm-execute': return {
+              hpThreshold: 0.20,
+              bossThreshold: 0.10,
+              miniCount: 6,
+              miniDmgMult: 0.60
             };
             default: return null;
           }
@@ -10536,36 +10715,54 @@
               return eff.bombletCount + ' mini-shrooms @ 45% DMG';
             case 'fairy-ring-artillery':
               return 'Every 5th: 5s ring pops 50% mini-shells';
-            case 'cryo-brittle':
-              return '+' + Math.round((eff.bonusMult - 1) * 100) + '% Toadstool/Marksman DMG';
             case 'deep-chill':
-              return '+' + eff.bonusDur.toFixed(1) + 's chill & +' + Math.round(eff.bonusSlow * 100) + '% slow';
+              return 'Rolling snowboulder: 4 pierce, +2s chill, 50% slow';
+            case 'cryo-brittle':
+              return '+35% Toadstool/Marksman DMG & -15% armor';
+            case 'icicle-hail':
+              return '3 arcing icicles @ 55% DMG (pops balloons)';
             case 'frostbite-bite':
-              return formatNum(cleanNum(eff.dps * getRankPowerMult(tRank))) + ' frost DPS (50% AP)';
+              return formatNum(cleanNum(CONFIG.towerTypes.frost.levels[1].damage * getRankPowerMult(tRank) * getPrestigeDamageMult() * eff.dpsMult)) + ' frost DPS (2x in drool)';
             case 'flash-freeze':
-              return Math.round(eff.chance * 100) + '% freeze (' + eff.freezeDur.toFixed(2) + 's)';
+              return 'Every 3rd hit: 1.1s freeze (0.35s boss) + ice block';
+            case 'synergy-seal-songbird':
+              return '+25% ice windburst on Songbird/Marksman hits';
             case 'shatter-storm':
-              return eff.shardCount + ' shards @ ' + Math.round(eff.shardDmgFrac * 100) + '% enemy HP';
+              return eff.shardCount + ' ice shards @ 55% Seal DMG on chilled kill';
+            case 'glacier-barricade':
+              return 'Every 14s: 4.5s Igloo stall \u2192 180% Seal nova';
             case 'double-corked':
-              return '+' + eff.bonusDur.toFixed(1) + 's dur & +' + Math.round(eff.bonusBuff * 100) + '% haste';
+              return '3.5s Acid coffee puddle & +2s Haste dur';
             case 'corrosive-mix':
-              return formatMultShort(eff.dmgMult) + ' Roast DMG & -' + Math.round(eff.bonusShred * 100) + '% shred';
+              return '4-foe foam splash, -65% shred, strips buffs';
+            case 'iced-coffee-tonic':
+              return '20% chill (2.5s) + Acid-Shred simultaneously';
             case 'liquid-courage':
-              return '+' + Math.round(eff.critBonus * 100) + '% Haste Crit Chance';
+              return '+25% Crit (1.8x) + jittery armor-shred sparks';
             case 'splash-brew':
-              return 'Buffs ' + eff.buffTargets + ' tower' + (eff.buffTargets === 1 ? '' : 's');
+              return 'Buffs ' + eff.buffTargets + ' towers (all 6 at R50+)';
+            case 'synergy-barista-king':
+              return 'Every 3rd: +35% King Atk Spd (4s) + Crit';
             case 'philosophers-keg':
-              return (eff.everyN === 1 ? 'Every shot' : ('Every ' + eff.everyN + ' shots')) + ' Roast+Haste (+' + Math.round(eff.fallbackHaste * 100) + '%)';
+              return (eff.everyN === 1 ? 'Every action' : 'Every 2nd') + ': Roast Splash + Haste Elixir';
+            case 'espresso-overdrive':
+              return '3.5s Happy Hour: +30% fire rate & +25% gold';
             case 'barbed-tips':
-              return formatMultShort(eff.dmgMult) + ' Marksman DMG';
+              return '45% shot DMG/s bleed (3s, AP, 1.5x vs fast)';
             case 'quick-crank':
-              return '-' + Math.round(eff.cdRed * 100) + '% Marksman CD';
+              return '3-quill horizontal fan @ 55% DMG each';
+            case 'harpooning-tether':
+              return 'Vine-tethers pierced foes & yanks leader back';
             case 'piercing-momentum':
               return '+' + Math.round(eff.perPierceBonus * 100) + '% DMG per pierce';
             case 'heavy-bolts':
-              return '+' + eff.bonusPierce + ' pierce & +' + eff.bonusKnockback + ' KB';
+              return '+2 pierce, +16 KB & rebounds backward once';
+            case 'synergy-marksman-debuff':
+              return 'Guaranteed Crit & 60% AP vs 2+ status effects';
             case 'siege-skewer':
-              return 'Every ' + eff.everyN + ' shots: ' + formatMultShort(eff.dmgMult) + ' rail-quill';
+              return 'Every 3rd shot: 2.5x lane-piercing rail-quill';
+            case 'quill-storm-execute':
+              return 'Execute <20% HP (10% boss) \u2192 6 mini-quills';
             default:
               return '';
           }
@@ -10962,6 +11159,7 @@
           if (combat.hypemanBuffRemaining > 0) mult *= TREASURY_BY_ID['hired-hypeman'].fireRateMult;
           if (combat.skyPinataHasteRemaining > 0) mult *= (1 + CONFIG.skyEvents.pinataHasteBonus);
           if (combat.honkProtocolHasteRemaining > 0) mult *= 1.35;
+          if (combat.happyHourRemaining > 0) mult *= 1.30;
           return mult;
         }
         function getEquippedItem(slot) {
@@ -11871,6 +12069,9 @@
               total += Math.max(1, cleanNum(total * taxEff.goldBonus));
             }
           }
+          if (combat.happyHourRemaining > 0) {
+            total = Math.max(1, cleanNum(total * 1.25));
+          }
           return Math.min(CONFIG.ranking.maxStatClamp, total);
         }
 
@@ -11957,6 +12158,38 @@
           return best;
         }
 
+        function countEnemyStatusEffects(enemy) {
+          if (!enemy) return 0;
+          var count = 0;
+          if (enemy.inTar || (enemy.droolCoated || 0) > 0) count++;
+          if ((enemy.chillTimer || 0) > 0 || (enemy.freezeTimer || 0) > 0) count++;
+          if ((enemy.acidTimer || 0) > 0 && (enemy.acidStacks || 0) > 0) count++;
+          if ((enemy.plungerTimer || 0) > 0) count++;
+          if ((enemy.markedTimer || 0) > 0) count++;
+          if ((enemy.sporePrimedTimer || 0) > 0) count++;
+          if ((enemy.truffleCrackTimer || 0) > 0) count++;
+          if ((enemy.bleedTimer || 0) > 0) count++;
+          if ((enemy.burnTimer || 0) > 0) count++;
+          if ((enemy.stunTimer || 0) > 0 || (enemy.rootTimer || 0) > 0) count++;
+          if ((enemy.slowTimer || 0) > 0 && !enemy.inTar) count++;
+          if ((enemy.earRingingTimer || 0) > 0 || (enemy.migraineTimer || 0) > 0 || (enemy.featherMoltTimer || 0) > 0 || (enemy.jamTimer || 0) > 0) count++;
+          return count;
+        }
+
+        function triggerHappyHour() {
+          var hhEff = getTalentEffect('espresso-overdrive');
+          if (!hhEff) return;
+          combat.happyHourRemaining = hhEff.duration || 3.5;
+          combat.happyHourCd = hhEff.cooldown || 8.0;
+          combat.baristaCritCount = 0;
+          var cx = CONFIG.world.wallFrontX + 90;
+          var cy = CONFIG.world.groundY - 72;
+          addFloatText(cx, cy, 'HAPPY HOUR!', '#fde047', true);
+          spawnParticles(cx, cy + 12, '#fde047', 10, 'spark', 0.9);
+          spawnParticles(cx, cy + 16, '#86efac', 6, 'spark', 0.8);
+          playTone(659, 988, 0.14, 'triangle', 0.042);
+        }
+
         function damageEnemy(enemy, rawDmg, color, style, source, opts) {
           var o = opts || {};
           var spec = CONFIG.enemies[enemy.type] || CONFIG.enemies.footman;
@@ -12013,8 +12246,13 @@
           if (enemy.rakeSabotaged && (o.isCrit || o.isSuperCrit)) {
             effectiveRaw *= 1.25;
           }
-          if (o.stripBardBuff && (enemy.bardBuffTimer || 0) > 0) {
-            enemy.bardBuffTimer = 0;
+          if (o.stripBardBuff) {
+            if ((enemy.bardBuffTimer || 0) > 0) enemy.bardBuffTimer = 0;
+            if (o.stripShieldBuff && (enemy.armor || 0) > 0) {
+              enemy.acidStacks = Math.max(enemy.acidStacks || 0, 1);
+              enemy.acidShred = Math.max(enemy.acidShred || 0, 0.18);
+              enemy.acidTimer = Math.max(enemy.acidTimer || 0, 4.0);
+            }
           }
           if ((enemy.earRingingTimer || 0) > 0 && (enemy.earRingingVuln || 0) > 0) {
             effectiveRaw *= (1 + enemy.earRingingVuln);
@@ -12028,13 +12266,14 @@
           if ((enemy.jamTimer || 0) > 0 && (enemy.jamVuln || 0) > 0) {
             effectiveRaw *= (1 + enemy.jamVuln);
           }
+          var wasChilledBeforeHit = (enemy.chillTimer || 0) > 0 || (enemy.freezeTimer || 0) > 0;
+          var cbBrittleEff = getTalentEffect('cryo-brittle');
           if (enemy.chillTimer > 0) {
             if (enemy.chillVuln > 0 && style !== 'tar' && style !== 'shard') {
               effectiveRaw *= (1 + enemy.chillVuln);
             }
-            if (source === 'mortar' || source === 'ballista') {
-              var cbEff = getTalentEffect('cryo-brittle');
-              if (cbEff) effectiveRaw *= cbEff.bonusMult;
+            if ((source === 'mortar' || source === 'ballista') && cbBrittleEff) {
+              effectiveRaw *= cbBrittleEff.bonusMult;
             }
           }
           if (o.chillSlow && o.chillSlow > 0) {
@@ -12044,11 +12283,29 @@
             if (o.chillVuln && o.chillVuln > 0) {
               enemy.chillVuln = Math.max(enemy.chillVuln || 0, o.chillVuln);
             }
+            if (cbBrittleEff && !wasChilledBeforeHit && floatTexts.length < 22) {
+              addFloatText(enemy.x, enemy.y - enemy.radius * 2 - 14, 'CRACK!', '#7dd3fc', false);
+            }
           }
-          if (o.freezeDur && o.freezeDur > 0 && !bossFlag) {
-            enemy.freezeTimer = Math.max(enemy.freezeTimer || 0, o.freezeDur);
-            var freezePop = (getTalentEffect('flash-freeze') && Math.random() < 0.45) ? 'BRRR!' : 'FROZEN!';
-            addFloatText(enemy.x, enemy.y - enemy.radius * 2 - 14, freezePop, '#a5f3fc', false);
+          // Seal Sentry T2 (Brain Freeze): every 3rd Seal hit reliably flash-freezes (1.1s non-boss, 0.35s boss)
+          var appliedFreezeDur = 0;
+          if (o.freezeDur && o.freezeDur > 0) {
+            appliedFreezeDur = bossFlag ? (o.bossFreezeDur || 0) : o.freezeDur;
+          }
+          if (source === 'frost' && style !== 'shard' && !o.isCombo && !o.isIglooNova) {
+            var ffHitEff = getTalentEffect('flash-freeze');
+            if (ffHitEff) {
+              combat.sealHitCount = (combat.sealHitCount || 0) + 1;
+              if (combat.sealHitCount % (ffHitEff.everyN || 3) === 0) {
+                appliedFreezeDur = Math.max(appliedFreezeDur, bossFlag ? (ffHitEff.bossFreezeDur || 0.35) : (ffHitEff.freezeDur || 1.1));
+              }
+            }
+          }
+          if (appliedFreezeDur > 0) {
+            enemy.freezeTimer = Math.max(enemy.freezeTimer || 0, appliedFreezeDur);
+            if (floatTexts.length < 22) {
+              addFloatText(enemy.x, enemy.y - enemy.radius * 2 - 14, 'FROZEN!', '#a5f3fc', false);
+            }
           }
           if (o.stunDur && o.stunDur > 0) {
             var appliedStun = bossFlag ? (o.bossStunDur || 0) : o.stunDur;
@@ -12099,6 +12356,21 @@
             enemy.burnTimer = Math.max(enemy.burnTimer || 0, o.burnDur);
             if (typeof enemy.burnTick !== 'number') enemy.burnTick = 0.4;
           }
+          if (o.bleedDps && o.bleedDps > 0 && o.bleedDur > 0) {
+            enemy.bleedDps = Math.max(enemy.bleedDps || 0, o.bleedDps);
+            enemy.bleedTimer = Math.max(enemy.bleedTimer || 0, o.bleedDur);
+            if (typeof enemy.bleedTick !== 'number') enemy.bleedTick = 0.45;
+          }
+          if (o.jitterySparks && !(enemy.jitteryCd > 0)) {
+            enemy.jitteryCd = 0.45;
+            enemy.acidStacks = Math.min(3, (enemy.acidStacks || 0) + 1);
+            enemy.acidShred = Math.max(enemy.acidShred || 0, 0.08);
+            enemy.acidTimer = Math.max(enemy.acidTimer || 0, 3.0);
+            spawnParticles(enemy.x, enemy.y - enemy.radius, '#fde047', 4, 'spark', 0.7);
+            if (o.isCrit && floatTexts.length < 22) {
+              addFloatText(enemy.x, enemy.y - enemy.radius * 2 - 18, 'JITTERY!', '#fde047', false);
+            }
+          }
           if (o.augSlowFactor && o.augSlowFactor > 0 && o.augSlowDur > 0) {
             var resSlow = o.augSlowFactor * (1 - (enemy.slowResist || 0));
             enemy.slowFactor = Math.max(enemy.slowFactor || 0, resSlow);
@@ -12122,13 +12394,41 @@
             enemy.sporePrimedTimer = Math.max(enemy.sporePrimedTimer || 0, o.sporePrimeDur || 4.0);
             enemy.sporePrimedDmg = Math.max(enemy.sporePrimedDmg || 0, o.sporePrimeDmg);
           }
+          // Quill Marksman T2 (Spotter's Scope): guaranteed Crit & 60% armor pierce vs 2+ status effects
+          var effArmorPierce = clamp(o.armorPierce, 0, 1, 0);
+          if (source === 'ballista' && !o.isMiniQuill && !o.isCombo) {
+            var scopeEff = getTalentEffect('synergy-marksman-debuff');
+            if (scopeEff && countEnemyStatusEffects(enemy) >= (scopeEff.minEffects || 2)) {
+              effArmorPierce = Math.max(effArmorPierce, scopeEff.armorPierce || 0.60);
+              if (!o.isCrit) {
+                o.isCrit = true;
+                effectiveRaw *= (o.critMult || 1.8);
+              }
+              if (floatTexts.length < 22) {
+                addFloatText(enemy.x, enemy.y - enemy.radius * 2 - 20, 'BULLSEYE!', '#fde047', false);
+              }
+            }
+          }
           var totalAcidShred = Math.min(CONFIG.ranking.alchemistShredCap, (enemy.acidStacks || 0) * (enemy.acidShred || 0));
           var truffleShred = (enemy.truffleCrackTimer || 0) > 0 ? (enemy.truffleCrackAmt || 0) : 0;
-          var baseShreddedArmor = Math.max(0, (enemy.armor || 0) - totalAcidShred - truffleShred);
-          var effArmor = Math.max(0, baseShreddedArmor * (1 - clamp(o.armorPierce, 0, 1, 0)));
+          var brittleShred = ((enemy.chillTimer || 0) > 0 && cbBrittleEff) ? (cbBrittleEff.armorCrack || 0.15) : 0;
+          var baseShreddedArmor = Math.max(0, (enemy.armor || 0) - totalAcidShred - truffleShred - brittleShred);
+          var effArmor = Math.max(0, baseShreddedArmor * (1 - effArmorPierce));
           var dmg = Math.min(CONFIG.ranking.maxStatClamp, Math.max(1, cleanNum(effectiveRaw * (1 - effArmor))));
           var prevHp = enemy.hp;
           enemy.hp -= dmg;
+          // Quill Marksman T3 (Crowned Executioner): execute enemies below 20% HP (10% Bosses) in a radial burst of 6 mini-quills
+          var triggeredExecute = false;
+          if (source === 'ballista' && !o.isMiniQuill && !o.isCombo && enemy.hp > 0) {
+            var execEff = getTalentEffect('quill-storm-execute');
+            if (execEff) {
+              var execThresh = bossFlag ? (execEff.bossThreshold || 0.10) : (execEff.hpThreshold || 0.20);
+              if (enemy.hp <= enemy.maxHp * execThresh) {
+                enemy.hp = 0;
+                triggeredExecute = true;
+              }
+            }
+          }
           enemy.hitFlash = 0.14;
           spawnParticles(enemy.x, enemy.y - enemy.radius, o.isSuperCrit ? '#f472b6' : (color || '#f5d08a'), o.isSuperCrit ? 10 : (o.isCrit ? 7 : 4), o.isSuperCrit || style === 'arcane' || style === 'frost' || style === 'shard' || o.isDiamond ? 'spark' : 'dust');
 
@@ -12176,6 +12476,55 @@
                 color: '#67e8f9',
                 knockback: thmEff.knockback || 20
               });
+            }
+          }
+
+          // Seal Sentry T2 (Arctic Tailwind): Songbird or Quill Marksman hitting a chilled enemy kicks up a freezing windburst
+          if (!o.isCombo && isChilledOrFrozen && (source === 'arrow' || source === 'ballista') && !(enemy.chillWindCd > 0)) {
+            var twEff = getTalentEffect('synergy-seal-songbird');
+            if (twEff) {
+              enemy.chillWindCd = twEff.procCd || 0.55;
+              var sealRankDmg = CONFIG.towerTypes.frost.levels[1].damage * getRankPowerMult(Math.max(1, getMaxTowerRank('frost'))) * getPrestigeDamageMult();
+              var windDmg = Math.min(CONFIG.ranking.maxStatClamp, Math.max(1, cleanNum(Math.max(effectiveRaw * twEff.bonusMult, sealRankDmg * twEff.sealDmgMult))));
+              spawnParticles(enemy.x, enemy.y - enemy.radius, '#7dd3fc', 7, 'spark', 0.9);
+              spawnParticles(enemy.x, enemy.y - enemy.radius, '#e0f2fe', 5, 'spark', 0.8);
+              if (floatTexts.length < 22) {
+                addFloatText(enemy.x, enemy.y - enemy.radius * 2 - 20, 'CHILL WIND!', '#7dd3fc', false);
+              }
+              prestigeFx.comboBursts.push({
+                x: enemy.x,
+                radius: twEff.radius || 56,
+                dmg: windDmg,
+                color: '#7dd3fc',
+                chillSlow: twEff.chillSlow || 0.24,
+                chillDur: twEff.chillDur || 2.5
+              });
+            }
+          }
+
+          // Seal Sentry T1 (Sleety Hailstorm): icicles instantly pop Party Balloons & knock flyers down
+          if (o.icicleHail) {
+            if (enemy.type === 'balloonist' && !enemy.poppedBalloon) {
+              enemy.poppedBalloon = true;
+              enemy.flying = false;
+              enemy.y = CONFIG.world.groundY;
+              enemy.stunTimer = Math.max(enemy.stunTimer || 0, 0.8);
+              addFloatText(enemy.x, enemy.y - 30, 'PLOP!', '#f472b6', false);
+              spawnParticles(enemy.x, enemy.y - 44, '#38bdf8', 8, 'spark', 0.85);
+            } else if (enemy.flying) {
+              enemy.y = Math.min(CONFIG.world.groundY, enemy.y + 24);
+              enemy.diveKnockTimer = 1.2;
+            }
+          }
+
+          // Badger Barista T3 (Rush-Hour Frenzy): count Crits by Barista-buffed towers toward Happy Hour
+          if (o.fromBaristaBuff && o.isCrit && !(combat.happyHourCd > 0)) {
+            var hhCritEff = getTalentEffect('espresso-overdrive');
+            if (hhCritEff) {
+              combat.baristaCritCount = (combat.baristaCritCount || 0) + 1;
+              if (combat.baristaCritCount >= (hhCritEff.critEvery || 6)) {
+                triggerHappyHour();
+              }
             }
           }
 
@@ -12283,7 +12632,7 @@
           }
           if (enemy.hp <= 0) {
             if (opts) opts.overkill = Math.max(0, dmg - prevHp);
-            var wasChilled = (enemy.chillTimer || 0) > 0;
+            var wasChilled = (enemy.chillTimer || 0) > 0 || (enemy.freezeTimer || 0) > 0;
             var wasPlungered = (enemy.plungerTimer || 0) > 0;
             var wasSporePrimed = (enemy.sporePrimedTimer || 0) > 0 && (enemy.sporePrimedDmg || 0) > 0;
             var primedBoomDmg = enemy.sporePrimedDmg || 0;
@@ -12291,6 +12640,50 @@
             var dieY = enemy.y - enemy.radius;
             var dieMaxHp = enemy.maxHp;
             awardEnemyKill(enemy, source);
+            // Badger Barista T3 (Rush-Hour Frenzy): Heavy/Boss kill while Barista-buffed rings Happy Hour immediately!
+            if (o.fromBaristaBuff && (heavyFlag || bossFlag) && !(combat.happyHourCd > 0) && hasTalent('espresso-overdrive')) {
+              triggerHappyHour();
+            }
+            // Quill Marksman T3 (Crowned Executioner): radial burst of 6 mini-quills on execute!
+            if (triggeredExecute) {
+              var execBurstEff = getTalentEffect('quill-storm-execute');
+              var miniCnt = execBurstEff ? (execBurstEff.miniCount || 6) : 6;
+              var miniDmg = Math.min(CONFIG.ranking.maxStatClamp, Math.max(1, cleanNum(rawDmg * (execBurstEff ? execBurstEff.miniDmgMult : 0.60))));
+              addFloatText(dieX, dieY - 18, 'SNIPED!', '#fde047', true);
+              spawnParticles(dieX, dieY, '#fde047', 12, 'spark', 1.0);
+              for (var mqi = 0; mqi < miniCnt; mqi++) {
+                var mqAng = (mqi / miniCnt) * Math.PI * 2;
+                pushCappedProjectile({
+                  x: dieX, y: dieY,
+                  vx: Math.cos(mqAng) * 340,
+                  vy: Math.sin(mqAng) * 200 - 20,
+                  gravity: 60,
+                  damage: miniDmg,
+                  splashRadius: 0,
+                  color: '#fde047',
+                  style: 'bolt',
+                  source: 'ballista',
+                  isMiniQuill: true,
+                  towerLvl: Math.min(4, Math.max(1, getMaxTowerLevel('ballista'))),
+                  pierceLeft: 1,
+                  piercedCount: 0,
+                  hitIds: [enemy.id],
+                  knockback: 4,
+                  armorPierce: 0.25,
+                  heavyBonus: 1,
+                  isCrit: false,
+                  isSuperCrit: false,
+                  critMult: 1,
+                  canRicochet: false,
+                  ricochetLeft: 0,
+                  isDiamond: false,
+                  spin: 0,
+                  trail: [],
+                  tarSpec: null,
+                  life: 0.65
+                });
+              }
+            }
             // Toadstool T2 (Mycelium Chain-Fuse): Spore-Primed enemies explode on death (max 2 chain depth per frame)
             if (wasSporePrimed && (combat.sporeChainDepth || 0) < 2) {
               var chainEff = getTalentEffect('rapid-loader');
@@ -12326,14 +12719,14 @@
             }
             var ssEff = (wasChilled && style !== 'shard') ? getTalentEffect('shatter-storm') : null;
             if (ssEff) {
-              if (Math.random() < 0.35) {
-                addFloatText(dieX, dieY - 14, Math.random() < 0.5 ? 'BRRR!' : 'ARF!', '#67e8f9', false);
+              if (floatTexts.length < 22) {
+                addFloatText(dieX, dieY - 14, 'SHATTER!', '#67e8f9', false);
               }
-              var frostScale = getRankPowerMult(Math.max(1, getMaxTowerRank('frost')));
-              var sDmg = Math.min(CONFIG.ranking.maxStatClamp, Math.max(cleanNum(ssEff.shardBaseDmg * frostScale), cleanNum(dieMaxHp * ssEff.shardDmgFrac)));
+              var sealBaseRankDmg = CONFIG.towerTypes.frost.levels[1].damage * getRankPowerMult(Math.max(1, getMaxTowerRank('frost'))) * getPrestigeDamageMult();
+              var sDmg = Math.min(CONFIG.ranking.maxStatClamp, Math.max(1, cleanNum(sealBaseRankDmg * (ssEff.sealDmgMult || 0.55))));
               for (var si = 0; si < ssEff.shardCount; si++) {
                 var ang = (si / ssEff.shardCount) * Math.PI * 2 + Math.PI * 0.25;
-                state.projectiles.push({
+                pushCappedProjectile({
                   x: dieX, y: dieY,
                   vx: Math.cos(ang) * 230,
                   vy: Math.sin(ang) * 140 - 30,
@@ -12393,7 +12786,9 @@
           combat.mainShotCount += 1;
           var hasDiamond = hasTreasury('diamond-pebbles');
           var baseDmg = stats.damage * (speedOverflowMult || 1);
-          var guaranteedCrit = hasPrestigePerk(7) && (combat.mainShotCount % CONFIG.prestigeRewards.lawnSignCritEvery === 0);
+          var cortadoCrit = Boolean(combat.kingCortadoCrit);
+          if (cortadoCrit) combat.kingCortadoCrit = false;
+          var guaranteedCrit = cortadoCrit || (hasPrestigePerk(7) && (combat.mainShotCount % CONFIG.prestigeRewards.lawnSignCritEvery === 0));
           var kingCritChance = stats.critChance + ((target && (target.markedTimer || 0) > 0) ? 0.25 : 0);
           var isCrit = guaranteedCrit || (kingCritChance > 0 && Math.random() < kingCritChance);
           var isSuperCrit = isCrit && stats.superCritChance > 0 && Math.random() < stats.superCritChance;
@@ -13205,8 +13600,9 @@
             + ((target && (target.markedTimer || 0) > 0) ? 0.25 : 0)
             + (hasTalent('tax-collection') ? 0.12 : 0);
           var isCrit = critChance > 0 && Math.random() < critChance;
+          var aCritMult = (tower.hasteTimer > 0 && tower.hasteCritMult) ? tower.hasteCritMult : 1.5;
           var baseShotDmg = spec.damage * (speedOverflowMult || 1) * (cafEff ? cafEff.dmgMult : 1);
-          var shotDmg = Math.min(CONFIG.ranking.maxStatClamp, Math.max(1, cleanNum(isCrit ? baseShotDmg * 1.5 : baseShotDmg)));
+          var shotDmg = Math.min(CONFIG.ranking.maxStatClamp, Math.max(1, cleanNum(isCrit ? baseShotDmg * aCritMult : baseShotDmg)));
           var ricDmg = ricEff ? Math.min(CONFIG.ranking.maxStatClamp, Math.max(1, cleanNum(shotDmg * ricEff.dmgMult))) : 0;
           var birdSpawns = fanCount ? Math.min(3, count) : Math.min(2, count);
           for (var bsi = 0; bsi < birdSpawns; bsi++) {
@@ -13241,6 +13637,8 @@
               heavyBonus: 1,
               isCrit: isCrit,
               isSuperCrit: false,
+              fromBaristaBuff: Boolean(tower.hasteTimer > 0),
+              jitterySparks: Boolean(tower.hasteTimer > 0 && tower.hasteJittery),
               canRicochet: Boolean(ricEff),
               ricochetLeft: ricEff ? ricEff.bounces : 0,
               isDiamond: false,
@@ -13492,6 +13890,8 @@
               stripBardBuff: Boolean(cbEff),
               concussiveBonk: Boolean(cbEff),
               isCrit: isCrit,
+              fromBaristaBuff: Boolean(tower.hasteTimer > 0),
+              jitterySparks: Boolean(tower.hasteTimer > 0 && tower.hasteJittery),
               canRicochet: false,
               ricochetLeft: 0,
               isDiamond: false,
@@ -13509,6 +13909,7 @@
           var spec = getTowerLevelSpec(tower);
           if (!slot || !spec) return;
           tower.recoil = 1;
+          tower.shotCount = (tower.shotCount || 0) + 1;
           var startX = slot.x;
           var startY = getTowerFireY(slot, tower);
           var dx = target.x - startX;
@@ -13518,55 +13919,162 @@
           var frostCritChance = ((tower.hasteTimer > 0 && tower.hasteCrit) ? tower.hasteCrit : 0)
             + ((target && (target.markedTimer || 0) > 0) ? 0.25 : 0);
           var isCrit = frostCritChance > 0 && Math.random() < frostCritChance;
+          var fCritMult = (tower.hasteTimer > 0 && tower.hasteCritMult) ? tower.hasteCritMult : 1.5;
           var baseDmg = spec.damage * (speedOverflowMult || 1);
-          var dmg = Math.min(CONFIG.ranking.maxStatClamp, Math.max(1, cleanNum(isCrit ? baseDmg * 1.5 : baseDmg)));
+          var dmg = Math.min(CONFIG.ranking.maxStatClamp, Math.max(1, cleanNum(isCrit ? baseDmg * fCritMult : baseDmg)));
           var deepEff = getTalentEffect('deep-chill', tower);
+          var hailEff = getTalentEffect('icicle-hail', tower);
           var frostSlowCap = deepEff ? deepEff.slowCap : CONFIG.ranking.frostSlowCap;
           var chillSlow = Math.min(frostSlowCap, (spec.slow || 0.22) + (deepEff ? deepEff.bonusSlow : 0));
           var chillDur = (spec.slowDur || 2.5) + (deepEff ? deepEff.bonusDur : 0);
           var freezeDur = spec.freezeDur || 0;
-          var ffEff = getTalentEffect('flash-freeze', tower);
-          if (ffEff && Math.random() < ffEff.chance) {
-            freezeDur = Math.max(freezeDur, ffEff.freezeDur);
-          }
           var frostLvl = Math.min(4, Math.max(1, getRankVisualLevel(tower.rank || 1)));
+          var fromBuff = Boolean(tower.hasteTimer > 0);
+          var jittery = Boolean(tower.hasteTimer > 0 && tower.hasteJittery);
           spawnParticles(startX, startY - 2, '#a5f3fc', 4, 'spark', 0.45);
-          state.projectiles.push({
-            x: startX, y: startY,
-            vx: (dx / dist) * speed,
-            vy: (dy / dist) * speed,
-            gravity: 24,
-            damage: dmg,
-            splashRadius: spec.chillAuraRadius ? Math.min(36, spec.chillAuraRadius * 0.5) : 0,
-            color: freezeDur ? '#e0f2fe' : '#67e8f9',
-            style: 'frost',
-            source: 'frost',
-            towerLvl: frostLvl,
-            mutated50: (tower.rank || 1) >= 50,
-            pierceLeft: 0,
-            piercedCount: 0,
-            hitIds: [],
-            knockback: 0,
-            armorPierce: 0,
-            heavyBonus: 1,
-            isCrit: isCrit,
-            critMult: 1.5,
-            canRicochet: false,
-            ricochetLeft: 0,
-            isDiamond: false,
-            chillSlow: chillSlow,
-            chillDur: chillDur,
-            chillVuln: spec.chillVuln || 0,
-            freezeDur: freezeDur,
-            acidShred: 0,
-            acidDur: 0,
-            acidMaxStacks: 0,
-            perPierceBonus: 0,
-            spin: 0,
-            trail: [],
-            tarSpec: null,
-            life: 2.2
-          });
+
+          // T1A (Rolling Snowboulder): ground-rolling snowball piercing up to 4 squirrels & growing visually
+          if (deepEff) {
+            var bDir = target.x >= startX ? 1 : -1;
+            pushCappedProjectile({
+              x: startX, y: CONFIG.world.groundY - 7,
+              vx: bDir * 245,
+              vy: 0,
+              gravity: 0,
+              damage: dmg,
+              splashRadius: 0,
+              color: '#e0f2fe',
+              style: 'frost',
+              source: 'frost',
+              towerLvl: frostLvl,
+              mutated50: (tower.rank || 1) >= 50,
+              rollingBoulder: true,
+              rollDist: 0,
+              pierceLeft: Math.max(0, (deepEff.pierce || 4) - 1),
+              piercedCount: 0,
+              hitIds: [],
+              knockback: 6,
+              armorPierce: 0,
+              heavyBonus: 1,
+              isCrit: isCrit,
+              critMult: fCritMult,
+              fromBaristaBuff: fromBuff,
+              jitterySparks: jittery,
+              canRicochet: false,
+              ricochetLeft: 0,
+              isDiamond: false,
+              chillSlow: chillSlow,
+              chillDur: chillDur,
+              chillVuln: spec.chillVuln || 0,
+              freezeDur: freezeDur,
+              acidShred: 0,
+              acidDur: 0,
+              acidMaxStacks: 0,
+              perPierceBonus: 0,
+              spin: 0,
+              trail: [],
+              tarSpec: null,
+              life: 2.2
+            });
+          }
+
+          // T1C (Sleety Hailstorm): high-arcing burst of 3 freezing icicles (55% DMG each, pops balloons & knocks flyers down)
+          if (hailEff) {
+            var icCount = hailEff.icicleCount || 3;
+            var icDmg = Math.min(CONFIG.ranking.maxStatClamp, Math.max(1, cleanNum(dmg * (hailEff.dmgMult || 0.55))));
+            if (floatTexts.length < 22 && tower.shotCount % 2 === 1) {
+              addFloatText(slot.x, startY - 12, 'HAIL!', '#7dd3fc', false);
+            }
+            for (var ici = 0; ici < icCount; ici++) {
+              var spreadOff = (ici - (icCount - 1) * 0.5) * 26;
+              var tX = clamp(target.x + spreadOff, CONFIG.world.wallFrontX + 12, getActiveLaneWidth() - 10, target.x);
+              var tY = target.y - target.radius;
+              var gIc = 260;
+              var ftIc = clamp(Math.abs(tX - startX) / 260, 0.36, 0.85, 0.55);
+              pushCappedProjectile({
+                x: startX, y: startY - 4,
+                vx: (tX - startX) / ftIc,
+                vy: (tY - (startY - 4) - 0.5 * gIc * ftIc * ftIc) / ftIc,
+                gravity: gIc,
+                damage: icDmg,
+                splashRadius: 0,
+                color: '#bae6fd',
+                style: 'frost',
+                source: 'frost',
+                towerLvl: frostLvl,
+                mutated50: (tower.rank || 1) >= 50,
+                isIcicle: true,
+                icicleHail: true,
+                pierceLeft: 0,
+                piercedCount: 0,
+                hitIds: [],
+                knockback: 0,
+                armorPierce: 0,
+                heavyBonus: 1,
+                isCrit: isCrit,
+                critMult: fCritMult,
+                fromBaristaBuff: fromBuff,
+                jitterySparks: jittery,
+                canRicochet: false,
+                ricochetLeft: 0,
+                isDiamond: false,
+                chillSlow: chillSlow,
+                chillDur: chillDur,
+                chillVuln: spec.chillVuln || 0,
+                freezeDur: freezeDur,
+                acidShred: 0,
+                acidDur: 0,
+                acidMaxStacks: 0,
+                perPierceBonus: 0,
+                spin: 0,
+                trail: [],
+                tarSpec: null,
+                life: 1.8
+              });
+            }
+          }
+
+          // Standard snowball when neither Rolling Snowboulder nor Sleety Hailstorm replaces it
+          if (!deepEff && !hailEff) {
+            pushCappedProjectile({
+              x: startX, y: startY,
+              vx: (dx / dist) * speed,
+              vy: (dy / dist) * speed,
+              gravity: 24,
+              damage: dmg,
+              splashRadius: spec.chillAuraRadius ? Math.min(36, spec.chillAuraRadius * 0.5) : 0,
+              color: freezeDur ? '#e0f2fe' : '#67e8f9',
+              style: 'frost',
+              source: 'frost',
+              towerLvl: frostLvl,
+              mutated50: (tower.rank || 1) >= 50,
+              pierceLeft: 0,
+              piercedCount: 0,
+              hitIds: [],
+              knockback: 0,
+              armorPierce: 0,
+              heavyBonus: 1,
+              isCrit: isCrit,
+              critMult: fCritMult,
+              fromBaristaBuff: fromBuff,
+              jitterySparks: jittery,
+              canRicochet: false,
+              ricochetLeft: 0,
+              isDiamond: false,
+              chillSlow: chillSlow,
+              chillDur: chillDur,
+              chillVuln: spec.chillVuln || 0,
+              freezeDur: freezeDur,
+              acidShred: 0,
+              acidDur: 0,
+              acidMaxStacks: 0,
+              perPierceBonus: 0,
+              spin: 0,
+              trail: [],
+              tarSpec: null,
+              life: 2.2
+            });
+          }
           sfxShoot('bolt');
         }
 
@@ -13579,20 +14087,28 @@
           var corkEff = getTalentEffect('double-corked', tower);
           var courageEff = getTalentEffect('liquid-courage', tower);
           var corrEff = getTalentEffect('corrosive-mix', tower);
+          var icedEff = getTalentEffect('iced-coffee-tonic', tower);
           var splashEff = getTalentEffect('splash-brew', tower);
+          var cortadoEff = getTalentEffect('synergy-barista-king', tower);
           var kegEff = getTalentEffect('philosophers-keg', tower);
           var isKegProc = Boolean(kegEff && (tower.shotCount % kegEff.everyN === 0));
           var durBonus = corkEff ? corkEff.bonusDur : 0;
-          var buffBonus = corkEff ? corkEff.bonusBuff : 0;
 
-          // Apply Haste Elixir buff to nearest tower(s) (soft-capped at +0.85, excess extends duration)
+          // T2C (Royal Cortado Delivery): every 3rd Barista brew tosses a steaming espresso cup to The King's balcony
+          if (cortadoEff && (tower.shotCount % (cortadoEff.everyN || 3) === 0)) {
+            combat.kingCortadoTimer = Math.max(combat.kingCortadoTimer || 0, cortadoEff.kingDur || 4.0);
+            combat.kingCortadoCrit = true;
+            spawnParticles(CONFIG.world.kingX + 6, CONFIG.world.kingY - 26, '#fde047', 8, 'spark', 0.85);
+            spawnParticles(CONFIG.world.kingX + 4, CONFIG.world.kingY - 24, '#d97706', 5, 'smoke', 0.7);
+            addFloatText(CONFIG.world.kingX + 6, CONFIG.world.kingY - 46, 'CAFFEINATED!', '#fde047', false);
+          }
+
+          // Apply Haste Elixir buff to nearest tower(s)
           var hasteVal = (spec.hasteBonus && spec.hasteBonus > 0) ? spec.hasteBonus : (isKegProc ? kegEff.fallbackHaste : 0);
           var hasteDur = (spec.hasteBonus && spec.hasteBonus > 0) ? (spec.hasteDur || 3.0) : (kegEff ? kegEff.fallbackHasteDur : 3.0);
           if (hasteVal > 0) {
-            var rawTotalHaste = hasteVal + buffBonus;
-            var cappedHaste = Math.min(CONFIG.ranking.alchemistHasteCap, rawTotalHaste);
-            var excessHasteDur = Math.max(0, rawTotalHaste - CONFIG.ranking.alchemistHasteCap) * 6.0;
-            var finalHasteDur = Math.min(18.0, hasteDur + durBonus + excessHasteDur);
+            var cappedHaste = Math.min(CONFIG.ranking.alchemistHasteCap, hasteVal);
+            var finalHasteDur = Math.min(18.0, hasteDur + durBonus);
             var candidates = [];
             for (var i = 0; i < CONFIG.towerSlots.length; i++) {
               if (i === slotIdx || !state.towerSlots[i]) continue;
@@ -13606,10 +14122,17 @@
               var adjSlot = CONFIG.towerSlots[adjIdx];
               adj.hasteTimer = Math.max(adj.hasteTimer || 0, finalHasteDur);
               adj.hasteBonus = Math.max(adj.hasteBonus || 0, cappedHaste);
-              adj.hasteCrit = courageEff ? Math.max(adj.hasteCrit || 0, courageEff.critBonus) : (adj.hasteCrit || 0);
+              if (courageEff) {
+                adj.hasteCrit = Math.max(adj.hasteCrit || 0, courageEff.critBonus);
+                adj.hasteCritMult = Math.max(adj.hasteCritMult || 1.5, courageEff.critMult || 1.8);
+                adj.hasteJittery = true;
+              }
               spawnParticles(adjSlot.x, adjSlot.y - 18, '#86efac', 7, 'spark', 0.65);
               spawnParticles(adjSlot.x, adjSlot.y - 22, '#fde047', 4, 'spark', 0.55);
-              addFloatText(adjSlot.x, adjSlot.y - 26, isKegProc ? 'KEG HASTE!' : 'ESPRESSO!', isKegProc ? '#fde047' : '#86efac', false);
+              if (floatTexts.length < 22) {
+                var hastePop = isKegProc ? 'DOUBLE TAP!' : (splashEff ? 'REFILL!' : 'ESPRESSO!');
+                addFloatText(adjSlot.x, adjSlot.y - 26, hastePop, isKegProc ? '#fde047' : '#86efac', false);
+              }
               // Swamp Espresso Bog: when Barista buffs a Toad, Toad immediately belches a free puddle onto the densest cluster!
               if (adj.type === 'tar' && !(adj.belchCd > 0) && state.enemies.length > 0 && hasTalent('synergy-toad-barista')) {
                 var bogEff = getTalentEffect('synergy-toad-barista', adj);
@@ -13645,7 +14168,7 @@
             }
           }
 
-          // Toss Acid Flask at enemy if target exists (or fallback target on Philosopher's Keg proc)
+          // Toss Acid Roast Flask at enemy if target exists (or fallback target on Bottomless Cold-Brew Keg proc)
           var flaskTarget = target;
           if (!flaskTarget && isKegProc && state.enemies.length > 0) {
             flaskTarget = state.enemies[0];
@@ -13659,25 +14182,32 @@
             var alcCritChance = ((tower.hasteTimer > 0 && tower.hasteCrit) ? tower.hasteCrit : 0)
               + ((flaskTarget && (flaskTarget.markedTimer || 0) > 0) ? 0.25 : 0);
             var isCrit = alcCritChance > 0 && Math.random() < alcCritChance;
+            var aCritMult = (tower.hasteTimer > 0 && tower.hasteCritMult) ? tower.hasteCritMult : 1.5;
             var baseDmg = Math.max(4, (spec.damage || 8) * (speedOverflowMult || 1));
-            if (corrEff) baseDmg = baseDmg * corrEff.dmgMult;
-            var dmg = Math.min(CONFIG.ranking.maxStatClamp, Math.max(1, cleanNum(isCrit ? baseDmg * 1.5 : baseDmg)));
-            var acidMaxStacks = spec.acidMaxStacks || ((spec.acidShred || corrEff) ? 3 : 0);
-            var rawAcidShred = (spec.acidShred || (corrEff ? 0.05 : 0)) + (corrEff ? (corrEff.bonusShred / Math.max(1, acidMaxStacks)) : 0);
+            var dmg = Math.min(CONFIG.ranking.maxStatClamp, Math.max(1, cleanNum(isCrit ? baseDmg * aCritMult : baseDmg)));
+            var acidMaxStacks = spec.acidMaxStacks || ((spec.acidShred || corrEff || icedEff || isKegProc) ? 3 : 0);
+            var rawAcidShred = (spec.acidShred || (isKegProc && kegEff ? kegEff.fallbackAcidShred : 0.12)) + (corrEff ? (corrEff.bonusShred / Math.max(1, acidMaxStacks)) : 0);
             var acidShred = acidMaxStacks > 0 ? Math.min(CONFIG.ranking.alchemistShredCap / acidMaxStacks, rawAcidShred) : 0;
-            spawnParticles(startX, startY - 2, '#4ade80', 4, 'spark', 0.5);
-            state.projectiles.push({
+            var splashRad = Math.max(spec.splashRadius || 0, corrEff ? (corrEff.splashRadius || 46) : (isKegProc ? 36 : 0));
+            spawnParticles(startX, startY - 2, icedEff ? '#7dd3fc' : '#4ade80', 4, 'spark', 0.5);
+            pushCappedProjectile({
               x: startX, y: startY,
               vx: (landX - startX) / ft,
               vy: (flaskTarget.y - flaskTarget.radius - startY - 0.5 * g * ft * ft) / ft,
               gravity: g,
               damage: dmg,
-              splashRadius: spec.splashRadius || 0,
-              color: '#4ade80',
+              splashRadius: splashRad,
+              maxSplashTargets: corrEff ? (corrEff.maxSplashTargets || 4) : 0,
+              color: icedEff ? '#7dd3fc' : '#4ade80',
               style: 'acid',
               source: 'alchemist',
               towerLvl: Math.min(4, Math.max(1, getRankVisualLevel(tower.rank || 1))),
               mutated50: (tower.rank || 1) >= 50,
+              coffeePuddle: Boolean(corkEff),
+              corrosiveSplash: Boolean(corrEff),
+              icedCoffee: Boolean(icedEff),
+              stripBardBuff: Boolean(corrEff),
+              stripShieldBuff: Boolean(corrEff),
               pierceLeft: 0,
               piercedCount: 0,
               hitIds: [],
@@ -13685,12 +14215,14 @@
               armorPierce: 0,
               heavyBonus: 1,
               isCrit: isCrit,
-              critMult: 1.5,
+              critMult: aCritMult,
+              fromBaristaBuff: Boolean(tower.hasteTimer > 0),
+              jitterySparks: Boolean(tower.hasteTimer > 0 && tower.hasteJittery),
               canRicochet: false,
               ricochetLeft: 0,
               isDiamond: false,
-              chillSlow: 0,
-              chillDur: 0,
+              chillSlow: icedEff ? icedEff.chillSlow : 0,
+              chillDur: icedEff ? icedEff.chillDur : 0,
               chillVuln: 0,
               freezeDur: 0,
               acidShred: acidShred,
@@ -13718,66 +14250,89 @@
           var dy = (target.y - target.radius) - startY;
           var dist = Math.max(1, Math.hypot(dx, dy));
           var skEff = getTalentEffect('siege-skewer', tower);
+          var fanEff = getTalentEffect('quick-crank', tower);
+          var btEff = getTalentEffect('barbed-tips', tower);
+          var tetherEff = getTalentEffect('harpooning-tether', tower);
+          var hbEff = getTalentEffect('heavy-bolts', tower);
+          var momEff = getTalentEffect('piercing-momentum', tower);
           var isRail = Boolean(skEff && (tower.shotCount % skEff.everyN === 0));
           var speed = isRail ? skEff.speed : 560;
           var critChance = (spec.critChance || 0)
             + ((tower.hasteTimer > 0 && tower.hasteCrit) ? tower.hasteCrit : 0)
             + ((target && (target.markedTimer || 0) > 0) ? 0.25 : 0);
           var isCrit = critChance > 0 && Math.random() < critChance;
-          var critMult = spec.critMult || 1.8;
-          var hbEff = getTalentEffect('heavy-bolts', tower);
+          var critMult = Math.max(spec.critMult || 1.8, (tower.hasteTimer > 0 && tower.hasteCritMult) ? tower.hasteCritMult : 1.8);
           var rawPierce = Math.max(1, spec.pierce || 3) + (hbEff ? hbEff.bonusPierce : 0);
           var pierceCount = Math.min(CONFIG.ranking.ballistaPierceCap, rawPierce);
           var extraPierceBonus = rawPierce > pierceCount ? (1 + (rawPierce - pierceCount) * CONFIG.ranking.ballistaExcessPierceDmg) : 1;
           if (isRail) pierceCount = Math.max(pierceCount, skEff.pierce);
-          var btEff = getTalentEffect('barbed-tips', tower);
-          var baseDmg = spec.damage * (speedOverflowMult || 1) * extraPierceBonus * (btEff ? btEff.dmgMult : 1);
-          if (isRail) baseDmg *= skEff.dmgMult;
-          var dmg = Math.min(CONFIG.ranking.maxStatClamp, Math.max(1, cleanNum(isCrit ? baseDmg * critMult : baseDmg)));
+          var shotBaseDmg = spec.damage * (speedOverflowMult || 1) * extraPierceBonus;
+          if (isRail) shotBaseDmg *= skEff.dmgMult;
+          if (fanEff && !isRail) shotBaseDmg *= (fanEff.dmgMult || 0.55);
+          var dmg = Math.min(CONFIG.ranking.maxStatClamp, Math.max(1, cleanNum(isCrit ? shotBaseDmg * critMult : shotBaseDmg)));
+          var bleedDps = btEff ? Math.min(CONFIG.ranking.maxStatClamp, Math.max(1, cleanNum(shotBaseDmg * (btEff.bleedDpsFrac || 0.45)))) : 0;
           var knockback = (spec.knockback || 0) + (hbEff ? hbEff.bonusKnockback : 0);
-          var momEff = getTalentEffect('piercing-momentum', tower);
+          var fromBuff = Boolean(tower.hasteTimer > 0);
+          var jittery = Boolean(tower.hasteTimer > 0 && tower.hasteJittery);
+
           if (isRail) {
-            spawnParticles(startX + 4, startY, '#f5c94c', 8, 'spark', 0.7);
-            if (Math.random() < 0.55) {
-              addFloatText(slot.x, startY - 10, Math.random() < 0.5 ? 'KEBAB!' : 'ZIP!', '#f5c94c', false);
+            spawnParticles(startX + 4, startY, '#f5c94c', 10, 'spark', 0.8);
+            if (floatTexts.length < 22) {
+              addFloatText(slot.x, startY - 12, 'RAIL-QUILL!', '#fde047', false);
             }
+          } else if (fanEff && floatTexts.length < 22 && tower.shotCount % 2 === 1) {
+            addFloatText(slot.x, startY - 12, 'FAN!', '#cbd5e1', false);
           }
-          state.projectiles.push({
-            x: startX, y: startY,
-            vx: (dx / dist) * speed,
-            vy: (dy / dist) * speed,
-            gravity: 0,
-            damage: dmg,
-            splashRadius: 0,
-            color: isRail ? '#f5c94c' : (tower.branch === 'b' ? '#fde047' : '#cbd5e1'),
-            style: 'bolt',
-            source: 'ballista',
-            towerLvl: Math.min(4, Math.max(1, getRankVisualLevel(tower.rank || 1))),
-            mutated50: (tower.rank || 1) >= 50,
-            pierceLeft: Math.max(0, pierceCount - 1),
-            piercedCount: 0,
-            hitIds: [],
-            knockback: knockback,
-            armorPierce: 0,
-            heavyBonus: spec.heavyBonus || 1,
-            isCrit: isCrit,
-            critMult: critMult,
-            canRicochet: false,
-            ricochetLeft: 0,
-            isDiamond: false,
-            chillSlow: 0,
-            chillDur: 0,
-            chillVuln: 0,
-            freezeDur: 0,
-            acidShred: 0,
-            acidDur: 0,
-            acidMaxStacks: 0,
-            perPierceBonus: momEff ? momEff.perPierceBonus : 0,
-            spin: 0,
-            trail: [],
-            tarSpec: null,
-            life: 2.2
-          });
+
+          var fanOffsets = (fanEff && !isRail) ? [-0.09, 0, 0.09] : [0];
+          var baseAng = Math.atan2(dy, dx);
+          for (var fqi = 0; fqi < fanOffsets.length; fqi++) {
+            var qAng = baseAng + fanOffsets[fqi];
+            pushCappedProjectile({
+              x: startX, y: startY,
+              vx: Math.cos(qAng) * speed,
+              vy: Math.sin(qAng) * speed,
+              gravity: 0,
+              damage: dmg,
+              splashRadius: 0,
+              color: isRail ? '#f5c94c' : (tower.branch === 'b' ? '#fde047' : '#cbd5e1'),
+              style: 'bolt',
+              source: 'ballista',
+              towerLvl: Math.min(4, Math.max(1, getRankVisualLevel(tower.rank || 1))),
+              mutated50: (tower.rank || 1) >= 50,
+              isRailQuill: isRail,
+              pierceLeft: Math.max(0, pierceCount - 1),
+              piercedCount: 0,
+              hitIds: [],
+              knockback: knockback,
+              armorPierce: 0,
+              heavyBonus: spec.heavyBonus || 1,
+              isCrit: isCrit,
+              critMult: critMult,
+              fromBaristaBuff: fromBuff,
+              jitterySparks: jittery,
+              bleedDps: bleedDps,
+              bleedDur: btEff ? (btEff.bleedDur || 3.0) : 0,
+              hasTether: Boolean(tetherEff),
+              tetherFirstId: null,
+              reboundLeft: hbEff ? 1 : 0,
+              canRicochet: false,
+              ricochetLeft: 0,
+              isDiamond: false,
+              chillSlow: 0,
+              chillDur: 0,
+              chillVuln: 0,
+              freezeDur: 0,
+              acidShred: 0,
+              acidDur: 0,
+              acidMaxStacks: 0,
+              perPierceBonus: momEff ? momEff.perPierceBonus : 0,
+              spin: 0,
+              trail: [],
+              tarSpec: null,
+              life: 2.2
+            });
+          }
           sfxShoot('bolt');
         }
 
@@ -13824,6 +14379,8 @@
           if (combat.tongueLashes) combat.tongueLashes.length = 0;
           if (combat.sporeClouds) combat.sporeClouds.length = 0;
           if (combat.fairyRings) combat.fairyRings.length = 0;
+          if (combat.iglooBlocks) combat.iglooBlocks.length = 0;
+          if (combat.tetherLines) combat.tetherLines.length = 0;
           var cleared = state.wave;
           var bonus = Math.min(CONFIG.ranking.maxStatClamp, Math.max(1, cleanNum((state.waveEnemyGold || 15) * CONFIG.economy.waveBonusRatio * getPrestigeGoldMult())));
           var hitCampaignVictory = cleared === CONFIG.campaignWaves && !state.campaignCleared;
@@ -13916,6 +14473,9 @@
           if (combat.honkChoirFlapTimer > 0) combat.honkChoirFlapTimer = Math.max(0, combat.honkChoirFlapTimer - dt);
           if (combat.skyPinataHasteRemaining > 0) combat.skyPinataHasteRemaining = Math.max(0, combat.skyPinataHasteRemaining - dt);
           if (combat.honkProtocolHasteRemaining > 0) combat.honkProtocolHasteRemaining = Math.max(0, combat.honkProtocolHasteRemaining - dt);
+          if (combat.kingCortadoTimer > 0) combat.kingCortadoTimer = Math.max(0, combat.kingCortadoTimer - dt);
+          if (combat.happyHourRemaining > 0) combat.happyHourRemaining = Math.max(0, combat.happyHourRemaining - dt);
+          if (combat.happyHourCd > 0) combat.happyHourCd = Math.max(0, combat.happyHourCd - dt);
           updateEasterFx(dt);
           updateCameos(dt);
           checkLateNightEgg();
@@ -14224,6 +14784,40 @@
             }
           }
 
+          // Step Seal Sentry Emergency Igloo Blocks (detonate in freezing nova on melt)
+          if (combat.iglooBlocks && combat.iglooBlocks.length > 0) {
+            for (var igi = combat.iglooBlocks.length - 1; igi >= 0; igi--) {
+              var ig = combat.iglooBlocks[igi];
+              ig.remaining -= dt;
+              if (ig.remaining <= 0) {
+                combat.iglooBlocks.splice(igi, 1);
+                spawnParticles(ig.x, CONFIG.world.groundY - 12, '#a5f3fc', 14, 'spark', 1.05);
+                spawnParticles(ig.x, CONFIG.world.groundY - 10, '#e0f2fe', 8, 'firework', 0.95);
+                addShake(2.4);
+                if (floatTexts.length < 22) {
+                  addFloatText(ig.x, CONFIG.world.groundY - 30, 'IGLOO NOVA!', '#67e8f9', false);
+                }
+                prestigeFx.comboBursts.push({
+                  x: ig.x,
+                  radius: ig.novaRadius || 72,
+                  dmg: ig.damage,
+                  color: '#67e8f9',
+                  chillSlow: ig.chillSlow || 0.35,
+                  chillDur: ig.chillDur || 3.0,
+                  isIglooNova: true
+                });
+              }
+            }
+          }
+
+          // Step Quill Marksman pixel vine tether lines
+          if (combat.tetherLines && combat.tetherLines.length > 0) {
+            for (var tlni = combat.tetherLines.length - 1; tlni >= 0; tlni--) {
+              combat.tetherLines[tlni].life -= dt;
+              if (combat.tetherLines[tlni].life <= 0) combat.tetherLines.splice(tlni, 1);
+            }
+          }
+
           for (var z = state.tarZones.length - 1; z >= 0; z--) {
             state.tarZones[z].remaining -= dt;
             if (state.tarZones[z].remaining <= 0) state.tarZones.splice(z, 1);
@@ -14239,6 +14833,9 @@
             if (en.refluxCd > 0) en.refluxCd = Math.max(0, en.refluxCd - dt);
             if (en.tweetComboCd > 0) en.tweetComboCd = Math.max(0, en.tweetComboCd - dt);
             if (en.thermalShockCd > 0) en.thermalShockCd = Math.max(0, en.thermalShockCd - dt);
+            if (en.chillWindCd > 0) en.chillWindCd = Math.max(0, en.chillWindCd - dt);
+            if (en.jitteryCd > 0) en.jitteryCd = Math.max(0, en.jitteryCd - dt);
+            if (en.coffeeAcidCd > 0) en.coffeeAcidCd = Math.max(0, en.coffeeAcidCd - dt);
             if (en.rootImmuneCd > 0) en.rootImmuneCd = Math.max(0, en.rootImmuneCd - dt);
             if (en.droolCoated > 0) en.droolCoated = Math.max(0, en.droolCoated - dt);
             var wasInTar = Boolean(en.inTar);
@@ -14263,6 +14860,18 @@
               for (var zi = 0; zi < state.tarZones.length; zi++) {
                 var zone = state.tarZones[zi];
                 if (Math.abs(en.x - zone.x) <= zone.radius) {
+                  if (zone.coffeePuddle) {
+                    if (!(en.coffeeAcidCd > 0)) {
+                      en.coffeeAcidCd = 0.75;
+                      var cMax = zone.acidMaxStacks || 3;
+                      en.acidStacks = Math.min(cMax, (en.acidStacks || 0) + 1);
+                      en.acidShred = Math.max(en.acidShred || 0, zone.acidShred || 0.14);
+                      var cDur = zone.acidDur || 4.0;
+                      if (en.inTar && hasTalent('synergy-toad-barista')) cDur *= 2.0;
+                      en.acidTimer = Math.max(en.acidTimer || 0, cDur);
+                    }
+                    continue;
+                  }
                   touchedTar = true;
                   var effectiveSlow = Math.min(getTarSlowCap(), zone.slow) * (1 - (en.slowResist || 0));
                   if (effectiveSlow > maxSlow) maxSlow = effectiveSlow;
@@ -14452,9 +15061,10 @@
 
           var rateMult = getFireRateMult();
           var kingRageMult = easterFx.kingRageTimer > 0 ? 2.0 : 1.0;
+          var kingCortadoMult = combat.kingCortadoTimer > 0 ? 1.35 : 1.0;
           var target = pickTargetEnemy();
           var kingStats = getKingCombatStats();
-          var kingEffCd = kingStats.cooldown / Math.max(0.01, rateMult * kingRageMult);
+          var kingEffCd = kingStats.cooldown / Math.max(0.01, rateMult * kingRageMult * kingCortadoMult);
           var kingMinCd = CONFIG.ranking.kingMinCooldown;
           var kingSpeedOverflow = kingEffCd < kingMinCd ? (kingMinCd / kingEffCd) : 1;
           var kingActualCd = Math.max(kingMinCd, kingEffCd);
@@ -14476,7 +15086,7 @@
             if (tower.belchCd > 0) tower.belchCd = Math.max(0, tower.belchCd - dt);
             if (tower.hasteTimer > 0) {
               tower.hasteTimer = Math.max(0, tower.hasteTimer - dt);
-              if (tower.hasteTimer === 0) { tower.hasteBonus = 0; tower.hasteCrit = 0; }
+              if (tower.hasteTimer === 0) { tower.hasteBonus = 0; tower.hasteCrit = 0; tower.hasteCritMult = 0; tower.hasteJittery = false; }
             }
             if (tower.silenceTimer > 0) {
               tower.silenceTimer = Math.max(0, tower.silenceTimer - dt);
@@ -14559,6 +15169,43 @@
               }
             } else if (tower.type === 'frost') {
               var deepAuraEff = getTalentEffect('deep-chill', tower);
+              // Emergency Igloo Wall (T3B): every 14s in combat, slides an Igloo Block onto mid-lane (max 1 per Seal)
+              var iglooEff = getTalentEffect('glacier-barricade', tower);
+              if (iglooEff && state.enemies.length > 0) {
+                if (typeof tower.iglooCd !== 'number') tower.iglooCd = 4.0;
+                tower.iglooCd = Math.max(0, tower.iglooCd - dt);
+                if (tower.iglooCd <= 0) {
+                  var hasOwnIgloo = false;
+                  for (var igc = 0; igc < combat.iglooBlocks.length; igc++) {
+                    if (combat.iglooBlocks[igc].slotIdx === tsi) { hasOwnIgloo = true; break; }
+                  }
+                  if (!hasOwnIgloo && combat.iglooBlocks.length < 6) {
+                    tower.iglooCd = iglooEff.interval || 14.0;
+                    var igFrontX = CONFIG.world.wallFrontX + 125;
+                    for (var ige = 0; ige < state.enemies.length; ige++) {
+                      var igMob = state.enemies[ige];
+                      if (!igMob.flying && !isBossEnemy(igMob) && igMob.x > CONFIG.world.wallFrontX + 45) {
+                        igFrontX = Math.min(igFrontX, igMob.x - 16);
+                      }
+                    }
+                    igFrontX = clamp(igFrontX, CONFIG.world.wallFrontX + 54, laneWSim - 50, CONFIG.world.wallFrontX + 125);
+                    combat.iglooBlocks.push({
+                      slotIdx: tsi,
+                      x: igFrontX,
+                      remaining: iglooEff.duration || 4.5,
+                      maxLife: iglooEff.duration || 4.5,
+                      damage: Math.min(CONFIG.ranking.maxStatClamp, Math.max(1, cleanNum(tLvlSpec.damage * (iglooEff.novaDmgMult || 1.80)))),
+                      novaRadius: iglooEff.novaRadius || 72,
+                      chillSlow: iglooEff.chillSlow || 0.35,
+                      chillDur: iglooEff.chillDur || 3.0
+                    });
+                    spawnParticles(igFrontX, CONFIG.world.groundY - 10, '#e0f2fe', 10, 'spark', 0.85);
+                    if (floatTexts.length < 22) {
+                      addFloatText(igFrontX, CONFIG.world.groundY - 30, 'IGLOO!', '#bae6fd', false);
+                    }
+                  }
+                }
+              }
               // Blizzard Totem passive wide AoE chill aura
               if (tLvlSpec.chillAuraRadius && tLvlSpec.chillAuraRadius > 0) {
                 var fSlot = CONFIG.towerSlots[tsi];
@@ -14598,9 +15245,7 @@
                 }
               }
             } else if (tower.type === 'ballista') {
-              var crankEff = getTalentEffect('quick-crank', tower);
-              var blBaseCd = tLvlSpec.cooldown * (crankEff ? crankEff.cdMult : 1);
-              var blRawCd = blBaseCd / Math.max(0.01, towerRateMult);
+              var blRawCd = tLvlSpec.cooldown / Math.max(0.01, towerRateMult);
               var blOverflow = blRawCd < towerMinCd ? (towerMinCd / blRawCd) : 1;
               tower.cooldown -= dt;
               if (tower.cooldown <= 0) {
@@ -14657,6 +15302,11 @@
             proj.x += proj.vx * dt;
             proj.y += proj.vy * dt;
             proj.vy += proj.gravity * dt;
+            if (proj.rollingBoulder) {
+              proj.y = CONFIG.world.groundY - 7;
+              proj.rollDist = (proj.rollDist || 0) + Math.abs(proj.vx * dt);
+              proj.spin = (proj.spin || 0) + dt * 16;
+            }
             if (proj.style === 'destiny-cart' && proj.dcDrift) {
               proj.y = CONFIG.world.groundY - 12 - Math.abs(Math.sin(anim.time * 15 + (proj.spin || 0))) * 26;
             }
@@ -14972,9 +15622,33 @@
                     var hitCandId = cand.id;
                     var hitCandX = cand.x;
                     var hitCandY = cand.y - cand.radius;
+                    if (proj.style === 'acid') {
+                      if (proj.corrosiveSplash && floatTexts.length < 22) {
+                        addFloatText(proj.x, proj.y - 14, 'SCALDED!', '#bef264', false);
+                      } else if (proj.icedCoffee && floatTexts.length < 22) {
+                        addFloatText(proj.x, proj.y - 14, 'ICED!', '#7dd3fc', false);
+                      }
+                      if (proj.coffeePuddle) {
+                        pushCappedTarZone({
+                          x: clamp(proj.x, CONFIG.world.wallFrontX + 20, laneW - 24, proj.x),
+                          radius: 34,
+                          slow: 0,
+                          dps: 0,
+                          remaining: 3.5,
+                          coffeePuddle: true,
+                          acidShred: proj.acidShred || 0.14,
+                          acidDur: proj.acidDur || 4.0,
+                          acidMaxStacks: proj.acidMaxStacks || 3
+                        });
+                      }
+                    }
+                    var splashHitCount = 0;
+                    var splashCap = proj.maxSplashTargets > 0 ? proj.maxSplashTargets : 999;
                     for (var si = state.enemies.length - 1; si >= 0; si--) {
                       var other = state.enemies[si];
                       if (Math.abs(other.x - proj.x) <= proj.splashRadius) {
+                        if (other !== cand && splashHitCount >= splashCap - 1) continue;
+                        if (other !== cand) splashHitCount++;
                         var hitOpts = {
                           knockback: other === cand ? proj.knockback : proj.knockback * 0.35,
                           armorPierce: proj.armorPierce || 0,
@@ -14982,6 +15656,9 @@
                           armoredOrBossBonus: proj.armoredOrBossBonus || 1,
                           isCrit: other === cand && proj.isCrit,
                           isSuperCrit: other === cand && Boolean(proj.isSuperCrit),
+                          critMult: proj.critMult || 1.5,
+                          fromBaristaBuff: Boolean(proj.fromBaristaBuff),
+                          jitterySparks: Boolean(proj.jitterySparks),
                           isDiamond: proj.isDiamond,
                           chillSlow: proj.chillSlow || 0,
                           chillDur: proj.chillDur || 0,
@@ -14996,6 +15673,7 @@
                           migraineDur: proj.cbMigraine ? 3.5 : 0,
                           migraineVuln: proj.cbMigraine ? 0.22 : 0,
                           stripBardBuff: Boolean(proj.rdSqueaker || proj.stripBardBuff),
+                          stripShieldBuff: Boolean(proj.stripShieldBuff),
                           bathSaltsBonus: Boolean(proj.rdBathSalts),
                           rakeSabotage: Boolean(proj.rrSabotage),
                           truffleCrack: proj.truffleCrack || 0,
@@ -15248,6 +15926,15 @@
                       armoredOrBossBonus: proj.armoredOrBossBonus || 1,
                       isCrit: proj.isCrit,
                       isSuperCrit: Boolean(proj.isSuperCrit),
+                      critMult: proj.critMult || 1.8,
+                      fromBaristaBuff: Boolean(proj.fromBaristaBuff),
+                      jitterySparks: Boolean(proj.jitterySparks),
+                      icicleHail: Boolean(proj.icicleHail),
+                      bleedDps: proj.bleedDps || 0,
+                      bleedDur: proj.bleedDur || 0,
+                      isMiniQuill: Boolean(proj.isMiniQuill),
+                      stripBardBuff: Boolean(proj.stripBardBuff),
+                      stripShieldBuff: Boolean(proj.stripShieldBuff),
                       isDiamond: proj.isDiamond,
                       chillSlow: proj.chillSlow || 0,
                       chillDur: proj.chillDur || 0,
@@ -15273,8 +15960,60 @@
                       diveStrike: Boolean(proj.diveStrike),
                       overkill: 0
                     };
+                    if (proj.style === 'acid') {
+                      if (proj.icedCoffee && floatTexts.length < 22) {
+                        addFloatText(hitX, hitY - 14, 'ICED!', '#7dd3fc', false);
+                      }
+                      if (proj.coffeePuddle) {
+                        pushCappedTarZone({
+                          x: clamp(hitX, CONFIG.world.wallFrontX + 20, laneW - 24, hitX),
+                          radius: 34,
+                          slow: 0,
+                          dps: 0,
+                          remaining: 3.5,
+                          coffeePuddle: true,
+                          acidShred: proj.acidShred || 0.14,
+                          acidDur: proj.acidDur || 4.0,
+                          acidMaxStacks: proj.acidMaxStacks || 3
+                        });
+                      }
+                    }
+                    if (proj.style === 'bolt' && proj.piercedCount >= 1 && proj.perPierceBonus > 0 && floatTexts.length < 22) {
+                      addFloatText(hitX, hitY - 14, 'KEBAB!', '#fde047', false);
+                    }
+                    var candWasHeavyOrBoss = isHeavyEnemy(cand) || isBossEnemy(cand);
                     var killed = damageEnemy(cand, hitDmg, proj.color, proj.style, projSrc, hitOptsSingle);
                     proj.piercedCount = (proj.piercedCount || 0) + 1;
+                    // Quill Marksman T1C (Tethered Pin-Quill): vine-tether pierced squirrels & yank leader backward
+                    if (proj.hasTether) {
+                      if (!proj.tetherFirstId) {
+                        proj.tetherFirstId = hitId;
+                      } else if (proj.tetherFirstId !== hitId) {
+                        for (var tfi = 0; tfi < state.enemies.length; tfi++) {
+                          var firstEn = state.enemies[tfi];
+                          if (firstEn.id === proj.tetherFirstId) {
+                            if (!isBossEnemy(firstEn)) {
+                              var yankDx = Math.min(48, Math.max(12, (hitX - firstEn.x) * 0.65));
+                              firstEn.x = Math.min(laneW + 10, firstEn.x + yankDx);
+                            }
+                            var pinSlow1 = 0.30 * (1 - (firstEn.slowResist || 0));
+                            firstEn.slowFactor = Math.max(firstEn.slowFactor || 0, pinSlow1);
+                            firstEn.slowTimer = Math.max(firstEn.slowTimer || 0, 1.5);
+                            if (!killed) {
+                              var pinSlow2 = 0.30 * (1 - (cand.slowResist || 0));
+                              cand.slowFactor = Math.max(cand.slowFactor || 0, pinSlow2);
+                              cand.slowTimer = Math.max(cand.slowTimer || 0, 1.5);
+                            }
+                            if (combat.tetherLines.length >= 10) combat.tetherLines.shift();
+                            combat.tetherLines.push({ x1: firstEn.x, y1: firstEn.y - firstEn.radius, x2: hitX, y2: hitY, life: 0.55, maxLife: 0.55 });
+                            if (floatTexts.length < 22) {
+                              addFloatText(hitX, hitY - 16, 'PINNED!', '#86efac', false);
+                            }
+                            break;
+                          }
+                        }
+                      }
+                    }
                     if (killed) state.enemies.splice(hi, 1);
                     if (projSrc === 'main' && !proj.isEcho && (proj.isCrit || proj.isSuperCrit) && !proj.laserTriggered) {
                       proj.laserTriggered = true;
@@ -15430,6 +16169,19 @@
                       }
                     }
 
+                    // Quill Marksman T2B (Ricochet Wall-Quills): rebound backward once when finishing pierce or striking a Heavy/Boss
+                    if (proj.style === 'bolt' && (proj.reboundLeft || 0) > 0 && (candWasHeavyOrBoss || !(proj.pierceLeft && proj.pierceLeft > 0))) {
+                      proj.reboundLeft = 0;
+                      proj.vx = -Math.abs(proj.vx) * 0.90;
+                      proj.vy = 0;
+                      proj.pierceLeft = Math.max(proj.pierceLeft || 0, 2);
+                      proj.hitIds = [hitId];
+                      proj.life = Math.max(proj.life, 0.90);
+                      if (floatTexts.length < 22) {
+                        addFloatText(hitX, hitY - 14, 'REBOUND!', '#7dd3fc', false);
+                      }
+                      break;
+                    }
                     if (proj.pierceLeft && proj.pierceLeft > 0) {
                       proj.pierceLeft -= 1;
                     } else {
@@ -15595,6 +16347,19 @@
                     }
                   }
                 } else {
+                  if (proj.style === 'acid' && proj.coffeePuddle) {
+                    pushCappedTarZone({
+                      x: clamp(proj.x, CONFIG.world.wallFrontX + 20, laneW - 24, proj.x),
+                      radius: 34,
+                      slow: 0,
+                      dps: 0,
+                      remaining: 3.5,
+                      coffeePuddle: true,
+                      acidShred: proj.acidShred || 0.14,
+                      acidDur: proj.acidDur || 4.0,
+                      acidMaxStacks: proj.acidMaxStacks || 3
+                    });
+                  }
                   spawnParticles(proj.x, CONFIG.world.groundY, '#8b7355', 4, 'dust', 0.5);
                 }
                 remove = true;
@@ -15627,7 +16392,14 @@
             for (var cbi = state.enemies.length - 1; cbi >= 0; cbi--) {
               var cben = state.enemies[cbi];
               if (Math.abs(cben.x - cb.x) <= cb.radius) {
-                if (damageEnemy(cben, cb.dmg, cb.color || '#a5f3fc', 'combo', 'combo', { isCombo: true, isSuctionPop: Boolean(cb.isSuctionPop), knockback: cb.knockback || 0 })) {
+                if (damageEnemy(cben, cb.dmg, cb.color || '#a5f3fc', 'combo', 'combo', {
+                  isCombo: true,
+                  isSuctionPop: Boolean(cb.isSuctionPop),
+                  isIglooNova: Boolean(cb.isIglooNova),
+                  chillSlow: cb.chillSlow || 0,
+                  chillDur: cb.chillDur || 0,
+                  knockback: cb.knockback || 0
+                })) {
                   state.enemies.splice(cbi, 1);
                 }
               }
@@ -15755,18 +16527,40 @@
             if (mob.chillTimer > 0) {
               mob.chillTimer = Math.max(0, mob.chillTimer - dt);
               if (fbEff) {
-                mob.frostbiteTick = (mob.frostbiteTick || 0) + dt;
+                var fbRate = mob.inTar ? (fbEff.droolRateMult || 2.0) : 1.0;
+                mob.frostbiteTick = (mob.frostbiteTick || 0) + dt * fbRate;
                 if (mob.frostbiteTick >= 0.5) {
                   mob.frostbiteTick -= 0.5;
-                  var fbScale = getRankPowerMult(Math.max(1, getMaxTowerRank('frost')));
-                  var fbDmg = Math.min(CONFIG.ranking.maxStatClamp, Math.max(1, cleanNum(fbEff.dps * 0.5 * fbScale)));
-                  if (damageEnemy(mob, fbDmg, '#67e8f9', 'frost', 'frost', { armorPierce: fbEff.armorPierce })) {
+                  var sealBaseFb = CONFIG.towerTypes.frost.levels[1].damage * getRankPowerMult(Math.max(1, getMaxTowerRank('frost'))) * getPrestigeDamageMult();
+                  var fbDmg = Math.min(CONFIG.ranking.maxStatClamp, Math.max(1, cleanNum(sealBaseFb * (fbEff.dpsMult || 0.65) * 0.5)));
+                  if (mob.inTar && floatTexts.length < 22 && Math.random() < 0.35) {
+                    addFloatText(mob.x, mob.y - mob.radius * 2 - 16, 'FREEZER BURN!', '#67e8f9', false);
+                  }
+                  if (damageEnemy(mob, fbDmg, '#67e8f9', 'frost', 'frost', { armorPierce: fbEff.armorPierce, isCombo: true })) {
                     state.enemies.splice(e, 1);
                     continue;
                   }
                 }
               }
               if (mob.chillTimer === 0) { mob.chillSlow = 0; mob.chillVuln = 0; mob.frostbiteTick = 0; }
+            }
+            if (mob.bleedTimer > 0) {
+              mob.bleedTimer = Math.max(0, mob.bleedTimer - dt);
+              mob.bleedTick = (mob.bleedTick || 0) - dt;
+              if (mob.bleedTick <= 0 && mob.bleedDps > 0) {
+                mob.bleedTick = 0.5;
+                var isFastMob = (mob.speed || 0) >= 34 || mob.moveStyle === 'dash' || mob.moveStyle === 'skate' || (mob.bardBuffTimer || 0) > 0;
+                var bleedAmt = Math.min(CONFIG.ranking.maxStatClamp, Math.max(1, cleanNum(mob.bleedDps * 0.5 * (isFastMob ? 1.5 : 1.0))));
+                spawnParticles(mob.x, mob.y - mob.radius, '#ef4444', 3, 'spark', 0.5);
+                if (floatTexts.length < 22 && Math.random() < 0.3) {
+                  addFloatText(mob.x, mob.y - mob.radius * 2 - 14, 'BLEED!', '#f87171', false);
+                }
+                if (damageEnemy(mob, bleedAmt, '#f87171', 'bolt', 'ballista', { armorPierce: 1.0, isCombo: true, isMiniQuill: true })) {
+                  state.enemies.splice(e, 1);
+                  continue;
+                }
+              }
+              if (mob.bleedTimer === 0) mob.bleedDps = 0;
             }
             if (mob.acidTimer > 0) {
               mob.acidTimer = Math.max(0, mob.acidTimer - dt);
@@ -15912,6 +16706,28 @@
               }
               var spd = baseSpd * moveMult;
               mob.x = Math.max(stopX, mob.x - spd * dt);
+              // Seal Sentry T2 (Brain Freeze): frozen squirrels act as icy obstacles briefly slowing passersby
+              if (!mob.flying && !mob.burrowed && hasTalent('flash-freeze')) {
+                for (var fbi2 = 0; fbi2 < state.enemies.length; fbi2++) {
+                  var frzMob = state.enemies[fbi2];
+                  if (frzMob !== mob && (frzMob.freezeTimer || 0) > 0 && !frzMob.flying && Math.abs(mob.x - frzMob.x) <= 16) {
+                    var bumpSlow = 0.35 * (1 - (mob.slowResist || 0));
+                    mob.slowFactor = Math.max(mob.slowFactor || 0, bumpSlow);
+                    mob.slowTimer = Math.max(mob.slowTimer || 0, 0.45);
+                    break;
+                  }
+                }
+              }
+              // Seal Sentry T3 (Emergency Igloo Wall): physically stalls non-boss ground squirrels
+              if (!mob.flying && !mob.burrowed && !isBossEnemy(mob) && combat.iglooBlocks && combat.iglooBlocks.length > 0) {
+                for (var igb = 0; igb < combat.iglooBlocks.length; igb++) {
+                  var igBlock = combat.iglooBlocks[igb];
+                  if (mob.x <= igBlock.x + 12 && mob.x >= igBlock.x - 10) {
+                    mob.x = igBlock.x + 12;
+                    break;
+                  }
+                }
+              }
               mob.bobPhase += dt * (spd * (mob.type === 'runner' || mob.type === 'skater' ? 0.24 : 0.16));
 
               if (mStyle === 'burrow' && mob.burrowed) {
@@ -19292,8 +20108,17 @@
             var isGarlicButter = Boolean(zone.garlicButter);
             var isSoapZone = Boolean(zone.soapZone);
             var isAisleSpill = Boolean(zone.aisleSpill);
+            var isCoffeePuddle = Boolean(zone.coffeePuddle);
             pxRect(pxCtx, zx - zr, BUF_GY + 1, zr * 2, 4, PAL.ink);
-            if (isSoapZone) {
+            if (isCoffeePuddle) {
+              pxRect(pxCtx, zx - zr + 1, BUF_GY + 2, zr * 2 - 2, 2, '#451a03');
+              pxRect(pxCtx, zx - zr + 2, BUF_GY + 1, zr * 2 - 4, 1, '#92400e');
+              var cfPh = Math.floor(anim.time * 7 + zx);
+              for (var cfx = -zr + 3; cfx <= zr - 4; cfx += 6) {
+                var cfPop = ((cfPh + cfx) % 3 === 0);
+                pxRect(pxCtx, zx + cfx, BUF_GY - (cfPop ? 2 : 0), 1, cfPop ? 2 : 1, cfPop ? '#fef3c7' : '#86efac');
+              }
+            } else if (isSoapZone) {
               pxRect(pxCtx, zx - zr + 1, BUF_GY + 2, zr * 2 - 2, 2, '#38bdf8');
               pxRect(pxCtx, zx - zr + 2, BUF_GY + 1, zr * 2 - 4, 1, '#e0f2fe');
               var sPhase = Math.floor(anim.time * 8 + zx);
@@ -19338,7 +20163,7 @@
               pxRect(pxCtx, zx - Math.floor(zr * 0.4), BUF_GY + 1, 2, 1, goldMoat ? PAL.white : PAL.goldMid);
               pxRect(pxCtx, zx + Math.floor(zr * 0.3), BUF_GY + 2, 2, 1, goldMoat ? PAL.goldDark : PAL.woodMid);
             }
-            if (!isSoapZone && !isAisleSpill && !isGarlicButter && hasTalent('flaming-croutons')) {
+            if (!isSoapZone && !isAisleSpill && !isGarlicButter && !isCoffeePuddle && hasTalent('flaming-croutons')) {
               var embPh = Math.floor(anim.time * 10 + zx);
               for (var ex = -zr + 4; ex <= zr - 4; ex += 8) {
                 var ePop = ((embPh + ex) % 3 === 0);
@@ -19364,6 +20189,51 @@
                 pxRect(pxCtx, frx + ox + 1, BUF_GY - 2, 1, 1, frPulse ? '#f0abfc' : '#fde047');
                 pxRect(pxCtx, frx + ox + 1, BUF_GY, 1, 1, '#fef3c7');
               });
+              pxCtx.restore();
+            }
+          }
+
+          // Seal Sentry T3 (Emergency Igloo Wall): crisp pixel Igloo Blocks stalling mid-lane
+          if (combat.iglooBlocks && combat.iglooBlocks.length > 0) {
+            for (var igi = 0; igi < combat.iglooBlocks.length; igi++) {
+              var ig = combat.iglooBlocks[igi];
+              var igx = Math.round(wxToPx(ig.x));
+              var igAlpha = Math.min(1, (ig.remaining / Math.max(0.1, ig.maxLife)) * 2.4);
+              pxCtx.save();
+              pxCtx.globalAlpha = igAlpha;
+              // Igloo dome with 1px #14161f outline & stepped ice bricks
+              pxRect(pxCtx, igx - 9, BUF_GY - 8, 18, 9, PAL.ink);
+              pxRect(pxCtx, igx - 7, BUF_GY - 11, 14, 4, PAL.ink);
+              pxRect(pxCtx, igx - 5, BUF_GY - 13, 10, 3, PAL.ink);
+              pxRect(pxCtx, igx - 8, BUF_GY - 7, 16, 7, '#bae6fd');
+              pxRect(pxCtx, igx - 6, BUF_GY - 10, 12, 4, '#e0f2fe');
+              pxRect(pxCtx, igx - 4, BUF_GY - 12, 8, 2, PAL.white);
+              // Brick seam lines + dark cozy archway
+              pxRect(pxCtx, igx - 7, BUF_GY - 5, 14, 1, '#38bdf8');
+              pxRect(pxCtx, igx - 5, BUF_GY - 8, 10, 1, '#7dd3fc');
+              pxRect(pxCtx, igx - 3, BUF_GY - 4, 6, 4, PAL.ink);
+              pxRect(pxCtx, igx - 2, BUF_GY - 3, 4, 3, '#0c4a6e');
+              pxCtx.restore();
+            }
+          }
+
+          // Quill Marksman T1C (Tethered Pin-Quill): visible pixel vine lines between pinned squirrels
+          if (combat.tetherLines && combat.tetherLines.length > 0) {
+            for (var tlni = 0; tlni < combat.tetherLines.length; tlni++) {
+              var tl = combat.tetherLines[tlni];
+              var tx1 = Math.round(wxToPx(tl.x1));
+              var ty1 = Math.round(wyToPx(tl.y1));
+              var tx2 = Math.round(wxToPx(tl.x2));
+              var ty2 = Math.round(wyToPx(tl.y2));
+              var steps = Math.max(4, Math.min(20, Math.round(Math.hypot(tx2 - tx1, ty2 - ty1) / 3)));
+              pxCtx.save();
+              pxCtx.globalAlpha = Math.min(1, tl.life / Math.max(0.05, tl.maxLife));
+              for (var ts2 = 0; ts2 <= steps; ts2++) {
+                var u = ts2 / steps;
+                var vx = Math.round(tx1 + (tx2 - tx1) * u);
+                var vy = Math.round(ty1 + (ty2 - ty1) * u + Math.sin(u * Math.PI) * 2);
+                pxRect(pxCtx, vx, vy, 2, 1, (ts2 % 2 === 0) ? '#4ade80' : '#16a34a');
+              }
               pxCtx.restore();
             }
           }
@@ -19780,7 +20650,13 @@
             } else if (proj.style === 'bolt' || proj.style === 'spear') {
               var qmProjLvl = Math.min(4, Math.max(1, Math.floor(proj.towerLvl || 1)));
               var qmProjEntry = proj.style === 'bolt' ? getLoadedQuillMarksmanSpriteEntry('projectile', qmProjLvl) : null;
-              if (proj.mutated50 && proj.style === 'bolt') {
+              if (proj.isRailQuill && proj.style === 'bolt') {
+                // Blinding golden rail-quill beam streak
+                pxRect(pxCtx, Math.round(px - ux * 12), py - 1, 14, 3, PAL.ink);
+                pxRect(pxCtx, Math.round(px - ux * 11), py, 13, 1, '#fef08a');
+                pxRect(pxCtx, px - 2, py - 1, 5, 3, '#f5c94c');
+                pxRect(pxCtx, px + 1, py, 2, 1, PAL.white);
+              } else if (proj.mutated50 && proj.style === 'bolt') {
                 // Rank 50+ Mutation: Spinning wooden park bench!
                 var benchF = Math.floor(proj.spin || 0) % 2;
                 if (benchF === 0) {
@@ -19806,9 +20682,9 @@
                 var qpHalf = Math.floor(qpSize * 0.5);
                 var qpxi = Math.round(px);
                 var qpyi = Math.round(py);
-                // Faint royal-blue / cream speed streak trailing behind the piercing quill
-                pxRect(pxCtx, Math.round(qpxi - ux * 6), Math.round(qpyi - uy * 6), 2, 1, '#5b9ef0');
-                pxRect(pxCtx, Math.round(qpxi - ux * 9), Math.round(qpyi - uy * 9), 1, 1, '#fef3c7');
+                // Faint royal-blue / cream speed streak trailing behind the piercing quill (gleaming gold if Combo Kebabs active)
+                pxRect(pxCtx, Math.round(qpxi - ux * 6), Math.round(qpyi - uy * 6), 2, 1, (proj.perPierceBonus && proj.piercedCount > 0) ? '#fde047' : '#5b9ef0');
+                pxRect(pxCtx, Math.round(qpxi - ux * 9), Math.round(qpyi - uy * 9), 1, 1, (proj.perPierceBonus && proj.piercedCount > 0) ? PAL.white : '#fef3c7');
                 pxCtx.save();
                 pxCtx.imageSmoothingEnabled = false;
                 if (proj.vx < 0) {
@@ -19853,7 +20729,21 @@
             } else if (proj.style === 'frost' || proj.style === 'shard') {
               var ssProjLvl = Math.min(4, Math.max(1, Math.floor(proj.towerLvl || 1)));
               var ssProjEntry = proj.style === 'frost' ? getLoadedSealSentrySpriteEntry('projectile', ssProjLvl) : null;
-              if (proj.mutated50 && proj.style === 'frost') {
+              if (proj.rollingBoulder && proj.style === 'frost') {
+                // Rolling Snowboulder: grows visually as it rolls along the road!
+                var growR = Math.min(6, 3 + Math.floor((proj.rollDist || 0) / 55));
+                pxRect(pxCtx, px - growR - 1, py - growR - 1, growR * 2 + 2, growR * 2 + 2, PAL.ink);
+                pxRect(pxCtx, px - growR, py - growR, growR * 2, growR * 2, '#e0f2fe');
+                pxRect(pxCtx, px - growR + 1, py - growR, Math.max(2, growR), Math.max(2, growR - 1), PAL.white);
+                var spOff = Math.floor(proj.spin || 0) % 2;
+                pxRect(pxCtx, px + (spOff ? 1 : -2), py + (spOff ? -1 : 1), 2, 1, '#38bdf8');
+              } else if (proj.isIcicle && proj.style === 'frost') {
+                // Sharp arcing cyan icicle
+                pxRect(pxCtx, px - 2, py - 3, 5, 6, PAL.ink);
+                pxRect(pxCtx, px - 1, py - 2, 3, 3, '#7dd3fc');
+                pxRect(pxCtx, px, py + 1, 1, 2, '#e0f2fe');
+                pxRect(pxCtx, px - 1, py - 2, 1, 2, PAL.white);
+              } else if (proj.mutated50 && proj.style === 'frost') {
                 // Rank 50+ Mutation: Tumbling miniature pixel refrigerator!
                 var frF = Math.floor(proj.spin || 0) % 2;
                 if (frF === 0) {
@@ -21467,15 +22357,7 @@
         }
 
         function getTalentSpriteEntry(talentId) {
-          switch (talentId) {
-            case 'deep-chill': return getLoadedTowerSpriteEntry('frost', 2);
-            case 'shatter-storm': return getLoadedTowerSpriteEntry('frost', 4);
-            case 'corrosive-mix': return getLoadedTowerSpriteEntry('alchemist', 2);
-            case 'philosophers-keg': return getLoadedTowerSpriteEntry('alchemist', 4);
-            case 'quick-crank': return getLoadedTowerSpriteEntry('ballista', 2);
-            case 'siege-skewer': return getLoadedTowerSpriteEntry('ballista', 4);
-            default: return null;
-          }
+          return null;
         }
 
         function makeTalentIcon(talentId) {
@@ -22060,18 +22942,24 @@
               p(14, 11, 2, 2, '#0284c7');
               break;
             case 'deep-chill':
-              // Striped red/cyan cozy scarf (fallback when seal sprite unavailable)
-              p(4, 6, 16, 6, PAL.ink); p(5, 7, 14, 4, '#ef4444');
-              p(7, 7, 3, 4, '#67e8f9'); p(13, 7, 3, 4, '#67e8f9');
-              p(12, 11, 6, 8, PAL.ink); p(13, 12, 4, 6, '#ef4444');
-              p(13, 14, 4, 2, '#67e8f9'); p(13, 18, 1, 2, '#e0f2fe'); p(16, 18, 1, 2, '#e0f2fe');
+              // Rolling giant snowboulder with motion swirl & 1px #14161f outline
+              p(6, 5, 14, 14, PAL.ink); p(7, 6, 12, 12, '#e0f2fe');
+              p(8, 7, 8, 4, PAL.white); p(14, 12, 4, 4, '#7dd3fc');
+              p(10, 11, 3, 2, '#38bdf8'); p(2, 10, 4, 2, '#7dd3fc'); p(3, 14, 3, 2, '#bae6fd');
+              p(4, 18, 17, 2, PAL.ink); p(5, 19, 15, 1, '#94a3b8');
+              break;
+            case 'icicle-hail':
+              // 3 sharp falling cyan icicles with 1px #14161f outlines
+              p(3, 3, 5, 11, PAL.ink); p(4, 4, 3, 6, '#7dd3fc'); p(5, 10, 1, 3, '#e0f2fe');
+              p(10, 5, 5, 13, PAL.ink); p(11, 6, 3, 8, '#38bdf8'); p(12, 14, 1, 3, PAL.white);
+              p(16, 2, 5, 11, PAL.ink); p(17, 3, 3, 6, '#bae6fd'); p(18, 9, 1, 3, PAL.white);
               break;
             case 'frostbite-bite':
-              // Frosty snowflake nose boop with 1px #14161f outline
+              // Permafrost crystal snowflake with drool-green frostbite glow
               p(9, 2, 6, 20, PAL.ink); p(2, 9, 20, 6, PAL.ink);
               p(10, 3, 4, 18, '#67e8f9'); p(3, 10, 18, 4, '#67e8f9');
-              p(6, 6, 3, 3, '#e0f2fe'); p(15, 6, 3, 3, '#e0f2fe');
-              p(6, 15, 3, 3, '#e0f2fe'); p(15, 15, 3, 3, '#e0f2fe');
+              p(6, 6, 3, 3, '#bef264'); p(15, 6, 3, 3, '#e0f2fe');
+              p(6, 15, 3, 3, '#e0f2fe'); p(15, 15, 3, 3, '#bef264');
               p(8, 8, 8, 8, PAL.ink); p(9, 9, 6, 6, '#0284c7'); p(10, 10, 3, 2, '#bae6fd');
               break;
             case 'flash-freeze':
@@ -22081,13 +22969,26 @@
               p(9, 9, 6, 6, '#38bdf8'); p(11, 11, 2, 2, PAL.white);
               p(15, 15, 3, 3, '#0284c7');
               break;
+            case 'synergy-seal-songbird':
+              // Arctic wind swirl + frosty feather gust
+              p(2, 6, 15, 4, PAL.ink); p(3, 7, 13, 2, '#7dd3fc'); p(14, 5, 4, 4, PAL.ink); p(15, 6, 2, 2, PAL.white);
+              p(4, 12, 16, 4, PAL.ink); p(5, 13, 14, 2, '#e0f2fe'); p(17, 11, 4, 4, PAL.ink); p(18, 12, 2, 2, '#38bdf8');
+              p(7, 17, 10, 4, PAL.ink); p(8, 18, 8, 2, '#bae6fd');
+              break;
             case 'shatter-storm':
-              // Bursting ice shard ring (fallback when seal sprite unavailable)
+              // Bursting ice shard ring with 1px #14161f outlines
               p(3, 3, 6, 6, PAL.ink); p(4, 4, 4, 4, '#e0f2fe');
               p(15, 4, 6, 6, PAL.ink); p(16, 5, 4, 4, '#67e8f9');
               p(4, 15, 6, 6, PAL.ink); p(5, 16, 4, 4, '#38bdf8');
               p(15, 15, 6, 6, PAL.ink); p(16, 16, 4, 4, '#bae6fd');
               p(8, 8, 8, 8, PAL.ink); p(9, 9, 6, 6, '#a5f3fc'); p(10, 10, 4, 4, PAL.white);
+              break;
+            case 'glacier-barricade':
+              // Crisp pixel Igloo dome with doorway & 1px #14161f outline
+              p(2, 11, 20, 10, PAL.ink); p(4, 7, 16, 5, PAL.ink); p(7, 4, 10, 4, PAL.ink);
+              p(3, 12, 18, 8, '#bae6fd'); p(5, 8, 14, 5, '#e0f2fe'); p(8, 5, 8, 3, PAL.white);
+              p(4, 14, 16, 1, '#38bdf8'); p(6, 10, 12, 1, '#7dd3fc');
+              p(9, 14, 6, 6, PAL.ink); p(10, 15, 4, 5, '#0c4a6e');
               break;
             case 'double-corked':
               // Tall insulated thermos with gold band & steam wisp
@@ -22098,12 +22999,19 @@
               p(18, 3, 2, 2, '#fef3c7'); p(19, 6, 2, 2, '#86efac');
               break;
             case 'corrosive-mix':
-              // Bubbling dark-roast mug (fallback when badger sprite unavailable)
+              // Foaming latte-art acid mug with green/cream swirl
               p(4, 8, 12, 12, PAL.ink); p(5, 9, 10, 10, '#f8fafc');
               p(15, 10, 5, 7, PAL.ink); p(16, 11, 3, 5, '#cbd5e1'); p(16, 12, 2, 3, PAL.ink);
               p(5, 9, 10, 3, '#451a03'); p(6, 9, 8, 2, '#84cc16');
               p(7, 5, 3, 3, PAL.ink); p(8, 6, 1, 1, '#bef264');
               p(11, 3, 4, 4, PAL.ink); p(12, 4, 2, 2, '#fef3c7');
+              break;
+            case 'iced-coffee-tonic':
+              // Clear iced espresso cup with straw & ice cubes
+              p(13, 2, 3, 6, PAL.ink); p(14, 3, 1, 5, '#86efac');
+              p(6, 6, 12, 15, PAL.ink); p(7, 7, 10, 13, '#78350f');
+              p(7, 7, 10, 4, '#d97706');
+              p(8, 8, 4, 4, '#bae6fd'); p(12, 10, 4, 4, '#e0f2fe'); p(9, 13, 3, 3, '#7dd3fc');
               break;
             case 'liquid-courage':
               // Sparkling espresso cup + golden crit glints
@@ -22121,8 +23029,16 @@
               p(16, 10, 5, 6, PAL.ink); p(17, 11, 3, 4, '#f8fafc'); p(17, 11, 3, 1, '#78350f');
               p(6, 6, 2, 2, '#fef3c7'); p(12, 5, 2, 2, '#fde047'); p(18, 6, 2, 2, '#86efac');
               break;
+            case 'synergy-barista-king':
+              // Golden royal crown perched atop a steaming espresso cup
+              p(6, 3, 12, 6, PAL.ink); p(7, 4, 2, 4, PAL.goldLit); p(11, 4, 2, 4, PAL.goldLit); p(15, 4, 2, 4, PAL.goldLit);
+              p(7, 6, 10, 2, PAL.goldMid);
+              p(5, 10, 12, 10, PAL.ink); p(6, 11, 10, 8, '#f8fafc');
+              p(16, 12, 4, 5, PAL.ink); p(17, 13, 2, 3, '#cbd5e1');
+              p(6, 11, 10, 3, '#78350f'); p(8, 11, 6, 1, '#fde68a');
+              break;
             case 'philosophers-keg':
-              // Copper cold-brew keg with dual taps (fallback when badger sprite unavailable)
+              // Copper cold-brew keg with dual taps
               p(5, 5, 14, 14, PAL.ink); p(6, 6, 12, 12, '#b45309');
               p(7, 7, 4, 10, '#d97706');
               p(6, 9, 12, 2, PAL.goldMid); p(6, 14, 12, 2, PAL.goldMid);
@@ -22130,22 +23046,33 @@
               p(18, 11, 4, 3, PAL.ink); p(19, 12, 2, 1, '#fde047');
               p(10, 2, 4, 3, '#fef3c7');
               break;
+            case 'espresso-overdrive':
+              // Golden cafe service bell ringing with sparkles
+              p(9, 4, 6, 3, PAL.ink); p(10, 5, 4, 1, PAL.goldLit);
+              p(5, 7, 14, 10, PAL.ink); p(6, 8, 12, 8, PAL.goldMid); p(7, 9, 4, 5, '#fef08a');
+              p(3, 16, 18, 4, PAL.ink); p(4, 17, 16, 2, PAL.woodDark);
+              p(2, 6, 3, 2, '#fde047'); p(19, 6, 3, 2, '#fde047'); p(11, 1, 2, 2, PAL.white);
+              break;
             case 'barbed-tips':
-              // Barbed silver/royal-blue quill
+              // Barbed quill with crimson bleed drops
               p(3, 10, 14, 4, PAL.ink); p(4, 11, 12, 2, '#f8fafc');
-              p(6, 11, 3, 2, '#5b9ef0'); p(11, 11, 3, 2, '#3b82f6');
+              p(6, 11, 3, 2, '#5b9ef0'); p(11, 11, 3, 2, '#ef4444');
               p(15, 7, 6, 10, PAL.ink); p(16, 8, 4, 8, '#cbd5e1'); p(17, 9, 3, 6, '#f8fafc');
-              p(13, 8, 2, 2, '#5b9ef0'); p(13, 14, 2, 2, '#5b9ef0');
-              p(19, 11, 2, 2, PAL.white);
+              p(13, 8, 2, 2, '#ef4444'); p(13, 14, 2, 2, '#ef4444');
+              p(18, 17, 3, 4, PAL.ink); p(19, 18, 1, 2, '#ef4444');
               break;
             case 'quick-crank':
-              // Brass reload gear (fallback when porcupine lv2 sprite unavailable)
-              p(6, 6, 12, 12, PAL.ink); p(7, 7, 10, 10, '#d97706');
-              p(8, 8, 8, 8, '#f5c94c'); p(10, 10, 4, 4, PAL.ink); p(11, 11, 2, 2, '#0d1326');
-              p(10, 3, 4, 3, PAL.ink); p(11, 4, 2, 2, '#fde047');
-              p(10, 18, 4, 3, PAL.ink); p(11, 18, 2, 2, '#b45309');
-              p(3, 10, 3, 4, PAL.ink); p(4, 11, 2, 2, '#f5c94c');
-              p(18, 10, 3, 4, PAL.ink); p(18, 11, 2, 2, '#fde047');
+              // 3-quill horizontal fan volley with 1px #14161f outlines
+              p(3, 4, 16, 4, PAL.ink); p(4, 5, 12, 2, '#f8fafc'); p(15, 5, 3, 2, '#5b9ef0');
+              p(5, 10, 16, 4, PAL.ink); p(6, 11, 12, 2, '#f8fafc'); p(17, 11, 3, 2, '#fde047');
+              p(3, 16, 16, 4, PAL.ink); p(4, 17, 12, 2, '#f8fafc'); p(15, 17, 3, 2, '#5b9ef0');
+              break;
+            case 'harpooning-tether':
+              // Barbed quill trailing a forest vine tether
+              p(10, 4, 11, 6, PAL.ink); p(11, 5, 8, 4, '#f8fafc'); p(17, 6, 3, 2, '#5b9ef0');
+              p(3, 12, 10, 3, PAL.ink); p(4, 13, 8, 1, '#4ade80');
+              p(8, 9, 4, 4, PAL.ink); p(9, 10, 2, 2, '#22c55e');
+              p(3, 15, 6, 5, PAL.ink); p(4, 16, 4, 3, '#16a34a');
               break;
             case 'piercing-momentum':
               // Triple-skewered acorn kebab on a quill
@@ -22156,19 +23083,34 @@
               p(19, 9, 3, 6, PAL.goldLit);
               break;
             case 'heavy-bolts':
-              // Thick jumbo quill with royal-blue stripes
-              p(2, 8, 15, 8, PAL.ink); p(3, 9, 13, 6, '#f8fafc');
-              p(5, 9, 2, 6, '#5b9ef0'); p(9, 9, 2, 6, '#2563eb'); p(13, 9, 2, 6, '#5b9ef0');
-              p(16, 6, 6, 12, PAL.ink); p(17, 7, 4, 10, '#cbd5e1'); p(18, 8, 3, 8, PAL.white);
-              p(20, 10, 2, 4, '#ffe89a');
+              // Ricochet quill rebounding off a stone wall arrow
+              p(17, 3, 5, 18, PAL.ink); p(18, 4, 3, 16, PAL.stoneMid); p(18, 4, 1, 16, PAL.stoneLit);
+              p(3, 6, 13, 4, PAL.ink); p(4, 7, 11, 2, '#cbd5e1'); p(12, 7, 3, 2, '#5b9ef0');
+              p(3, 14, 13, 4, PAL.ink); p(4, 15, 11, 2, '#7dd3fc'); p(4, 15, 3, 2, '#fde047');
+              break;
+            case 'synergy-marksman-debuff':
+              // Golden spotter's scope crosshair reticle
+              p(5, 5, 14, 14, PAL.ink); p(6, 6, 12, 12, '#0f172a');
+              p(7, 7, 10, 10, '#1e293b'); p(8, 8, 8, 8, '#38bdf8'); p(9, 9, 6, 6, '#0f172a');
+              p(11, 3, 2, 18, '#fde047'); p(3, 11, 18, 2, '#fde047');
+              p(11, 11, 2, 2, '#ef4444');
               break;
             case 'siege-skewer':
-              // Gleaming golden rail-quill (fallback when porcupine lv4 sprite unavailable)
+              // Gleaming golden rail-quill
               p(2, 8, 19, 8, PAL.ink); p(3, 9, 17, 6, PAL.goldMid);
               p(3, 9, 17, 2, '#fef08a'); p(5, 11, 2, 2, PAL.white); p(10, 11, 2, 2, '#ffe89a');
               p(17, 6, 5, 12, PAL.ink); p(18, 7, 3, 10, '#ffe89a');
               p(20, 10, 2, 4, PAL.white);
               p(5, 4, 2, 3, '#fef08a'); p(12, 17, 2, 3, '#f5c94c');
+              break;
+            case 'quill-storm-execute':
+              // Crowned execution radial burst of 6 mini-quills
+              p(8, 3, 8, 5, PAL.ink); p(9, 4, 2, 3, PAL.goldLit); p(11, 4, 2, 3, PAL.goldMid); p(13, 4, 2, 3, PAL.goldLit);
+              p(8, 9, 8, 8, PAL.ink); p(9, 10, 6, 6, '#ef4444'); p(11, 12, 2, 2, '#fde047');
+              p(2, 11, 5, 3, PAL.ink); p(3, 12, 3, 1, '#f8fafc');
+              p(17, 11, 5, 3, PAL.ink); p(18, 12, 3, 1, '#f8fafc');
+              p(4, 17, 4, 4, PAL.ink); p(5, 18, 2, 2, '#fde047');
+              p(16, 17, 4, 4, PAL.ink); p(17, 18, 2, 2, '#fde047');
               break;
             default:
               p(6, 6, 12, 12, PAL.goldMid);
