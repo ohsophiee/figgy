@@ -550,6 +550,182 @@
   display: none !important;
 }
 
+/* Clickable under-tower Rank-Up & Talent Available overlay badges */
+@keyframes ptk-talent-glow {
+  0%, 100% {
+    box-shadow: 0 0 0 1px #14161f, 0 0 5px rgba(245, 201, 76, 0.52);
+    opacity: 0.92;
+  }
+  50% {
+    box-shadow: 0 0 0 1px #14161f, 0 0 11px rgba(255, 232, 154, 0.92);
+    opacity: 1;
+  }
+}
+
+.ptk-tower-badges-layer {
+  position: absolute;
+  inset: 0;
+  z-index: 12;
+  pointer-events: none;
+  overflow: hidden;
+  user-select: none;
+}
+
+.ptk-tower-badges-layer[hidden] {
+  display: none !important;
+}
+
+.ptk-tb-group {
+  position: absolute;
+  top: 0;
+  left: 0;
+  transform: translateX(-50%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1px;
+  pointer-events: none;
+}
+
+.ptk-tb-group[hidden] {
+  display: none !important;
+}
+
+.ptk-tb-rank {
+  pointer-events: auto;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 26px;
+  padding: 1px 5px;
+  border-radius: 5px;
+  font-family: var(--font-mono);
+  font-size: 10px;
+  font-weight: 800;
+  line-height: 1.2;
+  letter-spacing: 0.01em;
+  white-space: nowrap;
+  box-shadow: 0 0 0 1px #14161f, 0 2px 3px rgba(10, 12, 22, 0.72);
+  transition: transform 0.08s ease, background-color 0.12s ease, border-color 0.12s ease;
+}
+
+.ptk-tb-rank.is-affordable {
+  background: #238636;
+  border: 1px solid #3fb950;
+  color: #f0fdf4;
+  cursor: pointer;
+}
+
+.ptk-tb-rank.is-affordable:hover {
+  background: #2ea043;
+  border-color: #56d364;
+}
+
+.ptk-tb-rank.is-affordable:active {
+  transform: translateY(1px);
+}
+
+.ptk-tb-rank.is-unaffordable {
+  background: #7f2222;
+  border: 1px solid #e05252;
+  color: #fecaca;
+  cursor: not-allowed;
+}
+
+.ptk-tb-rank.is-capped {
+  background: #1e293b;
+  border: 1px solid #475569;
+  color: #94a3b8;
+  cursor: default;
+}
+
+.ptk-tb-cost {
+  pointer-events: none;
+  padding: 0 4px;
+  border-radius: 4px;
+  background: rgba(11, 17, 34, 0.9);
+  border: 1px solid #14161f;
+  font-family: var(--font-mono);
+  font-size: 9px;
+  font-weight: 700;
+  line-height: 1.22;
+  white-space: nowrap;
+  color: #ffe89a;
+}
+
+.ptk-tb-cost.is-unaffordable {
+  color: #e2a8a8;
+}
+
+.ptk-tb-cost.is-capped {
+  color: #94a3b8;
+}
+
+.ptk-tb-talent {
+  pointer-events: auto;
+  margin-top: 2px;
+  padding: 1px 5px;
+  border-radius: 5px;
+  background: #f5c94c;
+  border: 1px solid #ffe89a;
+  color: #14161f;
+  font-family: var(--font-ui);
+  font-size: 8.5px;
+  font-weight: 800;
+  line-height: 1.18;
+  letter-spacing: 0.01em;
+  white-space: nowrap;
+  cursor: pointer;
+  box-shadow: 0 0 0 1px #14161f, 0 0 7px rgba(245, 201, 76, 0.7);
+  animation: ptk-talent-glow 1.9s ease-in-out infinite;
+  transition: transform 0.08s ease, background-color 0.12s ease;
+}
+
+.ptk-tb-talent:hover {
+  background: #ffe89a;
+  border-color: #fffbeb;
+}
+
+.ptk-tb-talent:active {
+  transform: translateY(1px);
+}
+
+.ptk-tb-talent[hidden] {
+  display: none !important;
+}
+
+.ptk-tower-badges-layer.is-compact .ptk-tb-rank {
+  min-width: 22px;
+  padding: 0 4px;
+  font-size: 9px;
+}
+
+.ptk-tower-badges-layer.is-compact .ptk-tb-cost {
+  padding: 0 3px;
+  font-size: 8px;
+}
+
+.ptk-tower-badges-layer.is-compact .ptk-tb-talent {
+  margin-top: 1px;
+  padding: 1px 4px;
+  font-size: 7.5px;
+}
+
+.ptk-tb-group.is-wall-tight .ptk-tb-talent {
+  white-space: normal;
+  max-width: 54px;
+  text-align: center;
+  line-height: 1.05;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ptk-tb-talent {
+    animation: none;
+    box-shadow: 0 0 0 1px #14161f, 0 0 6px rgba(245, 201, 76, 0.65);
+    opacity: 1;
+  }
+}
+
 .ptk-farming-title {
   display: inline-block;
   font-family: var(--font-ui);

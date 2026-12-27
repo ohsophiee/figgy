@@ -3900,15 +3900,262 @@ function renderBestiary() {
 }
 
 function syncFarmingOverlay() {
-  if (!el.farmingOverlay) return;
-  var modalOpen = Boolean(
+  if (el.farmingOverlay) {
+    var modalOpen = Boolean(
+      defeatModalOpen ||
+      offlineModalOpen ||
+      (el.shopBackdrop && !el.shopBackdrop.hidden) ||
+      (el.optionsBackdrop && !el.optionsBackdrop.hidden) ||
+      (el.bestiaryBackdrop && !el.bestiaryBackdrop.hidden)
+    );
+    el.farmingOverlay.hidden = !state.farmingMode || modalOpen;
+  }
+  syncTowerBadges(false);
+}
+
+var towerBadgeWidgets = [];
+var lastBadgeCamKey = '';
+var lastBadgeLayerHidden = null;
+var lastBadgeCompact = null;
+
+function handleUnderTowerRankClick(slotIdx) {
+  if (!state || state.gameOver) return;
+  var slot = CONFIG.towerSlots[slotIdx];
+  var tower = state.towerSlots ? state.towerSlots[slotIdx] : null;
+  if (!slot || !tower) return;
+  var curRank = Math.max(1, Math.floor(tower.rank || 1));
+  if (curRank >= CONFIG.ranking.maxRank) return;
+  var plan = getBuyPlan(state.gold, getTowerRankFirstCost(tower.type, curRank), CONFIG.ranking.costGrowth, buyQty);
+  if (!plan.affordable || plan.qty < 1 || state.gold < plan.cost) return;
+  upgradeTower(slotIdx);
+  var newRank = Math.max(1, Math.floor(tower.rank || 1));
+  var delta = newRank - curRank;
+  if (delta > 0) {
+    addFloatText(slot.x, slot.y - 26, '+' + delta, '#4ade80', false);
+    render(true);
+  }
+}
+
+function handleUnderTowerTalentClick(slotIdx) {
+  if (!state || state.gameOver) return;
+  var tower = state.towerSlots ? state.towerSlots[slotIdx] : null;
+  if (!tower) return;
+  selectedTowerSlot = slotIdx;
+  activeShopTab = 'towers';
+  sfxClick();
+  setShopOpen(true);
+  if (el.shopBody) {
+    var wrap = el.shopBody.querySelector('.ptk-tower-talents-wrap');
+    if (wrap) {
+      el.shopBody.scrollTop = Math.max(0, wrap.offsetTop - 8);
+    }
+  }
+}
+
+function initTowerBadges() {
+  if (!el.towerBadgesLayer || towerBadgeWidgets.length > 0) return;
+  for (var i = 0; i < CONFIG.towerSlots.length; i++) {
+    (function (slotIdx) {
+      var group = document.createElement('div');
+      group.className = 'ptk-tb-group';
+      group.hidden = true;
+
+      var rankBtn = document.createElement('button');
+      rankBtn.type = 'button';
+      rankBtn.className = 'ptk-tb-rank is-unaffordable';
+      rankBtn.textContent = 'R1';
+      rankBtn.addEventListener('pointerdown', function (event) { event.stopPropagation(); });
+      rankBtn.addEventListener('click', function (event) {
+        event.stopPropagation();
+        handleUnderTowerRankClick(slotIdx);
+      });
+
+      var costEl = document.createElement('span');
+      costEl.className = 'ptk-tb-cost is-unaffordable';
+      costEl.textContent = '0g';
+
+      var talentBtn = document.createElement('button');
+      talentBtn.type = 'button';
+      talentBtn.className = 'ptk-tb-talent';
+      talentBtn.textContent = 'Talent Available';
+      talentBtn.title = 'Open this tower\u2019s Talent Tree in the Shop';
+      talentBtn.hidden = true;
+      talentBtn.addEventListener('pointerdown', function (event) { event.stopPropagation(); });
+      talentBtn.addEventListener('click', function (event) {
+        event.stopPropagation();
+        handleUnderTowerTalentClick(slotIdx);
+      });
+
+      group.appendChild(rankBtn);
+      group.appendChild(costEl);
+      group.appendChild(talentBtn);
+      el.towerBadgesLayer.appendChild(group);
+
+      towerBadgeWidgets.push({
+        slotIdx: slotIdx,
+        group: group,
+        rankBtn: rankBtn,
+        costEl: costEl,
+        talentBtn: talentBtn,
+        visible: false,
+        x: null,
+        y: null,
+        rankText: '',
+        costText: '',
+        stateClass: '',
+        showTalent: false,
+        wallTight: false,
+        title: ''
+      });
+    })(i);
+  }
+}
+
+function syncTowerBadges(forceLayout) {
+  if (!el.towerBadgesLayer || towerBadgeWidgets.length === 0) return;
+  var hideLayer = Boolean(
+    !state ||
+    state.gameOver ||
     defeatModalOpen ||
+    autofarmTipOpen ||
     offlineModalOpen ||
+    (victoryCelebration && victoryCelebration.active) ||
+    (bossIntro && bossIntro.active) ||
     (el.shopBackdrop && !el.shopBackdrop.hidden) ||
     (el.optionsBackdrop && !el.optionsBackdrop.hidden) ||
-    (el.bestiaryBackdrop && !el.bestiaryBackdrop.hidden)
+    (el.bestiaryBackdrop && !el.bestiaryBackdrop.hidden) ||
+    !cam.cw || !cam.ch
   );
-  el.farmingOverlay.hidden = !state.farmingMode || modalOpen;
+  if (lastBadgeLayerHidden !== hideLayer) {
+    lastBadgeLayerHidden = hideLayer;
+    el.towerBadgesLayer.hidden = hideLayer;
+  }
+  if (hideLayer) return;
+
+  var isCompact = cam.scale < 1.75;
+  if (lastBadgeCompact !== isCompact) {
+    lastBadgeCompact = isCompact;
+    el.towerBadgesLayer.classList.toggle('is-compact', isCompact);
+  }
+
+  var slots = state.towerSlots || [];
+  var wall0 = slots[0];
+  var wall1 = slots[1];
+  var wallDistPx = 999;
+  if (wall0 && wall1) {
+    var wp0 = worldToScreen(CONFIG.towerSlots[0].x, CONFIG.world.groundY + 1);
+    var wp1 = worldToScreen(CONFIG.towerSlots[1].x, CONFIG.world.groundY + 1);
+    wallDistPx = Math.abs(wp1.x - wp0.x);
+  }
+  var wallNeedsNudge = Boolean(wall0 && wall1 && wallDistPx < 48);
+  var wallBothTalent = Boolean(wall0 && wall1 && canAffordAnyTalentForTower(wall0.type) && canAffordAnyTalentForTower(wall1.type));
+  var wallTight = Boolean(wallBothTalent && wallDistPx < 96);
+
+  for (var i = 0; i < towerBadgeWidgets.length; i++) {
+    var w = towerBadgeWidgets[i];
+    var tower = slots[i];
+    if (!tower) {
+      if (w.visible) {
+        w.visible = false;
+        w.group.hidden = true;
+      }
+      continue;
+    }
+
+    var slot = CONFIG.towerSlots[i];
+    var spec = CONFIG.towerTypes[tower.type];
+    var curRank = Math.max(1, Math.floor(tower.rank || 1));
+    var isCapped = curRank >= CONFIG.ranking.maxRank;
+    var plan = isCapped
+      ? { qty: 0, cost: 0, affordable: false, isMax: false }
+      : getBuyPlan(state.gold, getTowerRankFirstCost(tower.type, curRank), CONFIG.ranking.costGrowth, buyQty);
+    var isAffordable = Boolean(!isCapped && plan.affordable && plan.qty >= 1 && state.gold >= plan.cost);
+    var showTalent = canAffordAnyTalentForTower(tower.type);
+
+    var rankText;
+    if (isCapped) {
+      rankText = 'R' + curRank;
+    } else if (plan.qty > 1) {
+      rankText = 'R' + curRank + ' +' + plan.qty;
+    } else if (isAffordable) {
+      rankText = 'R' + curRank + ' \u2191';
+    } else {
+      rankText = 'R' + curRank;
+    }
+    var costText = isCapped ? 'MAX' : formatGold(plan.cost);
+    var stateClass = isCapped ? 'is-capped' : (isAffordable ? 'is-affordable' : 'is-unaffordable');
+    var nextTitle = isCapped
+      ? ((spec ? spec.name : 'Tower') + ' \u2014 Max Rank')
+      : ('Rank Up ' + (spec ? spec.name : 'Tower') + ' (+' + Math.max(1, plan.qty) + ') \u2014 ' + costText + (isAffordable ? '' : ' (Not enough gold)'));
+
+    var isWallSlot = i === 0 || i === 1;
+    var slotWallTight = isWallSlot && wallTight;
+    var nudgeX = 0;
+    if (wallNeedsNudge) {
+      nudgeX = i === 0 ? -6 : (i === 1 ? 6 : 0);
+    }
+
+    var anchor = worldToScreen(slot.x, CONFIG.world.groundY + 1);
+    var estHalfW = showTalent ? (slotWallTight ? 28 : (isCompact ? 34 : 40)) : (isCompact ? 17 : 21);
+    var sx = Math.round(anchor.x + nudgeX);
+    if (sx < estHalfW + 4) sx = estHalfW + 4;
+    if (sx > cam.cw - estHalfW - 4) sx = Math.max(estHalfW + 4, cam.cw - estHalfW - 4);
+
+    var estH = showTalent
+      ? (slotWallTight ? (isCompact ? 46 : 54) : (isCompact ? 40 : 48))
+      : (isCompact ? 25 : 30);
+    var sy = Math.round(anchor.y + 2);
+    if (sy + estH > cam.ch - 4) {
+      sy = Math.max(4, cam.ch - estH - 4);
+    }
+
+    if (!w.visible) {
+      w.visible = true;
+      w.group.hidden = false;
+    }
+    if (w.wallTight !== slotWallTight) {
+      w.wallTight = slotWallTight;
+      w.group.classList.toggle('is-wall-tight', slotWallTight);
+    }
+    if (forceLayout || w.x !== sx) {
+      w.x = sx;
+      w.group.style.left = sx + 'px';
+    }
+    if (forceLayout || w.y !== sy) {
+      w.y = sy;
+      w.group.style.top = sy + 'px';
+    }
+    if (w.rankText !== rankText) {
+      w.rankText = rankText;
+      w.rankBtn.textContent = rankText;
+    }
+    if (w.costText !== costText) {
+      w.costText = costText;
+      w.costEl.textContent = costText;
+    }
+    if (w.stateClass !== stateClass) {
+      w.stateClass = stateClass;
+      w.rankBtn.className = 'ptk-tb-rank ' + stateClass;
+      w.costEl.className = 'ptk-tb-cost ' + stateClass;
+      w.rankBtn.setAttribute('aria-disabled', isAffordable ? 'false' : 'true');
+    }
+    if (w.title !== nextTitle) {
+      w.title = nextTitle;
+      w.rankBtn.title = nextTitle;
+    }
+    if (w.showTalent !== showTalent) {
+      w.showTalent = showTalent;
+      w.talentBtn.hidden = !showTalent;
+    }
+  }
+}
+
+function syncTowerBadgesLayout() {
+  var camKey = cam.cw + '|' + cam.ch + '|' + cam.scale.toFixed(4) + '|' + cam.offsetX + '|' + cam.offsetY + '|' + (bossIntro && bossIntro.active ? 1 : 0);
+  if (camKey !== lastBadgeCamKey) {
+    lastBadgeCamKey = camKey;
+    syncTowerBadges(true);
+  }
 }
 
 function setBestiaryOpen(open) {
@@ -4077,6 +4324,7 @@ function syncUI() {
   } else el.pauseBadge.hidden = true;
 
   renderShop(false);
+  syncTowerBadges(false);
   updateBadge();
 }
 
@@ -5369,5 +5617,6 @@ if (loaded) {
 }
 
 initTowerSprites();
+initTowerBadges();
 syncUI();
 syncLoop();

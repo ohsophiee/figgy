@@ -105,6 +105,7 @@ var el = {
   noticeBar: document.getElementById('notice-bar'),
   stage: document.getElementById('stage'),
   canvas: document.getElementById('game-canvas'),
+  towerBadgesLayer: document.getElementById('tower-badges-layer'),
   pauseBadge: document.getElementById('pause-badge'),
   shopBackdrop: document.getElementById('shop-backdrop'),
   shopDrawer: document.getElementById('shop-drawer'),
@@ -2296,6 +2297,17 @@ function isTalentUnlocked(talent) {
   if (isTalentExcludedByTier(talent)) return false;
   if (talent.tier <= 1) return true;
   return getOwnedCountInTier(talent.tree, talent.tier - 1, talent.weaponId) > 0;
+}
+function canAffordAnyTalentForTower(towerType) {
+  if (!towerType || !state || state.gameOver) return false;
+  for (var i = 0; i < CONFIG.talents.length; i++) {
+    var tal = CONFIG.talents[i];
+    if (tal.tree !== towerType) continue;
+    if (hasTalent(tal.id)) continue;
+    if (!isTalentUnlocked(tal)) continue;
+    if (state.gold >= tal.cost) return true;
+  }
+  return false;
 }
 function getKingTalentRefundTotal(weaponId) {
   var wid = weaponId || state.equippedKingWeapon || 'butter-knife';

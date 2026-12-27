@@ -4606,6 +4606,7 @@ function render() {
   cam.cw = cw;
   cam.ch = ch;
   updateCameraTransform();
+  if (typeof syncTowerBadgesLayout === 'function') syncTowerBadgesLayout();
 
   // Dynamically widen offscreen pixel buffer on wide viewports (keeping BUF_H = 220 & 1:1 pixel density)
   var pxBufW = getVisibleRightPx();
@@ -6420,37 +6421,8 @@ function render() {
     }
   }
 
-  // 3) Crisp screen-space tower rank badges, floating gold/damage texts, wave banner & speech bubble
-  var slotsForBadge = state.towerSlots || [];
-  for (var bi = 0; bi < CONFIG.towerSlots.length; bi++) {
-    var bTower = slotsForBadge[bi];
-    if (!bTower) continue;
-    var bRank = Math.max(1, Math.floor(bTower.rank || 1));
-    if (bRank < 2) continue;
-    var bSlot = CONFIG.towerSlots[bi];
-    var bTier = getRankBadgeTier(bRank);
-    var bPos = worldToScreen(bSlot.x, CONFIG.world.groundY + 1);
-    var bLabel = 'R' + bRank;
-    var bFontSz = Math.round(clamp(cam.scale * 4.4, 8.5, 11, 9.5));
-    ctx.save();
-    ctx.font = '800 ' + bFontSz + 'px ' + theme.fontMono;
-    var bTextW = ctx.measureText(bLabel).width;
-    var bPillW = Math.max(18, Math.ceil(bTextW + 7));
-    var bPillH = Math.max(11, Math.ceil(bFontSz + 3));
-    var bPillX = Math.round(bPos.x - bPillW * 0.5);
-    var bPillY = Math.round(bPos.y + 1);
-    ctx.fillStyle = bTier.bg;
-    ctx.strokeStyle = bTier.border;
-    ctx.lineWidth = 1.25;
-    roundRectPath(ctx, bPillX, bPillY, bPillW, bPillH, 4);
-    ctx.fill();
-    ctx.stroke();
-    ctx.fillStyle = bTier.text;
-    ctx.textAlign = 'center';
-    ctx.textBaseline = 'middle';
-    ctx.fillText(bLabel, bPillX + bPillW * 0.5, bPillY + bPillH * 0.5 + 0.5);
-    ctx.restore();
-  }
+  // 3) Crisp screen-space floating gold/damage texts, wave banner & speech bubble
+  // (Under-tower R[N] rank-up & Talent Available badges render via #tower-badges-layer DOM overlay)
 
   if (floatTexts.length > 0) {
     ctx.save();
@@ -6474,16 +6446,26 @@ function render() {
   var gateHpPct = Math.max(0, Math.min(1, state.wallHp / wallMaxHp));
   var wallCenterX = CONFIG.world.wallX + CONFIG.world.wallW * 0.5;
   var badgeRefPos = worldToScreen(wallCenterX, CONFIG.world.groundY + 1);
-  var badgeRefFontSz = Math.round(clamp(cam.scale * 4.4, 8.5, 11, 9.5));
-  var badgeRefPillH = Math.max(11, Math.ceil(badgeRefFontSz + 3));
-  var rankBottomY = Math.round(badgeRefPos.y + 1) + badgeRefPillH;
+  var wallSlotsOccupied = Boolean((state.towerSlots && state.towerSlots[0]) || (state.towerSlots && state.towerSlots[1]));
+  var wallSlotsHaveTalent = Boolean(
+    (state.towerSlots && state.towerSlots[0] && canAffordAnyTalentForTower(state.towerSlots[0].type)) ||
+    (state.towerSlots && state.towerSlots[1] && canAffordAnyTalentForTower(state.towerSlots[1].type))
+  );
+  var isCompactBadges = cam.scale < 1.75;
+  var wallBadgeClearH = wallSlotsOccupied
+    ? (wallSlotsHaveTalent ? (isCompactBadges ? 40 : 48) : (isCompactBadges ? 26 : 31))
+    : 0;
+  var rankBottomY = Math.round(badgeRefPos.y + 2) + wallBadgeClearH;
   var gatePos = worldToScreen(wallCenterX, CONFIG.world.groundY + 24);
   var barW = Math.round(clamp(CONFIG.world.wallW * WORLD_TO_PX * cam.scale * 1.15, 76, 128, 96));
   var barH = Math.round(clamp(cam.scale * 5.2, 9, 12, 10));
   var labelFontSz = Math.round(clamp(cam.scale * 5.6, 10.5, 12.5, 11.5));
   var barX = Math.round(gatePos.x - barW * 0.5);
-  var maxBarY = Math.max(rankBottomY + 4, ch - barH - labelFontSz - 10);
-  var barY = Math.round(Math.min(maxBarY, Math.max(rankBottomY + 6, gatePos.y)));
+  var maxBarY = Math.max(rankBottomY + 2, ch - barH - labelFontSz - 6);
+  var barY = Math.round(Math.min(maxBarY, Math.max(rankBottomY + 4, gatePos.y)));
+  if (barY + barH + labelFontSz + 4 > ch) {
+    barY = Math.max(4, ch - barH - labelFontSz - 4);
+  }
   var barRad = Math.min(6, barH * 0.5);
 
   ctx.save();
