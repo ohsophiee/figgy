@@ -249,18 +249,22 @@ function getShopRenderKey() {
     }
   }
   var anyOwnedKingTalAff = '0';
+  var ownedKingTalAffBits = '';
   for (var okwi = 0; okwi < CONFIG.kingArsenal.length; okwi++) {
     var okw = CONFIG.kingArsenal[okwi];
-    if (!isKingWeaponPrestigeUnlocked(okw) || getKingWeaponRank(okw.id) < 1) continue;
-    var okwTals = getWeaponTalentsList(okw.id);
-    for (var okti = 0; okti < okwTals.length; okti++) {
-      var okt = okwTals[okti];
-      if (!hasKingTalent(okt.id) && isTalentUnlocked(okt) && state.gold >= okt.cost) {
-        anyOwnedKingTalAff = '1';
-        break;
+    var okwHasAff = '0';
+    if (isKingWeaponPrestigeUnlocked(okw) && getKingWeaponRank(okw.id) >= 1) {
+      var okwTals = getWeaponTalentsList(okw.id);
+      for (var okti = 0; okti < okwTals.length; okti++) {
+        var okt = okwTals[okti];
+        if (!hasKingTalent(okt.id) && isTalentUnlocked(okt) && state.gold >= okt.cost) {
+          okwHasAff = '1';
+          anyOwnedKingTalAff = '1';
+          break;
+        }
       }
     }
-    if (anyOwnedKingTalAff === '1') break;
+    ownedKingTalAffBits += okwHasAff;
   }
   var curKingRank = Math.max(1, Math.floor(state.kingRank || 1));
   var krPlan = getKingRankBuyPlan(buyQty, state.gold);
@@ -315,7 +319,7 @@ function getShopRenderKey() {
   }
   var nameTagAffBit = (!state.nameUnlocked && state.gold >= CONFIG.nameTagCost) ? '1' : '0';
   return [
-    activeShopTab, buyQty, selectedTowerSlot, selectedKingWeapon,
+    activeShopTab, arsenalSubTab, buyQty, selectedTowerSlot, selectedKingWeapon,
     selectedTalentId,
     state.autoBuyEnabled ? 1 : 0, state.autoBuyKing ? 1 : 0, state.autoBuyWall ? 1 : 0,
     state.equippedKingWeapon, kingWeaponSnap.join(','), kingWeaponBits,
@@ -329,7 +333,7 @@ function getShopRenderKey() {
     getPrestigeLevel(), getMaxPicksForTier(1) + ',' + getMaxPicksForTier(2) + ',' + getMaxPicksForTier(3), state.prestigeBestWave || 1, state.totalAbdications || 0,
     isPrestigeReady() ? 1 : 0, activeShopTab === 'crown' ? Math.max(0, (state.bestWave || 1) - 1) : 0, crownConfirmOpen ? 1 : 0,
     trophyBits, trophyProgKey,
-    talentKey, kingTalentKey, kingTalBits, anyOwnedKingTalAff, curKingRank, kingRankBit,
+    talentKey, kingTalentKey, kingTalBits, anyOwnedKingTalAff, ownedKingTalAffBits, curKingRank, kingRankBit,
     treasuryKey, treeUnlockBits, upgBits, talBits, trBits, wardBits
   ].join('|');
 }
@@ -1564,315 +1568,514 @@ function makeShopkeeperAvatarCanvas() {
   return buf;
 }
 
+function weaponHasAffordableTalent(weaponId) {
+  if (state.gameOver) return false;
+  var wSpec = KING_WEAPON_BY_ID[weaponId];
+  if (!wSpec || !isKingWeaponPrestigeUnlocked(wSpec) || getKingWeaponRank(wSpec.id) < 1) return false;
+  var wTals = getWeaponTalentsList(wSpec.id);
+  for (var i = 0; i < wTals.length; i++) {
+    var t = wTals[i];
+    if (!hasKingTalent(t.id) && isTalentUnlocked(t) && state.gold >= t.cost) {
+      return true;
+    }
+  }
+  return false;
+}
+
 function renderArsenalTab() {
   if (!KING_WEAPON_BY_ID[selectedKingWeapon]) {
     selectedKingWeapon = state.equippedKingWeapon || 'butter-knife';
+  }
+  if (arsenalSubTab !== 'weapons' && arsenalSubTab !== 'talents') {
+    arsenalSubTab = 'weapons';
   }
 
   var shell = document.createElement('div');
   shell.className = 'ptk-arsenal-shell';
 
-  var split = document.createElement('div');
-  split.className = 'ptk-arsenal-split';
-
-  // Left Panel (~60%) — Spacious 2-column Weapons Grid (all 11 weapons)
-  var leftPanel = document.createElement('div');
-  leftPanel.className = 'ptk-arsenal-panel';
-
   var unlockedCount = 0;
-  CONFIG.kingArsenal.forEach(function (w) { if (getKingWeaponLevel(w.id) >= 1) unlockedCount++; });
-
-  var leftHead = document.createElement('div');
-  leftHead.className = 'ptk-arsenal-panel-head';
-  var leftTitle = document.createElement('span');
-  leftTitle.className = 'ptk-arsenal-panel-title';
-  leftTitle.textContent = 'Weapons Arsenal';
-  var leftSub = document.createElement('span');
-  leftSub.className = 'ptk-arsenal-panel-sub';
-  leftSub.textContent = unlockedCount + '/' + CONFIG.kingArsenal.length + ' Unlocked';
-  leftHead.appendChild(leftTitle);
-  leftHead.appendChild(leftSub);
-  leftPanel.appendChild(leftHead);
-
-  var grid = document.createElement('div');
-  grid.className = 'ptk-arsenal-grid';
-
-  CONFIG.kingArsenal.forEach(function (weapon) {
-    var prestigeUnlocked = isKingWeaponPrestigeUnlocked(weapon);
-    var wTier = prestigeUnlocked ? getKingWeaponRank(weapon.id) : 0;
-    var isUnlocked = prestigeUnlocked && wTier >= 1;
-    var isAugmented = prestigeUnlocked && wTier >= 2;
-    var isEquipped = prestigeUnlocked && state.equippedKingWeapon === weapon.id;
-    var isSelected = selectedKingWeapon === weapon.id;
-    var canAffordUnlock = prestigeUnlocked && !isUnlocked && state.gold >= weapon.unlockCost;
-    var canAffordAug = isUnlocked && !isAugmented && weapon.augment && state.gold >= weapon.augment.cost;
-
-    var card = document.createElement('button');
-    card.type = 'button';
-    card.className = 'ptk-weapon-card'
-      + (!prestigeUnlocked ? ' is-secret-locked' : (!isUnlocked ? (canAffordUnlock ? ' is-affordable-lock' : ' is-locked') : ''))
-      + (isEquipped ? ' is-equipped' : '')
-      + (isSelected ? ' is-selected' : '');
-
-    var iconWrap = document.createElement('div');
-    iconWrap.className = 'ptk-weapon-icon';
-    if (!prestigeUnlocked) {
-      var qGlyph = document.createElement('span');
-      qGlyph.className = 'ptk-secret-glyph';
-      qGlyph.textContent = '?';
-      iconWrap.appendChild(qGlyph);
-    } else {
-      iconWrap.appendChild(makeKingWeaponIcon(weapon.id));
-    }
-    card.appendChild(iconWrap);
-
-    var meta = document.createElement('div');
-    meta.className = 'ptk-weapon-meta';
-
-    var nameEl = document.createElement('span');
-    nameEl.className = 'ptk-weapon-name';
-    nameEl.textContent = prestigeUnlocked ? (isAugmented && weapon.augment ? weapon.augment.name : weapon.name) : '???';
-    meta.appendChild(nameEl);
-
-    var tagEl = document.createElement('span');
-    tagEl.className = 'ptk-weapon-tag';
-    tagEl.textContent = prestigeUnlocked ? weapon.animTag : (SECRET_WEAPON_TEASERS[weapon.id] || 'Secret Prestige Weapon');
-    meta.appendChild(tagEl);
-
-    var badges = document.createElement('div');
-    badges.className = 'ptk-weapon-badges';
-    if (!prestigeUnlocked) {
-      var pLockB = document.createElement('span');
-      pLockB.className = 'ptk-weapon-badge is-prestige';
-      pLockB.textContent = '\uD83D\uDD12 Prestige P' + weapon.requiresPrestige;
-      badges.appendChild(pLockB);
-    } else if (!isUnlocked) {
-      var lockB = document.createElement('span');
-      lockB.className = 'ptk-weapon-badge is-cost';
-      lockB.textContent = '\uD83D\uDD12 ' + formatGold(weapon.unlockCost);
-      badges.appendChild(lockB);
-    } else {
-      if (isAugmented) {
-        var augB = document.createElement('span');
-        augB.className = 'ptk-weapon-badge is-aug';
-        augB.textContent = 'AUGMENTED \u2605';
-        badges.appendChild(augB);
-      } else if (canAffordAug) {
-        var augReadyB = document.createElement('span');
-        augReadyB.className = 'ptk-weapon-badge is-cost';
-        augReadyB.textContent = '\u2605 Augment Ready';
-        badges.appendChild(augReadyB);
-      } else {
-        var ownB = document.createElement('span');
-        ownB.className = 'ptk-weapon-badge is-lvl';
-        ownB.textContent = 'Owned';
-        badges.appendChild(ownB);
-      }
-      if (isEquipped) {
-        var eqB = document.createElement('span');
-        eqB.className = 'ptk-weapon-badge is-eq';
-        eqB.textContent = 'Equipped';
-        badges.appendChild(eqB);
+  var anyOwnedTalAff = false;
+  CONFIG.kingArsenal.forEach(function (w) {
+    if (getKingWeaponLevel(w.id) >= 1) {
+      unlockedCount++;
+      if (!anyOwnedTalAff && weaponHasAffordableTalent(w.id)) {
+        anyOwnedTalAff = true;
       }
     }
-    meta.appendChild(badges);
-    card.appendChild(meta);
-
-    card.addEventListener('click', function () {
-      selectedKingWeapon = weapon.id;
-      renderShop(true);
-    });
-    grid.appendChild(card);
   });
 
-  leftPanel.appendChild(grid);
-  split.appendChild(leftPanel);
-
-  // Right Panel (~40%) — Dedicated Selected Weapon Showcase
   var selWeapon = KING_WEAPON_BY_ID[selectedKingWeapon] || CONFIG.kingArsenal[0];
   var selPrestigeUnlocked = isKingWeaponPrestigeUnlocked(selWeapon);
   var selTier = selPrestigeUnlocked ? getKingWeaponRank(selWeapon.id) : 0;
   var selUnlocked = selPrestigeUnlocked && selTier >= 1;
   var selAugmented = selPrestigeUnlocked && selTier >= 2;
   var selEquipped = selPrestigeUnlocked && state.equippedKingWeapon === selWeapon.id;
-  var effStats = getKingCombatStats(selWeapon.id, selUnlocked ? selTier : 1);
+  var curP = getPrestigeLevel();
+  var selTalOwned = selPrestigeUnlocked ? countOwnedKingTalents(selWeapon.id) : 0;
+  var selTalMax = selPrestigeUnlocked ? getTreeMaxPossiblePicks('arsenal', selWeapon.id, curP) : 0;
+  var selHasAffTalent = selUnlocked && weaponHasAffordableTalent(selWeapon.id);
 
-  var showcase = document.createElement('div');
-  showcase.className = 'ptk-arsenal-showcase';
+  var krActPlan = getKingRankBuyPlan(buyQty, state.gold);
+  var canAffordRoyalRank = !state.gameOver && !krActPlan.capped && krActPlan.affordable && krActPlan.qty >= 1;
+  var talentsTabHasDot = !state.gameOver && (canAffordRoyalRank || anyOwnedTalAff);
 
-  var scHead = document.createElement('div');
-  scHead.className = 'ptk-showcase-head';
+  // Top Compact Sub-View Toggle Bar (Weapons vs Talents & Rank)
+  var subBar = document.createElement('div');
+  subBar.className = 'ptk-arsenal-subbar';
+  subBar.setAttribute('role', 'tablist');
+  subBar.setAttribute('aria-label', 'Arsenal View');
 
-  var scTitle = document.createElement('div');
-  scTitle.className = 'ptk-showcase-title';
-  scTitle.textContent = selPrestigeUnlocked ? (selAugmented && selWeapon.augment ? selWeapon.augment.name : selWeapon.name) : 'Secret Weapon';
-
-  var scPill = document.createElement('span');
-  scPill.className = 'ptk-showcase-pill';
-  if (!selPrestigeUnlocked) {
-    scPill.textContent = 'P' + selWeapon.requiresPrestige + ' Lock';
-  } else if (!selUnlocked) {
-    scPill.textContent = 'Locked';
-  } else if (selAugmented) {
-    scPill.textContent = 'AUGMENTED \u2605';
-  } else {
-    scPill.textContent = 'Base Weapon';
-  }
-  scHead.appendChild(scTitle);
-  scHead.appendChild(scPill);
-  showcase.appendChild(scHead);
-
-  var scPedestal = document.createElement('div');
-  scPedestal.className = 'ptk-showcase-pedestal';
-  scPedestal.appendChild(makeKingWeaponIcon(selPrestigeUnlocked ? selWeapon.id : 'secret-locked'));
-  showcase.appendChild(scPedestal);
-
-  if (selPrestigeUnlocked && selWeapon.flavor) {
-    var scFlavor = document.createElement('div');
-    scFlavor.className = 'ptk-showcase-flavor';
-    scFlavor.textContent = '"' + (selAugmented && selWeapon.augment ? selWeapon.augment.flavor : selWeapon.flavor) + '"';
-    showcase.appendChild(scFlavor);
-  }
-
-  var scDesc = document.createElement('div');
-  scDesc.className = 'ptk-showcase-desc';
-  scDesc.textContent = !selPrestigeUnlocked
-    ? 'Reach Prestige P' + selWeapon.requiresPrestige + ' via the Crown tab to reveal and unlock this absurd royal superweapon.'
-    : selWeapon.desc;
-  showcase.appendChild(scDesc);
-
-  var scStats = document.createElement('div');
-  scStats.className = 'ptk-showcase-stats';
-  var addStatPill = function (label, isMilestone) {
-    var pill = document.createElement('span');
-    pill.className = 'ptk-showcase-stat-pill' + (isMilestone ? ' is-milestone' : '');
-    pill.textContent = label;
-    scStats.appendChild(pill);
-  };
-  if (!selPrestigeUnlocked) {
-    addStatPill('Prestige P' + getPrestigeLevel() + ' / P' + selWeapon.requiresPrestige, true);
-    if (SECRET_WEAPON_TEASERS[selWeapon.id]) {
-      addStatPill(SECRET_WEAPON_TEASERS[selWeapon.id], false);
+  var weaponsSubBtn = document.createElement('button');
+  weaponsSubBtn.type = 'button';
+  weaponsSubBtn.className = 'ptk-arsenal-subtab' + (arsenalSubTab === 'weapons' ? ' is-active' : '');
+  weaponsSubBtn.setAttribute('role', 'tab');
+  weaponsSubBtn.setAttribute('aria-selected', arsenalSubTab === 'weapons' ? 'true' : 'false');
+  weaponsSubBtn.textContent = 'Weapons (' + unlockedCount + '/' + CONFIG.kingArsenal.length + ')';
+  weaponsSubBtn.addEventListener('click', function () {
+    if (arsenalSubTab !== 'weapons') {
+      arsenalSubTab = 'weapons';
+      renderShop(true);
     }
-  } else {
-    var atkPerSec = (1 / Math.max(0.05, effStats.cooldown)).toFixed(2);
-    addStatPill('DMG ' + formatNum(effStats.damage), false);
-    addStatPill(atkPerSec + '/s', false);
-    addStatPill('Spd ' + effStats.projectileSpeed, false);
-    if (effStats.splashRadius > 0) addStatPill('Splash ' + effStats.splashRadius, false);
-    if (effStats.pierce > 0) addStatPill('Pierce ' + effStats.pierce, false);
-    if (effStats.bounceCount > 0) addStatPill('Bounce ' + effStats.bounceCount, false);
-    if (effStats.critChance > 0) addStatPill('Crit ' + (effStats.critChance * 100).toFixed(1).replace(/\.0$/, '') + '%', false);
+  });
+  subBar.appendChild(weaponsSubBtn);
+
+  var talentsSubBtn = document.createElement('button');
+  talentsSubBtn.type = 'button';
+  talentsSubBtn.className = 'ptk-arsenal-subtab' + (arsenalSubTab === 'talents' ? ' is-active' : '');
+  talentsSubBtn.setAttribute('role', 'tab');
+  talentsSubBtn.setAttribute('aria-selected', arsenalSubTab === 'talents' ? 'true' : 'false');
+  var talentsSubLabel = document.createElement('span');
+  talentsSubLabel.className = 'ptk-arsenal-subtab-label';
+  talentsSubLabel.textContent = selPrestigeUnlocked
+    ? ('Talents & Rank \u00b7 ' + getKingWeaponShortName(selWeapon.id) + ' (' + selTalOwned + '/' + selTalMax + ')')
+    : ('Talents & Rank \u00b7 ??? (P' + selWeapon.requiresPrestige + ')');
+  talentsSubBtn.appendChild(talentsSubLabel);
+  if (talentsTabHasDot) {
+    var tDot = document.createElement('span');
+    tDot.className = 'ptk-tab-dot';
+    tDot.setAttribute('aria-hidden', 'true');
+    talentsSubBtn.appendChild(tDot);
   }
-  showcase.appendChild(scStats);
+  talentsSubBtn.addEventListener('click', function () {
+    if (arsenalSubTab !== 'talents') {
+      arsenalSubTab = 'talents';
+      renderShop(true);
+    }
+  });
+  subBar.appendChild(talentsSubBtn);
+  shell.appendChild(subBar);
 
-  if (selPrestigeUnlocked && selWeapon.augment) {
-    var augBox = document.createElement('div');
-    augBox.className = 'ptk-augment-box' + (selAugmented ? ' is-done' : '');
+  if (arsenalSubTab === 'weapons') {
+    var split = document.createElement('div');
+    split.className = 'ptk-arsenal-split';
 
-    var augKicker = document.createElement('div');
-    augKicker.className = 'ptk-augment-kicker';
-    augKicker.textContent = selAugmented ? '\u2605 Royal Augment Active' : '\u2605 Royal Augment (One-Time Evolution)';
+    // Left Panel (~60%) — Spacious 2-column Weapons Grid (all 11 weapons)
+    var leftPanel = document.createElement('div');
+    leftPanel.className = 'ptk-arsenal-panel';
 
-    var augName = document.createElement('div');
-    augName.className = 'ptk-augment-name';
-    augName.textContent = selWeapon.augment.name;
+    var leftHead = document.createElement('div');
+    leftHead.className = 'ptk-arsenal-panel-head';
+    var leftTitle = document.createElement('span');
+    leftTitle.className = 'ptk-arsenal-panel-title';
+    leftTitle.textContent = 'Weapons Arsenal';
+    var leftSub = document.createElement('span');
+    leftSub.className = 'ptk-arsenal-panel-sub';
+    leftSub.textContent = unlockedCount + '/' + CONFIG.kingArsenal.length + ' Unlocked';
+    leftHead.appendChild(leftTitle);
+    leftHead.appendChild(leftSub);
+    leftPanel.appendChild(leftHead);
 
-    var augFlav = document.createElement('div');
-    augFlav.className = 'ptk-augment-flavor';
-    augFlav.textContent = '"' + selWeapon.augment.flavor + '"';
+    var grid = document.createElement('div');
+    grid.className = 'ptk-arsenal-grid';
 
-    var augDesc = document.createElement('div');
-    augDesc.className = 'ptk-augment-desc';
-    augDesc.textContent = selWeapon.augment.desc;
+    CONFIG.kingArsenal.forEach(function (weapon) {
+      var prestigeUnlocked = isKingWeaponPrestigeUnlocked(weapon);
+      var wTier = prestigeUnlocked ? getKingWeaponRank(weapon.id) : 0;
+      var isUnlocked = prestigeUnlocked && wTier >= 1;
+      var isAugmented = prestigeUnlocked && wTier >= 2;
+      var isEquipped = prestigeUnlocked && state.equippedKingWeapon === weapon.id;
+      var isSelected = selectedKingWeapon === weapon.id;
+      var canAffordUnlock = prestigeUnlocked && !isUnlocked && state.gold >= weapon.unlockCost;
+      var canAffordAug = isUnlocked && !isAugmented && weapon.augment && state.gold >= weapon.augment.cost;
 
-    augBox.appendChild(augKicker);
-    augBox.appendChild(augName);
-    augBox.appendChild(augFlav);
-    augBox.appendChild(augDesc);
-    showcase.appendChild(augBox);
-  }
+      var card = document.createElement('button');
+      card.type = 'button';
+      card.className = 'ptk-weapon-card'
+        + (!prestigeUnlocked ? ' is-secret-locked' : (!isUnlocked ? (canAffordUnlock ? ' is-affordable-lock' : ' is-locked') : ''))
+        + (isEquipped ? ' is-equipped' : '')
+        + (isSelected ? ' is-selected' : '');
 
-  var scActions = document.createElement('div');
-  scActions.className = 'ptk-showcase-actions';
+      var iconWrap = document.createElement('div');
+      iconWrap.className = 'ptk-weapon-icon';
+      if (!prestigeUnlocked) {
+        var qGlyph = document.createElement('span');
+        qGlyph.className = 'ptk-secret-glyph';
+        qGlyph.textContent = '?';
+        iconWrap.appendChild(qGlyph);
+      } else {
+        iconWrap.appendChild(makeKingWeaponIcon(weapon.id));
+      }
+      card.appendChild(iconWrap);
 
-  var buyBtn = document.createElement('button');
-  buyBtn.type = 'button';
-  buyBtn.className = 'ptk-arsenal-btn-gold';
-  if (!selPrestigeUnlocked) {
-    buyBtn.textContent = 'PRESTIGE P' + selWeapon.requiresPrestige;
-    buyBtn.disabled = true;
-  } else if (!selUnlocked) {
-    buyBtn.textContent = 'UNLOCK: ' + formatGold(selWeapon.unlockCost);
-    buyBtn.disabled = state.gold < selWeapon.unlockCost || state.gameOver;
-  } else if (!selAugmented && selWeapon.augment) {
-    buyBtn.textContent = 'AUGMENT: ' + formatGold(selWeapon.augment.cost);
-    buyBtn.disabled = state.gold < selWeapon.augment.cost || state.gameOver;
-  } else {
-    buyBtn.textContent = 'AUGMENTED \u2605';
-    buyBtn.disabled = true;
-  }
-  if (!buyBtn.disabled) {
-    buyBtn.addEventListener('click', function () { unlockOrUpgradeKingWeapon(selWeapon.id); });
-  }
-  scActions.appendChild(buyBtn);
+      var meta = document.createElement('div');
+      meta.className = 'ptk-weapon-meta';
 
-  var equipBtn = document.createElement('button');
-  equipBtn.type = 'button';
-  equipBtn.className = 'ptk-arsenal-btn-equip' + (!selUnlocked ? ' is-locked-btn' : '');
-  if (!selUnlocked) {
-    equipBtn.textContent = 'LOCKED';
-    equipBtn.disabled = true;
-  } else if (selEquipped) {
-    equipBtn.textContent = 'EQUIPPED';
-    equipBtn.disabled = true;
-  } else {
-    equipBtn.textContent = 'EQUIP WEAPON';
-    equipBtn.disabled = state.gameOver;
-    equipBtn.addEventListener('click', function () { equipKingWeapon(selWeapon.id); });
-  }
-  scActions.appendChild(equipBtn);
+      var nameEl = document.createElement('span');
+      nameEl.className = 'ptk-weapon-name';
+      nameEl.textContent = prestigeUnlocked ? (isAugmented && weapon.augment ? weapon.augment.name : weapon.name) : '???';
+      meta.appendChild(nameEl);
 
-  showcase.appendChild(scActions);
-  split.appendChild(showcase);
-  shell.appendChild(split);
+      var tagEl = document.createElement('span');
+      tagEl.className = 'ptk-weapon-tag';
+      tagEl.textContent = prestigeUnlocked ? weapon.animTag : (SECRET_WEAPON_TEASERS[weapon.id] || 'Secret Prestige Weapon');
+      meta.appendChild(tagEl);
 
-  // Middle Section — Unified Royal Rank Strip
-  shell.appendChild(buildRoyalRankBarElement());
+      var badges = document.createElement('div');
+      badges.className = 'ptk-weapon-badges';
+      if (!prestigeUnlocked) {
+        var pLockB = document.createElement('span');
+        pLockB.className = 'ptk-weapon-badge is-prestige';
+        pLockB.textContent = '\uD83D\uDD12 Prestige P' + weapon.requiresPrestige;
+        badges.appendChild(pLockB);
+      } else if (!isUnlocked) {
+        var lockB = document.createElement('span');
+        lockB.className = 'ptk-weapon-badge is-cost';
+        lockB.textContent = '\uD83D\uDD12 ' + formatGold(weapon.unlockCost);
+        badges.appendChild(lockB);
+      } else {
+        if (isAugmented) {
+          var augB = document.createElement('span');
+          augB.className = 'ptk-weapon-badge is-aug';
+          augB.textContent = 'AUGMENTED \u2605';
+          badges.appendChild(augB);
+        } else if (canAffordAug) {
+          var augReadyB = document.createElement('span');
+          augReadyB.className = 'ptk-weapon-badge is-cost';
+          augReadyB.textContent = '\u2605 Augment Ready';
+          badges.appendChild(augReadyB);
+        } else {
+          var ownB = document.createElement('span');
+          ownB.className = 'ptk-weapon-badge is-lvl';
+          ownB.textContent = 'Owned';
+          badges.appendChild(ownB);
+        }
+        if (isEquipped) {
+          var eqB = document.createElement('span');
+          eqB.className = 'ptk-weapon-badge is-eq';
+          eqB.textContent = 'Equipped';
+          badges.appendChild(eqB);
+        }
+      }
+      meta.appendChild(badges);
+      card.appendChild(meta);
 
-  // Bottom Section — Selected Weapon's 3x3x2 Talent Tree (or secret Prestige lock panel)
-  if (!selPrestigeUnlocked) {
-    var secretPanel = document.createElement('div');
-    secretPanel.className = 'ptk-weapon-talent-secret';
-
-    var secretBadge = document.createElement('span');
-    secretBadge.className = 'ptk-weapon-talent-secret-badge';
-    secretBadge.textContent = '\uD83D\uDD12 PRESTIGE P' + selWeapon.requiresPrestige;
-
-    var secretTitle = document.createElement('div');
-    secretTitle.className = 'ptk-weapon-talent-secret-title';
-    secretTitle.textContent = 'Secret Weapon Talents';
-
-    var secretDesc = document.createElement('div');
-    secretDesc.className = 'ptk-weapon-talent-secret-desc';
-    secretDesc.textContent = 'Reach Prestige P' + selWeapon.requiresPrestige + ' to uncover this weapon\'s secret talents.';
-
-    secretPanel.appendChild(secretBadge);
-    secretPanel.appendChild(secretTitle);
-    secretPanel.appendChild(secretDesc);
-    shell.appendChild(secretPanel);
-  } else {
-    var weaponTalentsWrap = document.createElement('div');
-    weaponTalentsWrap.className = 'ptk-tower-talents-wrap';
-    var weaponTreePanel = renderTowerTreePanel('arsenal', {
-      compact: true,
-      weaponId: selWeapon.id
+      card.addEventListener('click', function () {
+        selectedKingWeapon = weapon.id;
+        renderShop(true);
+      });
+      grid.appendChild(card);
     });
-    weaponTalentsWrap.appendChild(weaponTreePanel.stage);
-    if (weaponTreePanel.detail) {
-      weaponTalentsWrap.appendChild(weaponTreePanel.detail);
+
+    leftPanel.appendChild(grid);
+    split.appendChild(leftPanel);
+
+    // Right Panel (~40%) — Dedicated Selected Weapon Showcase
+    var effStats = getKingCombatStats(selWeapon.id, selUnlocked ? selTier : 1);
+
+    var showcase = document.createElement('div');
+    showcase.className = 'ptk-arsenal-showcase';
+
+    var scHead = document.createElement('div');
+    scHead.className = 'ptk-showcase-head';
+
+    var scTitle = document.createElement('div');
+    scTitle.className = 'ptk-showcase-title';
+    scTitle.textContent = selPrestigeUnlocked ? (selAugmented && selWeapon.augment ? selWeapon.augment.name : selWeapon.name) : 'Secret Weapon';
+
+    var scPill = document.createElement('span');
+    scPill.className = 'ptk-showcase-pill';
+    if (!selPrestigeUnlocked) {
+      scPill.textContent = 'P' + selWeapon.requiresPrestige + ' Lock';
+    } else if (!selUnlocked) {
+      scPill.textContent = 'Locked';
+    } else if (selAugmented) {
+      scPill.textContent = 'AUGMENTED \u2605';
+    } else {
+      scPill.textContent = 'Base Weapon';
     }
-    shell.appendChild(weaponTalentsWrap);
+    scHead.appendChild(scTitle);
+    scHead.appendChild(scPill);
+    showcase.appendChild(scHead);
+
+    var scPedestal = document.createElement('div');
+    scPedestal.className = 'ptk-showcase-pedestal';
+    scPedestal.appendChild(makeKingWeaponIcon(selPrestigeUnlocked ? selWeapon.id : 'secret-locked'));
+    showcase.appendChild(scPedestal);
+
+    if (selPrestigeUnlocked && selWeapon.flavor) {
+      var scFlavor = document.createElement('div');
+      scFlavor.className = 'ptk-showcase-flavor';
+      scFlavor.textContent = '"' + (selAugmented && selWeapon.augment ? selWeapon.augment.flavor : selWeapon.flavor) + '"';
+      showcase.appendChild(scFlavor);
+    }
+
+    var scDesc = document.createElement('div');
+    scDesc.className = 'ptk-showcase-desc';
+    scDesc.textContent = !selPrestigeUnlocked
+      ? 'Reach Prestige P' + selWeapon.requiresPrestige + ' via the Crown tab to reveal and unlock this absurd royal superweapon.'
+      : selWeapon.desc;
+    showcase.appendChild(scDesc);
+
+    var scStats = document.createElement('div');
+    scStats.className = 'ptk-showcase-stats';
+    var addStatPill = function (label, isMilestone) {
+      var pill = document.createElement('span');
+      pill.className = 'ptk-showcase-stat-pill' + (isMilestone ? ' is-milestone' : '');
+      pill.textContent = label;
+      scStats.appendChild(pill);
+    };
+    if (!selPrestigeUnlocked) {
+      addStatPill('Prestige P' + curP + ' / P' + selWeapon.requiresPrestige, true);
+      if (SECRET_WEAPON_TEASERS[selWeapon.id]) {
+        addStatPill(SECRET_WEAPON_TEASERS[selWeapon.id], false);
+      }
+    } else {
+      var atkPerSec = (1 / Math.max(0.05, effStats.cooldown)).toFixed(2);
+      addStatPill('DMG ' + formatNum(effStats.damage), false);
+      addStatPill(atkPerSec + '/s', false);
+      addStatPill('Spd ' + effStats.projectileSpeed, false);
+      if (effStats.splashRadius > 0) addStatPill('Splash ' + effStats.splashRadius, false);
+      if (effStats.pierce > 0) addStatPill('Pierce ' + effStats.pierce, false);
+      if (effStats.bounceCount > 0) addStatPill('Bounce ' + effStats.bounceCount, false);
+      if (effStats.critChance > 0) addStatPill('Crit ' + (effStats.critChance * 100).toFixed(1).replace(/\.0$/, '') + '%', false);
+    }
+    showcase.appendChild(scStats);
+
+    if (selPrestigeUnlocked && selWeapon.augment) {
+      var augBox = document.createElement('div');
+      augBox.className = 'ptk-augment-box' + (selAugmented ? ' is-done' : '');
+
+      var augKicker = document.createElement('div');
+      augKicker.className = 'ptk-augment-kicker';
+      augKicker.textContent = selAugmented ? '\u2605 Royal Augment Active' : '\u2605 Royal Augment (One-Time Evolution)';
+
+      var augName = document.createElement('div');
+      augName.className = 'ptk-augment-name';
+      augName.textContent = selWeapon.augment.name;
+
+      var augFlav = document.createElement('div');
+      augFlav.className = 'ptk-augment-flavor';
+      augFlav.textContent = '"' + selWeapon.augment.flavor + '"';
+
+      var augDesc = document.createElement('div');
+      augDesc.className = 'ptk-augment-desc';
+      augDesc.textContent = selWeapon.augment.desc;
+
+      augBox.appendChild(augKicker);
+      augBox.appendChild(augName);
+      augBox.appendChild(augFlav);
+      augBox.appendChild(augDesc);
+      showcase.appendChild(augBox);
+    }
+
+    var scActions = document.createElement('div');
+    scActions.className = 'ptk-showcase-actions';
+
+    // Direct View Talents button inside Showcase card
+    var talentsShortcutBtn = document.createElement('button');
+    talentsShortcutBtn.type = 'button';
+    talentsShortcutBtn.className = 'ptk-arsenal-btn-talents'
+      + (!selPrestigeUnlocked ? ' is-locked-btn' : (selHasAffTalent ? ' is-aff' : ''));
+    if (!selPrestigeUnlocked) {
+      talentsShortcutBtn.textContent = '\uD83D\uDD12 PRESTIGE P' + selWeapon.requiresPrestige;
+      talentsShortcutBtn.disabled = true;
+    } else {
+      var tsLabel = document.createElement('span');
+      tsLabel.textContent = selUnlocked
+        ? ('TALENTS (' + selTalOwned + '/' + selTalMax + ') \u2192')
+        : 'PREVIEW TALENTS \u2192';
+      talentsShortcutBtn.appendChild(tsLabel);
+      if (selHasAffTalent) {
+        var tsDot = document.createElement('span');
+        tsDot.className = 'ptk-tab-dot';
+        tsDot.setAttribute('aria-hidden', 'true');
+        talentsShortcutBtn.appendChild(tsDot);
+      }
+      talentsShortcutBtn.addEventListener('click', function () {
+        arsenalSubTab = 'talents';
+        renderShop(true);
+      });
+    }
+    scActions.appendChild(talentsShortcutBtn);
+
+    var buyBtn = document.createElement('button');
+    buyBtn.type = 'button';
+    buyBtn.className = 'ptk-arsenal-btn-gold';
+    if (!selPrestigeUnlocked) {
+      buyBtn.textContent = 'PRESTIGE P' + selWeapon.requiresPrestige;
+      buyBtn.disabled = true;
+    } else if (!selUnlocked) {
+      buyBtn.textContent = 'UNLOCK: ' + formatGold(selWeapon.unlockCost);
+      buyBtn.disabled = state.gold < selWeapon.unlockCost || state.gameOver;
+    } else if (!selAugmented && selWeapon.augment) {
+      buyBtn.textContent = 'AUGMENT: ' + formatGold(selWeapon.augment.cost);
+      buyBtn.disabled = state.gold < selWeapon.augment.cost || state.gameOver;
+    } else {
+      buyBtn.textContent = 'AUGMENTED \u2605';
+      buyBtn.disabled = true;
+    }
+    if (!buyBtn.disabled) {
+      buyBtn.addEventListener('click', function () { unlockOrUpgradeKingWeapon(selWeapon.id); });
+    }
+    scActions.appendChild(buyBtn);
+
+    var equipBtn = document.createElement('button');
+    equipBtn.type = 'button';
+    equipBtn.className = 'ptk-arsenal-btn-equip' + (!selUnlocked ? ' is-locked-btn' : '');
+    if (!selUnlocked) {
+      equipBtn.textContent = 'LOCKED';
+      equipBtn.disabled = true;
+    } else if (selEquipped) {
+      equipBtn.textContent = 'EQUIPPED';
+      equipBtn.disabled = true;
+    } else {
+      equipBtn.textContent = 'EQUIP WEAPON';
+      equipBtn.disabled = state.gameOver;
+      equipBtn.addEventListener('click', function () { equipKingWeapon(selWeapon.id); });
+    }
+    scActions.appendChild(equipBtn);
+
+    showcase.appendChild(scActions);
+    split.appendChild(showcase);
+    shell.appendChild(split);
+  } else {
+    // Talents & Rank Sub-View — Compact Weapon Switcher + Royal Rank + 3x3x2 Talent Tree
+    var switchableWeapons = [];
+    CONFIG.kingArsenal.forEach(function (w) {
+      if (isKingWeaponPrestigeUnlocked(w) && getKingWeaponRank(w.id) >= 1) {
+        switchableWeapons.push(w);
+      }
+    });
+    if (selPrestigeUnlocked && !selUnlocked) {
+      switchableWeapons.push(selWeapon);
+    }
+
+    var switcher = document.createElement('div');
+    switcher.className = 'ptk-arsenal-switcher';
+
+    var backBtn = document.createElement('button');
+    backBtn.type = 'button';
+    backBtn.className = 'ptk-arsenal-back-btn';
+    backBtn.textContent = '\u2190 Weapons';
+    backBtn.addEventListener('click', function () {
+      arsenalSubTab = 'weapons';
+      renderShop(true);
+    });
+    switcher.appendChild(backBtn);
+
+    var curSwIdx = -1;
+    for (var swi = 0; swi < switchableWeapons.length; swi++) {
+      if (switchableWeapons[swi].id === selWeapon.id) {
+        curSwIdx = swi;
+        break;
+      }
+    }
+
+    var prevBtn = document.createElement('button');
+    prevBtn.type = 'button';
+    prevBtn.className = 'ptk-arsenal-step-btn';
+    prevBtn.textContent = '\u2039';
+    prevBtn.title = 'Previous weapon';
+    prevBtn.disabled = switchableWeapons.length <= 1;
+    prevBtn.addEventListener('click', function () {
+      if (switchableWeapons.length <= 1) return;
+      var nextIdx = curSwIdx <= 0 ? (switchableWeapons.length - 1) : (curSwIdx - 1);
+      selectedKingWeapon = switchableWeapons[nextIdx].id;
+      renderShop(true);
+    });
+    switcher.appendChild(prevBtn);
+
+    var pillsWrap = document.createElement('div');
+    pillsWrap.className = 'ptk-arsenal-wpills';
+    switchableWeapons.forEach(function (w) {
+      var wOwned = getKingWeaponRank(w.id) >= 1;
+      var wActive = w.id === selWeapon.id;
+      var wAff = wOwned && weaponHasAffordableTalent(w.id);
+      var pill = document.createElement('button');
+      pill.type = 'button';
+      pill.className = 'ptk-arsenal-wpill'
+        + (wActive ? ' is-active' : '')
+        + (!wOwned ? ' is-preview' : '');
+      var pText = document.createElement('span');
+      pText.textContent = (wOwned ? '' : '\uD83D\uDD12 ') + getKingWeaponShortName(w.id);
+      pill.appendChild(pText);
+      if (wAff) {
+        var pDot = document.createElement('span');
+        pDot.className = 'ptk-tab-dot';
+        pDot.setAttribute('aria-hidden', 'true');
+        pill.appendChild(pDot);
+      }
+      pill.addEventListener('click', function () {
+        selectedKingWeapon = w.id;
+        renderShop(true);
+      });
+      pillsWrap.appendChild(pill);
+    });
+    switcher.appendChild(pillsWrap);
+
+    var nextBtn = document.createElement('button');
+    nextBtn.type = 'button';
+    nextBtn.className = 'ptk-arsenal-step-btn';
+    nextBtn.textContent = '\u203a';
+    nextBtn.title = 'Next weapon';
+    nextBtn.disabled = switchableWeapons.length <= 1;
+    nextBtn.addEventListener('click', function () {
+      if (switchableWeapons.length <= 1) return;
+      var nextIdx = (curSwIdx < 0 || curSwIdx >= switchableWeapons.length - 1) ? 0 : (curSwIdx + 1);
+      selectedKingWeapon = switchableWeapons[nextIdx].id;
+      renderShop(true);
+    });
+    switcher.appendChild(nextBtn);
+
+    shell.appendChild(switcher);
+
+    // Unified Royal Rank Strip
+    shell.appendChild(buildRoyalRankBarElement());
+
+    // Selected Weapon's 3x3x2 Talent Tree (or secret Prestige lock panel)
+    if (!selPrestigeUnlocked) {
+      var secretPanel = document.createElement('div');
+      secretPanel.className = 'ptk-weapon-talent-secret';
+
+      var secretBadge = document.createElement('span');
+      secretBadge.className = 'ptk-weapon-talent-secret-badge';
+      secretBadge.textContent = '\uD83D\uDD12 PRESTIGE P' + selWeapon.requiresPrestige;
+
+      var secretTitle = document.createElement('div');
+      secretTitle.className = 'ptk-weapon-talent-secret-title';
+      secretTitle.textContent = 'Secret Weapon Talents';
+
+      var secretDesc = document.createElement('div');
+      secretDesc.className = 'ptk-weapon-talent-secret-desc';
+      secretDesc.textContent = 'Reach Prestige P' + selWeapon.requiresPrestige + ' to uncover this weapon\'s secret talents.';
+
+      secretPanel.appendChild(secretBadge);
+      secretPanel.appendChild(secretTitle);
+      secretPanel.appendChild(secretDesc);
+      shell.appendChild(secretPanel);
+    } else {
+      var weaponTalentsWrap = document.createElement('div');
+      weaponTalentsWrap.className = 'ptk-tower-talents-wrap';
+      var weaponTreePanel = renderTowerTreePanel('arsenal', {
+        compact: true,
+        weaponId: selWeapon.id
+      });
+      weaponTalentsWrap.appendChild(weaponTreePanel.stage);
+      if (weaponTreePanel.detail) {
+        weaponTalentsWrap.appendChild(weaponTreePanel.detail);
+      }
+      shell.appendChild(weaponTalentsWrap);
+    }
   }
 
   el.shopBody.appendChild(shell);
@@ -2046,7 +2249,7 @@ function renderTowerTreePanel(treeId, opts) {
     var lockBanner = document.createElement('div');
     lockBanner.className = 'ptk-talent-lock-banner';
     lockBanner.textContent = isKingTree
-      ? ('Unlock ' + eqWeaponSpec.name + ' above to learn its talents.')
+      ? ('Unlock ' + eqWeaponSpec.name + ' in Weapons to learn its talents.')
       : ('Requires Tower Unlock! Build at least 1 ' + tree.label + ' in the Towers tab to unlock this tree.');
     stage.appendChild(lockBanner);
   }
@@ -2219,7 +2422,7 @@ function renderTowerTreePanel(treeId, opts) {
         var towerWarn = document.createElement('div');
         towerWarn.className = 'ptk-talent-req is-warn';
         towerWarn.textContent = selIsKing
-          ? ('Unlock ' + eqWeaponSpec.name + ' above to learn its talents.')
+          ? ('Unlock ' + eqWeaponSpec.name + ' in Weapons to learn its talents.')
           : ('Locked: Build at least 1 ' + selTree.label + ' (Towers tab) first.');
         detailLeft.appendChild(towerWarn);
       } else if (selExcluded) {

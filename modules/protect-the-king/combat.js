@@ -145,6 +145,7 @@ var autoBuyTimer = 0;
 var autoBuyCursor = 0;
 var selectedTowerSlot = 0;
 var selectedKingWeapon = 'butter-knife';
+var arsenalSubTab = 'weapons';
 var selectedTalentId = 'bk-double-spread';
 var lastShopRenderKey = '';
 var uiSyncTimer = 0;
