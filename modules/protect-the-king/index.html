@@ -7959,7 +7959,7 @@
             if (!_boundsScratchCanvas) _boundsScratchCanvas = document.createElement('canvas');
             _boundsScratchCanvas.width = nw;
             _boundsScratchCanvas.height = nh;
-            var sctx = _boundsScratchCanvas.getContext('2d');
+            var sctx = _boundsScratchCanvas.getContext('2d', { willReadFrequently: true });
             if (!sctx) return fallback;
             sctx.clearRect(0, 0, nw, nh);
             sctx.drawImage(img, 0, 0);
@@ -12204,7 +12204,8 @@
             var fcEff = getTalentEffect('flaming-croutons');
             if (fcEff) {
               enemy.refluxCd = fcEff.detonateCd || 0.60;
-              var toadBaseDps = CONFIG.towerTypes.tar.levels[0].dps * getRankPowerMult(Math.max(1, getMaxTowerRank('tar')));
+              var toadLv1 = CONFIG.towerTypes.tar && CONFIG.towerTypes.tar.levels && CONFIG.towerTypes.tar.levels[1];
+              var toadBaseDps = ((toadLv1 && typeof toadLv1.dps === 'number') ? toadLv1.dps : 4) * getRankPowerMult(Math.max(1, getMaxTowerRank('tar')));
               var refluxDmg = Math.min(CONFIG.ranking.maxStatClamp, Math.max(1, cleanNum(toadBaseDps * 1.6 * fcEff.splashDmgMult)));
               spawnParticles(enemy.x, enemy.y - enemy.radius, '#f97316', 7, 'spark', 0.9);
               spawnParticles(enemy.x, enemy.y - enemy.radius, '#bef264', 4, 'spark', 0.8);
