@@ -7061,7 +7061,8 @@
         }
 
         function cleanNum(num) {
-          if (typeof num !== 'number' || !Number.isFinite(num)) return 0;
+          if (typeof num !== 'number' || Number.isNaN(num)) return 0;
+          if (!Number.isFinite(num)) return num > 0 ? CONFIG.ranking.maxStatClamp : 0;
           if (Math.abs(num) > 1e15) return num;
           return Math.round(num);
         }
@@ -7088,14 +7089,20 @@
 
         function getRankPowerMult(rank) {
           var r = Math.max(1, Math.floor(rank || 1));
-          return Math.pow(CONFIG.ranking.powerGrowth, r - 1)
-            * Math.pow(CONFIG.ranking.milestoneMult, Math.floor(r / CONFIG.ranking.milestoneEvery));
+          return Math.min(
+            CONFIG.ranking.maxStatClamp,
+            Math.pow(CONFIG.ranking.powerGrowth, r - 1)
+              * Math.pow(CONFIG.ranking.milestoneMult, Math.floor(r / CONFIG.ranking.milestoneEvery))
+          );
         }
 
         function getWallPowerMult(rank) {
           var r = Math.max(1, Math.floor(rank || 1));
-          return Math.pow(CONFIG.ranking.wallPowerGrowth, r - 1)
-            * Math.pow(CONFIG.ranking.wallMilestoneMult, Math.floor(r / CONFIG.ranking.milestoneEvery));
+          return Math.min(
+            CONFIG.ranking.maxStatClamp,
+            Math.pow(CONFIG.ranking.wallPowerGrowth, r - 1)
+              * Math.pow(CONFIG.ranking.wallMilestoneMult, Math.floor(r / CONFIG.ranking.milestoneEvery))
+          );
         }
 
         function getRankBadgeTier(rank) {
@@ -8462,8 +8469,11 @@
         }
         function getKingRankPowerMult(rank) {
           var r = Math.max(1, Math.floor(rank || 1));
-          return Math.pow(CONFIG.kingRanking.powerGrowth, r - 1)
-            * Math.pow(CONFIG.kingRanking.milestoneMult, Math.floor(r / CONFIG.kingRanking.milestoneEvery));
+          return Math.min(
+            CONFIG.ranking.maxStatClamp,
+            Math.pow(CONFIG.kingRanking.powerGrowth, r - 1)
+              * Math.pow(CONFIG.kingRanking.milestoneMult, Math.floor(r / CONFIG.kingRanking.milestoneEvery))
+          );
         }
         function getKingRankGoldMult(rankOverride) {
           var r = typeof rankOverride === 'number'
@@ -9858,6 +9868,7 @@
         }
 
         function damageEnemy(enemy, rawDmg, color, style, source, opts) {
+          if (!enemy || enemy.hp <= 0) return false;
           var o = opts || {};
           var spec = CONFIG.enemies[enemy.type] || CONFIG.enemies.footman;
           var bossFlag = isBossEnemy(enemy);
@@ -12522,7 +12533,8 @@
           var critChance = ((tower.hasteTimer > 0 && tower.hasteCrit) ? tower.hasteCrit : 0)
             + ((target && (target.markedTimer || 0) > 0) ? 0.25 : 0);
           var isCrit = critChance > 0 && Math.random() < critChance;
-          var rawBaseDmg = spec.damage * (speedOverflowMult || 1) * (isCrit ? 1.5 : 1);
+          var mCritMult = (tower.hasteTimer > 0 && tower.hasteCritMult) ? tower.hasteCritMult : 1.5;
+          var rawBaseDmg = spec.damage * (speedOverflowMult || 1) * (isCrit ? mCritMult : 1);
           var shellOffsets = arcEff ? [-arcEff.spreadPx, 0, arcEff.spreadPx] : [0];
           var shellDmgMult = arcEff ? arcEff.dmgMult : 1.0;
           var shotDmg = Math.min(CONFIG.ranking.maxStatClamp, Math.max(1, cleanNum(rawBaseDmg * shellDmgMult)));
@@ -12542,6 +12554,7 @@
               vy: (CONFIG.world.groundY - 4 - startY - 0.5 * g * ft * ft) / ft,
               gravity: g,
               damage: shotDmg,
+              critMult: mCritMult,
               truffleBaseDmg: shotDmg,
               splashRadius: splashRad,
               color: '#f59e0b',
@@ -13128,6 +13141,7 @@
           if (combat.talentFx) combat.talentFx.length = 0;
           combat.wallRippleTimer = 0;
           if (prestigeFx.leafVortices) prestigeFx.leafVortices.length = 0;
+          if (prestigeFx.comboBursts) prestigeFx.comboBursts.length = 0;
           combat.compostCd = 0;
           combat.leafSwooshCd = 0;
           combat.rakeFloatCd = 0;
@@ -13215,6 +13229,38 @@
           checkTrophies();
           saveState();
           syncUI();
+        }
+
+        function drainComboBursts() {
+          while (prestigeFx.comboBursts.length > 0) {
+            var cb = prestigeFx.comboBursts.shift();
+            var cbHitCount = 0;
+            for (var cbi = state.enemies.length - 1; cbi >= 0; cbi--) {
+              if (cbi >= state.enemies.length) cbi = state.enemies.length - 1;
+              if (cbi < 0) break;
+              var cben = state.enemies[cbi];
+              if (!cben || cben.hp <= 0) continue;
+              if (Math.abs(cben.x - cb.x) <= cb.radius) {
+                if (cb.debuffedOnly && !((cben.chillTimer || 0) > 0 || (cben.freezeTimer || 0) > 0 || cben.inTar)) continue;
+                if (cb.maxTargets && cbHitCount >= cb.maxTargets) break;
+                cbHitCount++;
+                if (cb.debuffedOnly) {
+                  spawnParticles(cben.x, cben.y - cben.radius, '#e0f2fe', 4, 'smoke', 0.75);
+                  spawnParticles(cben.x, cben.y - cben.radius, '#fb923c', 4, 'spark', 0.75);
+                }
+                if (damageEnemy(cben, cb.dmg, cb.color || '#a5f3fc', 'combo', 'combo', {
+                  isCombo: true,
+                  isSuctionPop: Boolean(cb.isSuctionPop),
+                  isIglooNova: Boolean(cb.isIglooNova),
+                  chillSlow: cb.chillSlow || 0,
+                  chillDur: cb.chillDur || 0,
+                  knockback: cb.knockback || 0
+                })) {
+                  removeEnemy(cben);
+                }
+              }
+            }
+          }
         }
 
         function stepSim(dt) {
@@ -14007,19 +14053,12 @@
               var maxDps = 0;
               var maxSlow = 0;
               var touchedTar = false;
+              var touchedCoffeeZone = null;
               for (var zi = 0; zi < state.tarZones.length; zi++) {
                 var zone = state.tarZones[zi];
                 if (Math.abs(en.x - zone.x) <= zone.radius) {
                   if (zone.coffeePuddle) {
-                    if (!(en.coffeeAcidCd > 0)) {
-                      en.coffeeAcidCd = 0.75;
-                      var cMax = zone.acidMaxStacks || 3;
-                      en.acidStacks = Math.min(cMax, (en.acidStacks || 0) + 1);
-                      en.acidShred = Math.max(en.acidShred || 0, zone.acidShred || 0.14);
-                      var cDur = zone.acidDur || 4.0;
-                      if (en.inTar && hasTalent('synergy-toad-barista')) cDur *= 2.0;
-                      en.acidTimer = Math.max(en.acidTimer || 0, cDur);
-                    }
+                    if (!touchedCoffeeZone) touchedCoffeeZone = zone;
                     continue;
                   }
                   touchedTar = true;
@@ -14038,6 +14077,17 @@
               }
               if (touchedTar) {
                 en.inTar = true;
+              }
+              if (touchedCoffeeZone && !(en.coffeeAcidCd > 0)) {
+                en.coffeeAcidCd = 0.75;
+                var cMax = touchedCoffeeZone.acidMaxStacks || 3;
+                en.acidStacks = Math.min(cMax, (en.acidStacks || 0) + 1);
+                en.acidShred = Math.max(en.acidShred || 0, touchedCoffeeZone.acidShred || 0.14);
+                var cDur = touchedCoffeeZone.acidDur || 4.0;
+                if ((en.inTar || wasInTar) && hasTalent('synergy-toad-barista')) cDur *= 2.0;
+                en.acidTimer = Math.max(en.acidTimer || 0, cDur);
+              }
+              if (touchedTar) {
                 en.slowTimer = Math.max(en.slowTimer, 0.25);
                 en.slowFactor = Math.max(en.slowFactor, maxSlow);
                 if (chunkyEff) {
@@ -14650,6 +14700,7 @@
               remove = true;
             } else if (!remove && proj.style !== 'tar' && !(proj.style === 'mortar' && proj.vy < 0)) {
               var projSrc = proj.source || (proj.style === 'arrow' ? 'arrow' : (proj.style === 'boulder' ? 'trebuchet' : (proj.style === 'mortar' ? 'mortar' : 'main')));
+              var pendingLaser = null;
               for (var hi = state.enemies.length - 1; hi >= 0; hi--) {
                 if (hi >= state.enemies.length) hi = state.enemies.length - 1;
                 if (hi < 0) break;
@@ -15561,7 +15612,7 @@
                     if (killed) removeEnemy(cand);
                     if (projSrc === 'main' && !proj.isEcho && (proj.isCrit || proj.isSuperCrit) && !proj.laserTriggered) {
                       proj.laserTriggered = true;
-                      triggerPrestigeLaserEyes(hitDmg, proj.isSuperCrit);
+                      pendingLaser = { dmg: hitDmg, isSuper: Boolean(proj.isSuperCrit) };
                     }
 
                     // Overkill Spill: chain leftover single-target kill damage to nearest enemy behind (up to 5 spills)
@@ -15755,6 +15806,9 @@
                     }
                   }
                 }
+              }
+              if (pendingLaser) {
+                triggerPrestigeLaserEyes(pendingLaser.dmg, pendingLaser.isSuper);
               }
               if (!remove && proj.style === 'mortar' && proj.y >= CONFIG.world.groundY - 2) {
                 spawnParticles(proj.x, CONFIG.world.groundY - 4, '#f97316', 10, 'spark', 1.05);
@@ -16024,35 +16078,7 @@
           }
 
           // Resolve queued Elemental Combo AoE bursts safely outside projectile/enemy loops
-          while (prestigeFx.comboBursts.length > 0) {
-            var cb = prestigeFx.comboBursts.shift();
-            var cbHitCount = 0;
-            for (var cbi = state.enemies.length - 1; cbi >= 0; cbi--) {
-              if (cbi >= state.enemies.length) cbi = state.enemies.length - 1;
-              if (cbi < 0) break;
-              var cben = state.enemies[cbi];
-              if (!cben || cben.hp <= 0) continue;
-              if (Math.abs(cben.x - cb.x) <= cb.radius) {
-                if (cb.debuffedOnly && !((cben.chillTimer || 0) > 0 || (cben.freezeTimer || 0) > 0 || cben.inTar)) continue;
-                if (cb.maxTargets && cbHitCount >= cb.maxTargets) break;
-                cbHitCount++;
-                if (cb.debuffedOnly) {
-                  spawnParticles(cben.x, cben.y - cben.radius, '#e0f2fe', 4, 'smoke', 0.75);
-                  spawnParticles(cben.x, cben.y - cben.radius, '#fb923c', 4, 'spark', 0.75);
-                }
-                if (damageEnemy(cben, cb.dmg, cb.color || '#a5f3fc', 'combo', 'combo', {
-                  isCombo: true,
-                  isSuctionPop: Boolean(cb.isSuctionPop),
-                  isIglooNova: Boolean(cb.isIglooNova),
-                  chillSlow: cb.chillSlow || 0,
-                  chillDur: cb.chillDur || 0,
-                  knockback: cb.knockback || 0
-                })) {
-                  removeEnemy(cben);
-                }
-              }
-            }
-          }
+          drainComboBursts();
 
           var wallArmor = getWallSpec().armor;
           var spikesEff = getTalentEffect('spite-spikes');
@@ -16084,7 +16110,7 @@
             spawnParticles(CONFIG.world.wallFrontX + 2, impactY, state.wallLevel <= 1 ? '#99714d' : '#a0aec0', heavy ? 9 : 4, 'splinter');
             addFloatText(CONFIG.world.wallFrontX + 12, CONFIG.world.groundY - 48, '-' + formatNum(dmgTaken), '#f85149', false);
 
-            var hpPct = state.wallHp / getWallSpec().maxHp;
+            var hpPct = state.wallHp / Math.max(1, getWallSpec().maxHp);
             if (hpPct <= 0.3 && state.wallHp > 0 && !lastLowHpWarned) {
               lastLowHpWarned = true;
               sayTrigger('lowHp', { sticky: false });
@@ -16273,7 +16299,7 @@
               if (mob.burnTick <= 0 && mob.burnDps > 0) {
                 mob.burnTick = 0.5;
                 spawnParticles(mob.x, mob.y - mob.radius, '#fb923c', 3, 'spark', 0.55);
-                if (damageEnemy(mob, Math.max(1, cleanNum(mob.burnDps * 0.5)), '#fb923c', 'burn', 'main', {})) {
+                if (damageEnemy(mob, Math.max(1, cleanNum(mob.burnDps * 0.5)), '#fb923c', 'burn', 'main', { isCombo: true })) {
                   removeEnemy(mob);
                   continue;
                 }
@@ -16560,7 +16586,11 @@
             }
           }
 
-          if (state.wallHp / getWallSpec().maxHp > 0.35) lastLowHpWarned = false;
+          if (!wallBreached && !state.gameOver) {
+            drainComboBursts();
+          }
+
+          if (state.wallHp / Math.max(1, getWallSpec().maxHp) > 0.35) lastLowHpWarned = false;
           if (!state.gameOver && state.waveInProgress && state.spawnQueue.length === 0 && state.enemies.length === 0) {
             completeWave();
           }
@@ -16583,7 +16613,7 @@
           var slots = state.towerSlots || [];
           for (var i = 0; i < CONFIG.towerSlots.length; i++) {
             var tw = slots[i];
-            if (tw && tw.autoBuy) {
+            if (tw && tw.autoBuy && (tw.rank || 1) < CONFIG.ranking.maxRank) {
               var tCost = getRankCost(getTowerRankFirstCost(tw.type, tw.rank || 1), CONFIG.ranking.costGrowth, 1);
               candidates.push({ kind: 'tower', slotIdx: i, cost: tCost });
             }
@@ -16598,8 +16628,11 @@
             }
           }
           if (state.autoBuyWall) {
-            var wCost = getRankCost(getWallRankFirstCost(state.wallRank), CONFIG.ranking.wallCostGrowth, 1);
-            candidates.push({ kind: 'wall', cost: wCost });
+            var curWallRank = Math.max(1, Math.floor(state.wallRank || 1));
+            if (curWallRank < CONFIG.ranking.maxRank) {
+              var wCost = getRankCost(getWallRankFirstCost(curWallRank), CONFIG.ranking.wallCostGrowth, 1);
+              candidates.push({ kind: 'wall', cost: wCost });
+            }
           }
           if (!candidates.length) return;
 
@@ -21495,9 +21528,9 @@
           // Songbird T3 (Dawn Chorus Conductor): golden musical wave sweeping down the lane
           if (combat.chorusWaves && combat.chorusWaves.length > 0) {
             for (var cwi = 0; cwi < combat.chorusWaves.length; cwi++) {
-              var cw = combat.chorusWaves[cwi];
-              var cwx = wxToPx(cw.x);
-              var cwy = wyToPx(cw.y);
+              var chWave = combat.chorusWaves[cwi];
+              var cwx = wxToPx(chWave.x);
+              var cwy = wyToPx(chWave.y);
               var noteBob = Math.round(Math.sin(anim.time * 18 + cwi) * 3);
               pxCtx.save();
               pxCtx.globalAlpha = 0.88;
@@ -22280,14 +22313,8 @@
           leftGrad.addColorStop(1, '#09152e');
           ctx.fillStyle = leftGrad;
           ctx.fill();
-          ctx.strokeStyle = '#f5c94c';
-          ctx.lineWidth = 4;
-          ctx.beginPath();
-          ctx.moveTo(halfX + slant, 0);
-          ctx.lineTo(halfX - slant, ch);
-          ctx.stroke();
 
-          // Subtle diagonal gold speed stripes
+          // Subtle diagonal gold speed stripes (clipped to the left trapezoid path before stroking divider)
           ctx.save();
           ctx.clip();
           ctx.fillStyle = 'rgba(245, 201, 76, 0.06)';
@@ -22301,6 +22328,13 @@
             ctx.fill();
           }
           ctx.restore();
+
+          ctx.strokeStyle = '#f5c94c';
+          ctx.lineWidth = 4;
+          ctx.beginPath();
+          ctx.moveTo(halfX + slant, 0);
+          ctx.lineTo(halfX - slant, ch);
+          ctx.stroke();
 
           // Render live Goose King into crisp 48x48 offscreen pixel buffer
           bossIntroKingCtx.clearRect(0, 0, 48, 48);
@@ -22370,14 +22404,8 @@
           rightGrad.addColorStop(1, bTheme.grad[2]);
           ctx.fillStyle = rightGrad;
           ctx.fill();
-          ctx.strokeStyle = bTheme.accent;
-          ctx.lineWidth = 4;
-          ctx.beginPath();
-          ctx.moveTo(halfX + slant, 0);
-          ctx.lineTo(halfX - slant, ch);
-          ctx.stroke();
 
-          // Subtle diagonal boss stripes
+          // Subtle diagonal boss stripes (clipped to the right trapezoid path before stroking divider)
           ctx.save();
           ctx.clip();
           ctx.fillStyle = bTheme.stripe;
@@ -22391,6 +22419,13 @@
             ctx.fill();
           }
           ctx.restore();
+
+          ctx.strokeStyle = bTheme.accent;
+          ctx.lineWidth = 4;
+          ctx.beginPath();
+          ctx.moveTo(halfX + slant, 0);
+          ctx.lineTo(halfX - slant, ch);
+          ctx.stroke();
 
           // Render left-facing boss PNG (fallback to procedural ENEMY_SPRITES[bType] + animated extras)
           var bossEntry = getLoadedSpriteEntry('enemyIdle', bType);
@@ -26988,14 +27023,21 @@
           var o = opts || {};
           if (state.gameOver) return;
           var curRank = Math.max(1, Math.floor(state.wallRank || 1));
+          if (curRank >= CONFIG.ranking.maxRank) return;
           var mode = typeof o.qtyOverride === 'number' ? o.qtyOverride : buyQty;
           var plan = getBuyPlan(state.gold, getWallRankFirstCost(curRank), CONFIG.ranking.wallCostGrowth, mode);
           if (!plan.affordable || plan.qty < 1 || state.gold < plan.cost) return;
           var prevMax = getWallSpec().maxHp;
-          state.gold = Math.max(0, state.gold - plan.cost);
-          state.wallRank = Math.min(CONFIG.ranking.maxRank, curRank + plan.qty);
+          var clampedQty = Math.min(plan.qty, CONFIG.ranking.maxRank - curRank);
+          if (clampedQty < 1) return;
+          var spendCost = clampedQty === plan.qty
+            ? plan.cost
+            : getRankCost(getWallRankFirstCost(curRank), CONFIG.ranking.wallCostGrowth, clampedQty);
+          if (!Number.isFinite(spendCost) || state.gold < spendCost) return;
+          state.gold = Math.max(0, state.gold - spendCost);
+          state.wallRank = curRank + clampedQty;
           state.wallLevel = Math.max(state.wallLevel, getWallVisualLevel(state.wallRank));
-          incStat('wallUpgrades', plan.qty);
+          incStat('wallUpgrades', clampedQty);
           var nextMax = getWallSpec().maxHp;
           state.wallHp = Math.min(nextMax, state.wallHp + Math.max(0, nextMax - prevMax));
           if (o.silent) {
@@ -27053,16 +27095,23 @@
           var typeSpec = CONFIG.towerTypes[tower.type];
           if (!typeSpec) return;
           var curRank = Math.max(1, Math.floor(tower.rank || 1));
+          if (curRank >= CONFIG.ranking.maxRank) return;
           var mode = typeof o.qtyOverride === 'number' ? o.qtyOverride : buyQty;
           var plan = getBuyPlan(state.gold, getTowerRankFirstCost(tower.type, curRank), CONFIG.ranking.costGrowth, mode);
           if (!plan.affordable || plan.qty < 1 || state.gold < plan.cost) return;
-          state.gold = Math.max(0, state.gold - plan.cost);
-          tower.rank = Math.min(CONFIG.ranking.maxRank, curRank + plan.qty);
+          var clampedQty = Math.min(plan.qty, CONFIG.ranking.maxRank - curRank);
+          if (clampedQty < 1) return;
+          var spendCost = clampedQty === plan.qty
+            ? plan.cost
+            : getRankCost(getTowerRankFirstCost(tower.type, curRank), CONFIG.ranking.costGrowth, clampedQty);
+          if (!Number.isFinite(spendCost) || state.gold < spendCost) return;
+          state.gold = Math.max(0, state.gold - spendCost);
+          tower.rank = curRank + clampedQty;
           tower.level = Math.max(tower.level || 1, getRankVisualLevel(tower.rank));
           if (tower.rank >= 25 && typeSpec.branches && !tower.branch) {
             tower.branch = 'a';
           }
-          tower.investedGold = Math.min(CONFIG.ranking.maxStatClamp, (tower.investedGold || 0) + plan.cost);
+          tower.investedGold = Math.min(CONFIG.ranking.maxStatClamp, (tower.investedGold || 0) + spendCost);
           if (o.silent) {
             spawnParticles(slot.x, slot.y - 14, '#ffe89a', 4, 'spark', 0.5);
           } else {
