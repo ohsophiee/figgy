@@ -42,15 +42,16 @@ var BADGER_BARISTA_SPRITES = {
   projectile: {}
 };
 var QUILL_MARKSMAN_SPRITES = {
-  idle: {},
-  attack: {},
-  projectile: {}
+  sheet: null,
+  quills: null
 };
 var _boundsScratchCanvas = null;
 var _enemyTintCanvas = null;
 var _enemyTintCtx = null;
 var _badgerOutlinedCache = Object.create(null);
 var _badgerThumbCache = Object.create(null);
+var _porcupineOutlinedCache = Object.create(null);
+var _porcupineThumbCache = Object.create(null);
 
 function computeSpriteBounds(img, frameCount) {
   var frames = Math.max(1, Math.floor(frameCount || 1));
@@ -100,11 +101,76 @@ function computeSpriteBounds(img, frameCount) {
   }
 }
 
+function computeGridSpriteBounds(img, cols, rows) {
+  var cCount = Math.max(1, Math.floor(cols || 1));
+  var rCount = Math.max(1, Math.floor(rows || 1));
+  var cw = Math.max(1, Math.floor(img.naturalWidth / cCount));
+  var ch = Math.max(1, Math.floor(img.naturalHeight / rCount));
+  var grid = [];
+  for (var r = 0; r < rCount; r++) {
+    var rowArr = [];
+    for (var c = 0; c < cCount; c++) {
+      var fallback = { x: 0, y: 0, w: cw, h: ch };
+      try {
+        if (!_boundsScratchCanvas) _boundsScratchCanvas = document.createElement('canvas');
+        var maxDim = 128;
+        var sw = cw;
+        var sh = ch;
+        if (sw > maxDim || sh > maxDim) {
+          var ds = Math.min(maxDim / sw, maxDim / sh);
+          sw = Math.max(1, Math.round(sw * ds));
+          sh = Math.max(1, Math.round(sh * ds));
+        }
+        _boundsScratchCanvas.width = sw;
+        _boundsScratchCanvas.height = sh;
+        var sctx = _boundsScratchCanvas.getContext('2d', { willReadFrequently: true });
+        if (!sctx) {
+          rowArr.push(fallback);
+          continue;
+        }
+        sctx.imageSmoothingEnabled = false;
+        sctx.clearRect(0, 0, sw, sh);
+        sctx.drawImage(img, c * cw, r * ch, cw, ch, 0, 0, sw, sh);
+        var data = sctx.getImageData(0, 0, sw, sh).data;
+        var minX = sw, minY = sh, maxX = -1, maxY = -1;
+        for (var py = 0; py < sh; py++) {
+          var rowOff = py * sw * 4;
+          for (var px = 0; px < sw; px++) {
+            if (data[rowOff + px * 4 + 3] > 10) {
+              if (px < minX) minX = px;
+              if (px > maxX) maxX = px;
+              if (py < minY) minY = py;
+              if (py > maxY) maxY = py;
+            }
+          }
+        }
+        if (maxX < minX || maxY < minY) {
+          rowArr.push(fallback);
+        } else {
+          var sx = cw / sw;
+          var sy = ch / sh;
+          var bx = Math.max(0, Math.floor(minX * sx));
+          var by = Math.max(0, Math.floor(minY * sy));
+          var bx2 = Math.min(cw, Math.ceil((maxX + 1) * sx));
+          var by2 = Math.min(ch, Math.ceil((maxY + 1) * sy));
+          rowArr.push({ x: bx, y: by, w: Math.max(1, bx2 - bx), h: Math.max(1, by2 - by) });
+        }
+      } catch (_err) {
+        rowArr.push(fallback);
+      }
+    }
+    grid.push(rowArr);
+  }
+  return grid;
+}
+
 var spriteRefreshScheduled = false;
 function refreshAfterSpriteLoad() {
   if (typeof _talentIconCache !== 'undefined') _talentIconCache = Object.create(null);
   _badgerOutlinedCache = Object.create(null);
   _badgerThumbCache = Object.create(null);
+  _porcupineOutlinedCache = Object.create(null);
+  _porcupineThumbCache = Object.create(null);
   if (spriteRefreshScheduled) return;
   spriteRefreshScheduled = true;
   window.requestAnimationFrame(function () {
@@ -116,9 +182,10 @@ function refreshAfterSpriteLoad() {
   });
 }
 
-function loadSpriteEntry(src, frameCount) {
+function loadSpriteEntry(src, frameCount, rowCount) {
   var frames = Math.max(1, Math.floor(frameCount || 1));
-  var entry = { img: null, loaded: false, failed: false, bounds: null, frameCount: frames };
+  var rows = Math.max(1, Math.floor(rowCount || 1));
+  var entry = { img: null, loaded: false, failed: false, bounds: null, gridBounds: null, frameCount: frames, rowCount: rows };
   try {
     var img = new Image();
     img.decoding = 'async';
@@ -126,7 +193,12 @@ function loadSpriteEntry(src, frameCount) {
       entry.loaded = img.complete && img.naturalWidth > 0;
       entry.failed = !entry.loaded;
       if (entry.loaded) {
-        entry.bounds = computeSpriteBounds(img, entry.frameCount);
+        if (entry.rowCount > 1) {
+          entry.gridBounds = computeGridSpriteBounds(img, entry.frameCount, entry.rowCount);
+          entry.bounds = entry.gridBounds[0][0];
+        } else {
+          entry.bounds = computeSpriteBounds(img, entry.frameCount);
+        }
         refreshAfterSpriteLoad();
       }
     };
@@ -138,7 +210,12 @@ function loadSpriteEntry(src, frameCount) {
     entry.img = img;
     if (img.complete && img.naturalWidth > 0) {
       entry.loaded = true;
-      entry.bounds = computeSpriteBounds(img, entry.frameCount);
+      if (entry.rowCount > 1) {
+        entry.gridBounds = computeGridSpriteBounds(img, entry.frameCount, entry.rowCount);
+        entry.bounds = entry.gridBounds[0][0];
+      } else {
+        entry.bounds = computeSpriteBounds(img, entry.frameCount);
+      }
     }
   } catch (_err) {
     entry.loaded = false;
@@ -151,6 +228,19 @@ function initTowerSprites() {
   Object.keys(TOWER_SPRITE_SOURCES).forEach(function (type) {
     TOWER_SPRITES[type] = {};
     var levels = TOWER_SPRITE_SOURCES[type];
+    if (type === 'ballista') {
+      // Share a single loaded 4x4 porcupine-all-tiers.png sheet across all 4 tiers so the PNG is fetched once
+      var qmSheetEntry = loadSpriteEntry(
+        levels[1] || './assets/towers/porcupine/porcupine-all-tiers.png',
+        QUILL_MARKSMAN_SPRITE_META.cols,
+        QUILL_MARKSMAN_SPRITE_META.rows
+      );
+      QUILL_MARKSMAN_SPRITES.sheet = qmSheetEntry;
+      Object.keys(levels).forEach(function (lvlKey) {
+        TOWER_SPRITES[type][lvlKey] = qmSheetEntry;
+      });
+      return;
+    }
     var stripFrames = type === 'alchemist' ? BADGER_BARISTA_SPRITE_META.idleFrames : 1;
     Object.keys(levels).forEach(function (lvlKey) {
       TOWER_SPRITES[type][lvlKey] = loadSpriteEntry(levels[lvlKey], stripFrames);
@@ -215,21 +305,32 @@ function initTowerSprites() {
       BADGER_BARISTA_SPRITE_META.projectileFrames
     );
   }
-  QUILL_MARKSMAN_SPRITES.idle = {};
-  QUILL_MARKSMAN_SPRITES.attack = {};
-  QUILL_MARKSMAN_SPRITES.projectile = {};
-  for (var qmLvl = 1; qmLvl <= 4; qmLvl++) {
-    QUILL_MARKSMAN_SPRITES.idle[qmLvl] = loadSpriteEntry('./assets/towers/porcupine/porcupine_sniper_lv' + qmLvl + '_idle_4f.png');
-    QUILL_MARKSMAN_SPRITES.attack[qmLvl] = loadSpriteEntry('./assets/towers/porcupine/porcupine_sniper_lv' + qmLvl + '_attack_2f.png');
-    QUILL_MARKSMAN_SPRITES.projectile[qmLvl] = loadSpriteEntry('./assets/towers/porcupine/porcupine_sniper_lv' + qmLvl + '_quill_4f.png');
+  if (!QUILL_MARKSMAN_SPRITES.sheet) {
+    QUILL_MARKSMAN_SPRITES.sheet = loadSpriteEntry(
+      './assets/towers/porcupine/porcupine-all-tiers.png',
+      QUILL_MARKSMAN_SPRITE_META.cols,
+      QUILL_MARKSMAN_SPRITE_META.rows
+    );
   }
+  QUILL_MARKSMAN_SPRITES.quills = loadSpriteEntry(
+    './assets/towers/porcupine/quills-all-tiers.png',
+    QUILL_MARKSMAN_SPRITE_META.projectileCols,
+    QUILL_MARKSMAN_SPRITE_META.projectileRows
+  );
 }
 
 function isSpriteEntryReady(entry) {
   if (!entry || entry.failed || !entry.img) return false;
   if (entry.img.complete && entry.img.naturalWidth > 0) {
     entry.loaded = true;
-    if (!entry.bounds) entry.bounds = computeSpriteBounds(entry.img, entry.frameCount);
+    if (entry.rowCount > 1) {
+      if (!entry.gridBounds) {
+        entry.gridBounds = computeGridSpriteBounds(entry.img, entry.frameCount, entry.rowCount);
+        entry.bounds = entry.gridBounds[0][0];
+      }
+    } else if (!entry.bounds) {
+      entry.bounds = computeSpriteBounds(entry.img, entry.frameCount);
+    }
     return true;
   }
   return false;
@@ -282,11 +383,10 @@ function getLoadedBadgerBaristaSpriteEntry(category, level) {
   return isSpriteEntryReady(entry) ? entry : null;
 }
 
-function getLoadedQuillMarksmanSpriteEntry(category, level) {
-  var byCat = QUILL_MARKSMAN_SPRITES[category];
-  if (!byCat) return null;
-  var lvl = Math.min(4, Math.max(1, Math.floor(level || 1)));
-  var entry = byCat[lvl];
+function getLoadedQuillMarksmanSpriteEntry(category) {
+  var entry = (category === 'projectile' || category === 'quills')
+    ? QUILL_MARKSMAN_SPRITES.quills
+    : QUILL_MARKSMAN_SPRITES.sheet;
   return isSpriteEntryReady(entry) ? entry : null;
 }
 
@@ -403,6 +503,55 @@ function drawBadgerOutlinedFitted(ctx, entry, tier, boxX, boxY, boxW, boxH) {
   var dy = boxY + Math.floor((boxH - baked.height) / 2);
   ctx.imageSmoothingEnabled = false;
   ctx.drawImage(baked, dx, dy);
+  return true;
+}
+
+function getPorcupineOutlinedFrameCanvas(entry, tier, colIdx, targetSize) {
+  if (!entry || !entry.img || !entry.loaded) return null;
+  var cols = Math.max(1, Math.floor(entry.frameCount || QUILL_MARKSMAN_SPRITE_META.cols || 4));
+  var rows = Math.max(1, Math.floor(entry.rowCount || QUILL_MARKSMAN_SPRITE_META.rows || 4));
+  var row = Math.max(0, Math.min(rows - 1, Math.floor(tier || 1) - 1));
+  var col = Math.max(0, Math.min(cols - 1, Math.floor(colIdx || 0)));
+  var size = Math.max(1, Math.round(targetSize));
+  var key = row + ':' + col + ':' + size;
+  if (_porcupineOutlinedCache[key]) return _porcupineOutlinedCache[key];
+  var fw = Math.max(1, Math.floor(entry.img.naturalWidth / cols));
+  var fh = Math.max(1, Math.floor(entry.img.naturalHeight / rows));
+  var baked = bakeCrispOutlinedCanvas(entry.img, col * fw, row * fh, fw, fh, size, size);
+  if (baked) _porcupineOutlinedCache[key] = baked;
+  return baked;
+}
+
+function drawPorcupineOutlinedFitted(ctx, entry, tier, boxX, boxY, boxW, boxH) {
+  if (!entry || !entry.img || !entry.loaded) return false;
+  var cols = Math.max(1, Math.floor(entry.frameCount || QUILL_MARKSMAN_SPRITE_META.cols || 4));
+  var rows = Math.max(1, Math.floor(entry.rowCount || QUILL_MARKSMAN_SPRITE_META.rows || 4));
+  var row = Math.max(0, Math.min(rows - 1, Math.floor(tier || 1) - 1));
+  var fw = Math.max(1, Math.floor(entry.img.naturalWidth / cols));
+  var fh = Math.max(1, Math.floor(entry.img.naturalHeight / rows));
+  var b = (entry.gridBounds && entry.gridBounds[row] && entry.gridBounds[row][0]) || { x: 0, y: 0, w: fw, h: fh };
+  if (b.w <= 0 || b.h <= 0) return false;
+  var innerW = Math.max(1, boxW - 2);
+  var innerH = Math.max(1, boxH - 2);
+  var scale = Math.min(innerW / b.w, innerH / b.h);
+  var dw = Math.max(1, Math.round(b.w * scale));
+  var dh = Math.max(1, Math.round(b.h * scale));
+  var key = row + ':' + dw + 'x' + dh;
+  var baked = _porcupineThumbCache[key];
+  if (!baked) {
+    baked = bakeCrispOutlinedCanvas(entry.img, b.x, row * fh + b.y, b.w, b.h, dw, dh);
+    if (baked) _porcupineThumbCache[key] = baked;
+  }
+  ctx.imageSmoothingEnabled = false;
+  if (baked) {
+    var dx = boxX + Math.floor((boxW - baked.width) / 2);
+    var dy = boxY + Math.floor((boxH - baked.height) / 2);
+    ctx.drawImage(baked, dx, dy);
+    return true;
+  }
+  var fdx = boxX + Math.floor((boxW - dw) / 2);
+  var fdy = boxY + Math.floor((boxH - dh) / 2);
+  ctx.drawImage(entry.img, b.x, row * fh + b.y, b.w, b.h, fdx, fdy, dw, dh);
   return true;
 }
 
@@ -4057,53 +4206,37 @@ function drawTowerSlot(c, slotIdx) {
       }
       c.restore();
     }
-  } else if (tower.type === 'ballista' && (towerSprite || getLoadedQuillMarksmanSpriteEntry('idle', getRankVisualLevel(tower.rank || 1)) || getLoadedQuillMarksmanSpriteEntry('attack', getRankVisualLevel(tower.rank || 1)))) {
-    // Grounded Quill Marksman: baked-in outlines (no double-outline), zero vertical bounce or recoil hop, flush to BUF_GY
+  } else if (tower.type === 'ballista' && (towerSprite || getLoadedQuillMarksmanSpriteEntry('sheet'))) {
+    // Grounded Quill Marksman: single 4x4 porcupine-all-tiers.png (rows=tiers 1..4, cols=idle 0..3), cached 1px #14161f 4-neighbor outline, zero bounce/hop, flush to BUF_GY
     var qmLvl = Math.min(4, Math.max(1, getRankVisualLevel(tower.rank || 1)));
+    var qmRow = Math.max(0, Math.min(3, qmLvl - 1));
     var qmSilenced = (tower.silenceTimer || 0) > 0;
-    var qmPaused = isSimPaused();
-    var qmAttackEntry = getLoadedQuillMarksmanSpriteEntry('attack', qmLvl);
-    var qmIdleEntry = getLoadedQuillMarksmanSpriteEntry('idle', qmLvl);
-    var qmStaticEntry = getLoadedTowerSpriteEntry('ballista', qmLvl) || towerSpriteEntry;
-    var qmDrawEntry = null;
-    var qmFrameCount = 1;
-    var qmFrameIdx = 0;
-
-    if (!qmSilenced && !qmPaused && tower.recoil > 0.15 && qmAttackEntry && qmAttackEntry.img) {
-      qmDrawEntry = qmAttackEntry;
-      qmFrameCount = QUILL_MARKSMAN_SPRITE_META.attackFrames;
-      // Frame 1 = firing/muzzle-flash pose, Frame 0 = aiming/resting pose
-      qmFrameIdx = tower.recoil > 0.40 ? 1 : 0;
-    } else if (!qmSilenced && !qmPaused && qmIdleEntry && qmIdleEntry.img) {
-      qmDrawEntry = qmIdleEntry;
-      qmFrameCount = QUILL_MARKSMAN_SPRITE_META.idleFrames;
-      qmFrameIdx = Math.floor(anim.time * 4.0 + slotIdx * 1.7) % qmFrameCount;
-    } else if (qmStaticEntry && qmStaticEntry.img) {
-      qmDrawEntry = qmStaticEntry;
-      qmFrameCount = 1;
-      qmFrameIdx = 0;
-    } else if (qmIdleEntry && qmIdleEntry.img) {
-      qmDrawEntry = qmIdleEntry;
-      qmFrameCount = QUILL_MARKSMAN_SPRITE_META.idleFrames;
-      qmFrameIdx = 0;
-    } else if (qmAttackEntry && qmAttackEntry.img) {
-      qmDrawEntry = qmAttackEntry;
-      qmFrameCount = QUILL_MARKSMAN_SPRITE_META.attackFrames;
-      qmFrameIdx = 0;
-    }
+    var qmPaused = isSimPaused() || document.hidden;
+    var qmDrawEntry = getLoadedQuillMarksmanSpriteEntry('sheet') || getLoadedTowerSpriteEntry('ballista', qmLvl) || towerSpriteEntry;
+    var qmCols = QUILL_MARKSMAN_SPRITE_META.cols || 4;
+    var qmRows = QUILL_MARKSMAN_SPRITE_META.rows || 4;
+    var qmCol = (!qmSilenced && !qmPaused)
+      ? (Math.floor(anim.time * 4.0 + slotIdx * 1.7) % qmCols)
+      : 0;
 
     if (qmDrawEntry && qmDrawEntry.img) {
-      var qmfW = Math.max(1, Math.floor(qmDrawEntry.img.naturalWidth / qmFrameCount));
-      var qmfH = Math.max(1, qmDrawEntry.img.naturalHeight);
+      var qmfW = Math.max(1, Math.floor(qmDrawEntry.img.naturalWidth / qmCols));
+      var qmfH = Math.max(1, Math.floor(qmDrawEntry.img.naturalHeight / qmRows));
       var qmSize = slot.zone === 'wall' ? 22 : 30;
-      var qmBounds = qmDrawEntry.bounds || { x: 0, y: 0, w: qmfW, h: qmfH };
+      var qmBounds = (qmDrawEntry.gridBounds && qmDrawEntry.gridBounds[qmRow] && qmDrawEntry.gridBounds[qmRow][0])
+        || qmDrawEntry.bounds || { x: 0, y: 0, w: qmfW, h: qmfH };
       var qmBottomRatio = Math.min(1, Math.max(0.5, (qmBounds.y + qmBounds.h) / qmfH));
       var qmBottomPx = Math.round(qmSize * qmBottomRatio);
       var qmdx = Math.round(sx - qmSize * 0.5);
       var qmdy = Math.round(sy - (slot.zone === 'wall' ? 1 : 0) - qmBottomPx) + 1;
+      var qmOutlined = getPorcupineOutlinedFrameCanvas(qmDrawEntry, qmLvl, qmCol, qmSize);
       c.save();
       c.imageSmoothingEnabled = false;
-      c.drawImage(qmDrawEntry.img, qmFrameIdx * qmfW, 0, qmfW, qmfH, qmdx, qmdy, qmSize, qmSize);
+      if (qmOutlined) {
+        c.drawImage(qmOutlined, qmdx - 1, qmdy - 1);
+      } else {
+        c.drawImage(qmDrawEntry.img, qmCol * qmfW, qmRow * qmfH, qmfW, qmfH, qmdx, qmdy, qmSize, qmSize);
+      }
       c.restore();
     }
   } else if (towerSprite) {
@@ -5438,7 +5571,7 @@ function render() {
       }
     } else if (proj.style === 'bolt' || proj.style === 'spear') {
       var qmProjLvl = Math.min(4, Math.max(1, Math.floor(proj.towerLvl || 1)));
-      var qmProjEntry = proj.style === 'bolt' ? getLoadedQuillMarksmanSpriteEntry('projectile', qmProjLvl) : null;
+      var qmProjEntry = proj.style === 'bolt' ? getLoadedQuillMarksmanSpriteEntry('projectile') : null;
       if (proj.isMiniQuill && proj.style === 'bolt') {
         // Crowned Executioner: spinning radial mini-quill
         var mqf = Math.floor(anim.time * 24 + px) % 2;
@@ -5474,13 +5607,23 @@ function render() {
           pxRect(pxCtx, px + 2, py + 2, 2, 2, PAL.ironDark);
         }
       } else if (qmProjEntry && qmProjEntry.img) {
-        var qpw = Math.max(1, Math.floor(qmProjEntry.img.naturalWidth / QUILL_MARKSMAN_SPRITE_META.projectileFrames));
-        var qph = Math.max(1, qmProjEntry.img.naturalHeight);
+        var qpCols = QUILL_MARKSMAN_SPRITE_META.projectileCols || 4;
+        var qpRows = QUILL_MARKSMAN_SPRITE_META.projectileRows || 4;
+        var qpRow = Math.max(0, Math.min(qpRows - 1, qmProjLvl - 1));
+        var qpw = Math.max(1, Math.floor(qmProjEntry.img.naturalWidth / qpCols));
+        var qph = Math.max(1, Math.floor(qmProjEntry.img.naturalHeight / qpRows));
         var qpElapsed = Math.max(0, 2.2 - (proj.life || 0));
-        // 4-frame quill progression: 0=launch, 1=accelerating, 2=cruising piercing streak, 3=pre-impact burst
-        var qpFrame = qpElapsed < 0.04 ? 0 : (qpElapsed < 0.10 ? 1 : (proj.life < 0.10 ? 3 : 2));
-        var qpSize = 13;
-        var qpHalf = Math.floor(qpSize * 0.5);
+        // Cycle flight frames 0..2 from row (lvl - 1) of quills-all-tiers.png (col 3 reserved for impact bursts)
+        var qpFlightCount = QUILL_MARKSMAN_SPRITE_META.projectileFlightFrames || 3;
+        var qpFrame = Math.floor(qpElapsed * 15) % qpFlightCount;
+        var qb = (qmProjEntry.gridBounds && qmProjEntry.gridBounds[qpRow] && qmProjEntry.gridBounds[qpRow][qpFrame])
+          || { x: 0, y: 0, w: qpw, h: qph };
+        var qpTargetMax = qpFrame === 0 ? 10 : 14;
+        var qpScale = Math.min(qpTargetMax / Math.max(1, qb.w), qpTargetMax / Math.max(1, qb.h));
+        var qpDw = Math.max(4, Math.round(qb.w * qpScale));
+        var qpDh = Math.max(3, Math.round(qb.h * qpScale));
+        var qpHalfW = Math.floor(qpDw * 0.5);
+        var qpHalfH = Math.floor(qpDh * 0.5);
         var qpxi = Math.round(px);
         var qpyi = Math.round(py);
         // Progressive heat-color/trail brightening per pierce for Combo Kebabs (silver -> gold -> fiery orange-white)
@@ -5491,12 +5634,14 @@ function render() {
         pxRect(pxCtx, Math.round(qpxi - ux * 9), Math.round(qpyi - uy * 9), pHeat >= 1 ? 2 : 1, 1, trailC2);
         pxCtx.save();
         pxCtx.imageSmoothingEnabled = false;
+        var qSrcX = qpFrame * qpw + qb.x;
+        var qSrcY = qpRow * qph + qb.y;
         if (proj.vx < 0) {
           pxCtx.translate(qpxi, qpyi);
           pxCtx.scale(-1, 1);
-          pxCtx.drawImage(qmProjEntry.img, qpFrame * qpw, 0, qpw, qph, -qpHalf, -qpHalf, qpSize, qpSize);
+          pxCtx.drawImage(qmProjEntry.img, qSrcX, qSrcY, qb.w, qb.h, -qpHalfW, -qpHalfH, qpDw, qpDh);
         } else {
-          pxCtx.drawImage(qmProjEntry.img, qpFrame * qpw, 0, qpw, qph, qpxi - qpHalf, qpyi - qpHalf, qpSize, qpSize);
+          pxCtx.drawImage(qmProjEntry.img, qSrcX, qSrcY, qb.w, qb.h, qpxi - qpHalfW, qpyi - qpHalfH, qpDw, qpDh);
         }
         pxCtx.restore();
         // Barbed Bleed Quills: crimson-barbed tip accent
@@ -6396,6 +6541,26 @@ function render() {
         pxRect(ctx, bcx - Math.floor(bcr * 0.7), bcy - 6, Math.floor(bcr * 1.4), 5, '#78350f');
         pxRect(ctx, bcx - 3, bcy - 3, 2, 2, '#bef264');
         pxRect(ctx, bcx + 2, bcy - 5, 2, 2, '#a3e635');
+      } else if (fx.kind === 'quill-impact') {
+        var qiEntry = getLoadedQuillMarksmanSpriteEntry('projectile');
+        if (qiEntry && qiEntry.img) {
+          var qiCols = QUILL_MARKSMAN_SPRITE_META.projectileCols || 4;
+          var qiRows = QUILL_MARKSMAN_SPRITE_META.projectileRows || 4;
+          var qiRow = Math.max(0, Math.min(qiRows - 1, Math.floor(fx.tier || 1) - 1));
+          var qiCol = QUILL_MARKSMAN_SPRITE_META.projectileImpactFrame || 3;
+          var qiFw = Math.max(1, Math.floor(qiEntry.img.naturalWidth / qiCols));
+          var qiFh = Math.max(1, Math.floor(qiEntry.img.naturalHeight / qiRows));
+          var qib = (qiEntry.gridBounds && qiEntry.gridBounds[qiRow] && qiEntry.gridBounds[qiRow][qiCol])
+            || { x: 0, y: 0, w: qiFw, h: qiFh };
+          var qiTarget = 14;
+          var qiScale = Math.min(qiTarget / Math.max(1, qib.w), qiTarget / Math.max(1, qib.h));
+          var qiDw = Math.max(4, Math.round(qib.w * qiScale));
+          var qiDh = Math.max(4, Math.round(qib.h * qiScale));
+          var qiX = Math.round(wxToPx(fx.x) - qiDw * 0.5);
+          var qiY = Math.round(wyToPx(fx.y) - qiDh * 0.5);
+          ctx.imageSmoothingEnabled = false;
+          ctx.drawImage(qiEntry.img, qiCol * qiFw + qib.x, qiRow * qiFh + qib.y, qib.w, qib.h, qiX, qiY, qiDw, qiDh);
+        }
       } else if (fx.kind === 'iceSplash') {
         var isx = Math.round(wxToPx(fx.x));
         var isy = Math.round(wyToPx(fx.y)) - Math.round(fxProg * 6);

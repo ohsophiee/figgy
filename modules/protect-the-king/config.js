@@ -2892,10 +2892,10 @@
       4: './assets/towers/songbird_perch/idle/songbird_perch_lv4.png'
     },
     ballista: {
-      1: './assets/towers/porcupine/porcupine_sniper_lv1.png',
-      2: './assets/towers/porcupine/porcupine_sniper_lv2.png',
-      3: './assets/towers/porcupine/porcupine_sniper_lv3.png',
-      4: './assets/towers/porcupine/porcupine_sniper_lv4.png'
+      1: './assets/towers/porcupine/porcupine-all-tiers.png',
+      2: './assets/towers/porcupine/porcupine-all-tiers.png',
+      3: './assets/towers/porcupine/porcupine-all-tiers.png',
+      4: './assets/towers/porcupine/porcupine-all-tiers.png'
     },
     frost: {
       1: './assets/towers/seal_sentry/snow_seal_lv1.png',
@@ -2975,9 +2975,13 @@
     projectileFrames: 4
   };
   var QUILL_MARKSMAN_SPRITE_META = {
+    cols: 4,
+    rows: 4,
     idleFrames: 4,
-    attackFrames: 2,
-    projectileFrames: 4
+    projectileCols: 4,
+    projectileRows: 4,
+    projectileFlightFrames: 3,
+    projectileImpactFrame: 3
   };
 
   var LEGACY_KING_TALENTS_META = {

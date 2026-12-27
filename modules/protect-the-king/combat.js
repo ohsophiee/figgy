@@ -9151,6 +9151,16 @@ function stepSim(dt) {
             if (proj.style === 'bolt' && proj.piercedCount >= 1 && proj.perPierceBonus > 0 && floatTexts.length < 22) {
               addFloatText(hitX, hitY - 14, 'KEBAB!', '#fde047', false);
             }
+            if (proj.style === 'bolt' && !proj.mutated50 && !proj.isMiniQuill && !proj.isRailQuill) {
+              pushTalentFx({
+                kind: 'quill-impact',
+                x: hitX,
+                y: hitY,
+                tier: proj.towerLvl || 1,
+                life: 0.16,
+                maxLife: 0.16
+              });
+            }
             if (proj.markRefresh && cand) {
               cand.markedTimer = Math.max(cand.markedTimer || 0, 4.0);
             }
