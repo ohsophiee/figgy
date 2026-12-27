@@ -9840,6 +9840,16 @@
           playTone(659, 988, 0.14, 'triangle', 0.042);
         }
 
+        function removeEnemy(enemy) {
+          if (!enemy) return false;
+          var idx = state.enemies.indexOf(enemy);
+          if (idx !== -1) {
+            state.enemies.splice(idx, 1);
+            return true;
+          }
+          return false;
+        }
+
         function damageEnemy(enemy, rawDmg, color, style, source, opts) {
           var o = opts || {};
           var spec = CONFIG.enemies[enemy.type] || CONFIG.enemies.footman;
@@ -10857,7 +10867,10 @@
               addFloatText(bx, CONFIG.world.groundY - 34, popLabel, popCol, isAug || otSettingTen);
               var hitHeavyOrBoss = false;
               for (var obi = state.enemies.length - 1; obi >= 0; obi--) {
+                if (obi >= state.enemies.length) obi = state.enemies.length - 1;
+                if (obi < 0) break;
                 var oen = state.enemies[obi];
+                if (!oen || oen.hp <= 0) continue;
                 if (!orbitalExistingIds[oen.id]) continue;
                 if (Math.abs(oen.x - bx) <= bRad) {
                   if (otSolarCrumb && (isHeavyEnemy(oen) || isBossEnemy(oen))) hitHeavyOrBoss = true;
@@ -10878,7 +10891,7 @@
                     jamVuln: otJamDrip ? 0.25 : 0
                   };
                   if (damageEnemy(oen, bDmg * (oen === target ? 1 : 0.82), '#fbbf24', 'orbital-toast', 'main', oHitOpts)) {
-                    state.enemies.splice(obi, 1);
+                    removeEnemy(oen);
                   }
                 }
               }
@@ -10895,7 +10908,7 @@
                   var bestPrismDist = 115;
                   for (var pti = 0; pti < state.enemies.length; pti++) {
                     var pCand = state.enemies[pti];
-                    if (prismVisited[pCand.id]) continue;
+                    if (!pCand || pCand.hp <= 0 || prismVisited[pCand.id]) continue;
                     var pd = Math.abs(pCand.x - prismOriginX);
                     if (pd > 4 && pd < bestPrismDist) {
                       bestPrismDist = pd;
@@ -10923,7 +10936,7 @@
                     jamDur: otJamDrip ? 3.5 : 0,
                     jamVuln: otJamDrip ? 0.25 : 0
                   })) {
-                    state.enemies.splice(bestPrismIdx, 1);
+                    removeEnemy(pMob);
                   }
                 }
                 if (prismChained > 0 && floatTexts.length < 22) {
@@ -11009,11 +11022,14 @@
               if (prestigeFx.toastBeams.length >= 6) prestigeFx.toastBeams.shift();
               prestigeFx.toastBeams.push({ x: echoBeamX, radius: echoBeamRad, life: 0.30, maxLife: 0.30, isEcho: true });
               for (var ebi = state.enemies.length - 1; ebi >= 0; ebi--) {
+                if (ebi >= state.enemies.length) ebi = state.enemies.length - 1;
+                if (ebi < 0) break;
                 var eben = state.enemies[ebi];
+                if (!eben || eben.hp <= 0) continue;
                 if (!orbitalExistingIds[eben.id]) continue;
                 if (Math.abs(eben.x - echoBeamX) <= echoBeamRad) {
                   if (damageEnemy(eben, echoBeamDmg, '#fde047', 'orbital-toast', 'main', { isDiamond: hasDiamond })) {
-                    state.enemies.splice(ebi, 1);
+                    removeEnemy(eben);
                   }
                 }
               }
@@ -11835,7 +11851,10 @@
             addShake(2.6);
             var gysDmg = Math.min(CONFIG.ranking.maxStatClamp, Math.max(1, cleanNum(baseDmg * 0.90)));
             for (var gyi = state.enemies.length - 1; gyi >= 0; gyi--) {
+              if (gyi >= state.enemies.length) gyi = state.enemies.length - 1;
+              if (gyi < 0) break;
               var gyen = state.enemies[gyi];
+              if (!gyen || gyen.hp <= 0) continue;
               if (Math.abs(gyen.x - gysX) <= 58) {
                 var gysOpts = {
                   stunDur: 0.90,
@@ -11846,7 +11865,7 @@
                 };
                 if (!isBossEnemy(gyen)) gyen.hopY = 22;
                 if (damageEnemy(gyen, gysDmg, '#38bdf8', 'plunger-crossbow', 'main', gysOpts)) {
-                  state.enemies.splice(gyi, 1);
+                  removeEnemy(gyen);
                 }
               }
             }
@@ -12116,12 +12135,15 @@
           });
           var hitAny = false;
           for (var li = state.enemies.length - 1; li >= 0; li--) {
+            if (li >= state.enemies.length) li = state.enemies.length - 1;
+            if (li < 0) break;
             var len = state.enemies[li];
+            if (!len || len.hp <= 0) continue;
             if (len.x < CONFIG.world.wallFrontX - 6) continue;
             hitAny = true;
             spawnParticles(len.x, len.y - len.radius, isSuperCrit ? '#fde047' : '#38bdf8', 3, 'spark', 0.6);
             if (damageEnemy(len, beamDmg, '#38bdf8', 'arcane', 'laser', { isCrit: false, isSuperCrit: false })) {
-              state.enemies.splice(li, 1);
+              removeEnemy(len);
             }
           }
           if (hitAny) {
@@ -13046,10 +13068,13 @@
           addShake(2.6);
           sfxShoot('cannon');
           for (var i = state.enemies.length - 1; i >= 0; i--) {
+            if (i >= state.enemies.length) i = state.enemies.length - 1;
+            if (i < 0) break;
             var en = state.enemies[i];
+            if (!en || en.hp <= 0) continue;
             if (en.x <= CONFIG.world.wallFrontX + oEff.triggerDist + 10) {
               if (damageEnemy(en, oilDmg, '#bef264', 'tar', 'oil', { knockback: oEff.knockback })) {
-                state.enemies.splice(i, 1);
+                removeEnemy(en);
               }
             }
           }
@@ -13226,7 +13251,10 @@
             tPatch.life -= dt;
             if ((tPatch.blazing && tPatch.dps > 0) || tPatch.jamDrip) {
               for (var tpe = state.enemies.length - 1; tpe >= 0; tpe--) {
+                if (tpe >= state.enemies.length) tpe = state.enemies.length - 1;
+                if (tpe < 0) break;
                 var tpMob = state.enemies[tpe];
+                if (!tpMob || tpMob.hp <= 0) continue;
                 if (tpMob.flying || tpMob.burrowed) continue;
                 if (Math.abs(tpMob.x - tPatch.x) <= tPatch.radius) {
                   if (tPatch.jamDrip) {
@@ -13243,7 +13271,7 @@
                     }
                     if (tpMob.hp <= 0) {
                       awardEnemyKill(tpMob, 'main');
-                      state.enemies.splice(tpe, 1);
+                      removeEnemy(tpMob);
                     }
                   }
                 }
@@ -13263,7 +13291,10 @@
               spawnParticles(bls.x, CONFIG.world.groundY - 8, '#fde047', 1, 'spark', 0.65);
             }
             for (var ble = state.enemies.length - 1; ble >= 0; ble--) {
+              if (ble >= state.enemies.length) ble = state.enemies.length - 1;
+              if (ble < 0) break;
               var blMob = state.enemies[ble];
+              if (!blMob || blMob.hp <= 0) continue;
               if (bls.hitIds.indexOf(blMob.id) !== -1) continue;
               if (Math.abs(blMob.x - bls.x) <= 22) {
                 bls.hitIds.push(blMob.id);
@@ -13281,7 +13312,7 @@
                   burnDur: bls.otSettingTen ? 3.5 : 0
                 };
                 if (damageEnemy(blMob, bls.damage, '#fde047', 'orbital-toast', 'main', blOpts)) {
-                  state.enemies.splice(ble, 1);
+                  removeEnemy(blMob);
                 }
               }
             }
@@ -13470,7 +13501,10 @@
               cw.x += cw.vx * dt;
               cw.life -= dt;
               for (var cwei = state.enemies.length - 1; cwei >= 0; cwei--) {
+                if (cwei >= state.enemies.length) cwei = state.enemies.length - 1;
+                if (cwei < 0) break;
                 var cwen = state.enemies[cwei];
+                if (!cwen || cwen.hp <= 0) continue;
                 if (cw.hitIds.indexOf(cwen.id) !== -1) continue;
                 if (Math.abs(cwen.x - cw.x) <= cwen.radius + 14) {
                   var isDebuffed = Boolean(
@@ -13482,7 +13516,7 @@
                   if (isDebuffed) {
                     cw.hitIds.push(cwen.id);
                     if (damageEnemy(cwen, cw.damage, '#fde047', 'arrow', 'arrow', { isCombo: true })) {
-                      state.enemies.splice(cwei, 1);
+                      removeEnemy(cwen);
                     }
                   }
                 }
@@ -13516,7 +13550,10 @@
               hc.x += hc.vx * dt;
               hc.life -= dt;
               for (var hcei = state.enemies.length - 1; hcei >= 0; hcei--) {
+                if (hcei >= state.enemies.length) hcei = state.enemies.length - 1;
+                if (hcei < 0) break;
                 var hcen = state.enemies[hcei];
+                if (!hcen || hcen.hp <= 0) continue;
                 if (hc.hitIds.indexOf(hcen.id) !== -1) continue;
                 if (Math.abs(hcen.x - hc.x) <= hcen.radius + 16) {
                   var isChilledOrFrozenHc = (hcen.chillTimer || 0) > 0 || (hcen.freezeTimer || 0) > 0;
@@ -13529,7 +13566,7 @@
                       addFloatText(hcen.x, hcen.y - hcen.radius * 2 - 18, 'HIGH C!', shatCol, false);
                     }
                     if (damageEnemy(hcen, hc.damage, shatCol, 'honk-megaphone', 'main', { isCombo: true })) {
-                      state.enemies.splice(hcei, 1);
+                      removeEnemy(hcen);
                     }
                   }
                 }
@@ -13549,7 +13586,10 @@
               bp.x += bp.vx * dt;
               bp.life -= dt;
               for (var bpei = state.enemies.length - 1; bpei >= 0; bpei--) {
+                if (bpei >= state.enemies.length) bpei = state.enemies.length - 1;
+                if (bpei < 0) break;
                 var bpen = state.enemies[bpei];
+                if (!bpen || bpen.hp <= 0) continue;
                 if (bp.hitIds.indexOf(bpen.id) !== -1) continue;
                 if (Math.abs(bpen.x - bp.x) <= bpen.radius + 16) {
                   bp.hitIds.push(bpen.id);
@@ -13567,7 +13607,7 @@
                     });
                   }
                   if (damageEnemy(bpen, bp.damage, '#fbbf24', 'chaos-bell', 'main', { isCombo: true })) {
-                    state.enemies.splice(bpei, 1);
+                    removeEnemy(bpen);
                   }
                 }
               }
@@ -13594,11 +13634,14 @@
                 sc.tickTimer = 0.5;
                 var pulseDmg = Math.max(1, cleanNum(sc.dps * 0.5));
                 for (var scei = state.enemies.length - 1; scei >= 0; scei--) {
+                  if (scei >= state.enemies.length) scei = state.enemies.length - 1;
+                  if (scei < 0) break;
                   var scen = state.enemies[scei];
+                  if (!scen || scen.hp <= 0) continue;
                   if (Math.abs(scen.x - sc.x) <= sc.radius) {
                     scen.sporeSlowTimer = Math.max(scen.sporeSlowTimer || 0, 0.75);
                     if (damageEnemy(scen, pulseDmg, '#a855f7', 'mortar', 'mortar', { isCombo: true })) {
-                      state.enemies.splice(scei, 1);
+                      removeEnemy(scen);
                     }
                   }
                 }
@@ -13761,7 +13804,10 @@
               if (rt.tickTimer <= 0) {
                 rt.tickTimer = 0.22;
                 for (var rtei = state.enemies.length - 1; rtei >= 0; rtei--) {
+                  if (rtei >= state.enemies.length) rtei = state.enemies.length - 1;
+                  if (rtei < 0) break;
                   var rten = state.enemies[rtei];
+                  if (!rten || rten.hp <= 0) continue;
                   if (Math.abs(rten.x - rt.x) <= rten.radius + 26) {
                     if (!isBossEnemy(rten)) {
                       rten.x = Math.min(laneWSim + 10, rten.x + 18);
@@ -13775,7 +13821,7 @@
                       sourdoughCrackDur: rt.rrHedge ? 4.0 : 0,
                       kingShotDmg: rt.damage
                     })) {
-                      state.enemies.splice(rtei, 1);
+                      removeEnemy(rten);
                     }
                   }
                 }
@@ -13796,7 +13842,10 @@
               if (gn.tickTimer <= 0) {
                 gn.tickTimer = 0.26;
                 for (var gnei = state.enemies.length - 1; gnei >= 0; gnei--) {
+                  if (gnei >= state.enemies.length) gnei = state.enemies.length - 1;
+                  if (gnei < 0) break;
                   var gnen = state.enemies[gnei];
+                  if (!gnen || gnen.hp <= 0) continue;
                   var gndx = gn.x - gnen.x;
                   if (Math.abs(gndx) <= 72) {
                     if (!isBossEnemy(gnen)) {
@@ -13813,7 +13862,7 @@
                         sourdoughCrack: gn.ygHeavy ? 0.25 : 0,
                         sourdoughCrackDur: gn.ygHeavy ? 4.0 : 0
                       })) {
-                        state.enemies.splice(gnei, 1);
+                        removeEnemy(gnen);
                       }
                     }
                   }
@@ -13854,7 +13903,10 @@
                   }
                 }
                 for (var spe = state.enemies.length - 1; spe >= 0; spe--) {
+                  if (spe >= state.enemies.length) spe = state.enemies.length - 1;
+                  if (spe < 0) break;
                   var spMob = state.enemies[spe];
+                  if (!spMob || spMob.hp <= 0) continue;
                   if (damageEnemy(spMob, pod.damage, '#fef08a', 'orbital-toast', 'main', {
                     armorPierce: pod.otSolarCrumb ? 0.75 : 0,
                     solarCrumbCrit: Boolean(pod.otSolarCrumb),
@@ -13866,7 +13918,7 @@
                     jamVuln: pod.otJamDrip ? 0.25 : 0,
                     knockback: 18
                   })) {
-                    state.enemies.splice(spe, 1);
+                    removeEnemy(spMob);
                   }
                 }
                 combat.toasterPods.splice(tpi2, 1);
@@ -13906,7 +13958,10 @@
           var chunkyEff = getTalentEffect('chunky-gravy');
           var monsoonRootEff = getTalentEffect('ribbit-monsoon');
           for (var ei = state.enemies.length - 1; ei >= 0; ei--) {
+            if (ei >= state.enemies.length) ei = state.enemies.length - 1;
+            if (ei < 0) break;
             var en = state.enemies[ei];
+            if (!en || en.hp <= 0) continue;
             var enSpec = CONFIG.enemies[en.type] || CONFIG.enemies.footman;
             if (en.glacialQuackCd > 0) en.glacialQuackCd = Math.max(0, en.glacialQuackCd - dt);
             if (en.toastedTextCd > 0) en.toastedTextCd = Math.max(0, en.toastedTextCd - dt);
@@ -13997,7 +14052,7 @@
                   en.hp -= maxDps * (1 - (en.armor || 0)) * dt;
                   if (en.hp <= 0) {
                     awardEnemyKill(en, 'tar');
-                    state.enemies.splice(ei, 1);
+                    removeEnemy(en);
                   }
                 }
               }
@@ -14031,10 +14086,13 @@
               var dxLand = pd.x;
               var dyLand = CONFIG.world.groundY - 6;
               for (var dei = state.enemies.length - 1; dei >= 0; dei--) {
+                if (dei >= state.enemies.length) dei = state.enemies.length - 1;
+                if (dei < 0) break;
                 var den = state.enemies[dei];
+                if (!den || den.hp <= 0) continue;
                 if (Math.abs(den.x - dxLand) <= pd.splashRadius) {
                   if (damageEnemy(den, pd.damage, '#fde047', 'rubber-duck-trebuchet', 'duck-drop', { isCrit: false, isSuperCrit: false, knockback: 10 })) {
-                    state.enemies.splice(dei, 1);
+                    removeEnemy(den);
                   }
                 }
               }
@@ -14125,7 +14183,10 @@
                   }
                 }
                 for (var fbei = state.enemies.length - 1; fbei >= 0; fbei--) {
+                  if (fbei >= state.enemies.length) fbei = state.enemies.length - 1;
+                  if (fbei < 0) break;
                   var fben = state.enemies[fbei];
+                  if (!fben || fben.hp <= 0) continue;
                   if (Math.abs(fben.x - fb.x) <= fb.radius) {
                     var fbOpts = {
                       stunDur: fb.stunDur,
@@ -14134,7 +14195,7 @@
                       migraineVuln: fb.cbMigraine ? 0.25 : 0
                     };
                     if (damageEnemy(fben, fb.damage, '#fde047', 'chaos-bell', 'main', fbOpts)) {
-                      state.enemies.splice(fbei, 1);
+                      removeEnemy(fben);
                     }
                   }
                 }
@@ -14567,16 +14628,22 @@
               spawnParticles(proj.x, CONFIG.world.groundY - 3, (proj.mutated50 || hasTreasury('gold-moat')) ? '#f5c94c' : '#1d222b', 12, 'smoke', 0.65);
               spawnParticles(proj.x, CONFIG.world.groundY - 3, proj.mutated50 ? '#f97316' : (hasTreasury('gold-moat') ? '#ffe89a' : '#f59e0b'), 6, 'spark', 0.7);
               for (var ti = state.enemies.length - 1; ti >= 0; ti--) {
+                if (ti >= state.enemies.length) ti = state.enemies.length - 1;
+                if (ti < 0) break;
                 var tMob = state.enemies[ti];
+                if (!tMob || tMob.hp <= 0) continue;
                 if (!tMob.flying && !tMob.burrowed && !(tMob.moveStyle === 'hop' && (tMob.hopY || 0) > 2) && Math.abs(tMob.x - proj.x) <= ts.radius) {
-                  if (damageEnemy(tMob, proj.damage, '#f59e0b', 'tar', 'tar')) state.enemies.splice(ti, 1);
+                  if (damageEnemy(tMob, proj.damage, '#f59e0b', 'tar', 'tar')) removeEnemy(tMob);
                 }
               }
               remove = true;
             } else if (!remove && proj.style !== 'tar' && !(proj.style === 'mortar' && proj.vy < 0)) {
               var projSrc = proj.source || (proj.style === 'arrow' ? 'arrow' : (proj.style === 'boulder' ? 'trebuchet' : (proj.style === 'mortar' ? 'mortar' : 'main')));
               for (var hi = state.enemies.length - 1; hi >= 0; hi--) {
+                if (hi >= state.enemies.length) hi = state.enemies.length - 1;
+                if (hi < 0) break;
                 var cand = state.enemies[hi];
+                if (!cand || cand.hp <= 0) continue;
                 if (proj.hitIds && proj.hitIds.indexOf(cand.id) !== -1) continue;
                 var hitCenterY = cand.burrowed ? (cand.y - 4) : (cand.y - cand.radius);
                 var hitRad = cand.burrowed ? Math.max(4, cand.radius * 0.48) : cand.radius;
@@ -14683,11 +14750,14 @@
                         var shrapMax = (proj.augmented && proj.blCrust) ? 6 : (proj.blCrust ? 4 : 3);
                         var shrapHits = 0;
                         for (var shIdx = state.enemies.length - 1; shIdx >= 0 && shrapHits < shrapMax; shIdx--) {
+                          if (shIdx >= state.enemies.length) shIdx = state.enemies.length - 1;
+                          if (shIdx < 0) break;
                           var shen = state.enemies[shIdx];
+                          if (!shen || shen.hp <= 0) continue;
                           if (shen.id !== cand.id && Math.abs(shen.x - proj.x) <= proj.splashRadius + 34) {
                             spawnParticles(shen.x, shen.y - shen.radius, '#fde68a', 4, 'spark', 0.7);
                             if (damageEnemy(shen, Math.max(1, cleanNum(proj.damage * shrapRatio)), '#fde68a', 'baguette-launcher', 'main', { knockback: 4, blTruffle: Boolean(proj.blTruffle), kingShotDmg: proj.kingShotDmg || proj.damage })) {
-                              state.enemies.splice(shIdx, 1);
+                              removeEnemy(shen);
                             }
                             shrapHits += 1;
                           }
@@ -14876,7 +14946,10 @@
                     var splashHitCount = 0;
                     var splashCap = proj.maxSplashTargets > 0 ? proj.maxSplashTargets : 999;
                     for (var si = state.enemies.length - 1; si >= 0; si--) {
+                      if (si >= state.enemies.length) si = state.enemies.length - 1;
+                      if (si < 0) break;
                       var other = state.enemies[si];
+                      if (!other || other.hp <= 0) continue;
                       if (Math.abs(other.x - proj.x) <= proj.splashRadius) {
                         if (other !== cand && splashHitCount >= splashCap - 1) continue;
                         if (other !== cand) splashHitCount++;
@@ -14927,7 +15000,7 @@
                           acidMaxStacks: proj.acidMaxStacks || 0
                         };
                         if (damageEnemy(other, proj.damage * (other === cand ? 1 : 0.72), proj.color, proj.style, projSrc, hitOpts)) {
-                          state.enemies.splice(si, 1);
+                          removeEnemy(other);
                         }
                       }
                     }
@@ -15474,7 +15547,7 @@
                         }
                       }
                     }
-                    if (killed) state.enemies.splice(hi, 1);
+                    if (killed) removeEnemy(cand);
                     if (projSrc === 'main' && !proj.isEcho && (proj.isCrit || proj.isSuperCrit) && !proj.laserTriggered) {
                       proj.laserTriggered = true;
                       triggerPrestigeLaserEyes(hitDmg, proj.isSuperCrit);
@@ -15492,7 +15565,7 @@
                         var bestSpillDist = Infinity;
                         for (var spIdx = 0; spIdx < state.enemies.length; spIdx++) {
                           var spCand = state.enemies[spIdx];
-                          if (spillVisited[spCand.id]) continue;
+                          if (!spCand || spCand.hp <= 0 || spillVisited[spCand.id]) continue;
                           if (spCand.x < spillFromX - 4) continue;
                           var spDist = spCand.x - spillFromX;
                           if (spDist < bestSpillDist) {
@@ -15509,7 +15582,7 @@
                         var spKilled = damageEnemy(spTarget, spillDmg, '#ffe89a', proj.style, projSrc, spOpts);
                         spillFromX = spTarget.x;
                         if (spKilled) {
-                          state.enemies.splice(bestSpillIdx, 1);
+                          removeEnemy(spTarget);
                           if (bestSpillIdx < hi) hi -= 1;
                           spillDmg = spOpts.overkill || 0;
                         } else {
@@ -15683,7 +15756,10 @@
                   addFloatText(proj.x, CONFIG.world.groundY - 20, 'BONK!', '#e879f9', false);
                 }
                 for (var mi = state.enemies.length - 1; mi >= 0; mi--) {
+                  if (mi >= state.enemies.length) mi = state.enemies.length - 1;
+                  if (mi < 0) break;
                   var men = state.enemies[mi];
+                  if (!men || men.hp <= 0) continue;
                   if (Math.abs(men.x - proj.x) <= proj.splashRadius) {
                     if (damageEnemy(men, proj.damage, '#f59e0b', 'mortar', 'mortar', {
                       armorPierce: proj.armorPierce || 0,
@@ -15696,7 +15772,7 @@
                       sporePrimeDmg: proj.sporePrimeDmg || 0,
                       sporePrimeDur: 4.0
                     })) {
-                      state.enemies.splice(mi, 1);
+                      removeEnemy(men);
                     }
                   }
                 }
@@ -15820,10 +15896,13 @@
                     }
                   }
                   for (var di = state.enemies.length - 1; di >= 0; di--) {
+                    if (di >= state.enemies.length) di = state.enemies.length - 1;
+                    if (di < 0) break;
                     var den = state.enemies[di];
+                    if (!den || den.hp <= 0) continue;
                     if (Math.abs(den.x - proj.x) <= proj.splashRadius) {
                       if (damageEnemy(den, proj.damage * 0.85, '#fde047', 'rubber-duck-trebuchet', 'main', { knockback: proj.knockback, stripBardBuff: Boolean(proj.rdSqueaker), bathSaltsBonus: Boolean(proj.rdBathSalts), kingShotDmg: proj.kingShotDmg || proj.damage })) {
-                        state.enemies.splice(di, 1);
+                        removeEnemy(den);
                       }
                     }
                   }
@@ -15865,10 +15944,13 @@
                     });
                   }
                   for (var bgi = state.enemies.length - 1; bgi >= 0; bgi--) {
+                    if (bgi >= state.enemies.length) bgi = state.enemies.length - 1;
+                    if (bgi < 0) break;
                     var bgen = state.enemies[bgi];
+                    if (!bgen || bgen.hp <= 0) continue;
                     if (Math.abs(bgen.x - proj.x) <= proj.splashRadius) {
                       if (damageEnemy(bgen, proj.damage * 0.8, '#e5a95c', 'baguette-launcher', 'main', { knockback: proj.knockback, sourdoughCrack: proj.blHeavy ? 0.25 : 0, sourdoughCrackDur: proj.blHeavy ? 4.0 : 0, blHeavyGround: Boolean(proj.blHeavy), blTruffle: Boolean(proj.blTruffle), kingShotDmg: proj.kingShotDmg || proj.damage })) {
-                        state.enemies.splice(bgi, 1);
+                        removeEnemy(bgen);
                       }
                     }
                   }
@@ -15877,10 +15959,13 @@
                   spawnParticles(proj.x, CONFIG.world.groundY - 4, '#cfd6df', 8, 'smoke', 0.85);
                   addShake(4.2);
                   for (var bi = state.enemies.length - 1; bi >= 0; bi--) {
+                    if (bi >= state.enemies.length) bi = state.enemies.length - 1;
+                    if (bi < 0) break;
                     var ben = state.enemies[bi];
+                    if (!ben || ben.hp <= 0) continue;
                     if (Math.abs(ben.x - proj.x) <= proj.splashRadius) {
                       if (damageEnemy(ben, proj.damage * 0.85, '#f97316', 'boulder', 'trebuchet', { knockback: proj.knockback })) {
-                        state.enemies.splice(bi, 1);
+                        removeEnemy(ben);
                       }
                     }
                   }
@@ -15908,13 +15993,16 @@
               if (proj.style === 'yeet-a-goose' && proj.ygDive && proj.strongestHitId && !proj.diveTriggered) {
                 proj.diveTriggered = true;
                 for (var dbi = state.enemies.length - 1; dbi >= 0; dbi--) {
+                  if (dbi >= state.enemies.length) dbi = state.enemies.length - 1;
+                  if (dbi < 0) break;
                   var dben = state.enemies[dbi];
+                  if (!dben || dben.hp <= 0) continue;
                   if (dben.id === proj.strongestHitId) {
                     addFloatText(dben.x, dben.y - dben.radius * 2 - 14, 'CHOMP!', '#fb923c', false);
                     spawnParticles(dben.x, dben.y - dben.radius, '#f8fafc', 7, 'splinter', 0.85);
                     spawnParticles(dben.x, dben.y - dben.radius, '#f97316', 5, 'spark', 0.8);
                     if (damageEnemy(dben, Math.max(1, cleanNum(proj.damage * 0.90)), '#fb923c', 'yeet-a-goose', 'main', { isDiamond: proj.isDiamond })) {
-                      state.enemies.splice(dbi, 1);
+                      removeEnemy(dben);
                     }
                     break;
                   }
@@ -15929,7 +16017,10 @@
             var cb = prestigeFx.comboBursts.shift();
             var cbHitCount = 0;
             for (var cbi = state.enemies.length - 1; cbi >= 0; cbi--) {
+              if (cbi >= state.enemies.length) cbi = state.enemies.length - 1;
+              if (cbi < 0) break;
               var cben = state.enemies[cbi];
+              if (!cben || cben.hp <= 0) continue;
               if (Math.abs(cben.x - cb.x) <= cb.radius) {
                 if (cb.debuffedOnly && !((cben.chillTimer || 0) > 0 || (cben.freezeTimer || 0) > 0 || cben.inTar)) continue;
                 if (cb.maxTargets && cbHitCount >= cb.maxTargets) break;
@@ -15946,7 +16037,7 @@
                   chillDur: cb.chillDur || 0,
                   knockback: cb.knockback || 0
                 })) {
-                  state.enemies.splice(cbi, 1);
+                  removeEnemy(cben);
                 }
               }
             }
@@ -16070,7 +16161,10 @@
           }
 
           for (var e = state.enemies.length - 1; !wallBreached && e >= 0; e--) {
+            if (e >= state.enemies.length) e = state.enemies.length - 1;
+            if (e < 0) break;
             var mob = state.enemies[e];
+            if (!mob || mob.hp <= 0) continue;
             if (mob.hitFlash > 0) mob.hitFlash = Math.max(0, mob.hitFlash - dt * 4);
             if (mob.slowTimer > 0) {
               mob.slowTimer = Math.max(0, mob.slowTimer - dt);
@@ -16090,7 +16184,7 @@
                   }
                   spawnParticles(mob.x, mob.y - mob.radius, mob.inTar ? '#a3e635' : '#bae6fd', 2, mob.inTar ? 'smoke' : 'spark', 0.45);
                   if (damageEnemy(mob, fbDmg, '#67e8f9', 'frost', 'frost', { armorPierce: fbEff.armorPierce, isCombo: true })) {
-                    state.enemies.splice(e, 1);
+                    removeEnemy(mob);
                     continue;
                   }
                 }
@@ -16109,7 +16203,7 @@
                   addFloatText(mob.x, mob.y - mob.radius * 2 - 14, 'BLEED!', '#f87171', false);
                 }
                 if (damageEnemy(mob, bleedAmt, '#f87171', 'bolt', 'ballista', { armorPierce: 1.0, isCombo: true, isMiniQuill: true })) {
-                  state.enemies.splice(e, 1);
+                  removeEnemy(mob);
                   continue;
                 }
               }
@@ -16169,7 +16263,7 @@
                 mob.burnTick = 0.5;
                 spawnParticles(mob.x, mob.y - mob.radius, '#fb923c', 3, 'spark', 0.55);
                 if (damageEnemy(mob, Math.max(1, cleanNum(mob.burnDps * 0.5)), '#fb923c', 'burn', 'main', {})) {
-                  state.enemies.splice(e, 1);
+                  removeEnemy(mob);
                   continue;
                 }
               }
@@ -16360,7 +16454,7 @@
                 addShake(4.8);
                 sfxShoot('boulder');
                 awardEnemyKill(mob, 'sapper');
-                state.enemies.splice(e, 1);
+                removeEnemy(mob);
                 if (applyWallHit(boomDmg, { heavy: true, impactY: CONFIG.world.groundY - 22, attackerType: 'sapper' })) {
                   wallBreached = true;
                   break;
@@ -16442,7 +16536,7 @@
                     addFloatText(mob.x, mob.y - mob.radius * 2 - 14, 'PRICKLY!', '#bef264', false);
                   }
                   if (damageEnemy(mob, thornsDmg, '#bef264', 'thorns', 'thorns')) {
-                    state.enemies.splice(e, 1);
+                    removeEnemy(mob);
                     continue;
                   }
                 }
@@ -18812,6 +18906,7 @@
         function drawEnemies(c) {
           c.imageSmoothingEnabled = false;
           state.enemies.forEach(function (mob) {
+            if (!mob) return;
             var spec = CONFIG.enemies[mob.type] || CONFIG.enemies.footman;
             var isBurrowed = Boolean(mob.burrowed);
             var fallbackKey = (mob.type === 'balloonist' && mob.poppedBalloon) ? 'footman' : mob.type;
