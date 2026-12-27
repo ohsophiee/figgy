@@ -628,10 +628,11 @@
 }
 
 .ptk-tb-rank.is-affordable {
-  background: linear-gradient(180deg, #2b7345 0%, #215c36 100%);
-  border: 1px solid #3fb950;
-  border-bottom: 3px solid #163f24;
-  color: #eef7f0;
+  background: #1d2240;
+  border: 1px solid #f5c94c;
+  border-bottom: 2px solid #b58c2a;
+  color: #eef1f6;
+  box-shadow: 0 0 0 1px #14161f, inset 0 1px 0 rgba(255, 232, 154, 0.14), 0 2px 4px rgba(10, 12, 22, 0.65);
   cursor: pointer;
 }
 
@@ -640,38 +641,40 @@
 }
 
 .ptk-tb-rank.is-affordable:hover {
-  background: linear-gradient(180deg, #32854f 0%, #276d40 100%);
-  border-color: #56d364;
-  border-bottom-color: #194729;
+  background: #28305a;
+  border-color: #ffe89a;
+  border-bottom-color: #c79a30;
 }
 
 .ptk-tb-rank.is-affordable:active {
   transform: translateY(1px);
-  border-bottom-width: 2px;
+  border-bottom-width: 1px;
 }
 
 .ptk-tb-rank.is-unaffordable {
-  background: linear-gradient(180deg, #5c262c 0%, #4a1f24 100%);
-  border: 1px solid #8f3b42;
-  border-bottom: 3px solid #311317;
-  color: #e6c8ca;
+  background: rgba(11, 17, 34, 0.88);
+  border: 1px solid #353e4c;
+  border-bottom: 2px solid #14161f;
+  color: #93a2b3;
+  box-shadow: 0 0 0 1px #14161f, 0 2px 4px rgba(10, 12, 22, 0.45);
   cursor: not-allowed;
 }
 
 .ptk-tb-rank.is-unaffordable .ptk-tb-cost {
-  color: #d4a6a1;
+  color: #606d7d;
 }
 
 .ptk-tb-rank.is-capped {
-  background: linear-gradient(180deg, #283344 0%, #1c2432 100%);
-  border: 1px solid #475569;
-  border-bottom: 3px solid #131822;
+  background: rgba(11, 17, 34, 0.88);
+  border: 1px solid #353e4c;
+  border-bottom: 2px solid #14161f;
   color: #cbd5e1;
+  box-shadow: 0 0 0 1px #14161f, 0 2px 4px rgba(10, 12, 22, 0.45);
   cursor: default;
 }
 
 .ptk-tb-rank.is-capped .ptk-tb-cost {
-  color: #94a3b8;
+  color: #93a2b3;
 }
 
 .ptk-tb-talent {

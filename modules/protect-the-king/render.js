@@ -39,7 +39,6 @@ var SEAL_SENTRY_SPRITES = {
 };
 var BADGER_BARISTA_SPRITES = {
   idle: {},
-  attack: {},
   projectile: {}
 };
 var QUILL_MARKSMAN_SPRITES = {
@@ -50,24 +49,36 @@ var QUILL_MARKSMAN_SPRITES = {
 var _boundsScratchCanvas = null;
 var _enemyTintCanvas = null;
 var _enemyTintCtx = null;
+var _badgerOutlinedCache = Object.create(null);
+var _badgerThumbCache = Object.create(null);
 
-function computeSpriteBounds(img) {
-  var nw = img.naturalWidth;
-  var nh = img.naturalHeight;
+function computeSpriteBounds(img, frameCount) {
+  var frames = Math.max(1, Math.floor(frameCount || 1));
+  var nw = Math.max(1, Math.floor(img.naturalWidth / frames));
+  var nh = Math.max(1, img.naturalHeight);
   var fallback = { x: 0, y: 0, w: nw, h: nh };
   try {
     if (!_boundsScratchCanvas) _boundsScratchCanvas = document.createElement('canvas');
-    _boundsScratchCanvas.width = nw;
-    _boundsScratchCanvas.height = nh;
+    var maxDim = 256;
+    var sw = nw;
+    var sh = nh;
+    if (sw > maxDim || sh > maxDim) {
+      var ds = Math.min(maxDim / sw, maxDim / sh);
+      sw = Math.max(1, Math.round(sw * ds));
+      sh = Math.max(1, Math.round(sh * ds));
+    }
+    _boundsScratchCanvas.width = sw;
+    _boundsScratchCanvas.height = sh;
     var sctx = _boundsScratchCanvas.getContext('2d', { willReadFrequently: true });
     if (!sctx) return fallback;
-    sctx.clearRect(0, 0, nw, nh);
-    sctx.drawImage(img, 0, 0);
-    var data = sctx.getImageData(0, 0, nw, nh).data;
-    var minX = nw, minY = nh, maxX = -1, maxY = -1;
-    for (var py = 0; py < nh; py++) {
-      var rowOff = py * nw * 4;
-      for (var px = 0; px < nw; px++) {
+    sctx.imageSmoothingEnabled = false;
+    sctx.clearRect(0, 0, sw, sh);
+    sctx.drawImage(img, 0, 0, nw, nh, 0, 0, sw, sh);
+    var data = sctx.getImageData(0, 0, sw, sh).data;
+    var minX = sw, minY = sh, maxX = -1, maxY = -1;
+    for (var py = 0; py < sh; py++) {
+      var rowOff = py * sw * 4;
+      for (var px = 0; px < sw; px++) {
         if (data[rowOff + px * 4 + 3] > 0) {
           if (px < minX) minX = px;
           if (px > maxX) maxX = px;
@@ -77,7 +88,13 @@ function computeSpriteBounds(img) {
       }
     }
     if (maxX < minX || maxY < minY) return fallback;
-    return { x: minX, y: minY, w: maxX - minX + 1, h: maxY - minY + 1 };
+    var sx = nw / sw;
+    var sy = nh / sh;
+    var bx = Math.max(0, Math.floor(minX * sx));
+    var by = Math.max(0, Math.floor(minY * sy));
+    var bx2 = Math.min(nw, Math.ceil((maxX + 1) * sx));
+    var by2 = Math.min(nh, Math.ceil((maxY + 1) * sy));
+    return { x: bx, y: by, w: Math.max(1, bx2 - bx), h: Math.max(1, by2 - by) };
   } catch (_err) {
     return fallback;
   }
@@ -86,6 +103,8 @@ function computeSpriteBounds(img) {
 var spriteRefreshScheduled = false;
 function refreshAfterSpriteLoad() {
   if (typeof _talentIconCache !== 'undefined') _talentIconCache = Object.create(null);
+  _badgerOutlinedCache = Object.create(null);
+  _badgerThumbCache = Object.create(null);
   if (spriteRefreshScheduled) return;
   spriteRefreshScheduled = true;
   window.requestAnimationFrame(function () {
@@ -97,8 +116,9 @@ function refreshAfterSpriteLoad() {
   });
 }
 
-function loadSpriteEntry(src) {
-  var entry = { img: null, loaded: false, failed: false, bounds: null };
+function loadSpriteEntry(src, frameCount) {
+  var frames = Math.max(1, Math.floor(frameCount || 1));
+  var entry = { img: null, loaded: false, failed: false, bounds: null, frameCount: frames };
   try {
     var img = new Image();
     img.decoding = 'async';
@@ -106,7 +126,7 @@ function loadSpriteEntry(src) {
       entry.loaded = img.complete && img.naturalWidth > 0;
       entry.failed = !entry.loaded;
       if (entry.loaded) {
-        entry.bounds = computeSpriteBounds(img);
+        entry.bounds = computeSpriteBounds(img, entry.frameCount);
         refreshAfterSpriteLoad();
       }
     };
@@ -118,7 +138,7 @@ function loadSpriteEntry(src) {
     entry.img = img;
     if (img.complete && img.naturalWidth > 0) {
       entry.loaded = true;
-      entry.bounds = computeSpriteBounds(img);
+      entry.bounds = computeSpriteBounds(img, entry.frameCount);
     }
   } catch (_err) {
     entry.loaded = false;
@@ -131,8 +151,9 @@ function initTowerSprites() {
   Object.keys(TOWER_SPRITE_SOURCES).forEach(function (type) {
     TOWER_SPRITES[type] = {};
     var levels = TOWER_SPRITE_SOURCES[type];
+    var stripFrames = type === 'alchemist' ? BADGER_BARISTA_SPRITE_META.idleFrames : 1;
     Object.keys(levels).forEach(function (lvlKey) {
-      TOWER_SPRITES[type][lvlKey] = loadSpriteEntry(levels[lvlKey]);
+      TOWER_SPRITES[type][lvlKey] = loadSpriteEntry(levels[lvlKey], stripFrames);
     });
   });
   Object.keys(WORLD_SPRITE_SOURCES).forEach(function (cat) {
@@ -184,12 +205,15 @@ function initTowerSprites() {
     SEAL_SENTRY_SPRITES.projectile[ssLvl] = loadSpriteEntry('./assets/towers/seal_sentry/snow_seal_lv' + ssLvl + '_snowball_4f.png');
   }
   BADGER_BARISTA_SPRITES.idle = {};
-  BADGER_BARISTA_SPRITES.attack = {};
   BADGER_BARISTA_SPRITES.projectile = {};
   for (var bbLvl = 1; bbLvl <= 4; bbLvl++) {
-    BADGER_BARISTA_SPRITES.idle[bbLvl] = loadSpriteEntry('./assets/towers/badger_barista/badger_barista_lv' + bbLvl + '_idle_4f.png');
-    BADGER_BARISTA_SPRITES.attack[bbLvl] = loadSpriteEntry('./assets/towers/badger_barista/badger_barista_lv' + bbLvl + '_attack_2f.png');
-    BADGER_BARISTA_SPRITES.projectile[bbLvl] = loadSpriteEntry('./assets/towers/badger_barista/badger_barista_lv' + bbLvl + '_coffee_4f.png');
+    // Share the loaded 4-frame badger-tier-{lvl}.png strip with TOWER_SPRITES.alchemist so each PNG is fetched once
+    BADGER_BARISTA_SPRITES.idle[bbLvl] = (TOWER_SPRITES.alchemist && TOWER_SPRITES.alchemist[bbLvl])
+      || loadSpriteEntry('./assets/towers/badger_barista/badger-tier-' + bbLvl + '.png', BADGER_BARISTA_SPRITE_META.idleFrames);
+    BADGER_BARISTA_SPRITES.projectile[bbLvl] = loadSpriteEntry(
+      './assets/towers/badger_barista/attack-tier-' + bbLvl + '.png',
+      BADGER_BARISTA_SPRITE_META.projectileFrames
+    );
   }
   QUILL_MARKSMAN_SPRITES.idle = {};
   QUILL_MARKSMAN_SPRITES.attack = {};
@@ -205,7 +229,7 @@ function isSpriteEntryReady(entry) {
   if (!entry || entry.failed || !entry.img) return false;
   if (entry.img.complete && entry.img.naturalWidth > 0) {
     entry.loaded = true;
-    if (!entry.bounds) entry.bounds = computeSpriteBounds(entry.img);
+    if (!entry.bounds) entry.bounds = computeSpriteBounds(entry.img, entry.frameCount);
     return true;
   }
   return false;
@@ -278,9 +302,116 @@ function getLoadedSprite(category, key) {
   return entry ? entry.img : null;
 }
 
+function bakeCrispOutlinedCanvas(img, sx, sy, sw, sh, dw, dh) {
+  var cw = dw + 2;
+  var ch = dh + 2;
+  var cv = document.createElement('canvas');
+  cv.width = cw;
+  cv.height = ch;
+  var ctx = cv.getContext('2d', { willReadFrequently: true });
+  if (!ctx) return null;
+  ctx.imageSmoothingEnabled = false;
+  ctx.clearRect(0, 0, cw, ch);
+  ctx.drawImage(img, sx, sy, sw, sh, 1, 1, dw, dh);
+  try {
+    var imgData = ctx.getImageData(0, 0, cw, ch);
+    var d = imgData.data;
+    var total = cw * ch;
+    var solid = new Uint8Array(total);
+    // Pass 1: Snap semi-transparent anti-aliased fringe and deepen washed-out dark edge pixels toward PAL.ink (#14161f)
+    for (var i = 0; i < total; i++) {
+      var off = i * 4;
+      var a = d[off + 3];
+      if (a < 96) {
+        d[off] = 0;
+        d[off + 1] = 0;
+        d[off + 2] = 0;
+        d[off + 3] = 0;
+      } else {
+        solid[i] = 1;
+        if (a < 230) {
+          var lum = 0.299 * d[off] + 0.587 * d[off + 1] + 0.114 * d[off + 2];
+          if (lum < 105) {
+            d[off] = 20;
+            d[off + 1] = 22;
+            d[off + 2] = 31;
+          }
+        }
+        d[off + 3] = 255;
+      }
+    }
+    // Pass 2: Uniform 4-neighbor (±1px N/S/E/W only, no diagonals) PAL.ink (#14161f) outer silhouette outline
+    for (var py = 0; py < ch; py++) {
+      var row = py * cw;
+      for (var px = 0; px < cw; px++) {
+        var idx = row + px;
+        if (solid[idx]) continue;
+        if (
+          (px > 0 && solid[idx - 1]) ||
+          (px + 1 < cw && solid[idx + 1]) ||
+          (py > 0 && solid[idx - cw]) ||
+          (py + 1 < ch && solid[idx + cw])
+        ) {
+          var oOff = idx * 4;
+          d[oOff] = 20;
+          d[oOff + 1] = 22;
+          d[oOff + 2] = 31;
+          d[oOff + 3] = 255;
+        }
+      }
+    }
+    ctx.putImageData(imgData, 0, 0);
+  } catch (_err) {
+    // Graceful fallback if getImageData is unavailable in a tainted context
+  }
+  return cv;
+}
+
+function getBadgerOutlinedFrameCanvas(entry, tier, frameIdx, targetSize) {
+  if (!entry || !entry.img || !entry.loaded) return null;
+  var size = Math.max(1, Math.round(targetSize));
+  var key = tier + ':' + frameIdx + ':' + size;
+  if (_badgerOutlinedCache[key]) return _badgerOutlinedCache[key];
+  var frames = Math.max(1, Math.floor(entry.frameCount || BADGER_BARISTA_SPRITE_META.idleFrames || 4));
+  var fw = Math.max(1, Math.floor(entry.img.naturalWidth / frames));
+  var fh = Math.max(1, entry.img.naturalHeight);
+  var baked = bakeCrispOutlinedCanvas(entry.img, frameIdx * fw, 0, fw, fh, size, size);
+  if (baked) _badgerOutlinedCache[key] = baked;
+  return baked;
+}
+
+function drawBadgerOutlinedFitted(ctx, entry, tier, boxX, boxY, boxW, boxH) {
+  if (!entry || !entry.img || !entry.loaded) return false;
+  var frames = Math.max(1, Math.floor(entry.frameCount || BADGER_BARISTA_SPRITE_META.idleFrames || 4));
+  var fw = Math.max(1, Math.floor(entry.img.naturalWidth / frames));
+  var fh = Math.max(1, entry.img.naturalHeight);
+  var b = entry.bounds || { x: 0, y: 0, w: fw, h: fh };
+  if (b.w <= 0 || b.h <= 0) return false;
+  var innerW = Math.max(1, boxW - 2);
+  var innerH = Math.max(1, boxH - 2);
+  var scale = Math.min(innerW / b.w, innerH / b.h);
+  var dw = Math.max(1, Math.round(b.w * scale));
+  var dh = Math.max(1, Math.round(b.h * scale));
+  var key = tier + ':' + dw + 'x' + dh;
+  var baked = _badgerThumbCache[key];
+  if (!baked) {
+    baked = bakeCrispOutlinedCanvas(entry.img, b.x, b.y, b.w, b.h, dw, dh);
+    if (baked) _badgerThumbCache[key] = baked;
+  }
+  if (!baked) return drawSpriteFitted(ctx, entry, boxX, boxY, boxW, boxH);
+  var dx = boxX + Math.floor((boxW - baked.width) / 2);
+  var dy = boxY + Math.floor((boxH - baked.height) / 2);
+  ctx.imageSmoothingEnabled = false;
+  ctx.drawImage(baked, dx, dy);
+  return true;
+}
+
 function drawSpriteFitted(ctx, entry, boxX, boxY, boxW, boxH) {
   if (!entry || !entry.img) return false;
-  var b = entry.bounds || { x: 0, y: 0, w: entry.img.naturalWidth, h: entry.img.naturalHeight };
+  var frames = Math.max(1, Math.floor(entry.frameCount || 1));
+  var fw = Math.max(1, Math.floor(entry.img.naturalWidth / frames));
+  var fh = Math.max(1, entry.img.naturalHeight);
+  var b = entry.bounds || { x: 0, y: 0, w: fw, h: fh };
   if (b.w <= 0 || b.h <= 0) return false;
   var scale = Math.min(boxW / b.w, boxH / b.h);
   var dw = Math.max(1, Math.round(b.w * scale));
@@ -3896,40 +4027,16 @@ function drawTowerSlot(c, slotIdx) {
         }
       }
     }
-  } else if (tower.type === 'alchemist' && (towerSprite || getLoadedBadgerBaristaSpriteEntry('idle', getRankVisualLevel(tower.rank || 1)) || getLoadedBadgerBaristaSpriteEntry('attack', getRankVisualLevel(tower.rank || 1)))) {
-    // Grounded Badger Barista: baked-in outlines (no double-outline), zero vertical bounce or recoil hop, flush to BUF_GY
+  } else if (tower.type === 'alchemist' && (towerSprite || getLoadedBadgerBaristaSpriteEntry('idle', getRankVisualLevel(tower.rank || 1)))) {
+    // Grounded Badger Barista: single 4-frame strip (badger-tier-1..4.png), cached 1px #14161f 4-neighbor silhouette outline (baked once per tier/frame/size), zero bounce/hop, flush to BUF_GY
     var bbLvl = Math.min(4, Math.max(1, getRankVisualLevel(tower.rank || 1)));
     var bbSilenced = (tower.silenceTimer || 0) > 0;
     var bbPaused = isSimPaused();
-    var bbAttackEntry = getLoadedBadgerBaristaSpriteEntry('attack', bbLvl);
-    var bbIdleEntry = getLoadedBadgerBaristaSpriteEntry('idle', bbLvl);
-    var bbStaticEntry = getLoadedTowerSpriteEntry('alchemist', bbLvl) || towerSpriteEntry;
-    var bbDrawEntry = null;
-    var bbFrameCount = 1;
-    var bbFrameIdx = 0;
-
-    if (!bbSilenced && !bbPaused && tower.recoil > 0.15 && bbAttackEntry && bbAttackEntry.img) {
-      bbDrawEntry = bbAttackEntry;
-      bbFrameCount = BADGER_BARISTA_SPRITE_META.attackFrames;
-      // Frame 1 = coffee-flick attack pose, Frame 0 = resting pose
-      bbFrameIdx = tower.recoil > 0.40 ? 1 : 0;
-    } else if (!bbSilenced && !bbPaused && bbIdleEntry && bbIdleEntry.img) {
-      bbDrawEntry = bbIdleEntry;
-      bbFrameCount = BADGER_BARISTA_SPRITE_META.idleFrames;
-      bbFrameIdx = Math.floor(anim.time * 4.0 + slotIdx * 1.7) % bbFrameCount;
-    } else if (bbStaticEntry && bbStaticEntry.img) {
-      bbDrawEntry = bbStaticEntry;
-      bbFrameCount = 1;
-      bbFrameIdx = 0;
-    } else if (bbIdleEntry && bbIdleEntry.img) {
-      bbDrawEntry = bbIdleEntry;
-      bbFrameCount = BADGER_BARISTA_SPRITE_META.idleFrames;
-      bbFrameIdx = 0;
-    } else if (bbAttackEntry && bbAttackEntry.img) {
-      bbDrawEntry = bbAttackEntry;
-      bbFrameCount = BADGER_BARISTA_SPRITE_META.attackFrames;
-      bbFrameIdx = 0;
-    }
+    var bbDrawEntry = getLoadedBadgerBaristaSpriteEntry('idle', bbLvl) || getLoadedTowerSpriteEntry('alchemist', bbLvl) || towerSpriteEntry;
+    var bbFrameCount = BADGER_BARISTA_SPRITE_META.idleFrames;
+    var bbFrameIdx = (!bbSilenced && !bbPaused)
+      ? (Math.floor(anim.time * 4.0 + slotIdx * 1.7) % bbFrameCount)
+      : 0;
 
     if (bbDrawEntry && bbDrawEntry.img) {
       var bbfW = Math.max(1, Math.floor(bbDrawEntry.img.naturalWidth / bbFrameCount));
@@ -3940,9 +4047,14 @@ function drawTowerSlot(c, slotIdx) {
       var bbBottomPx = Math.round(bbSize * bbBottomRatio);
       var bbdx = Math.round(sx - bbSize * 0.5);
       var bbdy = Math.round(sy - (slot.zone === 'wall' ? 1 : 0) - bbBottomPx) + 1;
+      var bbOutlined = getBadgerOutlinedFrameCanvas(bbDrawEntry, bbLvl, bbFrameIdx, bbSize);
       c.save();
       c.imageSmoothingEnabled = false;
-      c.drawImage(bbDrawEntry.img, bbFrameIdx * bbfW, 0, bbfW, bbfH, bbdx, bbdy, bbSize, bbSize);
+      if (bbOutlined) {
+        c.drawImage(bbOutlined, bbdx - 1, bbdy - 1);
+      } else {
+        c.drawImage(bbDrawEntry.img, bbFrameIdx * bbfW, 0, bbfW, bbfH, bbdx, bbdy, bbSize, bbSize);
+      }
       c.restore();
     }
   } else if (tower.type === 'ballista' && (towerSprite || getLoadedQuillMarksmanSpriteEntry('idle', getRankVisualLevel(tower.rank || 1)) || getLoadedQuillMarksmanSpriteEntry('attack', getRankVisualLevel(tower.rank || 1)))) {
@@ -6441,63 +6553,55 @@ function render() {
     ctx.restore();
   }
 
-  // Rounded Gate Health Bar + HP indicator directly underneath
+  // Rounded Wall/Fence Health Bar above the front gatehouse (hidden at full HP)
   var wallMaxHp = Math.max(1, getWallSpec().maxHp);
-  var gateHpPct = Math.max(0, Math.min(1, state.wallHp / wallMaxHp));
-  var wallCenterX = CONFIG.world.wallX + CONFIG.world.wallW * 0.5;
-  var badgeRefPos = worldToScreen(wallCenterX, CONFIG.world.groundY + 1);
-  var badgeDropPx = Math.round(clamp(cam.scale * 4.5, 9, 14, 11));
-  var wallSlotsOccupied = Boolean((state.towerSlots && state.towerSlots[0]) || (state.towerSlots && state.towerSlots[1]));
-  var wallSlotsHaveTalent = Boolean(
-    (state.towerSlots && state.towerSlots[0] && canAffordAnyTalentForTower(state.towerSlots[0].type)) ||
-    (state.towerSlots && state.towerSlots[1] && canAffordAnyTalentForTower(state.towerSlots[1].type))
-  );
-  var isCompactBadges = cam.scale < 1.75;
-  var wallBadgeClearH = wallSlotsOccupied
-    ? (wallSlotsHaveTalent ? (isCompactBadges ? 43 : 51) : (isCompactBadges ? 26 : 31))
-    : 0;
-  var rankBottomY = Math.round(badgeRefPos.y + badgeDropPx) + wallBadgeClearH;
-  var gatePos = worldToScreen(wallCenterX, CONFIG.world.groundY + 28);
-  var barW = Math.round(clamp(CONFIG.world.wallW * WORLD_TO_PX * cam.scale * 1.15, 76, 128, 96));
-  var barH = Math.round(clamp(cam.scale * 5.2, 9, 12, 10));
-  var labelFontSz = Math.round(clamp(cam.scale * 5.6, 10.5, 12.5, 11.5));
-  var barX = Math.round(gatePos.x - barW * 0.5);
-  var maxBarY = Math.max(rankBottomY + 2, ch - barH - labelFontSz - 6);
-  var barY = Math.round(Math.min(maxBarY, Math.max(rankBottomY + 5, gatePos.y)));
-  if (barY + barH + labelFontSz + 4 > ch) {
-    barY = Math.max(4, ch - barH - labelFontSz - 4);
-  }
-  var barRad = Math.min(6, barH * 0.5);
+  var showWallHpBar = state.wallHp < wallMaxHp || anim.hitFlash > 0.01;
+  if (showWallHpBar) {
+    var gateHpPct = Math.max(0, Math.min(1, state.wallHp / wallMaxHp));
+    var frontWallBufX = wxToPx(CONFIG.world.wallX) + Math.round(CONFIG.world.wallW * WORLD_TO_PX) - 10;
+    var frontWallCenterX = Math.round((frontWallBufX + 5.5) * cam.scale + cam.offsetX);
+    // Clear the tallest front wall tier (wall-lvl4 citadel spikes reach topY - 10)
+    var fenceTopBufY = wyToPx(CONFIG.world.parapetY) - 10;
+    var fenceTopScreenY = fenceTopBufY * cam.scale + cam.offsetY;
+    var barW = Math.round(clamp(CONFIG.world.wallW * WORLD_TO_PX * cam.scale * 1.05, 72, 118, 92));
+    var barH = Math.round(clamp(cam.scale * 5.0, 9, 12, 10));
+    var labelFontSz = Math.round(clamp(cam.scale * 5.4, 10, 12, 11));
+    var clearancePx = Math.round(clamp(cam.scale * 5.5, 8, 15, 11));
+    var barX = Math.round(clamp(frontWallCenterX - barW * 0.5, 4, Math.max(4, cw - barW - 4), frontWallCenterX - barW * 0.5));
+    var barY = Math.round(Math.max(labelFontSz + 6, fenceTopScreenY - clearancePx - barH));
+    var barCenterX = Math.round(barX + barW * 0.5);
+    var barRad = Math.min(6, barH * 0.5);
 
-  ctx.save();
-  ctx.fillStyle = 'rgba(11, 17, 34, 0.92)';
-  ctx.strokeStyle = '#14161f';
-  ctx.lineWidth = 2;
-  roundRectPath(ctx, barX, barY, barW, barH, barRad);
-  ctx.fill();
-  ctx.stroke();
-
-  if (gateHpPct > 0) {
-    var fillPad = 1.5;
-    var fillMaxW = barW - fillPad * 2;
-    var fillW = Math.max(barH - fillPad * 2, fillMaxW * gateHpPct);
-    var fillColor = gateHpPct > 0.5 ? '#3fb950' : (gateHpPct > 0.25 ? '#f5c94c' : '#f85149');
-    ctx.fillStyle = fillColor;
-    roundRectPath(ctx, barX + fillPad, barY + fillPad, Math.min(fillMaxW, fillW), barH - fillPad * 2, Math.max(2, barRad - 1));
+    ctx.save();
+    ctx.fillStyle = 'rgba(11, 17, 34, 0.92)';
+    ctx.strokeStyle = '#14161f';
+    ctx.lineWidth = 2;
+    roundRectPath(ctx, barX, barY, barW, barH, barRad);
     ctx.fill();
-  }
+    ctx.stroke();
 
-  var hpLabel = 'HP ' + formatNum(state.wallHp) + '/' + formatNum(wallMaxHp);
-  ctx.font = '700 ' + Math.round(clamp(cam.scale * 5.6, 10.5, 12.5, 11.5)) + 'px ' + theme.fontMono;
-  ctx.textAlign = 'center';
-  ctx.textBaseline = 'top';
-  ctx.lineJoin = 'round';
-  ctx.lineWidth = 3.2;
-  ctx.strokeStyle = '#0b1122';
-  ctx.strokeText(hpLabel, gatePos.x, barY + barH + 3);
-  ctx.fillStyle = gateHpPct <= 0.3 ? '#ff7b72' : '#e6edf3';
-  ctx.fillText(hpLabel, gatePos.x, barY + barH + 3);
-  ctx.restore();
+    if (gateHpPct > 0) {
+      var fillPad = 1.5;
+      var fillMaxW = barW - fillPad * 2;
+      var fillW = Math.max(barH - fillPad * 2, fillMaxW * gateHpPct);
+      var fillColor = gateHpPct > 0.55 ? '#3da88a' : (gateHpPct > 0.25 ? '#f5c94c' : '#cf6f68');
+      ctx.fillStyle = fillColor;
+      roundRectPath(ctx, barX + fillPad, barY + fillPad, Math.min(fillMaxW, fillW), barH - fillPad * 2, Math.max(2, barRad - 1));
+      ctx.fill();
+    }
+
+    var hpLabel = 'HP ' + formatNum(state.wallHp) + '/' + formatNum(wallMaxHp);
+    ctx.font = '700 ' + labelFontSz + 'px ' + theme.fontMono;
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'bottom';
+    ctx.lineJoin = 'round';
+    ctx.lineWidth = 3.2;
+    ctx.strokeStyle = '#0b1122';
+    ctx.strokeText(hpLabel, barCenterX, barY - 3);
+    ctx.fillStyle = gateHpPct <= 0.25 ? '#cf6f68' : '#eef1f6';
+    ctx.fillText(hpLabel, barCenterX, barY - 3);
+    ctx.restore();
+  }
 
   if (anim.bossFlashTimer > 0) {
     var bfAlpha = clamp(anim.bossFlashTimer / Math.max(0.05, anim.bossFlashDur || 0.34), 0, 1, 0) * 0.42;

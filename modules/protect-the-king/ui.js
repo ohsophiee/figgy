@@ -125,7 +125,11 @@ function makeTowerThumb(type, level) {
   var lvl = level || 1;
   var spriteEntry = getLoadedTowerSpriteEntry(type, lvl);
   if (spriteEntry) {
-    drawSpriteFitted(tc, spriteEntry, 0, 0, cv.width, cv.height);
+    if (type === 'alchemist' && typeof drawBadgerOutlinedFitted === 'function') {
+      drawBadgerOutlinedFitted(tc, spriteEntry, lvl, 0, 0, cv.width, cv.height);
+    } else {
+      drawSpriteFitted(tc, spriteEntry, 0, 0, cv.width, cv.height);
+    }
     return cv;
   }
   if (type === 'archer') {

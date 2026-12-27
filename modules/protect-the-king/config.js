@@ -2880,10 +2880,10 @@
 
   var TOWER_SPRITE_SOURCES = {
     alchemist: {
-      1: './assets/towers/badger_barista/badger_barista_lv1.png',
-      2: './assets/towers/badger_barista/badger_barista_lv2.png',
-      3: './assets/towers/badger_barista/badger_barista_lv3.png',
-      4: './assets/towers/badger_barista/badger_barista_lv4.png'
+      1: './assets/towers/badger_barista/badger-tier-1.png',
+      2: './assets/towers/badger_barista/badger-tier-2.png',
+      3: './assets/towers/badger_barista/badger-tier-3.png',
+      4: './assets/towers/badger_barista/badger-tier-4.png'
     },
     archer: {
       1: './assets/towers/songbird_perch/idle/songbird_perch_lv1.png',
@@ -2972,7 +2972,6 @@
   };
   var BADGER_BARISTA_SPRITE_META = {
     idleFrames: 4,
-    attackFrames: 2,
     projectileFrames: 4
   };
   var QUILL_MARKSMAN_SPRITE_META = {
