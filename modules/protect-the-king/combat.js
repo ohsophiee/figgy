@@ -117,7 +117,6 @@ var el = {
   tabArsenal: document.getElementById('tab-arsenal'),
   tabDefenses: document.getElementById('tab-defenses'),
   tabTowers: document.getElementById('tab-towers'),
-  tabTalents: document.getElementById('tab-talents'),
   tabWardrobe: document.getElementById('tab-wardrobe'),
   tabTreasury: document.getElementById('tab-treasury'),
   tabCrown: document.getElementById('tab-crown'),
@@ -146,7 +145,6 @@ var autoBuyTimer = 0;
 var autoBuyCursor = 0;
 var selectedTowerSlot = 0;
 var selectedKingWeapon = 'butter-knife';
-var activeTalentTree = 'arsenal';
 var selectedTalentId = 'bk-double-spread';
 var lastShopRenderKey = '';
 var uiSyncTimer = 0;
@@ -2288,7 +2286,12 @@ function getTierFullUnlockHint(tier, prestigeLevel, tierNodeCount) {
 }
 function isTalentUnlocked(talent) {
   if (!talent) return false;
-  if (!isTreeUnlocked(talent.tree)) return false;
+  if (talent.tree === 'arsenal') {
+    var wid = talent.weaponId || state.equippedKingWeapon || 'butter-knife';
+    if (!isKingWeaponPrestigeUnlocked(wid) || getKingWeaponRank(wid) < 1) return false;
+  } else if (!isTreeUnlocked(talent.tree)) {
+    return false;
+  }
   if (isTalentExcludedByTier(talent)) return false;
   if (talent.tier <= 1) return true;
   return getOwnedCountInTier(talent.tree, talent.tier - 1, talent.weaponId) > 0;
@@ -2599,10 +2602,14 @@ function canAffordAnythingNew() {
     var tal = CONFIG.talents[ti];
     if (!hasTalent(tal.id) && isTalentUnlocked(tal) && state.gold >= tal.cost) return true;
   }
-  var eqWeaponTals = getWeaponTalentsList(state.equippedKingWeapon);
-  for (var kti = 0; kti < eqWeaponTals.length; kti++) {
-    var ktal = eqWeaponTals[kti];
-    if (isTalentUnlocked(ktal) && !hasKingTalent(ktal.id) && state.gold >= ktal.cost) return true;
+  for (var kwi2 = 0; kwi2 < CONFIG.kingArsenal.length; kwi2++) {
+    var kwOwned = CONFIG.kingArsenal[kwi2];
+    if (!isKingWeaponPrestigeUnlocked(kwOwned) || getKingWeaponRank(kwOwned.id) < 1) continue;
+    var ownedWTals = getWeaponTalentsList(kwOwned.id);
+    for (var kti = 0; kti < ownedWTals.length; kti++) {
+      var ktal = ownedWTals[kti];
+      if (!hasKingTalent(ktal.id) && isTalentUnlocked(ktal) && state.gold >= ktal.cost) return true;
+    }
   }
   var kingRankPlan = getKingRankBuyPlan(buyQty, state.gold);
   if (!kingRankPlan.capped && kingRankPlan.affordable && kingRankPlan.qty >= 1) return true;

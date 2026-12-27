@@ -233,11 +233,11 @@ function getShopRenderKey() {
       talBits += state.gold >= tal.cost ? 'A' : 'U';
     }
   }
-  var eqWid = state.equippedKingWeapon || 'butter-knife';
-  var eqTals = getWeaponTalentsList(eqWid);
+  var selWid = KING_WEAPON_BY_ID[selectedKingWeapon] ? selectedKingWeapon : (state.equippedKingWeapon || 'butter-knife');
+  var selWTals = getWeaponTalentsList(selWid);
   var kingTalBits = '';
-  for (var kti = 0; kti < eqTals.length; kti++) {
-    var ktal = eqTals[kti];
+  for (var kti = 0; kti < selWTals.length; kti++) {
+    var ktal = selWTals[kti];
     if (hasKingTalent(ktal.id)) {
       kingTalBits += 'M';
     } else if (isTalentExcludedByTier(ktal)) {
@@ -248,11 +248,25 @@ function getShopRenderKey() {
       kingTalBits += state.gold >= ktal.cost ? 'A' : 'U';
     }
   }
+  var anyOwnedKingTalAff = '0';
+  for (var okwi = 0; okwi < CONFIG.kingArsenal.length; okwi++) {
+    var okw = CONFIG.kingArsenal[okwi];
+    if (!isKingWeaponPrestigeUnlocked(okw) || getKingWeaponRank(okw.id) < 1) continue;
+    var okwTals = getWeaponTalentsList(okw.id);
+    for (var okti = 0; okti < okwTals.length; okti++) {
+      var okt = okwTals[okti];
+      if (!hasKingTalent(okt.id) && isTalentUnlocked(okt) && state.gold >= okt.cost) {
+        anyOwnedKingTalAff = '1';
+        break;
+      }
+    }
+    if (anyOwnedKingTalAff === '1') break;
+  }
   var curKingRank = Math.max(1, Math.floor(state.kingRank || 1));
   var krPlan = getKingRankBuyPlan(buyQty, state.gold);
   var kingRankBit = krPlan.capped
     ? 'M'
-    : ((buyQty === 'max' && activeShopTab === 'talents' && activeTalentTree === 'arsenal')
+    : ((buyQty === 'max' && activeShopTab === 'arsenal')
       ? ('(' + krPlan.qty + ')')
       : (krPlan.affordable ? 'A' : 'U'));
   var trBits = '';
@@ -302,7 +316,7 @@ function getShopRenderKey() {
   var nameTagAffBit = (!state.nameUnlocked && state.gold >= CONFIG.nameTagCost) ? '1' : '0';
   return [
     activeShopTab, buyQty, selectedTowerSlot, selectedKingWeapon,
-    activeTalentTree, selectedTalentId,
+    selectedTalentId,
     state.autoBuyEnabled ? 1 : 0, state.autoBuyKing ? 1 : 0, state.autoBuyWall ? 1 : 0,
     state.equippedKingWeapon, kingWeaponSnap.join(','), kingWeaponBits,
     state.wallLevel, state.wallRank,
@@ -315,7 +329,7 @@ function getShopRenderKey() {
     getPrestigeLevel(), getMaxPicksForTier(1) + ',' + getMaxPicksForTier(2) + ',' + getMaxPicksForTier(3), state.prestigeBestWave || 1, state.totalAbdications || 0,
     isPrestigeReady() ? 1 : 0, activeShopTab === 'crown' ? Math.max(0, (state.bestWave || 1) - 1) : 0, crownConfirmOpen ? 1 : 0,
     trophyBits, trophyProgKey,
-    talentKey, kingTalentKey, kingTalBits, curKingRank, kingRankBit,
+    talentKey, kingTalentKey, kingTalBits, anyOwnedKingTalAff, curKingRank, kingRankBit,
     treasuryKey, treeUnlockBits, upgBits, talBits, trBits, wardBits
   ].join('|');
 }
@@ -378,7 +392,6 @@ function getShopTabActionable() {
   var canArsenal = false;
   var canTowers = false;
   var canDefenses = false;
-  var canTalents = false;
   var canCrown = isPrestigeReady();
 
   if (!state.gameOver) {
@@ -390,6 +403,27 @@ function getShopTabActionable() {
         if (state.gold >= kw.unlockCost) { canArsenal = true; break; }
       } else if (kwTier === 1 && kw.augment) {
         if (state.gold >= kw.augment.cost) { canArsenal = true; break; }
+      }
+    }
+    if (!canArsenal) {
+      var krActPlan = getKingRankBuyPlan(buyQty, state.gold);
+      if (!krActPlan.capped && krActPlan.affordable && krActPlan.qty >= 1) {
+        canArsenal = true;
+      }
+    }
+    if (!canArsenal) {
+      for (var kwi2 = 0; kwi2 < CONFIG.kingArsenal.length; kwi2++) {
+        var kwOwned = CONFIG.kingArsenal[kwi2];
+        if (!isKingWeaponPrestigeUnlocked(kwOwned) || getKingWeaponRank(kwOwned.id) < 1) continue;
+        var ownedWTals = getWeaponTalentsList(kwOwned.id);
+        for (var wti = 0; wti < ownedWTals.length; wti++) {
+          var wtal = ownedWTals[wti];
+          if (!hasKingTalent(wtal.id) && isTalentUnlocked(wtal) && state.gold >= wtal.cost) {
+            canArsenal = true;
+            break;
+          }
+        }
+        if (canArsenal) break;
       }
     }
 
@@ -408,65 +442,30 @@ function getShopTabActionable() {
         if (twPlan.affordable && twPlan.qty >= 1) { canTowers = true; break; }
       }
     }
-
-    var wallPlan = getBuyPlan(state.gold, getWallRankFirstCost(state.wallRank), CONFIG.ranking.wallCostGrowth, buyQty);
-    var rep = getRepairInfo();
-    canDefenses = Boolean((wallPlan.affordable && wallPlan.qty >= 1) || (rep.missing > 0 && state.gold >= rep.cost));
-
-    for (var ti = 0; ti < CONFIG.talents.length; ti++) {
-      var tal = CONFIG.talents[ti];
-      if (hasTalent(tal.id)) continue;
-      if (isTalentExcludedByTier(tal)) continue;
-      if (!isTalentUnlocked(tal)) continue;
-      if (state.gold >= tal.cost) {
-        canTalents = true;
-        break;
-      }
-    }
-    if (!canTalents) {
-      var eqWTals = getWeaponTalentsList(state.equippedKingWeapon);
-      for (var wti = 0; wti < eqWTals.length; wti++) {
-        var wtal = eqWTals[wti];
-        if (!hasKingTalent(wtal.id) && isTalentUnlocked(wtal) && state.gold >= wtal.cost) {
-          canTalents = true;
+    if (!canTowers) {
+      for (var ti = 0; ti < CONFIG.talents.length; ti++) {
+        var tal = CONFIG.talents[ti];
+        if (hasTalent(tal.id)) continue;
+        if (isTalentExcludedByTier(tal)) continue;
+        if (!isTalentUnlocked(tal)) continue;
+        if (state.gold >= tal.cost) {
+          canTowers = true;
           break;
         }
       }
     }
-    if (!canTalents) {
-      var krActPlan = getKingRankBuyPlan(buyQty, state.gold);
-      if (!krActPlan.capped && krActPlan.affordable && krActPlan.qty >= 1) {
-        canTalents = true;
-      }
-    }
+
+    var wallPlan = getBuyPlan(state.gold, getWallRankFirstCost(state.wallRank), CONFIG.ranking.wallCostGrowth, buyQty);
+    var rep = getRepairInfo();
+    canDefenses = Boolean((wallPlan.affordable && wallPlan.qty >= 1) || (rep.missing > 0 && state.gold >= rep.cost));
   }
 
   return {
     arsenal: canArsenal,
     towers: canTowers,
     defenses: canDefenses,
-    talents: canTalents,
     crown: canCrown
   };
-}
-
-function makePadlockBadge() {
-  var cv = document.createElement('canvas');
-  cv.width = 13;
-  cv.height = 13;
-  cv.className = 'ptk-talent-padlock';
-  var tc = cv.getContext('2d');
-  tc.imageSmoothingEnabled = false;
-  // Shackle
-  pxRect(tc, 4, 1, 5, 5, PAL.ink);
-  pxRect(tc, 5, 2, 3, 4, '#cfd6df');
-  pxRect(tc, 6, 3, 1, 3, PAL.ink);
-  // Lock body
-  pxRect(tc, 2, 5, 9, 7, PAL.ink);
-  pxRect(tc, 3, 6, 7, 5, '#f5b942');
-  pxRect(tc, 3, 6, 7, 1, '#ffe89a');
-  pxRect(tc, 6, 8, 1, 2, PAL.ink);
-  return cv;
 }
 
 function makeTalentIcon(talentId) {
@@ -1535,7 +1534,6 @@ var SHOPKEEPER_QUIPS = {
   arsenal: 'Choose your kitchen utensil of mass destruction.',
   towers: 'Outsource the bonking.',
   defenses: 'More nails. Fewer squirrels.',
-  talents: 'Scientifically proven to make my honk louder.',
   wardrobe: 'Finally, the real endgame.',
   treasury: 'Why fight them when we can buy them?',
   crown: 'Abdicating gets me a taller hat.',
@@ -1839,6 +1837,44 @@ function renderArsenalTab() {
   split.appendChild(showcase);
   shell.appendChild(split);
 
+  // Middle Section — Unified Royal Rank Strip
+  shell.appendChild(buildRoyalRankBarElement());
+
+  // Bottom Section — Selected Weapon's 3x3x2 Talent Tree (or secret Prestige lock panel)
+  if (!selPrestigeUnlocked) {
+    var secretPanel = document.createElement('div');
+    secretPanel.className = 'ptk-weapon-talent-secret';
+
+    var secretBadge = document.createElement('span');
+    secretBadge.className = 'ptk-weapon-talent-secret-badge';
+    secretBadge.textContent = '\uD83D\uDD12 PRESTIGE P' + selWeapon.requiresPrestige;
+
+    var secretTitle = document.createElement('div');
+    secretTitle.className = 'ptk-weapon-talent-secret-title';
+    secretTitle.textContent = 'Secret Weapon Talents';
+
+    var secretDesc = document.createElement('div');
+    secretDesc.className = 'ptk-weapon-talent-secret-desc';
+    secretDesc.textContent = 'Reach Prestige P' + selWeapon.requiresPrestige + ' to uncover this weapon\'s secret talents.';
+
+    secretPanel.appendChild(secretBadge);
+    secretPanel.appendChild(secretTitle);
+    secretPanel.appendChild(secretDesc);
+    shell.appendChild(secretPanel);
+  } else {
+    var weaponTalentsWrap = document.createElement('div');
+    weaponTalentsWrap.className = 'ptk-tower-talents-wrap';
+    var weaponTreePanel = renderTowerTreePanel('arsenal', {
+      compact: true,
+      weaponId: selWeapon.id
+    });
+    weaponTalentsWrap.appendChild(weaponTreePanel.stage);
+    if (weaponTreePanel.detail) {
+      weaponTalentsWrap.appendChild(weaponTreePanel.detail);
+    }
+    shell.appendChild(weaponTalentsWrap);
+  }
+
   el.shopBody.appendChild(shell);
 }
 
@@ -1968,16 +2004,17 @@ function renderTowerTreePanel(treeId, opts) {
   var compact = Boolean(options.compact);
   var tree = TALENT_TREE_BY_ID[treeId] || CONFIG.talentTrees[0];
   var isKingTree = tree.id === 'arsenal';
-  var eqWeaponId = options.eqWeaponId || state.equippedKingWeapon || 'butter-knife';
+  var eqWeaponId = options.weaponId || options.eqWeaponId || state.equippedKingWeapon || 'butter-knife';
   var eqWeaponSpec = KING_WEAPON_BY_ID[eqWeaponId] || CONFIG.kingArsenal[0];
   var eqWeaponTals = isKingTree ? getWeaponTalentsList(eqWeaponId) : [];
   var selTal = syncSelectedTalentForTree(tree.id, eqWeaponId);
   var curP = getPrestigeLevel();
 
+  var weaponOwned = isKingTree ? (isKingWeaponPrestigeUnlocked(eqWeaponId) && getKingWeaponRank(eqWeaponId) >= 1) : true;
   var ownedInActive = isKingTree ? countOwnedKingTalents(eqWeaponId) : countOwnedTalents();
   var refundActive = isKingTree ? getKingTalentRefundTotal(eqWeaponId) : getTalentRefundTotal();
-  var treeUnlocked = isTreeUnlocked(tree.id);
-  var treeOwnedCount = countOwnedTalents(tree.id);
+  var treeUnlocked = isKingTree ? weaponOwned : isTreeUnlocked(tree.id);
+  var treeOwnedCount = isKingTree ? countOwnedKingTalents(eqWeaponId) : countOwnedTalents(tree.id);
   var treeMaxPicks = getTreeMaxPossiblePicks(tree.id, eqWeaponId, curP);
 
   // 1. Horizontal Talent Tree Stage
@@ -1989,7 +2026,7 @@ function renderTowerTreePanel(treeId, opts) {
   var stageTitle = document.createElement('div');
   stageTitle.className = 'ptk-talent-stage-title';
   var stName = document.createElement('span');
-  stName.textContent = isKingTree ? eqWeaponSpec.name : (compact ? (tree.title + ' Talents') : tree.title);
+  stName.textContent = isKingTree ? (eqWeaponSpec.name + ' Talents') : (compact ? (tree.title + ' Talents') : tree.title);
   var stSub = document.createElement('span');
   stSub.className = 'ptk-talent-stage-sub';
   stSub.textContent = '(' + treeOwnedCount + '/' + treeMaxPicks + ' Learned)';
@@ -1998,24 +2035,9 @@ function renderTowerTreePanel(treeId, opts) {
 
   var rulePill = document.createElement('span');
   rulePill.className = 'ptk-talent-rule-pill';
-  if (isKingTree) {
-    var eqHintText = document.createElement('span');
-    eqHintText.textContent = 'Equipped: ' + getKingWeaponShortName(eqWeaponId) + ' \u00b7 Swap in Arsenal';
-    rulePill.appendChild(eqHintText);
-    var jumpBtn = document.createElement('button');
-    jumpBtn.type = 'button';
-    jumpBtn.className = 'ptk-talent-arsenal-jump';
-    jumpBtn.textContent = 'Arsenal \u2192';
-    jumpBtn.addEventListener('click', function () {
-      activeShopTab = 'arsenal';
-      renderShop(true);
-    });
-    rulePill.appendChild(jumpBtn);
-  } else {
-    rulePill.textContent = curP >= 1
-      ? ('Picks per Tier: T1: ' + getMaxPicksForTier(1, curP) + ' \u00b7 T2: ' + getMaxPicksForTier(2, curP) + ' \u00b7 T3: ' + getMaxPicksForTier(3, curP))
-      : '1 Pick per Tier (Prestige unlocks more)';
-  }
+  rulePill.textContent = curP >= 1
+    ? ('Picks per Tier: T1: ' + getMaxPicksForTier(1, curP) + ' \u00b7 T2: ' + getMaxPicksForTier(2, curP) + ' \u00b7 T3: ' + getMaxPicksForTier(3, curP))
+    : '1 Pick per Tier (Prestige unlocks more)';
   stageHead.appendChild(stageTitle);
   stageHead.appendChild(rulePill);
   stage.appendChild(stageHead);
@@ -2023,7 +2045,9 @@ function renderTowerTreePanel(treeId, opts) {
   if (!treeUnlocked) {
     var lockBanner = document.createElement('div');
     lockBanner.className = 'ptk-talent-lock-banner';
-    lockBanner.textContent = 'Requires Tower Unlock! Build at least 1 ' + tree.label + ' in the Towers tab to unlock this tree.';
+    lockBanner.textContent = isKingTree
+      ? ('Unlock ' + eqWeaponSpec.name + ' above to learn its talents.')
+      : ('Requires Tower Unlock! Build at least 1 ' + tree.label + ' in the Towers tab to unlock this tree.');
     stage.appendChild(lockBanner);
   }
 
@@ -2126,17 +2150,13 @@ function renderTowerTreePanel(treeId, opts) {
 
   stage.appendChild(flow);
 
-  if (isKingTree && !compact) {
-    stage.appendChild(buildRoyalRankBarElement());
-  }
-
   // 2. Bottom Description & Action Box
   var detail = null;
   if (selTal) {
     var selTree = TALENT_TREE_BY_ID[selTal.tree] || tree;
     var selIsKing = Boolean(KING_TALENT_BY_ID[selTal.id]);
     var selOwned = hasTalent(selTal.id);
-    var selTreeUnlocked = isTreeUnlocked(selTal.tree);
+    var selTreeUnlocked = selIsKing ? weaponOwned : isTreeUnlocked(selTal.tree);
     var selExcluded = !selOwned && isTalentExcludedByTier(selTal);
     var selUnlocked = isTalentUnlocked(selTal);
     var selAffordable = state.gold >= selTal.cost;
@@ -2198,7 +2218,9 @@ function renderTowerTreePanel(treeId, opts) {
       if (!selTreeUnlocked) {
         var towerWarn = document.createElement('div');
         towerWarn.className = 'ptk-talent-req is-warn';
-        towerWarn.textContent = 'Locked: Build at least 1 ' + selTree.label + ' (Towers tab) first.';
+        towerWarn.textContent = selIsKing
+          ? ('Unlock ' + eqWeaponSpec.name + ' above to learn its talents.')
+          : ('Locked: Build at least 1 ' + selTree.label + ' (Towers tab) first.');
         detailLeft.appendChild(towerWarn);
       } else if (selExcluded) {
         var sibWarn = document.createElement('div');
@@ -2247,9 +2269,9 @@ function renderTowerTreePanel(treeId, opts) {
     pardonBtn.className = 'ptk-btn ptk-talent-respec-btn';
     if (isKingTree) {
       pardonBtn.textContent = refundActive > 0
-        ? ('Respec ' + getKingWeaponShortName(eqWeaponId) + ' (+' + formatGold(refundActive) + ')')
-        : ('Respec ' + getKingWeaponShortName(eqWeaponId));
-      pardonBtn.title = 'Refund 100% of gold spent on ' + eqWeaponSpec.name + ' talents';
+        ? ('Royal Pardon (+' + formatGold(refundActive) + ')')
+        : 'Royal Pardon';
+      pardonBtn.title = 'Refund 100% of gold spent on ' + eqWeaponSpec.name + ' talents (keeps Royal Rank)';
       pardonBtn.disabled = ownedInActive === 0 || state.gameOver;
       if (ownedInActive > 0 && !state.gameOver) {
         pardonBtn.addEventListener('click', function () { respecKingTalents(eqWeaponId); });
@@ -2276,99 +2298,6 @@ function renderTowerTreePanel(treeId, opts) {
   }
 
   return { stage: stage, detail: detail };
-}
-
-function renderTalentsTab() {
-  if (!TALENT_TREE_BY_ID[activeTalentTree]) activeTalentTree = 'arsenal';
-  var eqWeaponId = state.equippedKingWeapon || 'butter-knife';
-  var eqWeaponTals = getWeaponTalentsList(eqWeaponId);
-  syncSelectedTalentForTree(activeTalentTree, eqWeaponId);
-
-  var shell = document.createElement('div');
-  shell.className = 'ptk-talent-shell';
-
-  var main = document.createElement('div');
-  main.className = 'ptk-talent-main';
-
-  // 1. Far-Left Vertical Sidebar (Dynamic Equipped Weapon + 6 Tower Trees)
-  var sidebar = document.createElement('div');
-  sidebar.className = 'ptk-talent-sidebar';
-  sidebar.setAttribute('role', 'tablist');
-  sidebar.setAttribute('aria-label', 'Talent Trees');
-
-  CONFIG.talentTrees.forEach(function (tree) {
-    var treeUnlocked = isTreeUnlocked(tree.id);
-    var isActive = activeTalentTree === tree.id;
-    var ownedInTree = countOwnedTalents(tree.id);
-
-    var tab = document.createElement('button');
-    tab.type = 'button';
-    tab.className = 'ptk-talent-tab'
-      + (isActive ? ' is-active' : '')
-      + (!treeUnlocked ? ' is-locked' : '');
-    tab.setAttribute('role', 'tab');
-    tab.setAttribute('aria-selected', isActive ? 'true' : 'false');
-
-    var iconWrap = document.createElement('div');
-    iconWrap.className = 'ptk-talent-tab-icon';
-    if (tree.id === 'arsenal') {
-      iconWrap.appendChild(makeKingWeaponIcon(eqWeaponId));
-    } else {
-      var sidebarLevel = tree.towerType ? (getMaxTowerLevel(tree.towerType) || 2) : 2;
-      iconWrap.appendChild(makeTowerThumb(tree.towerType, sidebarLevel));
-    }
-    if (!treeUnlocked) {
-      iconWrap.appendChild(makePadlockBadge());
-    }
-
-    var info = document.createElement('div');
-    info.className = 'ptk-talent-tab-info';
-
-    var nameRow = document.createElement('div');
-    nameRow.className = 'ptk-talent-tab-name-row';
-    var nameEl = document.createElement('span');
-    nameEl.className = 'ptk-talent-tab-name';
-    nameEl.textContent = tree.id === 'arsenal' ? ('King: ' + getKingWeaponShortName(eqWeaponId)) : tree.label;
-    var countEl = document.createElement('span');
-    countEl.className = 'ptk-talent-tab-count';
-    countEl.textContent = ownedInTree + '/' + getTreeMaxPossiblePicks(tree.id, eqWeaponId);
-    nameRow.appendChild(nameEl);
-    nameRow.appendChild(countEl);
-    info.appendChild(nameRow);
-
-    if (!treeUnlocked) {
-      var lockTag = document.createElement('span');
-      lockTag.className = 'ptk-talent-tab-lock-tag';
-      lockTag.textContent = 'Requires Tower Unlock!';
-      info.appendChild(lockTag);
-    }
-
-    tab.appendChild(iconWrap);
-    tab.appendChild(info);
-    tab.addEventListener('click', function () {
-      activeTalentTree = tree.id;
-      syncSelectedTalentForTree(tree.id, eqWeaponId);
-      renderShop(true);
-    });
-    sidebar.appendChild(tab);
-  });
-  main.appendChild(sidebar);
-
-  // 2. Right-Side Horizontal Talent Tree Panel + 3. Bottom Detail Box
-  var panel = renderTowerTreePanel(activeTalentTree, {
-    compact: false,
-    eqWeaponId: eqWeaponId,
-    onSelectTalent: function (tal) {
-      activeTalentTree = tal.tree;
-    }
-  });
-  main.appendChild(panel.stage);
-  shell.appendChild(main);
-  if (panel.detail) {
-    shell.appendChild(panel.detail);
-  }
-
-  el.shopBody.appendChild(shell);
 }
 
 function renderTreasuryTab() {
@@ -3480,6 +3409,7 @@ function renderTrophiesTab() {
 
 function renderShop(force) {
   if (el.shopBackdrop.hidden) return;
+  if (activeShopTab === 'talents') activeShopTab = 'arsenal';
   el.shopGold.textContent = formatGold(state.gold);
   syncShopControls();
   var key = getShopRenderKey();
@@ -3497,7 +3427,6 @@ function renderShop(force) {
   lastShopRenderKey = key;
   defensesRepairRefs = null;
 
-  el.shopDrawer.classList.toggle('is-talents', activeShopTab === 'talents');
   el.shopDrawer.classList.toggle('is-arsenal', activeShopTab === 'arsenal');
   if (el.shopkeeperQuip) {
     el.shopkeeperQuip.textContent = SHOPKEEPER_QUIPS[activeShopTab] || 'Welcome to the royal armory.';
@@ -3508,19 +3437,16 @@ function renderShop(force) {
   }
   if (el.shopQtyBar) {
     el.shopQtyBar.hidden = (
-      activeShopTab === 'arsenal' ||
       activeShopTab === 'wardrobe' ||
       activeShopTab === 'treasury' ||
       activeShopTab === 'crown' ||
-      activeShopTab === 'trophies' ||
-      (activeShopTab === 'talents' && activeTalentTree !== 'arsenal')
+      activeShopTab === 'trophies'
     );
   }
   var tabAct = getShopTabActionable();
   setShopTabState(el.tabArsenal, activeShopTab === 'arsenal', tabAct.arsenal);
   setShopTabState(el.tabTowers, activeShopTab === 'towers', tabAct.towers);
   setShopTabState(el.tabDefenses, activeShopTab === 'defenses', tabAct.defenses);
-  setShopTabState(el.tabTalents, activeShopTab === 'talents', tabAct.talents);
   setShopTabState(el.tabWardrobe, activeShopTab === 'wardrobe', false);
   setShopTabState(el.tabTreasury, activeShopTab === 'treasury', false);
   if (el.tabCrown) setShopTabState(el.tabCrown, activeShopTab === 'crown', tabAct.crown);
@@ -3533,8 +3459,6 @@ function renderShop(force) {
     renderDefensesTab();
   } else if (activeShopTab === 'towers') {
     renderTowersTab();
-  } else if (activeShopTab === 'talents') {
-    renderTalentsTab();
   } else if (activeShopTab === 'treasury') {
     renderTreasuryTab();
   } else if (activeShopTab === 'crown') {
@@ -3813,6 +3737,10 @@ function setShopOpen(open) {
   if (open) {
     if (!el.optionsBackdrop.hidden) setOptionsOpen(false);
     if (el.bestiaryBackdrop && !el.bestiaryBackdrop.hidden) setBestiaryOpen(false);
+    if (activeShopTab === 'talents') activeShopTab = 'arsenal';
+    if (activeShopTab === 'arsenal') {
+      selectedKingWeapon = state.equippedKingWeapon || 'butter-knife';
+    }
   }
   if (!open) crownConfirmOpen = false;
   el.shopBackdrop.hidden = !open;
@@ -4061,10 +3989,7 @@ function equipKingWeapon(weaponId) {
   if (!KING_WEAPON_BY_ID[weaponId] || !isKingWeaponPrestigeUnlocked(weaponId) || getKingWeaponRank(weaponId) < 1 || state.gameOver) return;
   state.equippedKingWeapon = weaponId;
   selectedKingWeapon = weaponId;
-  if (activeTalentTree === 'arsenal') {
-    var nextWTals = getWeaponTalentsList(weaponId);
-    selectedTalentId = nextWTals.length > 0 ? nextWTals[0].id : '';
-  }
+  syncSelectedTalentForTree('arsenal', weaponId);
   anim.kingAnimTimer = 0.45;
   anim.kingAnimType = KING_WEAPON_BY_ID[weaponId].animStyle;
   anim.bounce = 0.9;
@@ -4782,10 +4707,15 @@ el.shopBackdrop.addEventListener('click', function (event) { if (event.target ==
 el.optionsBtn.addEventListener('click', function () { setOptionsOpen(el.optionsBackdrop.hidden); });
 el.optionsClose.addEventListener('click', function () { setOptionsOpen(false); });
 el.optionsBackdrop.addEventListener('click', function (event) { if (event.target === el.optionsBackdrop) setOptionsOpen(false); });
-el.tabArsenal.addEventListener('click', function () { activeShopTab = 'arsenal'; crownConfirmOpen = false; renderShop(true); render(true); });
+el.tabArsenal.addEventListener('click', function () {
+  activeShopTab = 'arsenal';
+  selectedKingWeapon = state.equippedKingWeapon || 'butter-knife';
+  crownConfirmOpen = false;
+  renderShop(true);
+  render(true);
+});
 el.tabDefenses.addEventListener('click', function () { activeShopTab = 'defenses'; crownConfirmOpen = false; renderShop(true); render(true); });
 el.tabTowers.addEventListener('click', function () { activeShopTab = 'towers'; crownConfirmOpen = false; renderShop(true); render(true); });
-el.tabTalents.addEventListener('click', function () { activeShopTab = 'talents'; crownConfirmOpen = false; renderShop(true); render(true); });
 el.tabWardrobe.addEventListener('click', function () { activeShopTab = 'wardrobe'; crownConfirmOpen = false; renderShop(true); render(true); });
 el.tabTreasury.addEventListener('click', function () { activeShopTab = 'treasury'; crownConfirmOpen = false; renderShop(true); render(true); });
 if (el.tabCrown) el.tabCrown.addEventListener('click', function () { activeShopTab = 'crown'; crownConfirmOpen = false; renderShop(true); render(true); });
