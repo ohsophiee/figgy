@@ -6862,7 +6862,8 @@
           offsetX: 0,
           offsetY: 0,
           cw: 640,
-          ch: 280
+          ch: 280,
+          rightWorldX: CONFIG.world.baseWidth
         };
 
         var theme = readThemeTokens();
@@ -6930,8 +6931,15 @@
           bonusGold: 0
         };
 
+        function getActiveRightWorldX() {
+          var baseLane = CONFIG.world.baseWidth;
+          if (!cam.cw || !cam.scale) return baseLane;
+          var rightWorldX = (cam.cw - cam.offsetX) / (cam.scale * WORLD_TO_PX);
+          return Math.max(baseLane, rightWorldX);
+        }
+
         function getActiveLaneWidth() {
-          return CONFIG.world.baseWidth;
+          return getActiveRightWorldX();
         }
 
         function getVisibleRightPx() {
@@ -6940,10 +6948,8 @@
         }
 
         function getSpawnX() {
-          var baseLane = getActiveLaneWidth();
-          if (!cam.cw || !cam.scale) return baseLane + 20;
-          var rightWorldX = (cam.cw - cam.offsetX) / (cam.scale * WORLD_TO_PX);
-          return Math.max(baseLane, rightWorldX) + 36;
+          if (!cam.cw || !cam.scale) return CONFIG.world.baseWidth + 20;
+          return getActiveRightWorldX() + 36;
         }
 
         function defaultOwnedItems() {
@@ -7474,7 +7480,7 @@
           var style = typeof raw.style === 'string' ? raw.style : 'bolt';
           var src = typeof raw.source === 'string' ? raw.source : (style === 'arrow' ? 'arrow' : (style === 'tar' ? 'tar' : (style === 'boulder' ? 'trebuchet' : (style === 'mortar' ? 'mortar' : 'main'))));
           return {
-            x: clamp(raw.x, -40, CONFIG.world.maxLaneWidth + 100, CONFIG.world.wallFrontX),
+            x: clamp(raw.x, -40, Math.max(CONFIG.world.maxLaneWidth + 100, getActiveRightWorldX() + 100), CONFIG.world.wallFrontX),
             y: clamp(raw.y, -40, CONFIG.world.height + 40, CONFIG.world.parapetY),
             vx: clamp(raw.vx, -800, 800, 260),
             vy: clamp(raw.vy, -800, 800, 0),
@@ -7630,7 +7636,7 @@
         function sanitizeTarZone(raw) {
           if (!raw || typeof raw !== 'object') return null;
           return {
-            x: clamp(raw.x, CONFIG.world.wallFrontX + 10, CONFIG.world.maxLaneWidth - 10, 320),
+            x: clamp(raw.x, CONFIG.world.wallFrontX + 10, Math.max(CONFIG.world.maxLaneWidth - 10, getActiveRightWorldX() - 10), 320),
             radius: clamp(raw.radius, 20, 90, 38),
             slow: clamp(raw.slow, 0.1, 0.75, 0.34),
             dps: clamp(raw.dps, 1, CONFIG.ranking.maxStatClamp, 5),
@@ -9070,6 +9076,7 @@
           cam.offsetX = 0;
           // Anchor the ground buffer cleanly to the bottom edge so no black bar sits beneath the dirt
           cam.offsetY = Math.max(0, Math.floor(cam.ch - BUF_H * cam.scale));
+          cam.rightWorldX = getActiveRightWorldX();
         }
 
         // Silent-by-default Web Audio
@@ -11241,7 +11248,9 @@
               spin: ov.spin || 0,
               trail: [],
               tarSpec: null,
-              life: typeof ov.life === 'number' ? ov.life : (spec.groundRoll ? 4.5 : 4.0)
+              life: typeof ov.life === 'number'
+                ? ov.life
+                : Math.max(spec.groundRoll ? 4.5 : 4.0, (getActiveRightWorldX() - projStartX + 120) / Math.max(120, Math.abs(projVx) || speed || 200))
             };
           };
 
@@ -11688,7 +11697,7 @@
               vx: 440,
               damage: Math.min(CONFIG.ranking.maxStatClamp, Math.max(1, cleanNum(baseDmg * 1.60))),
               hitIds: [],
-              life: 1.6
+              life: Math.max(1.6, (getActiveRightWorldX() - startX + 60) / 440)
             });
             if (floatTexts.length < 22) addFloatText(startX + 26, startY - 20, 'HIGH C!', '#67e8f9', true);
             spawnParticles(startX + 12, startY - 4, '#67e8f9', 10, 'spark', 0.9);
@@ -11788,7 +11797,7 @@
                 damage: Math.min(CONFIG.ranking.maxStatClamp, Math.max(1, cleanNum(baseDmg * 0.65))),
                 reverbDmg: Math.min(CONFIG.ranking.maxStatClamp, Math.max(1, cleanNum(baseDmg * 0.80))),
                 hitIds: [],
-                life: 1.8
+                life: Math.max(1.8, (getActiveRightWorldX() - CONFIG.world.wallFrontX + 60) / 360)
               });
             }
           }
@@ -11898,13 +11907,14 @@
           if (rrLawnmower) {
             if (!combat.rakeTornadoes) combat.rakeTornadoes = [];
             if (combat.rakeTornadoes.length >= 2) combat.rakeTornadoes.shift();
+            var rtLife = Math.max(3.4, (getActiveRightWorldX() - CONFIG.world.wallFrontX + 40) / 155);
             combat.rakeTornadoes.push({
               x: CONFIG.world.wallFrontX + 14,
               vx: 155,
               damage: Math.min(CONFIG.ranking.maxStatClamp, Math.max(1, cleanNum(baseDmg * 0.70))),
               tickTimer: 0.08,
-              life: 3.4,
-              maxLife: 3.4,
+              life: rtLife,
+              maxLife: rtLife,
               rrSabotage: rrSabotage,
               rrCompost: rrCompost,
               rrHedge: rrHedge
@@ -12317,7 +12327,7 @@
               vx: 380,
               damage: waveDmg,
               hitIds: [],
-              life: 1.8
+              life: Math.max(1.8, (getActiveRightWorldX() - slot.x + 60) / 380)
             });
             for (var csi = 0; csi < CONFIG.towerSlots.length; csi++) {
               var otherT = state.towerSlots[csi];
@@ -13320,11 +13330,12 @@
           }
 
           // P4+: Gentle falling golden confetti / breadcrumb flecks across the twilight sky (transient & capped)
+          var visRightPx = getVisibleRightPx();
           if (hasPrestigePerk(4)) {
             var maxFlecks = CONFIG.prestigeRewards.goldRainMaxFlecks;
             while (prestigeFx.goldRain.length < maxFlecks) {
               prestigeFx.goldRain.push({
-                x: Math.random() * BUF_W,
+                x: Math.random() * visRightPx,
                 y: Math.random() * (BUF_GY - 6),
                 vx: -4 - Math.random() * 6,
                 vy: 10 + Math.random() * 12,
@@ -13338,7 +13349,7 @@
               fl.x += (fl.vx + Math.sin(fl.phase) * 3.5) * dt;
               fl.y += fl.vy * dt;
               if (fl.y > BUF_GY - 2 || fl.x < -2) {
-                fl.x = Math.random() * (BUF_W + 24);
+                fl.x = Math.random() * (visRightPx + 24);
                 fl.y = -2 - Math.random() * 8;
               }
             }
@@ -13371,14 +13382,14 @@
 
           CLOUDS.forEach(function (cl) {
             cl.x += cl.speed * dt;
-            if (cl.x > BUF_W + 24) cl.x = -cl.w - 20;
+            if (cl.x > visRightPx + 24) cl.x = -cl.w - 20;
           });
           AMBIENT.forEach(function (a) {
             a.phase += dt * 2.4;
             a.x += a.vx * dt;
             a.y += (a.vy + Math.sin(a.phase) * 4) * dt;
             if (a.x < -4 || a.y < 8 || a.y > BUF_GY - 2) {
-              a.x = BUF_W + 2;
+              a.x = visRightPx + 2;
               a.y = a.kind === 'ember' ? 78 + (a.phase % 42) : 22 + (a.phase % 70);
             }
           });
@@ -16716,6 +16727,7 @@
         }
 
         function drawTwilightClouds(c) {
+          var bufW = c.canvas ? c.canvas.width : BUF_W;
           for (var ci = 0; ci < CLOUDS.length; ci++) {
             var cl = CLOUDS[ci];
             var cx = Math.floor(cl.x);
@@ -16725,7 +16737,7 @@
             // Smoothly fade near buffer left/right edges so clouds never clip harshly
             var edgeFade = 1;
             if (cx < 18) edgeFade = Math.max(0, (cx + w) / (w + 18));
-            else if (cx + w > BUF_W - 18) edgeFade = Math.max(0, (BUF_W - cx) / (w + 18));
+            else if (cx + w > bufW - 18) edgeFade = Math.max(0, (bufW - cx) / (w + 18));
             if (edgeFade <= 0.02) continue;
 
             var bodyAlpha = (cl.layer === 0 ? 0.36 : 0.48) * edgeFade;
@@ -16782,8 +16794,9 @@
         }
 
         function drawRollingHill(c, fn, fillColor, rimColor) {
+          var bufW = c.canvas ? c.canvas.width : BUF_W;
           var step = 2;
-          for (var mx = 0; mx < BUF_W; mx += step) {
+          for (var mx = 0; mx < bufW; mx += step) {
             var mh = Math.min(BUF_GY - 2, fn(mx));
             pxRect(c, mx, mh, step, BUF_GY - mh, fillColor);
             if (rimColor) {
@@ -16879,17 +16892,18 @@
         function drawAtmosphere(c) {
           var t = anim.time;
           var GY = BUF_GY;
+          var bufW = c.canvas ? c.canvas.width : BUF_W;
 
           // Smooth, cohesive twilight sky gradient using fine stepped bands (no harsh stripes)
           for (var bi = 0; bi < SKY_BANDS.length; bi++) {
             var bd = SKY_BANDS[bi];
-            pxRect(c, 0, bd.y, BUF_W, bd.h, bd.color);
+            pxRect(c, 0, bd.y, bufW, bd.h, bd.color);
             // Subtle pixel-art dither transition row between adjacent bands
             if (bi < SKY_BANDS.length - 1) {
               var nextColor = SKY_BANDS[bi + 1].color;
               var dy = bd.y + bd.h - 1;
               c.fillStyle = nextColor;
-              for (var dx = (bi % 2) * 2; dx < BUF_W; dx += 4) {
+              for (var dx = (bi % 2) * 2; dx < bufW; dx += 4) {
                 c.fillRect(dx, dy, 1, 1);
               }
             }
@@ -16909,7 +16923,7 @@
           if (hasPrestigePerk(10)) {
             c.save();
             var auroraCols = ['#38bdf8', '#34d399', '#c084fc'];
-            for (var ax = 0; ax < BUF_W; ax += 4) {
+            for (var ax = 0; ax < bufW; ax += 4) {
               var wave1 = Math.round(Math.sin(ax * 0.032 + t * 0.85) * 6 + Math.cos(ax * 0.015 - t * 0.45) * 3);
               var ay = 20 + wave1;
               var colIdx = Math.floor((ax * 0.02 + t * 0.6) % auroraCols.length);
@@ -16935,7 +16949,7 @@
               var gf = prestigeFx.goldRain[gri];
               var gx = Math.round(gf.x);
               var gy = Math.round(gf.y);
-              if (gx < 0 || gx >= BUF_W || gy < 0 || gy >= GY - 1) continue;
+              if (gx < 0 || gx >= bufW || gy < 0 || gy >= GY - 1) continue;
               c.globalAlpha = 0.55 + 0.35 * Math.abs(Math.sin(gf.phase));
               c.fillStyle = goldCols[gf.tone % goldCols.length];
               c.fillRect(gx, gy, gf.tone === 0 ? 2 : 1, 1);
@@ -16943,19 +16957,23 @@
             c.restore();
           }
 
-          // Sparse calm stars: crisp 1px dots + twinkling 4-point sparkle stars
-          for (var si = 0; si < STARS.length; si++) {
-            var st = STARS[si];
-            var tw = Math.sin(t * 1.35 + st.phase);
-            if (tw < -0.55) continue;
-            if (st.sparkle) {
-              drawSparkleStar(c, st.x, st.y, tw, PAL.moonHi, PAL.starDim);
-            } else {
-              c.save();
-              c.fillStyle = tw > 0.45 ? PAL.moonHi : PAL.starDim;
-              c.globalAlpha = Math.max(0.28, Math.min(0.95, 0.55 + tw * 0.4));
-              c.fillRect(st.x, st.y, 1, 1);
-              c.restore();
+          // Sparse calm stars: crisp 1px dots + twinkling 4-point sparkle stars (tiled seamlessly across wide viewports)
+          for (var starTile = 0; starTile < bufW; starTile += BUF_W) {
+            for (var si = 0; si < STARS.length; si++) {
+              var st = STARS[si];
+              var stx = st.x + starTile;
+              if (stx >= bufW) continue;
+              var tw = Math.sin(t * 1.35 + st.phase + starTile * 0.01);
+              if (tw < -0.55) continue;
+              if (st.sparkle) {
+                drawSparkleStar(c, stx, st.y, tw, PAL.moonHi, PAL.starDim);
+              } else {
+                c.save();
+                c.fillStyle = tw > 0.45 ? PAL.moonHi : PAL.starDim;
+                c.globalAlpha = Math.max(0.28, Math.min(0.95, 0.55 + tw * 0.4));
+                c.fillRect(stx, st.y, 1, 1);
+                c.restore();
+              }
             }
           }
 
@@ -16995,45 +17013,62 @@
           drawRollingHill(c, midHillFn, PAL.mtnMid, '#9a92ba');
           drawRollingHill(c, nearHillFn, PAL.mtnNear, '#696891');
 
-          // Very sparse distant pine-tree silhouette clusters along lowest hill crests
-          for (var pi = 0; pi < DISTANT_PINES.length; pi++) {
-            var clp = DISTANT_PINES[pi];
-            for (var ti = 0; ti < clp.count; ti++) {
-              var tx = clp.x + ti * clp.spread;
-              var ty = nearHillFn(tx);
-              var th = clp.h + (ti % 2 === 1 ? 1 : -1);
-              drawDistantPine(c, tx, ty + 1, th, PAL.mtnNear);
+          // Very sparse distant pine-tree silhouette clusters along lowest hill crests (tiled across wide viewports)
+          for (var pineTile = 0; pineTile < bufW; pineTile += BUF_W) {
+            for (var pi = 0; pi < DISTANT_PINES.length; pi++) {
+              var clp = DISTANT_PINES[pi];
+              for (var ti = 0; ti < clp.count; ti++) {
+                var tx = clp.x + pineTile + ti * clp.spread;
+                if (tx >= bufW) continue;
+                var ty = nearHillFn(tx);
+                var th = clp.h + (ti % 2 === 1 ? 1 : -1);
+                drawDistantPine(c, tx, ty + 1, th, PAL.mtnNear);
+              }
             }
           }
 
           // Crisp 2px grass/moss edge along y = BUF_GY with sparse pixel tufts
-          pxRect(c, 0, GY - 1, BUF_W, 2, PAL.grassDark);
-          pxRect(c, 0, GY - 1, BUF_W, 1, PAL.grassMid);
-          GRASS_TICKS.forEach(function (gx, gi) {
-            pxRect(c, gx, GY - 2, 1, 1, gi % 3 === 0 ? '#44634c' : PAL.grassMid);
-          });
+          pxRect(c, 0, GY - 1, bufW, 2, PAL.grassDark);
+          pxRect(c, 0, GY - 1, bufW, 1, PAL.grassMid);
+          for (var gTile = 0; gTile < bufW; gTile += BUF_W) {
+            GRASS_TICKS.forEach(function (gx, gi) {
+              var gtx = gx + gTile;
+              if (gtx < bufW) {
+                pxRect(c, gtx, GY - 2, 1, 1, gi % 3 === 0 ? '#44634c' : PAL.grassMid);
+              }
+            });
+          }
 
           // Stepped cobblestone / packed-dirt road lane strip for enemies
-          pxRect(c, 0, GY + 1, BUF_W, 1, '#3b2c20');
-          pxRect(c, 0, GY + 2, BUF_W, 8, PAL.dirt0);
-          pxRect(c, 0, GY + 4, BUF_W, 2, '#5a4331');
-          ROAD_STONES.forEach(function (rs, ri) {
-            pxRect(c, rs.x, rs.y, rs.w, 1, ri % 2 === 0 ? '#68503c' : '#3d2e22');
-            if (ri % 3 === 0) {
-              pxRect(c, rs.x + 1, rs.y + 1, Math.max(1, rs.w - 2), 1, '#2f2219');
-            }
-          });
-          pxRect(c, 0, GY + 10, BUF_W, 2, PAL.dirt1);
+          pxRect(c, 0, GY + 1, bufW, 1, '#3b2c20');
+          pxRect(c, 0, GY + 2, bufW, 8, PAL.dirt0);
+          pxRect(c, 0, GY + 4, bufW, 2, '#5a4331');
+          for (var rTile = 0; rTile < bufW; rTile += BUF_W) {
+            ROAD_STONES.forEach(function (rs, ri) {
+              var rsx = rs.x + rTile;
+              if (rsx >= bufW) return;
+              pxRect(c, rsx, rs.y, rs.w, 1, ri % 2 === 0 ? '#68503c' : '#3d2e22');
+              if (ri % 3 === 0) {
+                pxRect(c, rsx + 1, rs.y + 1, Math.max(1, rs.w - 2), 1, '#2f2219');
+              }
+            });
+          }
+          pxRect(c, 0, GY + 10, bufW, 2, PAL.dirt1);
 
           // Deeper stepped earth & shadow bands below the road so the horizon feels grounded
-          pxRect(c, 0, GY + 12, BUF_W, 12, PAL.dirt1);
-          pxRect(c, 0, GY + 24, BUF_W, 10, '#271d1a');
-          pxRect(c, 0, GY + 34, BUF_W, BUF_H - (GY + 34), PAL.dirt2);
+          pxRect(c, 0, GY + 12, bufW, 12, PAL.dirt1);
+          pxRect(c, 0, GY + 24, bufW, 10, '#271d1a');
+          pxRect(c, 0, GY + 34, bufW, BUF_H - (GY + 34), PAL.dirt2);
 
           // Sparse low-noise earth/pebble texture ticks
-          GROUND_SPECKS.forEach(function (sp) {
-            pxRect(c, sp.x, sp.y, sp.w, 1, sp.y < GY + 22 ? '#291d17' : PAL.dirt2);
-          });
+          for (var sTile = 0; sTile < bufW; sTile += BUF_W) {
+            GROUND_SPECKS.forEach(function (sp) {
+              var spx = sp.x + sTile;
+              if (spx < bufW) {
+                pxRect(c, spx, sp.y, sp.w, 1, sp.y < GY + 22 ? '#291d17' : PAL.dirt2);
+              }
+            });
+          }
         }
 
         // ---- Strictly Symmetrical Pixel King (24x28 bounds) ----
@@ -19453,8 +19488,9 @@
             if (tower.branch === 'b') {
               var ssAura = getTowerLevelSpec(tower);
               if (ssAura && ssAura.chillAuraRadius) {
-                var ssAMin = Math.max(2, Math.min(BUF_W - 3, wxToPx(slot.x - ssAura.chillAuraRadius)));
-                var ssAMax = Math.max(2, Math.min(BUF_W - 3, wxToPx(slot.x + ssAura.chillAuraRadius)));
+                var ssBufW = c.canvas ? c.canvas.width : BUF_W;
+                var ssAMin = Math.max(2, Math.min(ssBufW - 3, wxToPx(slot.x - ssAura.chillAuraRadius)));
+                var ssAMax = Math.max(2, Math.min(ssBufW - 3, wxToPx(slot.x + ssAura.chillAuraRadius)));
                 for (var ssAx = ssAMin; ssAx <= ssAMax; ssAx += 6) {
                   pxRect(c, ssAx, BUF_GY, 2, 1, '#67e8f9');
                 }
@@ -19582,8 +19618,9 @@
             if (tower.type === 'frost' && tower.branch === 'b') {
               var fsAura = getTowerLevelSpec(tower);
               if (fsAura && fsAura.chillAuraRadius) {
-                var aMinS = Math.max(2, Math.min(BUF_W - 3, wxToPx(slot.x - fsAura.chillAuraRadius)));
-                var aMaxS = Math.max(2, Math.min(BUF_W - 3, wxToPx(slot.x + fsAura.chillAuraRadius)));
+                var fsBufW = c.canvas ? c.canvas.width : BUF_W;
+                var aMinS = Math.max(2, Math.min(fsBufW - 3, wxToPx(slot.x - fsAura.chillAuraRadius)));
+                var aMaxS = Math.max(2, Math.min(fsBufW - 3, wxToPx(slot.x + fsAura.chillAuraRadius)));
                 for (var axS = aMinS; axS <= aMaxS; axS += 6) {
                   pxRect(c, axS, BUF_GY, 2, 1, '#67e8f9');
                 }
@@ -19675,8 +19712,9 @@
               var boff = Math.floor(anim.time * 6 + slotIdx) % 3;
               pxRect(c, sx - 6 + boff, fy + 3, 1, 1, '#e0f2fe');
               pxRect(c, sx + 5 - boff, fy + 6, 1, 1, '#a5f3fc');
-              var aMin = Math.max(2, Math.min(BUF_W - 3, wxToPx(slot.x - fSpec.chillAuraRadius)));
-              var aMax = Math.max(2, Math.min(BUF_W - 3, wxToPx(slot.x + fSpec.chillAuraRadius)));
+              var fBufW = c.canvas ? c.canvas.width : BUF_W;
+              var aMin = Math.max(2, Math.min(fBufW - 3, wxToPx(slot.x - fSpec.chillAuraRadius)));
+              var aMax = Math.max(2, Math.min(fBufW - 3, wxToPx(slot.x + fSpec.chillAuraRadius)));
               for (var ax = aMin; ax <= aMax; ax += 6) {
                 pxRect(c, ax, BUF_GY, 2, 1, '#67e8f9');
               }
@@ -19768,8 +19806,9 @@
             pxRect(c, sx - 7, sy + 1, 14, 1, PAL.goldMid);
 
             var range = getTowerRange(slotIdx, tower);
-            var minPx = Math.max(2, Math.min(BUF_W - 3, wxToPx(slot.x - range)));
-            var maxPx = Math.max(2, Math.min(BUF_W - 3, wxToPx(slot.x + range)));
+            var rngBufW = c.canvas ? c.canvas.width : BUF_W;
+            var minPx = Math.max(2, Math.min(rngBufW - 3, wxToPx(slot.x - range)));
+            var maxPx = Math.max(2, Math.min(rngBufW - 3, wxToPx(slot.x + range)));
             if (maxPx > minPx) {
               pxRect(c, minPx, BUF_GY + 4, maxPx - minPx + 1, 1, PAL.goldMid);
               pxRect(c, minPx, BUF_GY + 3, 1, 3, PAL.goldLit);
@@ -20229,7 +20268,14 @@
           cam.ch = ch;
           updateCameraTransform();
 
-          // 1) Draw entire game scene onto the 360 x 220 low-res pixel buffer
+          // Dynamically widen offscreen pixel buffer on wide viewports (keeping BUF_H = 220 & 1:1 pixel density)
+          var pxBufW = getVisibleRightPx();
+          if (pxCanvas.width !== pxBufW || pxCanvas.height !== BUF_H) {
+            pxCanvas.width = pxBufW;
+            pxCanvas.height = BUF_H;
+          }
+
+          // 1) Draw entire game scene onto the low-res pixel buffer (pxBufW x 220)
           pxCtx.imageSmoothingEnabled = false;
           drawAtmosphere(pxCtx);
           drawKeepBack(pxCtx);
@@ -21581,8 +21627,8 @@
               var ratio = clamp(lb.life / Math.max(0.01, lb.maxLife), 0, 1, 0);
               pxCtx.save();
               pxCtx.globalAlpha = Math.min(1, ratio * 1.4);
-              // Twin eye beams (upper & lower 1px parallel beams)
-              var beamW = BUF_W - lStartX;
+              // Twin eye beams (upper & lower 1px parallel beams) spanning full visible width
+              var beamW = pxBufW - lStartX;
               pxRect(pxCtx, lStartX, lEyeY - 1, beamW, 5, lb.isSuperCrit ? '#f59e0b' : '#0284c7');
               pxRect(pxCtx, lStartX, lEyeY, beamW, 1, '#38bdf8');
               pxRect(pxCtx, lStartX, lEyeY + 2, beamW, 1, '#fde047');
@@ -21646,7 +21692,7 @@
           ctx.imageSmoothingEnabled = false;
           var sx = Math.round(cam.offsetX + anim.shakeX * WORLD_TO_PX * cam.scale);
           var sy = Math.round(cam.offsetY + anim.shakeY * WORLD_TO_PX * cam.scale);
-          var bw = Math.round(BUF_W * cam.scale);
+          var bw = Math.round(pxBufW * cam.scale);
           var bh = Math.round(BUF_H * cam.scale);
 
           if (sy > 0) {
@@ -21736,9 +21782,9 @@
             var midWingFn = function (bx) { return getHillY(bx, 138, 9, 0.026, 2.2, 4, 0.056, 0.7); };
             var nearWingFn = function (bx) { return getHillY(bx, 158, 5, 0.030, 1.1, 2, 0.064, 2.9); };
 
-            drawWingHill(rxRight, cw, BUF_W, 1, farWingFn, PAL.mtnFar, '#cfc2df');
-            drawWingHill(rxRight, cw, BUF_W, 1, midWingFn, PAL.mtnMid, '#9a92ba');
-            drawWingHill(rxRight, cw, BUF_W, 1, nearWingFn, PAL.mtnNear, '#696891');
+            drawWingHill(rxRight, cw, pxBufW, 1, farWingFn, PAL.mtnFar, '#cfc2df');
+            drawWingHill(rxRight, cw, pxBufW, 1, midWingFn, PAL.mtnMid, '#9a92ba');
+            drawWingHill(rxRight, cw, pxBufW, 1, nearWingFn, PAL.mtnNear, '#696891');
 
             // Grass/moss strip along BUF_GY - 1 .. BUF_GY + 1
             ctx.fillStyle = PAL.grassDark;
