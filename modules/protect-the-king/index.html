@@ -3273,18 +3273,19 @@
         grid-template-columns: minmax(0, 1fr) 22px minmax(0, 1fr) 22px minmax(0, 1fr);
         align-items: stretch;
         gap: 0;
-        min-height: 158px;
+        min-height: 172px;
       }
 
       .ptk-talent-tier-col {
         display: flex;
         flex-direction: column;
         justify-content: space-around;
-        gap: 12px;
+        gap: 8px;
         min-width: 0;
       }
 
-      .ptk-talent-tier-col.is-capstone {
+      .ptk-talent-tier-col.has-1,
+      .ptk-talent-tier-col.is-capstone.has-1 {
         justify-content: center;
       }
 
@@ -3294,7 +3295,23 @@
         min-height: 100%;
       }
 
-      /* 2-to-2 horizontal branching connector */
+      .ptk-hconn-mid {
+        position: absolute;
+        left: 0;
+        right: 0;
+        top: 50%;
+        height: 2px;
+        margin-top: -1px;
+        background: #2b344d;
+        pointer-events: none;
+      }
+
+      .ptk-hconn-mid.is-left-half {
+        right: 50%;
+      }
+
+      /* 2-to-2 horizontal branching connector (King 2x2x1 & 2-node columns) */
+      .ptk-hconn-2to2::before,
       .ptk-hconn-branch::before {
         content: '';
         position: absolute;
@@ -3308,6 +3325,7 @@
         border-radius: 0 5px 5px 0;
       }
 
+      .ptk-hconn-2to2::after,
       .ptk-hconn-branch::after {
         content: '';
         position: absolute;
@@ -3321,7 +3339,8 @@
         border-radius: 5px 0 0 5px;
       }
 
-      /* 2-to-1 merge horizontal connector */
+      /* 2-to-1 merge horizontal connector (King T2 -> Capstone) */
+      .ptk-hconn-2to1::before,
       .ptk-hconn-merge::before {
         content: '';
         position: absolute;
@@ -3335,7 +3354,87 @@
         border-radius: 0 5px 5px 0;
       }
 
+      .ptk-hconn-2to1::after,
       .ptk-hconn-merge::after {
+        content: '';
+        position: absolute;
+        left: 50%;
+        right: 0;
+        top: 50%;
+        height: 2px;
+        margin-top: -1px;
+        background: #2b344d;
+      }
+
+      /* 3-to-3 horizontal branching connector (Tower T1 -> T2) */
+      .ptk-hconn-3to3::before {
+        content: '';
+        position: absolute;
+        left: 0;
+        right: 50%;
+        top: 16.667%;
+        bottom: 16.667%;
+        border-top: 2px solid #2b344d;
+        border-bottom: 2px solid #2b344d;
+        border-right: 2px solid #2b344d;
+        border-radius: 0 5px 5px 0;
+      }
+
+      .ptk-hconn-3to3::after {
+        content: '';
+        position: absolute;
+        left: 50%;
+        right: 0;
+        top: 16.667%;
+        bottom: 16.667%;
+        border-top: 2px solid #2b344d;
+        border-bottom: 2px solid #2b344d;
+        border-left: 2px solid #2b344d;
+        border-radius: 5px 0 0 5px;
+      }
+
+      /* 3-to-2 merge horizontal connector (Tower T2 -> Dual Capstones) */
+      .ptk-hconn-3to2::before {
+        content: '';
+        position: absolute;
+        left: 0;
+        right: 50%;
+        top: 16.667%;
+        bottom: 16.667%;
+        border-top: 2px solid #2b344d;
+        border-bottom: 2px solid #2b344d;
+        border-right: 2px solid #2b344d;
+        border-radius: 0 5px 5px 0;
+      }
+
+      .ptk-hconn-3to2::after {
+        content: '';
+        position: absolute;
+        left: 50%;
+        right: 0;
+        top: 25%;
+        bottom: 25%;
+        border-top: 2px solid #2b344d;
+        border-bottom: 2px solid #2b344d;
+        border-left: 2px solid #2b344d;
+        border-radius: 5px 0 0 5px;
+      }
+
+      /* 3-to-1 merge horizontal connector (fallback) */
+      .ptk-hconn-3to1::before {
+        content: '';
+        position: absolute;
+        left: 0;
+        right: 50%;
+        top: 16.667%;
+        bottom: 16.667%;
+        border-top: 2px solid #2b344d;
+        border-bottom: 2px solid #2b344d;
+        border-right: 2px solid #2b344d;
+        border-radius: 0 5px 5px 0;
+      }
+
+      .ptk-hconn-3to1::after {
         content: '';
         position: absolute;
         left: 50%;
@@ -3351,7 +3450,10 @@
         border-color: #f5c94c;
       }
 
-      .ptk-hconn-merge.is-unlocked::after {
+      .ptk-hconn-2to1.is-unlocked::after,
+      .ptk-hconn-3to1.is-unlocked::after,
+      .ptk-hconn-merge.is-unlocked::after,
+      .ptk-hconn.is-unlocked .ptk-hconn-mid {
         background: #f5c94c;
       }
 
@@ -3362,9 +3464,9 @@
         align-items: center;
         gap: 7px;
         width: 100%;
-        min-height: 56px;
-        padding: 7px 8px;
-        border-radius: 11px;
+        min-height: 48px;
+        padding: 5px 8px;
+        border-radius: 10px;
         border: 1.5px solid #353e4c;
         background: #161d36;
         color: var(--text);
@@ -3625,16 +3727,16 @@
       }
 
       .ptk-talent-tree-stage.is-compact .ptk-talent-tree-flow {
-        min-height: 132px;
+        min-height: 146px;
       }
 
       .ptk-talent-tree-stage.is-compact .ptk-talent-tier-col {
-        gap: 8px;
+        gap: 6px;
       }
 
       .ptk-talent-tree-stage.is-compact .ptk-talent-node {
-        min-height: 50px;
-        padding: 6px 7px;
+        min-height: 44px;
+        padding: 5px 7px;
       }
 
       .ptk-talent-detail.is-compact {
@@ -5283,7 +5385,7 @@
             { id: 'chain-reaction', name: 'Chain Reaction', desc: 'Chain a 2-enemy Overkill Spill from a single shot.', secret: false, clue: '', progressKey: 'maxOverkillChain', target: 2, iconCode: 'bolt' },
             { id: 'barely-standing', name: 'Barely Standing', desc: 'Defeat a Boss while your Wall HP is under 5%.', secret: false, clue: '', progressKey: 'bossLowHpKills', target: 1, iconCode: 'shield' },
             { id: 'first-abdication', name: 'First Abdication', desc: 'Abdicate and claim your first Prestige Crown (P1).', secret: false, clue: '', progressKey: 'prestigeLevel', target: 1, iconCode: 'crown' },
-            { id: 'dual-path-scholar', name: 'Dual-Path Scholar', desc: 'Learn both sibling talents in the same tier (P1+).', secret: false, clue: '', progressKey: 'dualPathCount', target: 1, iconCode: 'book' },
+            { id: 'dual-path-scholar', name: 'Dual-Path Scholar', desc: 'Learn 2+ talents in the same tier (P1+).', secret: false, clue: '', progressKey: 'dualPathCount', target: 1, iconCode: 'book' },
             { id: 'hostile-takeover', name: 'Hostile Takeover', desc: 'Buy "Buy the Enemy Army" in the Royal Treasury.', secret: false, clue: '', progressKey: 'buyEnemyArmy', target: 1, iconCode: 'coin' },
             { id: 'century-club', name: 'Century Club', desc: 'Reach Wave 100 in any run.', secret: false, clue: '', progressKey: 'bestWaveAllTime', target: 100, iconCode: 'banner' },
             { id: 'royal-fashionista', name: 'Royal Fashionista', desc: 'Own a non-starter item in all 4 Wardrobe slots on Wall Lv0.', secret: false, clue: '', progressKey: 'fashionistaLv0', target: 4, iconCode: 'hat' },
@@ -5452,11 +5554,11 @@
               'Grand Arch-Honk'
             ],
             ladder: [
-              { id: 'oversized-crown', minP: 1,  name: 'Oversized Crown & Dual-Path License', caption: 'Crooked gold crown plus both branches unlocked in every talent tier.', clue: 'Royal starter pack' },
-              { id: 'velvet-balcony',  minP: 2,  name: 'Velvet Balcony & Double-Decker Crown', caption: 'Crimson velvet drapes, gold tassels, and a stacked two-tier crown.', clue: 'Balcony glow-up' },
-              { id: 'honk-choir',      minP: 3,  name: 'Parapet Honk Choir', caption: '2 backup geese atop the Keep burst HONK! every 10s (+20% tower haste for 3s).', clue: 'Parapet backup vocals' },
-              { id: 'gold-rain',       minP: 4,  name: 'Chandelier Crown & Golden Rain', caption: 'Blinking jeweled chandelier crown and falling golden breadcrumb flecks across the sky.', clue: 'Sparkly sky weather' },
-              { id: 'keep-thrusters',  minP: 5,  name: 'Keep Rocket Thrusters', caption: 'Blue pixel rocket thrusters and exhaust puffs bolted under the castle foundation.', clue: 'Suspicious basement plumbing' },
+              { id: 'oversized-crown', minP: 1,  name: 'Oversized Crown & T1 Dual-Pick', caption: 'Crooked gold crown plus +1 extra Tier 1 talent choice per tree (2 T1 picks).', clue: 'Royal starter pack' },
+              { id: 'velvet-balcony',  minP: 2,  name: 'Velvet Balcony & T2 Dual-Pick', caption: 'Crimson velvet drapes, double-decker crown, plus +1 extra Tier 2 talent choice.', clue: 'Balcony glow-up' },
+              { id: 'honk-choir',      minP: 3,  name: 'Parapet Honk Choir & Full T1', caption: '2 backup geese burst HONK! every 10s (+20% tower haste) plus +2 extra Tier 1 talent choices (all 3!).', clue: 'Parapet backup vocals' },
+              { id: 'gold-rain',       minP: 4,  name: 'Chandelier Crown & Full T2', caption: 'Blinking chandelier crown, golden breadcrumb rain, plus +2 extra Tier 2 talent choices (all 3!).', clue: 'Sparkly sky weather' },
+              { id: 'keep-thrusters',  minP: 5,  name: 'Keep Rocket Thrusters & Dual Capstone', caption: 'Blue pixel rocket thrusters under the castle plus +1 extra Tier 3 Capstone choice (both!).', clue: 'Suspicious basement plumbing' },
               { id: 'echo-goose',      minP: 6,  name: 'Satellite Echo-Goose', caption: 'Translucent golden mini-goose beside the King firing 35% DMG echo shots.', clue: 'Golden wingman clone' },
               { id: 'lawn-sign',       minP: 7,  name: 'Passive-Aggressive Gate Sign', caption: 'Flips "NO SQUIRRELS" / "BRING GOLD"; every 10th King shot is a guaranteed Crit.', clue: 'Front yard signage' },
               { id: 'laser-eyes',      minP: 8,  name: 'Twin Royal Laser Eyes', caption: 'King Crits & Super-Crits blast twin cyan/gold lane-piercing beams for 50% shot DMG (ZAP!).', clue: 'Optic upgrade' },
@@ -7092,6 +7194,11 @@
               }
             ]
           },
+          talentTierCosts: {
+            tier1: [1800, 2100, 2400],
+            tier2: [28000, 33000, 38000],
+            tier3: [550000, 650000, 750000]
+          },
           talents: [
             // Tree 2: Songbird Perch
             {
@@ -7100,15 +7207,13 @@
               tier: 1,
               code: 'CAF',
               name: 'Espresso Birdseed',
-              cost: 240,
-              maxRank: 8,
-              costGrowth: 1.25,
+              cost: 1800,
+              maxRank: 1,
               flavor: 'Triple-shot sunflower seeds. Their tiny wings are vibrating at 60Hz.',
-              effect: '+1 burst swoop per rank (3..10 rapid drops) plus +12% burst drop DMG per rank.',
-              baseBurstCount: 2,
-              burstGap: 0.14,
-              cdMult: 1.55,
-              dmgBonusPerRank: 0.12
+              effect: 'Fires rapid 3-drop bursts with +20% burst DMG (scales to 5 drops & +80% DMG with Songbird Rank).',
+              baseBurstCount: 3,
+              burstGap: 0.12,
+              cdMult: 1.50
             },
             {
               id: 'ricochet-feathers',
@@ -7116,14 +7221,11 @@
               tier: 1,
               code: 'RIC',
               name: 'Bouncing Seeds',
-              cost: 280,
-              maxRank: 8,
-              costGrowth: 1.25,
+              cost: 2100,
+              maxRank: 1,
               flavor: 'Suspiciously springy hazelnuts raided from behind the bakery.',
-              effect: '+1 payload bounce per rank within 75px and +8% bounce DMG per rank (starts at 60%).',
-              range: 75,
-              baseDmgMult: 0.52,
-              dmgMultPerRank: 0.08
+              effect: 'Songbird drops bounce to 2 nearby targets (75px) at 65% DMG (scales to 5 bounces & 100% DMG with Rank).',
+              range: 75
             },
             {
               id: 'plunger-arrows',
@@ -7131,15 +7233,10 @@
               tier: 2,
               code: 'PLG',
               name: 'Tiny Plunger Drops',
-              cost: 560,
-              maxRank: 10,
-              costGrowth: 1.22,
+              cost: 28000,
+              maxRank: 1,
               flavor: 'Hard to besiege a castle after a songbird air-drops a mini plunger on your nose.',
-              effect: 'Songbird hits cut enemy Wall DMG up to 60% and extend plunger debuff duration per rank.',
-              baseDuration: 3.5,
-              durPerRank: 0.5,
-              baseReduction: 0.20,
-              redPerRank: 0.04,
+              effect: 'Songbird hits cut enemy Wall DMG by 35% for 4.5s (scales up to 60% / 7.0s with Songbird Rank).',
               redCap: 0.60
             },
             {
@@ -7148,12 +7245,10 @@
               tier: 2,
               code: 'TAX',
               name: 'Magpie Tax Collectors',
-              cost: 660,
-              maxRank: 999,
-              costGrowth: 1.24,
+              cost: 33000,
+              maxRank: 1,
               flavor: 'Trained exclusively to mug squirrels for shiny loose change.',
-              effect: 'Enemies defeated by Songbird drops (including bounces) drop +25% bonus gold per rank.',
-              goldBonusPerRank: 0.25
+              effect: 'Enemies defeated by Songbird drops pay +50% bonus gold (scales up to +150% with Songbird Rank).'
             },
             {
               id: 'panic-volley',
@@ -7161,17 +7256,11 @@
               tier: 3,
               code: 'PNC',
               name: 'Angry Flock Swarm',
-              cost: 1400,
-              maxRank: 10,
-              costGrowth: 1.26,
+              cost: 550000,
+              maxRank: 1,
               flavor: '"THEY ARE TOO CLOSE! OPEN EVERY BIRDHOUSE DOOR!"',
-              effect: 'Enemies within 115px trigger a chaotic flock swoop: +2 drops/rank & cooldown down to 1.8s.',
-              triggerDist: 115,
-              baseArrowCount: 3,
-              arrowsPerRank: 2,
-              baseCooldown: 5.0,
-              cdStep: 0.36,
-              minCooldown: 1.8
+              effect: 'Capstone: Enemies within 115px trigger a 7-drop flock swoop on a 4.0s CD (scales to 15 drops / 2.0s CD with Rank).',
+              triggerDist: 115
             },
             // Tree 3: Caustic Toad
             {
@@ -7180,14 +7269,10 @@
               tier: 1,
               code: 'GVY',
               name: 'Extra Chunky Drool',
-              cost: 220,
-              maxRank: 10,
-              costGrowth: 1.22,
+              cost: 1800,
+              maxRank: 1,
               flavor: 'Allergies plus swamp snacks equals industrial-strength road glue.',
-              effect: 'Acid puddles last longer (+0.6s/rank) and slow more (+4%/rank up to 60% cap).',
-              baseBonusDuration: 1.5,
-              durPerRank: 0.6,
-              slowPerRank: 0.04
+              effect: 'Acid puddles last +2.2s longer and slow +10% harder (scales up to +5.0s / 60% cap with Toad Rank).'
             },
             {
               id: 'spite-spikes',
@@ -7195,14 +7280,12 @@
               tier: 1,
               code: 'SPK',
               name: 'Spiteful Brambles',
-              cost: 250,
-              maxRank: 999,
-              costGrowth: 1.22,
+              cost: 2100,
+              maxRank: 1,
               flavor: 'Nailed prickly swamp thorns to the wall purely out of pettiness.',
-              effect: 'Melee wall attackers take thorns DMG scaling off Wall Max HP (+4%/rank) + flat wall scaling.',
-              baseThorns: 8,
-              perWallLevel: 5,
-              wallHpFracPerRank: 0.04
+              effect: 'Melee wall attackers take 8% Wall Max HP + wall-scaled thorns (scales up to 24% Max HP with Toad Rank).',
+              baseThorns: 12,
+              perWallLevel: 8
             },
             {
               id: 'flaming-croutons',
@@ -7210,13 +7293,10 @@
               tier: 2,
               code: 'CRT',
               name: 'Spicy Acid Reflux',
-              cost: 600,
-              maxRank: 999,
-              costGrowth: 1.24,
+              cost: 28000,
+              maxRank: 1,
               flavor: 'He ate a jalapeño beetle. Now everybody on the road regrets it.',
-              effect: 'Enemies in drool take 1.25^rank acid burn DPS and 1.15^rank King weapon DMG.',
-              tarDpsMultBase: 1.25,
-              mainDmgMultBase: 1.15
+              effect: 'Enemies in drool take 1.65x acid burn DPS and 1.35x King DMG (scales up to 3.5x / 2.2x with Toad Rank).'
             },
             {
               id: 'duct-tape-masonry',
@@ -7224,17 +7304,10 @@
               tier: 2,
               code: 'TAP',
               name: 'Duct Tape Masonry',
-              cost: 700,
-              maxRank: 15,
-              costGrowth: 1.24,
+              cost: 33000,
+              maxRank: 1,
               flavor: 'If a plank wiggles, slap another glob of toad mortar on it.',
-              effect: 'Wall auto-heals on wave clear (up to 60% HP) and blocks wall hits (up to 50% chance).',
-              baseHealFrac: 0.12,
-              healPerRank: 0.032,
-              healCap: 0.60,
-              baseBlockChance: 0.18,
-              blockPerRank: 0.022,
-              blockCap: 0.50
+              effect: 'Wall auto-heals 25% HP on wave clear and has a 25% hit-block chance (scales to 55% / 45% with Toad Rank).'
             },
             {
               id: 'boiling-oil-surplus',
@@ -7242,20 +7315,15 @@
               tier: 3,
               code: 'OIL',
               name: 'Tidal Drool Surge',
-              cost: 1500,
-              maxRank: 999,
-              costGrowth: 1.25,
+              cost: 600000,
+              maxRank: 1,
               flavor: 'A polite warning croak, then a massive wall-front splash of swamp regret.',
-              effect: 'Sizzling AoE acid wave near wall: 1.25^(rank-1) exponential DMG & cooldown down to 5s.',
-              baseCooldown: 12.0,
-              cdStep: 0.7,
-              minCooldown: 5.0,
+              effect: 'Capstone: Unleashes a wall-front AoE acid wave with knockback every 10s (DMG & CD scale with Toad Rank).',
               triggerDist: 95,
-              baseDmg: 22,
-              perWallLevel: 12,
-              perTarLevel: 10,
-              dmgMultBase: 1.25,
-              knockback: 36
+              baseDmg: 28,
+              perWallLevel: 14,
+              perTarLevel: 12,
+              knockback: 38
             },
             // Tree 4: Toadstool Bombardier
             {
@@ -7264,12 +7332,10 @@
               tier: 1,
               code: 'PWD',
               name: 'Overripe Puffballs',
-              cost: 230,
-              maxRank: 15,
-              costGrowth: 1.22,
+              cost: 1900,
+              maxRank: 1,
               flavor: 'Packed way past the safe harvest date. Stand back.',
-              effect: '+18% Toadstool splash radius/rank (soft-cap 110px; excess converts into Toadstool DMG).',
-              splashPerRank: 0.18,
+              effect: '+35% Toadstool splash radius (scales with Rank; excess past 110px soft-cap converts directly into DMG).',
               splashSoftCap: 110
             },
             {
@@ -7278,12 +7344,10 @@
               tier: 1,
               code: 'SHP',
               name: 'Hard-Cap Toadstools',
-              cost: 260,
-              maxRank: 999,
-              costGrowth: 1.22,
+              cost: 2200,
+              maxRank: 1,
               flavor: 'Foraged under a full moon. Practically made of oak.',
-              effect: 'Toadstool deals +22% bonus DMG per rank against heavy enemies and bosses.',
-              heavyBonusPerRank: 0.22
+              effect: 'Toadstool shells deal +50% bonus DMG to heavy enemies and bosses (scales up to +220% with Rank).'
             },
             {
               id: 'concussive-blast',
@@ -7291,14 +7355,10 @@
               tier: 2,
               code: 'CNC',
               name: 'Dizzying Spore Cloud',
-              cost: 580,
-              maxRank: 10,
-              costGrowth: 1.24,
+              cost: 30000,
+              maxRank: 1,
               flavor: 'One big whiff and they forget which castle they were robbing.',
-              effect: 'Toadstool hits stun non-boss enemies for 0.6s + 0.11s/rank (up to 1.6s).',
-              baseStunDur: 0.49,
-              stunPerRank: 0.111,
-              stunCap: 1.6
+              effect: 'Toadstool explosions stun non-boss enemies for 0.85s (scales up to 1.60s with Bombardier Rank).'
             },
             {
               id: 'rapid-loader',
@@ -7306,13 +7366,10 @@
               tier: 2,
               code: 'RLD',
               name: 'Two-Hoof Loading',
-              cost: 640,
-              maxRank: 20,
-              costGrowth: 1.24,
+              cost: 35000,
+              maxRank: 1,
               flavor: 'No opposable thumbs, just pure woodland determination.',
-              effect: 'Toadstool Bombardier cooldown reduced per rank (soft-cap 55% at R20).',
-              baseCdRed: 0.15,
-              cdRedCap: 0.55
+              effect: 'Cuts Toadstool Bombardier reload cooldown by 28% (scales up to 50% cap with Bombardier Rank).'
             },
             {
               id: 'cluster-bombard',
@@ -7320,14 +7377,10 @@
               tier: 3,
               code: 'CLB',
               name: 'Truffle Cluster Burst',
-              cost: 1450,
-              maxRank: 10,
-              costGrowth: 1.26,
+              cost: 620000,
+              maxRank: 1,
               flavor: 'Because one giant exploding mushroom per log is frankly stingy.',
-              effect: 'Spawns +1 mini-shroom/rank (3..12) dealing +5% stronger AoE DMG per rank.',
-              baseBombletCount: 2,
-              baseBombletDmgMult: 0.35,
-              bombletDmgPerRank: 0.05,
+              effect: 'Capstone: Shells burst into 4 mini-shrooms at 45% AoE DMG (scales to 10 shrooms & 80% DMG with Rank).',
               bombletSplashMult: 0.55
             },
             // Tree 5: Seal Sentry
@@ -7337,12 +7390,10 @@
               tier: 1,
               code: 'BRV',
               name: 'Frozen Solid',
-              cost: 230,
-              maxRank: 999,
-              costGrowth: 1.22,
+              cost: 1900,
+              maxRank: 1,
               flavor: 'Chilled armor cracks like cheap lawn furniture.',
-              effect: 'Chilled enemies take +20% bonus DMG per rank from Toadstools and Marksmen.',
-              bonusPerRank: 0.20
+              effect: 'Chilled enemies take +45% bonus DMG from Toadstools and Marksmen (scales up to +160% with Seal Rank).'
             },
             {
               id: 'deep-chill',
@@ -7350,14 +7401,10 @@
               tier: 1,
               code: 'DCH',
               name: 'Extra Scarf Weather',
-              cost: 260,
-              maxRank: 10,
-              costGrowth: 1.22,
+              cost: 2200,
+              maxRank: 1,
               flavor: 'Imported straight from the royal walk-in freezer.',
-              effect: 'Seal chill lasts +0.5s longer/rank and slows +4% more/rank (soft-cap 60%).',
-              baseBonusDur: 1.0,
-              durPerRank: 0.5,
-              slowPerRank: 0.04,
+              effect: 'Seal chill lasts +1.6s longer and slows +10% harder (scales up to +4.5s / 60% cap with Seal Rank).',
               slowCap: 0.60
             },
             {
@@ -7366,13 +7413,11 @@
               tier: 2,
               code: 'FRB',
               name: 'Cold Nose Boop',
-              cost: 560,
-              maxRank: 999,
-              costGrowth: 1.24,
+              cost: 30000,
+              maxRank: 1,
               flavor: 'Should have worn mittens to the siege.',
-              effect: 'Chilled enemies take exponential 1.25^(rank-1) frost DPS ignoring 50% armor.',
-              dps: 6,
-              dpsMultBase: 1.25,
+              effect: 'Chilled enemies suffer rank-scaled frostbite DPS ignoring 50% armor (scales continuously with Seal Rank).',
+              dps: 14,
               armorPierce: 0.50
             },
             {
@@ -7381,17 +7426,10 @@
               tier: 2,
               code: 'FFZ',
               name: 'Brain Freeze',
-              cost: 650,
-              maxRank: 12,
-              costGrowth: 1.24,
+              cost: 35000,
+              maxRank: 1,
               flavor: 'One rapid snowball straight to the forehead.',
-              effect: 'Seal hits freeze non-bosses: chance up to 60% & freeze duration up to 1.6s.',
-              baseChance: 0.14,
-              chancePerRank: 0.04,
-              chanceCap: 0.60,
-              baseFreezeDur: 0.72,
-              durPerRank: 0.08,
-              durCap: 1.6
+              effect: 'Seal hits have a 28% chance to freeze non-bosses for 0.95s (scales up to 55% / 1.60s with Seal Rank).'
             },
             {
               id: 'shatter-storm',
@@ -7399,18 +7437,12 @@
               tier: 3,
               code: 'SHZ',
               name: 'Belly-Slide Blizzard',
-              cost: 1450,
-              maxRank: 15,
-              costGrowth: 1.25,
+              cost: 620000,
+              maxRank: 1,
               flavor: 'When a frozen squirrel pops, everybody gets a snowy souvenir.',
-              effect: 'Chilled kills burst into +1 ice shard/rank (cap 12) with higher shard DMG %.',
-              baseShardCount: 3,
-              maxShardCount: 12,
-              baseShardDmgFrac: 0.40,
-              shardDmgFracPerRank: 0.05,
-              shardBaseDmg: 10,
-              shardBaseDmgMult: 1.18,
-              chillSlow: 0.22,
+              effect: 'Capstone: Chilled kills burst into 5 chilling ice shards at 50% enemy HP (scales to 10 shards & 85% with Seal Rank).',
+              shardBaseDmg: 22,
+              chillSlow: 0.24,
               chillDur: 2.5
             },
             // Tree 6: Badger Barista
@@ -7420,14 +7452,10 @@
               tier: 1,
               code: 'CRK',
               name: 'Extra-Large Thermos',
-              cost: 260,
-              maxRank: 15,
-              costGrowth: 1.22,
+              cost: 2100,
+              maxRank: 1,
               flavor: 'Twice the caffeine, zero decaf in the entire forest.',
-              effect: 'Barista effects last +0.5s longer/rank & boost haste buff +5%/rank (soft-cap +85%).',
-              baseBonusDur: 1.5,
-              durPerRank: 0.5,
-              buffPerRank: 0.05
+              effect: 'Barista buffs & debuffs last +2.2s longer and add +15% haste (scales up to +5.0s / +85% cap with Rank).'
             },
             {
               id: 'corrosive-mix',
@@ -7435,14 +7463,10 @@
               tier: 1,
               code: 'COR',
               name: 'Over-Extracted Brew',
-              cost: 240,
-              maxRank: 999,
-              costGrowth: 1.24,
+              cost: 2400,
+              maxRank: 1,
               flavor: 'So bitter it dissolves chainmail and morning grumpiness.',
-              effect: 'Dark-roast splashes deal 1.25^rank exponential DMG & shred extra armor (cap -65%).',
-              dmgMultBase: 1.25,
-              shredPerRank: 0.05,
-              shredBonusCap: 0.40
+              effect: 'Dark-roast splashes deal 1.55x DMG and shred -14% extra armor (scales up to 3.0x / -65% cap with Rank).'
             },
             {
               id: 'liquid-courage',
@@ -7450,12 +7474,10 @@
               tier: 2,
               code: 'CRG',
               name: 'Jittery Crit-Shots',
-              cost: 660,
-              maxRank: 15,
-              costGrowth: 1.24,
+              cost: 32000,
+              maxRank: 1,
               flavor: 'Tastes like burnt hazelnut and reckless optimism.',
-              effect: 'Barista haste buffs grant affected towers +6% crit chance per rank.',
-              critPerRank: 0.06
+              effect: 'Barista haste buffs grant affected towers +22% crit chance (scales up to +65% with Barista Rank).'
             },
             {
               id: 'splash-brew',
@@ -7463,13 +7485,10 @@
               tier: 2,
               code: 'SPB',
               name: 'Round for the Table',
-              cost: 600,
-              maxRank: 5,
-              costGrowth: 1.30,
+              cost: 38000,
+              maxRank: 1,
               flavor: 'Free refills are a feature, not a health-code violation.',
-              effect: 'Haste Elixir buffs +1 additional nearest tower per rank (up to all 6 slots at R5).',
-              baseTargets: 1,
-              maxTargets: 6
+              effect: 'Haste Elixir buffs 3 nearest towers at once (scales up to all 6 slots with Barista Rank).'
             },
             {
               id: 'philosophers-keg',
@@ -7477,14 +7496,11 @@
               tier: 3,
               code: 'KEG',
               name: 'Bottomless Cold-Brew Keg',
-              cost: 1450,
-              maxRank: 5,
-              costGrowth: 1.35,
+              cost: 650000,
+              maxRank: 1,
               flavor: 'Two taps, zero sleep, maximum woodland productivity.',
-              effect: 'Fires both Acid Flask + Haste Elixir every 4 -> 3 -> 2 -> 1 shots (R5 boosts haste).',
-              fallbackHaste: 0.20,
-              fallbackHastePerRank: 0.08,
-              fallbackHasteDur: 3.0
+              effect: 'Capstone: Fires both Acid Flask + Haste Elixir every 3 shots (scales to every shot & +55% haste with Rank).',
+              fallbackHasteDur: 3.5
             },
             // Tree 7: Quill Marksman
             {
@@ -7493,12 +7509,10 @@
               tier: 1,
               code: 'BRB',
               name: 'Extra-Pointy Quills',
-              cost: 220,
-              maxRank: 999,
-              costGrowth: 1.22,
+              cost: 2000,
+              maxRank: 1,
               flavor: 'Freshly shed and mildly rude to chainmail.',
-              effect: 'Marksman quills deal multiplicative 1.20^rank base DMG.',
-              dmgMultBase: 1.20
+              effect: 'Marksman quills deal 1.45x multiplicative base DMG (scales up to 2.8x with Marksman Rank).'
             },
             {
               id: 'quick-crank',
@@ -7506,13 +7520,10 @@
               tier: 1,
               code: 'CRN',
               name: 'Speedy Reload',
-              cost: 250,
-              maxRank: 20,
-              costGrowth: 1.24,
+              cost: 2400,
+              maxRank: 1,
               flavor: 'Plucks faster after two sips of Badger espresso.',
-              effect: 'Quill Marksman cooldown reduced per rank (soft-cap 55% at R20).',
-              baseCdRed: 0.15,
-              cdRedCap: 0.55
+              effect: 'Cuts Quill Marksman cooldown by 28% (scales up to 50% cap with Marksman Rank).'
             },
             {
               id: 'piercing-momentum',
@@ -7520,12 +7531,10 @@
               tier: 2,
               code: 'SKW',
               name: 'Combo Kebabs',
-              cost: 580,
-              maxRank: 999,
-              costGrowth: 1.24,
+              cost: 32000,
+              maxRank: 1,
               flavor: 'Each squirrel simply polishes the quill for the next one.',
-              effect: 'Quills deal +12% more DMG per rank for each enemy already pierced.',
-              perPiercePerRank: 0.12
+              effect: 'Quills gain +30% DMG for each enemy already pierced (scales up to +75% per pierce with Rank).'
             },
             {
               id: 'heavy-bolts',
@@ -7533,14 +7542,10 @@
               tier: 2,
               code: 'HBL',
               name: 'Jumbo Quills',
-              cost: 640,
-              maxRank: 15,
-              costGrowth: 1.24,
+              cost: 38000,
+              maxRank: 1,
               flavor: 'Basically sharpened fence posts wearing royal-blue stripes.',
-              effect: '+1 pierce per rank (excess past cap adds DMG) & stronger knockback up to cap.',
-              baseKnockback: 6,
-              kbPerRank: 2,
-              kbCap: 28
+              effect: '+3 pierce (excess past cap adds DMG) and +12 knockback (scales up to +8 pierce / +26 KB with Rank).'
             },
             {
               id: 'siege-skewer',
@@ -7548,13 +7553,10 @@
               tier: 3,
               code: 'SKR',
               name: 'Golden Rail-Quill',
-              cost: 1450,
-              maxRank: 10,
-              costGrowth: 1.28,
+              cost: 650000,
+              maxRank: 1,
               flavor: 'Lines up the whole squirrel wave like a royal snack skewer.',
-              effect: 'Golden rail-quill triggers every 4 -> 3 -> 2 shots with 2x * 1.25^(rank-1) DMG.',
-              baseDmgMult: 2.0,
-              dmgMultGrowth: 1.25,
+              effect: 'Capstone: Every 4th shot fires a lane-piercing 2.75x golden rail-quill (scales to every 2nd shot & 5.5x with Rank).',
               pierce: 99,
               speed: 700
             }
@@ -8854,6 +8856,40 @@
           'peace-never-option': { cost: 1650, costGrowth: 1.35 }
         };
 
+        // Pre-overhaul multi-rank tower talent costs for lossless v1 save refund migration (ranks 2..oldRank)
+        var LEGACY_TOWER_TALENTS_META = {
+          'caffeinated-archers': { cost: 240, costGrowth: 1.25, maxRank: 8 },
+          'ricochet-feathers':   { cost: 280, costGrowth: 1.25, maxRank: 8 },
+          'plunger-arrows':      { cost: 560, costGrowth: 1.22, maxRank: 10 },
+          'tax-collection':      { cost: 660, costGrowth: 1.24, maxRank: 999 },
+          'panic-volley':        { cost: 1400, costGrowth: 1.26, maxRank: 10 },
+          'chunky-gravy':        { cost: 220, costGrowth: 1.22, maxRank: 10 },
+          'spite-spikes':        { cost: 250, costGrowth: 1.22, maxRank: 999 },
+          'flaming-croutons':    { cost: 600, costGrowth: 1.24, maxRank: 999 },
+          'duct-tape-masonry':   { cost: 700, costGrowth: 1.24, maxRank: 15 },
+          'boiling-oil-surplus': { cost: 1500, costGrowth: 1.25, maxRank: 999 },
+          'extra-gunpowder':     { cost: 230, costGrowth: 1.22, maxRank: 15 },
+          'shrapnel-shells':     { cost: 260, costGrowth: 1.22, maxRank: 999 },
+          'concussive-blast':    { cost: 580, costGrowth: 1.24, maxRank: 10 },
+          'rapid-loader':        { cost: 640, costGrowth: 1.24, maxRank: 20 },
+          'cluster-bombard':     { cost: 1450, costGrowth: 1.26, maxRank: 10 },
+          'cryo-brittle':        { cost: 230, costGrowth: 1.22, maxRank: 999 },
+          'deep-chill':          { cost: 260, costGrowth: 1.22, maxRank: 10 },
+          'frostbite-bite':      { cost: 560, costGrowth: 1.24, maxRank: 999 },
+          'flash-freeze':        { cost: 650, costGrowth: 1.24, maxRank: 12 },
+          'shatter-storm':       { cost: 1450, costGrowth: 1.25, maxRank: 15 },
+          'double-corked':       { cost: 260, costGrowth: 1.22, maxRank: 15 },
+          'corrosive-mix':       { cost: 240, costGrowth: 1.24, maxRank: 999 },
+          'liquid-courage':      { cost: 660, costGrowth: 1.24, maxRank: 15 },
+          'splash-brew':         { cost: 600, costGrowth: 1.30, maxRank: 5 },
+          'philosophers-keg':    { cost: 1450, costGrowth: 1.35, maxRank: 5 },
+          'barbed-tips':         { cost: 220, costGrowth: 1.22, maxRank: 999 },
+          'quick-crank':         { cost: 250, costGrowth: 1.24, maxRank: 20 },
+          'piercing-momentum':   { cost: 580, costGrowth: 1.24, maxRank: 999 },
+          'heavy-bolts':         { cost: 640, costGrowth: 1.24, maxRank: 15 },
+          'siege-skewer':        { cost: 1450, costGrowth: 1.28, maxRank: 10 }
+        };
+
         var KING_WEAPON_BY_ID = {};
         CONFIG.kingArsenal.forEach(function (w) { KING_WEAPON_BY_ID[w.id] = w; });
         var KING_MASTERY_BY_KEY = {};
@@ -9292,13 +9328,13 @@
         function isPrestigeReady() {
           if (!state) return false;
           if (getPrestigeLevel() >= CONFIG.prestige.maxPrestige) return false;
-          return Math.max(state.bestWave || 1, state.wave || 1) >= CONFIG.prestige.minBestWave;
+          return (state.bestWave || 1) > CONFIG.prestige.minBestWave;
         }
         function maybeAnnouncePrestigeReady() {
           if (!state || state.prestigeAnnounced) return;
           if (isPrestigeReady()) {
             state.prestigeAnnounced = true;
-            say('WAVE 100! THE CROWN TAB IS OPEN FOR ABDICATION!', { sticky: false });
+            say('WAVE 100 CLEARED! THE CROWN TAB IS OPEN FOR ABDICATION!', { sticky: false });
           }
         }
         function getPrestigeDamageMult(pOverride) {
@@ -9871,11 +9907,29 @@
               };
             });
           }
+          // Migrate legacy multi-rank tower talents (rank > 1): clamp to 1 and refund removed ranks 2..oldRank
+          Object.keys(rawTal).forEach(function (tid) {
+            var tObj = TALENT_BY_ID[tid];
+            if (!tObj || tObj.tree === 'arsenal') return;
+            var val = rawTal[tid];
+            if (typeof val === 'number' && Number.isFinite(val) && Math.floor(val) > 1) {
+              var oldRank = Math.floor(val);
+              var lMeta = LEGACY_TOWER_TALENTS_META[tid];
+              var capOld = lMeta ? lMeta.maxRank : 999;
+              var extraRanks = Math.max(0, Math.min(capOld, oldRank) - 1);
+              if (extraRanks > 0 && lMeta) {
+                var extraRefund = getRankCost(lMeta.cost * lMeta.costGrowth, lMeta.costGrowth, extraRanks);
+                if (Number.isFinite(extraRefund) && extraRefund > 0) {
+                  migratedRefund = Math.min(maxClamp, migratedRefund + extraRefund);
+                }
+              }
+            }
+          });
           var rawTowerTalents = sanitizeRankMap(raw.talents, TALENT_BY_ID);
           var cleanTowerTalents = {};
           Object.keys(rawTowerTalents).forEach(function (tid) {
             var tObj = TALENT_BY_ID[tid];
-            if (tObj && tObj.tree !== 'arsenal') cleanTowerTalents[tid] = rawTowerTalents[tid];
+            if (tObj && tObj.tree !== 'arsenal') cleanTowerTalents[tid] = 1;
           });
           var lastSeenAt = (typeof raw.lastSeenAt === 'number' && Number.isFinite(raw.lastSeenAt) && raw.lastSeenAt > 0)
             ? raw.lastSeenAt
@@ -9989,18 +10043,18 @@
         }
         function getTalentMaxRank(talent) {
           if (!talent) return 1;
-          return typeof talent.maxRank === 'number' ? talent.maxRank : 999;
+          return typeof talent.maxRank === 'number' ? talent.maxRank : 1;
         }
         function getKingTalentRank(id) {
           var v = state.kingTalents && state.kingTalents[id];
           if (v === true) return 1;
-          return (typeof v === 'number' && Number.isFinite(v) && v > 0) ? Math.floor(v) : 0;
+          return (typeof v === 'number' && Number.isFinite(v) && v > 0) ? 1 : 0;
         }
         function getTalentRank(id) {
           if (KING_TALENT_BY_ID[id]) return getKingTalentRank(id);
           var v = state.talents && state.talents[id];
           if (v === true) return 1;
-          return (typeof v === 'number' && Number.isFinite(v) && v > 0) ? Math.floor(v) : 0;
+          return (typeof v === 'number' && Number.isFinite(v) && v > 0) ? 1 : 0;
         }
         function hasKingTalent(id) {
           return getKingTalentRank(id) > 0;
@@ -10011,16 +10065,23 @@
         function getTalentNextCost(talent, fromRank) {
           if (!talent) return Infinity;
           var r = Math.max(0, Math.floor(fromRank || 0));
-          var growth = talent.costGrowth || 1.22;
-          return talent.cost * Math.pow(growth, r);
+          var maxR = getTalentMaxRank(talent);
+          if (r >= maxR) return Infinity;
+          if (maxR <= 1 || !talent.costGrowth) return talent.cost;
+          return talent.cost * Math.pow(talent.costGrowth, r);
         }
         function getTalentBuyBundle(talent, mode, gold) {
           if (!talent) return { qty: 0, cost: 0, affordable: false, isMax: mode === 'max', capped: true, nextRank: 0 };
           var curRank = getTalentRank(talent.id);
           var maxRank = getTalentMaxRank(talent);
-          var remaining = Number.isFinite(maxRank) ? Math.max(0, maxRank - curRank) : 10000;
+          var remaining = Number.isFinite(maxRank) ? Math.max(0, maxRank - curRank) : 1;
           if (remaining <= 0) {
             return { qty: 0, cost: 0, affordable: false, isMax: mode === 'max', capped: true, nextRank: curRank };
+          }
+          if (maxRank <= 1) {
+            var oneCost = talent.cost;
+            var canOne = Number.isFinite(oneCost) && gold >= oneCost;
+            return { qty: canOne ? 1 : (mode === 'max' ? 0 : 1), cost: oneCost, affordable: canOne, isMax: false, capped: false, nextRank: 1 };
           }
           var firstCost = getTalentNextCost(talent, curRank);
           var growth = talent.costGrowth || 1.22;
@@ -10039,20 +10100,19 @@
         function getTalentSpentGold(talent, rank) {
           var r = Math.max(0, Math.floor(rank || 0));
           if (!talent || r <= 0) return 0;
-          return getRankCost(talent.cost, talent.costGrowth || 1.22, r);
+          if (getTalentMaxRank(talent) <= 1 || !talent.costGrowth) return talent.cost;
+          return getRankCost(talent.cost, talent.costGrowth, r);
         }
         function formatTalentRankBadge(talent, rank) {
           var maxR = getTalentMaxRank(talent);
+          if (maxR <= 1) return rank > 0 ? '\u2713' : '';
           if (rank >= maxR) return 'MAX';
           if (!Number.isFinite(maxR) || maxR >= 999) return 'R' + rank + '/\u221e';
           return 'R' + rank + '/' + maxR;
         }
         function formatTalentBuyLabel(bundle) {
-          if (!bundle || bundle.capped) return 'MAXED';
-          if (bundle.isMax) {
-            return 'MAX +' + bundle.qty + ' (' + formatGold(bundle.cost) + ')';
-          }
-          return 'LEARN +' + bundle.qty + ' (' + formatGold(bundle.cost) + ')';
+          if (!bundle || bundle.capped) return 'LEARNED';
+          return 'LEARN (' + formatGold(bundle.cost) + ')';
         }
         function formatMultShort(m) {
           if (!Number.isFinite(m)) return '\u221ex';
@@ -10061,157 +10121,206 @@
           if (m >= 10) return m.toFixed(1).replace(/\.0$/, '') + 'x';
           return m.toFixed(2).replace(/\.00$/, '').replace(/(\.\d)0$/, '$1') + 'x';
         }
-        function getTalentEffect(id, rankOverride) {
+        function getHighestTowerRank(towerType) {
+          var maxR = getMaxTowerRank(towerType);
+          return maxR > 0 ? maxR : 1;
+        }
+        function getTowerTalentScale(towerOrType, rankOverride) {
+          var rank = 1;
+          if (typeof rankOverride === 'number' && Number.isFinite(rankOverride)) {
+            rank = Math.max(1, Math.floor(rankOverride));
+          } else if (towerOrType && typeof towerOrType === 'object' && typeof towerOrType.rank === 'number') {
+            rank = Math.max(1, Math.floor(towerOrType.rank));
+          } else if (typeof towerOrType === 'string') {
+            rank = getHighestTowerRank(towerOrType);
+          }
+          var milestones = Math.floor(rank / 25);
+          return {
+            rank: rank,
+            milestones: milestones,
+            tierStep: Math.min(6, milestones),
+            powerMult: getRankPowerMult(rank),
+            gentleMult: 1 + Math.min(8, milestones) * 0.15
+          };
+        }
+        function getTalentEffect(id, towerOrOpts) {
           var tal = TALENT_BY_ID[id];
-          var r = typeof rankOverride === 'number' ? Math.max(0, Math.floor(rankOverride)) : getTalentRank(id);
-          if (!tal || r <= 0) return null;
+          if (!tal) return null;
+          var preview = Boolean(towerOrOpts && typeof towerOrOpts === 'object' && towerOrOpts.preview);
+          if (!preview && !hasTalent(id)) return null;
+          var scaleRank = null;
+          if (typeof towerOrOpts === 'number' && Number.isFinite(towerOrOpts)) {
+            scaleRank = Math.max(1, Math.floor(towerOrOpts));
+          } else if (towerOrOpts && typeof towerOrOpts === 'object' && typeof towerOrOpts.rank === 'number') {
+            scaleRank = Math.max(1, Math.floor(towerOrOpts.rank));
+          }
+          var scale = getTowerTalentScale(tal.tree, scaleRank);
+          var ms = scale.milestones;
           switch (id) {
-            // Archer
+            // Songbird Perch (archer)
             case 'caffeinated-archers': return {
-              burstCount: tal.baseBurstCount + r,
-              burstGap: Math.max(0.06, tal.burstGap - (r - 1) * 0.01),
-              cdMult: tal.cdMult,
-              dmgMult: 1 + tal.dmgBonusPerRank * r
+              burstCount: Math.min(5, (tal.baseBurstCount || 3) + Math.floor(ms / 2)),
+              burstGap: tal.burstGap || 0.12,
+              cdMult: tal.cdMult || 1.50,
+              dmgMult: Math.min(1.80, 1.20 + ms * 0.10)
             };
             case 'ricochet-feathers': return {
-              range: tal.range,
-              bounces: r,
-              dmgMult: tal.baseDmgMult + tal.dmgMultPerRank * r
+              range: tal.range || 75,
+              bounces: Math.min(5, 2 + Math.floor(ms / 2)),
+              dmgMult: Math.min(1.00, 0.65 + ms * 0.06)
             };
             case 'plunger-arrows': return {
-              duration: tal.baseDuration + tal.durPerRank * r,
-              dmgReduction: Math.min(tal.redCap, tal.baseReduction + tal.redPerRank * r)
+              duration: Math.min(7.0, 4.5 + ms * 0.4),
+              dmgReduction: Math.min(tal.redCap || 0.60, 0.35 + ms * 0.04)
             };
-            case 'tax-collection': return { goldBonus: tal.goldBonusPerRank * r };
+            case 'tax-collection': return {
+              goldBonus: Math.min(1.50, 0.50 + ms * 0.15)
+            };
             case 'panic-volley': {
-              var rawArrows = tal.baseArrowCount + tal.arrowsPerRank * r;
+              var rawArrows = 7 + ms * 2;
               var cappedArrows = Math.min(15, rawArrows);
               return {
-                triggerDist: tal.triggerDist,
+                triggerDist: tal.triggerDist || 115,
                 arrowCount: rawArrows,
                 renderArrows: cappedArrows,
-                overflowDmgMult: rawArrows > cappedArrows ? (rawArrows / cappedArrows) : 1,
-                cooldown: Math.max(tal.minCooldown, tal.baseCooldown - (r - 1) * tal.cdStep)
+                overflowDmgMult: rawArrows > cappedArrows ? (1 + (rawArrows - cappedArrows) * 0.12) : 1,
+                cooldown: Math.max(2.0, 4.0 - ms * 0.35)
               };
             }
-            // Tar
+            // Caustic Toad (tar)
             case 'chunky-gravy': return {
-              bonusDuration: tal.baseBonusDuration + tal.durPerRank * r,
-              bonusSlow: tal.slowPerRank * r
+              bonusDuration: Math.min(5.0, 2.2 + ms * 0.4),
+              bonusSlow: Math.min(0.24, 0.10 + ms * 0.025)
             };
             case 'spite-spikes': return {
-              wallHpFrac: tal.wallHpFracPerRank * r,
-              flatMult: 1 + 0.25 * (r - 1)
+              wallHpFrac: Math.min(0.24, 0.08 + ms * 0.025),
+              flatMult: 1 + Math.min(6, ms) * 0.35
             };
             case 'flaming-croutons': return {
-              tarDpsMult: Math.pow(tal.tarDpsMultBase, r),
-              mainDmgMult: Math.pow(tal.mainDmgMultBase, r)
+              tarDpsMult: Math.min(3.50, 1.65 + ms * 0.25),
+              mainDmgMult: Math.min(2.20, 1.35 + ms * 0.12)
             };
             case 'duct-tape-masonry': return {
-              waveHealFrac: Math.min(tal.healCap, tal.baseHealFrac + tal.healPerRank * r),
-              blockChance: Math.min(tal.blockCap, tal.baseBlockChance + tal.blockPerRank * r)
+              waveHealFrac: Math.min(0.55, 0.25 + ms * 0.05),
+              blockChance: Math.min(0.45, 0.25 + ms * 0.03)
             };
             case 'boiling-oil-surplus': return {
-              cooldown: Math.max(tal.minCooldown, tal.baseCooldown - (r - 1) * tal.cdStep),
-              triggerDist: tal.triggerDist,
-              dmgMult: Math.pow(tal.dmgMultBase, r - 1),
-              knockback: tal.knockback
+              cooldown: Math.max(5.5, 10.0 - ms * 0.75),
+              triggerDist: tal.triggerDist || 95,
+              dmgMult: 1.85 + Math.min(8, ms) * 0.35,
+              knockback: tal.knockback || 38
             };
-            // Mortar
+            // Toadstool Bombardier (mortar)
             case 'extra-gunpowder': return {
-              splashMult: 1 + tal.splashPerRank * r,
-              splashSoftCap: tal.splashSoftCap
+              splashMult: Math.min(2.40, 1.35 + ms * 0.15),
+              splashSoftCap: tal.splashSoftCap || 110
             };
-            case 'shrapnel-shells': return { heavyBonusMult: 1 + tal.heavyBonusPerRank * r };
-            case 'concussive-blast': return { stunDur: Math.min(tal.stunCap, tal.baseStunDur + tal.stunPerRank * r) };
+            case 'shrapnel-shells': return {
+              heavyBonusMult: Math.min(3.20, 1.50 + ms * 0.22)
+            };
+            case 'concussive-blast': return {
+              stunDur: Math.min(1.60, 0.85 + ms * 0.12)
+            };
             case 'rapid-loader': {
-              var mRed = Math.min(tal.cdRedCap, tal.baseCdRed + (r - 1) * ((tal.cdRedCap - tal.baseCdRed) / 19));
+              var mRed = Math.min(0.50, 0.28 + ms * 0.04);
               return { cdRed: mRed, cdMult: 1 - mRed };
             }
             case 'cluster-bombard': return {
-              bombletCount: tal.baseBombletCount + r,
-              bombletDmgMult: tal.baseBombletDmgMult + tal.bombletDmgPerRank * r,
-              bombletSplashMult: tal.bombletSplashMult
+              bombletCount: Math.min(10, 4 + Math.floor(ms / 2)),
+              bombletDmgMult: Math.min(0.80, 0.45 + ms * 0.05),
+              bombletSplashMult: tal.bombletSplashMult || 0.55
             };
-            // Frost
-            case 'cryo-brittle': return { bonusMult: 1 + tal.bonusPerRank * r };
+            // Seal Sentry (frost)
+            case 'cryo-brittle': return {
+              bonusMult: Math.min(2.60, 1.45 + ms * 0.18)
+            };
             case 'deep-chill': return {
-              bonusDur: tal.baseBonusDur + tal.durPerRank * r,
-              bonusSlow: tal.slowPerRank * r,
-              slowCap: tal.slowCap
+              bonusDur: Math.min(4.5, 1.6 + ms * 0.4),
+              bonusSlow: Math.min(0.24, 0.10 + ms * 0.025),
+              slowCap: tal.slowCap || 0.60
             };
             case 'frostbite-bite': return {
-              dps: tal.dps * Math.pow(tal.dpsMultBase, r - 1),
-              armorPierce: tal.armorPierce
+              dps: (tal.dps || 14) * (1 + Math.min(8, ms) * 0.25),
+              armorPierce: tal.armorPierce || 0.50
             };
             case 'flash-freeze': return {
-              chance: Math.min(tal.chanceCap, tal.baseChance + tal.chancePerRank * r),
-              freezeDur: Math.min(tal.durCap, tal.baseFreezeDur + tal.durPerRank * r)
+              chance: Math.min(0.55, 0.28 + ms * 0.045),
+              freezeDur: Math.min(1.60, 0.95 + ms * 0.10)
             };
             case 'shatter-storm': return {
-              shardCount: Math.min(tal.maxShardCount, tal.baseShardCount + r),
-              shardDmgFrac: tal.baseShardDmgFrac + tal.shardDmgFracPerRank * r,
-              shardBaseDmg: tal.shardBaseDmg * Math.pow(tal.shardBaseDmgMult, r - 1),
-              chillSlow: tal.chillSlow,
-              chillDur: tal.chillDur
+              shardCount: Math.min(10, 5 + Math.floor(ms / 2)),
+              shardDmgFrac: Math.min(0.85, 0.50 + ms * 0.06),
+              shardBaseDmg: (tal.shardBaseDmg || 22) * (1 + Math.min(8, ms) * 0.25),
+              chillSlow: tal.chillSlow || 0.24,
+              chillDur: tal.chillDur || 2.5
             };
-            // Alchemist
+            // Badger Barista (alchemist)
             case 'double-corked': return {
-              bonusDur: tal.baseBonusDur + tal.durPerRank * r,
-              bonusBuff: tal.buffPerRank * r
+              bonusDur: Math.min(5.0, 2.2 + ms * 0.45),
+              bonusBuff: Math.min(0.35, 0.15 + ms * 0.035)
             };
             case 'corrosive-mix': return {
-              dmgMult: Math.pow(tal.dmgMultBase, r),
-              bonusShred: Math.min(tal.shredBonusCap, tal.shredPerRank * r)
+              dmgMult: Math.min(3.00, 1.55 + ms * 0.22),
+              bonusShred: Math.min(0.35, 0.14 + ms * 0.035)
             };
-            case 'liquid-courage': return { critBonus: Math.min(0.90, tal.critPerRank * r) };
-            case 'splash-brew': return { buffTargets: Math.min(tal.maxTargets, tal.baseTargets + r) };
+            case 'liquid-courage': return {
+              critBonus: Math.min(0.65, 0.22 + ms * 0.06)
+            };
+            case 'splash-brew': return {
+              buffTargets: Math.min(6, 3 + Math.floor(ms / 2))
+            };
             case 'philosophers-keg': return {
-              everyN: Math.max(1, 5 - r),
-              fallbackHaste: tal.fallbackHaste + tal.fallbackHastePerRank * (r - 1),
-              fallbackHasteDur: tal.fallbackHasteDur
+              everyN: Math.max(1, 3 - Math.floor(ms / 2)),
+              fallbackHaste: Math.min(0.55, 0.28 + ms * 0.045),
+              fallbackHasteDur: tal.fallbackHasteDur || 3.5
             };
-            // Ballista
-            case 'barbed-tips': return { dmgMult: Math.pow(tal.dmgMultBase, r) };
+            // Quill Marksman (ballista)
+            case 'barbed-tips': return {
+              dmgMult: Math.min(2.80, 1.45 + ms * 0.20)
+            };
             case 'quick-crank': {
-              var bRed = Math.min(tal.cdRedCap, tal.baseCdRed + (r - 1) * ((tal.cdRedCap - tal.baseCdRed) / 19));
+              var bRed = Math.min(0.50, 0.28 + ms * 0.04);
               return { cdRed: bRed, cdMult: 1 - bRed };
             }
-            case 'piercing-momentum': return { perPierceBonus: tal.perPiercePerRank * r };
+            case 'piercing-momentum': return {
+              perPierceBonus: Math.min(0.75, 0.30 + ms * 0.07)
+            };
             case 'heavy-bolts': return {
-              bonusPierce: r,
-              bonusKnockback: Math.min(tal.kbCap, tal.baseKnockback + tal.kbPerRank * r)
+              bonusPierce: Math.min(8, 3 + Math.floor(ms / 2)),
+              bonusKnockback: Math.min(26, 12 + ms * 2)
             };
             case 'siege-skewer': return {
-              everyN: Math.max(2, 5 - Math.ceil(r / 3)),
-              dmgMult: tal.baseDmgMult * Math.pow(tal.dmgMultGrowth, r - 1),
-              pierce: tal.pierce,
-              speed: tal.speed
+              everyN: Math.max(2, 4 - Math.floor(ms / 2)),
+              dmgMult: Math.min(5.50, 2.75 + ms * 0.40),
+              pierce: tal.pierce || 99,
+              speed: tal.speed || 700
             };
             default: return null;
           }
         }
-        function getTalentStatSummary(tal, rank) {
+        function getTalentStatSummary(tal, towerRankOverride) {
           if (!tal) return '';
           if (KING_TALENT_BY_ID[tal.id]) {
-            return rank > 0 ? 'Active (Equipped)' : 'One-time unlock';
+            return hasKingTalent(tal.id) ? 'Active (Equipped)' : 'One-time unlock';
           }
-          if (rank <= 0) return 'Not learned';
-          var eff = getTalentEffect(tal.id, rank);
+          var tRank = (typeof towerRankOverride === 'number' && Number.isFinite(towerRankOverride))
+            ? Math.max(1, Math.floor(towerRankOverride))
+            : getHighestTowerRank(tal.tree);
+          var eff = getTalentEffect(tal.id, { preview: true, rank: tRank });
           if (!eff) return '';
           switch (tal.id) {
             case 'caffeinated-archers':
               return eff.burstCount + '-drop burst & +' + Math.round((eff.dmgMult - 1) * 100) + '% DMG';
             case 'ricochet-feathers':
-              return eff.bounces + ' bounce' + (eff.bounces === 1 ? '' : 's') + ' @ ' + Math.round(eff.dmgMult * 100) + '% DMG';
+              return eff.bounces + ' bounces @ ' + Math.round(eff.dmgMult * 100) + '% DMG';
             case 'plunger-arrows':
               return '-' + Math.round(eff.dmgReduction * 100) + '% Wall DMG (' + eff.duration.toFixed(1) + 's)';
             case 'tax-collection':
               return '+' + Math.round(eff.goldBonus * 100) + '% Songbird Kill Gold';
             case 'panic-volley':
-              return eff.arrowCount + ' flock drops (' + eff.cooldown.toFixed(1) + 's CD)';
+              return eff.renderArrows + ' flock drops (' + eff.cooldown.toFixed(1) + 's CD)';
             case 'chunky-gravy':
-              return '+' + eff.bonusDuration.toFixed(1) + 's dur & +' + Math.round(eff.bonusSlow * 100) + '% slow (60% cap)';
+              return '+' + eff.bonusDuration.toFixed(1) + 's dur & +' + Math.round(eff.bonusSlow * 100) + '% slow';
             case 'spite-spikes':
               return Math.round(eff.wallHpFrac * 100) + '% Wall Max HP + flat thorns';
             case 'flaming-croutons':
@@ -10233,17 +10342,17 @@
             case 'cryo-brittle':
               return '+' + Math.round((eff.bonusMult - 1) * 100) + '% Toadstool/Marksman DMG';
             case 'deep-chill':
-              return '+' + eff.bonusDur.toFixed(1) + 's chill & +' + Math.round(eff.bonusSlow * 100) + '% slow (60% cap)';
+              return '+' + eff.bonusDur.toFixed(1) + 's chill & +' + Math.round(eff.bonusSlow * 100) + '% slow';
             case 'frostbite-bite':
-              return formatNum(eff.dps) + ' base DPS (scales w/ Seal, 50% AP)';
+              return formatNum(cleanNum(eff.dps * getRankPowerMult(tRank))) + ' frost DPS (50% AP)';
             case 'flash-freeze':
               return Math.round(eff.chance * 100) + '% freeze (' + eff.freezeDur.toFixed(2) + 's)';
             case 'shatter-storm':
               return eff.shardCount + ' shards @ ' + Math.round(eff.shardDmgFrac * 100) + '% enemy HP';
             case 'double-corked':
-              return '+' + eff.bonusDur.toFixed(1) + 's dur & +' + Math.round(eff.bonusBuff * 100) + '% haste (85% cap)';
+              return '+' + eff.bonusDur.toFixed(1) + 's dur & +' + Math.round(eff.bonusBuff * 100) + '% haste';
             case 'corrosive-mix':
-              return formatMultShort(eff.dmgMult) + ' Roast DMG & -' + Math.round(eff.bonusShred * 100) + '% shred (65% cap)';
+              return formatMultShort(eff.dmgMult) + ' Roast DMG & -' + Math.round(eff.bonusShred * 100) + '% shred';
             case 'liquid-courage':
               return '+' + Math.round(eff.critBonus * 100) + '% Haste Crit Chance';
             case 'splash-brew':
@@ -10515,48 +10624,103 @@
           if (!tree.towerType) return true;
           return countTowersOfType(tree.towerType) > 0;
         }
-        function hasSiblingKingTalentInTier(talent) {
-          if (!talent || !talent.weaponId) return false;
-          if (getPrestigeLevel() >= 1) return false;
-          var list = CONFIG.kingWeaponTalents[talent.weaponId] || [];
-          for (var i = 0; i < list.length; i++) {
-            var kt = list[i];
-            if (kt.tier === talent.tier && kt.id !== talent.id && hasKingTalent(kt.id)) {
-              return true;
-            }
+        function getMaxPicksForTier(tier, prestigeOverride) {
+          var p = typeof prestigeOverride === 'number' ? Math.max(0, Math.floor(prestigeOverride)) : getPrestigeLevel();
+          if (tier === 1) {
+            if (p >= 3) return 3;
+            if (p >= 1) return 2;
+            return 1;
           }
-          return false;
+          if (tier === 2) {
+            if (p >= 4) return 3;
+            if (p >= 2) return 2;
+            return 1;
+          }
+          if (tier === 3) {
+            return p >= 5 ? 2 : 1;
+          }
+          return 1;
         }
-        function hasSiblingTalentInTier(talent) {
-          if (!talent) return false;
-          if (talent.tree === 'arsenal') return hasSiblingKingTalentInTier(talent);
-          if (getPrestigeLevel() >= 1) return false;
+        function getTierNodes(treeId, tier, weaponId) {
+          if (treeId === 'arsenal') {
+            var wid = weaponId || state.equippedKingWeapon || 'butter-knife';
+            var wList = CONFIG.kingWeaponTalents[wid] || [];
+            var outW = [];
+            for (var wi = 0; wi < wList.length; wi++) {
+              if (wList[wi].tier === tier) outW.push(wList[wi]);
+            }
+            return outW;
+          }
+          var out = [];
           for (var i = 0; i < CONFIG.talents.length; i++) {
             var t = CONFIG.talents[i];
-            if (t.tree === talent.tree && t.tier === talent.tier && t.id !== talent.id && hasTalent(t.id)) {
-              return true;
-            }
+            if (t.tree === treeId && t.tier === tier) out.push(t);
           }
-          return false;
+          return out;
+        }
+        function getOwnedCountInTier(treeId, tier, weaponId) {
+          var nodes = getTierNodes(treeId, tier, weaponId);
+          var owned = 0;
+          for (var i = 0; i < nodes.length; i++) {
+            if (treeId === 'arsenal' ? hasKingTalent(nodes[i].id) : hasTalent(nodes[i].id)) owned++;
+          }
+          return owned;
+        }
+        function getTierPickCap(treeId, tier, weaponId, prestigeOverride) {
+          var nodes = getTierNodes(treeId, tier, weaponId);
+          return Math.min(nodes.length, getMaxPicksForTier(tier, prestigeOverride));
+        }
+        function getTreeMaxPossiblePicks(treeId, weaponId, prestigeOverride) {
+          if (treeId === 'arsenal') {
+            return getTierPickCap('arsenal', 1, weaponId, prestigeOverride)
+              + getTierPickCap('arsenal', 2, weaponId, prestigeOverride)
+              + getTierPickCap('arsenal', 3, weaponId, prestigeOverride);
+          }
+          return getMaxPicksForTier(1, prestigeOverride)
+            + getMaxPicksForTier(2, prestigeOverride)
+            + getMaxPicksForTier(3, prestigeOverride);
+        }
+        function isTierFull(treeId, tier, weaponId) {
+          var cap = getTierPickCap(treeId, tier, weaponId);
+          if (cap <= 0) return true;
+          return getOwnedCountInTier(treeId, tier, weaponId) >= cap;
+        }
+        function isTalentExcludedByTier(talent) {
+          if (!talent) return false;
+          var isKing = talent.tree === 'arsenal';
+          if (isKing ? hasKingTalent(talent.id) : hasTalent(talent.id)) return false;
+          return isTierFull(talent.tree, talent.tier, talent.weaponId);
+        }
+        function getTierFullUnlockHint(tier, prestigeLevel, isKingTree) {
+          var p = typeof prestigeLevel === 'number' ? prestigeLevel : getPrestigeLevel();
+          if (tier === 1) {
+            if (p < 1) return 'Tier 1 full \u2014 Prestige 1 unlocks +1 T1 choice!';
+            if (!isKingTree && p < 3) return 'Tier 1 full \u2014 Prestige 3 unlocks +2 T1 choices!';
+            return 'Tier 1 full.';
+          }
+          if (tier === 2) {
+            if (p < 2) return 'Tier 2 full \u2014 Prestige 2 unlocks +1 T2 choice!';
+            if (!isKingTree && p < 4) return 'Tier 2 full \u2014 Prestige 4 unlocks +2 T2 choices!';
+            return 'Tier 2 full.';
+          }
+          if (tier === 3) {
+            if (!isKingTree && p < 5) return 'Tier 3 full \u2014 Prestige 5 unlocks +1 T3 choice!';
+            return 'Tier 3 full.';
+          }
+          return 'Tier full.';
+        }
+        function hasSiblingKingTalentInTier(talent) {
+          return isTalentExcludedByTier(talent);
+        }
+        function hasSiblingTalentInTier(talent) {
+          return isTalentExcludedByTier(talent);
         }
         function isTalentUnlocked(talent) {
           if (!talent) return false;
           if (!isTreeUnlocked(talent.tree)) return false;
-          if (hasSiblingTalentInTier(talent)) return false;
+          if (isTalentExcludedByTier(talent)) return false;
           if (talent.tier <= 1) return true;
-          var reqTier = talent.tier - 1;
-          if (talent.tree === 'arsenal' && talent.weaponId) {
-            var wList = CONFIG.kingWeaponTalents[talent.weaponId] || [];
-            for (var wi = 0; wi < wList.length; wi++) {
-              if (wList[wi].tier === reqTier && hasKingTalent(wList[wi].id)) return true;
-            }
-            return false;
-          }
-          for (var i = 0; i < CONFIG.talents.length; i++) {
-            var t = CONFIG.talents[i];
-            if (t.tree === talent.tree && t.tier === reqTier && hasTalent(t.id)) return true;
-          }
-          return false;
+          return getOwnedCountInTier(talent.tree, talent.tier - 1, talent.weaponId) > 0;
         }
         function getKingTalentRefundTotal(weaponId) {
           var wid = weaponId || state.equippedKingWeapon || 'butter-knife';
@@ -10702,7 +10866,7 @@
 
           if (tower.type === 'tar') {
             var tarSlowCap = getTarSlowCap();
-            var gravyEff = getTalentEffect('chunky-gravy');
+            var gravyEff = getTalentEffect('chunky-gravy', rank);
             var rawTarSlow = baseLv1.slow + Math.floor(rank / 5) * 0.02 + (gravyEff ? gravyEff.bonusSlow : 0);
             var tarSlow = Math.min(tarSlowCap, rawTarSlow);
             var tarRadius = Math.min(68, baseLv1.radius + Math.floor(rank / 8) * 2);
@@ -10863,10 +11027,7 @@
           }
           for (var ti = 0; ti < CONFIG.talents.length; ti++) {
             var tal = CONFIG.talents[ti];
-            if (isTalentUnlocked(tal)) {
-              var tBundle = getTalentBuyBundle(tal, buyQty, state.gold);
-              if (!tBundle.capped && tBundle.affordable) return true;
-            }
+            if (!hasTalent(tal.id) && isTalentUnlocked(tal) && state.gold >= tal.cost) return true;
           }
           var eqWeaponTals = getWeaponTalentsList(state.equippedKingWeapon);
           for (var kti = 0; kti < eqWeaponTals.length; kti++) {
@@ -11030,15 +11191,22 @@
           return 1 + getUnlockedTrophyCount() * CONFIG.trophyGoldBonusEach;
         }
         function hasDualPathLearned() {
-          if (getPrestigeLevel() < 1) return false;
-          var seen = {};
+          var counts = {};
           for (var i = 0; i < CONFIG.talents.length; i++) {
             var t = CONFIG.talents[i];
             if (t.tree === 'arsenal') continue;
-            if (getTalentRank(t.id) > 0) {
+            if (hasTalent(t.id)) {
               var key = t.tree + ':' + t.tier;
-              if (seen[key]) return true;
-              seen[key] = true;
+              counts[key] = (counts[key] || 0) + 1;
+              if (counts[key] >= 2) return true;
+            }
+          }
+          for (var ki = 0; ki < KING_TALENTS.length; ki++) {
+            var kt = KING_TALENTS[ki];
+            if (hasKingTalent(kt.id)) {
+              var kKey = 'arsenal:' + kt.weaponId + ':' + kt.tier;
+              counts[kKey] = (counts[kKey] || 0) + 1;
+              if (counts[kKey] >= 2) return true;
             }
           }
           return false;
@@ -12674,8 +12842,8 @@
           tower.recoil = 1;
           var count = fanCount || spec.volleys;
           var towerLvl = Math.min(4, Math.max(1, tower.level || getRankVisualLevel(tower.rank || 1)));
-          var ricEff = getTalentEffect('ricochet-feathers');
-          var cafEff = getTalentEffect('caffeinated-archers');
+          var ricEff = getTalentEffect('ricochet-feathers', tower);
+          var cafEff = getTalentEffect('caffeinated-archers', tower);
           var baseY = getTowerFireY(slot, tower);
           var shotDmg = Math.min(CONFIG.ranking.maxStatClamp, Math.max(1, cleanNum(spec.damage * (speedOverflowMult || 1) * (cafEff ? cafEff.dmgMult : 1))));
           var birdSpawns = fanCount ? Math.min(3, count) : Math.min(2, count);
@@ -12731,7 +12899,7 @@
           var landX = clamp(target.x - 8, CONFIG.world.wallFrontX + 20, getActiveLaneWidth() - 24, target.x);
           var ft = clamp(Math.abs(landX - startX) / 260, 0.45, 0.85, 0.68);
           var g = 320;
-          var gravyEff = getTalentEffect('chunky-gravy');
+          var gravyEff = getTalentEffect('chunky-gravy', tower);
           var slowVal = Math.min(getTarSlowCap(), spec.slow);
           var durVal = spec.duration + (gravyEff ? gravyEff.bonusDuration : 0);
           var effDps = Math.min(CONFIG.ranking.maxStatClamp, Math.max(1, cleanNum(spec.dps * (speedOverflowMult || 1))));
@@ -12823,14 +12991,14 @@
           var landX = clamp(target.x - 4, CONFIG.world.wallFrontX + 16, getActiveLaneWidth() - 10, target.x);
           var g = 280;
           var ft = clamp(Math.abs(landX - startX) / 220, 0.55, 1.15, 0.82);
-          var egEff = getTalentEffect('extra-gunpowder');
+          var egEff = getTalentEffect('extra-gunpowder', tower);
           var rawSplash = spec.splashRadius * (egEff ? egEff.splashMult : 1);
           var splashCap = egEff ? egEff.splashSoftCap : CONFIG.ranking.mortarSplashCap;
           var splashRad = Math.min(splashCap, Math.round(rawSplash));
           var splashOverflowMult = rawSplash > splashCap ? (rawSplash / splashCap) : 1;
-          var shEff = getTalentEffect('shrapnel-shells');
+          var shEff = getTalentEffect('shrapnel-shells', tower);
           var heavyMult = typeSpec.heavyBonus * (shEff ? shEff.heavyBonusMult : 1);
-          var cbEff = getTalentEffect('concussive-blast');
+          var cbEff = getTalentEffect('concussive-blast', tower);
           var stunDur = cbEff ? cbEff.stunDur : 0;
           var shotDmg = Math.min(CONFIG.ranking.maxStatClamp, Math.max(1, cleanNum(spec.damage * (speedOverflowMult || 1) * splashOverflowMult)));
           spawnParticles(startX + 4, startY - 4, '#cfd6df', 6, 'smoke', 0.65);
@@ -12881,12 +13049,12 @@
           var isCrit = tower.hasteTimer > 0 && tower.hasteCrit > 0 && Math.random() < tower.hasteCrit;
           var baseDmg = spec.damage * (speedOverflowMult || 1);
           var dmg = Math.min(CONFIG.ranking.maxStatClamp, Math.max(1, cleanNum(isCrit ? baseDmg * 1.5 : baseDmg)));
-          var deepEff = getTalentEffect('deep-chill');
+          var deepEff = getTalentEffect('deep-chill', tower);
           var frostSlowCap = deepEff ? deepEff.slowCap : CONFIG.ranking.frostSlowCap;
           var chillSlow = Math.min(frostSlowCap, (spec.slow || 0.22) + (deepEff ? deepEff.bonusSlow : 0));
           var chillDur = (spec.slowDur || 2.5) + (deepEff ? deepEff.bonusDur : 0);
           var freezeDur = spec.freezeDur || 0;
-          var ffEff = getTalentEffect('flash-freeze');
+          var ffEff = getTalentEffect('flash-freeze', tower);
           if (ffEff && Math.random() < ffEff.chance) {
             freezeDur = Math.max(freezeDur, ffEff.freezeDur);
           }
@@ -12937,11 +13105,11 @@
           if (!slot || !spec) return;
           tower.recoil = 1;
           tower.shotCount = (tower.shotCount || 0) + 1;
-          var corkEff = getTalentEffect('double-corked');
-          var courageEff = getTalentEffect('liquid-courage');
-          var corrEff = getTalentEffect('corrosive-mix');
-          var splashEff = getTalentEffect('splash-brew');
-          var kegEff = getTalentEffect('philosophers-keg');
+          var corkEff = getTalentEffect('double-corked', tower);
+          var courageEff = getTalentEffect('liquid-courage', tower);
+          var corrEff = getTalentEffect('corrosive-mix', tower);
+          var splashEff = getTalentEffect('splash-brew', tower);
+          var kegEff = getTalentEffect('philosophers-keg', tower);
           var isKegProc = Boolean(kegEff && (tower.shotCount % kegEff.everyN === 0));
           var durBonus = corkEff ? corkEff.bonusDur : 0;
           var buffBonus = corkEff ? corkEff.bonusBuff : 0;
@@ -13044,23 +13212,23 @@
           var dx = target.x - startX;
           var dy = (target.y - target.radius) - startY;
           var dist = Math.max(1, Math.hypot(dx, dy));
-          var skEff = getTalentEffect('siege-skewer');
+          var skEff = getTalentEffect('siege-skewer', tower);
           var isRail = Boolean(skEff && (tower.shotCount % skEff.everyN === 0));
           var speed = isRail ? skEff.speed : 560;
           var critChance = (spec.critChance || 0) + ((tower.hasteTimer > 0 && tower.hasteCrit) ? tower.hasteCrit : 0);
           var isCrit = critChance > 0 && Math.random() < critChance;
           var critMult = spec.critMult || 1.8;
-          var hbEff = getTalentEffect('heavy-bolts');
+          var hbEff = getTalentEffect('heavy-bolts', tower);
           var rawPierce = Math.max(1, spec.pierce || 3) + (hbEff ? hbEff.bonusPierce : 0);
           var pierceCount = Math.min(CONFIG.ranking.ballistaPierceCap, rawPierce);
           var extraPierceBonus = rawPierce > pierceCount ? (1 + (rawPierce - pierceCount) * CONFIG.ranking.ballistaExcessPierceDmg) : 1;
           if (isRail) pierceCount = Math.max(pierceCount, skEff.pierce);
-          var btEff = getTalentEffect('barbed-tips');
+          var btEff = getTalentEffect('barbed-tips', tower);
           var baseDmg = spec.damage * (speedOverflowMult || 1) * extraPierceBonus * (btEff ? btEff.dmgMult : 1);
           if (isRail) baseDmg *= skEff.dmgMult;
           var dmg = Math.min(CONFIG.ranking.maxStatClamp, Math.max(1, cleanNum(isCrit ? baseDmg * critMult : baseDmg)));
           var knockback = (spec.knockback || 0) + (hbEff ? hbEff.bonusKnockback : 0);
-          var momEff = getTalentEffect('piercing-momentum');
+          var momEff = getTalentEffect('piercing-momentum', tower);
           if (isRail) {
             spawnParticles(startX + 4, startY, '#f5c94c', 8, 'spark', 0.7);
             if (Math.random() < 0.55) {
@@ -13691,11 +13859,6 @@
           }
 
           // Per-slot tower simulation (6 independent slots across Wall & Lane)
-          var cafEff = getTalentEffect('caffeinated-archers');
-          var panicEff = getTalentEffect('panic-volley');
-          var rapidEff = getTalentEffect('rapid-loader');
-          var deepAuraEff = getTalentEffect('deep-chill');
-          var crankEff = getTalentEffect('quick-crank');
           var oilEff = getTalentEffect('boiling-oil-surplus');
           var towerMinCd = CONFIG.ranking.towerMinCooldown;
           var slots = state.towerSlots || [];
@@ -13719,6 +13882,8 @@
             if (!tLvlSpec) continue;
 
             if (tower.type === 'archer') {
+              var cafEff = getTalentEffect('caffeinated-archers', tower);
+              var panicEff = getTalentEffect('panic-volley', tower);
               var aRawCd = (cafEff ? (tLvlSpec.cooldown * cafEff.cdMult) : tLvlSpec.cooldown) / Math.max(0.01, towerRateMult);
               var aOverflow = aRawCd < towerMinCd ? (towerMinCd / aRawCd) : 1;
               var aActualCd = Math.max(towerMinCd, aRawCd);
@@ -13775,6 +13940,7 @@
                 }
               }
             } else if (tower.type === 'mortar') {
+              var rapidEff = getTalentEffect('rapid-loader', tower);
               var mBaseCd = tLvlSpec.cooldown * (rapidEff ? rapidEff.cdMult : 1);
               var mRawCd = mBaseCd / Math.max(0.01, towerRateMult);
               var mOverflow = mRawCd < towerMinCd ? (towerMinCd / mRawCd) : 1;
@@ -13787,6 +13953,7 @@
                 }
               }
             } else if (tower.type === 'frost') {
+              var deepAuraEff = getTalentEffect('deep-chill', tower);
               // Blizzard Totem passive wide AoE chill aura
               if (tLvlSpec.chillAuraRadius && tLvlSpec.chillAuraRadius > 0) {
                 var fSlot = CONFIG.towerSlots[tsi];
@@ -13826,6 +13993,7 @@
                 }
               }
             } else if (tower.type === 'ballista') {
+              var crankEff = getTalentEffect('quick-crank', tower);
               var blBaseCd = tLvlSpec.cooldown * (crankEff ? crankEff.cdMult : 1);
               var blRawCd = blBaseCd / Math.max(0.01, towerRateMult);
               var blOverflow = blRawCd < towerMinCd ? (towerMinCd / blRawCd) : 1;
@@ -20104,28 +20272,17 @@
           for (var tui = 0; tui < CONFIG.talentTrees.length; tui++) {
             treeUnlockBits += isTreeUnlocked(CONFIG.talentTrees[tui].id) ? '1' : '0';
           }
-          var selTowerForKey = slots[Math.max(0, Math.min(CONFIG.towerSlots.length - 1, selectedTowerSlot))];
           var talBits = '';
           for (var ti = 0; ti < CONFIG.talents.length; ti++) {
             var tal = CONFIG.talents[ti];
-            var tRank = getTalentRank(tal.id);
-            var tMax = getTalentMaxRank(tal);
-            if (tRank >= tMax) {
+            if (hasTalent(tal.id)) {
               talBits += 'M';
-            } else if (tRank === 0 && hasSiblingTalentInTier(tal)) {
+            } else if (isTalentExcludedByTier(tal)) {
               talBits += 'X';
             } else if (!isTalentUnlocked(tal)) {
               talBits += 'L';
             } else {
-              var tBundle = getTalentBuyBundle(tal, buyQty, state.gold);
-              var isSelTal = (activeShopTab === 'talents' || (activeShopTab === 'towers' && selTowerForKey && selTowerForKey.type === tal.tree)) && tal.id === selectedTalentId;
-              if (buyQty === 'max' && isSelTal) {
-                talBits += '(' + tBundle.qty + ')';
-              } else if (tRank > 0) {
-                talBits += tBundle.affordable ? 'a' : 'u';
-              } else {
-                talBits += tBundle.affordable ? 'A' : 'U';
-              }
+              talBits += state.gold >= tal.cost ? 'A' : 'U';
             }
           }
           var eqWid = state.equippedKingWeapon || 'butter-knife';
@@ -20135,7 +20292,7 @@
             var ktal = eqTals[kti];
             if (hasKingTalent(ktal.id)) {
               kingTalBits += 'M';
-            } else if (hasSiblingKingTalentInTier(ktal)) {
+            } else if (isTalentExcludedByTier(ktal)) {
               kingTalBits += 'X';
             } else if (!isTalentUnlocked(ktal)) {
               kingTalBits += 'L';
@@ -20221,8 +20378,8 @@
             state.ownedItems.head.length, state.ownedItems.outfit.length,
             state.ownedItems.face.length, state.ownedItems.prop.length,
             state.equipped.head, state.equipped.outfit, state.equipped.face, state.equipped.prop,
-            getPrestigeLevel(), state.prestigeBestWave || 1, state.totalAbdications || 0,
-            isPrestigeReady() ? 1 : 0, activeShopTab === 'crown' ? Math.max(state.bestWave || 1, state.wave || 1) : 0, crownConfirmOpen ? 1 : 0,
+            getPrestigeLevel(), getMaxPicksForTier(1) + ',' + getMaxPicksForTier(2) + ',' + getMaxPicksForTier(3), state.prestigeBestWave || 1, state.totalAbdications || 0,
+            isPrestigeReady() ? 1 : 0, activeShopTab === 'crown' ? Math.max(0, (state.bestWave || 1) - 1) : 0, crownConfirmOpen ? 1 : 0,
             trophyBits, trophyProgKey,
             talentKey, kingTalentKey, kingTalBits, kingMasterySnap.join(','), kingMasteryBits,
             treasuryKey, treeUnlockBits, upgBits, talBits, trBits, wardBits
@@ -20324,12 +20481,10 @@
 
             for (var ti = 0; ti < CONFIG.talents.length; ti++) {
               var tal = CONFIG.talents[ti];
-              var tRank = getTalentRank(tal.id);
-              if (tRank >= getTalentMaxRank(tal)) continue;
-              if (tRank === 0 && hasSiblingTalentInTier(tal)) continue;
+              if (hasTalent(tal.id)) continue;
+              if (isTalentExcludedByTier(tal)) continue;
               if (!isTalentUnlocked(tal)) continue;
-              var tBundle = getTalentBuyBundle(tal, buyQty, state.gold);
-              if (tBundle.affordable && tBundle.qty >= 1) {
+              if (state.gold >= tal.cost) {
                 canTalents = true;
                 break;
               }
@@ -21683,6 +21838,23 @@
           return selTal;
         }
 
+        function makeTalentHConn(leftCount, rightCount, unlocked) {
+          var conn = document.createElement('div');
+          var variant = 'ptk-hconn-2to2';
+          if (leftCount >= 3 && rightCount >= 3) variant = 'ptk-hconn-3to3';
+          else if (leftCount >= 3 && rightCount === 2) variant = 'ptk-hconn-3to2';
+          else if (leftCount >= 3 && rightCount <= 1) variant = 'ptk-hconn-3to1';
+          else if (leftCount <= 2 && rightCount <= 1) variant = 'ptk-hconn-2to1';
+          conn.className = 'ptk-hconn ' + variant + (unlocked ? ' is-unlocked' : '');
+          if (leftCount >= 3) {
+            var mid = document.createElement('span');
+            mid.className = 'ptk-hconn-mid' + (rightCount < 3 ? ' is-left-half' : '');
+            mid.setAttribute('aria-hidden', 'true');
+            conn.appendChild(mid);
+          }
+          return conn;
+        }
+
         function renderTowerTreePanel(treeId, opts) {
           var options = opts || {};
           var compact = Boolean(options.compact);
@@ -21692,10 +21864,13 @@
           var eqWeaponSpec = KING_WEAPON_BY_ID[eqWeaponId] || CONFIG.kingArsenal[0];
           var eqWeaponTals = isKingTree ? getWeaponTalentsList(eqWeaponId) : [];
           var selTal = syncSelectedTalentForTree(tree.id, eqWeaponId);
+          var curP = getPrestigeLevel();
 
           var ownedInActive = isKingTree ? countOwnedKingTalents(eqWeaponId) : countOwnedTalents();
           var refundActive = isKingTree ? getKingTalentRefundTotal(eqWeaponId) : getTalentRefundTotal();
           var treeUnlocked = isTreeUnlocked(tree.id);
+          var treeOwnedCount = countOwnedTalents(tree.id);
+          var treeMaxPicks = getTreeMaxPossiblePicks(tree.id, eqWeaponId, curP);
 
           // 1. Horizontal Talent Tree Stage
           var stage = document.createElement('div');
@@ -21709,11 +21884,7 @@
           stName.textContent = isKingTree ? eqWeaponSpec.name : (compact ? (tree.title + ' Talents') : tree.title);
           var stSub = document.createElement('span');
           stSub.className = 'ptk-talent-stage-sub';
-          if (isKingTree) {
-            stSub.textContent = '(' + countOwnedKingTalents(eqWeaponId) + '/' + eqWeaponTals.length + ' Learned' + (getPrestigeLevel() >= 1 ? ' \u00b7 Dual-Path' : '') + ')';
-          } else {
-            stSub.textContent = '(' + countOwnedTalents(tree.id) + '/' + (getPrestigeLevel() >= 1 ? 5 : 3) + ' Learned)';
-          }
+          stSub.textContent = '(' + treeOwnedCount + '/' + treeMaxPicks + ' Learned)';
           stageTitle.appendChild(stName);
           stageTitle.appendChild(stSub);
 
@@ -21733,9 +21904,9 @@
             });
             rulePill.appendChild(jumpBtn);
           } else {
-            rulePill.textContent = getPrestigeLevel() >= 1
-              ? 'Prestige Dual-Path: Both choices unlocked!'
-              : 'Tier Choice: Only 1 node allowed per Tier';
+            rulePill.textContent = curP >= 1
+              ? ('Picks per Tier: T1: ' + getMaxPicksForTier(1, curP) + ' \u00b7 T2: ' + getMaxPicksForTier(2, curP) + ' \u00b7 T3: ' + getMaxPicksForTier(3, curP))
+              : '1 Pick per Tier (Prestige unlocks more)';
           }
           stageHead.appendChild(stageTitle);
           stageHead.appendChild(rulePill);
@@ -21756,18 +21927,21 @@
           treeNodesSource.forEach(function (t) {
             if (byTier[t.tier]) byTier[t.tier].push(t);
           });
-          var t1Owned = byTier[1].some(function (t) { return hasTalent(t.id); });
-          var t2Owned = byTier[2].some(function (t) { return hasTalent(t.id); });
-          var dualPath = getPrestigeLevel() >= 1;
+          var t1OwnedCount = getOwnedCountInTier(tree.id, 1, eqWeaponId);
+          var t2OwnedCount = getOwnedCountInTier(tree.id, 2, eqWeaponId);
+          var t3OwnedCount = getOwnedCountInTier(tree.id, 3, eqWeaponId);
+          var t1CapDisp = isKingTree ? getTierPickCap('arsenal', 1, eqWeaponId, curP) : getMaxPicksForTier(1, curP);
+          var t2CapDisp = isKingTree ? getTierPickCap('arsenal', 2, eqWeaponId, curP) : getMaxPicksForTier(2, curP);
+          var t3CapDisp = isKingTree ? getTierPickCap('arsenal', 3, eqWeaponId, curP) : getMaxPicksForTier(3, curP);
 
           var tierHeaders = document.createElement('div');
           tierHeaders.className = 'ptk-talent-tier-headers';
           [
-            dualPath ? 'TIER 1 (DUAL)' : 'TIER 1 (PICK 1)',
+            'TIER 1 (' + t1OwnedCount + '/' + t1CapDisp + ')',
             '',
-            dualPath ? 'TIER 2 (DUAL)' : 'TIER 2 (PICK 1)',
+            'TIER 2 (' + t2OwnedCount + '/' + t2CapDisp + ')',
             '',
-            'TIER 3 (CAPSTONE)'
+            'TIER 3 (' + t3OwnedCount + '/' + t3CapDisp + ')'
           ].forEach(function (label) {
             var h = document.createElement('div');
             h.className = 'ptk-talent-tier-head';
@@ -21781,34 +21955,27 @@
 
           [1, 2, 3].forEach(function (tierNum) {
             if (tierNum === 2) {
-              var conn1 = document.createElement('div');
-              conn1.className = 'ptk-hconn ptk-hconn-branch' + (t1Owned ? ' is-unlocked' : '');
-              flow.appendChild(conn1);
+              flow.appendChild(makeTalentHConn(byTier[1].length, byTier[2].length, t1OwnedCount > 0));
             } else if (tierNum === 3) {
-              var conn2 = document.createElement('div');
-              conn2.className = 'ptk-hconn ptk-hconn-merge' + (t2Owned ? ' is-unlocked' : '');
-              flow.appendChild(conn2);
+              flow.appendChild(makeTalentHConn(byTier[2].length, byTier[3].length, t2OwnedCount > 0));
             }
 
+            var tierList = byTier[tierNum];
             var col = document.createElement('div');
-            col.className = 'ptk-talent-tier-col' + (tierNum === 3 ? ' is-capstone' : '');
+            col.className = 'ptk-talent-tier-col has-' + tierList.length + (tierNum === 3 ? ' is-capstone' : '');
 
-            byTier[tierNum].forEach(function (tal) {
-              var rank = getTalentRank(tal.id);
-              var maxR = getTalentMaxRank(tal);
-              var owned = rank > 0;
-              var maxed = rank >= maxR;
-              var excluded = !owned && hasSiblingTalentInTier(tal);
+            tierList.forEach(function (tal) {
+              var owned = hasTalent(tal.id);
+              var excluded = !owned && isTalentExcludedByTier(tal);
               var unlocked = isTalentUnlocked(tal);
-              var bundle = getTalentBuyBundle(tal, buyQty, state.gold);
-              var canBuy = !maxed && unlocked && bundle.affordable && bundle.qty >= 1 && !state.gameOver;
-              var unaffordable = !owned && unlocked && !bundle.affordable;
+              var canBuy = !owned && unlocked && state.gold >= tal.cost && !state.gameOver;
+              var unaffordable = !owned && unlocked && state.gold < tal.cost;
               var selected = selectedTalentId === tal.id;
 
               var node = document.createElement('button');
               node.type = 'button';
               node.className = 'ptk-talent-node'
-                + (maxed ? ' is-maxed' : (owned ? (' is-owned' + (!canBuy ? ' is-unaffordable-next' : '')) : (excluded ? ' is-excluded' : (!unlocked ? ' is-locked' : (unaffordable ? ' is-unaffordable' : (canBuy ? ' is-affordable' : ''))))))
+                + (owned ? ' is-maxed' : (excluded ? ' is-excluded' : (!unlocked ? ' is-locked' : (unaffordable ? ' is-unaffordable' : (canBuy ? ' is-affordable' : '')))))
                 + (selected ? ' is-selected' : '');
 
               var iconBox = document.createElement('div');
@@ -21822,7 +21989,7 @@
               nameEl.textContent = tal.name;
               var costEl = document.createElement('span');
               costEl.className = 'ptk-talent-node-cost';
-              costEl.textContent = maxed ? (isKingTree ? 'LEARNED' : 'MAXED') : formatGold(bundle.cost);
+              costEl.textContent = owned ? 'LEARNED' : formatGold(tal.cost);
               body.appendChild(nameEl);
               body.appendChild(costEl);
 
@@ -21832,7 +21999,7 @@
               if (owned || excluded || !unlocked) {
                 var badge = document.createElement('span');
                 badge.className = 'ptk-talent-node-badge';
-                badge.textContent = owned ? (isKingTree ? '\u2713' : formatTalentRankBadge(tal, rank)) : (excluded ? '\u00d7' : '\uD83D\uDD12');
+                badge.textContent = owned ? '\u2713' : (excluded ? '\u00d7' : '\uD83D\uDD12');
                 node.appendChild(badge);
               }
 
@@ -21860,15 +22027,12 @@
           if (selTal) {
             var selTree = TALENT_TREE_BY_ID[selTal.tree] || tree;
             var selIsKing = Boolean(KING_TALENT_BY_ID[selTal.id]);
-            var selRank = getTalentRank(selTal.id);
-            var selMax = getTalentMaxRank(selTal);
-            var selOwned = selRank > 0;
-            var selMaxed = selRank >= selMax;
+            var selOwned = hasTalent(selTal.id);
             var selTreeUnlocked = isTreeUnlocked(selTal.tree);
-            var selExcluded = !selOwned && hasSiblingTalentInTier(selTal);
+            var selExcluded = !selOwned && isTalentExcludedByTier(selTal);
             var selUnlocked = isTalentUnlocked(selTal);
-            var selBundle = getTalentBuyBundle(selTal, buyQty, state.gold);
-            var selCanBuy = !selMaxed && selUnlocked && selBundle.affordable && selBundle.qty >= 1 && !state.gameOver;
+            var selAffordable = state.gold >= selTal.cost;
+            var selCanBuy = !selOwned && selUnlocked && selAffordable && !state.gameOver;
 
             detail = document.createElement('div');
             detail.className = 'ptk-talent-detail' + (compact ? ' is-compact' : '');
@@ -21876,12 +22040,10 @@
             var detailLeft = document.createElement('div');
             detailLeft.className = 'ptk-talent-detail-left';
 
-            var rankDisp = selIsKing
-              ? (selOwned ? 'LEARNED' : 'ONE-TIME')
-              : (selOwned ? formatTalentRankBadge(selTal, selRank) : ('R0/' + (selMax >= 999 ? '\u221e' : selMax)));
+            var statusDisp = selOwned ? 'LEARNED' : 'ONE-TIME';
             var titleEl = document.createElement('div');
             titleEl.className = 'ptk-talent-detail-title';
-            titleEl.textContent = 'SELECTED: ' + selTal.name + ' \u2014 Tier ' + selTal.tier + ' \u2014 ' + rankDisp;
+            titleEl.textContent = 'SELECTED: ' + selTal.name + ' \u2014 Tier ' + selTal.tier + ' \u2014 ' + statusDisp;
             detailLeft.appendChild(titleEl);
 
             var flavorEl = document.createElement('div');
@@ -21895,23 +22057,27 @@
             detailLeft.appendChild(effectEl);
 
             if (!selIsKing) {
+              var hasTowerBuilt = countTowersOfType(selTal.tree) > 0;
+              var liveRank = (typeof options.towerRank === 'number' && options.towerRank > 0)
+                ? Math.floor(options.towerRank)
+                : getHighestTowerRank(selTal.tree);
               var bonusRow = document.createElement('div');
               bonusRow.className = 'ptk-talent-bonus-row';
               var curSpan = document.createElement('span');
               curSpan.className = 'ptk-talent-bonus-cur';
-              curSpan.textContent = 'Current (R' + selRank + '): ' + getTalentStatSummary(selTal, selRank);
+              curSpan.textContent = (hasTowerBuilt ? ('Live (' + selTree.label + ' R' + liveRank + '): ') : 'Base (R1): ')
+                + getTalentStatSummary(selTal, liveRank);
               bonusRow.appendChild(curSpan);
-              if (!selMaxed) {
-                var previewRank = selBundle.qty > 0 ? (selRank + selBundle.qty) : (selRank + 1);
-                var nextSpan = document.createElement('span');
-                nextSpan.className = 'ptk-talent-bonus-next';
-                nextSpan.textContent = 'Next (R' + previewRank + '): ' + getTalentStatSummary(selTal, previewRank);
-                bonusRow.appendChild(nextSpan);
-              }
+              var scaleNote = document.createElement('span');
+              scaleNote.className = 'ptk-talent-bonus-next';
+              scaleNote.textContent = hasTowerBuilt
+                ? ('Scales w/ ' + selTree.label + ' Rank')
+                : ('Auto-scales w/ ' + selTree.label + ' Rank');
+              bonusRow.appendChild(scaleNote);
               detailLeft.appendChild(bonusRow);
             }
 
-            if (!selMaxed) {
+            if (!selOwned) {
               if (!selTreeUnlocked) {
                 var towerWarn = document.createElement('div');
                 towerWarn.className = 'ptk-talent-req is-warn';
@@ -21920,17 +22086,17 @@
               } else if (selExcluded) {
                 var sibWarn = document.createElement('div');
                 sibWarn.className = 'ptk-talent-req is-warn';
-                sibWarn.textContent = 'Locked: You already chose the other Tier ' + selTal.tier + ' node. Prestige 1 unlocks Dual-Path! (Or use Royal Pardon to respec.)';
+                sibWarn.textContent = getTierFullUnlockHint(selTal.tier, curP, selIsKing);
                 detailLeft.appendChild(sibWarn);
               } else if (!selUnlocked) {
                 var tierWarn = document.createElement('div');
                 tierWarn.className = 'ptk-talent-req';
                 tierWarn.textContent = 'Locked: Learn a Tier ' + (selTal.tier - 1) + ' ' + (selIsKing ? getKingWeaponShortName(eqWeaponId) : selTree.label) + ' upgrade first.';
                 detailLeft.appendChild(tierWarn);
-              } else if (!selBundle.affordable) {
+              } else if (!selAffordable) {
                 var goldWarn = document.createElement('div');
                 goldWarn.className = 'ptk-talent-req is-warn';
-                goldWarn.textContent = 'Need ' + formatGold(Math.max(1, selBundle.cost - Math.floor(state.gold))) + ' more gold.';
+                goldWarn.textContent = 'Need ' + formatGold(Math.max(1, selTal.cost - Math.floor(state.gold))) + ' more gold.';
                 detailLeft.appendChild(goldWarn);
               }
             } else if (!selTreeUnlocked) {
@@ -21945,15 +22111,13 @@
 
             var learnBtn = document.createElement('button');
             learnBtn.type = 'button';
-            learnBtn.className = 'ptk-talent-learn-btn' + (selMaxed ? ' is-owned-btn' : '');
-            if (selMaxed) {
-              learnBtn.textContent = selIsKing ? 'LEARNED' : 'MAXED';
+            learnBtn.className = 'ptk-talent-learn-btn' + (selOwned ? ' is-owned-btn' : '');
+            if (selOwned) {
+              learnBtn.textContent = 'LEARNED';
             } else if (!selUnlocked) {
               learnBtn.textContent = 'LOCKED';
-            } else if (selIsKing) {
-              learnBtn.textContent = 'LEARN (' + formatGold(selTal.cost) + ')';
             } else {
-              learnBtn.textContent = formatTalentBuyLabel(selBundle);
+              learnBtn.textContent = 'LEARN (' + formatGold(selTal.cost) + ')';
             }
             learnBtn.disabled = !selCanBuy;
             if (selCanBuy) {
@@ -22050,11 +22214,7 @@
             nameEl.textContent = tree.id === 'arsenal' ? ('King: ' + getKingWeaponShortName(eqWeaponId)) : tree.label;
             var countEl = document.createElement('span');
             countEl.className = 'ptk-talent-tab-count';
-            if (tree.id === 'arsenal') {
-              countEl.textContent = ownedInTree + '/' + eqWeaponTals.length;
-            } else {
-              countEl.textContent = ownedInTree + '/' + (getPrestigeLevel() >= 1 ? 5 : 3);
-            }
+            countEl.textContent = ownedInTree + '/' + getTreeMaxPossiblePicks(tree.id, eqWeaponId);
             nameRow.appendChild(nameEl);
             nameRow.appendChild(countEl);
             info.appendChild(nameRow);
@@ -22521,7 +22681,7 @@
           // 3) Embedded horizontal Talent Tree for the selected occupied tower
           var towerTalentsWrap = document.createElement('div');
           towerTalentsWrap.className = 'ptk-tower-talents-wrap';
-          var towerTreePanel = renderTowerTreePanel(tower.type, { compact: true });
+          var towerTreePanel = renderTowerTreePanel(tower.type, { compact: true, towerRank: curRank });
           towerTalentsWrap.appendChild(towerTreePanel.stage);
           if (towerTreePanel.detail) {
             towerTalentsWrap.appendChild(towerTreePanel.detail);
@@ -22738,17 +22898,17 @@
           hero.appendChild(meta);
           el.shopBody.appendChild(hero);
 
-          // Progress Bar before Wave 100
+          // Progress Bar before completing Wave 100
           if (!atMaxP && !canAbdicate) {
-            var curProgWave = Math.min(CONFIG.prestige.minBestWave, Math.max(state.bestWave || 1, state.wave || 1));
-            var progPct = Math.max(1, Math.min(100, Math.round((curProgWave / CONFIG.prestige.minBestWave) * 100)));
+            var curClearedWave = Math.min(CONFIG.prestige.minBestWave, Math.max(0, (state.bestWave || 1) - 1));
+            var progPct = Math.max(1, Math.min(100, Math.round((curClearedWave / CONFIG.prestige.minBestWave) * 100)));
             var progWrap = document.createElement('div');
             progWrap.className = 'ptk-crown-progress-wrap';
 
             var progHead = document.createElement('div');
             progHead.className = 'ptk-crown-progress-head';
             var progLbl = document.createElement('span');
-            progLbl.textContent = 'Progress: Wave ' + curProgWave + ' / ' + CONFIG.prestige.minBestWave;
+            progLbl.textContent = 'Cleared: ' + curClearedWave + ' / ' + CONFIG.prestige.minBestWave;
             var progPctEl = document.createElement('span');
             progPctEl.textContent = progPct + '%';
             progHead.appendChild(progLbl);
@@ -22798,7 +22958,12 @@
           addGridRow('Global Gold', formatPrestigeMult(getPrestigeGoldMult(curP)), formatPrestigeMult(getPrestigeGoldMult(nextP)), false);
           addGridRow('Rank Cost Discount', curDiscPct + '% off', nextDiscPct + '% off', false);
           addGridRow('Starting Gold', formatGold(getPrestigeStartGold(curP)), formatGold(getPrestigeStartGold(nextP)), false);
-          addGridRow('Dual-Path Talents', curP >= 1 ? 'Unlocked' : 'Locked', nextP >= 1 ? 'Unlocked' : 'Locked', false);
+          addGridRow(
+            'Talent Picks (T1/T2/T3)',
+            getMaxPicksForTier(1, curP) + ' / ' + getMaxPicksForTier(2, curP) + ' / ' + getMaxPicksForTier(3, curP),
+            getMaxPicksForTier(1, nextP) + ' / ' + getMaxPicksForTier(2, nextP) + ' / ' + getMaxPicksForTier(3, nextP),
+            false
+          );
           el.shopBody.appendChild(grid);
 
           // 3. Scrollable Prestige Unlocks Checklist (unlocked + next 2 ??? mystery clues + collapsed remainder)
@@ -22924,7 +23089,7 @@
           sTitle.textContent = 'Stays Forever';
           var sText = document.createElement('div');
           sText.className = 'ptk-crown-box-text';
-          sText.textContent = 'Crown Stack (P' + nextP + '), Permanent Multipliers, Dual-Path License, Wardrobe, Treasury trophies, Best Wave (W' + Math.max(state.prestigeBestWave || 1, state.bestWave) + ').';
+          sText.textContent = 'Crown Stack (P' + nextP + '), Permanent Multipliers, Prestige Talent Pick Unlocks, Wardrobe, Treasury, Trophies, Best Wave (W' + Math.max(state.prestigeBestWave || 1, state.bestWave) + ').';
           stayBox.appendChild(sTitle);
           stayBox.appendChild(sText);
 
@@ -22945,7 +23110,7 @@
               ? 'Confirm Royal Abdication? Your run resets to W1 with permanent P' + nextP + ' power.'
               : 'Optional: Keep climbing endlessly, or abdicate now for Crown P' + nextP + '!';
           } else {
-            reqEl.textContent = 'Reach Wave ' + CONFIG.prestige.minBestWave + ' in this run to unlock Royal Abdication (Best: W' + state.bestWave + ').';
+            reqEl.textContent = 'Defeat Wave ' + CONFIG.prestige.minBestWave + ' to unlock Royal Abdication (Cleared: ' + Math.max(0, (state.bestWave || 1) - 1) + '/' + CONFIG.prestige.minBestWave + ').';
           }
           actBar.appendChild(reqEl);
 
@@ -22957,7 +23122,7 @@
             lockBtn.type = 'button';
             lockBtn.className = 'ptk-btn';
             lockBtn.disabled = true;
-            lockBtn.textContent = atMaxP ? 'Max Crown Reached' : ('Abdicate (Need W' + CONFIG.prestige.minBestWave + ')');
+            lockBtn.textContent = atMaxP ? 'Max Crown Reached' : ('Abdicate (Clear W' + CONFIG.prestige.minBestWave + ')');
             btnRow.appendChild(lockBtn);
           } else if (!crownConfirmOpen) {
             var abdBtn = document.createElement('button');
@@ -23176,7 +23341,8 @@
               activeShopTab === 'wardrobe' ||
               activeShopTab === 'treasury' ||
               activeShopTab === 'crown' ||
-              activeShopTab === 'trophies'
+              activeShopTab === 'trophies' ||
+              (activeShopTab === 'talents' && activeTalentTree !== 'arsenal')
             );
           }
           var tabAct = getShopTabActionable();
@@ -23847,29 +24013,21 @@
         }
         function buyTalent(id) {
           var tal = TALENT_BY_ID[id];
-          if (!tal || !isTalentUnlocked(tal) || state.gameOver) return;
+          if (!tal || !isTalentUnlocked(tal) || hasTalent(id) || state.gameOver) return;
           var isKingTal = Boolean(KING_TALENT_BY_ID[id]);
-          var bundle = getTalentBuyBundle(tal, isKingTal ? 1 : buyQty, state.gold);
-          if (bundle.capped || !bundle.affordable || bundle.qty < 1) return;
-          state.gold = Math.max(0, state.gold - bundle.cost);
-          var prevRank = getTalentRank(id);
-          var nextRank = prevRank + bundle.qty;
+          var cost = tal.cost;
+          if (!Number.isFinite(cost) || state.gold < cost) return;
+          state.gold = Math.max(0, state.gold - cost);
           if (isKingTal) {
             if (!state.kingTalents) state.kingTalents = {};
             state.kingTalents[id] = 1;
           } else {
             if (!state.talents) state.talents = {};
-            state.talents[id] = nextRank;
+            state.talents[id] = 1;
           }
           sfxBuyWardrobe();
-          spawnParticles(CONFIG.world.kingX, CONFIG.world.kingY - 18, '#f5c94c', bundle.qty > 1 ? 14 : 10, 'firework', 0.65);
-          if (isKingTal) {
-            say('Learned ' + tal.name + '! ' + tal.flavor, { sticky: isSimPaused(), sound: false });
-          } else if (prevRank === 0 && bundle.qty === 1) {
-            say('Learned ' + tal.name + ' (R1)! ' + tal.flavor, { sticky: isSimPaused(), sound: false });
-          } else {
-            say('Ranked up ' + tal.name + ' +' + bundle.qty + ' (R' + nextRank + ')!', { sticky: isSimPaused(), sound: false });
-          }
+          spawnParticles(CONFIG.world.kingX, CONFIG.world.kingY - 18, '#f5c94c', 12, 'firework', 0.65);
+          say('Learned ' + tal.name + '! ' + tal.flavor, { sticky: isSimPaused(), sound: false });
           checkTrophies();
           saveState(); syncUI(); render(true);
         }
@@ -24003,7 +24161,6 @@
           state.waveInProgress = false;
           lastLowHpWarned = false;
           if (state.wave > CONFIG.campaignWaves) state.endlessMode = true;
-          maybeAnnouncePrestigeReady();
           state.userPaused = false;
           say(pushW1 ? 'Exiting Farming Mode — pushing Wave 1!' : ('Exiting Farming Mode — advancing to Wave ' + state.wave + '!'), { sticky: false });
           beginWave();
@@ -24496,7 +24653,6 @@
           syncPrestigeBestWave();
           state.endlessMode = targetWave > CONFIG.campaignWaves;
           if (bossIntro.active) skipBossIntro();
-          maybeAnnouncePrestigeReady();
           state.userPaused = false;
           beginWave();
           checkTrophies();
