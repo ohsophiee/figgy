@@ -5589,12 +5589,18 @@
           }
         }
 
+        var spriteRefreshScheduled = false;
         function refreshAfterSpriteLoad() {
           if (typeof _talentIconCache !== 'undefined') _talentIconCache = Object.create(null);
-          if (typeof render === 'function') render();
-          if (typeof renderShop === 'function' && el && el.shopBackdrop && !el.shopBackdrop.hidden) {
-            renderShop(true);
-          }
+          if (spriteRefreshScheduled) return;
+          spriteRefreshScheduled = true;
+          window.requestAnimationFrame(function () {
+            spriteRefreshScheduled = false;
+            if (typeof render === 'function') render();
+            if (typeof renderShop === 'function' && el && el.shopBackdrop && !el.shopBackdrop.hidden) {
+              renderShop(true);
+            }
+          });
         }
 
         function loadSpriteEntry(src) {
@@ -6890,6 +6896,11 @@
         function pushCappedProjectile(proj) {
           if (state.projectiles.length >= 150) return false;
           state.projectiles.push(proj);
+          return true;
+        }
+        function pushCappedComboBurst(cb) {
+          if (prestigeFx.comboBursts.length >= 24) return false;
+          prestigeFx.comboBursts.push(cb);
           return true;
         }
         function pushTalentFx(fx) {
@@ -9983,7 +9994,7 @@
               if (floatTexts.length < 22) {
                 addFloatText(enemy.x, enemy.y - enemy.radius * 2 - 18, 'SIZZLE!', '#fb923c', false);
               }
-              prestigeFx.comboBursts.push({
+              pushCappedComboBurst({
                 x: enemy.x,
                 radius: fcEff.splashRadius || 48,
                 dmg: refluxDmg,
@@ -10057,7 +10068,7 @@
             if (floatTexts.length < 22) {
               addFloatText(enemy.x, enemy.y - enemy.radius * 2 - 20, 'FIZZ!', '#67e8f9', false);
             }
-            prestigeFx.comboBursts.push({
+            pushCappedComboBurst({
               x: enemy.x,
               radius: 58,
               dmg: Math.min(CONFIG.ranking.maxStatClamp, Math.max(1, cleanNum((o.kingShotDmg || effectiveRaw) * 0.65))),
@@ -10187,7 +10198,7 @@
               addFloatText(enemy.x, enemy.y - enemy.radius * 2 - 22, 'FLASH-THAW!', '#7dd3fc', true);
             }
             if (prestigeFx.comboBursts.length < 18) {
-              prestigeFx.comboBursts.push({
+              pushCappedComboBurst({
                 x: enemy.x,
                 radius: 95,
                 dmg: Math.min(CONFIG.ranking.maxStatClamp, Math.max(1, cleanNum((o.kingShotDmg || effectiveRaw) * 0.85))),
@@ -10309,7 +10320,7 @@
             if (floatTexts.length < 22) {
               addFloatText(enemy.x, enemy.y - enemy.radius * 2 - 20, 'SIZZLE!', '#fb923c', false);
             }
-            prestigeFx.comboBursts.push({
+            pushCappedComboBurst({
               x: enemy.x,
               radius: 54,
               dmg: skilletDmg,
@@ -10370,7 +10381,7 @@
             if (floatTexts.length < 22) {
               addFloatText(enemy.x, enemy.y - enemy.radius * 2 - 22, 'TRUFFLE LOAF!', '#e879f9', false);
             }
-            prestigeFx.comboBursts.push({
+            pushCappedComboBurst({
               x: enemy.x,
               radius: 54,
               dmg: trfDmg,
@@ -10489,7 +10500,7 @@
               spawnParticles(enemy.x, enemy.y - enemy.radius, cc, 4, 'firework', 0.9);
             });
             addFloatText(enemy.x, enemy.y - enemy.radius * 2 - 24, 'GLACIAL QUACK!', '#67e8f9', false);
-            prestigeFx.comboBursts.push({
+            pushCappedComboBurst({
               x: enemy.x,
               radius: 46,
               dmg: Math.min(CONFIG.ranking.maxStatClamp, Math.max(1, cleanNum(dmg * 0.35))),
@@ -10507,7 +10518,7 @@
               if (floatTexts.length < 22) {
                 addFloatText(enemy.x, enemy.y - enemy.radius * 2 - 22, 'SHATTER-BOOM!', '#67e8f9', false);
               }
-              prestigeFx.comboBursts.push({
+              pushCappedComboBurst({
                 x: enemy.x,
                 radius: thmEff.ringRadius || 68,
                 dmg: Math.min(CONFIG.ranking.maxStatClamp, Math.max(1, cleanNum(effectiveRaw * thmEff.bonusDmgMult))),
@@ -10540,7 +10551,7 @@
               if (floatTexts.length < 22) {
                 addFloatText(enemy.x, enemy.y - enemy.radius * 2 - 20, 'CHILL WIND!', '#7dd3fc', false);
               }
-              prestigeFx.comboBursts.push({
+              pushCappedComboBurst({
                 x: enemy.x,
                 radius: twEff.radius || 56,
                 dmg: windDmg,
@@ -10778,7 +10789,7 @@
                 if (floatTexts.length < 22) {
                   addFloatText(dieX, dieY - 16, 'POP!', '#e879f9', false);
                 }
-                prestigeFx.comboBursts.push({
+                pushCappedComboBurst({
                   x: dieX,
                   radius: chainEff.chainRadius || 52,
                   dmg: Math.min(CONFIG.ranking.maxStatClamp, Math.max(1, cleanNum(primedBoomDmg))),
@@ -10793,7 +10804,7 @@
               addFloatText(dieX, dieY - 14, 'THWOP!', '#fca5a5', false);
               spawnParticles(dieX, dieY, '#e05a4f', 10, 'spark', 0.95);
               spawnParticles(dieX, dieY, '#fde047', 6, 'spark', 0.8);
-              prestigeFx.comboBursts.push({
+              pushCappedComboBurst({
                 x: dieX,
                 radius: 48,
                 dmg: popDmg,
@@ -12182,7 +12193,7 @@
             var eFlight = Math.max(0.18, edist / eSpeed);
             var evy = (edy / eFlight) - 0.5 * gravity * eFlight;
             var echoDmg = Math.min(CONFIG.ranking.maxStatClamp, Math.max(1, cleanNum(baseDmg * CONFIG.prestigeRewards.echoGooseDmgMult)));
-            state.projectiles.push({
+            pushCappedProjectile({
               x: echoX, y: echoY,
               vx: (edx / edist) * eSpeed,
               vy: evy,
@@ -13298,6 +13309,34 @@
           syncUI();
         }
 
+        var _frozenEnemyXs = [];
+        var _frozenEnemyIds = [];
+
+        function fireEnemyRangedShot(mob, mobSpec, shotDmg) {
+          var pStyle = mob.projStyle || 'acorn';
+          var startX = mob.x - 10;
+          var startY = mob.y - mob.radius * 1.2;
+          var targetX = CONFIG.world.wallFrontX + 2;
+          var targetY = CONFIG.world.groundY - (pStyle === 'seed' ? 20 + Math.random() * 14 : 26);
+          var gProj = pStyle === 'seed' ? 110 : (pStyle === 'fine' ? 140 : 240);
+          var ftProj = pStyle === 'seed' ? 0.52 : (pStyle === 'bread' ? 0.65 : 0.78);
+          if (enemyProjectiles.length >= 60) enemyProjectiles.shift();
+          enemyProjectiles.push({
+            x: startX,
+            y: startY,
+            vx: (targetX - startX) / ftProj,
+            vy: (targetY - startY - 0.5 * gProj * ftProj * ftProj) / ftProj,
+            gravity: gProj,
+            damage: shotDmg,
+            spin: 0,
+            life: 2.0,
+            style: pStyle,
+            silenceDur: mobSpec.silenceDur || 0
+          });
+          spawnParticles(startX, startY, pStyle === 'divine-acorn' ? '#fde047' : (pStyle === 'fine' ? '#f87171' : '#d2a679'), 4, pStyle === 'divine-acorn' ? 'spark' : 'dust', 0.55);
+          sfxShoot(pStyle === 'seed' || pStyle === 'bread' ? 'arrow' : 'boulder');
+        }
+
         function drainComboBursts() {
           while (prestigeFx.comboBursts.length > 0) {
             var cb = prestigeFx.comboBursts.shift();
@@ -13724,7 +13763,7 @@
                     if (floatTexts.length < 22) {
                       addFloatText(bpen.x, bpen.y - bpen.radius * 2 - 18, 'RESONANCE!', '#fde047', false);
                     }
-                    prestigeFx.comboBursts.push({
+                    pushCappedComboBurst({
                       x: bpen.x,
                       radius: 56,
                       dmg: bp.reverbDmg,
@@ -13809,7 +13848,7 @@
                   life: 0.42,
                   maxLife: 0.42
                 });
-                prestigeFx.comboBursts.push({
+                pushCappedComboBurst({
                   x: ig.x,
                   radius: ig.novaRadius || 72,
                   dmg: ig.damage,
@@ -13845,7 +13884,7 @@
                 spawnParticles(bw.x, CONFIG.world.groundY - 10, '#f97316', 8, 'spark', 0.95);
                 addShake(3.2);
                 if (floatTexts.length < 22) addFloatText(bw.x, CONFIG.world.groundY - 36, 'LE PAIN WALL!', '#fde68a', true);
-                prestigeFx.comboBursts.push({
+                pushCappedComboBurst({
                   x: bw.x,
                   radius: bw.radius || 68,
                   dmg: bw.damage,
@@ -13885,7 +13924,7 @@
                 if (sb.trapTimer <= 0 || !trapMob) {
                   spawnParticles(sb.x, sb.y, sb.color, 8, 'firework', 0.9);
                   if (floatTexts.length < 22) addFloatText(sb.x, sb.y - 16, 'BUBBLES!', sb.color, false);
-                  prestigeFx.comboBursts.push({
+                  pushCappedComboBurst({
                     x: sb.x,
                     radius: 48,
                     dmg: sb.damage,
@@ -14069,7 +14108,7 @@
                 tz.jacuzziTick = 0.70;
                 spawnParticles(tz.x, CONFIG.world.groundY - 8, '#fde047', 5, 'spark', 0.75);
                 spawnParticles(tz.x, CONFIG.world.groundY - 12, '#e0f2fe', 4, 'smoke', 0.7);
-                prestigeFx.comboBursts.push({
+                pushCappedComboBurst({
                   x: tz.x,
                   radius: tz.radius + 16,
                   dmg: Math.max(1, cleanNum(tz.jacuzziDmg || (tz.dps * 1.4))),
@@ -15012,7 +15051,7 @@
                           prestigeFx.leafVortices.push({ x: proj.x, y: lvY, life: 0.45, maxLife: 0.45 });
                         }
                         if (prestigeFx.comboBursts.length < 18) {
-                          prestigeFx.comboBursts.push({
+                          pushCappedComboBurst({
                             x: proj.x,
                             radius: 46,
                             dmg: Math.max(1, cleanNum(proj.damage * 0.65)),
@@ -16262,6 +16301,19 @@
             }
           }
 
+          _frozenEnemyXs.length = 0;
+          _frozenEnemyIds.length = 0;
+          var hasFlashFreeze = hasTalent('flash-freeze');
+          if (hasFlashFreeze && !wallBreached && state.enemies.length > 0) {
+            for (var fzi = 0; fzi < state.enemies.length; fzi++) {
+              var fzMob = state.enemies[fzi];
+              if (fzMob && fzMob.hp > 0 && (fzMob.freezeTimer || 0) > 0 && !fzMob.flying) {
+                _frozenEnemyXs.push(fzMob.x);
+                _frozenEnemyIds.push(fzMob.id);
+              }
+            }
+          }
+
           for (var e = state.enemies.length - 1; !wallBreached && e >= 0; e--) {
             if (e >= state.enemies.length) e = state.enemies.length - 1;
             if (e < 0) break;
@@ -16475,10 +16527,9 @@
               var spd = baseSpd * moveMult;
               mob.x = Math.max(stopX, mob.x - spd * dt);
               // Seal Sentry T2 (Brain Freeze): frozen squirrels act as icy obstacles briefly slowing passersby
-              if (!mob.flying && !mob.burrowed && hasTalent('flash-freeze')) {
-                for (var fbi2 = 0; fbi2 < state.enemies.length; fbi2++) {
-                  var frzMob = state.enemies[fbi2];
-                  if (frzMob !== mob && (frzMob.freezeTimer || 0) > 0 && !frzMob.flying && Math.abs(mob.x - frzMob.x) <= 16) {
+              if (!mob.flying && !mob.burrowed && hasFlashFreeze && _frozenEnemyXs.length > 0) {
+                for (var fbi2 = 0; fbi2 < _frozenEnemyXs.length; fbi2++) {
+                  if (_frozenEnemyIds[fbi2] !== mob.id && Math.abs(mob.x - _frozenEnemyXs[fbi2]) <= 16) {
                     var bumpSlow = 0.35 * (1 - (mob.slowResist || 0));
                     mob.slowFactor = Math.max(mob.slowFactor || 0, bumpSlow);
                     mob.slowTimer = Math.max(mob.slowTimer || 0, 0.45);
@@ -16564,31 +16615,6 @@
                 continue;
               }
 
-              // Helper to launch a ranged enemy projectile
-              var fireEnemyRangedShot = function (shotDmg) {
-                var pStyle = mob.projStyle || 'acorn';
-                var startX = mob.x - 10;
-                var startY = mob.y - mob.radius * 1.2;
-                var targetX = CONFIG.world.wallFrontX + 2;
-                var targetY = CONFIG.world.groundY - (pStyle === 'seed' ? 20 + Math.random() * 14 : 26);
-                var gProj = pStyle === 'seed' ? 110 : (pStyle === 'fine' ? 140 : 240);
-                var ftProj = pStyle === 'seed' ? 0.52 : (pStyle === 'bread' ? 0.65 : 0.78);
-                enemyProjectiles.push({
-                  x: startX,
-                  y: startY,
-                  vx: (targetX - startX) / ftProj,
-                  vy: (targetY - startY - 0.5 * gProj * ftProj * ftProj) / ftProj,
-                  gravity: gProj,
-                  damage: shotDmg,
-                  spin: 0,
-                  life: 2.0,
-                  style: pStyle,
-                  silenceDur: mobSpec.silenceDur || 0
-                });
-                spawnParticles(startX, startY, pStyle === 'divine-acorn' ? '#fde047' : (pStyle === 'fine' ? '#f87171' : '#d2a679'), 4, pStyle === 'divine-acorn' ? 'spark' : 'dust', 0.55);
-                sfxShoot(pStyle === 'seed' || pStyle === 'bread' ? 'arrow' : 'boulder');
-              };
-
               // Handle multi-shot burst continuation (Bird-Feeder Mech sunflower-seed burst)
               if (mob.ranged && (mob.burstLeft || 0) > 0) {
                 mob.burstTimer = (mob.burstTimer || 0) - dt;
@@ -16598,7 +16624,7 @@
                     var bPlgRed = Math.max(mob.plungerBlind ? 0.55 : (mob.plungerAug ? 0.45 : 0.25), plgWallEff ? plgWallEff.dmgReduction : 0);
                     bRawDmg *= (1 - bPlgRed);
                   }
-                  fireEnemyRangedShot(bRawDmg);
+                  fireEnemyRangedShot(mob, mobSpec, bRawDmg);
                   mob.burstLeft -= 1;
                   mob.burstTimer = 0.16;
                 }
@@ -16616,7 +16642,7 @@
                 }
 
                 if (mob.ranged) {
-                  fireEnemyRangedShot(rawWallDmg);
+                  fireEnemyRangedShot(mob, mobSpec, rawWallDmg);
                   if (mobSpec.burstCount && mobSpec.burstCount > 1) {
                     mob.burstLeft = mobSpec.burstCount - 1;
                     mob.burstTimer = 0.16;
@@ -16894,16 +16920,20 @@
         function drawRollingHill(c, fn, fillColor, rimColor) {
           var bufW = c.canvas ? c.canvas.width : BUF_W;
           var step = 2;
+          c.fillStyle = fillColor;
           for (var mx = 0; mx < bufW; mx += step) {
             var mh = Math.min(BUF_GY - 2, fn(mx));
-            pxRect(c, mx, mh, step, BUF_GY - mh, fillColor);
-            if (rimColor) {
-              c.save();
-              c.fillStyle = rimColor;
-              c.globalAlpha = 0.28;
-              c.fillRect(mx, mh, step, 1);
-              c.restore();
+            c.fillRect(mx, mh, step, BUF_GY - mh);
+          }
+          if (rimColor) {
+            c.save();
+            c.fillStyle = rimColor;
+            c.globalAlpha = 0.28;
+            for (var rmx = 0; rmx < bufW; rmx += step) {
+              var rmh = Math.min(BUF_GY - 2, fn(rmx));
+              c.fillRect(rmx, rmh, step, 1);
             }
+            c.restore();
           }
         }
 
@@ -17007,13 +17037,17 @@
             }
           }
 
-          // Faint diagonal dusty-blue / lavender Milky Way pixel wisp
+          // Faint diagonal dusty-blue / lavender Milky Way pixel wisp (tiled seamlessly across wide viewports)
           c.save();
-          for (var ni = 0; ni < NEBULA_WISPS.length; ni++) {
-            var nw = NEBULA_WISPS[ni];
-            c.fillStyle = nw.cool ? '#9fb3d9' : '#c8a6d6';
-            c.globalAlpha = nw.a;
-            c.fillRect(nw.x, nw.y, nw.w, 1);
+          for (var nTile = 0; nTile < bufW; nTile += BUF_W) {
+            for (var ni = 0; ni < NEBULA_WISPS.length; ni++) {
+              var nw = NEBULA_WISPS[ni];
+              var nwx = nw.x + nTile;
+              if (nwx >= bufW) continue;
+              c.fillStyle = nw.cool ? '#9fb3d9' : '#c8a6d6';
+              c.globalAlpha = nw.a;
+              c.fillRect(nwx, nw.y, nw.w, 1);
+            }
           }
           c.restore();
 
@@ -18996,16 +19030,20 @@
           }
         }
 
+        var ENEMY_TINT_HIT = Object.freeze({ color: PAL.white, alpha: 1 });
+        var ENEMY_TINT_FREEZE = Object.freeze({ color: '#bae6fd', alpha: 0.72 });
+        var ENEMY_TINT_CHILL = Object.freeze({ color: '#67e8f9', alpha: 0.55 });
+        var ENEMY_TINT_SLOW = Object.freeze({ color: '#6ca0d8', alpha: 0.45 });
+
         function getEnemyTintColor(mob) {
-          if (mob.hitFlash > 0) return { color: PAL.white, alpha: 1 };
-          if (mob.freezeTimer > 0) return { color: '#bae6fd', alpha: 0.72 };
-          if (mob.chillTimer > 0) return { color: '#67e8f9', alpha: 0.55 };
-          if (mob.slowTimer > 0) return { color: '#6ca0d8', alpha: 0.45 };
+          if (mob.hitFlash > 0) return ENEMY_TINT_HIT;
+          if (mob.freezeTimer > 0) return ENEMY_TINT_FREEZE;
+          if (mob.chillTimer > 0) return ENEMY_TINT_CHILL;
+          if (mob.slowTimer > 0) return ENEMY_TINT_SLOW;
           return null;
         }
 
         function drawTintedEnemyFrame(ctx, img, sx, sy, sw, sh, dx, dy, tint) {
-          ctx.imageSmoothingEnabled = false;
           if (!tint) {
             ctx.drawImage(img, sx, sy, sw, sh, dx, dy, sw, sh);
             return;
@@ -19018,9 +19056,9 @@
             ctx.drawImage(img, sx, sy, sw, sh, dx, dy, sw, sh);
             return;
           }
-          if (_enemyTintCanvas.width !== sw || _enemyTintCanvas.height !== sh) {
-            _enemyTintCanvas.width = sw;
-            _enemyTintCanvas.height = sh;
+          if (_enemyTintCanvas.width < sw || _enemyTintCanvas.height < sh) {
+            _enemyTintCanvas.width = Math.max(_enemyTintCanvas.width, sw);
+            _enemyTintCanvas.height = Math.max(_enemyTintCanvas.height, sh);
           }
           _enemyTintCtx.globalCompositeOperation = 'source-over';
           _enemyTintCtx.globalAlpha = 1;
@@ -19448,7 +19486,7 @@
             var toadFrameCount = 1;
             var toadFrameIdx = 0;
 
-            if (!toadSilenced && tower.recoil > 0.15 && toadAttackEntry && toadAttackEntry.img) {
+            if (!toadSilenced && !toadPaused && tower.recoil > 0.15 && toadAttackEntry && toadAttackEntry.img) {
               toadDrawEntry = toadAttackEntry;
               toadFrameCount = CAUSTIC_TOAD_SPRITE_META.attackFrames;
               toadFrameIdx = tower.recoil > 0.55 ? 0 : 1;
@@ -21852,25 +21890,36 @@
 
             // Seamless rolling hill extensions matching getHillY() continuously past x=BUF_W
             var stepPx = Math.max(1, Math.round(2 * cam.scale));
+            var rimH = Math.max(1, Math.round(cam.scale));
+            var invScale = 1 / Math.max(0.5, cam.scale);
             var drawWingHill = function (xStart, xEnd, originBufX, dir, fn, color, rimColor) {
               if (xEnd <= xStart) return;
+              ctx.fillStyle = color;
               for (var rx = xStart; rx < xEnd; rx += stepPx) {
                 var rw = Math.min(stepPx, xEnd - rx);
                 var dist = dir < 0 ? (xEnd - rx) : (rx - xStart);
-                var bufX = originBufX + dir * (dist / Math.max(0.5, cam.scale));
+                var bufX = originBufX + dir * (dist * invScale);
                 var rh = Math.min(BUF_GY - 2, fn(bufX));
                 var ry = Math.round(sy + rh * cam.scale);
                 if (ry < yGy) {
-                  ctx.fillStyle = color;
                   ctx.fillRect(rx, ry, rw, yGy - ry);
-                  if (rimColor) {
-                    ctx.save();
-                    ctx.fillStyle = rimColor;
-                    ctx.globalAlpha = 0.28;
-                    ctx.fillRect(rx, ry, rw, Math.max(1, Math.round(cam.scale)));
-                    ctx.restore();
+                }
+              }
+              if (rimColor) {
+                ctx.save();
+                ctx.fillStyle = rimColor;
+                ctx.globalAlpha = 0.28;
+                for (var rrx2 = xStart; rrx2 < xEnd; rrx2 += stepPx) {
+                  var rrw = Math.min(stepPx, xEnd - rrx2);
+                  var rdist = dir < 0 ? (xEnd - rrx2) : (rrx2 - xStart);
+                  var rbufX = originBufX + dir * (rdist * invScale);
+                  var rrh = Math.min(BUF_GY - 2, fn(rbufX));
+                  var rry = Math.round(sy + rrh * cam.scale);
+                  if (rry < yGy) {
+                    ctx.fillRect(rrx2, rry, rrw, rimH);
                   }
                 }
+                ctx.restore();
               }
             };
             var farWingFn = function (bx) { return getHillY(bx, 118, 12, 0.022, 0.4, 6, 0.048, 1.8); };
@@ -21909,6 +21958,11 @@
           if (yBot < ch) {
             ctx.fillStyle = PAL.dirt2;
             ctx.fillRect(0, yBot, cw, ch - yBot);
+          }
+
+          // Extend left-most pixel column when positive screen shake exposes [0, sx) so no smear appears
+          if (sx > 0) {
+            ctx.drawImage(pxCanvas, 0, 0, 1, BUF_H, 0, sy, sx + 1, bh);
           }
 
           ctx.drawImage(pxCanvas, sx, sy, bw, bh);
@@ -22751,7 +22805,11 @@
             cv.width = cw;
             cv.height = ch;
           }
-          var vctx = cv.getContext('2d');
+          if (!victoryCelebration.ctx) {
+            victoryCelebration.ctx = cv.getContext('2d');
+          }
+          var vctx = victoryCelebration.ctx;
+          if (!vctx) return;
           vctx.clearRect(0, 0, cw, ch);
           vctx.imageSmoothingEnabled = false;
           for (var i = 0; i < victoryCelebration.particles.length; i++) {
@@ -22883,6 +22941,9 @@
             anim.time += rawDt;
             stepVictoryCelebrationFx(rawDt);
             drawVictoryCelebrationFx();
+            if (shouldRunLoop()) rafId = window.requestAnimationFrame(tick);
+            else stopLoop();
+            return;
           } else if (bossIntro.active) {
             anim.time += rawDt;
             bossIntro.timer = Math.max(0, bossIntro.timer - rawDt);
