@@ -1,5 +1,13 @@
 # Changelog
 ## 2026-12-26
+## 2026-12-27
+- feat(protect-the-king): upgrade first 4 king weapons to 3x3x2 synergy talent trees (add8488)
+- feat(protect-the-king): unify King Mastery into Royal Rank and reprice weapon talent trees (1d882dd)
+- fix(protect-the-king): fix null levels[0].dps crash in Spicy Acid Reflux and set willReadFrequently (7217e8e)
+- feat(protect-the-king): complete 3x3x2 mechanical talent trees for Seal, Barista, and Marksman (bf5d459)
+- feat(protect-the-king): rebuild Songbird, Toad, and Toadstool talent trees to 3x3x2 (be9c1ea)
+- feat(protect-the-king): convert tower talents to one-time rank-scaled choices with P1-P5 tier-pick ladder and 3x3x2 layout (2aa3658)
+
 ## 2026-12-26
 - feat(protect-the-king): complete Quill Marksman re-flavor and icons (6/6 allies) (fa6301b)
 - feat(protect-the-king): wire Quill Marksman sprites, animations, and piercing quill projectiles (d795d2b)
