@@ -154,20 +154,15 @@
       parapetY: 162
     },
     economy: {
-      startGold: 110,
       goldScalePerWave: 1.095,
       hpScalePerWave: 1.19,
       endlessHpScalePerWave: 1.22,
       dmgScalePerWave: 1.085,
-      endlessCountPerWave: 0.7,
       waveBonusRatio: 0.12,
       tarSlowCap: 0.45,
       tarSlowTalentCap: 0.60,
       farmRespawnSec: 4.0,
       repairFraction: 0.35,
-      repairCostBase: 8,
-      repairMaxHpScale: 0.06,
-      repairCostPerHp: 0.38,
       repairMinCost: 12,
       towerSellRefund: 0.75
     },
@@ -250,7 +245,6 @@
       visualRanks: [1, 10, 25, 50],
       wallVisualRanks: [1, 10, 20, 35, 50],
       towerAtkSpdPerRank: 0.015,
-      kingAtkSpdPerRank: 0.025,
       towerMinCooldown: 0.12,
       kingMinCooldown: 0.10,
       archerVolleyEvery: 25,
@@ -904,7 +898,7 @@
     enemies: {
       footman:  { name: 'Squirrel',             hp: 45,  speed: 28,  damage: 6,  attackCd: 1.20, gold: 1,  armor: 0.0,  slowResist: 0.0,  radius: 13, color: '#b5673b', accent: '#753c1e', moveStyle: 'march', unlockWave: 1, crime: 'Petty birdseed larceny & aggressive chittering.' },
       runner:   { name: 'Zippy Squirrel',       hp: 22,  speed: 53,  damage: 3,  attackCd: 0.95, gold: 1,  armor: 0.0,  slowResist: 0.0,  radius: 10, color: '#d99b4e', accent: '#945f22', moveStyle: 'march', unlockWave: 2, crime: '14 counts of espresso-fueled jaywalking.' },
-      hopper:   { name: 'Springy Squirrel',     hp: 41,  speed: 29,  damage: 5,  attackCd: 1.15, gold: 2,  armor: 0.0,  slowResist: 0.15, radius: 12, color: '#e07a38', accent: '#994314', moveStyle: 'hop', unlockWave: 3, crime: 'Unlicensed pogo-sticking over royal tar.' },
+      hopper:   { name: 'Springy Squirrel',     hp: 41,  speed: 29,  damage: 5,  attackCd: 1.15, gold: 2,  armor: 0.0,  slowResist: 0.15, radius: 12, color: '#e07a38', accent: '#994314', moveStyle: 'hop', unlockWave: 3, crime: 'Unlicensed pogo-sticking over caustic drool.' },
       shielder: { name: 'Acorn-Shell Squirrel', hp: 115, speed: 17,  damage: 8,  attackCd: 1.35, gold: 3,  armor: 0.42, slowResist: 0.25, radius: 15, color: '#6e472b', accent: '#3e2412', moveStyle: 'march', unlockWave: 4, crime: 'Illegal possession of military-grade nutwear.' },
       brute:    { name: 'Chonky Squirrel',      hp: 144, speed: 13,  damage: 11, attackCd: 1.50, gold: 4,  armor: 0.15, slowResist: 0.0,  radius: 18, color: '#8f8b96', accent: '#55525e', moveStyle: 'march', unlockWave: 4, crime: 'Ate an entire picnic basket (including the basket).' },
       burrower: { name: 'Tunnel Squirrel',      hp: 62,  speed: 25,  damage: 7,  attackCd: 1.15, gold: 2,  armor: 0.10, slowResist: 0.20, radius: 12, color: '#9a7f67', accent: '#5e4938', moveStyle: 'burrow', unlockWave: 6, crime: 'Digging beneath the royal lawn without a permit.' },
@@ -914,7 +908,7 @@
       boss:     { name: 'Mega Squirrel',        hp: 580, speed: 8.5, damage: 22, attackCd: 1.85, gold: 18, armor: 0.20, slowResist: 0.50, radius: 26, color: '#9c5230', accent: '#5c2b16', ranged: true, throwRange: 135, projStyle: 'acorn', boss: true, moveStyle: 'march', unlockWave: 5, crime: 'Grand acorn artillery & general monarch intimidation.' },
       // 8 New Comedy Escalation Enemies (W12+)
       trenchcoat:    { name: 'Three Squirrels in a Trenchcoat', hp: 98,  speed: 22,  damage: 9,  attackCd: 1.25, gold: 5,  armor: 0.05, slowResist: 0.10, radius: 16, color: '#a89274', accent: '#6e5c45', moveStyle: 'march', splitInto: 'runner', splitCount: 3, unlockWave: 12, crime: 'Impersonating a tall adult to buy R-rated acorns.' },
-      skater:        { name: 'Kickflip Squirrel',               hp: 70,  speed: 44,  damage: 7,  attackCd: 1.05, gold: 4,  armor: 0.0,  slowResist: 0.30, radius: 13, color: '#4ea8de', accent: '#276591', moveStyle: 'skate', unlockWave: 14, crime: 'Tax evasion & reckless skateboarding over wet tar.' },
+      skater:        { name: 'Kickflip Squirrel',               hp: 70,  speed: 44,  damage: 7,  attackCd: 1.05, gold: 4,  armor: 0.0,  slowResist: 0.30, radius: 13, color: '#4ea8de', accent: '#276591', moveStyle: 'skate', unlockWave: 14, crime: 'Tax evasion & reckless skateboarding over toad drool.' },
       balloonist:    { name: 'Party Balloon Squirrel',          hp: 92,  speed: 19,  damage: 10, attackCd: 1.30, gold: 5,  armor: 0.0,  slowResist: 0.25, radius: 14, color: '#e06c9f', accent: '#8c355c', flying: true, hoverHeight: 38, moveStyle: 'balloon', unlockWave: 16, crime: 'Stole 3 helium balloons from a toddler birthday party.' },
       bard:          { name: 'Acorn Lute Squirrel',             hp: 84,  speed: 23,  damage: 6,  attackCd: 1.30, gold: 5,  armor: 0.05, slowResist: 0.15, radius: 13, color: '#d49a3a', accent: '#7c5318', moveStyle: 'march', bardAuraCd: 2.5, bardRadius: 92, bardSpeedMult: 1.20, bardBuffDur: 2.0, unlockWave: 18, crime: 'Playing Wonderwall on an acorn lute at 3 AM.' },
       'cart-rush':   { name: 'Runaway Shopping Cart',           hp: 174, speed: 34,  damage: 16, attackCd: 1.25, gold: 7,  armor: 0.18, slowResist: 0.65, radius: 17, color: '#94a3b8', accent: '#475569', moveStyle: 'dash', confettiKill: true, unlockWave: 24, crime: 'Squeaky-wheel grand theft & aisle-seven drifting.' },
@@ -924,7 +918,7 @@
       // 4 Rotating Milestone Bosses
       'birdfeeder-mech': { name: 'The Bird-Feeder Mech', hp: 745, speed: 9.0,  damage: 14, attackCd: 2.10, gold: 25, armor: 0.26, slowResist: 0.60, radius: 26, color: '#b5885a', accent: '#6b4a2b', ranged: true, throwRange: 145, projStyle: 'seed', burstCount: 3, boss: true, moveStyle: 'march', unlockWave: 20, crime: 'Weaponized suet-cake chassis & rapid sunflower-seed barrage.' },
       'hoa-president':   { name: 'HOA President Gerald', hp: 936, speed: 9.5,  damage: 20, attackCd: 2.40, gold: 34, armor: 0.22, slowResist: 0.60, radius: 25, color: '#5c7ea8', accent: '#2b405c', ranged: true, throwRange: 150, projStyle: 'fine', silenceDur: 2.5, boss: true, moveStyle: 'march', unlockWave: 40, crime: 'Measuring castle grass with a ruler & fining defense towers.' },
-      'roomba-bear':     { name: 'Roomba-Riding Bear Cub', hp: 1152, speed: 12.5, damage: 28, attackCd: 1.65, gold: 45, armor: 0.30, slowResist: 0.70, radius: 26, color: '#8a5a3c', accent: '#4a2d1b', boss: true, slurpsTar: true, moveStyle: 'roomba', unlockWave: 60, crime: 'Vacuums up royal tar puddles while vibing at 2 MPH.' },
+      'roomba-bear':     { name: 'Roomba-Riding Bear Cub', hp: 1152, speed: 12.5, damage: 28, attackCd: 1.65, gold: 45, armor: 0.30, slowResist: 0.70, radius: 26, color: '#8a5a3c', accent: '#4a2d1b', boss: true, slurpsTar: true, moveStyle: 'roomba', unlockWave: 60, crime: 'Vacuums up caustic drool puddles while vibing at 2 MPH.' },
       'biblically-accurate-squirrel': { name: 'Biblically Accurate Squirrel', hp: 1660, speed: 8.0, damage: 34, attackCd: 1.75, gold: 65, armor: 0.32, slowResist: 0.75, radius: 28, color: '#f5c94c', accent: '#a87518', flying: true, hoverHeight: 34, ranged: true, throwRange: 155, projStyle: 'divine-acorn', boss: true, moveStyle: 'glide', unlockWave: 100, crime: 'BE NOT AFRAID (of 18 orbiting googly eyes & golden acorns).' }
     },
     bestiaryOrder: [
@@ -1132,13 +1126,6 @@
         smug: ['I blame the contractor.', 'My wardrobe survived, so I call it a tie.'],
         royal: ['Alas! Fetch the gilded escape wheelbarrow!', 'We rebuild... right after tea.']
       },
-      heckle: [
-        'Nice bushy tail! Did you lose a bet?',
-        'My grandmother scampers faster than that!',
-        'Do you call that an acorn siege? Adorable!',
-        'Hands off the royal birdseed, fuzzballs!',
-        'Bold strategy scurrying straight into rocks!'
-      ],
       payroll: [
         'Remember, you are all on my payroll!',
         'Keep marching! You are still on the clock!',
@@ -1199,19 +1186,6 @@
       atkSpdPerRank: 0.015,
       critPerRank: 0.005,
       goldPerMilestone: 0.06
-    },
-    kingWeaponTierCosts: {
-      'butter-knife':          { t1: [1500, 1800, 2100],                t2: [24000, 28000, 32000],                t3: [450000, 550000] },
-      'honk-megaphone':        { t1: [2400, 2800, 3200],                t2: [36000, 42000, 48000],                t3: [650000, 780000] },
-      'bread-slingshot':       { t1: [8000, 9500, 11000],               t2: [110000, 130000, 150000],             t3: [1800000, 2200000] },
-      'chaos-bell':            { t1: [40000, 48000, 56000],             t2: [520000, 620000, 720000],             t3: [8500000, 10500000] },
-      'baguette-launcher':     { t1: [220000, 260000, 300000],          t2: [2800000, 3300000, 3800000],          t3: [42000000, 52000000] },
-      'plunger-crossbow':      { t1: [1200000, 1500000, 1800000],       t2: [16000000, 19000000, 22000000],       t3: [240000000, 300000000] },
-      'rubber-duck-trebuchet': { t1: [8000000, 9500000, 11000000],      t2: [105000000, 125000000, 145000000],    t3: [1600000000, 2000000000] },
-      'royal-rake':            { t1: [58000000, 70000000, 82000000],    t2: [750000000, 900000000, 1050000000],   t3: [11000000000, 14000000000] },
-      'yeet-a-goose':          { t1: [320000000, 380000000, 450000000], t2: [4200000000, 5000000000, 5800000000], t3: [65000000000, 80000000000] },
-      'orbital-toast':         { t1: [3200000000, 3800000000, 4500000000], t2: [42000000000, 50000000000, 58000000000], t3: [650000000000, 800000000000] },
-      'destiny-cart':          { t1: [32000000000, 38000000000, 45000000000], t2: [420000000000, 500000000000, 580000000000], t3: [6500000000000, 8000000000000] }
     },
     kingWeaponTalents: {
       'butter-knife': [
@@ -1774,7 +1748,7 @@
           name: 'Red Rubber Bullseye',
           cost: 22000000,
           maxRank: 1,
-          flavor: 'Bright red suction cup right on the forehead—impossible for archers to miss.',
+          flavor: 'Bright red suction cup right on the forehead—impossible for marksmen to miss.',
           effect: 'Synergy: Plungered enemies count as Marked bullseyes—Quill Marksman and Songbird shots striking a plungered foe deal guaranteed Crits and refresh the plunger timer (BULLSEYE!).'
         },
         {
@@ -1820,7 +1794,7 @@
           tree: 'arsenal',
           weaponId: 'rubber-duck-trebuchet',
           tier: 1,
-          code: 'PEP',
+          code: 'DKL',
           name: 'Duckling Cluster',
           cost: 9500000,
           maxRank: 1,
@@ -1861,7 +1835,7 @@
           cost: 125000000,
           maxRank: 1,
           flavor: 'Eucalyptus-scented chemical warfare at spa temperatures.',
-          effect: '+55% splash radius and triggers an instant Glacial Quack / Fizz shockwave against tarred or chilled enemies (FIZZ!).'
+          effect: '+55% splash radius and triggers an instant Glacial Quack / Fizz shockwave against drool-soaked or chilled enemies (FIZZ!).'
         },
         {
           id: 'rd-toad-jacuzzi',
@@ -1954,7 +1928,7 @@
           tree: 'arsenal',
           weaponId: 'royal-rake',
           tier: 2,
-          code: 'STL',
+          code: 'SAB',
           name: 'Garden Sabotage',
           cost: 900000000,
           maxRank: 1,
@@ -2052,7 +2026,7 @@
           tree: 'arsenal',
           weaponId: 'yeet-a-goose',
           tier: 2,
-          code: 'CMP',
+          code: 'DVB',
           name: 'Biting Dive-Bomb',
           cost: 5000000000,
           maxRank: 1,
@@ -2114,7 +2088,7 @@
           tree: 'arsenal',
           weaponId: 'orbital-toast',
           tier: 1,
-          code: 'BRN',
+          code: 'S10',
           name: 'Setting 10: Burnt',
           cost: 3800000000,
           maxRank: 1,
@@ -2150,7 +2124,7 @@
           tree: 'arsenal',
           weaponId: 'orbital-toast',
           tier: 2,
-          code: 'CRS',
+          code: 'SLR',
           name: 'Solar Crumb Focusing',
           cost: 50000000000,
           maxRank: 1,
@@ -2293,11 +2267,6 @@
         }
       ]
     },
-    talentTierCosts: {
-      tier1: [1800, 2100, 2400],
-      tier2: [28000, 33000, 38000],
-      tier3: [550000, 650000, 750000]
-    },
     talents: [
       // Tree 2: Songbird Perch (3 x 3 x 2)
       {
@@ -2318,7 +2287,7 @@
         id: 'ricochet-feathers',
         tree: 'archer',
         tier: 1,
-        code: 'RIC',
+        code: 'BNC',
         name: 'Bouncing Seeds',
         cost: 2100,
         maxRank: 1,
@@ -2353,7 +2322,7 @@
         id: 'tax-collection',
         tree: 'archer',
         tier: 2,
-        code: 'TAX',
+        code: 'MGP',
         name: 'Magpie Tax Collectors',
         cost: 33000,
         maxRank: 1,
@@ -2586,7 +2555,7 @@
         id: 'deep-chill',
         tree: 'frost',
         tier: 1,
-        code: 'BLD',
+        code: 'SBL',
         name: 'Rolling Snowboulder',
         cost: 1800,
         maxRank: 1,

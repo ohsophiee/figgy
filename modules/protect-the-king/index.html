@@ -194,11 +194,6 @@
         white-space: nowrap;
       }
 
-      .ptk-stat-gold {
-        border-color: rgba(245, 201, 76, 0.32);
-        color: var(--ptk-gold);
-      }
-
       .ptk-stat-buff {
         border-color: rgba(88, 166, 255, 0.45);
         background: var(--accent-soft);
@@ -1391,30 +1386,6 @@
         overflow: hidden;
       }
 
-      .ptk-arsenal-subtabs {
-        display: none;
-        gap: 6px;
-      }
-
-      .ptk-arsenal-subtab {
-        flex: 1 1 0;
-        height: 30px;
-        border-radius: 9px;
-        border: 1.5px solid #353e4c;
-        background: #10162b;
-        color: #93a2b3;
-        font-family: var(--font-ui);
-        font-size: 11.5px;
-        font-weight: 700;
-        cursor: pointer;
-      }
-
-      .ptk-arsenal-subtab.is-active {
-        border-color: #f5c94c;
-        background: linear-gradient(180deg, #272f56 0%, #1a213d 100%);
-        color: #f5c94c;
-      }
-
       .ptk-arsenal-split {
         flex: 1 1 auto;
         min-height: 0;
@@ -1710,295 +1681,6 @@
         line-height: 1.35;
       }
 
-      /* Vertical 5-Tier King's Talent Tree */
-      .ptk-king-tree {
-        display: flex;
-        flex-direction: column;
-        align-items: stretch;
-        gap: 0;
-      }
-
-      .ptk-ktier-block {
-        display: flex;
-        flex-direction: column;
-        gap: 3px;
-      }
-
-      .ptk-ktier-label {
-        font-family: var(--font-mono);
-        font-size: 9px;
-        font-weight: 700;
-        letter-spacing: 0.06em;
-        text-transform: uppercase;
-        color: #8090a8;
-        text-align: center;
-      }
-
-      .ptk-ktier-row {
-        display: grid;
-        gap: 6px;
-      }
-
-      .ptk-ktier-row.cols-3 {
-        grid-template-columns: repeat(3, minmax(0, 1fr));
-      }
-
-      .ptk-ktier-row.cols-2 {
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-        padding: 0 28px;
-      }
-
-      .ptk-ktier-row.cols-1 {
-        grid-template-columns: minmax(0, 1fr);
-        padding: 0 112px;
-      }
-
-      .ptk-vconn {
-        position: relative;
-        height: 9px;
-        width: 100%;
-      }
-
-      .ptk-vconn::before {
-        content: '';
-        position: absolute;
-        left: 50%;
-        top: 0;
-        bottom: 0;
-        width: 2px;
-        margin-left: -1px;
-        background: #2b344d;
-      }
-
-      .ptk-vconn::after {
-        content: '';
-        position: absolute;
-        left: 20%;
-        right: 20%;
-        top: 50%;
-        height: 2px;
-        margin-top: -1px;
-        background: #2b344d;
-      }
-
-      .ptk-vconn.is-single::after {
-        display: none;
-      }
-
-      .ptk-vconn.is-unlocked::before,
-      .ptk-vconn.is-unlocked::after {
-        background: #f5c94c;
-      }
-
-      .ptk-ktalent-node {
-        position: relative;
-        appearance: none;
-        display: flex;
-        flex-direction: row;
-        align-items: center;
-        gap: 7px;
-        padding: 6px 8px;
-        border-radius: 10px;
-        border: 1.5px solid #2e3852;
-        background: #161d36;
-        color: var(--text);
-        font-family: var(--font-ui);
-        text-align: left;
-        cursor: pointer;
-        transition: border-color 110ms ease, background-color 110ms ease, transform 80ms ease, opacity 110ms ease;
-        min-width: 0;
-      }
-
-      .ptk-ktalent-node:hover:not(:disabled) {
-        border-color: #f5c94c;
-      }
-
-      .ptk-ktalent-node:active:not(:disabled) {
-        transform: translateY(1px);
-      }
-
-      .ptk-ktalent-node.is-owned {
-        border-color: #3fb950;
-        background: rgba(63, 185, 80, 0.14);
-      }
-
-      .ptk-ktalent-node.is-maxed {
-        border-color: #f5c94c;
-        background: rgba(245, 201, 76, 0.18);
-        box-shadow: 0 0 10px rgba(245, 201, 76, 0.28);
-      }
-
-      .ptk-ktalent-node.is-selected {
-        border-color: #f5c94c;
-        box-shadow: 0 0 0 2px rgba(245, 201, 76, 0.38), 0 0 10px rgba(245, 201, 76, 0.22);
-      }
-
-      .ptk-ktalent-node.is-affordable {
-        border-color: #f5c94c;
-        background: #1e2648;
-        box-shadow: 0 0 8px rgba(245, 201, 76, 0.16);
-      }
-
-      .ptk-ktalent-node.is-unaffordable {
-        background: #111626;
-        border-color: #293145;
-        opacity: 0.72;
-        filter: saturate(0.35);
-      }
-
-      .ptk-ktalent-node.is-locked {
-        background: #0d1120;
-        border-color: #22293b;
-        opacity: 0.45;
-        filter: grayscale(0.75);
-      }
-
-      .ptk-ktalent-node-icon {
-        width: 28px;
-        height: 28px;
-        flex: 0 0 28px;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        border-radius: 7px;
-        border: 1px solid #2c3752;
-        background: #0b1122;
-      }
-
-      .ptk-ktalent-node-icon canvas {
-        width: 24px;
-        height: 24px;
-        image-rendering: pixelated;
-      }
-
-      .ptk-ktalent-node-body {
-        display: flex;
-        flex-direction: column;
-        gap: 2px;
-        min-width: 0;
-        flex: 1 1 auto;
-      }
-
-      .ptk-ktalent-node-name {
-        font-size: 10.5px;
-        font-weight: 700;
-        line-height: 1.15;
-        color: var(--text);
-        white-space: nowrap;
-        overflow: hidden;
-        text-overflow: ellipsis;
-        padding-right: 18px;
-      }
-
-      .ptk-ktalent-node-meta {
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        gap: 5px;
-        min-width: 0;
-      }
-
-      .ptk-ktalent-node-stat {
-        font-size: 9.5px;
-        line-height: 1.15;
-        color: #9bb0cc;
-        white-space: nowrap;
-        overflow: hidden;
-        text-overflow: ellipsis;
-        min-width: 0;
-      }
-
-      .ptk-ktalent-node-cost {
-        font-family: var(--font-mono);
-        font-size: 10px;
-        font-weight: 700;
-        color: #f5c94c;
-        flex-shrink: 0;
-      }
-
-      .ptk-ktalent-node.is-owned .ptk-ktalent-node-cost {
-        color: #f5c94c;
-      }
-
-      .ptk-ktalent-node.is-owned.is-unaffordable-next .ptk-ktalent-node-cost {
-        color: #b08a6a;
-      }
-
-      .ptk-ktalent-node.is-maxed .ptk-ktalent-node-cost,
-      .ptk-ktalent-node.is-maxed .ptk-ktalent-node-badge {
-        color: #fef08a;
-      }
-
-      .ptk-ktalent-node.is-unaffordable .ptk-ktalent-node-cost {
-        color: #b06a6a;
-      }
-
-      .ptk-ktalent-node.is-locked .ptk-ktalent-node-cost {
-        color: #7b8698;
-      }
-
-      .ptk-ktalent-node-badge {
-        position: absolute;
-        top: 3px;
-        right: 4px;
-        font-family: var(--font-mono);
-        font-size: 8.5px;
-        font-weight: 800;
-        color: #6ee787;
-        pointer-events: none;
-      }
-
-      .ptk-ktalent-detail {
-        margin-top: 8px;
-        padding: 8px 10px;
-        border-radius: 10px;
-        border: 1px solid #2b3550;
-        background: #0f162b;
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        gap: 10px;
-        flex-wrap: wrap;
-      }
-
-      .ptk-ktalent-detail-info {
-        display: flex;
-        flex-direction: column;
-        gap: 2px;
-        min-width: 0;
-        flex: 1 1 180px;
-      }
-
-      .ptk-ktalent-detail-title {
-        font-size: 10.5px;
-        font-weight: 700;
-        color: var(--text);
-      }
-
-      .ptk-ktalent-detail-bonus {
-        font-size: 9.5px;
-        color: #86efac;
-        line-height: 1.25;
-      }
-
-      .ptk-ktalent-detail-next {
-        font-size: 9.5px;
-        color: #fde68a;
-        line-height: 1.25;
-      }
-
-      .ptk-ktalent-detail-warn {
-        font-size: 9px;
-        color: #f87171;
-      }
-
-      .ptk-ktalent-detail-actions {
-        display: flex;
-        align-items: center;
-        gap: 6px;
-        flex: 0 0 auto;
-      }
-
       /* Right-side Selected Weapon Showcase Panel */
       .ptk-arsenal-showcase {
         display: flex;
@@ -2139,56 +1821,6 @@
         justify-content: center;
       }
 
-      /* Bottom Selected Weapon Bar */
-      .ptk-arsenal-bottom {
-        flex: 0 0 auto;
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        gap: 12px;
-        padding: 10px 12px;
-        border-radius: 12px;
-        border: 1.5px solid #2f3b54;
-        background: #151b32;
-      }
-
-      .ptk-arsenal-bottom-info {
-        display: flex;
-        flex-direction: column;
-        gap: 3px;
-        min-width: 0;
-        flex: 1 1 auto;
-      }
-
-      .ptk-arsenal-bottom-title {
-        font-size: 12px;
-        font-weight: 800;
-        color: #f5c94c;
-        line-height: 1.25;
-      }
-
-      .ptk-arsenal-bottom-desc {
-        font-size: 11px;
-        color: var(--text);
-        line-height: 1.3;
-      }
-
-      .ptk-arsenal-bottom-stats {
-        font-family: var(--font-mono);
-        font-size: 10px;
-        color: #93a2b3;
-        line-height: 1.3;
-      }
-
-      .ptk-arsenal-bottom-actions {
-        display: flex;
-        align-items: center;
-        gap: 7px;
-        flex: 0 0 auto;
-        flex-wrap: wrap;
-        justify-content: flex-end;
-      }
-
       .ptk-arsenal-btn-gold {
         appearance: none;
         height: 36px;
@@ -2274,24 +1906,8 @@
       }
 
       @media (max-width: 600px) {
-        .ptk-arsenal-subtabs {
-          display: flex;
-        }
         .ptk-arsenal-split {
           grid-template-columns: minmax(0, 1fr);
-        }
-        .ptk-arsenal-panel.is-mobile-hidden {
-          display: none;
-        }
-        .ptk-arsenal-bottom {
-          flex-direction: column;
-          align-items: stretch;
-        }
-        .ptk-arsenal-bottom-actions {
-          justify-content: stretch;
-        }
-        .ptk-arsenal-bottom-actions button {
-          flex: 1 1 0;
         }
       }
 
@@ -3443,8 +3059,7 @@
       }
 
       /* 2-to-2 horizontal branching connector (King 2x2x1 & 2-node columns) */
-      .ptk-hconn-2to2::before,
-      .ptk-hconn-branch::before {
+      .ptk-hconn-2to2::before {
         content: '';
         position: absolute;
         left: 0;
@@ -3457,8 +3072,7 @@
         border-radius: 0 5px 5px 0;
       }
 
-      .ptk-hconn-2to2::after,
-      .ptk-hconn-branch::after {
+      .ptk-hconn-2to2::after {
         content: '';
         position: absolute;
         left: 50%;
@@ -3472,8 +3086,7 @@
       }
 
       /* 2-to-1 merge horizontal connector (King T2 -> Capstone) */
-      .ptk-hconn-2to1::before,
-      .ptk-hconn-merge::before {
+      .ptk-hconn-2to1::before {
         content: '';
         position: absolute;
         left: 0;
@@ -3486,8 +3099,7 @@
         border-radius: 0 5px 5px 0;
       }
 
-      .ptk-hconn-2to1::after,
-      .ptk-hconn-merge::after {
+      .ptk-hconn-2to1::after {
         content: '';
         position: absolute;
         left: 50%;
@@ -3584,7 +3196,6 @@
 
       .ptk-hconn-2to1.is-unlocked::after,
       .ptk-hconn-3to1.is-unlocked::after,
-      .ptk-hconn-merge.is-unlocked::after,
       .ptk-hconn.is-unlocked .ptk-hconn-mid {
         background: #f5c94c;
       }
@@ -4319,82 +3930,6 @@
         flex: 1 1 auto;
       }
 
-      .ptk-branch-row {
-        display: grid;
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-        gap: 6px;
-      }
-
-      .ptk-branch-card {
-        appearance: none;
-        display: flex;
-        flex-direction: column;
-        align-items: stretch;
-        gap: 3px;
-        padding: 7px 8px;
-        border-radius: 9px;
-        border: 1.5px solid #2b354b;
-        background: linear-gradient(180deg, #1b233d 0%, #12172b 100%);
-        color: var(--text);
-        font-family: var(--font-ui);
-        text-align: left;
-        cursor: pointer;
-        transition: border-color 120ms ease, background-color 120ms ease, transform 80ms ease;
-      }
-
-      .ptk-branch-card:hover:not(:disabled) {
-        border-color: #f5c94c;
-        background: linear-gradient(180deg, #242f52 0%, #18203a 100%);
-      }
-
-      .ptk-branch-card:active:not(:disabled) {
-        transform: translateY(1px);
-      }
-
-      .ptk-branch-card.is-affordable {
-        border-color: rgba(245, 201, 76, 0.8);
-      }
-
-      .ptk-branch-card:disabled {
-        opacity: 0.48;
-        cursor: not-allowed;
-      }
-
-      .ptk-branch-head {
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        gap: 4px;
-      }
-
-      .ptk-branch-tag {
-        font-family: var(--font-mono);
-        font-size: 9px;
-        font-weight: 700;
-        letter-spacing: 0.04em;
-        text-transform: uppercase;
-        color: #79c0ff;
-      }
-
-      .ptk-branch-cost {
-        font-family: var(--font-mono);
-        font-size: 10px;
-        font-weight: 700;
-        color: #f5c94c;
-      }
-
-      .ptk-branch-name {
-        font-size: 11px;
-        font-weight: 700;
-        color: var(--text);
-      }
-
-      .ptk-branch-desc {
-        font-size: 9.5px;
-        line-height: 1.3;
-        color: #9eb0c4;
-      }
-
       /* Exponential Rank UI: Buy-Qty Strip, Auto-Buy Pills, Branch Toggle, Rank Badges & Offline Modal */
       .ptk-shop-qty-bar {
         flex: 0 0 auto;
@@ -4931,11 +4466,6 @@
         .ptk-wardrobe-grid,
         .ptk-treasury-grid {
           grid-template-columns: minmax(0, 1fr);
-        }
-
-        .ptk-ktier-row.cols-2,
-        .ptk-ktier-row.cols-1 {
-          padding: 0;
         }
 
         .ptk-talent-main {
@@ -5554,8 +5084,6 @@
         var _boundsScratchCanvas = null;
         var _enemyTintCanvas = null;
         var _enemyTintCtx = null;
-        var _outlineScratchCanvas = null;
-        var _outlineScratchCtx = null;
 
         function computeSpriteBounds(img) {
           var nw = img.naturalWidth;
@@ -5722,11 +5250,6 @@
           if (!byType) return null;
           var entry = byType[level];
           return isSpriteEntryReady(entry) ? entry : null;
-        }
-
-        function getLoadedTowerSprite(type, level) {
-          var entry = getLoadedTowerSpriteEntry(type, level);
-          return entry ? entry.img : null;
         }
 
         function getLoadedSongbirdSpriteEntry(category, level) {
@@ -5969,7 +5492,6 @@
           { x: 262, y: BUF_GY + 23, w: 3 }
         ];
         var GRASS_TICKS = [10, 11, 32, 46, 62, 78, 95, 112, 124, 146, 168, 192, 206, 218, 232, 246, 272, 286, 298, 326, 340, 348];
-        var AMBIENT = [];
 
         var el = {
           playBtn: document.getElementById('btn-play'),
@@ -5993,7 +5515,6 @@
           shopDot: document.getElementById('shop-dot'),
           optionsBtn: document.getElementById('btn-options'),
           optionsBackdrop: document.getElementById('options-backdrop'),
-          optionsDrawer: document.getElementById('options-drawer'),
           optionsClose: document.getElementById('btn-options-close'),
           // TODO (DEV ONLY): Remove Dev Console element refs before final release
           devConsole: document.getElementById('dev-console'),
@@ -6654,10 +6175,8 @@
         var autoBuyCursor = 0;
         var selectedTowerSlot = 0;
         var selectedKingWeapon = 'butter-knife';
-        var arsenalSubTab = 'weapons';
         var activeTalentTree = 'arsenal';
         var selectedTalentId = 'bk-double-spread';
-        var selectedKingTalentId = 'bk-double-spread';
         var lastShopRenderKey = '';
         var uiSyncTimer = 0;
         var lastBadgeText = null;
@@ -6741,8 +6260,6 @@
         function createCombatCounters() {
           return {
             mainShotCount: 0,
-            heckleBubbleCd: 0,
-            trebuchetCd: 3.0,
             boilingOilCd: 4.0,
             boilingOilFx: 0,
             hypemanCd: 10.0,
@@ -6808,8 +6325,7 @@
           konamiSeq: ['arrowup', 'arrowup', 'arrowdown', 'arrowdown', 'arrowleft', 'arrowright', 'arrowleft', 'arrowright', 'b', 'a'],
           lateNightQuipShown: false,
           lateNightZTimer: 0,
-          lateNightZParticles: [],
-          lastPausedTickMs: Date.now()
+          lateNightZParticles: []
         };
         var cameos = [];
         var cameoTimer = CONFIG.cameos.minDelaySec + Math.random() * (CONFIG.cameos.maxDelaySec - CONFIG.cameos.minDelaySec);
@@ -6869,7 +6385,6 @@
           clearWaveFx();
           if (combat) {
             combat.mainShotCount = 0;
-            combat.heckleBubbleCd = 0;
             combat.boilingOilCd = 4.0;
             combat.boilingOilFx = 0;
             combat.hypemanCd = 10.0;
@@ -8083,10 +7598,6 @@
           if (!Number.isFinite(maxR) || maxR >= 999) return 'R' + rank + '/\u221e';
           return 'R' + rank + '/' + maxR;
         }
-        function formatTalentBuyLabel(bundle) {
-          if (!bundle || bundle.capped) return 'LEARNED';
-          return 'LEARN (' + formatGold(bundle.cost) + ')';
-        }
         function formatMultShort(m) {
           if (!Number.isFinite(m)) return '\u221ex';
           if (m >= 1000) return formatNum(m) + 'x';
@@ -8276,7 +7787,7 @@
               pierce: 4,
               bonusDur: 2.0,
               bonusSlow: 0.16,
-              slowCap: 0.50
+              slowCap: tal.slowCap || 0.50
             };
             case 'cryo-brittle': return {
               bonusMult: 1.35,
@@ -8534,14 +8045,6 @@
           if (w && isKingWeaponPrestigeUnlocked(w)) return w;
           return CONFIG.kingArsenal[0];
         }
-        function getKingWeaponNextCost(weaponId) {
-          var spec = KING_WEAPON_BY_ID[weaponId];
-          if (!spec) return null;
-          var tier = getKingWeaponRank(weaponId);
-          if (tier <= 0) return spec.unlockCost;
-          if (tier === 1 && spec.augment) return spec.augment.cost;
-          return null;
-        }
         function getKingWeaponShortName(weaponId) {
           var wid = weaponId || state.equippedKingWeapon || 'butter-knife';
           if (CONFIG.kingWeaponShortNames && CONFIG.kingWeaponShortNames[wid]) {
@@ -8582,9 +8085,6 @@
             : Math.max(1, Math.floor((state && state.kingRank) || 1));
           var milestones = Math.floor(r / CONFIG.kingRanking.milestoneEvery);
           return 1 + milestones * CONFIG.kingRanking.goldPerMilestone;
-        }
-        function getBreadFundGoldMult() {
-          return getKingRankGoldMult();
         }
         function getKingRankBuyPlan(mode, goldOverride) {
           var curRank = Math.max(1, Math.floor((state && state.kingRank) || 1));
@@ -8814,12 +8314,6 @@
             return 'Tier 3 full.';
           }
           return 'Tier full.';
-        }
-        function hasSiblingKingTalentInTier(talent) {
-          return isTalentExcludedByTier(talent);
-        }
-        function hasSiblingTalentInTier(talent) {
-          return isTalentExcludedByTier(talent);
         }
         function isTalentUnlocked(talent) {
           if (!talent) return false;
@@ -9088,10 +8582,6 @@
             critMult: activeBranch === 'b' ? (rank >= 50 ? 1.9 : 1.8) : 1.8,
             heavyBonus: activeBranch === 'b' ? (rank >= 50 ? 1.40 : 1.30) : 1
           };
-        }
-        function getTowerNextLevelSpec(tower) {
-          if (!tower) return null;
-          return getTowerLevelSpec(tower, (tower.rank || 1) + 1);
         }
         function getTowerRange(slotIdx, towerOrType) {
           var slot = CONFIG.towerSlots[slotIdx];
@@ -13388,7 +12878,6 @@
           if (anim.kingAnimTimer > 0) anim.kingAnimTimer = Math.max(0, anim.kingAnimTimer - dt);
           if (anim.bubblePop > 0) anim.bubblePop = Math.max(0, anim.bubblePop - dt * 5.0);
           if (wallHitLineCooldown > 0) wallHitLineCooldown -= dt;
-          if (combat.heckleBubbleCd > 0) combat.heckleBubbleCd = Math.max(0, combat.heckleBubbleCd - dt);
           if (combat.boilingOilFx > 0) combat.boilingOilFx = Math.max(0, combat.boilingOilFx - dt);
           if (combat.hypemanBuffRemaining > 0) combat.hypemanBuffRemaining = Math.max(0, combat.hypemanBuffRemaining - dt);
           if (combat.hypemanNoteTimer > 0) combat.hypemanNoteTimer = Math.max(0, combat.hypemanNoteTimer - dt);
@@ -13535,15 +13024,6 @@
           CLOUDS.forEach(function (cl) {
             cl.x += cl.speed * dt;
             if (cl.x > visRightPx + 24) cl.x = -cl.w - 20;
-          });
-          AMBIENT.forEach(function (a) {
-            a.phase += dt * 2.4;
-            a.x += a.vx * dt;
-            a.y += (a.vy + Math.sin(a.phase) * 4) * dt;
-            if (a.x < -4 || a.y < 8 || a.y > BUF_GY - 2) {
-              a.x = visRightPx + 2;
-              a.y = a.kind === 'ember' ? 78 + (a.phase % 42) : 22 + (a.phase % 70);
-            }
           });
 
           updateSkyEvents(dt);
@@ -19344,16 +18824,18 @@
           var bw = Math.max(78, textW + padX * 2);
           var bh = lines.length * lineH + padY * 2;
           var minTopY = cam.ch > 180 ? 52 : 10;
+          var popTopPad = Math.ceil(bh * 0.1);
+          var safeTopY = minTopY + popTopPad;
           var preferredBy = anchor.y - bh - 12;
-          var placeBeside = (preferredBy < minTopY || crownPxH >= 18 || hasPrestigePerk(3)) && (crownPxH >= 10 || hasPrestigePerk(3)) && (cam.cw - (headAnchor.x + 30) >= bw + 12);
+          var placeBeside = (preferredBy < safeTopY || crownPxH >= 18 || hasPrestigePerk(3)) && (crownPxH >= 10 || hasPrestigePerk(3)) && (cam.cw - (headAnchor.x + 30) >= bw + 12);
 
           var bx, by;
           if (placeBeside) {
             bx = clamp(headAnchor.x + 30, 10, Math.max(10, cam.cw - bw - 10), 12);
-            by = clamp(headAnchor.y - bh * 0.65, minTopY, Math.max(minTopY, cam.ch - bh - 10), minTopY);
+            by = clamp(headAnchor.y - bh * 0.65, safeTopY, Math.max(safeTopY, cam.ch - bh - 10), safeTopY);
           } else {
             bx = clamp(anchor.x - bw * 0.3, 10, Math.max(10, cam.cw - bw - 10), 12);
-            by = clamp(preferredBy, minTopY, Math.max(minTopY, cam.ch - bh - 10), minTopY);
+            by = clamp(preferredBy, safeTopY, Math.max(safeTopY, cam.ch - bh - 10), safeTopY);
           }
 
           c.translate(bx + bw / 2, by + bh);
@@ -19392,6 +18874,7 @@
           }
 
           c.fillStyle = theme.text;
+          c.textAlign = 'left';
           c.textBaseline = 'top';
           lines.forEach(function (l, i) { c.fillText(l, bx + padX, by + padY + i * lineH); });
           c.restore();
@@ -20232,64 +19715,6 @@
           for (var i = 0; i < CONFIG.towerSlots.length; i++) {
             if (CONFIG.towerSlots[i].zone === zone) drawTowerSlot(c, i);
           }
-        }
-
-        function drawOutlinedSprite(c, img, srcX, srcY, srcW, srcH, dx, dy, dw, dh, flipX) {
-          var idw = Math.max(1, Math.round(dw));
-          var idh = Math.max(1, Math.round(dh));
-          var idx = Math.round(dx);
-          var idy = Math.round(dy);
-          if (!_outlineScratchCanvas) {
-            _outlineScratchCanvas = document.createElement('canvas');
-            _outlineScratchCtx = _outlineScratchCanvas.getContext('2d');
-          }
-          if (!_outlineScratchCtx) {
-            c.save();
-            c.imageSmoothingEnabled = false;
-            if (flipX) {
-              c.translate(idx + idw, idy);
-              c.scale(-1, 1);
-              c.drawImage(img, srcX, srcY, srcW, srcH, 0, 0, idw, idh);
-            } else {
-              c.drawImage(img, srcX, srcY, srcW, srcH, idx, idy, idw, idh);
-            }
-            c.restore();
-            return;
-          }
-          if (_outlineScratchCanvas.width !== idw || _outlineScratchCanvas.height !== idh) {
-            _outlineScratchCanvas.width = idw;
-            _outlineScratchCanvas.height = idh;
-          }
-          var sctx = _outlineScratchCtx;
-          sctx.save();
-          sctx.imageSmoothingEnabled = false;
-          sctx.globalCompositeOperation = 'source-over';
-          sctx.clearRect(0, 0, idw, idh);
-          if (flipX) {
-            sctx.translate(idw, 0);
-            sctx.scale(-1, 1);
-          }
-          sctx.drawImage(img, srcX, srcY, srcW, srcH, 0, 0, idw, idh);
-          sctx.globalCompositeOperation = 'source-atop';
-          sctx.fillStyle = PAL.ink;
-          sctx.fillRect(0, 0, idw, idh);
-          sctx.restore();
-
-          c.save();
-          c.imageSmoothingEnabled = false;
-          // Continuous 1px #14161f outer outline at integer cardinal offsets behind sprite
-          c.drawImage(_outlineScratchCanvas, idx - 1, idy);
-          c.drawImage(_outlineScratchCanvas, idx + 1, idy);
-          c.drawImage(_outlineScratchCanvas, idx, idy - 1);
-          c.drawImage(_outlineScratchCanvas, idx, idy + 1);
-          if (flipX) {
-            c.translate(idx + idw, idy);
-            c.scale(-1, 1);
-            c.drawImage(img, srcX, srcY, srcW, srcH, 0, 0, idw, idh);
-          } else {
-            c.drawImage(img, srcX, srcY, srcW, srcH, idx, idy, idw, idh);
-          }
-          c.restore();
         }
 
         function drawSongbirdFrame(c, entry, frameCount, frameIdx, cx, cy, drawSize, facingDir, fallbackLvl) {
@@ -22246,18 +21671,22 @@
             ctx.restore();
           }
 
-          ctx.font = '700 11px ' + theme.fontMono;
-          ctx.textAlign = 'center';
-          floatTexts.forEach(function (ft) {
-            var pos = worldToScreen(ft.x, ft.y);
+          if (floatTexts.length > 0) {
             ctx.save();
-            ctx.globalAlpha = Math.max(0, ft.life / ft.maxLife);
-            ctx.fillStyle = PAL.ink;
-            ctx.fillText(ft.text, pos.x + 1, pos.y + 1);
-            ctx.fillStyle = ft.color;
-            ctx.fillText(ft.text, pos.x, pos.y);
+            ctx.font = '700 11px ' + theme.fontMono;
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'alphabetic';
+            for (var fti = 0; fti < floatTexts.length; fti++) {
+              var ft = floatTexts[fti];
+              var pos = worldToScreen(ft.x, ft.y);
+              ctx.globalAlpha = Math.max(0, ft.life / ft.maxLife);
+              ctx.fillStyle = PAL.ink;
+              ctx.fillText(ft.text, pos.x + 1, pos.y + 1);
+              ctx.fillStyle = ft.color;
+              ctx.fillText(ft.text, pos.x, pos.y);
+            }
             ctx.restore();
-          });
+          }
 
           // Rounded Gate Health Bar + HP indicator directly underneath
           var wallMaxHp = Math.max(1, getWallSpec().maxHp);
@@ -22305,7 +21734,6 @@
           ctx.fillStyle = gateHpPct <= 0.3 ? '#ff7b72' : '#e6edf3';
           ctx.fillText(hpLabel, gatePos.x, barY + barH + 3);
           ctx.restore();
-          ctx.textAlign = 'left';
 
           if (anim.bossFlashTimer > 0) {
             var bfAlpha = clamp(anim.bossFlashTimer / Math.max(0.05, anim.bossFlashDur || 0.34), 0, 1, 0) * 0.42;
@@ -23281,7 +22709,7 @@
           }
           var nameTagAffBit = (!state.nameUnlocked && state.gold >= CONFIG.nameTagCost) ? '1' : '0';
           return [
-            activeShopTab, buyQty, selectedTowerSlot, selectedKingWeapon, selectedKingTalentId, arsenalSubTab,
+            activeShopTab, buyQty, selectedTowerSlot, selectedKingWeapon,
             activeTalentTree, selectedTalentId,
             state.autoBuyEnabled ? 1 : 0, state.autoBuyKing ? 1 : 0, state.autoBuyWall ? 1 : 0,
             state.equippedKingWeapon, kingWeaponSnap.join(','), kingWeaponBits,
@@ -23430,37 +22858,6 @@
           };
         }
 
-        function makeArsenalThumb() {
-          var cv = document.createElement('canvas');
-          cv.width = 24;
-          cv.height = 24;
-          cv.className = 'ptk-thumb';
-          var tc = cv.getContext('2d');
-          tc.imageSmoothingEnabled = false;
-          var kingEntry = getLoadedSpriteEntry('king', 'base');
-          if (kingEntry) {
-            drawSpriteFitted(tc, kingEntry, 0, 0, cv.width, cv.height);
-            return cv;
-          }
-          // Crisp pixel royal crown + tossed pebble
-          pxRect(tc, 4, 13, 16, 6, PAL.ink);
-          pxRect(tc, 5, 14, 14, 4, PAL.goldMid);
-          pxRect(tc, 5, 14, 14, 1, PAL.goldLit);
-          pxRect(tc, 4, 8, 4, 6, PAL.ink);
-          pxRect(tc, 5, 9, 2, 5, PAL.goldLit);
-          pxRect(tc, 10, 6, 4, 8, PAL.ink);
-          pxRect(tc, 11, 7, 2, 7, PAL.goldLit);
-          pxRect(tc, 16, 8, 4, 6, PAL.ink);
-          pxRect(tc, 17, 9, 2, 5, PAL.goldMid);
-          pxRect(tc, 11, 15, 2, 2, PAL.red);
-          pxRect(tc, 7, 15, 2, 2, PAL.blue);
-          pxRect(tc, 15, 15, 2, 2, PAL.blue);
-          // Pebble accent
-          pxRect(tc, 16, 3, 5, 4, PAL.ink);
-          pxRect(tc, 17, 4, 3, 2, PAL.stoneLit);
-          return cv;
-        }
-
         function makePadlockBadge() {
           var cv = document.createElement('canvas');
           cv.width = 13;
@@ -23480,10 +22877,6 @@
           return cv;
         }
 
-        function getTalentSpriteEntry(talentId) {
-          return null;
-        }
-
         function makeTalentIcon(talentId) {
           var cached = _talentIconCache[talentId];
           if (cached) return cloneIconCanvas(cached);
@@ -23493,13 +22886,6 @@
           var tc = cv.getContext('2d');
           tc.imageSmoothingEnabled = false;
           var p = function (x, y, w, h, col) { pxRect(tc, x, y, w, h, col); };
-
-          var mappedEntry = getTalentSpriteEntry(talentId);
-          if (mappedEntry) {
-            drawSpriteFitted(tc, mappedEntry, 0, 0, cv.width, cv.height);
-            _talentIconCache[talentId] = cv;
-            return cloneIconCanvas(cv);
-          }
 
           switch (talentId) {
             // Butter Knife (8 custom 24x24 pixel icons)
@@ -24551,108 +23937,6 @@
           }
           _weaponIconCache[weaponId] = cv;
           return cloneIconCanvas(cv);
-        }
-
-        function buildKingTalentTreeElement(onNodeClick, selectedIdForHighlight) {
-          var treeEl = document.createElement('div');
-          treeEl.className = 'ptk-king-tree';
-
-          var tiers = [
-            { num: 1, label: 'TIER 1', cols: 3 },
-            { num: 2, label: 'TIER 2', cols: 3 },
-            { num: 3, label: 'TIER 3', cols: 3 },
-            { num: 4, label: 'TIER 4', cols: 2 },
-            { num: 5, label: 'CAPSTONE', cols: 1 }
-          ];
-
-          var tierOwned = {};
-          for (var ti = 1; ti <= 5; ti++) {
-            tierOwned[ti] = KING_TALENTS.some(function (kt) { return kt.tier === ti && hasKingTalent(kt.id); });
-          }
-
-          tiers.forEach(function (tierMeta, idx) {
-            if (idx > 0) {
-              var conn = document.createElement('div');
-              conn.className = 'ptk-vconn'
-                + (tierMeta.cols === 1 ? ' is-single' : '')
-                + (tierOwned[tierMeta.num - 1] ? ' is-unlocked' : '');
-              treeEl.appendChild(conn);
-            }
-
-            var block = document.createElement('div');
-            block.className = 'ptk-ktier-block';
-
-            var lbl = document.createElement('div');
-            lbl.className = 'ptk-ktier-label';
-            lbl.textContent = tierMeta.label;
-            block.appendChild(lbl);
-
-            var row = document.createElement('div');
-            row.className = 'ptk-ktier-row cols-' + tierMeta.cols;
-
-            var tierNodes = KING_TALENTS.filter(function (kt) { return kt.tier === tierMeta.num; });
-            tierNodes.forEach(function (kt) {
-              var rank = getKingTalentRank(kt.id);
-              var maxR = getTalentMaxRank(kt);
-              var owned = rank > 0;
-              var maxed = rank >= maxR;
-              var unlocked = isTalentUnlocked(kt);
-              var bundle = getTalentBuyBundle(kt, buyQty, state.gold);
-              var canBuy = !maxed && unlocked && bundle.affordable && bundle.qty >= 1 && !state.gameOver;
-              var unaffordable = !owned && unlocked && !bundle.affordable;
-
-              var btn = document.createElement('button');
-              btn.type = 'button';
-              btn.className = 'ptk-ktalent-node'
-                + (maxed ? ' is-maxed' : (owned ? (' is-owned' + (!canBuy ? ' is-unaffordable-next' : '')) : (!unlocked ? ' is-locked' : (canBuy ? ' is-affordable' : (unaffordable ? ' is-unaffordable' : '')))))
-                + (selectedIdForHighlight && selectedIdForHighlight === kt.id ? ' is-selected' : '');
-              btn.title = kt.name + ' (' + (owned ? formatTalentRankBadge(kt, rank) : formatGold(bundle.cost)) + '): ' + kt.effect + ' "' + kt.flavor + '"';
-
-              var iconBox = document.createElement('div');
-              iconBox.className = 'ptk-ktalent-node-icon';
-              iconBox.appendChild(makeTalentIcon(kt.id));
-              btn.appendChild(iconBox);
-
-              var body = document.createElement('div');
-              body.className = 'ptk-ktalent-node-body';
-
-              var nameEl = document.createElement('span');
-              nameEl.className = 'ptk-ktalent-node-name';
-              nameEl.textContent = kt.name;
-              body.appendChild(nameEl);
-
-              var metaEl = document.createElement('div');
-              metaEl.className = 'ptk-ktalent-node-meta';
-
-              var statEl = document.createElement('span');
-              statEl.className = 'ptk-ktalent-node-stat';
-              statEl.textContent = owned ? getTalentStatSummary(kt, rank) : (kt.shortStat || '');
-              metaEl.appendChild(statEl);
-
-              var costEl = document.createElement('span');
-              costEl.className = 'ptk-ktalent-node-cost';
-              costEl.textContent = maxed ? 'MAXED' : (!unlocked ? 'Locked' : formatGold(bundle.cost));
-              metaEl.appendChild(costEl);
-
-              body.appendChild(metaEl);
-              btn.appendChild(body);
-
-              if (owned) {
-                var badge = document.createElement('span');
-                badge.className = 'ptk-ktalent-node-badge';
-                badge.textContent = formatTalentRankBadge(kt, rank);
-                btn.appendChild(badge);
-              }
-
-              btn.addEventListener('click', function () { onNodeClick(kt); });
-              row.appendChild(btn);
-            });
-
-            block.appendChild(row);
-            treeEl.appendChild(block);
-          });
-
-          return treeEl;
         }
 
         var SHOPKEEPER_QUIPS = {
@@ -28222,12 +27506,15 @@
 
         window.addEventListener('keydown', function (event) {
           if (event.repeat) return;
-          if (victoryCelebration.active && (event.code === 'Space' || event.key === 'Enter' || event.key === 'Escape')) {
+          var target = event.target;
+          var tag = target && target.tagName ? target.tagName.toUpperCase() : '';
+          var isTextField = tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || (target && target.isContentEditable);
+          if (victoryCelebration.active && (event.key === 'Escape' || (!isTextField && (event.code === 'Space' || event.key === 'Enter')))) {
             event.preventDefault();
             closeVictoryCelebration(false);
             return;
           }
-          if (bossIntro.active && (event.code === 'Space' || event.key === 'Enter' || event.key === 'Escape')) {
+          if (bossIntro.active && (event.key === 'Escape' || (!isTextField && (event.code === 'Space' || event.key === 'Enter')))) {
             event.preventDefault();
             skipBossIntro();
             return;
@@ -28240,9 +27527,6 @@
             if (!el.optionsBackdrop.hidden) { event.preventDefault(); setOptionsOpen(false); return; }
             if (!el.shopBackdrop.hidden) { event.preventDefault(); setShopOpen(false); return; }
           }
-          var target = event.target;
-          var tag = target && target.tagName ? target.tagName.toUpperCase() : '';
-          var isTextField = tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || (target && target.isContentEditable);
           // TODO (DEV ONLY): Toggle Dev Console on backtick (`)
           if (event.key === '`' && !isTextField) {
             event.preventDefault();
@@ -28275,7 +27559,7 @@
           if (hr >= 0 && hr < 4) {
             checkLateNightEgg();
           }
-          if (state.userPaused && !defeatModalOpen && !offlineModalOpen) {
+          if (state.userPaused && !defeatModalOpen && !offlineModalOpen && !victoryCelebration.active) {
             incStat('pausedSec', 1);
             if (easterFx.frontTorchOutTimer > 0) {
               easterFx.frontTorchOutTimer = Math.max(0, easterFx.frontTorchOutTimer - 1);
