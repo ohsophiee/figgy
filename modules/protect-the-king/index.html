@@ -6471,7 +6471,7 @@
                 cost: 1500,
                 maxRank: 1,
                 flavor: 'Why butter one side when you can menace both?',
-                effect: 'Throws 2 butter knives in a tight V-fan (SPREAD!) at 70% DMG each.'
+                effect: 'Throws 2 butter knives in a tight V-fan (SPREAD!) at 70% shot DMG each (+1 extra knife at Royal Rank 50+).'
               },
               {
                 id: 'bk-cold-butter',
@@ -6482,8 +6482,20 @@
                 name: 'Cold Fridge Butter',
                 cost: 1800,
                 maxRank: 1,
-                flavor: 'Straight from the back shelf. Tears toast and shins alike.',
-                effect: '+45% DMG, slows hit foes 25% for 2.5s, and knocks non-bosses back (SLIP!).'
+                flavor: 'Straight from the back shelf. Tears toast, shins, and dignity alike.',
+                effect: 'Chunky chilled butter slab that shoves non-bosses back, slows 30% for 2.5s, and counts as Chilled for Seal Sentry / Toadstool shatter combos (SLIP!).'
+              },
+              {
+                id: 'bk-butter-skim',
+                tree: 'arsenal',
+                weaponId: 'butter-knife',
+                tier: 1,
+                code: 'SKM',
+                name: 'Ground-Skimming Butter',
+                cost: 2100,
+                maxRank: 1,
+                flavor: 'Skipped across the cobblestones like a very angry brunch frisbee.',
+                effect: 'Throws a flat spinning knife low along the road piercing up to 3 ground foes and uprooting burrowed Tunnel Squirrels immediately (SKIM!).'
               },
               {
                 id: 'bk-boomerang',
@@ -6495,7 +6507,7 @@
                 cost: 24000,
                 maxRank: 1,
                 flavor: 'Good cutlery always returns to the monarch.',
-                effect: 'Knives pause mid-lane and spin back toward the Keep, slicing foes a 2nd time for 80% DMG (SWISH!).'
+                effect: 'Knives pause mid-lane and spin back toward the Keep, slicing foes a 2nd time for 80% shot DMG (SWISH!).'
               },
               {
                 id: 'bk-ricochet',
@@ -6507,7 +6519,19 @@
                 cost: 28000,
                 maxRank: 1,
                 flavor: 'Suspiciously slippery and legally distinct from butter.',
-                effect: 'Knives bounce up to 2 times to nearby squirrels within 85px, splattering yellow butter pats (BOING!).'
+                effect: 'Knives bounce up to 2 times (+1 at Royal Rank 50+) to nearby squirrels within 85px, splattering yellow butter pats (BOING!).'
+              },
+              {
+                id: 'bk-hot-skillet',
+                tree: 'arsenal',
+                weaponId: 'butter-knife',
+                tier: 2,
+                code: 'SZL',
+                name: 'Sizzling Skillet Synergy',
+                cost: 32000,
+                maxRank: 1,
+                flavor: 'Add butter to hot toad drool and suddenly it is fine dining.',
+                effect: 'Slicing an enemy in Caustic Toad drool or Acid-Shredded (Badger) ignites a greasy butter flare dealing 75% King shot DMG in an AoE burst (SIZZLE!).'
               },
               {
                 id: 'bk-breakfast-barrage',
@@ -6519,7 +6543,19 @@
                 cost: 450000,
                 maxRank: 1,
                 flavor: 'Brunch is now a mandatory combat ordinance.',
-                effect: 'Capstone: Every 5th attack unleashes a 5-knife spinning cutlery fan + explosive toast crumbs (BRUNCH!).'
+                effect: 'Capstone: Every 5th attack unleashes a 5-knife spinning cutlery fan (+1 per 25 Royal Ranks, cap 8) + explosive toast crumbs (BRUNCH!).'
+              },
+              {
+                id: 'bk-royal-carving',
+                tree: 'arsenal',
+                weaponId: 'butter-knife',
+                tier: 3,
+                code: 'CRV',
+                name: 'Sunday Roast Carving',
+                cost: 550000,
+                maxRank: 1,
+                flavor: 'The King only brings out the big knife for special trespassers.',
+                effect: 'Capstone: Every 4th attack hurls an oversized royal carving blade piercing 4 foes, executing non-bosses below 18% HP, and triggering a free swoop from the nearest Songbird Perch (CARVED!).'
               }
             ],
             'honk-megaphone': [
@@ -6533,7 +6569,7 @@
                 cost: 2400,
                 maxRank: 1,
                 flavor: 'Screeches at a frequency only squirrels and glassware resent.',
-                effect: 'Tall, wide sound cone strikes flying and burrowed squirrels alike (+25% hitbox height, EEEE!).'
+                effect: 'Tall, wide sound cone strikes flying and burrowed squirrels alike (+30% hitbox height) and pops Party Balloons instantly (EEEE!).'
               },
               {
                 id: 'hm-subwoofer',
@@ -6545,7 +6581,19 @@
                 cost: 2800,
                 maxRank: 1,
                 flavor: 'Bass boosted to illegal neighborhood decibels.',
-                effect: 'Heavy low-frequency blast (+40% DMG) that shoves non-boss squirrels backward (BWOMP!).'
+                effect: 'Heavy bass blast that shoves non-boss squirrels strongly backward and knocks back aerial swoopers (BWOMP!).'
+              },
+              {
+                id: 'hm-heckle-psa',
+                tree: 'arsenal',
+                weaponId: 'honk-megaphone',
+                tier: 1,
+                code: 'PSA',
+                name: 'Passive-Aggressive PSA',
+                cost: 3200,
+                maxRank: 1,
+                flavor: 'Attention: the squirrel in the tiny hat is parked in a tow zone.',
+                effect: 'Locks onto the strongest/leading threat with a megaphone beam that strips enemy Bard buffs and applies MARKED! (+25% Crit chance from all towers for 3.5s, PSA!).'
               },
               {
                 id: 'hm-echo-chamber',
@@ -6557,7 +6605,7 @@
                 cost: 36000,
                 maxRank: 1,
                 flavor: 'My favorite person to agree with is myself, 0.35 seconds later.',
-                effect: 'Every 3rd honk fires a delayed ghost echo ring 0.35s later for 75% DMG (HONK...honk).'
+                effect: 'Every 3rd honk fires a delayed ghost echo ring 0.35s later for 75% shot DMG (HONK...honk).'
               },
               {
                 id: 'hm-ear-ringing',
@@ -6569,7 +6617,19 @@
                 cost: 42000,
                 maxRank: 1,
                 flavor: 'No, I said GET OFF MY LAWN!',
-                effect: 'Honked foes suffer 2.5s disorientation (-25% move speed and +15% damage taken from all sources, WHAT?!).'
+                effect: 'Honked foes suffer 3.0s disorientation (-25% move speed and +20% damage taken from all towers, WHAT?!).'
+              },
+              {
+                id: 'hm-rally-honk',
+                tree: 'arsenal',
+                weaponId: 'honk-megaphone',
+                tier: 2,
+                code: 'PEP',
+                name: 'Parapet Pep-Talk',
+                cost: 48000,
+                maxRank: 1,
+                flavor: 'Volume is legally indistinguishable from leadership.',
+                effect: 'Every 3rd honk blasts encouraging acoustic rings over your courtyard, granting the 2 nearest placed towers +22% fire rate for 2.5s (PEP TALK!).'
               },
               {
                 id: 'hm-feedback-loop',
@@ -6581,7 +6641,19 @@
                 cost: 650000,
                 maxRank: 1,
                 flavor: 'Held two megaphones together. The birds have left the zip code.',
-                effect: 'Capstone: Every 6th shot blasts a huge golden lane-wide sonic boom stunning non-bosses for 1.0s (MAX VOLUME!).'
+                effect: 'Capstone: Every 6th shot blasts a huge golden lane-wide sonic boom stunning non-bosses for 1.1s (MAX VOLUME!).'
+              },
+              {
+                id: 'hm-acoustic-shatter',
+                tree: 'arsenal',
+                weaponId: 'honk-megaphone',
+                tier: 3,
+                code: 'HIC',
+                name: 'Glass-Shattering High C',
+                cost: 780000,
+                maxRank: 1,
+                flavor: 'Not even opera training prepared the courtyard for a goose soprano.',
+                effect: 'Capstone: Every 5th honk emits a piercing pitch wave that shatters every Chilled/Frozen (Seal) or Spore-Primed (Toadstool) enemy for 160% King shot DMG in frosty/spore bursts (HIGH C!).'
               }
             ],
             'bread-slingshot': [
@@ -6595,7 +6667,7 @@
                 cost: 8000,
                 maxRank: 1,
                 flavor: 'Baked in 2019. Technically classified as masonry.',
-                effect: 'Rock-hard loaves ignore 50% armor and deal +65% DMG vs heavy/armored foes (CLONK!).'
+                effect: 'Rock-hard loaves ignore 55% armor and crack enemy shields by -20% armor for 3.5s (CLONK!).'
               },
               {
                 id: 'bs-sesame-scatter',
@@ -6607,7 +6679,19 @@
                 cost: 9500,
                 maxRank: 1,
                 flavor: 'Gets in every keyboard and every squirrel eye.',
-                effect: 'Impact bursts into 4 flying crumb pellets targeting nearby squirrels for 40% DMG (CRUMB!).'
+                effect: 'Impact bursts into 4 flying crumb pellets targeting nearby squirrels for 40% shot DMG (CRUMB!).'
+              },
+              {
+                id: 'bs-pretzel-knot',
+                tree: 'arsenal',
+                weaponId: 'bread-slingshot',
+                tier: 1,
+                code: 'PRZ',
+                name: 'Twisted Pretzel Sling',
+                cost: 11000,
+                maxRank: 1,
+                flavor: 'Salty, aerodynamic, and deeply disrespectful to parkour.',
+                effect: 'Lobs spinning salted pretzels that snag airborne & speedy squirrels, grounding flyers and slowing runners 35% for 2.5s (PRETZEL!).'
               },
               {
                 id: 'bs-double-yeast',
@@ -6631,7 +6715,19 @@
                 cost: 130000,
                 maxRank: 1,
                 flavor: 'Do not touch the crust. Seriously, it is 450 degrees.',
-                effect: 'Splashed enemies catch fire for 3s of fiery toast DoT (TOASTY!).'
+                effect: 'Splashed enemies catch fire for 3s of fiery toast DoT scaling off current King shot DMG (TOASTY!).'
+              },
+              {
+                id: 'bs-birdseed-loaf',
+                tree: 'arsenal',
+                weaponId: 'bread-slingshot',
+                tier: 2,
+                code: 'SED',
+                name: 'Seeded Songbird Bait',
+                cost: 150000,
+                maxRank: 1,
+                flavor: 'Step one: bread the squirrel. Step two: let the local birds handle HR.',
+                effect: 'Loaf impacts scatter golden birdseed onto the target, calling a free diving Songbird strike (70% King shot DMG) and making tagged squirrels drop +25% bonus gold (BIRDSEED!).'
               },
               {
                 id: 'bs-carb-coma',
@@ -6643,7 +6739,19 @@
                 cost: 1800000,
                 maxRank: 1,
                 flavor: 'One bite and they need a three-hour couch nap.',
-                effect: 'Capstone: Every 5th shot lobs a giant braided Challah loaf exploding in a huge AoE & slowing foes 35% for 3.5s (CARB COMA!).'
+                effect: 'Capstone: Every 5th shot lobs a giant braided Challah loaf exploding in a huge AoE & slowing foes 40% for 3.5s (CARB COMA!).'
+              },
+              {
+                id: 'bs-bakery-avalanche',
+                tree: 'arsenal',
+                weaponId: 'bread-slingshot',
+                tier: 3,
+                code: 'BKR',
+                name: 'Day-Old Bakery Cart',
+                cost: 2200000,
+                maxRank: 1,
+                flavor: 'Fifty percent off, one hundred percent concussive.',
+                effect: 'Capstone: Every 6th shot unleashes a tumbling barrage of 5 staggered pixel loaves, pretzels, and rolls bouncing down the lane with splash bursts (BAKERY!).'
               }
             ],
             'chaos-bell': [
@@ -6657,7 +6765,7 @@
                 cost: 40000,
                 maxRank: 1,
                 flavor: 'Tuned exclusively to the key of pure nuisance.',
-                effect: 'Shakes out 3 wavy musical notes in a staggered chord (60% DMG each, DING-DONG!).'
+                effect: 'Shakes out 3 wavy musical notes in a staggered chord (60% shot DMG each, DING-DONG!).'
               },
               {
                 id: 'cb-liberty-bell',
@@ -6669,7 +6777,19 @@
                 cost: 48000,
                 maxRank: 1,
                 flavor: 'The crack just adds acoustic character.',
-                effect: 'Massive toll with +50% AoE splash radius and +0.35s longer stun (CLANG!).'
+                effect: 'Massive toll with +50% AoE splash radius and +0.4s longer stun (CLANG!).'
+              },
+              {
+                id: 'cb-dinner-bell',
+                tree: 'arsenal',
+                weaponId: 'chaos-bell',
+                tier: 1,
+                code: 'DIN',
+                name: 'Woodland Dinner Bell',
+                cost: 56000,
+                maxRank: 1,
+                flavor: 'Come and get it! (It is toad drool and mushroom shrapnel.)',
+                effect: 'Resonant toll briefly pulls nearby non-boss squirrels 22px toward the impact point, clumping them inside Toad puddles or Toadstool blast zones (DINNER!).'
               },
               {
                 id: 'cb-ring-service',
@@ -6681,7 +6801,7 @@
                 cost: 520000,
                 maxRank: 1,
                 flavor: 'Ding-ding! Faster birds, people, I am paying you in breadcrumbs!',
-                effect: 'Every bell shockwave hypes the nearest placed tower (+22% fire rate for 2.5s, SERVICE!).'
+                effect: 'Every bell shockwave hypes the nearest placed tower (+25% fire rate for 2.5s, SERVICE!).'
               },
               {
                 id: 'cb-migraine',
@@ -6693,7 +6813,19 @@
                 cost: 620000,
                 maxRank: 1,
                 flavor: 'A ringing headache that makes armor feel purely decorative.',
-                effect: 'Bell-struck enemies take +22% bonus damage from all towers for 3.5s (MY EARS!).'
+                effect: 'Bell-struck enemies take +25% bonus damage from all towers for 3.5s (MY EARS!).'
+              },
+              {
+                id: 'cb-espresso-chime',
+                tree: 'arsenal',
+                weaponId: 'chaos-bell',
+                tier: 2,
+                code: 'LAT',
+                name: 'Cafe Counter Bell',
+                cost: 720000,
+                maxRank: 1,
+                flavor: 'Order up! One triple-shot oat-milk smackdown for the front wall.',
+                effect: 'Every 3rd bell ring chimes in sync with Badger Baristas, shaving 1.0s off all placed Barista cooldowns and popping a jittery crit spark onto the nearest tower (LATTE RING!).'
               },
               {
                 id: 'cb-carillon',
@@ -6705,7 +6837,19 @@
                 cost: 8500000,
                 maxRank: 1,
                 flavor: 'Ask not for whom the goose tolls. It tolls for thee.',
-                effect: 'Capstone: Every 5th ring drops a huge phantom golden bell from the sky onto the densest cluster for 2.2x AoE DMG (TOLL!).'
+                effect: 'Capstone: Every 5th ring drops a huge phantom golden bell from the sky onto the densest cluster for 2.2x AoE shot DMG (TOLL!).'
+              },
+              {
+                id: 'cb-cathedral-resonance',
+                tree: 'arsenal',
+                weaponId: 'chaos-bell',
+                tier: 3,
+                code: 'RES',
+                name: 'Grand Belfry Resonance',
+                cost: 10500000,
+                maxRank: 1,
+                flavor: 'When the bell hits the right harmonic, stunned squirrels become tuning forks.',
+                effect: 'Capstone: Every 6th ring unleashes 3 expanding golden shockwave pulses; each Stunned or Frozen enemy hit reverberates a secondary AoE clang for 80% shot DMG (RESONANCE!).'
               }
             ],
             'baguette-launcher': [
@@ -9117,6 +9261,10 @@
             pendingEchoes: [],
             fallingBells: [],
             chorusWaves: [],
+            psaBeams: [],
+            rallyRings: [],
+            highCWaves: [],
+            belfryPulses: [],
             tongueLashes: [],
             sporeClouds: [],
             fairyRings: [],
@@ -9181,6 +9329,10 @@
           prestigeFx.brunchLasers.length = 0;
           if (combat) {
             if (combat.chorusWaves) combat.chorusWaves.length = 0;
+            if (combat.psaBeams) combat.psaBeams.length = 0;
+            if (combat.rallyRings) combat.rallyRings.length = 0;
+            if (combat.highCWaves) combat.highCWaves.length = 0;
+            if (combat.belfryPulses) combat.belfryPulses.length = 0;
             if (combat.tongueLashes) combat.tongueLashes.length = 0;
             if (combat.sporeClouds) combat.sporeClouds.length = 0;
             if (combat.fairyRings) combat.fairyRings.length = 0;
@@ -10857,8 +11009,6 @@
           var goldMult = getKingRankGoldMult(kingRank);
 
           var tDmgMult = getKingRankPowerMult(kingRank);
-          if (hasWeaponTalentFor(spec.id, 'bk-cold-butter')) tDmgMult *= 1.45;
-          if (hasWeaponTalentFor(spec.id, 'hm-subwoofer')) tDmgMult *= 1.40;
           if (hasWeaponTalentFor(spec.id, 'yg-heavy-gander')) tDmgMult *= 1.50;
           if (hasWeaponTalentFor(spec.id, 'dc-bulk-payload')) tDmgMult *= 1.75;
 
@@ -10894,8 +11044,8 @@
           var bounceCount = (spec.bounceCount || 0) + (aug && aug.bonusBounce ? aug.bonusBounce : 0);
           if (hasWeaponTalentFor(spec.id, 'rr-slapstick')) bounceCount += 3;
           var knockback = (spec.knockback || 0) + (aug && aug.bonusKnockback ? aug.bonusKnockback : 0);
-          if (hasWeaponTalentFor(spec.id, 'bk-cold-butter')) knockback += 10;
-          if (hasWeaponTalentFor(spec.id, 'hm-subwoofer')) knockback += 14;
+          if (hasWeaponTalentFor(spec.id, 'bk-cold-butter')) knockback += 12;
+          if (hasWeaponTalentFor(spec.id, 'hm-subwoofer')) knockback += 18;
           if (hasWeaponTalentFor(spec.id, 'bl-heavy-shell')) knockback += 12;
           if (hasWeaponTalentFor(spec.id, 'pc-blindfolded')) knockback += 8;
           if (hasWeaponTalentFor(spec.id, 'rd-squeaker-wave')) knockback += 16;
@@ -10905,8 +11055,8 @@
           var weaponStunSec = (aug && typeof aug.stunSec === 'number') ? aug.stunSec : (spec.stunSec || 0);
           var weaponBossStunSec = (aug && typeof aug.bossStunSec === 'number') ? aug.bossStunSec : (spec.bossStunSec || 0);
           if (hasWeaponTalentFor(spec.id, 'cb-liberty-bell')) {
-            weaponStunSec += 0.35;
-            weaponBossStunSec += 0.12;
+            weaponStunSec += 0.40;
+            weaponBossStunSec += 0.14;
           }
           if (hasWeaponTalentFor(spec.id, 'rr-slapstick')) {
             weaponStunSec = Math.max(weaponStunSec, 0.55);
@@ -11996,6 +12146,9 @@
           if (enemy.rakeSabotaged) {
             total = Math.max(1, cleanNum(total * 1.35));
           }
+          if (enemy.birdseedTagged) {
+            total = Math.max(1, cleanNum(total * 1.25));
+          }
           if (source === 'arrow' || enemy.songbirdTagged) {
             var taxEff = getTalentEffect('tax-collection');
             if (taxEff) {
@@ -12324,6 +12477,13 @@
             enemy.truffleCrackAmt = Math.max(enemy.truffleCrackAmt || 0, o.truffleCrack);
             enemy.truffleCrackTimer = Math.max(enemy.truffleCrackTimer || 0, o.truffleCrackDur || 4.0);
           }
+          if (o.sourdoughCrack && o.sourdoughCrack > 0) {
+            enemy.sourdoughCrackAmt = Math.max(enemy.sourdoughCrackAmt || 0, o.sourdoughCrack);
+            enemy.sourdoughCrackTimer = Math.max(enemy.sourdoughCrackTimer || 0, o.sourdoughCrackDur || 3.5);
+          }
+          if (o.bsBirdseedTag) {
+            enemy.birdseedTagged = true;
+          }
           if (o.sporePrimeDmg && o.sporePrimeDmg > 0) {
             enemy.sporePrimedTimer = Math.max(enemy.sporePrimedTimer || 0, o.sporePrimeDur || 4.0);
             enemy.sporePrimedDmg = Math.max(enemy.sporePrimedDmg || 0, o.sporePrimeDmg);
@@ -12345,12 +12505,69 @@
           }
           var totalAcidShred = Math.min(CONFIG.ranking.alchemistShredCap, (enemy.acidStacks || 0) * (enemy.acidShred || 0));
           var truffleShred = (enemy.truffleCrackTimer || 0) > 0 ? (enemy.truffleCrackAmt || 0) : 0;
+          var sourdoughShred = (enemy.sourdoughCrackTimer || 0) > 0 ? (enemy.sourdoughCrackAmt || 0) : 0;
           var brittleShred = ((enemy.chillTimer || 0) > 0 && cbBrittleEff) ? (cbBrittleEff.armorCrack || 0.15) : 0;
-          var baseShreddedArmor = Math.max(0, (enemy.armor || 0) - totalAcidShred - truffleShred - brittleShred);
+          var baseShreddedArmor = Math.max(0, (enemy.armor || 0) - totalAcidShred - truffleShred - sourdoughShred - brittleShred);
           var effArmor = Math.max(0, baseShreddedArmor * (1 - effArmorPierce));
           var dmg = Math.min(CONFIG.ranking.maxStatClamp, Math.max(1, cleanNum(effectiveRaw * (1 - effArmor))));
           var prevHp = enemy.hp;
           enemy.hp -= dmg;
+          // Butter Knife T3B (Sunday Roast Carving): execute non-bosses below 18% HP
+          if (o.bkCarvingExecute && !bossFlag && enemy.hp > 0 && enemy.hp <= enemy.maxHp * 0.18) {
+            enemy.hp = 0;
+            spawnParticles(enemy.x, enemy.y - enemy.radius, '#fef08a', 10, 'spark', 0.95);
+            if (floatTexts.length < 22) {
+              addFloatText(enemy.x, enemy.y - enemy.radius * 2 - 20, 'CARVED!', '#fef08a', true);
+            }
+          }
+          // Butter Knife T2C (Sizzling Skillet Synergy): slicing drool-soaked or Acid-Shredded foe ignites a greasy butter flare
+          if (o.bkHotSkillet && !o.isCombo && !(enemy.skilletCd > 0) && (enemy.inTar || ((enemy.acidTimer || 0) > 0 && (enemy.acidStacks || 0) > 0))) {
+            enemy.skilletCd = 0.65;
+            var skilletDmg = Math.min(CONFIG.ranking.maxStatClamp, Math.max(1, cleanNum((o.kingShotDmg || effectiveRaw) * 0.75)));
+            spawnParticles(enemy.x, enemy.y - enemy.radius, '#f97316', 8, 'spark', 0.95);
+            spawnParticles(enemy.x, enemy.y - enemy.radius, '#fde047', 6, 'spark', 0.85);
+            if (floatTexts.length < 22) {
+              addFloatText(enemy.x, enemy.y - enemy.radius * 2 - 20, 'SIZZLE!', '#fb923c', false);
+            }
+            prestigeFx.comboBursts.push({
+              x: enemy.x,
+              radius: 54,
+              dmg: skilletDmg,
+              color: '#fb923c'
+            });
+          }
+          // Honk Megaphone T1A (Wide-Angle Feedback): pop Party Balloons instantly
+          if (o.hmWidePop && enemy.type === 'balloonist' && !enemy.poppedBalloon) {
+            enemy.poppedBalloon = true;
+            enemy.flying = false;
+            enemy.y = CONFIG.world.groundY;
+            enemy.stunTimer = Math.max(enemy.stunTimer || 0, 0.8);
+            spawnParticles(enemy.x, enemy.y - 36, '#fde047', 8, 'spark', 0.85);
+            if (floatTexts.length < 22) {
+              addFloatText(enemy.x, enemy.y - 30, 'EEEE!', '#fef08a', false);
+            }
+          }
+          // Honk Megaphone T1B (Subwoofer Honk): knock back aerial swoopers
+          if (o.hmSubAerial && enemy.flying) {
+            enemy.y = Math.min(CONFIG.world.groundY, enemy.y + 18);
+            enemy.diveKnockTimer = Math.max(enemy.diveKnockTimer || 0, 1.2);
+            if (!bossFlag) {
+              enemy.x = Math.min(getActiveLaneWidth() + 10, enemy.x + 14);
+            }
+          }
+          // Bread Slingshot T1C (Twisted Pretzel Sling): ground airborne squirrels
+          if (o.bsPretzelGround && enemy.flying) {
+            if (enemy.type === 'balloonist' && !enemy.poppedBalloon) {
+              enemy.poppedBalloon = true;
+            }
+            enemy.flying = false;
+            enemy.y = CONFIG.world.groundY;
+            enemy.diveKnockTimer = Math.max(enemy.diveKnockTimer || 0, 2.5);
+            spawnParticles(enemy.x, enemy.y - 16, '#d99b52', 6, 'splinter', 0.8);
+            if (floatTexts.length < 22) {
+              addFloatText(enemy.x, enemy.y - 26, 'PRETZEL!', '#fde68a', false);
+            }
+          }
           // Quill Marksman T3 (Crowned Executioner): execute enemies below 20% HP (10% Bosses) in a radial burst of 6 mini-quills
           var triggeredExecute = false;
           if (source === 'ballista' && !o.isMiniQuill && !o.isCombo && enemy.hp > 0) {
@@ -12915,29 +13132,42 @@
 
           // Active equipped-weapon talent flags
           var wid = spec.id;
+          var kingRank = Math.max(1, Math.floor((state && state.kingRank) || 1));
           var bkSpread = wid === 'butter-knife' && hasEquippedKingTalent('bk-double-spread');
           var bkCold = wid === 'butter-knife' && hasEquippedKingTalent('bk-cold-butter');
+          var bkSkim = wid === 'butter-knife' && hasEquippedKingTalent('bk-butter-skim');
           var bkBoomerang = wid === 'butter-knife' && hasEquippedKingTalent('bk-boomerang');
           var bkRicochet = wid === 'butter-knife' && hasEquippedKingTalent('bk-ricochet');
+          var bkHotSkillet = wid === 'butter-knife' && hasEquippedKingTalent('bk-hot-skillet');
           var bkBarrage = wid === 'butter-knife' && hasEquippedKingTalent('bk-breakfast-barrage') && (combat.mainShotCount % 5 === 0);
+          var bkCarving = wid === 'butter-knife' && hasEquippedKingTalent('bk-royal-carving') && (combat.mainShotCount % 4 === 0);
 
           var hmWide = wid === 'honk-megaphone' && hasEquippedKingTalent('hm-wide-feedback');
           var hmSub = wid === 'honk-megaphone' && hasEquippedKingTalent('hm-subwoofer');
+          var hmPsa = wid === 'honk-megaphone' && hasEquippedKingTalent('hm-heckle-psa');
           var hmEcho = wid === 'honk-megaphone' && hasEquippedKingTalent('hm-echo-chamber') && (combat.mainShotCount % 3 === 0);
           var hmEarRing = wid === 'honk-megaphone' && hasEquippedKingTalent('hm-ear-ringing');
+          var hmRally = wid === 'honk-megaphone' && hasEquippedKingTalent('hm-rally-honk') && (combat.mainShotCount % 3 === 0);
           var hmSonicBoom = wid === 'honk-megaphone' && hasEquippedKingTalent('hm-feedback-loop') && (combat.mainShotCount % 6 === 0);
+          var hmHighC = wid === 'honk-megaphone' && hasEquippedKingTalent('hm-acoustic-shatter') && (combat.mainShotCount % 5 === 0);
 
           var bsStale = wid === 'bread-slingshot' && hasEquippedKingTalent('bs-stale-sourdough');
           var bsSesame = wid === 'bread-slingshot' && hasEquippedKingTalent('bs-sesame-scatter');
+          var bsPretzel = wid === 'bread-slingshot' && hasEquippedKingTalent('bs-pretzel-knot');
           var bsYeast = wid === 'bread-slingshot' && hasEquippedKingTalent('bs-double-yeast');
           var bsOven = wid === 'bread-slingshot' && hasEquippedKingTalent('bs-oven-fresh');
+          var bsBirdseed = wid === 'bread-slingshot' && hasEquippedKingTalent('bs-birdseed-loaf');
           var bsChallah = wid === 'bread-slingshot' && hasEquippedKingTalent('bs-carb-coma') && (combat.mainShotCount % 5 === 0);
+          var bsBakery = wid === 'bread-slingshot' && hasEquippedKingTalent('bs-bakery-avalanche') && (combat.mainShotCount % 6 === 0);
 
           var cbDiscordant = wid === 'chaos-bell' && hasEquippedKingTalent('cb-discordant');
           var cbLiberty = wid === 'chaos-bell' && hasEquippedKingTalent('cb-liberty-bell');
+          var cbDinner = wid === 'chaos-bell' && hasEquippedKingTalent('cb-dinner-bell');
           var cbService = wid === 'chaos-bell' && hasEquippedKingTalent('cb-ring-service');
           var cbMigraine = wid === 'chaos-bell' && hasEquippedKingTalent('cb-migraine');
+          var cbEspresso = wid === 'chaos-bell' && hasEquippedKingTalent('cb-espresso-chime') && (combat.mainShotCount % 3 === 0);
           var cbCarillon = wid === 'chaos-bell' && hasEquippedKingTalent('cb-carillon') && (combat.mainShotCount % 5 === 0);
+          var cbResonance = wid === 'chaos-bell' && hasEquippedKingTalent('cb-cathedral-resonance') && (combat.mainShotCount % 6 === 0);
 
           var blLance = wid === 'baguette-launcher' && hasEquippedKingTalent('bl-extra-long');
           var blCrust = wid === 'baguette-launcher' && hasEquippedKingTalent('bl-crust-frag');
@@ -12994,9 +13224,10 @@
               bounceLeft: typeof ov.bounceLeft === 'number' ? ov.bounceLeft : (stats.bounceCount || 0),
               hitIds: [],
               knockback: typeof ov.knockback === 'number' ? ov.knockback : (stats.knockback || 0),
-              armorPierce: typeof ov.armorPierce === 'number' ? ov.armorPierce : (bsStale ? 0.50 : (pcDrain ? 0.60 : 0)),
-              heavyBonus: typeof ov.heavyBonus === 'number' ? ov.heavyBonus : (bsStale ? 1.65 : 1),
+              armorPierce: typeof ov.armorPierce === 'number' ? ov.armorPierce : (bsStale ? 0.55 : (pcDrain ? 0.60 : 0)),
+              heavyBonus: typeof ov.heavyBonus === 'number' ? ov.heavyBonus : 1,
               armoredOrBossBonus: blHeavy ? 1.55 : 1,
+              kingShotDmg: baseDmg,
               isCrit: ov.isCrit !== undefined ? ov.isCrit : isCrit,
               isSuperCrit: ov.isSuperCrit !== undefined ? ov.isSuperCrit : isSuperCrit,
               critMult: stats.critMult,
@@ -13009,19 +13240,26 @@
               bossStunDur: typeof ov.bossStunDur === 'number' ? ov.bossStunDur : (stats.weaponBossStunSec || 0),
               quackStun: false,
               bkCold: bkCold,
+              bkSkim: Boolean(ov.bkSkim),
+              bkHotSkillet: bkHotSkillet,
+              bkCarving: Boolean(ov.bkCarving),
               bkBoomerang: bkBoomerang && !ov.noBoomerang,
               boomerangPhase: 0,
               boomerangTimer: 0.42,
-              bkRicochetLeft: (bkRicochet && !ov.noRicochet) ? 2 : 0,
+              bkRicochetLeft: (bkRicochet && !ov.noRicochet) ? (kingRank >= 50 ? 3 : 2) : 0,
               hmWide: hmWide,
               hmSub: hmSub,
               hmEarRing: hmEarRing,
               hmSonicBoom: Boolean(ov.hmSonicBoom),
               bsStale: bsStale,
               bsSesame: bsSesame,
-              yeastBouncesLeft: (bsYeast && !ov.noYeast) ? 2 : 0,
+              bsPretzel: ov.bsPretzel !== undefined ? Boolean(ov.bsPretzel) : bsPretzel,
+              bakeryVariant: typeof ov.bakeryVariant === 'number' ? ov.bakeryVariant : -1,
+              yeastBouncesLeft: typeof ov.yeastBouncesLeft === 'number' ? ov.yeastBouncesLeft : ((bsYeast && !ov.noYeast) ? 2 : 0),
               bsOven: bsOven,
+              bsBirdseed: bsBirdseed,
               giantChallah: Boolean(ov.giantChallah),
+              cbDinner: cbDinner,
               cbService: cbService,
               cbMigraine: cbMigraine,
               blLance: Boolean(ov.blLance),
@@ -13060,29 +13298,44 @@
 
           // Weapon-specific multi-shot / capstone firing patterns
           if (bkBarrage) {
-            addFloatText(startX + 16, startY - 14, 'BRUNCH!', '#fde047', true);
+            if (floatTexts.length < 22) addFloatText(startX + 16, startY - 14, 'BRUNCH!', '#fde047', true);
             spawnParticles(startX + 8, startY, '#fde047', 10, 'spark', 0.9);
-            var fanAngles = [-0.26, -0.13, 0, 0.13, 0.26];
+            var barCount = Math.min(8, 5 + Math.floor(kingRank / 25));
             var baseAng = Math.atan2(projVy, projVx);
             var magSpd = Math.hypot(projVx, projVy);
-            for (var bi = 0; bi < fanAngles.length; bi++) {
-              var a = baseAng + fanAngles[bi];
-              state.projectiles.push(makeKingProj({
+            var midIdx = Math.floor(barCount / 2);
+            for (var bi = 0; bi < barCount; bi++) {
+              var frac = barCount > 1 ? ((bi / (barCount - 1)) * 2 - 1) : 0;
+              var a = baseAng + frac * 0.28;
+              pushCappedProjectile(makeKingProj({
                 vx: Math.cos(a) * magSpd,
                 vy: Math.sin(a) * magSpd,
                 damage: Math.max(1, cleanNum(baseDmg * 0.78)),
                 splashRadius: 28,
-                isCrit: bi === 2 ? isCrit : false,
-                isSuperCrit: bi === 2 ? isSuperCrit : false
+                isCrit: bi === midIdx ? isCrit : false,
+                isSuperCrit: bi === midIdx ? isSuperCrit : false
               }));
             }
+          } else if (bkCarving) {
+            if (floatTexts.length < 22) addFloatText(startX + 18, startY - 16, 'CARVED!', '#fef08a', true);
+            spawnParticles(startX + 8, startY, '#fef08a', 10, 'spark', 0.95);
+            pushCappedProjectile(makeKingProj({
+              vx: projVx * 1.12,
+              vy: projVy * 0.92,
+              gravity: Math.round(gravity * 0.5),
+              damage: Math.max(1, cleanNum(baseDmg * 1.35)),
+              pierceLeft: 3,
+              bkCarving: true,
+              noRicochet: true
+            }));
           } else if (bkSpread) {
-            addFloatText(startX + 14, startY - 12, 'SPREAD!', '#fde047', false);
+            if (floatTexts.length < 22) addFloatText(startX + 14, startY - 12, 'SPREAD!', '#fde047', false);
             var spAng = Math.atan2(projVy, projVx);
             var spMag = Math.hypot(projVx, projVy);
-            [-0.10, 0.10].forEach(function (da, idx) {
+            var spAngles = kingRank >= 50 ? [-0.12, 0, 0.12] : [-0.10, 0.10];
+            spAngles.forEach(function (da, idx) {
               var a = spAng + da;
-              state.projectiles.push(makeKingProj({
+              pushCappedProjectile(makeKingProj({
                 vx: Math.cos(a) * spMag,
                 vy: Math.sin(a) * spMag,
                 damage: Math.max(1, cleanNum(baseDmg * 0.70)),
@@ -13090,37 +13343,70 @@
                 isSuperCrit: idx === 0 ? isSuperCrit : false
               }));
             });
+          } else if (bkSkim) {
+            if (floatTexts.length < 22) addFloatText(CONFIG.world.wallFrontX + 26, CONFIG.world.groundY - 22, 'SKIM!', '#e2e8f0', false);
+            spawnParticles(CONFIG.world.wallFrontX + 10, CONFIG.world.groundY - 6, '#fde047', 6, 'dust', 0.65);
+            pushCappedProjectile(makeKingProj({
+              x: CONFIG.world.wallFrontX + 6,
+              y: CONFIG.world.groundY - 9,
+              vx: speed * 1.08,
+              vy: 0,
+              gravity: 0,
+              pierceLeft: Math.max(2, stats.pierce || 0),
+              bkSkim: true
+            }));
           } else if (hmSonicBoom) {
-            addFloatText(startX + 26, startY - 16, 'MAX VOLUME!', '#fef08a', true);
+            if (floatTexts.length < 22) addFloatText(startX + 26, startY - 16, 'MAX VOLUME!', '#fef08a', true);
             addShake(3.6);
             spawnParticles(startX + 12, startY, '#fde047', 14, 'spark', 1.0);
-            state.projectiles.push(makeKingProj({
+            pushCappedProjectile(makeKingProj({
               vx: speed * 1.15,
               vy: 0,
               gravity: 0,
               damage: Math.max(1, cleanNum(baseDmg * 1.35)),
               pierceLeft: 99,
-              stunDur: 1.0,
-              bossStunDur: 0.30,
+              stunDur: 1.1,
+              bossStunDur: 0.35,
               hmSonicBoom: true,
               hmWide: true,
               life: 2.6
             }));
           } else if (bsChallah) {
-            addFloatText(startX + 18, startY - 16, 'CARB COMA!', '#fde68a', true);
+            if (floatTexts.length < 22) addFloatText(startX + 18, startY - 16, 'CARB COMA!', '#fde68a', true);
             spawnParticles(startX + 8, startY, '#d99b52', 8, 'dust', 0.85);
-            state.projectiles.push(makeKingProj({
+            pushCappedProjectile(makeKingProj({
               damage: Math.max(1, cleanNum(baseDmg * 1.45)),
               splashRadius: Math.max(56, Math.round((stats.splashRadius || 20) * 2.2)),
               giantChallah: true
             }));
+          } else if (bsBakery) {
+            if (floatTexts.length < 22) addFloatText(startX + 22, startY - 18, 'BAKERY!', '#fde68a', true);
+            addShake(2.6);
+            spawnParticles(startX + 8, startY, '#d99b52', 10, 'splinter', 0.9);
+            for (var bki2 = 0; bki2 < 5; bki2++) {
+              var bOff = (bki2 - 2) * 16;
+              var bSpd = speed * (0.86 + bki2 * 0.08);
+              pushCappedProjectile(makeKingProj({
+                x: projStartX - bki2 * 7,
+                y: projStartY + (bki2 % 2 === 0 ? -4 : 3),
+                vx: Math.max(150, projVx * (0.84 + bki2 * 0.09) + bOff * 0.8),
+                vy: projVy - 35 - bki2 * 14,
+                damage: Math.max(1, cleanNum(baseDmg * 0.72)),
+                splashRadius: Math.max(24, stats.splashRadius || 24),
+                yeastBouncesLeft: Math.max(1, bsYeast ? 2 : 1),
+                bakeryVariant: bki2 % 3,
+                bsPretzel: (bki2 % 3 === 1) || bsPretzel,
+                isCrit: bki2 === 2 ? isCrit : false,
+                isSuperCrit: bki2 === 2 ? isSuperCrit : false
+              }));
+            }
           } else if (cbDiscordant) {
-            addFloatText(startX + 18, startY - 16, 'DING-DONG!', '#fde047', false);
+            if (floatTexts.length < 22) addFloatText(startX + 18, startY - 16, 'DING-DONG!', '#fde047', false);
             var chordAng = Math.atan2(projVy, projVx);
             var chordSpd = Math.hypot(projVx, projVy);
             [-0.14, 0, 0.14].forEach(function (da, idx) {
               var a = chordAng + da;
-              state.projectiles.push(makeKingProj({
+              pushCappedProjectile(makeKingProj({
                 x: projStartX - idx * 6,
                 vx: Math.cos(a) * chordSpd * (0.94 + idx * 0.05),
                 vy: Math.sin(a) * chordSpd,
@@ -13278,9 +13564,75 @@
             pushCappedProjectile(makeKingProj({}));
           }
 
+          // Butter Knife T1C (Ground-Skimming Butter): if paired with Spread/Barrage/Carving, still skim 1 low knife along the road
+          if (bkSkim && (bkSpread || bkBarrage || bkCarving)) {
+            if (floatTexts.length < 22 && Math.random() < 0.5) {
+              addFloatText(CONFIG.world.wallFrontX + 26, CONFIG.world.groundY - 22, 'SKIM!', '#e2e8f0', false);
+            }
+            pushCappedProjectile(makeKingProj({
+              x: CONFIG.world.wallFrontX + 6,
+              y: CONFIG.world.groundY - 9,
+              vx: speed * 1.08,
+              vy: 0,
+              gravity: 0,
+              damage: Math.max(1, cleanNum(baseDmg * 0.70)),
+              pierceLeft: Math.max(2, stats.pierce || 0),
+              bkSkim: true,
+              isCrit: false,
+              isSuperCrit: false
+            }));
+          }
+
+          // Butter Knife T3B (Sunday Roast Carving): if coincided with Barrage on shot 20, still hurl the royal carving blade
+          if (bkCarving && bkBarrage) {
+            if (floatTexts.length < 22) addFloatText(startX + 18, startY - 24, 'CARVED!', '#fef08a', true);
+            pushCappedProjectile(makeKingProj({
+              vx: projVx * 1.12,
+              vy: projVy * 0.92,
+              gravity: Math.round(gravity * 0.5),
+              damage: Math.max(1, cleanNum(baseDmg * 1.35)),
+              pierceLeft: 3,
+              bkCarving: true,
+              noRicochet: true,
+              isCrit: false,
+              isSuperCrit: false
+            }));
+          }
+
+          // Honk Megaphone T1C (Passive-Aggressive PSA): focus beam on strongest/leading threat, strip Bard buffs & apply MARKED!
+          if (hmPsa && state.enemies.length > 0) {
+            var psaTarget = target;
+            for (var psai = 0; psai < state.enemies.length; psai++) {
+              var psac = state.enemies[psai];
+              if (!psaTarget || (psac.maxHp || 0) > (psaTarget.maxHp || 0) || ((psac.maxHp || 0) === (psaTarget.maxHp || 0) && psac.x < psaTarget.x)) {
+                psaTarget = psac;
+              }
+            }
+            if (psaTarget) {
+              var wasMarkedPsa = (psaTarget.markedTimer || 0) > 0;
+              psaTarget.markedTimer = Math.max(psaTarget.markedTimer || 0, 3.5);
+              if ((psaTarget.bardBuffTimer || 0) > 0) psaTarget.bardBuffTimer = 0;
+              if (!combat.psaBeams) combat.psaBeams = [];
+              if (combat.psaBeams.length >= 4) combat.psaBeams.shift();
+              combat.psaBeams.push({
+                x1: startX + 8,
+                y1: startY - 2,
+                x2: psaTarget.x,
+                y2: psaTarget.y - psaTarget.radius,
+                life: 0.28,
+                maxLife: 0.28
+              });
+              spawnParticles(psaTarget.x, psaTarget.y - psaTarget.radius * 2, '#fde047', 5, 'spark', 0.7);
+              if (!wasMarkedPsa && floatTexts.length < 22) {
+                addFloatText(psaTarget.x, psaTarget.y - psaTarget.radius * 2 - 16, 'PSA!', '#fde047', false);
+              }
+            }
+          }
+
           // Honk Megaphone T2A: Echo Chamber schedules a delayed ghost echo ring 0.35s later for 75% DMG
           if (hmEcho) {
             if (!combat.pendingEchoes) combat.pendingEchoes = [];
+            if (combat.pendingEchoes.length >= 6) combat.pendingEchoes.shift();
             combat.pendingEchoes.push({
               timer: 0.35,
               x: projStartX,
@@ -13297,7 +13649,99 @@
             });
           }
 
-          // Chaos Bell T3: Midnight Carillon drops a huge phantom golden bell onto the densest cluster for 2.2x AoE DMG
+          // Honk Megaphone T2C (Parapet Pep-Talk): every 3rd honk hypes the 2 nearest placed towers (+22% fire rate for 2.5s)
+          if (hmRally) {
+            var placedNearest = [];
+            for (var rti = 0; rti < CONFIG.towerSlots.length; rti++) {
+              if (state.towerSlots[rti]) {
+                placedNearest.push({ idx: rti, dist: Math.abs(CONFIG.towerSlots[rti].x - CONFIG.world.kingX) });
+              }
+            }
+            placedNearest.sort(function (a, b) { return a.dist - b.dist; });
+            var boostedCount = Math.min(2, placedNearest.length);
+            if (boostedCount > 0) {
+              if (!combat.rallyRings) combat.rallyRings = [];
+              if (combat.rallyRings.length >= 4) combat.rallyRings.shift();
+              combat.rallyRings.push({ x: startX + 8, y: startY, radius: 12, maxRadius: 110, life: 0.42, maxLife: 0.42 });
+              if (floatTexts.length < 22) addFloatText(startX + 24, startY - 22, 'PEP TALK!', '#fde047', false);
+              for (var rbi = 0; rbi < boostedCount; rbi++) {
+                var rIdx = placedNearest[rbi].idx;
+                var rTw = state.towerSlots[rIdx];
+                rTw.hasteTimer = Math.max(rTw.hasteTimer || 0, 2.5);
+                rTw.hasteBonus = Math.max(rTw.hasteBonus || 0, 0.22);
+                spawnParticles(CONFIG.towerSlots[rIdx].x, CONFIG.towerSlots[rIdx].y - 16, '#fde047', 5, 'spark', 0.65);
+              }
+            }
+          }
+
+          // Honk Megaphone T3B (Glass-Shattering High C): every 5th honk emits a piercing pitch wave shattering Chilled/Frozen/Spore-Primed foes
+          if (hmHighC) {
+            if (!combat.highCWaves) combat.highCWaves = [];
+            if (combat.highCWaves.length >= 3) combat.highCWaves.shift();
+            combat.highCWaves.push({
+              x: startX + 12,
+              vx: 440,
+              damage: Math.min(CONFIG.ranking.maxStatClamp, Math.max(1, cleanNum(baseDmg * 1.60))),
+              hitIds: [],
+              life: 1.6
+            });
+            if (floatTexts.length < 22) addFloatText(startX + 26, startY - 20, 'HIGH C!', '#67e8f9', true);
+            spawnParticles(startX + 12, startY - 4, '#67e8f9', 10, 'spark', 0.9);
+            playTone(1046, 1568, 0.14, 'triangle', 0.04);
+          }
+
+          // Bread Slingshot T3B (Day-Old Bakery Cart): if coincided with Carb Coma on shot 30, still launch the bakery barrage
+          if (bsBakery && bsChallah) {
+            if (floatTexts.length < 22) addFloatText(startX + 22, startY - 26, 'BAKERY!', '#fde68a', true);
+            for (var bki3 = 0; bki3 < 5; bki3++) {
+              pushCappedProjectile(makeKingProj({
+                x: projStartX - bki3 * 7,
+                y: projStartY + (bki3 % 2 === 0 ? -4 : 3),
+                vx: Math.max(150, projVx * (0.84 + bki3 * 0.09) + (bki3 - 2) * 12),
+                vy: projVy - 35 - bki3 * 14,
+                damage: Math.max(1, cleanNum(baseDmg * 0.72)),
+                splashRadius: Math.max(24, stats.splashRadius || 24),
+                yeastBouncesLeft: Math.max(1, bsYeast ? 2 : 1),
+                bakeryVariant: bki3 % 3,
+                bsPretzel: (bki3 % 3 === 1) || bsPretzel,
+                isCrit: false,
+                isSuperCrit: false
+              }));
+            }
+          }
+
+          // Chaos Bell T2C (Cafe Counter Bell): every 3rd ring shaves 1.0s off all placed Barista CDs + pops jittery crit spark onto nearest tower
+          if (cbEspresso) {
+            var shavedAny = false;
+            var nearBaristaSparkIdx = -1;
+            var nearBaristaSparkDist = Infinity;
+            for (var eci = 0; eci < CONFIG.towerSlots.length; eci++) {
+              var ecTw = state.towerSlots[eci];
+              if (!ecTw) continue;
+              var ecDist = Math.abs(CONFIG.towerSlots[eci].x - CONFIG.world.kingX);
+              if (ecDist < nearBaristaSparkDist) { nearBaristaSparkDist = ecDist; nearBaristaSparkIdx = eci; }
+              if (ecTw.type === 'alchemist') {
+                ecTw.cooldown = Math.max(0, (ecTw.cooldown || 0) - 1.0);
+                shavedAny = true;
+                spawnParticles(CONFIG.towerSlots[eci].x, CONFIG.towerSlots[eci].y - 16, '#bef264', 5, 'spark', 0.7);
+              }
+            }
+            if (nearBaristaSparkIdx >= 0) {
+              var sparkTw = state.towerSlots[nearBaristaSparkIdx];
+              sparkTw.hasteTimer = Math.max(sparkTw.hasteTimer || 0, 2.5);
+              sparkTw.hasteCrit = Math.max(sparkTw.hasteCrit || 0, 0.25);
+              sparkTw.hasteCritMult = Math.max(sparkTw.hasteCritMult || 0, 1.8);
+              sparkTw.hasteJittery = true;
+              spawnParticles(CONFIG.towerSlots[nearBaristaSparkIdx].x, CONFIG.towerSlots[nearBaristaSparkIdx].y - 18, '#fde047', 6, 'spark', 0.75);
+              if (floatTexts.length < 22) {
+                addFloatText(CONFIG.towerSlots[nearBaristaSparkIdx].x, CONFIG.towerSlots[nearBaristaSparkIdx].y - 34, 'LATTE RING!', '#fde047', false);
+              }
+            } else if (shavedAny && floatTexts.length < 22) {
+              addFloatText(startX + 20, startY - 18, 'LATTE RING!', '#fde047', false);
+            }
+          }
+
+          // Chaos Bell T3A: Midnight Carillon drops a huge phantom golden bell onto the densest cluster for 2.2x AoE DMG
           if (cbCarillon && state.enemies.length > 0) {
             var bestBellX = target.x;
             var bestCluster = -1;
@@ -13310,6 +13754,7 @@
               if (cnt > bestCluster) { bestCluster = cnt; bestBellX = cx; }
             }
             if (!combat.fallingBells) combat.fallingBells = [];
+            if (combat.fallingBells.length >= 4) combat.fallingBells.shift();
             combat.fallingBells.push({
               x: clamp(bestBellX, CONFIG.world.wallFrontX + 24, getActiveLaneWidth() - 18, target.x),
               y: CONFIG.world.groundY - 135,
@@ -13318,9 +13763,29 @@
               radius: 68,
               stunDur: Math.max(0.65, stats.weaponStunSec || 0.45),
               bossStunDur: Math.max(0.25, stats.weaponBossStunSec || 0.15),
+              cbDinner: cbDinner,
               cbService: cbService,
               cbMigraine: cbMigraine
             });
+          }
+
+          // Chaos Bell T3B (Grand Belfry Resonance): every 6th ring unleashes 3 expanding golden shockwave pulses
+          if (cbResonance) {
+            if (!combat.belfryPulses) combat.belfryPulses = [];
+            if (floatTexts.length < 22) addFloatText(startX + 24, startY - 22, 'RESONANCE!', '#fde047', true);
+            addShake(3.0);
+            for (var bpi = 0; bpi < 3; bpi++) {
+              if (combat.belfryPulses.length >= 6) combat.belfryPulses.shift();
+              combat.belfryPulses.push({
+                delay: bpi * 0.22,
+                x: CONFIG.world.wallFrontX + 8,
+                vx: 360,
+                damage: Math.min(CONFIG.ranking.maxStatClamp, Math.max(1, cleanNum(baseDmg * 0.65))),
+                reverbDmg: Math.min(CONFIG.ranking.maxStatClamp, Math.max(1, cleanNum(baseDmg * 0.80))),
+                hitIds: [],
+                life: 1.8
+              });
+            }
           }
 
           // Royal Augment: Cobra-Chicken Squadron launches a 2nd flapping goose in tight formation
@@ -14310,6 +14775,10 @@
           enemyProjectiles = [];
           songbirds = [];
           if (combat.chorusWaves) combat.chorusWaves.length = 0;
+          if (combat.psaBeams) combat.psaBeams.length = 0;
+          if (combat.rallyRings) combat.rallyRings.length = 0;
+          if (combat.highCWaves) combat.highCWaves.length = 0;
+          if (combat.belfryPulses) combat.belfryPulses.length = 0;
           if (combat.tongueLashes) combat.tongueLashes.length = 0;
           if (combat.sporeClouds) combat.sporeClouds.length = 0;
           if (combat.fairyRings) combat.fairyRings.length = 0;
@@ -14676,6 +15145,90 @@
             }
           }
 
+          // Step Honk Megaphone T1C (Passive-Aggressive PSA) beams
+          if (combat.psaBeams && combat.psaBeams.length > 0) {
+            for (var pbi = combat.psaBeams.length - 1; pbi >= 0; pbi--) {
+              combat.psaBeams[pbi].life -= dt;
+              if (combat.psaBeams[pbi].life <= 0) combat.psaBeams.splice(pbi, 1);
+            }
+          }
+
+          // Step Honk Megaphone T2C (Parapet Pep-Talk) courtyard rings
+          if (combat.rallyRings && combat.rallyRings.length > 0) {
+            for (var rri = combat.rallyRings.length - 1; rri >= 0; rri--) {
+              var rr = combat.rallyRings[rri];
+              rr.life -= dt;
+              rr.radius = rr.maxRadius * (1 - Math.max(0, rr.life / Math.max(0.01, rr.maxLife)));
+              if (rr.life <= 0) combat.rallyRings.splice(rri, 1);
+            }
+          }
+
+          // Step Honk Megaphone T3B (Glass-Shattering High C) pitch waves
+          if (combat.highCWaves && combat.highCWaves.length > 0) {
+            for (var hci = combat.highCWaves.length - 1; hci >= 0; hci--) {
+              var hc = combat.highCWaves[hci];
+              hc.x += hc.vx * dt;
+              hc.life -= dt;
+              for (var hcei = state.enemies.length - 1; hcei >= 0; hcei--) {
+                var hcen = state.enemies[hcei];
+                if (hc.hitIds.indexOf(hcen.id) !== -1) continue;
+                if (Math.abs(hcen.x - hc.x) <= hcen.radius + 16) {
+                  var isChilledOrFrozenHc = (hcen.chillTimer || 0) > 0 || (hcen.freezeTimer || 0) > 0;
+                  var isSporePrimedHc = (hcen.sporePrimedTimer || 0) > 0;
+                  if (isChilledOrFrozenHc || isSporePrimedHc) {
+                    hc.hitIds.push(hcen.id);
+                    var shatCol = isChilledOrFrozenHc ? '#67e8f9' : '#e879f9';
+                    spawnParticles(hcen.x, hcen.y - hcen.radius, shatCol, 8, 'firework', 0.95);
+                    if (floatTexts.length < 22) {
+                      addFloatText(hcen.x, hcen.y - hcen.radius * 2 - 18, 'HIGH C!', shatCol, false);
+                    }
+                    if (damageEnemy(hcen, hc.damage, shatCol, 'honk-megaphone', 'main', { isCombo: true })) {
+                      state.enemies.splice(hcei, 1);
+                    }
+                  }
+                }
+              }
+              if (hc.life <= 0 || hc.x > laneWSim + 30) combat.highCWaves.splice(hci, 1);
+            }
+          }
+
+          // Step Chaos Bell T3B (Grand Belfry Resonance) expanding golden shockwave pulses
+          if (combat.belfryPulses && combat.belfryPulses.length > 0) {
+            for (var bpi2 = combat.belfryPulses.length - 1; bpi2 >= 0; bpi2--) {
+              var bp = combat.belfryPulses[bpi2];
+              if (bp.delay > 0) {
+                bp.delay -= dt;
+                continue;
+              }
+              bp.x += bp.vx * dt;
+              bp.life -= dt;
+              for (var bpei = state.enemies.length - 1; bpei >= 0; bpei--) {
+                var bpen = state.enemies[bpei];
+                if (bp.hitIds.indexOf(bpen.id) !== -1) continue;
+                if (Math.abs(bpen.x - bp.x) <= bpen.radius + 16) {
+                  bp.hitIds.push(bpen.id);
+                  var isStunOrFrozen = (bpen.stunTimer || 0) > 0 || (bpen.freezeTimer || 0) > 0;
+                  if (isStunOrFrozen) {
+                    spawnParticles(bpen.x, bpen.y - bpen.radius, '#fde047', 8, 'spark', 0.95);
+                    if (floatTexts.length < 22) {
+                      addFloatText(bpen.x, bpen.y - bpen.radius * 2 - 18, 'RESONANCE!', '#fde047', false);
+                    }
+                    prestigeFx.comboBursts.push({
+                      x: bpen.x,
+                      radius: 56,
+                      dmg: bp.reverbDmg,
+                      color: '#fde047'
+                    });
+                  }
+                  if (damageEnemy(bpen, bp.damage, '#fbbf24', 'chaos-bell', 'main', { isCombo: true })) {
+                    state.enemies.splice(bpei, 1);
+                  }
+                }
+              }
+              if (bp.life <= 0 || bp.x > laneWSim + 30) combat.belfryPulses.splice(bpi2, 1);
+            }
+          }
+
           // Step Caustic Toad elastic tongue lashes
           if (combat.tongueLashes && combat.tongueLashes.length > 0) {
             for (var tli2 = combat.tongueLashes.length - 1; tli2 >= 0; tli2--) {
@@ -14904,8 +15457,8 @@
               pe.timer -= dt;
               if (pe.timer <= 0) {
                 combat.pendingEchoes.splice(pei, 1);
-                addFloatText(pe.x + 18, pe.y - 12, 'HONK...honk', '#fef08a', false);
-                state.projectiles.push({
+                if (floatTexts.length < 22) addFloatText(pe.x + 18, pe.y - 12, 'HONK...honk', '#fef08a', false);
+                pushCappedProjectile({
                   x: pe.x, y: pe.y,
                   vx: pe.vx, vy: pe.vy,
                   gravity: 0,
@@ -14959,6 +15512,22 @@
                 spawnParticles(fb.x, CONFIG.world.groundY - 6, '#fbbf24', 10, 'firework', 1.0);
                 addShake(4.0);
                 sfxShoot('chaos-bell');
+                if (fb.cbDinner) {
+                  var pulledAnyFb = false;
+                  for (var fbpi = 0; fbpi < state.enemies.length; fbpi++) {
+                    var fbpen = state.enemies[fbpi];
+                    if (isBossEnemy(fbpen)) continue;
+                    var fbdx = fb.x - fbpen.x;
+                    if (Math.abs(fbdx) > 4 && Math.abs(fbdx) <= fb.radius + 46) {
+                      var pullStepFb = Math.sign(fbdx) * Math.min(22, Math.abs(fbdx));
+                      fbpen.x = clamp(fbpen.x + pullStepFb, CONFIG.world.wallFrontX + 16, laneWSim - 10, fbpen.x);
+                      pulledAnyFb = true;
+                    }
+                  }
+                  if (pulledAnyFb && floatTexts.length < 22) {
+                    addFloatText(fb.x, CONFIG.world.groundY - 46, 'DINNER!', '#fde047', false);
+                  }
+                }
                 for (var fbei = state.enemies.length - 1; fbei >= 0; fbei--) {
                   var fben = state.enemies[fbei];
                   if (Math.abs(fben.x - fb.x) <= fb.radius) {
@@ -14966,7 +15535,7 @@
                       stunDur: fb.stunDur,
                       bossStunDur: fb.bossStunDur,
                       migraineDur: fb.cbMigraine ? 3.5 : 0,
-                      migraineVuln: fb.cbMigraine ? 0.22 : 0
+                      migraineVuln: fb.cbMigraine ? 0.25 : 0
                     };
                     if (damageEnemy(fben, fb.damage, '#fde047', 'chaos-bell', 'main', fbOpts)) {
                       state.enemies.splice(fbei, 1);
@@ -14985,8 +15554,8 @@
                   if (nearIdx >= 0) {
                     var ht = state.towerSlots[nearIdx];
                     ht.hasteTimer = Math.max(ht.hasteTimer || 0, 2.5);
-                    ht.hasteBonus = Math.max(ht.hasteBonus || 0, 0.22);
-                    addFloatText(CONFIG.towerSlots[nearIdx].x, CONFIG.world.groundY - 40, 'SERVICE!', '#fde047', false);
+                    ht.hasteBonus = Math.max(ht.hasteBonus || 0, 0.25);
+                    if (floatTexts.length < 22) addFloatText(CONFIG.towerSlots[nearIdx].x, CONFIG.world.groundY - 40, 'SERVICE!', '#fde047', false);
                   }
                 }
               }
@@ -15380,7 +15949,9 @@
                 if (proj.hmSonicBoom) {
                   hitMatched = Math.abs(proj.x - cand.x) <= hitRad + 16;
                 } else if (proj.hmWide) {
-                  hitMatched = Math.abs(proj.x - cand.x) <= hitRad + 10 && Math.abs(proj.y - hitCenterY) <= (hitRad + 22) * 1.25;
+                  hitMatched = Math.abs(proj.x - cand.x) <= hitRad + 10 && Math.abs(proj.y - hitCenterY) <= (hitRad + 22) * 1.30;
+                } else if (proj.bkSkim) {
+                  hitMatched = !cand.flying && Math.abs(proj.x - cand.x) <= hitRad + 10;
                 } else if (proj.style === 'destiny-cart' && proj.dcDrift) {
                   hitMatched = Math.abs(proj.x - cand.x) <= hitRad + 12 && Math.abs(proj.y - hitCenterY) <= hitRad + 28;
                 } else {
@@ -15391,13 +15962,32 @@
                     if (proj.style === 'bread-slingshot') {
                       spawnParticles(proj.x, proj.y, proj.augmented ? '#bef264' : '#d99b52', proj.augmented ? 11 : 9, 'splinter', 0.9);
                       spawnParticles(proj.x, proj.y, '#fde68a', 5, 'dust', 0.7);
-                      if (proj.giantChallah) addFloatText(proj.x, proj.y - 16, 'CARB COMA!', '#fde68a', true);
-                      else if (proj.bsOven) addFloatText(proj.x, proj.y - 12, 'TOASTY!', '#fb923c', false);
-                      else if (proj.bsStale && (isHeavyEnemy(cand) || (cand.armor || 0) > 0)) addFloatText(proj.x, proj.y - 12, 'CLONK!', '#fde68a', false);
-                      else if (proj.augmented) addFloatText(proj.x, proj.y - 12, 'CRUNCH!', '#bef264', false);
+                      if (floatTexts.length < 22) {
+                        if (proj.giantChallah) addFloatText(proj.x, proj.y - 16, 'CARB COMA!', '#fde68a', true);
+                        else if (proj.bsPretzel && !cand.flying) addFloatText(proj.x, proj.y - 12, 'PRETZEL!', '#fde68a', false);
+                        else if (proj.bsOven) addFloatText(proj.x, proj.y - 12, 'TOASTY!', '#fb923c', false);
+                        else if (proj.bsStale && (isHeavyEnemy(cand) || (cand.armor || 0) > 0)) addFloatText(proj.x, proj.y - 12, 'CLONK!', '#fde68a', false);
+                        else if (proj.augmented) addFloatText(proj.x, proj.y - 12, 'CRUNCH!', '#bef264', false);
+                      }
                     } else if (proj.style === 'chaos-bell') {
                       spawnParticles(proj.x, proj.y, '#fbbf24', proj.augmented ? 14 : 9, 'spark', proj.augmented ? 1.1 : 0.95);
-                      addFloatText(proj.x, proj.y - 12, proj.cbMigraine ? 'MY EARS!' : (proj.augmented ? 'BONG!!' : 'CLANG!'), '#fde047', Boolean(proj.augmented));
+                      if (floatTexts.length < 22) addFloatText(proj.x, proj.y - 12, proj.cbMigraine ? 'MY EARS!' : (proj.augmented ? 'BONG!!' : 'CLANG!'), '#fde047', Boolean(proj.augmented));
+                      if (proj.cbDinner) {
+                        var pulledAnyCb = false;
+                        for (var cdi = 0; cdi < state.enemies.length; cdi++) {
+                          var cden = state.enemies[cdi];
+                          if (isBossEnemy(cden)) continue;
+                          var cddx = proj.x - cden.x;
+                          if (Math.abs(cddx) > 4 && Math.abs(cddx) <= proj.splashRadius + 46) {
+                            var pullStepCb = Math.sign(cddx) * Math.min(22, Math.abs(cddx));
+                            cden.x = clamp(cden.x + pullStepCb, CONFIG.world.wallFrontX + 16, laneW - 10, cden.x);
+                            pulledAnyCb = true;
+                          }
+                        }
+                        if (pulledAnyCb && floatTexts.length < 22) {
+                          addFloatText(proj.x, proj.y - 24, 'DINNER!', '#fde047', false);
+                        }
+                      }
                       if (proj.cbService) {
                         var nearTIdx = -1;
                         var nearTDist = Infinity;
@@ -15410,8 +16000,8 @@
                         if (nearTIdx >= 0) {
                           var cHypeT = state.towerSlots[nearTIdx];
                           cHypeT.hasteTimer = Math.max(cHypeT.hasteTimer || 0, 2.5);
-                          cHypeT.hasteBonus = Math.max(cHypeT.hasteBonus || 0, 0.22);
-                          addFloatText(CONFIG.towerSlots[nearTIdx].x, CONFIG.world.groundY - 40, 'SERVICE!', '#fde047', false);
+                          cHypeT.hasteBonus = Math.max(cHypeT.hasteBonus || 0, 0.25);
+                          if (floatTexts.length < 22) addFloatText(CONFIG.towerSlots[nearTIdx].x, CONFIG.world.groundY - 40, 'SERVICE!', '#fde047', false);
                         }
                       }
                     } else if (proj.style === 'baguette-launcher') {
@@ -15594,18 +16184,24 @@
                           fromBaristaBuff: Boolean(proj.fromBaristaBuff),
                           jitterySparks: Boolean(proj.jitterySparks),
                           isDiamond: proj.isDiamond,
-                          chillSlow: proj.chillSlow || 0,
-                          chillDur: proj.chillDur || 0,
+                          chillSlow: proj.chillSlow || (proj.bkCold ? 0.30 : 0),
+                          chillDur: proj.chillDur || (proj.bkCold ? 2.5 : 0),
                           chillVuln: proj.chillVuln || 0,
                           freezeDur: other === cand ? (proj.freezeDur || 0) : 0,
                           stunDur: proj.stunDur || 0,
                           bossStunDur: proj.bossStunDur || 0,
                           quackStun: other === cand && Boolean(proj.quackStun),
                           plungerSec: other === cand ? (proj.plungerSec || 0) : 0,
-                          burnDps: proj.bsOven ? Math.max(1, cleanNum(proj.damage * 0.38)) : 0,
+                          burnDps: proj.bsOven ? Math.max(1, cleanNum((proj.kingShotDmg || proj.damage) * 0.38)) : 0,
                           burnDur: proj.bsOven ? 3.0 : 0,
+                          sourdoughCrack: proj.bsStale ? 0.20 : 0,
+                          sourdoughCrackDur: proj.bsStale ? 3.5 : 0,
+                          bsPretzelGround: Boolean(proj.bsPretzel),
+                          bsBirdseedTag: Boolean(proj.bsBirdseed),
+                          bkHotSkillet: Boolean(proj.bkHotSkillet),
+                          kingShotDmg: proj.kingShotDmg || proj.damage,
                           migraineDur: proj.cbMigraine ? 3.5 : 0,
-                          migraineVuln: proj.cbMigraine ? 0.22 : 0,
+                          migraineVuln: proj.cbMigraine ? 0.25 : 0,
                           stripBardBuff: Boolean(proj.rdSqueaker || proj.stripBardBuff),
                           stripShieldBuff: Boolean(proj.stripShieldBuff),
                           bathSaltsBonus: Boolean(proj.rdBathSalts),
@@ -15614,8 +16210,8 @@
                           truffleCrackDur: 4.0,
                           sporePrimeDmg: proj.sporePrimeDmg || 0,
                           sporePrimeDur: 4.0,
-                          augSlowFactor: proj.giantChallah ? 0.35 : ((proj.augmented && proj.style === 'bread-slingshot') ? 0.20 : ((proj.augmented && proj.style === 'rubber-duck-trebuchet') ? 0.25 : (proj.bkCold ? 0.25 : 0))),
-                          augSlowDur: proj.giantChallah ? 3.5 : ((proj.augmented && proj.style === 'bread-slingshot') ? 2.0 : ((proj.augmented && proj.style === 'rubber-duck-trebuchet') ? 2.5 : (proj.bkCold ? 2.5 : 0))),
+                          augSlowFactor: proj.giantChallah ? 0.40 : (proj.bsPretzel ? 0.35 : ((proj.augmented && proj.style === 'bread-slingshot') ? 0.20 : ((proj.augmented && proj.style === 'rubber-duck-trebuchet') ? 0.25 : 0))),
+                          augSlowDur: proj.giantChallah ? 3.5 : (proj.bsPretzel ? 2.5 : ((proj.augmented && proj.style === 'bread-slingshot') ? 2.0 : ((proj.augmented && proj.style === 'rubber-duck-trebuchet') ? 2.5 : 0))),
                           acidShred: proj.acidShred || 0,
                           acidDur: proj.acidDur || 0,
                           acidMaxStacks: proj.acidMaxStacks || 0
@@ -15629,9 +16225,57 @@
                       proj.laserTriggered = true;
                       triggerPrestigeLaserEyes(proj.damage, proj.isSuperCrit);
                     }
+                    // Bread Slingshot T2C (Seeded Songbird Bait): scatter golden birdseed & call a free diving Songbird strike (70% King shot DMG)
+                    if (proj.style === 'bread-slingshot' && proj.bsBirdseed && !proj.isCrumbPellet) {
+                      spawnParticles(hitCandX, hitCandY, '#fde047', 6, 'spark', 0.75);
+                      if (floatTexts.length < 22) addFloatText(hitCandX, hitCandY - 18, 'BIRDSEED!', '#fde047', false);
+                      var bsStartX = CONFIG.world.kingX + 24;
+                      var bsStartY = CONFIG.world.groundY - 96;
+                      var bsBirdLvl = 2;
+                      for (var bsi2 = 0; bsi2 < CONFIG.towerSlots.length; bsi2++) {
+                        var bstw = state.towerSlots[bsi2];
+                        if (bstw && bstw.type === 'archer') {
+                          bsStartX = CONFIG.towerSlots[bsi2].x;
+                          bsStartY = getTowerFireY(CONFIG.towerSlots[bsi2], bstw) - 6;
+                          bsBirdLvl = Math.min(4, Math.max(1, bstw.level || getRankVisualLevel(bstw.rank || 1)));
+                          break;
+                        }
+                      }
+                      spawnAttackSongbird(bsStartX, bsStartY, hitCandX, hitCandY, bsBirdLvl, 0);
+                      var bsdx = hitCandX - bsStartX;
+                      var bsdy = hitCandY - bsStartY;
+                      var bsdist = Math.max(1, Math.hypot(bsdx, bsdy));
+                      pushCappedProjectile({
+                        x: bsStartX, y: bsStartY,
+                        vx: (bsdx / bsdist) * 520,
+                        vy: (bsdy / bsdist) * 520,
+                        gravity: 20,
+                        damage: Math.max(1, cleanNum((proj.kingShotDmg || proj.damage) * 0.70)),
+                        splashRadius: 0,
+                        color: '#fde047',
+                        style: 'arrow',
+                        source: 'arrow',
+                        towerLvl: bsBirdLvl,
+                        diveStrike: true,
+                        pierceLeft: 0,
+                        hitIds: [],
+                        knockback: 0,
+                        armorPierce: 0,
+                        heavyBonus: 1,
+                        isCrit: false,
+                        isSuperCrit: false,
+                        canRicochet: false,
+                        ricochetLeft: 0,
+                        isDiamond: false,
+                        spin: 0,
+                        trail: [],
+                        tarSpec: null,
+                        life: 1.4
+                      });
+                    }
                     // Bread Slingshot T1B (Sesame Scatter): burst into 4 flying crumb pellets targeting nearby squirrels
                     if (proj.style === 'bread-slingshot' && proj.bsSesame && !proj.isCrumbPellet) {
-                      addFloatText(hitCandX, hitCandY - 10, 'CRUMB!', '#fde68a', false);
+                      if (floatTexts.length < 22) addFloatText(hitCandX, hitCandY - 10, 'CRUMB!', '#fde68a', false);
                       var crumbTargets = [];
                       for (var cri = 0; cri < state.enemies.length; cri++) {
                         var cren = state.enemies[cri];
@@ -15641,7 +16285,7 @@
                         var cTgt = crumbTargets.length > 0 ? crumbTargets[cp % crumbTargets.length] : null;
                         var cvx = cTgt ? ((cTgt.x - hitCandX) * 3.4) : ((cp - 1.5) * 65);
                         var cvy = cTgt ? (((cTgt.y - cTgt.radius) - hitCandY) * 3.4 - 35) : (-85 - (cp % 2) * 30);
-                        state.projectiles.push({
+                        pushCappedProjectile({
                           x: hitCandX, y: hitCandY,
                           vx: clamp(cvx, -260, 260, 80),
                           vy: clamp(cvy, -220, 140, -80),
@@ -15793,10 +16437,33 @@
                     var hitDmg = proj.damage * (1 + ((proj.perPierceBonus || 0) * (proj.piercedCount || 0)));
                     if (proj.style === 'butter-knife') {
                       spawnParticles(hitX, hitY, proj.augmented ? '#f97316' : '#fde047', proj.augmented ? 8 : 6, proj.augmented ? 'spark' : 'splinter', 0.85);
-                      if (proj.bkCold) addFloatText(hitX, hitY - 12, 'SLIP!', '#bae6fd', false);
-                      else if (proj.augmented) addFloatText(hitX, hitY - 12, 'SIZZLE!', '#fb923c', false);
+                      if (proj.bkSkim && cand.burrowed) {
+                        cand.burrowed = false;
+                        cand.popped = true;
+                        spawnParticles(hitX, CONFIG.world.groundY - 4, '#b08968', 8, 'dust', 0.85);
+                        if (floatTexts.length < 22) addFloatText(hitX, hitY - 16, 'SKIM!', '#e2e8f0', false);
+                      } else if (proj.bkCold && floatTexts.length < 22) {
+                        addFloatText(hitX, hitY - 12, 'SLIP!', '#bae6fd', false);
+                      } else if (proj.augmented && floatTexts.length < 22) {
+                        addFloatText(hitX, hitY - 12, 'SIZZLE!', '#fb923c', false);
+                      }
+                      if (proj.bkCarving && !proj.carvingSwoopTriggered) {
+                        proj.carvingSwoopTriggered = true;
+                        var nearArchIdx = -1;
+                        var nearArchDist = Infinity;
+                        for (var cai = 0; cai < CONFIG.towerSlots.length; cai++) {
+                          var caTw = state.towerSlots[cai];
+                          if (caTw && caTw.type === 'archer') {
+                            var cad = Math.abs(CONFIG.towerSlots[cai].x - hitX);
+                            if (cad < nearArchDist) { nearArchDist = cad; nearArchIdx = cai; }
+                          }
+                        }
+                        if (nearArchIdx >= 0) {
+                          fireArcherTower(nearArchIdx, state.towerSlots[nearArchIdx], cand, 1, 1);
+                        }
+                      }
                     } else if (proj.style === 'honk-megaphone') {
-                      if (proj.hmEarRing && Math.random() < 0.45) addFloatText(hitX, hitY - 14, 'WHAT?!', '#fef08a', false);
+                      if (proj.hmEarRing && Math.random() < 0.45 && floatTexts.length < 22) addFloatText(hitX, hitY - 14, 'WHAT?!', '#fef08a', false);
                     } else if (proj.style === 'baguette-launcher' && proj.blLance) {
                       spawnParticles(hitX, hitY, '#fde68a', 6, 'splinter', 0.8);
                       if (proj.blGarlic) {
@@ -15870,8 +16537,8 @@
                       stripBardBuff: Boolean(proj.stripBardBuff),
                       stripShieldBuff: Boolean(proj.stripShieldBuff),
                       isDiamond: proj.isDiamond,
-                      chillSlow: proj.chillSlow || 0,
-                      chillDur: proj.chillDur || 0,
+                      chillSlow: proj.chillSlow || (proj.bkCold ? 0.30 : 0),
+                      chillDur: proj.chillDur || (proj.bkCold ? 2.5 : 0),
                       chillVuln: proj.chillVuln || 0,
                       freezeDur: proj.freezeDur || 0,
                       stunDur: proj.stunDur || 0,
@@ -15880,12 +16547,21 @@
                       plungerSec: proj.plungerSec || 0,
                       plungerAug: Boolean(proj.augmented && proj.style === 'plunger-crossbow'),
                       plungerBlind: Boolean(proj.plungerBlind),
-                      earRingingDur: proj.hmEarRing ? 2.5 : 0,
-                      earRingingVuln: proj.hmEarRing ? 0.15 : 0,
+                      earRingingDur: proj.hmEarRing ? 3.0 : 0,
+                      earRingingVuln: proj.hmEarRing ? 0.20 : 0,
+                      hmWidePop: Boolean(proj.hmWide),
+                      hmSubAerial: Boolean(proj.hmSub),
+                      bkHotSkillet: Boolean(proj.bkHotSkillet),
+                      bkCarvingExecute: Boolean(proj.bkCarving),
+                      kingShotDmg: proj.kingShotDmg || proj.damage,
+                      sourdoughCrack: proj.bsStale ? 0.20 : 0,
+                      sourdoughCrackDur: proj.bsStale ? 3.5 : 0,
+                      bsPretzelGround: Boolean(proj.bsPretzel),
+                      bsBirdseedTag: Boolean(proj.bsBirdseed),
                       featherMoltDur: proj.ygMolt ? 3.0 : 0,
                       featherMoltVuln: proj.ygMolt ? 0.22 : 0,
-                      augSlowFactor: proj.bkCold ? 0.25 : 0,
-                      augSlowDur: proj.bkCold ? 2.5 : 0,
+                      augSlowFactor: proj.bsPretzel ? 0.35 : 0,
+                      augSlowDur: proj.bsPretzel ? 2.5 : 0,
                       burnDps: (proj.augmented && proj.style === 'butter-knife') ? Math.max(1, cleanNum(hitDmg * 0.45)) : 0,
                       burnDur: (proj.augmented && proj.style === 'butter-knife') ? 3.0 : 0,
                       acidShred: proj.acidShred || 0,
@@ -16008,7 +16684,7 @@
                         if (bkd <= bkBest) { bkBest = bkd; bkNext = bken; }
                       }
                       if (bkNext) {
-                        addFloatText(hitX, hitY - 12, 'BOING!', '#fde047', false);
+                        if (floatTexts.length < 22) addFloatText(hitX, hitY - 12, 'BOING!', '#fde047', false);
                         spawnParticles(hitX, hitY, '#fde047', 6, 'splinter', 0.7);
                         var bkdx = bkNext.x - hitX;
                         var bkdy = (bkNext.y - bkNext.radius) - hitY;
@@ -16016,12 +16692,13 @@
                         var bkspd = 340;
                         var nextBkIds = (proj.hitIds || []).slice(0, 12);
                         if (nextBkIds.indexOf(hitId) === -1) nextBkIds.push(hitId);
-                        state.projectiles.push({
+                        pushCappedProjectile({
                           x: hitX, y: hitY,
                           vx: (bkdx / bkdist) * bkspd,
                           vy: (bkdy / bkdist) * bkspd - 10,
                           gravity: 30,
                           damage: Math.max(1, cleanNum(proj.damage * 0.85)),
+                          kingShotDmg: proj.kingShotDmg || proj.damage,
                           splashRadius: 0,
                           color: proj.color,
                           style: 'butter-knife',
@@ -16040,6 +16717,7 @@
                           canRicochet: false,
                           ricochetLeft: 0,
                           bkCold: Boolean(proj.bkCold),
+                          bkHotSkillet: Boolean(proj.bkHotSkillet),
                           bkRicochetLeft: proj.bkRicochetLeft - 1,
                           isDiamond: proj.isDiamond,
                           spin: proj.spin || 0,
@@ -16506,6 +17184,11 @@
               mob.truffleCrackTimer = Math.max(0, mob.truffleCrackTimer - dt);
               if (mob.truffleCrackTimer === 0) mob.truffleCrackAmt = 0;
             }
+            if (mob.sourdoughCrackTimer > 0) {
+              mob.sourdoughCrackTimer = Math.max(0, mob.sourdoughCrackTimer - dt);
+              if (mob.sourdoughCrackTimer === 0) mob.sourdoughCrackAmt = 0;
+            }
+            if (mob.skilletCd > 0) mob.skilletCd = Math.max(0, mob.skilletCd - dt);
             if (mob.sporePrimedTimer > 0) {
               mob.sporePrimedTimer = Math.max(0, mob.sporePrimedTimer - dt);
               if (mob.sporePrimedTimer === 0) mob.sporePrimedDmg = 0;
@@ -20249,21 +20932,37 @@
             }
 
             if (proj.style === 'butter-knife') {
-              // Spinning butter knife slash (glowing orange-gold if Heated Butter Knife augment)
-              var kf = Math.floor(proj.spin || 0) % 2;
-              var bladeCol = proj.augmented ? '#fb923c' : '#e2e8f0';
-              var glintCol = proj.augmented ? '#fef08a' : PAL.white;
-              if (kf === 0) {
-                pxRect(pxCtx, px - 3, py - 1, 7, 3, PAL.ink);
-                pxRect(pxCtx, px - 2, py, 2, 1, PAL.woodMid);
-                pxRect(pxCtx, px, py, 3, 1, bladeCol);
-                pxRect(pxCtx, px + 2, py - 1, 1, 1, glintCol);
+              if (proj.bkCarving) {
+                // Oversized gleaming royal carving blade (Sunday Roast Carving)
+                pxRect(pxCtx, px - 6, py - 2, 13, 5, PAL.ink);
+                pxRect(pxCtx, px - 5, py - 1, 3, 3, PAL.goldMid);
+                pxRect(pxCtx, px - 3, py - 2, 1, 5, PAL.goldLit);
+                pxRect(pxCtx, px - 2, py - 1, 8, 3, '#f1f5f9');
+                pxRect(pxCtx, px - 1, py - 1, 6, 1, PAL.white);
+                pxRect(pxCtx, px + 5, py, 2, 1, '#fef08a');
+              } else if (proj.bkSkim) {
+                // Flat spinning ground-skimming butter knife
+                pxRect(pxCtx, px - 4, py - 1, 9, 3, PAL.ink);
+                pxRect(pxCtx, px - 3, py, 2, 1, PAL.woodMid);
+                pxRect(pxCtx, px - 1, py, 5, 1, '#f1f5f9');
+                pxRect(pxCtx, px - 6, py + 1, 4, 1, '#fde047');
               } else {
-                pxRect(pxCtx, px - 1, py - 3, 3, 7, PAL.ink);
-                pxRect(pxCtx, px, py - 2, 1, 2, PAL.woodMid);
-                pxRect(pxCtx, px, py, 1, 3, bladeCol);
+                // Spinning butter knife slash (glowing orange-gold if Heated Butter Knife augment)
+                var kf = Math.floor(proj.spin || 0) % 2;
+                var bladeCol = proj.augmented ? '#fb923c' : '#e2e8f0';
+                var glintCol = proj.augmented ? '#fef08a' : PAL.white;
+                if (kf === 0) {
+                  pxRect(pxCtx, px - 3, py - 1, 7, 3, PAL.ink);
+                  pxRect(pxCtx, px - 2, py, 2, 1, PAL.woodMid);
+                  pxRect(pxCtx, px, py, 3, 1, bladeCol);
+                  pxRect(pxCtx, px + 2, py - 1, 1, 1, glintCol);
+                } else {
+                  pxRect(pxCtx, px - 1, py - 3, 3, 7, PAL.ink);
+                  pxRect(pxCtx, px, py - 2, 1, 2, PAL.woodMid);
+                  pxRect(pxCtx, px, py, 1, 3, bladeCol);
+                }
+                pxRect(pxCtx, px - dirX * 2, py + 1, 1, 1, proj.augmented ? '#f97316' : '#fde047');
               }
-              pxRect(pxCtx, px - dirX * 2, py + 1, 1, 1, proj.augmented ? '#f97316' : '#fde047');
             } else if (proj.style === 'honk-megaphone') {
               // Expanding concentric golden sound rings (taller for Wide-Angle / huge lane-wide for Feedback Loop)
               var rGrow = Math.min(4, Math.floor((proj.spin || 0) * 0.45));
@@ -20286,6 +20985,19 @@
                 pxRect(pxCtx, px - 4, py - 2, 3, 2, '#fde68a');
                 pxRect(pxCtx, px, py - 2, 3, 2, '#fde68a');
                 pxRect(pxCtx, px - 2, py, 3, 2, '#b45309');
+              } else if (proj.bsPretzel || proj.bakeryVariant === 1) {
+                // Spinning salted pixel pretzel knot
+                pxRect(pxCtx, px - 4, py - 3, 8, 6, PAL.ink);
+                pxRect(pxCtx, px - 3, py - 2, 6, 4, '#b45309');
+                pxRect(pxCtx, px - 2, py - 1, 1, 1, PAL.ink);
+                pxRect(pxCtx, px + 1, py - 1, 1, 1, PAL.ink);
+                pxRect(pxCtx, px - 2, py - 2, 1, 1, PAL.white);
+                pxRect(pxCtx, px + 1, py, 1, 1, PAL.white);
+              } else if (proj.bakeryVariant === 2) {
+                // Crusty round pixel dinner roll
+                pxRect(pxCtx, px - 3, py - 3, 6, 6, PAL.ink);
+                pxRect(pxCtx, px - 2, py - 2, 4, 4, '#d99b52');
+                pxRect(pxCtx, px - 1, py - 2, 2, 1, '#fde68a');
               } else {
                 // Tumbling pixel bread loaf
                 var bf = Math.floor(proj.spin || 0) % 2;
@@ -20945,6 +21657,71 @@
               pxRect(pxCtx, cwx + 3, cwy - 3 + noteBob, 1, 1, '#fef08a');
               pxRect(pxCtx, cwx + 4, cwy - 8 + noteBob, 1, 5, '#fde047');
               pxRect(pxCtx, cwx + 5, cwy - 8 + noteBob, 2, 2, '#fde047');
+              pxCtx.restore();
+            }
+          }
+
+          // Honk Megaphone T1C (Passive-Aggressive PSA): focused megaphone beam
+          if (combat.psaBeams && combat.psaBeams.length > 0) {
+            for (var pbi = 0; pbi < combat.psaBeams.length; pbi++) {
+              var pb = combat.psaBeams[pbi];
+              var pbAlpha = clamp(pb.life / Math.max(0.01, pb.maxLife), 0, 1, 0.7);
+              var px1 = wxToPx(pb.x1), py1 = wyToPx(pb.y1);
+              var px2 = wxToPx(pb.x2), py2 = wyToPx(pb.y2);
+              pxCtx.save();
+              pxCtx.globalAlpha = pbAlpha * 0.85;
+              var stepsPb = Math.max(4, Math.min(28, Math.round(Math.hypot(px2 - px1, py2 - py1) / 3)));
+              for (var pbs = 0; pbs <= stepsPb; pbs++) {
+                var tPb = pbs / stepsPb;
+                var bx = Math.round(px1 + (px2 - px1) * tPb);
+                var by = Math.round(py1 + (py2 - py1) * tPb);
+                pxRect(pxCtx, bx, by - 1, 2, 2, pbs % 2 === 0 ? '#fde047' : '#ef4444');
+              }
+              pxCtx.restore();
+            }
+          }
+
+          // Honk Megaphone T2C (Parapet Pep-Talk): expanding acoustic rings over courtyard
+          if (combat.rallyRings && combat.rallyRings.length > 0) {
+            for (var rri = 0; rri < combat.rallyRings.length; rri++) {
+              var rr = combat.rallyRings[rri];
+              var rrAlpha = clamp(rr.life / Math.max(0.01, rr.maxLife), 0, 1, 0.6);
+              var rrx = wxToPx(rr.x);
+              var rry = wyToPx(rr.y);
+              var rrRad = Math.max(4, Math.round(rr.radius * WORLD_TO_PX));
+              pxCtx.save();
+              pxCtx.globalAlpha = rrAlpha * 0.8;
+              pxRect(pxCtx, rrx + rrRad, rry - Math.round(rrRad * 0.45), 2, Math.max(4, Math.round(rrRad * 0.9)), '#fde047');
+              pxRect(pxCtx, rrx + Math.round(rrRad * 0.7), rry - Math.round(rrRad * 0.35), 1, Math.max(4, Math.round(rrRad * 0.7)), '#fef08a');
+              pxCtx.restore();
+            }
+          }
+
+          // Honk Megaphone T3B (Glass-Shattering High C): piercing cyan-violet pitch wave
+          if (combat.highCWaves && combat.highCWaves.length > 0) {
+            for (var hci = 0; hci < combat.highCWaves.length; hci++) {
+              var hc = combat.highCWaves[hci];
+              var hcx = wxToPx(hc.x);
+              pxCtx.save();
+              pxCtx.globalAlpha = 0.9;
+              pxRect(pxCtx, hcx - 2, BUF_GY - 46, 4, 46, '#38bdf8');
+              pxRect(pxCtx, hcx - 1, BUF_GY - 48, 2, 48, '#e0f2fe');
+              pxRect(pxCtx, hcx - 4, BUF_GY - 38, 2, 32, '#c084fc');
+              pxCtx.restore();
+            }
+          }
+
+          // Chaos Bell T3B (Grand Belfry Resonance): expanding golden shockwave pulses
+          if (combat.belfryPulses && combat.belfryPulses.length > 0) {
+            for (var bpi3 = 0; bpi3 < combat.belfryPulses.length; bpi3++) {
+              var bp = combat.belfryPulses[bpi3];
+              if (bp.delay > 0) continue;
+              var bpx = wxToPx(bp.x);
+              pxCtx.save();
+              pxCtx.globalAlpha = 0.88;
+              pxRect(pxCtx, bpx - 2, BUF_GY - 36, 4, 36, '#f59e0b');
+              pxRect(pxCtx, bpx - 1, BUF_GY - 40, 2, 40, '#fef08a');
+              pxRect(pxCtx, bpx - 5, BUF_GY - 26, 2, 24, '#fde047');
               pxCtx.restore();
             }
           }
@@ -22284,7 +23061,7 @@
           }
 
           switch (talentId) {
-            // Butter Knife (5 custom 24x24 pixel icons)
+            // Butter Knife (8 custom 24x24 pixel icons)
             case 'bk-double-spread':
               // Twin V-fan butter knives + yellow butter smear
               p(3, 14, 7, 4, PAL.ink); p(4, 15, 5, 2, PAL.woodMid);
@@ -22296,6 +23073,12 @@
               p(4, 9, 16, 10, PAL.ink); p(5, 10, 14, 8, '#fde047'); p(6, 11, 12, 3, '#fef9c3');
               p(4, 7, 16, 3, PAL.ink); p(5, 8, 14, 1, '#7dd3fc');
               p(6, 4, 3, 3, '#bae6fd'); p(15, 3, 3, 4, '#38bdf8');
+              break;
+            case 'bk-butter-skim':
+              // Flat skimming knife gliding over cobblestone dust & burrowed mound
+              p(2, 16, 20, 5, PAL.ink); p(3, 17, 18, 3, '#78563c'); p(5, 16, 6, 2, '#b08968');
+              p(4, 9, 17, 5, PAL.ink); p(5, 10, 4, 3, PAL.woodMid); p(9, 10, 11, 3, '#e2e8f0'); p(10, 10, 8, 1, PAL.white);
+              p(2, 12, 5, 2, '#fde047'); p(14, 6, 4, 2, '#bae6fd');
               break;
             case 'bk-boomerang':
               // Curved spinning boomerang knife + gold swish arc
@@ -22311,6 +23094,13 @@
               p(4, 6, 5, 4, PAL.ink); p(5, 7, 3, 2, '#fde047');
               p(14, 15, 6, 5, PAL.ink); p(15, 16, 4, 3, '#fde047');
               break;
+            case 'bk-hot-skillet':
+              // Cast-iron sizzling skillet with melting butter & lime-orange flare
+              p(3, 13, 14, 7, PAL.ink); p(4, 14, 12, 5, '#334155'); p(16, 15, 6, 3, PAL.ink); p(17, 16, 4, 1, '#475569');
+              p(6, 11, 6, 4, PAL.ink); p(7, 12, 4, 2, '#fde047');
+              p(6, 5, 4, 6, PAL.ink); p(7, 6, 2, 4, '#f97316');
+              p(11, 3, 4, 8, PAL.ink); p(12, 4, 2, 6, '#bef264');
+              break;
             case 'bk-breakfast-barrage':
               // 5-knife fan + toasted bread crumb burst
               p(3, 5, 8, 3, PAL.ink); p(4, 6, 6, 1, '#e2e8f0');
@@ -22319,7 +23109,14 @@
               p(5, 11, 14, 10, PAL.ink); p(6, 12, 12, 8, '#d99b52'); p(7, 13, 10, 5, '#fde68a');
               p(10, 14, 4, 3, '#fde047');
               break;
-            // Honk Megaphone (5 custom 24x24 pixel icons)
+            case 'bk-royal-carving':
+              // Oversized gleaming royal carving blade + golden crown hilt
+              p(2, 11, 6, 5, PAL.ink); p(3, 12, 4, 3, PAL.goldMid);
+              p(7, 8, 3, 11, PAL.ink); p(8, 9, 1, 9, PAL.goldLit);
+              p(9, 9, 13, 7, PAL.ink); p(10, 10, 11, 5, '#e2e8f0'); p(10, 10, 10, 2, PAL.white);
+              p(13, 3, 5, 4, PAL.ink); p(14, 4, 3, 2, '#38bdf8');
+              break;
+            // Honk Megaphone (8 custom 24x24 pixel icons)
             case 'hm-wide-feedback':
               // Tall megaphone cone + towering sound bars
               p(2, 9, 6, 6, PAL.ink); p(3, 10, 4, 4, PAL.goldMid);
@@ -22332,6 +23129,13 @@
               p(3, 4, 13, 16, PAL.ink); p(4, 5, 11, 14, '#334155');
               p(6, 7, 7, 10, PAL.ink); p(7, 8, 5, 8, '#64748b'); p(8, 10, 3, 4, PAL.goldMid);
               p(17, 7, 4, 10, PAL.ink); p(18, 8, 2, 8, '#f97316');
+              break;
+            case 'hm-heckle-psa':
+              // Focused megaphone spotlight reticle + red target bullseye
+              p(2, 9, 7, 6, PAL.ink); p(3, 10, 5, 4, PAL.goldMid);
+              p(9, 10, 4, 4, '#fde047');
+              p(12, 5, 10, 14, PAL.ink); p(13, 6, 8, 12, '#fef08a');
+              p(15, 8, 4, 8, PAL.ink); p(16, 9, 2, 6, '#ef4444');
               break;
             case 'hm-echo-chamber':
               // Double ghost-echo sound rings
@@ -22346,6 +23150,12 @@
               p(16, 4, 4, 10, PAL.ink); p(17, 5, 2, 8, PAL.red);
               p(16, 16, 4, 4, PAL.ink); p(17, 17, 2, 2, PAL.red);
               break;
+            case 'hm-rally-honk':
+              // Courtyard tower + golden megaphone hype chevrons
+              p(3, 10, 8, 11, PAL.ink); p(4, 11, 6, 9, PAL.stoneMid); p(4, 11, 6, 2, PAL.stoneHi);
+              p(13, 4, 8, 6, PAL.ink); p(14, 5, 6, 4, '#4ade80');
+              p(12, 11, 9, 6, PAL.ink); p(13, 12, 7, 4, '#fde047');
+              break;
             case 'hm-feedback-loop':
               // Twin opposing megaphones + huge golden starburst
               p(2, 8, 6, 8, PAL.ink); p(3, 9, 4, 6, PAL.goldMid);
@@ -22353,7 +23163,14 @@
               p(8, 3, 8, 18, PAL.ink); p(9, 4, 6, 16, '#fef08a'); p(10, 6, 4, 12, '#f97316');
               p(11, 9, 2, 6, PAL.white);
               break;
-            // Bread Slingshot (5 custom 24x24 pixel icons)
+            case 'hm-acoustic-shatter':
+              // Shattering crystal glass + cyan/violet High C music note
+              p(3, 4, 7, 16, PAL.ink); p(4, 5, 5, 14, '#67e8f9'); p(5, 7, 2, 10, PAL.white);
+              p(11, 13, 6, 6, PAL.ink); p(12, 14, 4, 4, '#c084fc');
+              p(15, 4, 3, 11, PAL.ink); p(16, 5, 1, 9, '#e879f9');
+              p(17, 4, 5, 4, PAL.ink); p(18, 5, 3, 2, '#38bdf8');
+              break;
+            // Bread Slingshot (8 custom 24x24 pixel icons)
             case 'bs-stale-sourdough':
               // Rock-hard cracked sourdough brick smashing armor
               p(3, 7, 18, 11, PAL.ink); p(4, 8, 16, 9, '#92400e');
@@ -22368,6 +23185,13 @@
               p(3, 17, 4, 4, PAL.ink); p(4, 18, 2, 2, '#fef08a');
               p(17, 17, 4, 4, PAL.ink); p(18, 18, 2, 2, '#fef08a');
               break;
+            case 'bs-pretzel-knot':
+              // Salted twisted pretzel knot with crisp salt crystals
+              p(3, 5, 18, 14, PAL.ink); p(4, 6, 16, 12, '#b45309');
+              p(6, 8, 4, 4, PAL.ink); p(14, 8, 4, 4, PAL.ink);
+              p(10, 13, 4, 4, PAL.ink);
+              p(5, 6, 2, 2, PAL.white); p(17, 6, 2, 2, PAL.white); p(11, 10, 2, 2, PAL.white);
+              break;
             case 'bs-double-yeast':
               // Bouncing loaf arcs along road
               p(3, 13, 7, 6, PAL.ink); p(4, 14, 5, 4, '#d99b52');
@@ -22381,6 +23205,12 @@
               p(6, 4, 5, 8, PAL.ink); p(7, 5, 3, 6, PAL.flame);
               p(12, 2, 6, 10, PAL.ink); p(13, 3, 4, 8, '#fde047');
               break;
+            case 'bs-birdseed-loaf':
+              // Golden seeded loaf + diving blue songbird + coin glint
+              p(3, 13, 14, 8, PAL.ink); p(4, 14, 12, 6, '#d99b52');
+              p(6, 15, 2, 2, '#fde047'); p(10, 16, 2, 2, '#fde047'); p(13, 15, 2, 2, '#fef08a');
+              p(11, 3, 10, 7, PAL.ink); p(12, 4, 8, 5, '#38bdf8'); p(19, 6, 3, 2, '#f5c94c');
+              break;
             case 'bs-carb-coma':
               // Giant braided Challah loaf + sleepy Z
               p(3, 9, 18, 11, PAL.ink); p(4, 10, 16, 9, '#d99b52');
@@ -22388,7 +23218,15 @@
               p(7, 15, 4, 3, '#92400e'); p(13, 15, 4, 3, '#92400e');
               p(15, 3, 6, 5, PAL.ink); p(16, 4, 4, 3, '#7dd3fc');
               break;
-            // Chaos Bell (5 custom 24x24 pixel icons)
+            case 'bs-bakery-avalanche':
+              // Tipping wooden bakery cart spilling loaves & rolls
+              p(3, 11, 15, 8, PAL.ink); p(4, 12, 13, 6, PAL.woodMid);
+              p(5, 18, 4, 4, PAL.ink); p(13, 18, 4, 4, PAL.ink);
+              p(4, 5, 7, 6, PAL.ink); p(5, 6, 5, 4, '#d99b52');
+              p(12, 4, 8, 6, PAL.ink); p(13, 5, 6, 4, '#fde68a');
+              p(16, 11, 6, 5, PAL.ink); p(17, 12, 4, 3, '#b45309');
+              break;
+            // Chaos Bell (8 custom 24x24 pixel icons)
             case 'cb-discordant':
               // 3 staggered golden music notes
               p(3, 12, 5, 5, PAL.ink); p(4, 13, 3, 3, '#fde047'); p(6, 6, 2, 7, PAL.goldMid);
@@ -22401,6 +23239,13 @@
               p(3, 16, 18, 4, PAL.ink); p(4, 17, 16, 2, PAL.goldLit);
               p(12, 7, 2, 4, PAL.ink); p(11, 11, 2, 4, PAL.ink);
               break;
+            case 'cb-dinner-bell':
+              // Triangle iron dinner bell + inward pull arrows
+              p(8, 3, 8, 12, PAL.ink); p(9, 4, 6, 10, PAL.goldLit); p(11, 14, 2, 3, PAL.ink);
+              p(2, 10, 5, 4, PAL.ink); p(3, 11, 3, 2, '#84cc16');
+              p(17, 10, 5, 4, PAL.ink); p(18, 11, 3, 2, '#84cc16');
+              p(5, 18, 14, 3, '#a855f7');
+              break;
             case 'cb-ring-service':
               // Service desk bell + green haste arrow
               p(3, 13, 14, 6, PAL.ink); p(4, 14, 12, 4, PAL.goldMid); p(5, 14, 8, 2, PAL.goldLit);
@@ -22412,11 +23257,24 @@
               p(7, 7, 10, 10, PAL.ink); p(8, 8, 8, 8, PAL.red); p(10, 10, 4, 4, '#fde047');
               p(3, 4, 4, 16, '#fbbf24'); p(17, 4, 4, 16, '#fbbf24');
               break;
+            case 'cb-espresso-chime':
+              // Cafe counter bell beside a steaming espresso mug + crit spark
+              p(2, 14, 10, 6, PAL.ink); p(3, 15, 8, 4, PAL.goldMid); p(6, 12, 2, 2, PAL.white);
+              p(12, 9, 9, 11, PAL.ink); p(13, 10, 7, 9, '#f1f5f9'); p(13, 11, 7, 3, '#5c341e');
+              p(15, 3, 4, 5, '#fde047'); p(14, 4, 6, 3, '#bef264');
+              break;
             case 'cb-carillon':
               // Falling sky bell + impact shock lines
               p(6, 2, 12, 12, PAL.ink); p(7, 3, 10, 10, '#fef08a'); p(8, 4, 4, 8, PAL.white);
               p(4, 12, 16, 4, PAL.ink); p(5, 13, 14, 2, PAL.goldMid);
               p(3, 18, 18, 3, '#f97316');
+              break;
+            case 'cb-cathedral-resonance':
+              // Triple expanding golden belfry shockwaves radiating from central bell
+              p(7, 6, 10, 12, PAL.ink); p(8, 7, 8, 10, PAL.goldLit); p(10, 9, 4, 6, PAL.white);
+              p(3, 4, 3, 16, PAL.ink); p(4, 5, 1, 14, '#fde047');
+              p(18, 4, 3, 16, PAL.ink); p(19, 5, 1, 14, '#fde047');
+              p(1, 7, 2, 10, '#38bdf8'); p(21, 7, 2, 10, '#38bdf8');
               break;
             // Baguette Launcher (5 custom 24x24 pixel icons)
             case 'bl-extra-long':
