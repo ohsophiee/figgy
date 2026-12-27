@@ -1074,7 +1074,13 @@
         royal: ['Time halts at my glorious decree!', 'A monarch requires intermissions.']
       },
       poke: {
-        humble: ['Ow. I am standing in a lean-to.', 'Yes, it is a real twig.'],
+        humble: [
+          'Yes, it is a tactical butter knife.',
+          'Technically, this balcony is a fortress.',
+          'I pay the badger in crumbs. He seems fine.',
+          'Do not question the royal carpentry.',
+          'It is called delegation. The songbirds love it.'
+        ],
         smug: ['Hey, mind the balcony.', 'That poke costs extra once I get a crown.'],
         royal: ['HOW DARE— oh, it is you. Proceed.', 'Polishing the legend, I see.']
       },
