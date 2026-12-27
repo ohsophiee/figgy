@@ -14,6 +14,10 @@
         --ptk-glass-strong: rgba(22, 27, 34, 0.94);
       }
 
+      [hidden] {
+        display: none !important;
+      }
+
       .ptk-group {
         display: flex;
         align-items: center;
@@ -2270,10 +2274,6 @@
       }
 
       @media (max-width: 600px) {
-        .ptk-shop-tabs {
-          flex-wrap: nowrap;
-          overflow-x: auto;
-        }
         .ptk-arsenal-subtabs {
           display: flex;
         }
@@ -4923,6 +4923,11 @@
       }
 
       @media (max-width: 600px) {
+        .ptk-shop-tabs {
+          flex-wrap: nowrap;
+          overflow-x: auto;
+        }
+
         .ptk-wardrobe-grid,
         .ptk-treasury-grid {
           grid-template-columns: minmax(0, 1fr);
@@ -5585,6 +5590,7 @@
         }
 
         function refreshAfterSpriteLoad() {
+          if (typeof _talentIconCache !== 'undefined') _talentIconCache = Object.create(null);
           if (typeof render === 'function') render();
           if (typeof renderShop === 'function' && el && el.shopBackdrop && !el.shopBackdrop.hidden) {
             renderShop(true);
@@ -6647,6 +6653,25 @@
         var selectedTalentId = 'bk-double-spread';
         var selectedKingTalentId = 'bk-double-spread';
         var lastShopRenderKey = '';
+        var uiSyncTimer = 0;
+        var lastBadgeText = null;
+        var shopPointerDown = false;
+        var shopRebuildDeferred = false;
+        var defensesRepairRefs = null;
+        var _talentIconCache = Object.create(null);
+        var _weaponIconCache = Object.create(null);
+        var _trophyIconCache = Object.create(null);
+
+        function cloneIconCanvas(src, className) {
+          var copy = document.createElement('canvas');
+          copy.width = src.width;
+          copy.height = src.height;
+          if (className) copy.className = className;
+          var cctx = copy.getContext('2d');
+          cctx.imageSmoothingEnabled = false;
+          cctx.drawImage(src, 0, 0);
+          return copy;
+        }
 
         var LEGACY_KING_TALENTS_META = PTK_STATIC.LEGACY_KING_TALENTS_META;
         var LEGACY_TOWER_TALENTS_META = PTK_STATIC.LEGACY_TOWER_TALENTS_META;
@@ -6875,6 +6900,19 @@
         }
 
         // Static viewport transform (no zoom or pan)
+        var cachedStageW = 0;
+        var cachedStageH = 0;
+        var stageSizeDirty = true;
+        function measureStageSize() {
+          if (!stageSizeDirty && cachedStageW >= 1 && cachedStageH >= 1) return;
+          var rect = el.canvas.getBoundingClientRect();
+          if (rect.width < 1 || rect.height < 1) {
+            rect = el.stage.getBoundingClientRect();
+          }
+          cachedStageW = Math.max(1, Math.floor(rect.width));
+          cachedStageH = Math.max(1, Math.floor(rect.height));
+          stageSizeDirty = false;
+        }
         var cam = {
           scale: 1,
           offsetX: 0,
@@ -8575,7 +8613,7 @@
             sfxBuyWardrobe();
             spawnParticles(CONFIG.world.kingX, CONFIG.world.kingY - 18, '#f5c94c', plan.qty >= 10 ? 12 : 7, 'spark', 0.65);
             sayTrigger('upgrade', { sticky: isSimPaused() });
-            saveState(); syncUI(); renderShop(true); render(true);
+            saveState(); syncUI(); render(true);
           }
           return true;
         }
@@ -9439,7 +9477,10 @@
         }
         function updateBadge() {
           if (!bridge || typeof bridge.sendBadge !== 'function') return;
-          bridge.sendBadge('W' + state.wave + (state.userPaused ? ' \u00b7 \u23f8' : ''));
+          var nextText = 'W' + state.wave + (state.userPaused ? ' \u00b7 \u23f8' : '');
+          if (nextText === lastBadgeText) return;
+          lastBadgeText = nextText;
+          bridge.sendBadge(nextText);
         }
 
         function addFloatText(x, y, text, color, isCoin) {
@@ -20308,13 +20349,10 @@
         }
 
         function render() {
-          var rect = el.canvas.getBoundingClientRect();
-          if (rect.width < 1 || rect.height < 1) {
-            rect = el.stage.getBoundingClientRect();
-          }
+          measureStageSize();
           var dpr = Math.max(1, Math.min(2, window.devicePixelRatio || 1));
-          var cw = Math.max(1, Math.floor(rect.width));
-          var ch = Math.max(1, Math.floor(rect.height));
+          var cw = cachedStageW;
+          var ch = cachedStageH;
 
           if (el.canvas.width !== Math.floor(cw * dpr) || el.canvas.height !== Math.floor(ch * dpr)) {
             el.canvas.width = Math.floor(cw * dpr);
@@ -22872,7 +22910,10 @@
           } else {
             stepSim(rawDt * state.speed);
           }
-          syncUI();
+          uiSyncTimer += rawDt;
+          if (uiSyncTimer >= 0.10) {
+            syncUI();
+          }
           render(false);
           if (shouldRunLoop()) rafId = window.requestAnimationFrame(tick);
           else stopLoop();
@@ -23173,7 +23214,7 @@
             trophyBits += isTrUnlocked ? '1' : '0';
             if (activeShopTab === 'trophies' && !isTrUnlocked && !trObj.secret) {
               var trVal = getTrophyProgress(trObj);
-              var trBucket = trObj.target >= 1000 ? Math.min(20, Math.floor((trVal / trObj.target) * 20)) : Math.min(trObj.target, trVal);
+              var trBucket = trObj.target > 20 ? Math.min(20, Math.floor((trVal / trObj.target) * 20)) : Math.min(trObj.target, trVal);
               trophyProgKey += trBucket + ',';
             }
           }
@@ -23185,8 +23226,7 @@
             state.equippedKingWeapon, kingWeaponSnap.join(','), kingWeaponBits,
             state.wallLevel, state.wallRank,
             slotSnap.join(','), towerBuildBits, towerUpgBits,
-            activeShopTab === 'defenses' ? rep.missing : 0,
-            activeShopTab === 'defenses' ? rep.cost : 0,
+            activeShopTab === 'defenses' ? (rep.missing > 0 ? 1 : 0) : 0,
             state.nameUnlocked ? 1 : 0, state.kingName || '', nameTagAffBit, state.gameOver ? 1 : 0,
             state.ownedItems.head.length, state.ownedItems.outfit.length,
             state.ownedItems.face.length, state.ownedItems.prop.length,
@@ -23384,6 +23424,8 @@
         }
 
         function makeTalentIcon(talentId) {
+          var cached = _talentIconCache[talentId];
+          if (cached) return cloneIconCanvas(cached);
           var cv = document.createElement('canvas');
           cv.width = 24;
           cv.height = 24;
@@ -23394,7 +23436,8 @@
           var mappedEntry = getTalentSpriteEntry(talentId);
           if (mappedEntry) {
             drawSpriteFitted(tc, mappedEntry, 0, 0, cv.width, cv.height);
-            return cv;
+            _talentIconCache[talentId] = cv;
+            return cloneIconCanvas(cv);
           }
 
           switch (talentId) {
@@ -24355,10 +24398,13 @@
               p(6, 6, 12, 12, PAL.goldMid);
               break;
           }
-          return cv;
+          _talentIconCache[talentId] = cv;
+          return cloneIconCanvas(cv);
         }
 
         function makeKingWeaponIcon(weaponId) {
+          var cached = _weaponIconCache[weaponId];
+          if (cached) return cloneIconCanvas(cached);
           var cv = document.createElement('canvas');
           cv.width = 24;
           cv.height = 24;
@@ -24442,7 +24488,8 @@
               p(6, 6, 12, 12, PAL.goldMid);
               break;
           }
-          return cv;
+          _weaponIconCache[weaponId] = cv;
+          return cloneIconCanvas(cv);
         }
 
         function buildKingTalentTreeElement(onNodeClick, selectedIdForHighlight) {
@@ -25888,16 +25935,49 @@
           el.shopBody.appendChild(wallCard);
 
           var rep = getRepairInfo();
-          el.shopBody.appendChild(makeShopCard(
+          var repCard = makeShopCard(
             'Repair Wall',
             rep.missing > 0 ? 'Heal +' + formatNum(rep.heal) + ' HP (' + formatNum(rep.missing) + ' missing)' : 'Wall is at full HP',
             rep.missing > 0 ? 'Repair ' + formatGold(rep.cost) : 'Full',
             rep.missing <= 0 || state.gold < rep.cost || state.gameOver, rep.missing <= 0,
             rep.missing > 0 ? 'Damaged' : 'Full', rep.missing > 0 ? 'ptk-tag-gold' : 'ptk-tag-equipped', null, repairWall
-          ));
+          );
+          defensesRepairRefs = {
+            card: repCard,
+            sub: repCard.querySelector('.ptk-shop-sub'),
+            btn: repCard.querySelector('.ptk-btn'),
+            tag: repCard.querySelector('.ptk-tag')
+          };
+          el.shopBody.appendChild(repCard);
+        }
+
+        function patchDefensesRepairCard() {
+          if (activeShopTab !== 'defenses' || !defensesRepairRefs) return;
+          var r = defensesRepairRefs;
+          if (!r.card || !r.card.isConnected) { defensesRepairRefs = null; return; }
+          var rep = getRepairInfo();
+          var damaged = rep.missing > 0;
+          var disabled = !damaged || state.gold < rep.cost || state.gameOver;
+          if (r.sub) {
+            r.sub.textContent = damaged
+              ? 'Heal +' + formatNum(rep.heal) + ' HP (' + formatNum(rep.missing) + ' missing)'
+              : 'Wall is at full HP';
+          }
+          if (r.btn) {
+            r.btn.textContent = damaged ? 'Repair ' + formatGold(rep.cost) : 'Full';
+            r.btn.disabled = disabled;
+            r.btn.classList.toggle('ptk-btn-buy', !disabled && damaged);
+          }
+          if (r.tag) {
+            r.tag.textContent = damaged ? 'Damaged' : 'Full';
+            r.tag.className = 'ptk-tag ' + (damaged ? 'ptk-tag-gold' : 'ptk-tag-equipped');
+          }
+          r.card.classList.toggle('is-equipped', !damaged);
+          r.card.classList.toggle('is-affordable', !disabled && damaged);
         }
 
         function syncShopControls() {
+          if (!el.shopBackdrop || el.shopBackdrop.hidden) return;
           if (el.shopQtyBar) {
             el.shopQtyBar.querySelectorAll('[data-buy-qty]').forEach(function (btn) {
               var val = btn.getAttribute('data-buy-qty');
@@ -26309,7 +26389,7 @@
           state.nameUnlocked = true;
           sfxBuyWardrobe();
           say('A Royal Nameplate! Choose my legend wisely.', { sticky: isSimPaused() });
-          saveState(); syncUI(); renderShop(true); render(true);
+          saveState(); syncUI(); render(true);
         }
 
         function submitKingName(rawValue) {
@@ -26328,14 +26408,16 @@
             say('Henceforth I shall be known as ' + nextName + '!', { sticky: isSimPaused() });
             sfxClick();
           }
-          saveState(); syncUI(); renderShop(true); render(true);
+          saveState(); syncUI(); render(true);
         }
 
         function makeTrophyIconCanvas(iconCode, unlocked, isSecretLocked) {
+          var cacheKey = (iconCode || '') + '|' + (unlocked ? '1' : '0') + '|' + (isSecretLocked ? '1' : '0');
+          var cached = _trophyIconCache[cacheKey];
+          if (cached) return cloneIconCanvas(cached, 'ptk-trophy-icon');
           var cv = document.createElement('canvas');
           cv.width = 24;
           cv.height = 24;
-          cv.className = 'ptk-trophy-icon';
           var tc = cv.getContext('2d');
           tc.imageSmoothingEnabled = false;
           var fill = unlocked ? '#f5c94c' : (isSecretLocked ? '#475569' : '#64748b');
@@ -26348,7 +26430,8 @@
             pxRect(tc, 11, 11, 3, 2, hi);
             pxRect(tc, 11, 13, 2, 2, hi);
             pxRect(tc, 11, 17, 2, 2, hi);
-            return cv;
+            _trophyIconCache[cacheKey] = cv;
+            return cloneIconCanvas(cv, 'ptk-trophy-icon');
           }
           // Base pixel cup / medal silhouette with themed accent pixel
           pxRect(tc, 6, 5, 12, 8, PAL.ink);
@@ -26371,7 +26454,8 @@
             };
             pxRect(tc, 10, 8, 4, 3, accentMap[iconCode] || '#fef08a');
           }
-          return cv;
+          _trophyIconCache[cacheKey] = cv;
+          return cloneIconCanvas(cv, 'ptk-trophy-icon');
         }
 
         function renderTrophiesTab() {
@@ -26462,9 +26546,19 @@
           el.shopGold.textContent = formatGold(state.gold);
           syncShopControls();
           var key = getShopRenderKey();
-          if (!force && key === lastShopRenderKey) return;
+          if (!force && key === lastShopRenderKey) {
+            patchDefensesRepairCard();
+            return;
+          }
+          if (!force && shopPointerDown) {
+            shopRebuildDeferred = true;
+            patchDefensesRepairCard();
+            return;
+          }
           if (!force && el.shopBody.contains(document.activeElement) && document.activeElement.tagName === 'INPUT') return;
+          shopRebuildDeferred = false;
           lastShopRenderKey = key;
+          defensesRepairRefs = null;
 
           el.shopDrawer.classList.toggle('is-talents', activeShopTab === 'talents');
           el.shopDrawer.classList.toggle('is-arsenal', activeShopTab === 'arsenal');
@@ -26793,6 +26887,7 @@
         }
 
         function syncUI() {
+          uiSyncTimer = 0;
           el.playBtn.textContent = state.userPaused ? '\u25b6 Play' : '\u23f8 Pause';
           el.playBtn.classList.toggle('is-paused', state.userPaused);
           el.playBtn.disabled = defeatModalOpen;
@@ -26954,7 +27049,6 @@
           sfxClick();
           saveState();
           syncUI();
-          renderShop(true);
         }
 
         function toggleWallAutoBuy() {
@@ -26962,7 +27056,6 @@
           sfxClick();
           saveState();
           syncUI();
-          renderShop(true);
         }
 
         function toggleTowerAutoBuy(slotIdx) {
@@ -26972,7 +27065,6 @@
           sfxClick();
           saveState();
           syncUI();
-          renderShop(true);
         }
 
         function setTowerBranch(slotIdx, branchId) {
@@ -26985,7 +27077,6 @@
           sfxClick();
           saveState();
           syncUI();
-          renderShop(true);
           render(true);
         }
 
@@ -27026,7 +27117,7 @@
             anim.kingAnimTimer = 0.45;
             anim.kingAnimType = spec.animStyle;
             selectedKingWeapon = weaponId;
-            saveState(); syncUI(); renderShop(true); render(true);
+            saveState(); syncUI(); render(true);
           }
         }
         function equipKingWeapon(weaponId) {
@@ -27041,7 +27132,7 @@
           anim.kingAnimType = KING_WEAPON_BY_ID[weaponId].animStyle;
           anim.bounce = 0.9;
           sfxClick();
-          saveState(); syncUI(); renderShop(true); render(true);
+          saveState(); syncUI(); render(true);
         }
         function upgradeWall(opts) {
           var o = opts || {};
@@ -27070,7 +27161,7 @@
             sfxClick();
             spawnParticles(CONFIG.world.wallX + 33, CONFIG.world.groundY - 28, '#f5c94c', plan.qty >= 10 ? 12 : 7, 'spark', 0.65);
             sayTrigger('upgrade', { sticky: isSimPaused() });
-            saveState(); syncUI(); renderShop(true); render(true);
+            saveState(); syncUI(); render(true);
           }
         }
         function repairWall() {
@@ -27148,7 +27239,7 @@
             sfxClick();
             spawnParticles(slot.x, slot.y - 14, '#f5c94c', plan.qty >= 10 ? 12 : 8, 'spark', 0.7);
             sayTrigger('upgrade', { sticky: isSimPaused() });
-            saveState(); syncUI(); renderShop(true); render(true);
+            saveState(); syncUI(); render(true);
           }
         }
         function setTowerTargetMode(slotIdx, mode) {
@@ -27934,7 +28025,6 @@
           checkTrophies();
           saveState();
           syncUI();
-          renderShop(true);
           render(true);
           setDevStatus('Prestige set to P' + nextP + ' (' + cInfo.title + ').');
         }
@@ -27946,7 +28036,6 @@
           resetPrestigeFx();
           saveState();
           syncUI();
-          renderShop(true);
           render(true);
           setDevStatus('Prestige reset to P0.');
         }
@@ -28161,10 +28250,27 @@
         }, 1000);
         document.addEventListener('visibilitychange', function () { if (document.hidden) saveState(); syncUI(); syncLoop(); });
         window.addEventListener('beforeunload', saveState);
-        if (typeof window.ResizeObserver === 'function') {
-          new window.ResizeObserver(function () { render(); }).observe(el.stage);
+        if (el.shopBody) {
+          el.shopBody.addEventListener('pointerdown', function () { shopPointerDown = true; });
         }
-        window.addEventListener('resize', function () { render(); });
+        function releaseShopPointer() {
+          if (!shopPointerDown) return;
+          shopPointerDown = false;
+          if (shopRebuildDeferred) {
+            window.setTimeout(function () {
+              if (!shopPointerDown && shopRebuildDeferred) {
+                shopRebuildDeferred = false;
+                renderShop(false);
+              }
+            }, 0);
+          }
+        }
+        window.addEventListener('pointerup', releaseShopPointer);
+        window.addEventListener('pointercancel', releaseShopPointer);
+        if (typeof window.ResizeObserver === 'function') {
+          new window.ResizeObserver(function () { stageSizeDirty = true; render(); }).observe(el.stage);
+        }
+        window.addEventListener('resize', function () { stageSizeDirty = true; render(); });
 
         bridge = window.FiggyBridge.init({
           id: CONFIG.moduleId,
