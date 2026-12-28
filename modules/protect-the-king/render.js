@@ -4409,8 +4409,8 @@ function drawEnemyExtras(c, type, ex, ey, drawW, drawH, mob, timeNow, hasPngSpri
     pxRect(c, ex - 1, ey + (propPh === 0 ? 4 : 5), 1, propPh === 0 ? 5 : 3, '#f8fafc');
     if (propPh === 0) pxRect(c, ex + drawW - 1, ey + 6, 2, 1, '#e2e8f0');
   }
-  // Hawk-Rider Squirrel: animated flapping hawk wings while mounted
-  if (type === 'hawk-rider' && (!mob || !mob.poppedMount)) {
+  // Hawk-Rider Squirrel: animated flapping hawk wings while mounted (procedural fallback only; PNG has baked-in wings)
+  if (type === 'hawk-rider' && !hasPngSprite && (!mob || !mob.poppedMount)) {
     var flapUp = Math.floor(t * 10) % 2 === 0;
     if (flapUp) {
       pxRect(c, ex + 8, ey + 2, 5, 2, PAL.ink);
@@ -4420,15 +4420,17 @@ function drawEnemyExtras(c, type, ex, ey, drawW, drawH, mob, timeNow, hasPngSpri
       pxRect(c, ex + 8, ey + 11, 4, 1, '#4d2b16');
     }
   }
-  // Pogo-Stick Squirrel: animated bouncing spring highlight
-  if (type === 'pogo-squirrel') {
+  // Pogo-Stick Squirrel: animated bouncing spring highlight (procedural fallback only)
+  if (type === 'pogo-squirrel' && !hasPngSprite) {
     var pgPh = Math.floor(t * 12) % 2;
     pxRect(c, ex + 5, ey + drawH - 6 + pgPh, 2, 1, '#fde047');
   }
-  // Wiz-Nut the Intern: twinkling arcane crystal & shimmer cast aura
+  // Wiz-Nut the Intern: twinkling arcane crystal (fallback only) & shimmer cast aura
   if (type === 'wizard-squirrel') {
-    var wzPh = Math.floor(t * 10) % 2;
-    pxRect(c, ex + 1, ey + 7 - wzPh, 1, 1, wzPh === 0 ? '#fde047' : '#e879f9');
+    if (!hasPngSprite) {
+      var wzPh = Math.floor(t * 10) % 2;
+      pxRect(c, ex + 1, ey + 7 - wzPh, 1, 1, wzPh === 0 ? '#fde047' : '#e879f9');
+    }
     if (mob && mob.wizardShieldPulseFx > 0) {
       var wProg = 1 - (mob.wizardShieldPulseFx / 0.7);
       var wRad = Math.round(6 + wProg * 12);
@@ -4439,18 +4441,20 @@ function drawEnemyExtras(c, type, ex, ey, drawW, drawH, mob, timeNow, hasPngSpri
       pxRect(c, wcx, wcy - wRad, 2, 2, '#fde047');
     }
   }
-  // Shadow-Tail Ninja: spinning pixel shuriken glint + crimson headband flutter
-  if (type === 'ninja-squirrel') {
+  // Shadow-Tail Ninja: spinning pixel shuriken glint + crimson headband flutter (procedural fallback only)
+  if (type === 'ninja-squirrel' && !hasPngSprite) {
     var njPh = Math.floor(t * 18) % 2;
     pxRect(c, ex - 1, ey + 4 + njPh, 2, 1, njPh === 0 ? '#f8fafc' : '#cbd5e1');
     pxRect(c, ex + 10, ey + 2 + njPh, 2, 1, '#ef4444');
   }
-  // DJ Boombox Squirrel: pulsing neon cyan/pink equalizer soundbars + beat wave ring
+  // DJ Boombox Squirrel: pulsing neon cyan/pink equalizer soundbars (fallback only) + beat wave ring
   if (type === 'dj-squirrel') {
-    var eq1 = 1 + (Math.floor(t * 14) % 3);
-    var eq2 = 1 + (Math.floor(t * 14 + 1) % 3);
-    pxRect(c, ex + 2, ey + 6 - eq1, 2, eq1, '#38bdf8');
-    pxRect(c, ex + 5, ey + 6 - eq2, 2, eq2, '#f472b6');
+    if (!hasPngSprite) {
+      var eq1 = 1 + (Math.floor(t * 14) % 3);
+      var eq2 = 1 + (Math.floor(t * 14 + 1) % 3);
+      pxRect(c, ex + 2, ey + 6 - eq1, 2, eq1, '#38bdf8');
+      pxRect(c, ex + 5, ey + 6 - eq2, 2, eq2, '#f472b6');
+    }
     if (mob && mob.djPulseFx > 0) {
       var djProg = 1 - (mob.djPulseFx / 0.75);
       var djR = Math.round(7 + djProg * 15);
@@ -4488,8 +4492,8 @@ function drawEnemyExtras(c, type, ex, ey, drawW, drawH, mob, timeNow, hasPngSpri
     pxRect(c, ex + 20, ey + 5 + bnPh, 3, 1, '#f8fafc');
     pxRect(c, ex + 22, ey + 6 - bnPh, 2, 1, '#e2e8f0');
   }
-  // Roomba-Riding Overlord Squirrel: spinning blue LED indicator along Roomba rim
-  if (type === 'roomba-bear') {
+  // Roomba-Riding Overlord Squirrel: spinning blue LED indicator along Roomba rim (procedural fallback only)
+  if (type === 'roomba-bear' && !hasPngSprite) {
     var ledX = ex + 4 + (Math.floor(t * 14) % Math.max(1, drawW - 8));
     pxRect(c, ledX, ey + drawH - 5, 2, 1, '#7dd3fc');
   }
@@ -4592,8 +4596,11 @@ function drawEnemies(c) {
     var frozenOrStunned = mob.freezeTimer > 0 || mob.stunTimer > 0;
     var useAnimSheet = moving && !frozenOrStunned;
 
-    var idleEntry = isBurrowed ? null : getLoadedSpriteEntry('enemyIdle', mob.type);
-    var animEntry = isBurrowed ? null : getLoadedSpriteEntry('enemyAnim', mob.type);
+    var spriteKey = (mob.type === 'hawk-rider' && mob.poppedMount)
+      ? 'footman'
+      : ((mob.type === 'paratrooper-squirrel' && mob.landed) ? 'footman' : mob.type);
+    var idleEntry = isBurrowed ? null : getLoadedSpriteEntry('enemyIdle', spriteKey);
+    var animEntry = isBurrowed ? null : getLoadedSpriteEntry('enemyAnim', spriteKey);
     var chosenImg = null;
     var srcX = 0;
     var drawW = fallbackRows[0].length;
@@ -4802,7 +4809,7 @@ function drawEnemies(c) {
     var bw = isBoss ? 34 : (isBrute ? 20 : Math.max(12, drawW + 2));
     var bh = isBoss ? 5 : (isBrute ? 4 : 3);
     var bx = Math.round(wxToPx(mob.x) - bw / 2) + paraSwayPx;
-    var by = ey - (isBoss ? 7 : 5);
+    var by = Math.max(2, ey - (isBoss ? 7 : 5));
     var pct = Math.max(0, mob.hp / Math.max(1, mob.maxHp));
     pxRect(c, bx, by, bw, bh, PAL.ink);
     if (isBoss) {

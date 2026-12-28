@@ -3227,7 +3227,15 @@
     'airplane-squirrel': 'biplane_squirrel.png',
     'scooter-squad': 'scooter_squad.png',
     'baron-nutcracker': 'baron_nutcracker.png',
-    squirrelzilla: 'squirrelzilla.png'
+    squirrelzilla: 'squirrelzilla.png',
+    'hoa-president': 'hoa_president.png',
+    'roomba-bear': 'roomba_bear.png',
+    'hawk-rider': 'hawk_rider.png',
+    'pogo-squirrel': 'pogo_squirrel.png',
+    'wizard-squirrel': 'wizard_squirrel.png',
+    'ninja-squirrel': 'ninja_squirrel.png',
+    'paratrooper-squirrel': 'paratrooper_squirrel.png',
+    'dj-squirrel': 'dj_squirrel.png'
   };
   var ENEMY_ANIM_FRAMES = 4;
   var SONGBIRD_SPRITE_META = {
