@@ -5720,42 +5720,125 @@ function drawTowerTalentProps(c, slot, tower, sx, sy, slotIdx) {
 }
 
 // Layered native-grid pixel blizzard gust for Seal Sentry Path B (Blizzard Totem / Beanie Blizzard).
+// Anchors smoothly over the active/chilled enemy cluster on the 3/4 dirt road and fades out when idle.
 // Drawn on the ground-zone layer so enemies, HP bars, splashes, and projectiles stay crisp on top.
+var blizzardVisState = [];
+
 function drawBlizzardAura(c, slot, tower, slotIdx) {
   var spec = getTowerLevelSpec(tower);
   if (!spec || !spec.chillAuraRadius) return;
 
   var bufW = c.canvas ? c.canvas.width : BUF_W;
-  var aMin = Math.max(2, Math.min(bufW - 3, wxToPx(slot.x - spec.chillAuraRadius)));
-  var aMax = Math.max(2, Math.min(bufW - 3, wxToPx(slot.x + spec.chillAuraRadius)));
+  var maxRightPx = Math.min(bufW - 3, wxToPx(getActiveRightWorldX()) + 4);
+  if (maxRightPx < 10) return;
+
+  var auraRadius = spec.chillAuraRadius;
+  var auraRadiusPx = Math.max(12, Math.round(auraRadius * WORLD_TO_PX));
+  var paused = isSimPaused() || document.hidden;
+  var silenced = (tower.silenceTimer || 0) > 0;
+
+  var vs = blizzardVisState[slotIdx];
+  if (!vs) {
+    vs = {
+      phase: slotIdx * 1.37,
+      lastT: anim.time,
+      x: slot.x,
+      halfPx: Math.min(auraRadiusPx, 36),
+      alpha: 0
+    };
+    blizzardVisState[slotIdx] = vs;
+  }
+
+  var dT = anim.time - vs.lastT;
+  vs.lastT = anim.time;
+  if (dT < 0) dT = 0;
+  if (dT > 0.25) dT = 0.25;
+
+  // Locate living enemies inside this seal's chill aura radius (visual-only; combat math untouched)
+  var sumX = 0;
+  var count = 0;
+  var chilledSumX = 0;
+  var chilledCount = 0;
+  var minEnX = Infinity;
+  var maxEnX = -Infinity;
+  var minChilledX = Infinity;
+  var maxChilledX = -Infinity;
+
+  for (var ei = 0; ei < state.enemies.length; ei++) {
+    var en = state.enemies[ei];
+    if (!en || en.hp <= 0) continue;
+    if (Math.abs(en.x - slot.x) <= auraRadius) {
+      sumX += en.x;
+      count++;
+      if (en.x < minEnX) minEnX = en.x;
+      if (en.x > maxEnX) maxEnX = en.x;
+      if ((en.chillTimer || 0) > 0 || (en.freezeTimer || 0) > 0) {
+        chilledSumX += en.x;
+        chilledCount++;
+        if (en.x < minChilledX) minChilledX = en.x;
+        if (en.x > maxChilledX) maxChilledX = en.x;
+      }
+    }
+  }
+
+  var hasTarget = count > 0;
+  var targetWorldX = vs.x;
+  var targetHalfPx = vs.halfPx;
+  if (hasTarget) {
+    if (chilledCount > 0) {
+      targetWorldX = chilledSumX / chilledCount;
+      var cSpreadPx = Math.round((maxChilledX - minChilledX) * 0.5 * WORLD_TO_PX);
+      targetHalfPx = Math.max(24, Math.min(Math.min(auraRadiusPx, 58), cSpreadPx + 20));
+    } else {
+      targetWorldX = sumX / count;
+      var eSpreadPx = Math.round((maxEnX - minEnX) * 0.5 * WORLD_TO_PX);
+      targetHalfPx = Math.max(24, Math.min(Math.min(auraRadiusPx, 58), eSpreadPx + 20));
+    }
+  }
+
+  if (!paused && !silenced) {
+    if (dT > 0) vs.phase += dT;
+    var alphaGoal = hasTarget ? 1 : 0;
+    var alphaRate = hasTarget ? 8.0 : 4.5;
+    vs.alpha += (alphaGoal - vs.alpha) * (1 - Math.exp(-dT * alphaRate));
+    if (Math.abs(vs.alpha - alphaGoal) < 0.01) vs.alpha = alphaGoal;
+
+    if (hasTarget) {
+      if (vs.alpha <= 0.12) {
+        // Snap onto the enemy cluster when waking from idle instead of sliding from a stale spot
+        vs.x = targetWorldX;
+        vs.halfPx = targetHalfPx;
+      } else {
+        var moveLerp = 1 - Math.exp(-dT * 7.5);
+        vs.x += (targetWorldX - vs.x) * moveLerp;
+        vs.halfPx += (targetHalfPx - vs.halfPx) * moveLerp;
+      }
+    }
+  }
+
+  var visAlpha = vs.alpha;
+  if (visAlpha <= 0.02) return;
+
+  var t = vs.phase;
+  var cx = wxToPx(vs.x);
+  var half = Math.round(vs.halfPx);
+  var aMin = Math.max(2, Math.min(maxRightPx - 8, cx - half));
+  var aMax = Math.max(aMin, Math.min(maxRightPx, cx + half));
   var span = aMax - aMin;
   if (span < 8) return;
-
-  var paused = isSimPaused();
-  var silenced = (tower.silenceTimer || 0) > 0;
-  if (typeof tower._blizPhase !== 'number') {
-    tower._blizPhase = slotIdx * 1.37;
-    tower._blizLastT = anim.time;
-  }
-  if (!paused && !silenced) {
-    var dT = anim.time - (tower._blizLastT || 0);
-    if (dT > 0) tower._blizPhase += Math.min(0.25, dT);
-  }
-  tower._blizLastT = anim.time;
-  var t = tower._blizPhase;
 
   var minY = ROAD_TOP_Y + 2;
   var maxY = ROAD_BOT_Y - 3;
 
   c.save();
 
-  // 1) Subtle grounded frost mist hugging the road interior
-  c.globalAlpha = 0.08;
+  // 1) Subtle grounded frost mist hugging the road interior over the enemy cluster
+  c.globalAlpha = 0.08 * visAlpha;
   pxRect(c, aMin + 2, ROAD_TOP_Y + 3, Math.max(1, span - 4), ROAD_BOT_Y - ROAD_TOP_Y - 6, '#5b9ef0');
-  c.globalAlpha = 0.07;
+  c.globalAlpha = 0.07 * visAlpha;
   pxRect(c, aMin + 7, ROAD_TOP_Y + 5, Math.max(1, span - 14), ROAD_BOT_Y - ROAD_TOP_Y - 10, '#67e8f9');
 
-  // 2) Flowing stepped pixel wind ribbons with curling swirl eddies
+  // 2) Flowing stepped pixel wind ribbons with curling swirl eddies across the 3/4 dirt road
   var ribbons = [
     { baseY: ROAD_TOP_Y + 5, amp: 1.8, freq: 0.14, speed: 0.42, len: 22, main: '#38bdf8', hi: '#d8f1ff', alpha: 0.62, seed: 0.0, curlDir: -1 },
     { baseY: BUF_GY,         amp: 2.2, freq: 0.11, speed: 0.56, len: 28, main: '#67e8f9', hi: '#eef7ff', alpha: 0.72, seed: 2.1, curlDir: -1 },
@@ -5771,7 +5854,7 @@ function drawBlizzardAura(c, slot, tower, slotIdx) {
     var drawEnd = Math.min(aMax, headX);
     if (drawEnd <= drawStart) continue;
 
-    // Gentle fade near aura left/right edges so gusts emerge & dissolve organically
+    // Gentle fade near gust left/right edges so ribbons emerge & dissolve organically
     var edgeFade = 1;
     var center = (drawStart + drawEnd) * 0.5;
     if (center - aMin < 10) edgeFade = Math.max(0.25, (center - aMin) / 10);
@@ -5785,27 +5868,27 @@ function drawBlizzardAura(c, slot, tower, slotIdx) {
       if (wy > maxY) wy = maxY;
       var u = (rx - tailX) / Math.max(1, rb.len);
       var isCore = (u > 0.35 && u < 0.78);
-      c.globalAlpha = rb.alpha * edgeFade * (isCore ? 1 : 0.72);
+      c.globalAlpha = rb.alpha * edgeFade * visAlpha * (isCore ? 1 : 0.72);
       pxRect(c, rx, wy, segW, 1, rb.main);
       if (isCore && (rx % 4 === 0 || (ri === 1 && segW === 2))) {
-        c.globalAlpha = Math.min(0.95, rb.alpha * 1.15 * edgeFade);
+        c.globalAlpha = Math.min(0.95, rb.alpha * 1.15 * edgeFade) * visAlpha;
         pxRect(c, rx, wy, 1, 1, rb.hi);
       }
       prevY = wy;
     }
 
-    // Curling swirl tip / eddy at the leading end when inside aura bounds
+    // Curling swirl tip / eddy at the leading end when inside gust bounds
     if (headX >= aMin + 3 && headX <= aMax - 2) {
       var cd = rb.curlDir;
       var cy1 = Math.max(minY, Math.min(maxY, prevY + cd));
       var cy2 = Math.max(minY, Math.min(maxY, prevY + cd * 2));
       var cy3 = Math.max(minY, Math.min(maxY, prevY + cd * 3));
-      c.globalAlpha = rb.alpha * 0.9 * edgeFade;
+      c.globalAlpha = rb.alpha * 0.9 * edgeFade * visAlpha;
       pxRect(c, headX, cy1, 1, 1, rb.main);
       pxRect(c, headX - 1, cy2, 2, 1, rb.hi);
       pxRect(c, headX - 2, cy1, 1, 1, rb.main);
       if (ri === 1) {
-        c.globalAlpha = rb.alpha * 0.65 * edgeFade;
+        c.globalAlpha = rb.alpha * 0.65 * edgeFade * visAlpha;
         pxRect(c, headX - 3, cy3, 2, 1, '#5b9ef0');
       }
     }
@@ -5814,14 +5897,14 @@ function drawBlizzardAura(c, slot, tower, slotIdx) {
     if (ri === 1 && tailX >= aMin + 2 && tailX <= aMax - 3) {
       var ty0 = Math.round(rb.baseY + Math.sin(tailX * rb.freq - t * 3.8 + rb.seed) * rb.amp);
       ty0 = Math.max(minY, Math.min(maxY, ty0));
-      c.globalAlpha = rb.alpha * 0.55 * edgeFade;
+      c.globalAlpha = rb.alpha * 0.55 * edgeFade * visAlpha;
       pxRect(c, tailX - 1, Math.max(minY, Math.min(maxY, ty0 + 1)), 1, 1, '#5b9ef0');
       pxRect(c, tailX - 2, Math.max(minY, Math.min(maxY, ty0 + 2)), 2, 1, '#38bdf8');
     }
   }
 
   // 3) Staggered drifting pixel snowflakes (3×3 cross) & twinkling frost motes (1×1 / 2×1)
-  var flakeCount = spec.chillAuraRadius > 80 ? 12 : 9;
+  var flakeCount = auraRadius > 80 ? 12 : 9;
   var roadH = Math.max(6, (ROAD_BOT_Y - 2) - (ROAD_TOP_Y + 2));
   for (var fi = 0; fi < flakeCount; fi++) {
     var seedA = ((fi * 73 + slotIdx * 31) % 97) / 97;
@@ -5835,9 +5918,8 @@ function drawBlizzardAura(c, slot, tower, slotIdx) {
     if (fy > maxY) fy = maxY;
 
     var pulse = 0.45 + 0.45 * Math.sin(t * 4.2 + fi * 2.3 + slotIdx * 0.9);
-    // Fade slightly near edges of the chill zone
     var fEdge = Math.min(1, Math.min(fx - aMin, aMax - fx) / 7);
-    c.globalAlpha = Math.max(0.18, pulse * Math.max(0.25, fEdge));
+    c.globalAlpha = Math.max(0.18, pulse * Math.max(0.25, fEdge)) * visAlpha;
 
     if (fi % 3 === 0) {
       // Crisp 3×3 pixel snowflake cross
@@ -5846,7 +5928,7 @@ function drawBlizzardAura(c, slot, tower, slotIdx) {
       pxRect(c, fx, fy - 1, 1, 3, armCol);
       pxRect(c, fx, fy, 1, 1, '#eef7ff');
     } else if (fi % 2 === 0) {
-      // 2×1 / 1×2 frost streak mote
+      // 2×1 frost streak mote
       pxRect(c, fx, fy, 2, 1, '#67e8f9');
     } else {
       // 1×1 twinkling frost speck

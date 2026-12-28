@@ -1,6 +1,6 @@
 # CONTEXT.md — Honk & Hold (folder: `modules/protect-the-king/`)
 
-**Current Bug / Next Task:** Normalized and wired 3 new 4-frame enemy sprite strips (`acorn_panzer_squirrel.png` `19×20`/`76×20` for `raccoon-tank`, `goose_suit_squirrel.png` `18×16`/`72×16` for `traitor-goose`, and `biplane_squirrel.png` `22×19`/`88×19` for `airplane-squirrel`) into `assets/enemies/animations/` & `idle/` and `ENEMY_SPRITE_SOURCES`, preserving `ENEMY_SPRITES` fallbacks, flush grounding, frame-0 Bestiary portraits, and clean `source-atop` silhouette tinting.
+**Current Bug / Next Task:** Fixed Seal Sentry (`frost`) Path B (`Blizzard Totem` / `Beanie Blizzard`) wind-ribbon & snowflake blizzard positioning in `render.js` (`drawBlizzardAura()`) to anchor smoothly over the active/chilled enemy cluster on the 3/4 dirt road and fade out when idle instead of locking onto the seal slot.
 
 ## Snapshot (Where Things Stand)
 - **Module Path:** `modules/protect-the-king/index.html` (vanilla HTML/CSS/JS, zero build step). Split cleanly into static sibling files loaded in strict order:
