@@ -4469,8 +4469,8 @@ function drawEnemyExtras(c, type, ex, ey, drawW, drawH, mob, timeNow, hasPngSpri
     pxRect(c, rx1, ey, 4, 1, '#e2e8f0');
     pxRect(c, rx2, ey, 4, 1, '#e2e8f0');
   }
-  // SQUIRRELZILLA: pulsing dorsal spine plasma glow + fiery snout spark
-  if (type === 'squirrelzilla') {
+  // SQUIRRELZILLA: pulsing dorsal spine plasma glow + fiery snout spark (procedural fallback only)
+  if (type === 'squirrelzilla' && !hasPngSprite) {
     var gzPh = Math.floor(t * 8) % 3;
     var spineCol = gzPh === 0 ? '#7dd3fc' : (gzPh === 1 ? '#4ade80' : '#fde047');
     pxRect(c, ex + 21, ey + 3, 2, 2, spineCol);
@@ -4481,8 +4481,8 @@ function drawEnemyExtras(c, type, ex, ey, drawW, drawH, mob, timeNow, hasPngSpri
       pxRect(c, ex + 2, ey + 7, 1, 1, '#fde047');
     }
   }
-  // Baron Von Nutcracker: spinning triplane nose propeller + fluttering white silk scarf
-  if (type === 'baron-nutcracker') {
+  // Baron Von Nutcracker: spinning triplane nose propeller + fluttering white silk scarf (procedural fallback only)
+  if (type === 'baron-nutcracker' && !hasPngSprite) {
     var bnPh = Math.floor(t * 26) % 2;
     pxRect(c, ex, ey + (bnPh === 0 ? 8 : 9), 1, bnPh === 0 ? 7 : 5, '#f8fafc');
     pxRect(c, ex + 20, ey + 5 + bnPh, 3, 1, '#f8fafc');
@@ -4493,8 +4493,8 @@ function drawEnemyExtras(c, type, ex, ey, drawW, drawH, mob, timeNow, hasPngSpri
     var ledX = ex + 4 + (Math.floor(t * 14) % Math.max(1, drawW - 8));
     pxRect(c, ledX, ey + drawH - 5, 2, 1, '#7dd3fc');
   }
-  // Nana Edna's Scooter Gang: flashing safety flag atop rear antenna + hubcap glints
-  if (type === 'scooter-squad') {
+  // Nana Edna's Scooter Gang: flashing safety flag atop rear antenna + hubcap glints (procedural fallback only)
+  if (type === 'scooter-squad' && !hasPngSprite) {
     var scPh = Math.floor(t * 10) % 2;
     pxRect(c, ex + 25, ey + 2, 3, 2, scPh === 0 ? '#ef4444' : '#fde047');
     pxRect(c, ex + 28, ey + 2 + scPh, 2, 1, scPh === 0 ? '#fde047' : '#ef4444');

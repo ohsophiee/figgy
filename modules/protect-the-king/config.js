@@ -3224,7 +3224,10 @@
     sapper: 'pine_cone_sapper.png',
     'raccoon-tank': 'acorn_panzer_squirrel.png',
     'traitor-goose': 'goose_suit_squirrel.png',
-    'airplane-squirrel': 'biplane_squirrel.png'
+    'airplane-squirrel': 'biplane_squirrel.png',
+    'scooter-squad': 'scooter_squad.png',
+    'baron-nutcracker': 'baron_nutcracker.png',
+    squirrelzilla: 'squirrelzilla.png'
   };
   var ENEMY_ANIM_FRAMES = 4;
   var SONGBIRD_SPRITE_META = {

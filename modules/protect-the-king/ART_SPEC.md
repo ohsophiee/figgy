@@ -36,7 +36,7 @@ assets/
                           #   Col 2 (wallLevel 2): Mortared gray stone keep with slanted arched gate (crop 4,7 104×117)
                           #   Col 3 (wallLevel 3 & 4): Ornate gold-trimmed stone keep with blue banners, braziers & portcullis (crop 3,5 106×119; wallLevel 4 adds subtle stepped gold/brazier shimmer pixels)
   enemies/
-    idle/                 # 13 left-facing native-size transparent PNGs (wired in drawEnemies(), drawBossIntro() & Bestiary portraits)
+    idle/                 # 16 left-facing native-size transparent PNGs (wired in drawEnemies(), drawBossIntro() & Bestiary portraits)
       squirrel.png              # 14×11 — footman (Squirrel)
       zippy_squirrel.png        # 11×8  — runner (Zippy Squirrel)
       springy_squirrel.png      # 13×10 — hopper (Springy Squirrel)
@@ -50,7 +50,10 @@ assets/
       acorn_panzer_squirrel.png # 19×20 — raccoon-tank (Acorn Panzer Squirrel; flush grounded)
       goose_suit_squirrel.png   # 18×16 — traitor-goose (Goose-Suit Squirrel; flush grounded)
       biplane_squirrel.png      # 22×19 — airplane-squirrel (Biplane Squirrel; flying pitch/bob)
-    animations/           # 13 matching 4-frame horizontal strips (4× frame width, left-to-right, transparent RGBA, baked-in 1px #14161f outlines)
+      scooter_squad.png         # 34×26 — scooter-squad (Nana Edna's Scooter Gang; flush grounded)
+      baron_nutcracker.png      # 40×28 — baron-nutcracker (Baron Von Nutcracker; flying)
+      squirrelzilla.png         # 44×42 — squirrelzilla (SQUIRRELZILLA; flush grounded)
+    animations/           # 16 matching 4-frame horizontal strips (4× frame width, left-to-right, transparent RGBA, baked-in 1px #14161f outlines)
       squirrel.png              # 56×11 strip
       zippy_squirrel.png        # 44×8  strip
       springy_squirrel.png      # 52×10 strip
@@ -64,6 +67,9 @@ assets/
       acorn_panzer_squirrel.png # 76×20 strip
       goose_suit_squirrel.png   # 72×16 strip
       biplane_squirrel.png      # 88×19 strip
+      scooter_squad.png         # 136×26 strip
+      baron_nutcracker.png      # 160×28 strip
+      squirrelzilla.png         # 176×42 strip
   king/
     base.png              # 24×28 — right-facing, uncrowned base The King (wired)
   towers/                 # All 6 woodland ally tower folders × 4 levels (all 6 wired)
@@ -176,11 +182,11 @@ assets/
     - **7 New Regular / Elite Squirrels:** `airplane-squirrel` (`20×13`, stubby red biplane with goggled russet pilot), `hawk-rider` (`22×16`, red-caped squirrel atop brown hawk; swaps to `14×11` `hawk-rider-ground` when dismounted), `pogo-squirrel` (`15×17`, bouncing squirrel on springy silver/yellow pogo stick), `wizard-squirrel` (`16×16`, starry royal-blue wizard hat & purple crystal staff throwing `6×6` glowing purple `hex-acorn` projectiles), `ninja-squirrel` (`15×12`, dark-hooded stealth squirrel with crimson headband & silver shuriken), `paratrooper-squirrel` (`16×20`, swaying striped red/white parachute over olive-helmeted squirrel; swaps to `14×11` `paratrooper-ground` on landing), `dj-squirrel` (`19×14`, shaded squirrel hauling a retro twin-speaker boombox).
     - **3 New Rotating Milestone Bosses:** `squirrelzilla` (`34×30`, towering green kaiju squirrel clutching a toy tree with glowing dorsal spines & `8×7` fiery `ember` Acorn Breath projectiles), `baron-nutcracker` (`32×22`, gigantic crimson triplane with mustachioed ace squirrel leaving white pixel contrails), `scooter-squad` (`32×23`, bespectacled grandma squirrel on a golden mobility scooter with acorn basket, backup grand-squirrels & flashing safety flag).
     - **Animated `drawEnemyExtras()` & Status Overlays:** `airplane-squirrel` & `baron-nutcracker` spinning white nose propellers (plus Baron's fluttering white scarf), `hawk-rider` flapping brown wings while mounted, `pogo-squirrel` spring highlight, `wizard-squirrel` twinkling wand crystal + expanding purple shimmer ring (`wizardShieldPulseFx`) & glowing purple shimmer-shield edge pixels on buffed foes, `ninja-squirrel` spinning shuriken glint & headband flutter, `dj-squirrel` pulsing neon cyan/pink boombox equalizer bars + expanding beat wave (`djPulseFx`) & cyan/pink hype pips on buffed allies, `squirrelzilla` cycling cyan/lime/gold dorsal spines & snout ember spark, `scooter-squad` alternating red/gold antenna safety flag & spinning hubcap glints, `roomba-bear` sweeping cyan Roomba rim LED, `drone` spinning rotors, `bard` golden music ring, and `biblically-accurate-squirrel` orbiting googly eyes.
-- **Enemy Sprites (PNG Sheets + `ENEMY_SPRITES` Fallback — Left-Facing Squirrel Army, 13 PNG-wired types, baked-in 1px `#14161f` outlines):**
-  - Preloaded via `ENEMY_SPRITE_SOURCES` from `./assets/enemies/idle/<file>` (single native-size frame 0, also used for Bestiary / Wanted Poster portraits) and `./assets/enemies/animations/<file>` (4-frame horizontal strip, left-to-right, exact native cell height & `4×` frame width; hard-alpha transparent RGBA; zero bottom margin on grounded units).
-  - Includes the 10 core squirrels plus 3 W12+ squirrels: `raccoon-tank` (**Acorn Panzer Squirrel**, `19×20` / `76×20`, flush grounded), `traitor-goose` (**Goose-Suit Squirrel**, `18×16` / `72×16`, flush grounded), and `airplane-squirrel` (**Biplane Squirrel**, `22×19` / `88×19`, flying height `wyToPx(mob.y)` with ground shadow on `BUF_GY`; skips procedural nose propeller in `drawEnemyExtras()` when PNG is loaded).
+- **Enemy Sprites (PNG Sheets + `ENEMY_SPRITES` Fallback — Left-Facing Squirrel Army, 16 PNG-wired types, baked-in 1px `#14161f` outlines):**
+  - Preloaded via `ENEMY_SPRITE_SOURCES` from `./assets/enemies/idle/<file>` (single native-size frame 0, also used for per-boss `drawBossIntro()` VS. portraits and Bestiary / Wanted Poster portraits) and `./assets/enemies/animations/<file>` (4-frame horizontal strip, left-to-right, exact native cell height & `4×` frame width; hard-alpha transparent RGBA; zero bottom margin on grounded units; zero runtime `±1px` outline helper).
+  - Includes the 10 core squirrels, 3 W12+ squirrels (`raccoon-tank` `19×20`/`76×20`, `traitor-goose` `18×16`/`72×16`, `airplane-squirrel` `22×19`/`88×19`), and 3 newly wired bosses: `scooter-squad` (**Nana Edna's Scooter Gang**, `34×26` / `136×26`, flush grounded), `baron-nutcracker` (**Baron Von Nutcracker**, `40×28` / `160×28`, flying height `wyToPx(mob.y)` with ground shadow on `BUF_GY`), and `squirrelzilla` (**SQUIRRELZILLA**, `44×42` / `176×42`, flush grounded). Procedural extras in `drawEnemyExtras()` for all 3 bosses (and `airplane-squirrel`) are gated on `!hasPngSprite`.
   - `drawEnemies()` renders the active strip frame (driven by `mob.bobPhase`) when moving and not frozen/stunned, `idle/` when stopped/frozen/stunned, `BURROW_MOUND_SPRITE` while `mob.burrowed === true`, and `ENEMY_SPRITES[mob.type]` if PNGs fail to load. Sprites are bottom-center anchored at `(wxToPx(mob.x), baseY)` with `imageSmoothingEnabled = false` and tinted cleanly via an offscreen `source-atop` scratch canvas (silhouette-only hit flash/chill/freeze/slow).
-  - `drawBossIntro()` uses `./assets/enemies/idle/mega_squirrel.png` at crisp integer nearest-neighbor scale with `ENEMY_SPRITES.boss` fallback.
+  - `drawBossIntro()` looks up `./assets/enemies/idle/<file>` per boss key via `getLoadedSpriteEntry('enemyIdle', bType)` (`mega_squirrel.png`, `scooter_squad.png`, `baron_nutcracker.png`, `squirrelzilla.png`) at crisp integer nearest-neighbor scale with `ENEMY_SPRITES[bType]` fallback.
   - `footman` (**Squirrel**): `14×11` (`radius: 13`, `march`) russet-brown park squirrel with curled bushy tail and cream belly.
   - `runner` (**Zippy Squirrel**): `11×8` (`radius: 10`, `march`) compact golden-tan speed squirrel.
   - `brute` (**Chonky Squirrel**): `22×18` (`radius: 18`, `march`) bulky gray/taupe tank squirrel with oversized fluffy tail.
