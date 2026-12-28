@@ -3024,6 +3024,130 @@
       leftWallTrim: '#2f3847'
     }
   };
+  // Per-column (0..3) animated torch/brazier flame anchors for ./assets/keep/keep.png.
+  // Coordinates (tx, ty) are relative to each column's trimmed non-transparent bounding box (1:1 native px).
+  // mask patches clear only static painted flame pixels onto a cached column canvas (leaving sconces/cups intact).
+  var KEEP_FLAME_ANCHORS = {
+    0: [],
+    1: [
+      {
+        tx: 65,
+        ty: 90,
+        phase: 0.4,
+        rx: 11,
+        ry: 7,
+        mask: [
+          { tx: 63, ty: 85, w: 4, h: 5, fill: '#5e382c' }
+        ]
+      },
+      {
+        tx: 101,
+        ty: 70,
+        phase: 2.1,
+        rx: 11,
+        ry: 7,
+        mask: [
+          { tx: 99, ty: 64, w: 2, h: 6, fill: '#55342a' },
+          { tx: 101, ty: 64, w: 1, h: 6, fill: '#14161f' },
+          { tx: 102, ty: 64, w: 2, h: 6, fill: null }
+        ]
+      }
+    ],
+    2: [],
+    3: [
+      {
+        tx: 66,
+        ty: 93,
+        phase: 1.2,
+        rx: 12,
+        ry: 7,
+        mask: [
+          { tx: 65, ty: 87, w: 4, h: 6, fill: '#70757d' }
+        ]
+      },
+      {
+        tx: 100,
+        ty: 73,
+        phase: 3.0,
+        rx: 12,
+        ry: 7,
+        mask: [
+          { tx: 98, ty: 68, w: 3, h: 5, fill: '#70757d' },
+          { tx: 101, ty: 68, w: 1, h: 5, fill: '#14161f' },
+          { tx: 102, ty: 68, w: 1, h: 5, fill: null }
+        ]
+      }
+    ]
+  };
+  // Per-column (0..3) waving royal banner anchors for ./assets/keep/keep.png (Tier 4 blue banners).
+  // Static banner pixels are masked on the cached column canvas and redrawn from the source sheet in 3 crisp
+  // horizontal slices shifting +/-1px on a slow staggered sine cycle.
+  var KEEP_BANNER_ANCHORS = {
+    0: [],
+    1: [],
+    2: [],
+    3: [
+      {
+        tx: 52,
+        ty: 35,
+        w: 5,
+        h: 12,
+        phase: 0.0,
+        mask: [
+          { tx: 53, ty: 35, w: 4, h: 11, fill: '#262534' }
+        ],
+        slices: [
+          { sy: 0, sh: 4, amp: 0, lag: 0.0 },
+          { sy: 4, sh: 4, amp: 1, lag: 0.0 },
+          { sy: 8, sh: 4, amp: 1, lag: 1.1 }
+        ]
+      },
+      {
+        tx: 68,
+        ty: 25,
+        w: 5,
+        h: 12,
+        phase: 1.7,
+        mask: [
+          { tx: 69, ty: 25, w: 4, h: 11, fill: '#4c4f5c' },
+          { tx: 69, ty: 36, w: 4, h: 1, fill: '#1c1928' }
+        ],
+        slices: [
+          { sy: 0, sh: 4, amp: 0, lag: 0.0 },
+          { sy: 4, sh: 4, amp: 1, lag: 0.0 },
+          { sy: 8, sh: 4, amp: 1, lag: 1.1 }
+        ]
+      }
+    ]
+  };
+  // Per-column (0..3) unobstructed flat wall strips for the physical Royal Trophy plaques (up to 12 plaques,
+  // 3x3 each, native pxCanvas buffer coordinates) clearing windows, sills, arches, gold trim, and left crop.
+  var KEEP_TROPHY_ANCHORS = {
+    0: {
+      rows: [
+        { x: 5, y: 154, cols: 6, stepX: 6 },
+        { x: 5, y: 162, cols: 6, stepX: 6 }
+      ]
+    },
+    1: {
+      rows: [
+        { x: 4, y: 128, cols: 6, stepX: 6 },
+        { x: 4, y: 141, cols: 6, stepX: 6 }
+      ]
+    },
+    2: {
+      rows: [
+        { x: 3, y: 165, cols: 6, stepX: 5 },
+        { x: 3, y: 172, cols: 6, stepX: 5 }
+      ]
+    },
+    3: {
+      rows: [
+        { x: 3, y: 145, cols: 6, stepX: 5 },
+        { x: 3, y: 173, cols: 6, stepX: 5 }
+      ]
+    }
+  };
   var ENEMY_SPRITE_SOURCES = {
     footman: 'squirrel.png',
     runner: 'zippy_squirrel.png',
@@ -3141,6 +3265,9 @@
     WORLD_SPRITE_SOURCES: WORLD_SPRITE_SOURCES,
     KEEP_SPRITE_META: KEEP_SPRITE_META,
     KEEP_BALCONY_ANCHORS: KEEP_BALCONY_ANCHORS,
+    KEEP_FLAME_ANCHORS: KEEP_FLAME_ANCHORS,
+    KEEP_BANNER_ANCHORS: KEEP_BANNER_ANCHORS,
+    KEEP_TROPHY_ANCHORS: KEEP_TROPHY_ANCHORS,
     ENEMY_SPRITE_SOURCES: ENEMY_SPRITE_SOURCES,
     ENEMY_ANIM_FRAMES: ENEMY_ANIM_FRAMES,
     SONGBIRD_SPRITE_META: SONGBIRD_SPRITE_META,

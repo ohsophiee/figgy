@@ -8,6 +8,9 @@ var TOWER_SPRITE_SOURCES = PTK_STATIC.TOWER_SPRITE_SOURCES;
 var WORLD_SPRITE_SOURCES = PTK_STATIC.WORLD_SPRITE_SOURCES;
 var KEEP_SPRITE_META = PTK_STATIC.KEEP_SPRITE_META;
 var KEEP_BALCONY_ANCHORS = PTK_STATIC.KEEP_BALCONY_ANCHORS;
+var KEEP_FLAME_ANCHORS = PTK_STATIC.KEEP_FLAME_ANCHORS;
+var KEEP_BANNER_ANCHORS = PTK_STATIC.KEEP_BANNER_ANCHORS;
+var KEEP_TROPHY_ANCHORS = PTK_STATIC.KEEP_TROPHY_ANCHORS;
 var ENEMY_SPRITE_SOURCES = PTK_STATIC.ENEMY_SPRITE_SOURCES;
 var ENEMY_ANIM_FRAMES = PTK_STATIC.ENEMY_ANIM_FRAMES;
 var SONGBIRD_SPRITE_META = PTK_STATIC.SONGBIRD_SPRITE_META;
@@ -2604,6 +2607,85 @@ function drawGatehouseArchway(c, gx, gy, archW, archH, lvl, flash) {
 }
 
 var _keepFlashCanvas = null;
+var _keepCleanColCache = {};
+
+// Builds and caches a static-cleaned offscreen copy of a keep.png column with only static painted
+// torch/brazier flames and waving banners masked out (preserving sconces, brazier cups & crisp outlines).
+function getKeepCleanColCanvas(col, kImg, srcX, srcY, srcW, srcH) {
+  var flames = (KEEP_FLAME_ANCHORS && KEEP_FLAME_ANCHORS[col]) ? KEEP_FLAME_ANCHORS[col] : null;
+  var banners = (KEEP_BANNER_ANCHORS && KEEP_BANNER_ANCHORS[col]) ? KEEP_BANNER_ANCHORS[col] : null;
+  if ((!flames || !flames.length) && (!banners || !banners.length)) return null;
+  var cacheKey = col + ':' + srcX + ',' + srcY + ',' + srcW + ',' + srcH;
+  var cached = _keepCleanColCache[cacheKey];
+  if (cached && cached.img === kImg && cached.canvas) return cached.canvas;
+  try {
+    var cv = document.createElement('canvas');
+    cv.width = srcW;
+    cv.height = srcH;
+    var kctx = cv.getContext('2d');
+    if (!kctx) return null;
+    kctx.imageSmoothingEnabled = false;
+    kctx.clearRect(0, 0, srcW, srcH);
+    kctx.drawImage(kImg, srcX, srcY, srcW, srcH, 0, 0, srcW, srcH);
+    var applyMasks = function (list) {
+      if (!list) return;
+      for (var i = 0; i < list.length; i++) {
+        var masks = list[i].mask;
+        if (!masks) continue;
+        for (var m = 0; m < masks.length; m++) {
+          var mr = masks[m];
+          if (mr.fill === null) {
+            kctx.clearRect(mr.tx, mr.ty, mr.w, mr.h);
+          } else {
+            kctx.fillStyle = mr.fill;
+            kctx.fillRect(mr.tx, mr.ty, mr.w, mr.h);
+          }
+        }
+      }
+    };
+    applyMasks(flames);
+    applyMasks(banners);
+    _keepCleanColCache[cacheKey] = { img: kImg, canvas: cv };
+    return cv;
+  } catch (_err) {
+    return null;
+  }
+}
+
+function drawKeepAnimatedBanners(c, col, kImg, srcX, srcY, drawX, drawY, sxRatio, syRatio, paused) {
+  var banners = (KEEP_BANNER_ANCHORS && KEEP_BANNER_ANCHORS[col]) ? KEEP_BANNER_ANCHORS[col] : null;
+  if (!banners || !banners.length) return;
+  var t = anim.time;
+  c.imageSmoothingEnabled = false;
+  for (var bi = 0; bi < banners.length; bi++) {
+    var b = banners[bi];
+    var slices = b.slices || [];
+    for (var si = 0; si < slices.length; si++) {
+      var sl = slices[si];
+      var wave = (paused || !sl.amp) ? 0 : Math.round(Math.sin(t * 2.4 + b.phase - (sl.lag || 0))) * sl.amp;
+      var sSrcX = Math.round(srcX + b.tx);
+      var sSrcY = Math.round(srcY + b.ty + sl.sy);
+      var sDstX = Math.round(drawX + b.tx * sxRatio + wave);
+      var sDstY = Math.round(drawY + (b.ty + sl.sy) * syRatio);
+      var sDstW = Math.max(1, Math.round(b.w * sxRatio));
+      var sDstH = Math.max(1, Math.round(sl.sh * syRatio));
+      c.drawImage(kImg, sSrcX, sSrcY, b.w, sl.sh, sDstX, sDstY, sDstW, sDstH);
+    }
+  }
+}
+
+function drawKeepAnimatedFlames(c, col, drawX, drawY, sxRatio, syRatio, paused) {
+  var flames = (KEEP_FLAME_ANCHORS && KEEP_FLAME_ANCHORS[col]) ? KEEP_FLAME_ANCHORS[col] : null;
+  if (!flames || !flames.length) return;
+  var t = paused ? 0 : anim.time;
+  for (var fi = 0; fi < flames.length; fi++) {
+    var fl = flames[fi];
+    var fx = Math.round(drawX + fl.tx * sxRatio);
+    var fy = Math.round(drawY + fl.ty * syRatio);
+    drawTorchlightPool(c, fx, fy - 2, fl.rx || 11, fl.ry || 7, t, fl.phase || 0);
+    drawPixelTorch(c, fx, fy, t + (fl.phase || 0), false);
+  }
+}
 
 function getKeepColumnForWallLevel(lvl) {
   var v = clamp(lvl, 0, 4, 0);
@@ -2732,8 +2814,19 @@ function drawKeepBack(c) {
     var drawH = Math.round(layout.dh);
 
     // Draw trimmed keep column directly with nearest-neighbor scaling (no double outline!)
+    // Use static-cleaned cached column when flames or banners are animated on this tier.
+    var cleanColCanvas = getKeepCleanColCanvas(layout.col, kImg, srcX, srcY, srcW, srcH);
+    var sxRatio = drawW / Math.max(1, srcW);
+    var syRatio = drawH / Math.max(1, srcH);
     c.imageSmoothingEnabled = false;
-    c.drawImage(kImg, srcX, srcY, srcW, srcH, drawX, drawY, drawW, drawH);
+    if (cleanColCanvas) {
+      c.drawImage(cleanColCanvas, 0, 0, srcW, srcH, drawX, drawY, drawW, drawH);
+    } else {
+      c.drawImage(kImg, srcX, srcY, srcW, srcH, drawX, drawY, drawW, drawH);
+    }
+
+    // Waving Tier 4 royal blue banners (3 crisp horizontal pixel slices shifting +/-1px)
+    drawKeepAnimatedBanners(c, layout.col, kImg, srcX, srcY, drawX, drawY, sxRatio, syRatio, paused);
 
     // Subtle silhouette-only warm hit-flash when enemies strike the gate
     if (anim.hitFlash > 0.08) {
@@ -2760,6 +2853,9 @@ function drawKeepBack(c) {
         // Silent fallback if scratch canvas fails
       }
     }
+
+    // Animated keep wall torches & braziers (matching front gate torch flame + stepped glow pool)
+    drawKeepAnimatedFlames(c, layout.col, drawX, drawY, sxRatio, syRatio, paused);
 
     // Wall Level 4 (max tier): subtle stepped gold & brazier shimmer pixels so max tier feels extra special
     if (lvl === 4) {
@@ -3105,23 +3201,45 @@ function drawKeepBack(c) {
     }
   }
 
-  // Royal Trophies: up to 12 tiny 3x3 bronze, gold & cyan pixel plaques studded neatly along the visible Keep facade
+  // Royal Trophies: up to 12 tiny 3x3 bronze, gold & cyan pixel plaques studded neatly along unobstructed
+  // per-tier wall strips (KEEP_TROPHY_ANCHORS), clearing windows, sills, arches, torches & gold trim.
   var trophyCount = getUnlockedTrophyCount();
   if (trophyCount > 0) {
     var showPlaques = Math.min(12, trophyCount);
-    var plaqueBaseX = (layout && layout.usingSprite) ? Math.max(4, Math.round(layout.dx + 22)) : 5;
-    var plaqueBaseY = (layout && layout.usingSprite) ? (gy - 22) : (balY + 6);
-    for (var tpi = 0; tpi < showPlaques; tpi++) {
-      var pCol = tpi % 6;
-      var pRow = Math.floor(tpi / 6);
-      var px = plaqueBaseX + pCol * 6;
-      var py = plaqueBaseY + pRow * 6;
-      var pTier = tpi < 4 ? 'bronze' : (tpi < 8 ? 'gold' : 'cyan');
-      var pBase = pTier === 'bronze' ? '#cd7f32' : (pTier === 'gold' ? '#f5c94c' : '#38bdf8');
-      var pLit = pTier === 'bronze' ? '#f3b778' : (pTier === 'gold' ? '#fef08a' : '#bae6fd');
-      pxRect(c, px, py, 3, 3, PAL.ink);
-      pxRect(c, px, py, 2, 2, pBase);
-      pxRect(c, px + (pTier === 'cyan' ? 0 : 1), py, 1, 1, pLit);
+    var trophyAnchor = (layout && layout.usingSprite && KEEP_TROPHY_ANCHORS) ? KEEP_TROPHY_ANCHORS[layout.col] : null;
+    if (trophyAnchor && Array.isArray(trophyAnchor.rows) && trophyAnchor.rows.length > 0) {
+      var placedPlaques = 0;
+      for (var tri = 0; tri < trophyAnchor.rows.length && placedPlaques < showPlaques; tri++) {
+        var tRow = trophyAnchor.rows[tri];
+        var rowCols = tRow.cols || 6;
+        var rowStepX = tRow.stepX || 6;
+        for (var tci = 0; tci < rowCols && placedPlaques < showPlaques; tci++) {
+          var tpx = Math.round(tRow.x + tci * rowStepX);
+          var tpy = Math.round(tRow.y);
+          var tTier = placedPlaques < 4 ? 'bronze' : (placedPlaques < 8 ? 'gold' : 'cyan');
+          var tBase = tTier === 'bronze' ? '#cd7f32' : (tTier === 'gold' ? '#f5c94c' : '#38bdf8');
+          var tLit = tTier === 'bronze' ? '#f3b778' : (tTier === 'gold' ? '#fef08a' : '#bae6fd');
+          pxRect(c, tpx, tpy, 3, 3, PAL.ink);
+          pxRect(c, tpx, tpy, 2, 2, tBase);
+          pxRect(c, tpx + (tTier === 'cyan' ? 0 : 1), tpy, 1, 1, tLit);
+          placedPlaques++;
+        }
+      }
+    } else {
+      var plaqueBaseX = 5;
+      var plaqueBaseY = balY + 6;
+      for (var tpi = 0; tpi < showPlaques; tpi++) {
+        var pCol = tpi % 6;
+        var pRow = Math.floor(tpi / 6);
+        var px = plaqueBaseX + pCol * 6;
+        var py = plaqueBaseY + pRow * 6;
+        var pTier = tpi < 4 ? 'bronze' : (tpi < 8 ? 'gold' : 'cyan');
+        var pBase = pTier === 'bronze' ? '#cd7f32' : (pTier === 'gold' ? '#f5c94c' : '#38bdf8');
+        var pLit = pTier === 'bronze' ? '#f3b778' : (pTier === 'gold' ? '#fef08a' : '#bae6fd');
+        pxRect(c, px, py, 3, 3, PAL.ink);
+        pxRect(c, px, py, 2, 2, pBase);
+        pxRect(c, px + (pTier === 'cyan' ? 0 : 1), py, 1, 1, pLit);
+      }
     }
   }
 
