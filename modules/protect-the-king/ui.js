@@ -3165,6 +3165,10 @@ function abdicate() {
   setOptionsOpen(false);
   setShopOpen(false);
 
+  if (typeof devTelemetry !== 'undefined' && devTelemetry) {
+    devTelemetry.onPrestige();
+  }
+
   state = createDefaultState({
     bestWave: 1,
     prestigeLevel: nextP,
@@ -3185,6 +3189,9 @@ function abdicate() {
 
   combat = createCombatCounters();
   resetPrestigeFx();
+  if (typeof devTelemetry !== 'undefined' && devTelemetry) {
+    devTelemetry.resetActiveRun();
+  }
   particles = [];
   floatTexts = [];
   enemyProjectiles = [];
@@ -4394,6 +4401,9 @@ function syncUI() {
   } else {
     el.victoryBar.hidden = true;
   }
+  if (typeof refreshDevTelemetryUI === 'function' && el.devConsole && !el.devConsole.hidden) {
+    refreshDevTelemetryUI();
+  }
 
   if (state.respawnTimer > 0 || defeatModalOpen || offlineModalOpen) el.pauseBadge.hidden = true;
   else if (state.userPaused && !state.waveInProgress && state.wave === 1 && !state.towerSlots.some(Boolean)) {
@@ -4474,6 +4484,9 @@ function setTowerBranch(slotIdx, branchId) {
   if (!typeSpec || !typeSpec.branches) return;
   if ((tower.rank || 1) < 25 && tower.level < 3) return;
   tower.branch = branchId;
+  if (typeof devTelemetry !== 'undefined' && devTelemetry) {
+    devTelemetry.onTowerMetaChanged(slotIdx);
+  }
   sfxClick();
   saveState();
   syncUI();
@@ -4492,6 +4505,9 @@ function unlockOrUpgradeKingWeapon(weaponId, opts) {
     state.gold = Math.max(0, state.gold - uCost);
     state.kingWeapons[weaponId] = 1;
     state.equippedKingWeapon = weaponId;
+    if (typeof devTelemetry !== 'undefined' && devTelemetry) {
+      devTelemetry.onKingWeaponUnlockedOrAugmented(weaponId, uCost, false);
+    }
     if (!o.silent) {
       sfxBuyWardrobe();
       spawnParticles(CONFIG.world.kingX, CONFIG.world.kingY - 18, '#f5c94c', 12, 'firework', 0.7);
@@ -4503,6 +4519,9 @@ function unlockOrUpgradeKingWeapon(weaponId, opts) {
     state.gold = Math.max(0, state.gold - aCost);
     state.kingWeapons[weaponId] = 2;
     state.equippedKingWeapon = weaponId;
+    if (typeof devTelemetry !== 'undefined' && devTelemetry) {
+      devTelemetry.onKingWeaponUnlockedOrAugmented(weaponId, aCost, true);
+    }
     if (!o.silent) {
       sfxBuyWardrobe();
       spawnParticles(CONFIG.world.kingX, CONFIG.world.kingY - 20, '#f5c94c', 16, 'firework', 0.9);
@@ -4524,6 +4543,9 @@ function equipKingWeapon(weaponId) {
   if (!KING_WEAPON_BY_ID[weaponId] || !isKingWeaponPrestigeUnlocked(weaponId) || getKingWeaponRank(weaponId) < 1 || state.gameOver) return;
   state.equippedKingWeapon = weaponId;
   selectedKingWeapon = weaponId;
+  if (typeof devTelemetry !== 'undefined' && devTelemetry) {
+    devTelemetry.onKingWeaponEquipped(weaponId);
+  }
   syncSelectedTalentForTree('arsenal', weaponId);
   anim.kingAnimTimer = 0.45;
   anim.kingAnimType = KING_WEAPON_BY_ID[weaponId].animStyle;
@@ -4549,6 +4571,9 @@ function upgradeWall(opts) {
   state.gold = Math.max(0, state.gold - spendCost);
   state.wallRank = curRank + clampedQty;
   state.wallLevel = Math.max(state.wallLevel, getWallVisualLevel(state.wallRank));
+  if (typeof devTelemetry !== 'undefined' && devTelemetry) {
+    devTelemetry.onWallUpgraded(spendCost);
+  }
   incStat('wallUpgrades', clampedQty);
   var nextMax = getWallSpec().maxHp;
   state.wallHp = Math.min(nextMax, state.wallHp + Math.max(0, nextMax - prevMax));
@@ -4566,6 +4591,9 @@ function repairWall() {
   if (rep.missing <= 0 || state.gold < rep.cost || state.gameOver) return;
   state.gold = Math.max(0, state.gold - rep.cost);
   state.wallHp = Math.min(getWallSpec().maxHp, state.wallHp + rep.heal);
+  if (typeof devTelemetry !== 'undefined' && devTelemetry) {
+    devTelemetry.onWallRepaired(rep.cost);
+  }
   sfxClick(); addFloatText(CONFIG.world.wallX + 33, CONFIG.world.groundY - 40, '+' + formatNum(rep.heal) + ' HP', '#3fb950', false);
   saveState(); syncUI(); render(true);
 }
@@ -4605,6 +4633,9 @@ function buildTower(slotIdx, type) {
     belchCd: 0,
     facing: 1
   };
+  if (typeof devTelemetry !== 'undefined' && devTelemetry) {
+    devTelemetry.onTowerBuilt(slotIdx, cost);
+  }
   sfxClick();
   spawnParticles(slot.x, slot.y - 12, '#f5c94c', 8, 'spark', 0.65);
   sayTrigger('upgrade', { sticky: isSimPaused() });
@@ -4635,6 +4666,9 @@ function upgradeTower(slotIdx, opts) {
     tower.branch = 'a';
   }
   tower.investedGold = Math.min(CONFIG.ranking.maxStatClamp, (tower.investedGold || 0) + spendCost);
+  if (typeof devTelemetry !== 'undefined' && devTelemetry) {
+    devTelemetry.onTowerUpgraded(slotIdx, spendCost);
+  }
   if (o.silent) {
     spawnParticles(slot.x, slot.y - 14, '#ffe89a', 4, 'spark', 0.5);
   } else {
@@ -4648,6 +4682,9 @@ function setTowerTargetMode(slotIdx, mode) {
   var tower = state.towerSlots[slotIdx];
   if (!tower || TARGET_MODES.indexOf(mode) === -1) return;
   tower.targetMode = mode;
+  if (typeof devTelemetry !== 'undefined' && devTelemetry) {
+    devTelemetry.onTowerMetaChanged(slotIdx);
+  }
   sfxClick();
   saveState(); syncUI();
 }
@@ -4658,6 +4695,9 @@ function sellTower(slotIdx) {
   var refund = getTowerSellRefund(tower);
   state.gold = Math.min(CONFIG.ranking.maxStatClamp, state.gold + refund);
   state.towerSlots[slotIdx] = null;
+  if (typeof devTelemetry !== 'undefined' && devTelemetry) {
+    devTelemetry.onTowerSold(slotIdx, refund);
+  }
   if (!findBestTowerWithTalent('boiling-oil-surplus')) combat.boilingOilFx = 0;
   spawnParticles(slot.x, slot.y - 10, '#8b7355', 8, 'dust', 0.6);
   addFloatText(slot.x, slot.y - 24, '+' + formatGold(refund), '#f5c94c', true);
@@ -4675,6 +4715,9 @@ function buyTowerTalent(slotIdx, talentId) {
   state.gold = Math.max(0, state.gold - cost);
   if (!tower.talents || typeof tower.talents !== 'object') tower.talents = {};
   tower.talents[talentId] = 1;
+  if (typeof devTelemetry !== 'undefined' && devTelemetry) {
+    devTelemetry.onTowerTalentBought(slotIdx, cost);
+  }
   sfxBuyWardrobe();
   spawnParticles(slot.x, slot.y - 16, '#f5c94c', 12, 'firework', 0.65);
   say('Learned ' + tal.name + ' on ' + slot.label + '! ' + tal.flavor, { sticky: isSimPaused(), sound: false });
@@ -4696,6 +4739,9 @@ function buyTalent(id, slotIdx) {
   state.gold = Math.max(0, state.gold - cost);
   if (!state.kingTalents) state.kingTalents = {};
   state.kingTalents[id] = 1;
+  if (typeof devTelemetry !== 'undefined' && devTelemetry) {
+    devTelemetry.onKingTalentBought(tal.weaponId || state.equippedKingWeapon, cost);
+  }
   sfxBuyWardrobe();
   spawnParticles(CONFIG.world.kingX, CONFIG.world.kingY - 18, '#f5c94c', 12, 'firework', 0.65);
   say('Learned ' + tal.name + '! ' + tal.flavor, { sticky: isSimPaused(), sound: false });
@@ -4713,6 +4759,9 @@ function respecKingTalents(weaponId) {
     }
   }
   state.gold = Math.min(CONFIG.ranking.maxStatClamp, state.gold + refund);
+  if (typeof devTelemetry !== 'undefined' && devTelemetry) {
+    devTelemetry.onKingTalentsRespecced(wid, refund);
+  }
   combat.mainShotCount = 0;
   sfxCoin();
   say('Royal Pardon granted! Refunded ' + formatGold(refund) + ' from ' + getKingWeaponShortName(wid) + ' talents.', { sticky: isSimPaused() });
@@ -4728,6 +4777,9 @@ function respecTowerTalents(slotIdx) {
   tower.burstLeft = 0;
   tower.burstTimer = 0;
   state.gold = Math.min(CONFIG.ranking.maxStatClamp, state.gold + refund);
+  if (typeof devTelemetry !== 'undefined' && devTelemetry) {
+    devTelemetry.onTowerTalentsRespecced(slotIdx, refund);
+  }
   if (!findBestTowerWithTalent('boiling-oil-surplus')) combat.boilingOilFx = 0;
   var typeSpec = CONFIG.towerTypes[tower.type];
   sfxCoin();
@@ -4741,9 +4793,13 @@ function respecAllTowerTalents() {
   var slots = state.towerSlots || [];
   for (var i = 0; i < CONFIG.towerSlots.length; i++) {
     if (slots[i] && getTowerTalentCount(slots[i]) > 0) {
+      var perSlotRef = getTowerTalentSpend(slots[i]);
       slots[i].talents = {};
       slots[i].burstLeft = 0;
       slots[i].burstTimer = 0;
+      if (typeof devTelemetry !== 'undefined' && devTelemetry) {
+        devTelemetry.onTowerTalentsRespecced(i, perSlotRef);
+      }
     }
   }
   state.gold = Math.min(CONFIG.ranking.maxStatClamp, state.gold + refund);
@@ -4867,6 +4923,9 @@ function resetRunKeepWardrobe() {
   el.confirmBar.hidden = true;
   setOptionsOpen(false);
   syncPrestigeBestWave();
+  if (typeof devTelemetry !== 'undefined' && devTelemetry) {
+    devTelemetry.onRunReset();
+  }
   state = createDefaultState({
     bestWave: state.bestWave,
     prestigeLevel: state.prestigeLevel,
@@ -4882,6 +4941,9 @@ function resetRunKeepWardrobe() {
   });
   combat = createCombatCounters();
   resetPrestigeFx();
+  if (typeof devTelemetry !== 'undefined' && devTelemetry) {
+    devTelemetry.resetActiveRun();
+  }
   particles = []; floatTexts = []; enemyProjectiles = []; songbirds = []; lastLowHpWarned = false; anim.shakeMag = 0;
   sayTrigger('paused', { sticky: true });
   saveState(); syncUI(); syncLoop();
@@ -5326,7 +5388,10 @@ function setDevConsoleOpen(open) {
   el.devConsole.hidden = !open;
   if (open) {
     refreshDevWaveInput();
+    if (typeof refreshDevTelemetryUI === 'function') refreshDevTelemetryUI();
     setDevStatus('');
+  } else {
+    if (typeof resetDevTelClearConfirm === 'function') resetDevTelClearConfirm();
   }
 }
 function devAddGold(rawAmount) {
@@ -5601,6 +5666,231 @@ if (el.devVictory100Btn) {
     setDevStatus('Previewing Wave 100 Victory celebration.');
   });
 }
+
+// TODO (DEV ONLY): Multi-Run Balance Telemetry UI & Exporters
+var devTelClearArmed = false;
+var devTelClearTimer = null;
+
+function resetDevTelClearConfirm() {
+  devTelClearArmed = false;
+  if (devTelClearTimer) {
+    window.clearTimeout(devTelClearTimer);
+    devTelClearTimer = null;
+  }
+  if (el.devTelClearBtn) {
+    el.devTelClearBtn.textContent = 'Clear History';
+    el.devTelClearBtn.classList.remove('is-confirm');
+  }
+}
+
+function formatDevTelDuration(sec) {
+  var total = Math.max(0, Math.floor(Number(sec) || 0));
+  var m = Math.floor(total / 60);
+  var s = total % 60;
+  return m + 'm' + (s < 10 ? '0' : '') + s + 's';
+}
+
+function refreshDevTelemetryUI() {
+  if (typeof devTelemetry === 'undefined' || !devTelemetry) return;
+  var recOn = devTelemetry.isEnabled();
+  if (el.devTelToggleBtn) {
+    el.devTelToggleBtn.textContent = recOn ? 'Rec: ON' : 'Rec: OFF';
+    el.devTelToggleBtn.setAttribute('aria-pressed', recOn ? 'true' : 'false');
+    el.devTelToggleBtn.classList.toggle('ptk-dev-btn-gold', recOn);
+  }
+  if (el.devTelPatchInput && document.activeElement !== el.devTelPatchInput) {
+    el.devTelPatchInput.value = devTelemetry.getPatchTag();
+  }
+  if (el.devTelReadout) {
+    var sum = devTelemetry.getLiveSummary();
+    el.devTelReadout.textContent = 'Active: W' + sum.wave
+      + ' \u00b7 ' + formatDevTelDuration(sum.durationSec)
+      + ' \u00b7 King ' + Math.round(sum.kingSharePct) + '% / Towers ' + Math.round(sum.towerSharePct) + '%'
+      + ' \u00b7 ' + formatGold(sum.goldPerMin) + '/min'
+      + ' | Saved Runs: ' + sum.savedRuns;
+  }
+}
+
+function csvCell(val) {
+  var s = val === null || val === undefined ? '' : String(val);
+  if (s.indexOf('"') !== -1 || s.indexOf(',') !== -1 || s.indexOf('\n') !== -1 || s.indexOf('\r') !== -1) {
+    return '"' + s.replace(/"/g, '""') + '"';
+  }
+  return s;
+}
+
+function downloadBlobFile(filename, content, mimeType) {
+  var blob = new Blob([content], { type: mimeType || 'text/plain;charset=utf-8' });
+  var url = URL.createObjectURL(blob);
+  var a = document.createElement('a');
+  a.href = url;
+  a.download = filename;
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  window.setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+}
+
+function exportDevTelemetryJson() {
+  if (typeof devTelemetry === 'undefined' || !devTelemetry) return;
+  var payload = devTelemetry.getStoreData();
+  downloadBlobFile('ptk-telemetry-runs.json', JSON.stringify(payload, null, 2), 'application/json;charset=utf-8');
+  var totalCount = payload.runs.length + (payload.activeRun ? 1 : 0);
+  setDevStatus('Exported ptk-telemetry-runs.json (' + totalCount + ' run' + (totalCount === 1 ? '' : 's') + ').');
+}
+
+function exportDevTelemetryWavesCsv() {
+  if (typeof devTelemetry === 'undefined' || !devTelemetry) return;
+  var runs = devTelemetry.getAllRunsForExport();
+  var header = [
+    'runId', 'patchTag', 'prestigeLevel', 'endReason',
+    'wave', 'archetype', 'outcome', 'farmingMode', 'durationSec',
+    'goldEarned', 'goldPerMin', 'goldBalanceEnd', 'wallHpPct',
+    'kingRank', 'equippedWeapon', 'activeTowerCount',
+    'waveKingDmg', 'waveTowerDmg', 'kingSharePct'
+  ];
+  var lines = [header.join(',')];
+  var rowCount = 0;
+  for (var i = 0; i < runs.length; i++) {
+    var r = runs[i];
+    var waves = Array.isArray(r.waves) ? r.waves : [];
+    for (var j = 0; j < waves.length; j++) {
+      var w = waves[j];
+      lines.push([
+        r.runId, r.patchTag, r.prestigeLevel, r.endReason,
+        w.wave, w.archetype, w.outcome, w.farmingMode, w.durationSec,
+        w.goldEarned, w.goldPerMin, w.goldBalanceEnd, w.wallHpPct,
+        w.kingRank, w.equippedWeapon, w.activeTowerCount,
+        w.waveKingDmg, w.waveTowerDmg, w.kingSharePct
+      ].map(csvCell).join(','));
+      rowCount++;
+    }
+  }
+  downloadBlobFile('ptk-waves.csv', lines.join('\r\n'), 'text/csv;charset=utf-8');
+  setDevStatus('Exported ptk-waves.csv (' + rowCount + ' wave row' + (rowCount === 1 ? '' : 's') + ').');
+}
+
+function exportDevTelemetryBuildsCsv() {
+  if (typeof devTelemetry === 'undefined' || !devTelemetry) return;
+  var runs = devTelemetry.getAllRunsForExport();
+  var header = [
+    'runId', 'patchTag', 'prestigeLevel', 'endReason', 'bestWave',
+    'entityKind', 'slotOrWeapon', 'type', 'rank', 'augmented', 'talents',
+    'goldInvested', 'totalDmg', 'kills', 'bossDmg', 'dmgPer1kGold',
+    'kingSharePct', 'slowEnemySec', 'armorShredBonusDmg', 'buffUptimeSec',
+    'wallBlockedDmg', 'sold'
+  ];
+  var lines = [header.join(',')];
+  var rowCount = 0;
+  for (var i = 0; i < runs.length; i++) {
+    var r = runs[i];
+    var wKeys = Object.keys(r.kingWeapons || {});
+    for (var k = 0; k < wKeys.length; k++) {
+      var kw = r.kingWeapons[wKeys[k]];
+      if (!kw) continue;
+      lines.push([
+        r.runId, r.patchTag, r.prestigeLevel, r.endReason, r.bestWave,
+        'king', kw.weaponId, 'king-weapon', kw.kingRank, Boolean(kw.augmented),
+        Array.isArray(kw.kingTalents) ? kw.kingTalents.join('|') : '',
+        kw.goldInvested, kw.totalDmg, kw.kills, kw.bossDmg, kw.dmgPer1kGold,
+        r.kingSharePct, 0, 0, 0, 0, false
+      ].map(csvCell).join(','));
+      rowCount++;
+    }
+    var towers = Array.isArray(r.towers) ? r.towers : [];
+    for (var t = 0; t < towers.length; t++) {
+      var tw = towers[t];
+      if (!tw) continue;
+      lines.push([
+        r.runId, r.patchTag, r.prestigeLevel, r.endReason, r.bestWave,
+        'tower', tw.slotId + '#' + tw.instanceId, tw.type + (tw.branch ? '-' + tw.branch : ''),
+        tw.rank, false, Array.isArray(tw.talents) ? tw.talents.join('|') : '',
+        tw.goldInvested, tw.totalDmg, tw.kills, tw.bossDmg, tw.dmgPer1kGold,
+        r.kingSharePct, tw.slowEnemySec, tw.armorShredBonusDmg, tw.buffUptimeSec,
+        0, Boolean(tw.sold)
+      ].map(csvCell).join(','));
+      rowCount++;
+    }
+    if (r.wall) {
+      var wGoldTotal = (r.wall.wallGoldInvested || 0) + (r.wall.wallRepairGold || 0);
+      var wDpg = wGoldTotal > 0 ? Math.round(((r.wall.wallThornsDmg || 0) / wGoldTotal) * 100000) / 100 : 0;
+      lines.push([
+        r.runId, r.patchTag, r.prestigeLevel, r.endReason, r.bestWave,
+        'wall', 'wall', 'wall-L' + (r.wall.wallLevel || 0), r.wall.wallRank || 1, false, '',
+        wGoldTotal, r.wall.wallThornsDmg || 0, 0, 0, wDpg,
+        r.kingSharePct, 0, 0, 0, r.wall.wallBlockedDmg || 0, false
+      ].map(csvCell).join(','));
+      rowCount++;
+    }
+  }
+  downloadBlobFile('ptk-builds.csv', lines.join('\r\n'), 'text/csv;charset=utf-8');
+  setDevStatus('Exported ptk-builds.csv (' + rowCount + ' build row' + (rowCount === 1 ? '' : 's') + ').');
+}
+
+if (el.devTelToggleBtn) {
+  el.devTelToggleBtn.addEventListener('click', function () {
+    if (typeof devTelemetry === 'undefined' || !devTelemetry) return;
+    devTelemetry.setEnabled(!devTelemetry.isEnabled());
+    refreshDevTelemetryUI();
+    setDevStatus('Telemetry recording ' + (devTelemetry.isEnabled() ? 'ON.' : 'OFF.'));
+  });
+}
+if (el.devTelPatchInput) {
+  el.devTelPatchInput.addEventListener('change', function () {
+    if (typeof devTelemetry === 'undefined' || !devTelemetry) return;
+    devTelemetry.setPatchTag(el.devTelPatchInput.value);
+    refreshDevTelemetryUI();
+    setDevStatus('Patch tag set to "' + devTelemetry.getPatchTag() + '".');
+  });
+  el.devTelPatchInput.addEventListener('keydown', function (event) {
+    if (event.key === 'Enter') {
+      event.preventDefault();
+      if (typeof devTelemetry !== 'undefined' && devTelemetry) {
+        devTelemetry.setPatchTag(el.devTelPatchInput.value);
+        refreshDevTelemetryUI();
+        setDevStatus('Patch tag set to "' + devTelemetry.getPatchTag() + '".');
+      }
+      el.devTelPatchInput.blur();
+    }
+  });
+}
+if (el.devTelSaveBtn) {
+  el.devTelSaveBtn.addEventListener('click', function () {
+    if (typeof devTelemetry === 'undefined' || !devTelemetry) return;
+    var res = devTelemetry.saveRunManual();
+    refreshDevTelemetryUI();
+    if (res && res.archived) {
+      setDevStatus('Saved run ' + res.run.runId + ' (' + devTelemetry.getSavedRunsCount() + ' archived).');
+    } else {
+      setDevStatus('Skipped saving empty run (0 waves & 0 dmg).');
+    }
+  });
+}
+if (el.devTelJsonBtn) {
+  el.devTelJsonBtn.addEventListener('click', exportDevTelemetryJson);
+}
+if (el.devTelWavesCsvBtn) {
+  el.devTelWavesCsvBtn.addEventListener('click', exportDevTelemetryWavesCsv);
+}
+if (el.devTelBuildsCsvBtn) {
+  el.devTelBuildsCsvBtn.addEventListener('click', exportDevTelemetryBuildsCsv);
+}
+if (el.devTelClearBtn) {
+  el.devTelClearBtn.addEventListener('click', function () {
+    if (typeof devTelemetry === 'undefined' || !devTelemetry) return;
+    if (!devTelClearArmed) {
+      devTelClearArmed = true;
+      el.devTelClearBtn.textContent = 'Confirm Clear?';
+      el.devTelClearBtn.classList.add('is-confirm');
+      devTelClearTimer = window.setTimeout(resetDevTelClearConfirm, 4000);
+      return;
+    }
+    devTelemetry.clearHistory();
+    resetDevTelClearConfirm();
+    refreshDevTelemetryUI();
+    setDevStatus('Cleared archived telemetry history.');
+  });
+}
 if (el.victoryCrownBtn) {
   el.victoryCrownBtn.addEventListener('click', function () {
     closeVictoryCelebration(true);
@@ -5749,6 +6039,10 @@ if (loaded) {
 } else {
   state = createDefaultState();
   sayTrigger('paused', { sticky: true, sound: false });
+}
+
+if (typeof devTelemetry !== 'undefined' && devTelemetry) {
+  devTelemetry.init();
 }
 
 initTowerSprites();
