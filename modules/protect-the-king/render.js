@@ -4620,6 +4620,8 @@ function drawTowerSlot(c, slotIdx) {
 
   var towerSpriteEntry = getLoadedTowerSpriteEntry(tower.type, lvl);
   var towerSprite = towerSpriteEntry ? towerSpriteEntry.img : null;
+  var flipTower = tower.facing === -1 && tower.type !== 'archer';
+  var drawCx = Math.round(sx);
 
   if (tower.type === 'archer' && towerSprite) {
     // Static grounded wooden perch: exact 1:1 integer pixels, baked 1px #14161f outline
@@ -4676,6 +4678,11 @@ function drawTowerSlot(c, slotIdx) {
       var tdy = Math.round(sy - tBottomPx) + 1;
       c.save();
       c.imageSmoothingEnabled = false;
+      if (flipTower) {
+        c.translate(drawCx, 0);
+        c.scale(-1, 1);
+        c.translate(-drawCx, 0);
+      }
       c.drawImage(toadDrawEntry.img, toadFrameIdx * tfw, 0, tfw, tfh, tdx, tdy, tSize, tSize);
       c.restore();
     }
@@ -4725,6 +4732,11 @@ function drawTowerSlot(c, slotIdx) {
       var tsdy = Math.round(sy - tsBottomPx) + 1;
       c.save();
       c.imageSmoothingEnabled = false;
+      if (flipTower) {
+        c.translate(drawCx, 0);
+        c.scale(-1, 1);
+        c.translate(-drawCx, 0);
+      }
       c.drawImage(tsDrawEntry.img, tsFrameIdx * tsfW, 0, tsfW, tsfH, tsdx, tsdy, tsSize, tsSize);
       c.restore();
     }
@@ -4774,6 +4786,11 @@ function drawTowerSlot(c, slotIdx) {
       var ssdy = Math.round(sy - ssBottomPx) + 1;
       c.save();
       c.imageSmoothingEnabled = false;
+      if (flipTower) {
+        c.translate(drawCx, 0);
+        c.scale(-1, 1);
+        c.translate(-drawCx, 0);
+      }
       c.drawImage(ssDrawEntry.img, ssFrameIdx * ssfW, 0, ssfW, ssfH, ssdx, ssdy, ssSize, ssSize);
       c.restore();
     }
@@ -4814,6 +4831,11 @@ function drawTowerSlot(c, slotIdx) {
       var bbOutlined = getBadgerOutlinedFrameCanvas(bbDrawEntry, bbLvl, bbFrameIdx, bbSize);
       c.save();
       c.imageSmoothingEnabled = false;
+      if (flipTower) {
+        c.translate(drawCx, 0);
+        c.scale(-1, 1);
+        c.translate(-drawCx, 0);
+      }
       if (bbOutlined) {
         c.drawImage(bbOutlined, bbdx - 1, bbdy - 1);
       } else {
@@ -4847,6 +4869,11 @@ function drawTowerSlot(c, slotIdx) {
       var qmOutlined = getPorcupineOutlinedFrameCanvas(qmDrawEntry, qmLvl, qmCol, qmSize);
       c.save();
       c.imageSmoothingEnabled = false;
+      if (flipTower) {
+        c.translate(drawCx, 0);
+        c.scale(-1, 1);
+        c.translate(-drawCx, 0);
+      }
       if (qmOutlined) {
         c.drawImage(qmOutlined, qmdx - 1, qmdy - 1);
       } else {
@@ -4855,12 +4882,19 @@ function drawTowerSlot(c, slotIdx) {
       c.restore();
     }
   } else if (towerSprite) {
-    c.imageSmoothingEnabled = false;
     var sw = towerSprite.naturalWidth;
     var sh = towerSprite.naturalHeight;
     var dx = Math.round(sx - Math.floor(sw / 2) - rec);
     var dy = Math.round(sy - sh) + 1;
+    c.save();
+    c.imageSmoothingEnabled = false;
+    if (flipTower) {
+      c.translate(drawCx, 0);
+      c.scale(-1, 1);
+      c.translate(-drawCx, 0);
+    }
     c.drawImage(towerSprite, dx, dy);
+    c.restore();
     // Keep Frost Blizzard Totem subtle ground aura ticks spanning the 3/4 road
     if (tower.type === 'frost' && tower.branch === 'b') {
       var fsAura = getTowerLevelSpec(tower);
@@ -4922,6 +4956,12 @@ function drawTowerSlot(c, slotIdx) {
     var baseH = 8;
     var mx = sx - 5;
     var my = sy - baseH - 1;
+    c.save();
+    if (flipTower) {
+      c.translate(drawCx, 0);
+      c.scale(-1, 1);
+      c.translate(-drawCx, 0);
+    }
     // Squat reinforced stone/iron turret base
     pxRect(c, mx, my, 10, baseH, PAL.ink);
     pxRect(c, mx + 1, my + 1, 8, baseH - 2, lvl >= 3 ? PAL.ironMid : PAL.stoneMid);
@@ -4937,6 +4977,7 @@ function drawTowerSlot(c, slotIdx) {
       pxRect(c, rx + 1, ry + 1, 2, 1, PAL.goldMid);
       if (lvl === 4) pxRect(c, rx + 3, ry - 1, 2, 1, PAL.goldLit);
     }
+    c.restore();
   } else if (tower.type === 'frost') {
     var fh = 14 + Math.min(4, lvl);
     var fx = sx - 4;
@@ -4990,6 +5031,12 @@ function drawTowerSlot(c, slotIdx) {
     var blh = 9;
     var blx = sx - 5;
     var bly = sy - blh - 1;
+    c.save();
+    if (flipTower) {
+      c.translate(drawCx, 0);
+      c.scale(-1, 1);
+      c.translate(-drawCx, 0);
+    }
     // Base frame
     pxRect(c, blx, bly + 2, 10, blh - 2, PAL.ink);
     pxRect(c, blx + 1, bly + 3, 8, blh - 4, lvl >= 3 ? PAL.ironMid : PAL.woodMid);
@@ -5002,6 +5049,7 @@ function drawTowerSlot(c, slotIdx) {
     if (tower.branch === 'a') {
       pxRect(c, sx + 5 - rec, bly - 1, 1, 3, '#cbd5e1');
     }
+    c.restore();
   }
 
   // Visible on-tower talent props & mutations (1px #14161f outlined, pad-anchored, never obscuring faces/rank pips)
