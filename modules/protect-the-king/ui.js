@@ -2652,55 +2652,88 @@ function renderTowersTab() {
     if (c < minBuildCost) minBuildCost = c;
   }
 
-  // 1) 6-Slot Selector Strip (6x1 on desktop, 3x2 below 600px)
-  var grid = document.createElement('div');
-  grid.className = 'ptk-slot-grid';
-  CONFIG.towerSlots.forEach(function (slot, idx) {
-    var placed = slots[idx];
-    var isSel = selectedTowerSlot === idx;
-    var canAct = false;
-    if (!placed) {
-      canAct = !state.gameOver && state.gold >= minBuildCost;
-    } else {
-      var sPlan = getBuyPlan(state.gold, getTowerRankFirstCost(placed.type, placed.rank || 1), CONFIG.ranking.costGrowth, buyQty);
-      canAct = Boolean(!state.gameOver && sPlan.affordable && sPlan.qty >= 1);
-    }
+  // 1) 11-Slot Spatial Map (Row 1: 5 Top Bank left-to-right, Row 2: 6 Bottom Bank left-to-right)
+  var slotMap = document.createElement('div');
+  slotMap.className = 'ptk-slot-map';
 
-    var btn = document.createElement('button');
-    btn.type = 'button';
-    btn.className = 'ptk-slot-btn'
-      + (placed ? ' is-occupied' : '')
-      + (canAct ? ' is-affordable' : '')
-      + (isSel ? ' is-selected' : '');
+  var topRowIdxs = [];
+  var botRowIdxs = [];
+  for (var si = 0; si < CONFIG.towerSlots.length; si++) {
+    if (CONFIG.towerSlots[si].row === 'top') topRowIdxs.push(si);
+    else botRowIdxs.push(si);
+  }
+  topRowIdxs.sort(function (a, b) { return CONFIG.towerSlots[a].x - CONFIG.towerSlots[b].x; });
+  botRowIdxs.sort(function (a, b) { return CONFIG.towerSlots[a].x - CONFIG.towerSlots[b].x; });
 
-    if (canAct) {
-      var sDot = document.createElement('span');
-      sDot.className = 'ptk-slot-dot';
-      sDot.setAttribute('aria-hidden', 'true');
-      btn.appendChild(sDot);
-    }
+  function buildSlotRow(rowTitle, rowClass, idxs) {
+    var rowWrap = document.createElement('div');
+    rowWrap.className = 'ptk-slot-row-wrap';
 
-    var lbl = document.createElement('span');
-    lbl.className = 'ptk-slot-btn-label';
-    lbl.textContent = slot.label + (placed && placed.autoBuy ? ' \u2605' : '');
+    var tag = document.createElement('span');
+    tag.className = 'ptk-slot-row-tag';
+    tag.textContent = rowTitle;
+    rowWrap.appendChild(tag);
 
-    var st = document.createElement('span');
-    st.className = 'ptk-slot-btn-status';
-    st.textContent = placed
-      ? (CONFIG.towerTypes[placed.type].shortName + ' R' + (placed.rank || 1))
-      : '+ Empty';
+    var grid = document.createElement('div');
+    grid.className = 'ptk-slot-grid ' + rowClass;
 
-    btn.appendChild(lbl);
-    btn.appendChild(st);
-    btn.addEventListener('click', function () {
-      selectedTowerSlot = idx;
-      sfxClick();
-      renderShop(true);
-      render(true);
+    idxs.forEach(function (idx) {
+      var slot = CONFIG.towerSlots[idx];
+      var placed = slots[idx];
+      var isSel = selectedTowerSlot === idx;
+      var canAct = false;
+      if (!placed) {
+        canAct = !state.gameOver && state.gold >= minBuildCost;
+      } else {
+        var sPlan = getBuyPlan(state.gold, getTowerRankFirstCost(placed.type, placed.rank || 1), CONFIG.ranking.costGrowth, buyQty);
+        canAct = Boolean(!state.gameOver && sPlan.affordable && sPlan.qty >= 1);
+      }
+
+      var btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'ptk-slot-btn'
+        + (placed ? ' is-occupied' : '')
+        + (canAct ? ' is-affordable' : '')
+        + (isSel ? ' is-selected' : '');
+      if (slot.flavor) {
+        btn.title = slot.label + ' \u2014 ' + slot.flavor;
+      }
+
+      if (canAct) {
+        var sDot = document.createElement('span');
+        sDot.className = 'ptk-slot-dot';
+        sDot.setAttribute('aria-hidden', 'true');
+        btn.appendChild(sDot);
+      }
+
+      var lbl = document.createElement('span');
+      lbl.className = 'ptk-slot-btn-label';
+      lbl.textContent = slot.label + (placed && placed.autoBuy ? ' \u2605' : '');
+
+      var st = document.createElement('span');
+      st.className = 'ptk-slot-btn-status';
+      st.textContent = placed
+        ? (CONFIG.towerTypes[placed.type].shortName + ' R' + (placed.rank || 1))
+        : '+ Empty';
+
+      btn.appendChild(lbl);
+      btn.appendChild(st);
+      btn.addEventListener('click', function () {
+        selectedTowerSlot = idx;
+        sfxClick();
+        renderShop(true);
+        render(true);
+      });
+      grid.appendChild(btn);
     });
-    grid.appendChild(btn);
-  });
-  el.shopBody.appendChild(grid);
+
+    rowWrap.appendChild(grid);
+    return rowWrap;
+  }
+
+  slotMap.appendChild(buildSlotRow('Top', 'is-top-bank', topRowIdxs));
+  slotMap.appendChild(buildSlotRow('Bot', 'is-bot-bank', botRowIdxs));
+  el.shopBody.appendChild(slotMap);
 
   // 2) Selected Slot Inspector Panel
   var slotIdx = Math.max(0, Math.min(CONFIG.towerSlots.length - 1, selectedTowerSlot));
@@ -2711,9 +2744,9 @@ function renderTowersTab() {
     var head = document.createElement('div');
     head.className = 'ptk-section-head';
     var hLeft = document.createElement('span');
-    hLeft.textContent = slot.label + ' \u00b7 Empty';
+    hLeft.textContent = slot.label + ' \u00b7 Empty' + (slot.flavor ? ' \u2014 ' + slot.flavor : '');
     var hRight = document.createElement('span');
-    hRight.textContent = slot.zone === 'wall' ? 'Wall Parapet (+Range)' : 'Lane Outpost';
+    hRight.textContent = slot.zone === 'wall' ? 'Wall Front (+Range)' : 'Roadside Bank';
     head.appendChild(hLeft);
     head.appendChild(hRight);
     el.shopBody.appendChild(head);
@@ -3923,6 +3956,7 @@ var towerBadgeWidgets = [];
 var lastBadgeCamKey = '';
 var lastBadgeLayerHidden = null;
 var lastBadgeCompact = null;
+var lastBadgeMaxW = 0;
 
 function handleUnderTowerRankClick(slotIdx) {
   if (!state || state.gameOver) return;
@@ -4016,6 +4050,7 @@ function initTowerBadges() {
         costText: '',
         stateClass: '',
         showTalent: false,
+        talentText: 'Talent Available',
         isTopRow: false,
         title: ''
       });
@@ -4049,6 +4084,14 @@ function syncTowerBadges(forceLayout) {
     lastBadgeCompact = isCompact;
     el.towerBadgesLayer.classList.toggle('is-compact', isCompact);
   }
+
+  // Keep adjacent same-row badges (70 world units apart) cleanly separated at every viewport width
+  var maxBadgeW = Math.max(38, Math.floor(70 * WORLD_TO_PX * cam.scale - 6));
+  if (lastBadgeMaxW !== maxBadgeW) {
+    lastBadgeMaxW = maxBadgeW;
+    el.towerBadgesLayer.style.setProperty('--ptk-badge-max-w', maxBadgeW + 'px');
+  }
+  var talentPillLabel = maxBadgeW < 76 ? 'Talent!' : 'Talent Available';
 
   var badgeDropPx = Math.round(clamp(cam.scale * 3.5, 5, 11, 8));
   var topGapPx = Math.round(clamp(cam.scale * 2.5, 3, 7, 5));
@@ -4086,7 +4129,7 @@ function syncTowerBadges(forceLayout) {
       ? (fullName + ' \u2014 ' + rankedName + ' \u00b7 Rank ' + curRank + ' (MAX)')
       : (fullName + ' \u2014 ' + rankedName + ' \u00b7 Rank ' + curRank + (plan.qty > 1 ? ' (+' + plan.qty + ')' : '') + ' (' + costText + (isAffordable ? '' : ', not enough gold') + ')');
 
-    var estHalfW = isCompact ? 42 : 52;
+    var estHalfW = Math.min(isCompact ? 42 : 52, Math.floor(maxBadgeW / 2));
     var estH = showTalent
       ? (isCompact ? 42 : 50)
       : (isCompact ? 26 : 31);
@@ -4149,6 +4192,10 @@ function syncTowerBadges(forceLayout) {
     if (w.showTalent !== showTalent) {
       w.showTalent = showTalent;
       w.talentBtn.hidden = !showTalent;
+    }
+    if (showTalent && w.talentText !== talentPillLabel) {
+      w.talentText = talentPillLabel;
+      w.talentBtn.textContent = talentPillLabel;
     }
   }
 }
@@ -5028,7 +5075,7 @@ el.canvas.addEventListener('click', function (event) {
     state.focusEnemyId = state.focusEnemyId === hit.id ? null : hit.id;
     sfxClick(); saveState(); render(); return;
   }
-  // 7) Tower slot hit test (6 full-scale Top & Bottom bank slots)
+  // 7) Tower slot hit test (11 full-scale Top & Bottom bank slots)
   var hitSlot = -1, bestSlotDist = Infinity;
   for (var si = 0; si < CONFIG.towerSlots.length; si++) {
     var sl = CONFIG.towerSlots[si];

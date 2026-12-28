@@ -608,12 +608,18 @@
       { name: 'Iron Citadel', cost: 620, maxHp: 430, armor: 0.30, style: 'citadel', wallColor: '#353e4c', trimColor: '#70849f' }
     ],
     towerSlots: [
-      { id: 'wall-1', label: 'Top 1', zone: 'wall', row: 'top', x: 244, y: 201 },
-      { id: 'wall-2', label: 'Bottom 1', zone: 'wall', row: 'bottom', x: 294, y: 260 },
-      { id: 'lane-1', label: 'Top 2', zone: 'lane', row: 'top', x: 384, y: 201 },
-      { id: 'lane-2', label: 'Bottom 2', zone: 'lane', row: 'bottom', x: 434, y: 260 },
-      { id: 'lane-3', label: 'Top 3', zone: 'lane', row: 'top', x: 524, y: 201 },
-      { id: 'lane-4', label: 'Bottom 3', zone: 'lane', row: 'bottom', x: 574, y: 260 }
+      { id: 'wall-1', label: 'Top 1', zone: 'wall', row: 'top', x: 244, y: 201, flavor: 'Prime mossy front-row seating for yelling at squirrels.' },
+      { id: 'wall-2', label: 'Bottom 2', zone: 'wall', row: 'bottom', x: 294, y: 260, flavor: 'Slightly damp grass tuft with an unobstructed view of chaos.' },
+      { id: 'lane-1', label: 'Top 3', zone: 'lane', row: 'top', x: 384, y: 201, flavor: 'Mid-road overlook; smells faintly of toasted breadcrumbs.' },
+      { id: 'lane-2', label: 'Bottom 4', zone: 'lane', row: 'bottom', x: 434, y: 260, flavor: 'Sun-dappled roadside nook favored by opinionated critters.' },
+      { id: 'lane-3', label: 'Top 5', zone: 'lane', row: 'top', x: 524, y: 201, flavor: 'Far-east greeting committee for uninvited woodland guests.' },
+      { id: 'lane-4', label: 'Bottom 6', zone: 'lane', row: 'bottom', x: 574, y: 260, flavor: 'Outer tollbooth; accepts acorns, pays out bonks.' },
+      // Appended indices 6..10 preserve existing v1 6-slot saves in exact original spots
+      { id: 'top-mid-1', label: 'Top 2', zone: 'lane', row: 'top', x: 314, y: 201, flavor: 'Upper moss gap; surprisingly good acoustics for honking.' },
+      { id: 'top-mid-2', label: 'Top 4', zone: 'lane', row: 'top', x: 454, y: 201, flavor: 'Shady clover nook right where squirrels get overconfident.' },
+      { id: 'bot-left-0', label: 'Bottom 1', zone: 'wall', row: 'bottom', x: 224, y: 260, flavor: 'Gate-side bouncer turf; zero squirrel loitering allowed.' },
+      { id: 'bot-mid-1', label: 'Bottom 3', zone: 'lane', row: 'bottom', x: 364, y: 260, flavor: 'Mid-road grass patch with VIP puddle-splash visibility.' },
+      { id: 'bot-mid-2', label: 'Bottom 5', zone: 'lane', row: 'bottom', x: 504, y: 260, flavor: 'Downrange ambush spot behind a suspiciously flat dandelion.' }
     ],
     towerTypes: {
       archer: {
@@ -911,8 +917,8 @@
       // 15 W12+ Comedy & Elite Squirrel Archetypes
       trenchcoat:             { name: 'Three Squirrels in a Trenchcoat', hp: 98,  speed: 22,  damage: 9,  attackCd: 1.25, gold: 5,  armor: 0.05, slowResist: 0.10, radius: 16, color: '#a89274', accent: '#6e5c45', moveStyle: 'march', splitInto: 'runner', splitCount: 3, unlockWave: 12, crime: 'Impersonating a tall adult to buy R-rated acorns.' },
       skater:                 { name: 'Kickflip Squirrel',               hp: 70,  speed: 44,  damage: 7,  attackCd: 1.05, gold: 4,  armor: 0.0,  slowResist: 0.30, radius: 13, color: '#4ea8de', accent: '#276591', moveStyle: 'skate', unlockWave: 14, crime: 'Tax evasion & reckless skateboarding over toad drool.' },
-      'airplane-squirrel':    { name: 'Biplane Squirrel',                hp: 96,  speed: 34,  damage: 11, attackCd: 1.35, gold: 5,  armor: 0.06, slowResist: 0.30, radius: 15, color: '#c94d3b', accent: '#7a2318', flying: true, hoverHeight: 30, moveStyle: 'swoop', unlockWave: 15, crime: 'Buzzing the royal balcony in a balsawood biplane without a license.' },
-      balloonist:             { name: 'Party Balloon Squirrel',          hp: 92,  speed: 19,  damage: 10, attackCd: 1.30, gold: 5,  armor: 0.0,  slowResist: 0.25, radius: 14, color: '#e06c9f', accent: '#8c355c', flying: true, hoverHeight: 38, moveStyle: 'balloon', unlockWave: 16, crime: 'Stole 3 helium balloons from a toddler birthday party.' },
+      'airplane-squirrel':    { name: 'Biplane Squirrel',                hp: 96,  speed: 34,  damage: 11, attackCd: 1.35, gold: 5,  armor: 0.06, slowResist: 0.30, radius: 15, color: '#c94d3b', accent: '#7a2318', flying: true, hoverHeight: 60, swoopCenter: 60, swoopAmp: 10, moveStyle: 'swoop', unlockWave: 15, crime: 'Buzzing the royal balcony in a balsawood biplane without a license.' },
+      balloonist:             { name: 'Party Balloon Squirrel',          hp: 92,  speed: 19,  damage: 10, attackCd: 1.30, gold: 5,  armor: 0.0,  slowResist: 0.25, radius: 14, color: '#e06c9f', accent: '#8c355c', flying: true, hoverHeight: 50, moveStyle: 'balloon', unlockWave: 16, crime: 'Stole 3 helium balloons from a toddler birthday party.' },
       bard:                   { name: 'Acorn Lute Squirrel',             hp: 84,  speed: 23,  damage: 6,  attackCd: 1.30, gold: 5,  armor: 0.05, slowResist: 0.15, radius: 13, color: '#d49a3a', accent: '#7c5318', moveStyle: 'march', bardAuraCd: 2.5, bardRadius: 92, bardSpeedMult: 1.20, bardBuffDur: 2.0, unlockWave: 18, crime: 'Playing Wonderwall on an acorn lute at 3 AM.' },
       'hawk-rider':           { name: 'Hawk-Rider Squirrel',             hp: 196, speed: 20,  damage: 14, attackCd: 1.40, gold: 7,  armor: 0.14, slowResist: 0.35, radius: 17, color: '#8f5633', accent: '#4d2b16', flying: true, hoverHeight: 34, moveStyle: 'glide', unlockWave: 22, crime: 'Riding a slightly confused hawk like a miniature winged steed.' },
       'cart-rush':            { name: 'Runaway Shopping Cart',           hp: 174, speed: 34,  damage: 16, attackCd: 1.25, gold: 7,  armor: 0.18, slowResist: 0.65, radius: 17, color: '#94a3b8', accent: '#475569', moveStyle: 'dash', confettiKill: true, unlockWave: 24, crime: 'Squeaky-wheel grand theft & aisle-seven drifting.' },
@@ -2762,7 +2768,7 @@
         cost: 33000,
         maxRank: 1,
         flavor: 'Free refills are a feature, not a health-code violation.',
-        effect: 'Haste Elixir arcs to the 3 nearest towers (expanding to all 6 slots once the Barista hits Rank 50!) instead of just 1 (REFILL!).'
+        effect: 'Haste Elixir arcs to the 3 nearest towers (expanding to all 11 slots once the Barista hits Rank 50!) instead of just 1 (REFILL!).'
       },
       {
         id: 'synergy-barista-king',
@@ -3235,7 +3241,8 @@
     'wizard-squirrel': 'wizard_squirrel.png',
     'ninja-squirrel': 'ninja_squirrel.png',
     'paratrooper-squirrel': 'paratrooper_squirrel.png',
-    'dj-squirrel': 'dj_squirrel.png'
+    'dj-squirrel': 'dj_squirrel.png',
+    burrowMound: 'tunnel_mound.png'
   };
   var ENEMY_ANIM_FRAMES = 4;
   var SONGBIRD_SPRITE_META = {

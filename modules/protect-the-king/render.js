@@ -272,7 +272,7 @@ function initTowerSprites() {
   Object.keys(ENEMY_SPRITE_SOURCES).forEach(function (enemyKey) {
     var fileName = ENEMY_SPRITE_SOURCES[enemyKey];
     WORLD_SPRITES.enemyIdle[enemyKey] = loadSpriteEntry('./assets/enemies/idle/' + fileName);
-    WORLD_SPRITES.enemyAnim[enemyKey] = loadSpriteEntry('./assets/enemies/animations/' + fileName);
+    WORLD_SPRITES.enemyAnim[enemyKey] = loadSpriteEntry('./assets/enemies/animations/' + fileName, ENEMY_ANIM_FRAMES, 1, true);
   });
   SONGBIRD_SPRITES.perchIdle = {};
   SONGBIRD_SPRITES.birdAmbient = {};
@@ -4594,40 +4594,50 @@ function drawEnemies(c) {
     var moving = mob.x > stopX;
     var isHopper = mob.moveStyle === 'hop' || (mob.moveStyle === 'skate' && (mob.vaultTimer || 0) > 0);
     var frozenOrStunned = mob.freezeTimer > 0 || mob.stunTimer > 0;
-    var useAnimSheet = moving && !frozenOrStunned;
+    var simPaused = typeof isSimPaused === 'function' && isSimPaused();
+    var useAnimSheet = moving && !frozenOrStunned && !simPaused;
 
-    var spriteKey = (mob.type === 'hawk-rider' && mob.poppedMount)
-      ? 'footman'
-      : ((mob.type === 'paratrooper-squirrel' && mob.landed) ? 'footman' : mob.type);
-    var idleEntry = isBurrowed ? null : getLoadedSpriteEntry('enemyIdle', spriteKey);
-    var animEntry = isBurrowed ? null : getLoadedSpriteEntry('enemyAnim', spriteKey);
+    var spriteKey = isBurrowed
+      ? 'burrowMound'
+      : ((mob.type === 'hawk-rider' && mob.poppedMount)
+        ? 'footman'
+        : ((mob.type === 'paratrooper-squirrel' && mob.landed) ? 'footman' : mob.type));
+    var idleEntry = getLoadedSpriteEntry('enemyIdle', spriteKey);
+    var animEntry = getLoadedSpriteEntry('enemyAnim', spriteKey);
     var chosenImg = null;
+    var chosenBounds = null;
     var srcX = 0;
     var drawW = fallbackRows[0].length;
     var drawH = fallbackRows.length;
 
-    if (!isBurrowed) {
-      if (useAnimSheet && animEntry) {
-        var aImg = animEntry.img;
-        var frameW = idleEntry ? idleEntry.img.naturalWidth : Math.floor(aImg.naturalWidth / ENEMY_ANIM_FRAMES);
-        if (frameW > 0 && aImg.naturalWidth >= frameW) {
-          var frameCount = Math.max(1, Math.floor(aImg.naturalWidth / frameW));
-          var frameIdx = Math.abs(Math.floor(mob.bobPhase * 2)) % frameCount;
-          chosenImg = aImg;
-          srcX = frameIdx * frameW;
-          drawW = frameW;
-          drawH = aImg.naturalHeight;
+    if (useAnimSheet && animEntry) {
+      var aImg = animEntry.img;
+      var frameW = idleEntry ? idleEntry.img.naturalWidth : Math.floor(aImg.naturalWidth / ENEMY_ANIM_FRAMES);
+      if (frameW > 0 && aImg.naturalWidth >= frameW) {
+        var frameCount = Math.max(1, Math.floor(aImg.naturalWidth / frameW));
+        var frameIdx = Math.abs(Math.floor(mob.bobPhase * 2)) % frameCount;
+        chosenImg = aImg;
+        srcX = frameIdx * frameW;
+        drawW = frameW;
+        drawH = aImg.naturalHeight;
+        if (animEntry.gridBounds && animEntry.gridBounds[0] && animEntry.gridBounds[0][frameIdx]) {
+          chosenBounds = animEntry.gridBounds[0][frameIdx];
         }
       }
-      if (!chosenImg && idleEntry) {
-        chosenImg = idleEntry.img;
-        srcX = 0;
-        drawW = idleEntry.img.naturalWidth;
-        drawH = idleEntry.img.naturalHeight;
-      }
+    }
+    if (!chosenImg && idleEntry) {
+      chosenImg = idleEntry.img;
+      srcX = 0;
+      drawW = idleEntry.img.naturalWidth;
+      drawH = idleEntry.img.naturalHeight;
+      chosenBounds = idleEntry.bounds || null;
     }
 
-    // Keep PNG feet flush on their road laneOffsetY; preserve gentle procedural bounce only for fallback
+    // Keep PNG feet/base flush on their road laneOffsetY using non-transparent bottom bounds;
+    // preserve gentle procedural bounce only for fallback
+    var bottomPad = (chosenImg && chosenBounds && !mob.flying && !isHopper)
+      ? Math.max(0, drawH - (chosenBounds.y + chosenBounds.h))
+      : 0;
     var bounce = (!chosenImg && !mob.flying && !isHopper && !isBurrowed && moving)
       ? (Math.floor(mob.bobPhase * 2) % 2 === 0 ? 0 : -1)
       : 0;
@@ -4638,7 +4648,7 @@ function drawEnemies(c) {
     var groundPx = getEnemyVisualGroundPx(mob);
     var liftPx = (mob.flying || isHopper) ? Math.round((CONFIG.world.groundY - mob.y) * WORLD_TO_PX) : 0;
     var baseY = groundPx - liftPx;
-    var ey = Math.round(baseY - drawH + bounce);
+    var ey = Math.round(baseY - drawH + bottomPad + bounce);
 
     // Ground shadow anchored cleanly to this enemy's road groundPx
     var shadowPad = mob.flying ? 3 : (isHopper && (mob.hopY || 0) > 2 ? 2 : 1);
@@ -4934,7 +4944,7 @@ function drawTowerSlot(c, slotIdx) {
   if (!slot) return;
   var tower = state.towerSlots ? state.towerSlots[slotIdx] : null;
   var sx = wxToPx(slot.x);
-  // Every tower slot (3 Top Bank + 3 Bottom Bank) is grounded flush to its bank y line
+  // Every tower slot (5 Top Bank + 6 Bottom Bank) is grounded flush to its bank y line
   var sy = wyToPx(slot.y);
   var isTowersOpen = !el.shopBackdrop.hidden && activeShopTab === 'towers';
   var isSelected = isTowersOpen && selectedTowerSlot === slotIdx;
@@ -6451,7 +6461,7 @@ function render() {
   // 2.5) Seal Sentry Path B (Blizzard Totem / Beanie Blizzard) layered pixel wind aura along the road
   drawBlizzardAuras(pxCtx);
 
-  // 3) Top-row 3 towers on the upper grass bank (behind the road & enemies)
+  // 3) Top-row 5 towers on the upper grass bank (behind the road & enemies)
   drawTowerSlotsByRow(pxCtx, 'top');
   drawAmbientSongbirds(pxCtx, 'top');
 
@@ -6459,7 +6469,7 @@ function render() {
   drawCameos(pxCtx);
   drawEnemies(pxCtx);
 
-  // 5) Bottom-row 3 towers on the lower grass bank (framing the front edge of the road)
+  // 5) Bottom-row 6 towers on the lower grass bank (framing the front edge of the road)
   drawTowerSlotsByRow(pxCtx, 'bottom');
   drawAmbientSongbirds(pxCtx, 'bottom');
 
@@ -6468,7 +6478,7 @@ function render() {
     var hhPh = Math.floor(anim.time * 12) % 6;
     pxCtx.save();
     pxCtx.globalAlpha = 0.22;
-    pxRect(pxCtx, wxToPx(220), UPPER_GRASS_Y - 26, wxToPx(590) - wxToPx(220), 66, '#f59e0b');
+    pxRect(pxCtx, wxToPx(200), UPPER_GRASS_Y - 26, wxToPx(595) - wxToPx(200), 66, '#f59e0b');
     pxCtx.globalAlpha = 0.85;
     for (var hhi = 0; hhi < CONFIG.towerSlots.length; hhi++) {
       if (!state.towerSlots[hhi]) continue;

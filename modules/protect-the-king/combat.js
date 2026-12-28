@@ -1853,7 +1853,7 @@ function getTalentEffect(id, towerOrOpts) {
       sparkDur: 3.0
     };
     case 'splash-brew': return {
-      buffTargets: tRank >= 50 ? 6 : 3
+      buffTargets: tRank >= 50 ? CONFIG.towerSlots.length : 3
     };
     case 'synergy-barista-king': return {
       everyN: 3,
@@ -1999,7 +1999,7 @@ function getTalentStatSummary(tal, towerRankOverride) {
     case 'liquid-courage':
       return '+25% Crit (1.8x) + jittery armor-shred sparks';
     case 'splash-brew':
-      return 'Buffs ' + eff.buffTargets + ' towers (all 6 at R50+)';
+      return 'Buffs ' + eff.buffTargets + ' towers (all ' + CONFIG.towerSlots.length + ' at R50+)';
     case 'synergy-barista-king':
       return 'Every 3rd: +35% King Atk Spd (4s) + Crit';
     case 'philosophers-keg':
@@ -4149,12 +4149,13 @@ function damageEnemy(enemy, rawDmg, color, style, source, opts) {
   // Seal Sentry T1 (Sleety Hailstorm): icicles instantly pop Party Balloons & knock flyers down
   if (o.icicleHail) {
     if (enemy.type === 'balloonist' && !enemy.poppedBalloon) {
+      var iciclePopY = enemy.y;
       enemy.poppedBalloon = true;
       enemy.flying = false;
       enemy.y = CONFIG.world.groundY;
       enemy.stunTimer = Math.max(enemy.stunTimer || 0, 0.8);
       addFloatText(enemy.x, enemy.y - 30, 'PLOP!', '#f472b6', false);
-      spawnParticles(enemy.x, enemy.y - 44, '#38bdf8', 8, 'spark', 0.85);
+      spawnParticles(enemy.x, iciclePopY - 16, '#38bdf8', 8, 'spark', 0.85);
     } else if (enemy.flying) {
       enemy.y = Math.min(CONFIG.world.groundY, enemy.y + 24);
       enemy.diveKnockTimer = 1.2;
@@ -4190,14 +4191,15 @@ function damageEnemy(enemy, rawDmg, color, style, source, opts) {
 
   // Party Balloon Squirrel: at <= 50% HP, balloons pop and it drops to ground with PLOP! + 0.8s stun
   if (enemy.type === 'balloonist' && enemy.hp > 0 && !enemy.poppedBalloon && enemy.hp <= enemy.maxHp * 0.5) {
+    var balloonPopY = enemy.y;
     enemy.poppedBalloon = true;
     enemy.flying = false;
     enemy.y = CONFIG.world.groundY;
     enemy.stunTimer = Math.max(enemy.stunTimer || 0, 0.8);
     addFloatText(enemy.x, enemy.y - 30, 'PLOP!', '#f472b6', false);
-    spawnParticles(enemy.x - 4, enemy.y - 44, '#f472b6', 4, 'spark', 0.8);
-    spawnParticles(enemy.x, enemy.y - 46, '#fde047', 4, 'spark', 0.8);
-    spawnParticles(enemy.x + 4, enemy.y - 44, '#38bdf8', 4, 'spark', 0.8);
+    spawnParticles(enemy.x - 4, balloonPopY - 16, '#f472b6', 4, 'spark', 0.8);
+    spawnParticles(enemy.x, balloonPopY - 18, '#fde047', 4, 'spark', 0.8);
+    spawnParticles(enemy.x + 4, balloonPopY - 16, '#38bdf8', 4, 'spark', 0.8);
   }
   // Hawk-Rider Squirrel: at <= 50% HP, hawk gets spooked and flies off with SQUAWK!, dropping squirrel on foot
   if (enemy.type === 'hawk-rider' && enemy.hp > 0 && !enemy.poppedMount && enemy.hp <= enemy.maxHp * 0.5) {
@@ -6532,7 +6534,7 @@ function fireAlchemistLab(slotIdx, tower, target, speedOverflowMult) {
     var candidates = [];
     for (var i = 0; i < CONFIG.towerSlots.length; i++) {
       if (i === slotIdx || !state.towerSlots[i]) continue;
-      candidates.push({ idx: i, dist: Math.abs(CONFIG.towerSlots[i].x - slot.x) });
+      candidates.push({ idx: i, dist: Math.hypot(CONFIG.towerSlots[i].x - slot.x, CONFIG.towerSlots[i].y - slot.y) });
     }
     candidates.sort(function (a, b) { return a.dist - b.dist; });
     var maxTargets = splashEff ? splashEff.buffTargets : 1;
@@ -8013,7 +8015,7 @@ function stepSim(dt) {
     state.weaponCooldown = kingActualCd;
   }
 
-  // Per-slot tower simulation (6 independent slots across Wall & Lane)
+  // Per-slot tower simulation (11 independent slots across Top & Bottom banks)
   var oilEff = getTalentEffect('boiling-oil-surplus');
   var towerMinCd = CONFIG.ranking.towerMinCooldown;
   var slots = state.towerSlots || [];
@@ -10321,8 +10323,10 @@ function stepSim(dt) {
         var paraFrac = clamp((mob.x - paraLandX) / paraSpan, 0, 1, 0);
         mob.y = CONFIG.world.groundY - Math.max(4, targetHover * paraFrac);
       } else if (mStyle === 'swoop') {
-        // Wide sine-wave swoop between 10 and 34 world px above ground
-        var swoopWave = 22 + Math.sin(mob.bobPhase * 1.15) * 12;
+        // Per-enemy swoop wave tunables (defaults keep swooper at 10..34 world px above ground)
+        var swoopCenter = typeof mobSpec.swoopCenter === 'number' ? mobSpec.swoopCenter : 22;
+        var swoopAmp = typeof mobSpec.swoopAmp === 'number' ? mobSpec.swoopAmp : 12;
+        var swoopWave = swoopCenter + Math.sin(mob.bobPhase * 1.15) * swoopAmp;
         var hoverSwoop = 8 + (swoopWave - 8) * diveT;
         mob.y = CONFIG.world.groundY - hoverSwoop;
       } else if (mob.type === 'balloonist' || mob.type === 'biblically-accurate-squirrel' || mob.type === 'baron-nutcracker') {
