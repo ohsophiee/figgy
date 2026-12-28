@@ -1,6 +1,9 @@
 # Changelog
 ## 2026-12-26
 ## 2026-12-28
+- feat(protect-the-king): flip towers horizontally to face targets behind them (fbd5cce)
+
+## 2026-12-28
 - feat(protect-the-king): animate keep flames and banners and reposition trophy plaques (9513c3a)
 - fix(protect-the-king): shift keep off-screen left and re-sync balcony and facade anchors (7fda6de)
 - feat(protect-the-king): wire 5 pixel-art keep sprites with per-tier balcony anchors (a93c8f7)
