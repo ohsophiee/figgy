@@ -1147,7 +1147,8 @@ function sanitizeTowerSlot(raw) {
     silenceTimer: clamp(raw.silenceTimer, 0, 10, 0),
     shotCount: Math.floor(clamp(raw.shotCount, 0, 1e9, 0)),
     iglooCd: clamp(raw.iglooCd, 0, 30, 0),
-    belchCd: clamp(raw.belchCd, 0, 10, 0)
+    belchCd: clamp(raw.belchCd, 0, 10, 0),
+    facing: raw.facing === -1 ? -1 : 1
   };
 }
 
@@ -1184,7 +1185,8 @@ function sanitizeTowerSlots(raw) {
       silenceTimer: 0,
       shotCount: 0,
       iglooCd: 0,
-      belchCd: 0
+      belchCd: 0,
+      facing: 1
     };
   }
   if (oldTar > 0) {
@@ -1209,7 +1211,8 @@ function sanitizeTowerSlots(raw) {
       silenceTimer: 0,
       shotCount: 0,
       iglooCd: 0,
-      belchCd: 0
+      belchCd: 0,
+      facing: 1
     };
   }
   return slots;
@@ -5803,6 +5806,12 @@ function spawnPrestigeDuckDrop() {
   addFloatText(CONFIG.world.wallFrontX + 120, 44, 'QUACK INCOMING!', '#fde047', false);
 }
 
+function updateTowerFacing(tower, slot, target) {
+  if (!tower || !slot || !target || typeof target.x !== 'number') return;
+  if (target.x < slot.x - 2) tower.facing = -1;
+  else if (target.x > slot.x + 2) tower.facing = 1;
+}
+
 function getTowerFireY(slot, tower) {
   var baseY = (slot && typeof slot.y === 'number') ? slot.y : CONFIG.world.groundY;
   if (tower.type === 'archer') {
@@ -5863,6 +5872,8 @@ function fireArcherTower(slotIdx, tower, target, fanCount, speedOverflowMult) {
   var slot = CONFIG.towerSlots[slotIdx];
   var spec = getTowerLevelSpec(tower);
   if (!slot || !spec || spec.volleys <= 0) return;
+  updateTowerFacing(tower, slot, target);
+  var facing = tower.facing === -1 ? -1 : 1;
   tower.recoil = 1;
   if (!fanCount) tower.shotCount = (tower.shotCount || 0) + 1;
   var count = fanCount || spec.volleys;
@@ -5887,7 +5898,7 @@ function fireArcherTower(slotIdx, tower, target, fanCount, speedOverflowMult) {
     spawnAttackSongbird(slot.x + bSpread * 4, baseY - 6, target.x, target.y - target.radius, towerLvl, bSpread);
   }
   for (var i = 0; i < count; i++) {
-    var startX = slot.x + (i % 2) * 5 - 2;
+    var startX = slot.x + ((i % 2) * 5 - 2) * facing;
     var startY = baseY;
     var spreadIdx = count > 1 ? (i - (count - 1) * 0.5) : 0;
     var dx = target.x - startX + spreadIdx * (fanCount ? 14 : 9);
@@ -5931,7 +5942,7 @@ function fireArcherTower(slotIdx, tower, target, fanCount, speedOverflowMult) {
     var waveDmg = Math.min(CONFIG.ranking.maxStatClamp, Math.max(1, cleanNum(spec.damage * (speedOverflowMult || 1) * chorusEff.waveDmgMult)));
     if (combat.chorusWaves.length >= 4) combat.chorusWaves.shift();
     combat.chorusWaves.push({
-      x: slot.x + 8,
+      x: slot.x + 8 * facing,
       y: baseY,
       vx: 380,
       damage: waveDmg,
@@ -5957,7 +5968,7 @@ function fireArcherTower(slotIdx, tower, target, fanCount, speedOverflowMult) {
         });
       }
     }
-    spawnParticles(slot.x + 6, baseY - 6, '#fde047', 8, 'spark', 0.85);
+    spawnParticles(slot.x + 6 * facing, baseY - 6, '#fde047', 8, 'spark', 0.85);
     if (floatTexts.length < 22) {
       addFloatText(slot.x, baseY - 14, 'CHORUS!', '#fde047', false);
     }
@@ -5969,6 +5980,8 @@ function fireTarBrazier(slotIdx, tower, target, speedOverflowMult) {
   var slot = CONFIG.towerSlots[slotIdx];
   var spec = getTowerLevelSpec(tower);
   if (!slot || !spec || spec.radius <= 0) return;
+  updateTowerFacing(tower, slot, target);
+  var facing = tower.facing === -1 ? -1 : 1;
   tower.recoil = 1;
   tower.shotCount = (tower.shotCount || 0) + 1;
   var startX = slot.x;
@@ -6010,7 +6023,7 @@ function fireTarBrazier(slotIdx, tower, target, speedOverflowMult) {
       if (bestPuddleX !== null) destX = clamp(bestPuddleX, CONFIG.world.wallFrontX + 24, laneW - 14, destX);
       if (combat.tongueLashes.length >= 4) combat.tongueLashes.shift();
       combat.tongueLashes.push({
-        x1: startX + 4, y1: startY - 2,
+        x1: startX + 4 * facing, y1: startY - 2,
         x2: closestMob.x, y2: closestMob.y - closestMob.radius,
         life: 0.24, maxLife: 0.24
       });
@@ -6116,6 +6129,8 @@ function fireMortarTower(slotIdx, tower, target, speedOverflowMult) {
   var typeSpec = CONFIG.towerTypes.mortar;
   var spec = getTowerLevelSpec(tower);
   if (!slot || !spec) return;
+  updateTowerFacing(tower, slot, target);
+  var facing = tower.facing === -1 ? -1 : 1;
   tower.recoil = 1;
   tower.shotCount = (tower.shotCount || 0) + 1;
   var startX = slot.x;
@@ -6142,8 +6157,8 @@ function fireMortarTower(slotIdx, tower, target, speedOverflowMult) {
   var sporeCloudRad = egEff ? Math.min(egEff.splashSoftCap || 95, Math.round(splashRad * egEff.cloudRadiusMult)) : 0;
   var sporeCloudDps = egEff ? Math.min(CONFIG.ranking.maxStatClamp, Math.max(1, cleanNum(spec.damage * egEff.cloudDpsMult))) : 0;
   var fairyMiniDmg = fairyEff ? Math.min(CONFIG.ranking.maxStatClamp, Math.max(1, cleanNum(spec.damage * fairyEff.miniDmgMult))) : 0;
-  spawnParticles(startX + 4, startY - 4, '#cfd6df', 6, 'smoke', 0.65);
-  spawnParticles(startX + 4, startY - 4, '#f97316', 5, 'spark', 0.75);
+  spawnParticles(startX + 4 * facing, startY - 4, '#cfd6df', 6, 'smoke', 0.65);
+  spawnParticles(startX + 4 * facing, startY - 4, '#f97316', 5, 'spark', 0.75);
   for (var si = 0; si < shellOffsets.length; si++) {
     var landX = clamp(baseLandX + shellOffsets[si], CONFIG.world.wallFrontX + 16, laneW - 10, baseLandX);
     var ft = clamp(Math.abs(landX - startX) / 220, 0.52, 1.15, 0.80);
@@ -6200,6 +6215,7 @@ function fireFrostObelisk(slotIdx, tower, target, speedOverflowMult) {
   var slot = CONFIG.towerSlots[slotIdx];
   var spec = getTowerLevelSpec(tower);
   if (!slot || !spec) return;
+  updateTowerFacing(tower, slot, target);
   tower.recoil = 1;
   tower.shotCount = (tower.shotCount || 0) + 1;
   var startX = slot.x;
@@ -6499,6 +6515,7 @@ function fireAlchemistLab(slotIdx, tower, target, speedOverflowMult) {
     flaskTarget = state.enemies[0];
   }
   if (flaskTarget) {
+    updateTowerFacing(tower, slot, flaskTarget);
     var startX = slot.x;
     var startY = getTowerFireY(slot, tower);
     var landX = clamp(flaskTarget.x - 4, CONFIG.world.wallFrontX + 16, getActiveLaneWidth() - 10, flaskTarget.x);
@@ -6567,6 +6584,8 @@ function fireBallistaTurret(slotIdx, tower, target, speedOverflowMult) {
   var slot = CONFIG.towerSlots[slotIdx];
   var spec = getTowerLevelSpec(tower);
   if (!slot || !spec) return;
+  updateTowerFacing(tower, slot, target);
+  var facing = tower.facing === -1 ? -1 : 1;
   tower.recoil = 1;
   tower.shotCount = (tower.shotCount || 0) + 1;
   var startX = slot.x;
@@ -6601,7 +6620,7 @@ function fireBallistaTurret(slotIdx, tower, target, speedOverflowMult) {
   var jittery = Boolean(tower.hasteTimer > 0 && tower.hasteJittery);
 
   if (isRail) {
-    spawnParticles(startX + 4, startY, '#f5c94c', 10, 'spark', 0.8);
+    spawnParticles(startX + 4 * facing, startY, '#f5c94c', 10, 'spark', 0.8);
     pushTalentFx({
       kind: 'line',
       kind2: 'rail',
@@ -7895,6 +7914,7 @@ function stepSim(dt) {
   for (var tsi = 0; tsi < CONFIG.towerSlots.length; tsi++) {
     var tower = slots[tsi];
     if (!tower) continue;
+    if (tower.facing === -1 && state.enemies.length === 0) tower.facing = 1;
     if (tower.recoil > 0) tower.recoil = Math.max(0, tower.recoil - dt * 4.0);
     if (tower.panicCd > 0) tower.panicCd = Math.max(0, tower.panicCd - dt);
     if (tower.belchCd > 0) tower.belchCd = Math.max(0, tower.belchCd - dt);
