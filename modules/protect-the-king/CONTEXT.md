@@ -1,6 +1,6 @@
 # CONTEXT.md — Honk & Hold (folder: `modules/protect-the-king/`)
 
-**Current Bug / Next Task:** Converted the entire enemy roster into a **32-enemy 100% squirrel army** (preserving all v1 internal keys, saves, and `roomba-victim` trophy): re-themed the 4 non-squirrel entries (`raccoon-tank` → **Acorn Panzer Squirrel**, `traitor-goose` → **Goose-Suit Squirrel**, `hoa-president` → **HOA President Nutley**, `roomba-bear` → **Roomba-Riding Overlord Squirrel**) and added 10 new squirrel archetypes — 7 W15+ regulars (`airplane-squirrel`, `hawk-rider`, `pogo-squirrel`, `wizard-squirrel`, `ninja-squirrel`, `paratrooper-squirrel`, `dj-squirrel`) and 3 rotating milestone bosses (`squirrelzilla`, `baron-nutcracker`, `scooter-squad`) with dynamic `VS.` intros, defeat fanfare, procedural left-facing sprites, animated `drawEnemyExtras()`, custom `'hex-acorn'`/`'ember'` projectiles, and `0 / 32 Sighted` Wanted Posters Bestiary.
+**Current Bug / Next Task:** Replaced the Seal Sentry Path B (`Blizzard Totem` / `Beanie Blizzard`) rigid horizontal dot rows with `drawBlizzardAuras()` / `drawBlizzardAura()` on the road-lane ground layer: faint frost mist, 3 undulating stepped pixel wind ribbons with curling eddies, and staggered drifting `3×3` pixel snowflakes & frost motes that freeze smoothly when paused/sleeping/`document.hidden`/silenced (`FINED!`).
 
 ## Snapshot (Where Things Stand)
 - **Module Path:** `modules/protect-the-king/index.html` (vanilla HTML/CSS/JS, zero build step). Split cleanly into static sibling files loaded in strict order:

@@ -5161,20 +5161,7 @@ function drawTowerSlot(c, slotIdx) {
       c.drawImage(ssDrawEntry.img, ssFrameIdx * ssfW, 0, ssfW, ssfH, ssdx, ssdy, ssSize, ssSize);
       c.restore();
     }
-    // Keep Frost Blizzard Totem (Path B) subtle ground chill-aura ticks spanning the 3/4 road
-    if (tower.branch === 'b') {
-      var ssAura = getTowerLevelSpec(tower);
-      if (ssAura && ssAura.chillAuraRadius) {
-        var ssBufW = c.canvas ? c.canvas.width : BUF_W;
-        var ssAMin = Math.max(2, Math.min(ssBufW - 3, wxToPx(slot.x - ssAura.chillAuraRadius)));
-        var ssAMax = Math.max(2, Math.min(ssBufW - 3, wxToPx(slot.x + ssAura.chillAuraRadius)));
-        for (var ssAx = ssAMin; ssAx <= ssAMax; ssAx += 7) {
-          pxRect(c, ssAx, ROAD_TOP_Y + 4, 2, 1, '#67e8f9');
-          pxRect(c, ssAx + 3, BUF_GY + 1, 2, 1, '#bae6fd');
-          pxRect(c, ssAx + 1, ROAD_BOT_Y - 4, 2, 1, '#67e8f9');
-        }
-      }
-    }
+    // Blizzard Totem (Path B) chill aura is rendered in the road-lane ground layer via drawBlizzardAuras()
   } else if (tower.type === 'alchemist' && (towerSprite || getLoadedBadgerBaristaSpriteEntry('idle', getRankVisualLevel(tower.rank || 1)))) {
     // Grounded Badger Barista: single 4-frame strip (badger-tier-1..4.png), cached 1px #14161f 4-neighbor silhouette outline (baked once per tier/frame/size), zero bounce/hop, flush to BUF_GY
     var bbLvl = Math.min(4, Math.max(1, getRankVisualLevel(tower.rank || 1)));
@@ -5262,20 +5249,7 @@ function drawTowerSlot(c, slotIdx) {
     }
     c.drawImage(towerSprite, dx, dy);
     c.restore();
-    // Keep Frost Blizzard Totem subtle ground aura ticks spanning the 3/4 road
-    if (tower.type === 'frost' && tower.branch === 'b') {
-      var fsAura = getTowerLevelSpec(tower);
-      if (fsAura && fsAura.chillAuraRadius) {
-        var fsBufW = c.canvas ? c.canvas.width : BUF_W;
-        var aMinS = Math.max(2, Math.min(fsBufW - 3, wxToPx(slot.x - fsAura.chillAuraRadius)));
-        var aMaxS = Math.max(2, Math.min(fsBufW - 3, wxToPx(slot.x + fsAura.chillAuraRadius)));
-        for (var axS = aMinS; axS <= aMaxS; axS += 7) {
-          pxRect(c, axS, ROAD_TOP_Y + 4, 2, 1, '#67e8f9');
-          pxRect(c, axS + 3, BUF_GY + 1, 2, 1, '#bae6fd');
-          pxRect(c, axS + 1, ROAD_BOT_Y - 4, 2, 1, '#67e8f9');
-        }
-      }
-    }
+    // Blizzard Totem (Path B) chill aura is rendered in the road-lane ground layer via drawBlizzardAuras()
   } else if (tower.type === 'archer') {
     var tw = 10;
     var th = 13 + lvl * 2;
@@ -5365,16 +5339,10 @@ function drawTowerSlot(c, slotIdx) {
       pxRect(c, sx - 1, fy - 4, 2, 3, '#e0f2fe');
       pxRect(c, sx, fy - 5, 1, 1, PAL.white);
     } else if (tower.branch === 'b' && fSpec && fSpec.chillAuraRadius) {
-      // Blizzard Totem orbiting snow pixels & faint ground aura ticks
+      // Blizzard Totem orbiting snow pixels (road-lane chill aura drawn via drawBlizzardAuras())
       var boff = Math.floor(anim.time * 6 + slotIdx) % 3;
       pxRect(c, sx - 6 + boff, fy + 3, 1, 1, '#e0f2fe');
       pxRect(c, sx + 5 - boff, fy + 6, 1, 1, '#a5f3fc');
-      var fBufW = c.canvas ? c.canvas.width : BUF_W;
-      var aMin = Math.max(2, Math.min(fBufW - 3, wxToPx(slot.x - fSpec.chillAuraRadius)));
-      var aMax = Math.max(2, Math.min(fBufW - 3, wxToPx(slot.x + fSpec.chillAuraRadius)));
-      for (var ax = aMin; ax <= aMax; ax += 6) {
-        pxRect(c, ax, BUF_GY, 2, 1, '#67e8f9');
-      }
     }
   } else if (tower.type === 'alchemist') {
     var alh = 10;
@@ -5745,6 +5713,152 @@ function drawTowerTalentProps(c, slot, tower, sx, sy, slotIdx) {
       pxRect(c, sx + 5, sy, 1, 1, '#fde047');
       pxRect(c, sx + 7, sy, 1, 1, '#fde047');
     }
+  }
+}
+
+// Layered native-grid pixel blizzard gust for Seal Sentry Path B (Blizzard Totem / Beanie Blizzard).
+// Drawn on the ground-zone layer so enemies, HP bars, splashes, and projectiles stay crisp on top.
+function drawBlizzardAura(c, slot, tower, slotIdx) {
+  var spec = getTowerLevelSpec(tower);
+  if (!spec || !spec.chillAuraRadius) return;
+
+  var bufW = c.canvas ? c.canvas.width : BUF_W;
+  var aMin = Math.max(2, Math.min(bufW - 3, wxToPx(slot.x - spec.chillAuraRadius)));
+  var aMax = Math.max(2, Math.min(bufW - 3, wxToPx(slot.x + spec.chillAuraRadius)));
+  var span = aMax - aMin;
+  if (span < 8) return;
+
+  var paused = isSimPaused();
+  var silenced = (tower.silenceTimer || 0) > 0;
+  if (typeof tower._blizPhase !== 'number') {
+    tower._blizPhase = slotIdx * 1.37;
+    tower._blizLastT = anim.time;
+  }
+  if (!paused && !silenced) {
+    var dT = anim.time - (tower._blizLastT || 0);
+    if (dT > 0) tower._blizPhase += Math.min(0.25, dT);
+  }
+  tower._blizLastT = anim.time;
+  var t = tower._blizPhase;
+
+  var minY = ROAD_TOP_Y + 2;
+  var maxY = ROAD_BOT_Y - 3;
+
+  c.save();
+
+  // 1) Subtle grounded frost mist hugging the road interior
+  c.globalAlpha = 0.08;
+  pxRect(c, aMin + 2, ROAD_TOP_Y + 3, Math.max(1, span - 4), ROAD_BOT_Y - ROAD_TOP_Y - 6, '#5b9ef0');
+  c.globalAlpha = 0.07;
+  pxRect(c, aMin + 7, ROAD_TOP_Y + 5, Math.max(1, span - 14), ROAD_BOT_Y - ROAD_TOP_Y - 10, '#67e8f9');
+
+  // 2) Flowing stepped pixel wind ribbons with curling swirl eddies
+  var ribbons = [
+    { baseY: ROAD_TOP_Y + 5, amp: 1.8, freq: 0.14, speed: 0.42, len: 22, main: '#38bdf8', hi: '#d8f1ff', alpha: 0.62, seed: 0.0, curlDir: -1 },
+    { baseY: BUF_GY,         amp: 2.2, freq: 0.11, speed: 0.56, len: 28, main: '#67e8f9', hi: '#eef7ff', alpha: 0.72, seed: 2.1, curlDir: -1 },
+    { baseY: ROAD_BOT_Y - 5, amp: 1.6, freq: 0.16, speed: 0.35, len: 20, main: '#5b9ef0', hi: '#d8f1ff', alpha: 0.56, seed: 4.3, curlDir: 1 }
+  ];
+
+  for (var ri = 0; ri < ribbons.length; ri++) {
+    var rb = ribbons[ri];
+    var cycle = (t * rb.speed + ri * 0.34 + slotIdx * 0.19) % 1;
+    var headX = Math.round(aMin - 8 + cycle * (span + rb.len + 16));
+    var tailX = headX - rb.len;
+    var drawStart = Math.max(aMin, tailX);
+    var drawEnd = Math.min(aMax, headX);
+    if (drawEnd <= drawStart) continue;
+
+    // Gentle fade near aura left/right edges so gusts emerge & dissolve organically
+    var edgeFade = 1;
+    var center = (drawStart + drawEnd) * 0.5;
+    if (center - aMin < 10) edgeFade = Math.max(0.25, (center - aMin) / 10);
+    else if (aMax - center < 10) edgeFade = Math.max(0.25, (aMax - center) / 10);
+
+    var prevY = rb.baseY;
+    for (var rx = drawStart; rx <= drawEnd; rx += 2) {
+      var segW = Math.min(2, drawEnd - rx + 1);
+      var wy = Math.round(rb.baseY + Math.sin(rx * rb.freq - t * 3.8 + rb.seed) * rb.amp);
+      if (wy < minY) wy = minY;
+      if (wy > maxY) wy = maxY;
+      var u = (rx - tailX) / Math.max(1, rb.len);
+      var isCore = (u > 0.35 && u < 0.78);
+      c.globalAlpha = rb.alpha * edgeFade * (isCore ? 1 : 0.72);
+      pxRect(c, rx, wy, segW, 1, rb.main);
+      if (isCore && (rx % 4 === 0 || (ri === 1 && segW === 2))) {
+        c.globalAlpha = Math.min(0.95, rb.alpha * 1.15 * edgeFade);
+        pxRect(c, rx, wy, 1, 1, rb.hi);
+      }
+      prevY = wy;
+    }
+
+    // Curling swirl tip / eddy at the leading end when inside aura bounds
+    if (headX >= aMin + 3 && headX <= aMax - 2) {
+      var cd = rb.curlDir;
+      var cy1 = Math.max(minY, Math.min(maxY, prevY + cd));
+      var cy2 = Math.max(minY, Math.min(maxY, prevY + cd * 2));
+      var cy3 = Math.max(minY, Math.min(maxY, prevY + cd * 3));
+      c.globalAlpha = rb.alpha * 0.9 * edgeFade;
+      pxRect(c, headX, cy1, 1, 1, rb.main);
+      pxRect(c, headX - 1, cy2, 2, 1, rb.hi);
+      pxRect(c, headX - 2, cy1, 1, 1, rb.main);
+      if (ri === 1) {
+        c.globalAlpha = rb.alpha * 0.65 * edgeFade;
+        pxRect(c, headX - 3, cy3, 2, 1, '#5b9ef0');
+      }
+    }
+
+    // Subtle trailing curl on middle ribbon
+    if (ri === 1 && tailX >= aMin + 2 && tailX <= aMax - 3) {
+      var ty0 = Math.round(rb.baseY + Math.sin(tailX * rb.freq - t * 3.8 + rb.seed) * rb.amp);
+      ty0 = Math.max(minY, Math.min(maxY, ty0));
+      c.globalAlpha = rb.alpha * 0.55 * edgeFade;
+      pxRect(c, tailX - 1, Math.max(minY, Math.min(maxY, ty0 + 1)), 1, 1, '#5b9ef0');
+      pxRect(c, tailX - 2, Math.max(minY, Math.min(maxY, ty0 + 2)), 2, 1, '#38bdf8');
+    }
+  }
+
+  // 3) Staggered drifting pixel snowflakes (3×3 cross) & twinkling frost motes (1×1 / 2×1)
+  var flakeCount = spec.chillAuraRadius > 80 ? 12 : 9;
+  var roadH = Math.max(6, (ROAD_BOT_Y - 2) - (ROAD_TOP_Y + 2));
+  for (var fi = 0; fi < flakeCount; fi++) {
+    var seedA = ((fi * 73 + slotIdx * 31) % 97) / 97;
+    var seedB = ((fi * 41 + slotIdx * 53) % 89) / 89;
+    var speed = 10 + (fi % 4) * 4.5;
+    var fxRaw = (aMin + (seedA * span + t * speed) % span);
+    var fx = Math.round(fxRaw);
+    var bob = Math.sin(t * (2.0 + (fi % 3) * 0.7) + fi * 1.9 + slotIdx) * 1.6;
+    var fy = Math.round((ROAD_TOP_Y + 2) + seedB * roadH + bob);
+    if (fy < minY) fy = minY;
+    if (fy > maxY) fy = maxY;
+
+    var pulse = 0.45 + 0.45 * Math.sin(t * 4.2 + fi * 2.3 + slotIdx * 0.9);
+    // Fade slightly near edges of the chill zone
+    var fEdge = Math.min(1, Math.min(fx - aMin, aMax - fx) / 7);
+    c.globalAlpha = Math.max(0.18, pulse * Math.max(0.25, fEdge));
+
+    if (fi % 3 === 0) {
+      // Crisp 3×3 pixel snowflake cross
+      var armCol = (Math.floor(t * 3 + fi) % 2 === 0) ? '#d8f1ff' : '#67e8f9';
+      pxRect(c, fx - 1, fy, 3, 1, armCol);
+      pxRect(c, fx, fy - 1, 1, 3, armCol);
+      pxRect(c, fx, fy, 1, 1, '#eef7ff');
+    } else if (fi % 2 === 0) {
+      // 2×1 / 1×2 frost streak mote
+      pxRect(c, fx, fy, 2, 1, '#67e8f9');
+    } else {
+      // 1×1 twinkling frost speck
+      pxRect(c, fx, fy, 1, 1, (fi % 5 === 1) ? '#eef7ff' : '#bae6fd');
+    }
+  }
+
+  c.restore();
+}
+
+function drawBlizzardAuras(c) {
+  for (var bi = 0; bi < CONFIG.towerSlots.length; bi++) {
+    var bTower = state.towerSlots[bi];
+    if (!bTower || bTower.type !== 'frost' || bTower.branch !== 'b') continue;
+    drawBlizzardAura(c, CONFIG.towerSlots[bi], bTower, bi);
   }
 }
 
@@ -6241,6 +6355,9 @@ function render() {
       pxCtx.restore();
     }
   }
+
+  // 2.5) Seal Sentry Path B (Blizzard Totem / Beanie Blizzard) layered pixel wind aura along the road
+  drawBlizzardAuras(pxCtx);
 
   // 3) Top-row 3 towers on the upper grass bank (behind the road & enemies)
   drawTowerSlotsByRow(pxCtx, 'top');
