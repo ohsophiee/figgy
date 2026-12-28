@@ -185,6 +185,9 @@ function refreshAfterSpriteLoad() {
     if (typeof renderShop === 'function' && el && el.shopBackdrop && !el.shopBackdrop.hidden) {
       renderShop(true);
     }
+    if (typeof renderBestiary === 'function' && el && el.bestiaryBackdrop && !el.bestiaryBackdrop.hidden) {
+      renderBestiary();
+    }
   });
 }
 
@@ -4386,7 +4389,7 @@ function getEnemyPalette(type, mob, silhouette) {
   };
 }
 
-function drawEnemyExtras(c, type, ex, ey, drawW, drawH, mob, timeNow) {
+function drawEnemyExtras(c, type, ex, ey, drawW, drawH, mob, timeNow, hasPngSprite) {
   var t = typeof timeNow === 'number' ? timeNow : anim.time;
   // Acorn Lute Squirrel: golden music aura pulse
   if (type === 'bard' && mob && mob.bardPulseFx > 0) {
@@ -4400,8 +4403,8 @@ function drawEnemyExtras(c, type, ex, ey, drawW, drawH, mob, timeNow) {
     pxRect(c, cx - 2, ey - 5 - Math.round(pulseProg * 4), 2, 2, '#fde047');
     pxRect(c, cx + 2, ey - 7 - Math.round(pulseProg * 3), 2, 2, '#f5c94c');
   }
-  // Biplane Squirrel: spinning nose propeller + white speed glint
-  if (type === 'airplane-squirrel') {
+  // Biplane Squirrel: spinning nose propeller + white speed glint (procedural fallback only; PNG has baked-in prop)
+  if (type === 'airplane-squirrel' && !hasPngSprite) {
     var propPh = Math.floor(t * 24) % 2;
     pxRect(c, ex - 1, ey + (propPh === 0 ? 4 : 5), 1, propPh === 0 ? 5 : 3, '#f8fafc');
     if (propPh === 0) pxRect(c, ex + drawW - 1, ey + 6, 2, 1, '#e2e8f0');
@@ -4655,7 +4658,7 @@ function drawEnemies(c) {
     }
 
     // Animated procedural extras (bard music aura, drone rotors, Roomba LED, Biblically Accurate Squirrel rings)
-    drawEnemyExtras(c, mob.type, ex, ey, drawW, drawH, mob, anim.time);
+    drawEnemyExtras(c, mob.type, ex, ey, drawW, drawH, mob, anim.time, Boolean(chosenImg));
 
     // Bard speed-buff golden music note cue on buffed allies
     if (mob.bardBuffTimer > 0 && mob.type !== 'bard') {

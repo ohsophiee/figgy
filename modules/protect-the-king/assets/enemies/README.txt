@@ -15,3 +15,6 @@ Per-frame dimensions:
 - flying_squirrel.png: 21 x 13 px per frame; strip 84 x 13 px
 - chonky_squirrel.png: 22 x 18 px per frame; strip 88 x 18 px
 - mega_squirrel.png: 36 x 30 px per frame; strip 144 x 30 px
+- acorn_panzer_squirrel.png: 19 x 20 px per frame; strip 76 x 20 px
+- goose_suit_squirrel.png: 18 x 16 px per frame; strip 72 x 16 px
+- biplane_squirrel.png: 22 x 19 px per frame; strip 88 x 19 px
