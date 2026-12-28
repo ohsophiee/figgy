@@ -1376,8 +1376,8 @@
 }
 
 .ptk-dev-telemetry {
-  padding-top: 6px;
-  border-top: 1px solid #232d45;
+  padding-bottom: 8px;
+  border-bottom: 1px solid #232d45;
 }
 
 .ptk-dev-tel-readout {
@@ -1436,6 +1436,104 @@
 .ptk-dev-select:focus {
   outline: none;
   border-color: #f5c94c;
+}
+
+.ptk-dev-btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.ptk-dev-bench {
+  padding-top: 6px;
+  border-top: 1px solid #232d45;
+}
+
+.ptk-dev-select-compact {
+  flex: 0 1 64px;
+}
+
+.ptk-dev-input-wave {
+  flex: 0 1 54px;
+}
+
+.ptk-dev-check {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 10.5px;
+  color: #cbd5e1;
+  cursor: pointer;
+  user-select: none;
+  white-space: nowrap;
+}
+
+.ptk-dev-check input {
+  margin: 0;
+  accent-color: #f5c94c;
+}
+
+.ptk-dev-bench-table-wrap {
+  max-height: 190px;
+  overflow: auto;
+  border: 1px solid #232d45;
+  border-radius: 6px;
+  background: #070b17;
+}
+
+.ptk-dev-bench-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 10px;
+  font-family: var(--font-mono);
+  color: #cbd5e1;
+}
+
+.ptk-dev-bench-table th,
+.ptk-dev-bench-table td {
+  padding: 3px 4px;
+  border-bottom: 1px solid #182136;
+  text-align: left;
+  white-space: nowrap;
+}
+
+.ptk-dev-bench-table th {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  background: #10172b;
+  color: #93a2b3;
+  font-weight: 700;
+}
+
+.ptk-dev-bench-table tr:last-child td {
+  border-bottom: none;
+}
+
+.ptk-dev-bench-tag {
+  display: inline-block;
+  padding: 1px 4px;
+  border-radius: 4px;
+  font-size: 9px;
+  font-weight: 800;
+  letter-spacing: 0.03em;
+}
+
+.ptk-dev-bench-tag.is-low {
+  background: rgba(248, 81, 73, 0.22);
+  color: #fca5a5;
+  border: 1px solid rgba(248, 81, 73, 0.5);
+}
+
+.ptk-dev-bench-tag.is-ok {
+  background: rgba(148, 163, 184, 0.14);
+  color: #94a3b8;
+  border: 1px solid rgba(148, 163, 184, 0.3);
+}
+
+.ptk-dev-bench-tag.is-high {
+  background: rgba(56, 189, 248, 0.2);
+  color: #7dd3fc;
+  border: 1px solid rgba(56, 189, 248, 0.5);
 }
 
 /* Wanted Posters Bestiary Modal */

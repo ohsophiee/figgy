@@ -377,6 +377,26 @@
           <button type="button" id="btn-dev-close" class="ptk-dev-close" aria-label="Close Dev Console">&times;</button>
         </div>
 
+        <div class="ptk-dev-section ptk-dev-telemetry">
+          <span class="ptk-dev-label">Balance Telemetry</span>
+          <div class="ptk-dev-row">
+            <button type="button" id="btn-dev-tel-toggle" class="ptk-dev-btn ptk-dev-btn-gold" aria-pressed="true">Rec: ON</button>
+            <input type="text" id="dev-tel-patch-input" class="ptk-dev-input" value="baseline" maxlength="32" placeholder="Patch tag (e.g. baseline)" aria-label="Telemetry patch tag" />
+          </div>
+          <div id="dev-tel-readout" class="ptk-dev-tel-readout">Active: W1 · 0m00s · King 0% / Towers 0% · 0/min | Saved Runs: 0</div>
+          <div class="ptk-dev-row">
+            <button type="button" id="btn-dev-tel-save" class="ptk-dev-btn ptk-dev-btn-gold ptk-dev-btn-flex">Save Run</button>
+            <button type="button" id="btn-dev-tel-json" class="ptk-dev-btn ptk-dev-btn-flex">Export JSON</button>
+          </div>
+          <div class="ptk-dev-row">
+            <button type="button" id="btn-dev-tel-waves-csv" class="ptk-dev-btn ptk-dev-btn-flex">Export Waves CSV</button>
+            <button type="button" id="btn-dev-tel-builds-csv" class="ptk-dev-btn ptk-dev-btn-flex">Export Builds CSV</button>
+          </div>
+          <div class="ptk-dev-row">
+            <button type="button" id="btn-dev-tel-clear" class="ptk-dev-btn ptk-dev-btn-danger ptk-dev-btn-flex">Clear History</button>
+          </div>
+        </div>
+
         <div class="ptk-dev-section">
           <span class="ptk-dev-label">Gold</span>
           <div class="ptk-dev-row">
@@ -440,23 +460,60 @@
           </div>
         </div>
 
-        <div class="ptk-dev-section ptk-dev-telemetry">
-          <span class="ptk-dev-label">Balance Telemetry</span>
+        <div class="ptk-dev-section ptk-dev-bench">
+          <span class="ptk-dev-label">A/B Benchmark Runner</span>
           <div class="ptk-dev-row">
-            <button type="button" id="btn-dev-tel-toggle" class="ptk-dev-btn ptk-dev-btn-gold" aria-pressed="true">Rec: ON</button>
-            <input type="text" id="dev-tel-patch-input" class="ptk-dev-input" value="baseline" maxlength="32" placeholder="Patch tag (e.g. baseline)" aria-label="Telemetry patch tag" />
-          </div>
-          <div id="dev-tel-readout" class="ptk-dev-tel-readout">Active: W1 · 0m00s · King 0% / Towers 0% · 0/min | Saved Runs: 0</div>
-          <div class="ptk-dev-row">
-            <button type="button" id="btn-dev-tel-save" class="ptk-dev-btn ptk-dev-btn-gold ptk-dev-btn-flex">Save Run</button>
-            <button type="button" id="btn-dev-tel-json" class="ptk-dev-btn ptk-dev-btn-flex">Export JSON</button>
-          </div>
-          <div class="ptk-dev-row">
-            <button type="button" id="btn-dev-tel-waves-csv" class="ptk-dev-btn ptk-dev-btn-flex">Export Waves CSV</button>
-            <button type="button" id="btn-dev-tel-builds-csv" class="ptk-dev-btn ptk-dev-btn-flex">Export Builds CSV</button>
+            <select id="dev-bench-suite" class="ptk-dev-select" aria-label="Benchmark suite">
+              <option value="weapons">Weapon Gauntlet</option>
+              <option value="talents">Sibling Talent A/B</option>
+              <option value="towers">Tower Role Matrix</option>
+            </select>
+            <select id="dev-bench-target" class="ptk-dev-select" aria-label="Benchmark target"></select>
           </div>
           <div class="ptk-dev-row">
-            <button type="button" id="btn-dev-tel-clear" class="ptk-dev-btn ptk-dev-btn-danger ptk-dev-btn-flex">Clear History</button>
+            <select id="dev-bench-wave" class="ptk-dev-select ptk-dev-select-compact" aria-label="Benchmark wave preset">
+              <option value="10">W10</option>
+              <option value="25" selected>W25</option>
+              <option value="50">W50</option>
+              <option value="100">W100</option>
+              <option value="custom">Custom</option>
+            </select>
+            <input type="number" id="dev-bench-wave-custom" class="ptk-dev-input ptk-dev-input-wave" min="1" max="500" step="1" value="25" aria-label="Custom benchmark wave" hidden />
+            <select id="dev-bench-prestige" class="ptk-dev-select ptk-dev-select-compact" aria-label="Benchmark prestige level">
+              <option value="0" selected>P0</option>
+              <option value="1">P1</option>
+              <option value="5">P5</option>
+            </select>
+            <label class="ptk-dev-check" title="Include standardized synergy / DPS partner towers">
+              <input type="checkbox" id="dev-bench-synergy" />
+              <span id="dev-bench-synergy-label">Synergy Partner</span>
+            </label>
+          </div>
+          <div class="ptk-dev-row">
+            <button type="button" id="btn-dev-bench-run" class="ptk-dev-btn ptk-dev-btn-gold ptk-dev-btn-flex">Run Benchmark</button>
+            <button type="button" id="btn-dev-bench-cancel" class="ptk-dev-btn ptk-dev-btn-danger" disabled>Cancel</button>
+          </div>
+          <div id="dev-bench-progress" class="ptk-dev-tel-readout">Idle</div>
+          <div id="dev-bench-results-wrap" class="ptk-dev-bench-table-wrap" hidden>
+            <table class="ptk-dev-bench-table">
+              <thead>
+                <tr>
+                  <th>Group</th>
+                  <th>Name</th>
+                  <th>Out</th>
+                  <th>DPS</th>
+                  <th>Rel%</th>
+                  <th>Wall</th>
+                  <th>Tag</th>
+                </tr>
+              </thead>
+              <tbody id="dev-bench-tbody"></tbody>
+            </table>
+          </div>
+          <div class="ptk-dev-row">
+            <button type="button" id="btn-dev-bench-csv" class="ptk-dev-btn ptk-dev-btn-flex" disabled>Export CSV</button>
+            <button type="button" id="btn-dev-bench-json" class="ptk-dev-btn ptk-dev-btn-flex" disabled>Export JSON</button>
+            <button type="button" id="btn-dev-bench-md" class="ptk-dev-btn ptk-dev-btn-flex" disabled>Copy MD</button>
           </div>
         </div>
 

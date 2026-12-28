@@ -3689,6 +3689,7 @@ function renderTrophiesTab() {
 }
 
 function renderShop(force) {
+  if (devBenchmarkActive) return;
   if (el.shopBackdrop.hidden) return;
   if (activeShopTab === 'talents') activeShopTab = 'arsenal';
   el.shopGold.textContent = formatGold(state.gold);
@@ -4293,6 +4294,7 @@ function setShopOpen(open) {
 }
 
 function syncUI() {
+  if (devBenchmarkActive) return;
   uiSyncTimer = 0;
   el.playBtn.textContent = state.userPaused ? '\u25b6 Play' : '\u23f8 Pause';
   el.playBtn.classList.toggle('is-paused', state.userPaused);
@@ -5891,6 +5893,897 @@ if (el.devTelClearBtn) {
     setDevStatus('Cleared archived telemetry history.');
   });
 }
+
+// TODO (DEV ONLY): Fast-Forward Headless A/B Benchmark Runner (zero save contamination)
+var devBenchmark = (function () {
+  var BENCH_SEED = 1337;
+  var SIM_DT = 0.05;
+  var MAX_SCENARIO_SIM_SEC = 180;
+  var CHUNK_BUDGET_MS = 16;
+
+  var running = false;
+  var cancelRequested = false;
+  var chunkTimer = null;
+  var lastReport = null;
+
+  function round1(n) { return Math.round((Number(n) || 0) * 10) / 10; }
+  function round2(n) { return Math.round((Number(n) || 0) * 100) / 100; }
+
+  function createMulberry32(seed) {
+    var a = seed >>> 0;
+    return function () {
+      a |= 0;
+      a = (a + 0x6D2B79F5) | 0;
+      var t = Math.imul(a ^ (a >>> 15), 1 | a);
+      t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+  }
+
+  function computeMedian(nums) {
+    if (!nums || !nums.length) return 0;
+    var sorted = nums.slice().sort(function (a, b) { return a - b; });
+    var mid = Math.floor(sorted.length / 2);
+    return sorted.length % 2 === 1 ? sorted[mid] : (sorted[mid - 1] + sorted[mid]) / 2;
+  }
+
+  function stdRankForWave(wave) {
+    return Math.max(1, Math.round(wave * 1.2));
+  }
+
+  function stdWallRankForWave(wave) {
+    return Math.max(1, Math.round(wave * 0.9));
+  }
+
+  function makeBenchTower(type, rank, talentsMap, branchChoice) {
+    var r = Math.max(1, Math.floor(rank || 1));
+    var lvl = getRankVisualLevel(r);
+    var spec = CONFIG.towerTypes[type];
+    var branch = null;
+    if (lvl >= 3 && spec && spec.branches) {
+      branch = (branchChoice === 'b' && spec.branches.b) ? 'b' : 'a';
+    }
+    return {
+      type: type,
+      level: lvl,
+      rank: r,
+      branch: branch,
+      targetMode: 'first',
+      autoBuy: false,
+      investedGold: 0,
+      talents: talentsMap ? Object.assign({}, talentsMap) : {},
+      cooldown: 0.05,
+      burstLeft: 0,
+      burstTimer: 0,
+      panicCd: 0,
+      recoil: 0,
+      hasteTimer: 0,
+      hasteBonus: 0,
+      hasteCrit: 0,
+      hasteCritMult: 0,
+      hasteJittery: false,
+      hasteHappyHour: false,
+      silenceTimer: 0,
+      shotCount: 0,
+      sealHitCount: 0,
+      iglooCd: 0,
+      boilingOilCd: 4.0,
+      belchCd: 0,
+      facing: 1
+    };
+  }
+
+  function getSelectedWave() {
+    if (!el.devBenchWave) return 25;
+    if (el.devBenchWave.value === 'custom') {
+      var raw = el.devBenchWaveCustom ? parseInt(el.devBenchWaveCustom.value, 10) : 25;
+      return Math.max(1, Math.min(500, Number.isFinite(raw) ? raw : 25));
+    }
+    return Math.max(1, parseInt(el.devBenchWave.value, 10) || 25);
+  }
+
+  function getSelectedConfig() {
+    var suite = el.devBenchSuite ? el.devBenchSuite.value : 'weapons';
+    var target = el.devBenchTarget ? el.devBenchTarget.value : '';
+    var wave = getSelectedWave();
+    var prestigeLevel = el.devBenchPrestige ? (parseInt(el.devBenchPrestige.value, 10) || 0) : 0;
+    var synergy = Boolean(el.devBenchSynergy && el.devBenchSynergy.checked);
+    return {
+      suite: suite,
+      target: target,
+      wave: wave,
+      prestigeLevel: prestigeLevel,
+      synergy: synergy,
+      seed: BENCH_SEED
+    };
+  }
+
+  function populateTargets() {
+    if (!el.devBenchSuite || !el.devBenchTarget) return;
+    var suite = el.devBenchSuite.value;
+    while (el.devBenchTarget.firstChild) {
+      el.devBenchTarget.removeChild(el.devBenchTarget.firstChild);
+    }
+    function addOpt(val, label) {
+      var opt = document.createElement('option');
+      opt.value = val;
+      opt.textContent = label;
+      el.devBenchTarget.appendChild(opt);
+    }
+    if (suite === 'weapons') {
+      addOpt('base', 'Base Only (11)');
+      addOpt('both', 'Base vs. Aug (22)');
+      addOpt('aug', 'Augmented Only (11)');
+      if (el.devBenchSynergyLabel) el.devBenchSynergyLabel.textContent = '+Support Board';
+    } else if (suite === 'talents') {
+      addOpt('all-towers', 'All 6 Towers');
+      for (var ti = 0; ti < TOWER_TYPE_ORDER.length; ti++) {
+        var tid = TOWER_TYPE_ORDER[ti];
+        var tSpec = CONFIG.towerTypes[tid];
+        if (tSpec) addOpt('tower:' + tid, tSpec.name);
+      }
+      addOpt('all-weapons', 'All 11 Weapons');
+      for (var wi = 0; wi < CONFIG.kingArsenal.length; wi++) {
+        var wSpec = CONFIG.kingArsenal[wi];
+        addOpt('weapon:' + wSpec.id, wSpec.name);
+      }
+      if (el.devBenchSynergyLabel) el.devBenchSynergyLabel.textContent = 'Synergy Partner';
+    } else {
+      addOpt('1000', '1,000g Budget');
+      addOpt('25000', '25,000g Budget');
+      addOpt('500000', '500,000g Budget');
+      if (el.devBenchSynergyLabel) el.devBenchSynergyLabel.textContent = 'Team Value (+DPS)';
+    }
+  }
+
+  function buildScenarios(cfg) {
+    var scenarios = [];
+    var stdRank = stdRankForWave(cfg.wave);
+    var partnerRank = Math.max(1, Math.round(stdRank * 0.5));
+    var gauntletWaves = ['horde', 'siege', 'boss'];
+
+    if (cfg.suite === 'weapons') {
+      var modes = cfg.target === 'both' ? [false, true] : (cfg.target === 'aug' ? [true] : [false]);
+      for (var mi = 0; mi < modes.length; mi++) {
+        var isAug = modes[mi];
+        for (var wi = 0; wi < CONFIG.kingArsenal.length; wi++) {
+          var wSpec = CONFIG.kingArsenal[wi];
+          scenarios.push({
+            suite: 'weapons',
+            group: isAug ? 'Aug' : 'Base',
+            label: wSpec.name + (isAug ? ' (Aug)' : ''),
+            weaponId: wSpec.id,
+            name: wSpec.name + (isAug ? ' [Aug]' : ''),
+            augmented: isAug,
+            kingRank: stdRank,
+            kingDisabled: false,
+            waves: gauntletWaves.slice(),
+            setup: (function (wid, aug, kRank, useSupport, pRank) {
+              return function () {
+                state.kingWeapons = {};
+                state.kingWeapons[wid] = aug ? 2 : 1;
+                state.equippedKingWeapon = wid;
+                state.kingRank = kRank;
+                state.kingTalents = {};
+                if (useSupport) {
+                  state.towerSlots[0] = makeBenchTower('frost', pRank, null, 'b');
+                  state.towerSlots[1] = makeBenchTower('tar', pRank, null, 'a');
+                }
+              };
+            })(wSpec.id, isAug, stdRank, cfg.synergy, partnerRank)
+          });
+        }
+      }
+      return scenarios;
+    }
+
+    if (cfg.suite === 'talents') {
+      var target = cfg.target || 'all-towers';
+      var towerTrees = [];
+      var weaponTrees = [];
+      if (target === 'all-towers') {
+        towerTrees = TOWER_TYPE_ORDER.slice();
+      } else if (target.indexOf('tower:') === 0) {
+        towerTrees = [target.slice(6)];
+      } else if (target === 'all-weapons') {
+        weaponTrees = CONFIG.kingArsenal.map(function (w) { return w.id; });
+      } else if (target.indexOf('weapon:') === 0) {
+        weaponTrees = [target.slice(7)];
+      }
+
+      for (var tti = 0; tti < towerTrees.length; tti++) {
+        var tType = towerTrees[tti];
+        var tInfo = CONFIG.towerTypes[tType];
+        if (!tInfo) continue;
+        var tNodes = CONFIG.talents.filter(function (t) { return t.tree === tType; }).sort(function (a, b) {
+          return (a.tier - b.tier) || a.id.localeCompare(b.id);
+        });
+        var tPartnerTypes = ['frost', 'alchemist', 'tar', 'archer'].filter(function (p) { return p !== tType; }).slice(0, 3);
+        var makeTowerSetup = function (typeId, nodeId, useSyn) {
+          return function () {
+            var tMap = {};
+            if (nodeId) tMap[nodeId] = 1;
+            state.towerSlots[0] = makeBenchTower(typeId, stdRank, tMap, 'a');
+            state.kingRank = useSyn ? Math.max(1, Math.round(stdRank * 0.45)) : 1;
+            if (useSyn) {
+              for (var pi = 0; pi < tPartnerTypes.length; pi++) {
+                state.towerSlots[pi + 1] = makeBenchTower(tPartnerTypes[pi], Math.max(1, Math.round(stdRank * 0.45)), null, 'a');
+              }
+            }
+          };
+        };
+        scenarios.push({
+          suite: 'talents',
+          treeId: tType,
+          treeShort: tInfo.shortName || tType,
+          tier: 0,
+          group: (tInfo.shortName || tType) + ' Base',
+          talentId: 'baseline',
+          talentName: 'Baseline (0)',
+          name: 'Baseline (0)',
+          cost: 0,
+          label: (tInfo.shortName || tType) + ' · Baseline',
+          kingDisabled: !cfg.synergy,
+          waves: gauntletWaves.slice(),
+          setup: makeTowerSetup(tType, null, cfg.synergy)
+        });
+        for (var ni = 0; ni < tNodes.length; ni++) {
+          var tn = tNodes[ni];
+          scenarios.push({
+            suite: 'talents',
+            treeId: tType,
+            treeShort: tInfo.shortName || tType,
+            tier: tn.tier || 1,
+            group: (tInfo.shortName || tType) + ' T' + (tn.tier || 1),
+            talentId: tn.id,
+            talentName: tn.name,
+            name: tn.name,
+            cost: tn.cost || 0,
+            label: (tInfo.shortName || tType) + ' · ' + tn.name,
+            kingDisabled: !cfg.synergy,
+            waves: gauntletWaves.slice(),
+            setup: makeTowerSetup(tType, tn.id, cfg.synergy)
+          });
+        }
+      }
+
+      for (var wti = 0; wti < weaponTrees.length; wti++) {
+        var wid = weaponTrees[wti];
+        var wInfo = KING_WEAPON_BY_ID[wid];
+        if (!wInfo) continue;
+        var wNodes = (CONFIG.kingWeaponTalents[wid] || []).slice().sort(function (a, b) {
+          return (a.tier - b.tier) || a.id.localeCompare(b.id);
+        });
+        var makeWeaponSetup = function (wId, nodeId, useSyn) {
+          return function () {
+            state.kingWeapons = {};
+            state.kingWeapons[wId] = 1;
+            state.equippedKingWeapon = wId;
+            state.kingRank = stdRank;
+            state.kingTalents = {};
+            if (nodeId) state.kingTalents[nodeId] = 1;
+            if (useSyn) {
+              var wPartners = ['frost', 'alchemist', 'tar', 'mortar'];
+              for (var pi = 0; pi < wPartners.length; pi++) {
+                state.towerSlots[pi] = makeBenchTower(wPartners[pi], Math.max(1, Math.round(stdRank * 0.45)), null, 'a');
+              }
+            }
+          };
+        };
+        var shortW = wInfo.name.split(' ')[0];
+        scenarios.push({
+          suite: 'talents',
+          treeId: wid,
+          treeShort: shortW,
+          tier: 0,
+          group: shortW + ' Base',
+          talentId: 'baseline',
+          talentName: 'Baseline (0)',
+          name: 'Baseline (0)',
+          cost: 0,
+          label: wInfo.name + ' · Baseline',
+          kingDisabled: false,
+          waves: gauntletWaves.slice(),
+          setup: makeWeaponSetup(wid, null, cfg.synergy)
+        });
+        for (var wni = 0; wni < wNodes.length; wni++) {
+          var wn = wNodes[wni];
+          scenarios.push({
+            suite: 'talents',
+            treeId: wid,
+            treeShort: shortW,
+            tier: wn.tier || 1,
+            group: shortW + ' T' + (wn.tier || 1),
+            talentId: wn.id,
+            talentName: wn.name,
+            name: wn.name,
+            cost: wn.cost || 0,
+            label: wInfo.name + ' · ' + wn.name,
+            kingDisabled: false,
+            waves: gauntletWaves.slice(),
+            setup: makeWeaponSetup(wid, wn.id, cfg.synergy)
+          });
+        }
+      }
+      return scenarios;
+    }
+
+    // Suite C — Tower Role Matrix (All 6 Towers at Equal Gold across Swarm, Armored, Boss)
+    var budget = Math.max(100, parseInt(cfg.target, 10) || 25000);
+    var archetypes = [
+      { id: 'horde', label: 'Swarm' },
+      { id: 'march', label: 'Armored' },
+      { id: 'boss', label: 'Boss' }
+    ];
+    for (var ai = 0; ai < archetypes.length; ai++) {
+      var arch = archetypes[ai];
+      for (var ti2 = 0; ti2 < TOWER_TYPE_ORDER.length; ti2++) {
+        var tId = TOWER_TYPE_ORDER[ti2];
+        var tSp = CONFIG.towerTypes[tId];
+        if (!tSp) continue;
+        scenarios.push({
+          suite: 'towers',
+          group: arch.label,
+          archetype: arch.id,
+          towerType: tId,
+          budget: budget,
+          name: tSp.shortName || tSp.name,
+          label: arch.label + ' · ' + (tSp.shortName || tSp.name),
+          kingDisabled: !cfg.synergy,
+          waves: [arch.id],
+          setup: (function (typeKey, goldBudget, teamVal, sRank) {
+            return function () {
+              var buildCost = getTowerBuildCost(typeKey);
+              var rem = Math.max(0, goldBudget - buildCost);
+              var extraRanks = goldBudget >= buildCost
+                ? getMaxAffordableRanks(rem, getTowerRankFirstCost(typeKey, 1), CONFIG.ranking.costGrowth)
+                : 0;
+              var boughtRank = 1 + extraRanks;
+              state.towerSlots[0] = makeBenchTower(typeKey, boughtRank, null, 'a');
+              if (teamVal) {
+                var dpsRank = Math.max(1, Math.round(sRank * 0.7));
+                state.towerSlots[1] = makeBenchTower('archer', dpsRank, null, 'a');
+                state.kingRank = dpsRank;
+                state.kingWeapons = { 'butter-knife': 1 };
+                state.equippedKingWeapon = 'butter-knife';
+              }
+              return { boughtRank: boughtRank };
+            };
+          })(tId, budget, cfg.synergy, stdRank)
+        });
+      }
+    }
+    return scenarios;
+  }
+
+  function postProcessResults(cfg, rows) {
+    if (cfg.suite === 'weapons') {
+      var byGroup = {};
+      for (var i = 0; i < rows.length; i++) {
+        var g = rows[i].group;
+        if (!byGroup[g]) byGroup[g] = [];
+        byGroup[g].push(rows[i].dps);
+      }
+      for (var j = 0; j < rows.length; j++) {
+        var r = rows[j];
+        var med = computeMedian(byGroup[r.group]);
+        r.vsMedianPct = med > 0 ? round1((r.dps / med) * 100) : 100;
+        r.relDisplay = r.vsMedianPct + '%';
+        r.tag = r.vsMedianPct < 75 ? 'LOW' : (r.vsMedianPct > 135 ? 'HIGH' : 'OK');
+      }
+      return rows;
+    }
+
+    if (cfg.suite === 'talents') {
+      var baseByTree = {};
+      var dpsByTreeTier = {};
+      for (var i2 = 0; i2 < rows.length; i2++) {
+        var r2 = rows[i2];
+        if (r2.tier === 0) {
+          baseByTree[r2.treeId] = r2;
+        } else {
+          var key = r2.treeId + ':' + r2.tier;
+          if (!dpsByTreeTier[key]) dpsByTreeTier[key] = [];
+          dpsByTreeTier[key].push(r2.dps);
+        }
+      }
+      for (var j2 = 0; j2 < rows.length; j2++) {
+        var row = rows[j2];
+        var base = baseByTree[row.treeId];
+        if (row.tier === 0 || !base) {
+          row.dmgLiftPct = 0;
+          row.clearTimeDeltaSec = 0;
+          row.vsTierMedianPct = 100;
+          row.relDisplay = 'BASE';
+          row.tag = 'OK';
+        } else {
+          row.dmgLiftPct = base.dps > 0 ? round1(((row.dps - base.dps) / base.dps) * 100) : 0;
+          row.clearTimeDeltaSec = round2(row.simDurationSec - base.simDurationSec);
+          var tMed = computeMedian(dpsByTreeTier[row.treeId + ':' + row.tier]);
+          row.vsTierMedianPct = tMed > 0 ? round1((row.dps / tMed) * 100) : 100;
+          row.relDisplay = (row.dmgLiftPct >= 0 ? '+' : '') + row.dmgLiftPct + '%';
+          row.tag = row.vsTierMedianPct < 75 ? 'LOW' : (row.vsTierMedianPct > 135 ? 'HIGH' : 'OK');
+        }
+      }
+      return rows;
+    }
+
+    // Suite C — Tower Role Matrix
+    var byArch = {};
+    var timeByArch = {};
+    for (var i3 = 0; i3 < rows.length; i3++) {
+      var r3 = rows[i3];
+      if (!byArch[r3.group]) { byArch[r3.group] = []; timeByArch[r3.group] = []; }
+      byArch[r3.group].push(r3.dps);
+      timeByArch[r3.group].push(r3.simDurationSec);
+    }
+    for (var j3 = 0; j3 < rows.length; j3++) {
+      var row3 = rows[j3];
+      var medDps = computeMedian(byArch[row3.group]);
+      var medTime = computeMedian(timeByArch[row3.group]);
+      row3.vsMedianPct = medDps > 0 ? round1((row3.dps / medDps) * 100) : 100;
+      row3.relDisplay = row3.vsMedianPct + '%';
+      var isSupport = row3.towerType === 'tar' || row3.towerType === 'frost' || row3.towerType === 'alchemist';
+      if (isSupport && cfg.synergy && medTime > 0) {
+        var speedRatio = (medTime / Math.max(0.1, row3.simDurationSec)) * 100;
+        row3.tag = speedRatio < 75 ? 'LOW' : (speedRatio > 135 ? 'HIGH' : 'OK');
+      } else {
+        row3.tag = row3.vsMedianPct < 75 ? 'LOW' : (row3.vsMedianPct > 135 ? 'HIGH' : 'OK');
+      }
+    }
+    return rows;
+  }
+
+  function renderResultsTable(report) {
+    if (!el.devBenchTableBody || !el.devBenchResultsWrap) return;
+    while (el.devBenchTableBody.firstChild) {
+      el.devBenchTableBody.removeChild(el.devBenchTableBody.firstChild);
+    }
+    var rows = report && report.results ? report.results : [];
+    el.devBenchResultsWrap.hidden = rows.length === 0;
+    for (var i = 0; i < rows.length; i++) {
+      var r = rows[i];
+      var tr = document.createElement('tr');
+      var cells = [
+        r.group || '-',
+        r.name || '-',
+        r.outcome === 'clear' ? 'CLR' : (r.outcome === 'breach' ? 'BRC' : 'TMO'),
+        formatNum(Math.round(r.dps || 0)),
+        r.relDisplay || '-',
+        Math.round(r.wallHpPct || 0) + '%'
+      ];
+      for (var c = 0; c < cells.length; c++) {
+        var td = document.createElement('td');
+        td.textContent = cells[c];
+        tr.appendChild(td);
+      }
+      var tagTd = document.createElement('td');
+      var tagSpan = document.createElement('span');
+      var tagVal = r.tag || 'OK';
+      tagSpan.className = 'ptk-dev-bench-tag ' + (tagVal === 'LOW' ? 'is-low' : (tagVal === 'HIGH' ? 'is-high' : 'is-ok'));
+      tagSpan.textContent = tagVal;
+      tagTd.appendChild(tagSpan);
+      tr.appendChild(tagTd);
+      el.devBenchTableBody.appendChild(tr);
+    }
+  }
+
+  function setButtonsState(isRunning, hasReport) {
+    if (el.devBenchRunBtn) el.devBenchRunBtn.disabled = isRunning;
+    if (el.devBenchCancelBtn) el.devBenchCancelBtn.disabled = !isRunning;
+    if (el.devBenchSuite) el.devBenchSuite.disabled = isRunning;
+    if (el.devBenchTarget) el.devBenchTarget.disabled = isRunning;
+    if (el.devBenchWave) el.devBenchWave.disabled = isRunning;
+    if (el.devBenchWaveCustom) el.devBenchWaveCustom.disabled = isRunning;
+    if (el.devBenchPrestige) el.devBenchPrestige.disabled = isRunning;
+    if (el.devBenchSynergy) el.devBenchSynergy.disabled = isRunning;
+    var canExport = !isRunning && Boolean(hasReport && hasReport.results && hasReport.results.length > 0);
+    if (el.devBenchCsvBtn) el.devBenchCsvBtn.disabled = !canExport;
+    if (el.devBenchJsonBtn) el.devBenchJsonBtn.disabled = !canExport;
+    if (el.devBenchMdBtn) el.devBenchMdBtn.disabled = !canExport;
+  }
+
+  function setProgress(msg) {
+    if (el.devBenchProgress) el.devBenchProgress.textContent = msg;
+  }
+
+  function runSuite() {
+    if (running) return;
+    var cfg = getSelectedConfig();
+    var scenarios = buildScenarios(cfg);
+    if (!scenarios.length) {
+      setProgress('No scenarios selected.');
+      return;
+    }
+
+    running = true;
+    cancelRequested = false;
+    setButtonsState(true, false);
+    if (el.devBenchResultsWrap) el.devBenchResultsWrap.hidden = true;
+
+    // 1. Stop live loop and capture complete snapshot
+    stopLoop();
+    var origRandom = Math.random;
+    var snap = {
+      stateJson: JSON.stringify(state),
+      combatJson: JSON.stringify(combat),
+      anim: Object.assign({}, anim),
+      bossIntro: Object.assign({}, bossIntro),
+      particles: particles.slice(),
+      floatTexts: floatTexts.slice(),
+      enemyProjectiles: enemyProjectiles.slice(),
+      songbirds: songbirds.slice(),
+      cameos: cameos.slice(),
+      skyEvents: skyEvents.slice(),
+      defeatModalOpen: defeatModalOpen,
+      lastLowHpWarned: lastLowHpWarned,
+      wallHitLineCooldown: wallHitLineCooldown,
+      autoBuyTimer: autoBuyTimer,
+      autoBuyCursor: autoBuyCursor
+    };
+
+    var restored = false;
+    function restoreAll() {
+      if (restored) return;
+      restored = true;
+      if (chunkTimer !== null) {
+        window.clearTimeout(chunkTimer);
+        chunkTimer = null;
+      }
+      Math.random = origRandom;
+      devBenchmarkActive = false;
+      devBenchmarkKingDisabled = false;
+      state = JSON.parse(snap.stateJson);
+      combat = JSON.parse(snap.combatJson);
+      Object.assign(anim, snap.anim);
+      Object.assign(bossIntro, snap.bossIntro);
+      particles = snap.particles;
+      floatTexts = snap.floatTexts;
+      enemyProjectiles = snap.enemyProjectiles;
+      songbirds = snap.songbirds;
+      cameos = snap.cameos;
+      skyEvents = snap.skyEvents;
+      defeatModalOpen = snap.defeatModalOpen;
+      lastLowHpWarned = snap.lastLowHpWarned;
+      wallHitLineCooldown = snap.wallHitLineCooldown;
+      autoBuyTimer = snap.autoBuyTimer;
+      autoBuyCursor = snap.autoBuyCursor;
+      resetPrestigeFx();
+      running = false;
+      syncUI();
+      render(true);
+      syncLoop();
+    }
+
+    devBenchmarkActive = true;
+    var startWallMs = performance.now();
+    var results = [];
+    var sIdx = 0;
+    var waveIdx = 0;
+    var scenarioSimSec = 0;
+    var scenarioWavesCleared = 0;
+    var scenarioRng = null;
+    var scenarioExtra = null;
+    var scenarioInitialized = false;
+
+    function launchWave(archId) {
+      state.wave = cfg.wave;
+      state.waveArchetype = archId;
+      state.spawnQueue = buildWaveQueue(cfg.wave, archId);
+      state.waveEnemyGold = computeWaveEnemyGold(state.spawnQueue, cfg.wave);
+      state.spawnTimer = state.spawnQueue.length > 0 ? state.spawnQueue[0].delay : 0.1;
+      state.waveInProgress = true;
+      devBenchCollector.lastWaveOutcome = null;
+    }
+
+    function initScenario(sc) {
+      scenarioRng = createMulberry32(cfg.seed);
+      Math.random = scenarioRng;
+      state = createDefaultState({ prestigeLevel: cfg.prestigeLevel });
+      state.userPaused = false;
+      state.autoNextWave = false;
+      state.autoBuyEnabled = false;
+      state.farmingMode = false;
+      state.gameOver = false;
+      state.speed = 1;
+      state.wave = cfg.wave;
+      state.bestWave = Math.max(cfg.wave, 1);
+      var wallR = stdWallRankForWave(cfg.wave);
+      state.wallRank = wallR;
+      state.wallLevel = getWallVisualLevel(wallR);
+      state.wallHp = getWallSpec().maxHp;
+
+      combat = createCombatCounters();
+      resetPrestigeFx();
+      particles = [];
+      floatTexts = [];
+      enemyProjectiles = [];
+      songbirds = [];
+      lastLowHpWarned = false;
+      wallHitLineCooldown = 0;
+      defeatModalOpen = false;
+      bossIntro.active = false;
+      devBenchCollector.reset();
+      devBenchmarkKingDisabled = Boolean(sc.kingDisabled);
+
+      scenarioExtra = sc.setup ? sc.setup() : null;
+      // Refresh wall HP in case tower talent (Spiteful Brambles) raised Wall Max HP
+      state.wallHp = getWallSpec().maxHp;
+
+      waveIdx = 0;
+      scenarioSimSec = 0;
+      scenarioWavesCleared = 0;
+      launchWave(sc.waves[0]);
+      scenarioInitialized = true;
+    }
+
+    function recordScenario(sc, outcome) {
+      var maxWallHp = Math.max(1, getWallSpec().maxHp);
+      var wallHpPct = round1((Math.max(0, state.wallHp || 0) / maxWallHp) * 100);
+      var dur = Math.max(SIM_DT, round2(scenarioSimSec));
+      var totalDmg = Math.round(devBenchCollector.totalDmg);
+      var dps = round2(totalDmg / dur);
+      var util = {
+        slowEnemySec: round2(devBenchCollector.slowEnemySec),
+        armorShredBonusDmg: Math.round(devBenchCollector.armorShredBonusDmg),
+        buffUptimeSec: round2(devBenchCollector.buffUptimeSec),
+        wallBlockedDmg: Math.round(devBenchCollector.wallBlockedDmg)
+      };
+      var row = {
+        suite: sc.suite,
+        group: sc.group,
+        name: sc.name,
+        outcome: outcome,
+        wavesCleared: scenarioWavesCleared,
+        simDurationSec: dur,
+        totalDmg: totalDmg,
+        dps: dps,
+        bossDmg: Math.round(devBenchCollector.bossDmg),
+        kills: devBenchCollector.kills,
+        wallHpPct: wallHpPct,
+        goldEarned: Math.round(devBenchCollector.goldEarned),
+        utilityMetrics: util
+      };
+      if (sc.suite === 'weapons') {
+        row.weaponId = sc.weaponId;
+        row.augmented = Boolean(sc.augmented);
+        row.kingRank = sc.kingRank;
+      } else if (sc.suite === 'talents') {
+        row.treeId = sc.treeId;
+        row.tier = sc.tier;
+        row.talentId = sc.talentId;
+        row.talentName = sc.talentName;
+        row.cost = sc.cost;
+      } else {
+        row.archetype = sc.archetype;
+        row.towerType = sc.towerType;
+        row.budget = sc.budget;
+        row.rank = (scenarioExtra && scenarioExtra.boughtRank) || 1;
+        row.name = sc.name + ' R' + row.rank;
+      }
+      results.push(row);
+    }
+
+    function stepChunk() {
+      chunkTimer = null;
+      if (cancelRequested) {
+        restoreAll();
+        setButtonsState(false, lastReport);
+        setProgress('Canceled (live state restored).');
+        setDevStatus('Benchmark canceled; live save restored cleanly.');
+        return;
+      }
+
+      var chunkStart = performance.now();
+      try {
+        while (sIdx < scenarios.length) {
+          var sc = scenarios[sIdx];
+          if (!scenarioInitialized) {
+            initScenario(sc);
+          } else {
+            Math.random = scenarioRng;
+          }
+
+          var outcome = null;
+          while (true) {
+            stepSim(SIM_DT);
+            scenarioSimSec += SIM_DT;
+
+            if (devBenchCollector.lastWaveOutcome === 'breach' || state.wallHp <= 0) {
+              outcome = 'breach';
+              break;
+            }
+            if (devBenchCollector.lastWaveOutcome === 'clear' || !state.waveInProgress) {
+              scenarioWavesCleared += 1;
+              waveIdx += 1;
+              if (waveIdx >= sc.waves.length) {
+                outcome = 'clear';
+                break;
+              }
+              launchWave(sc.waves[waveIdx]);
+            }
+            if (scenarioSimSec >= MAX_SCENARIO_SIM_SEC) {
+              outcome = 'timeout';
+              break;
+            }
+            if (performance.now() - chunkStart >= CHUNK_BUDGET_MS) {
+              break;
+            }
+          }
+
+          if (outcome !== null) {
+            recordScenario(sc, outcome);
+            sIdx += 1;
+            scenarioInitialized = false;
+          }
+
+          if (performance.now() - chunkStart >= CHUNK_BUDGET_MS) {
+            break;
+          }
+        }
+      } catch (err) {
+        console.error('[devBenchmark] Error during benchmark:', err);
+        restoreAll();
+        setButtonsState(false, lastReport);
+        setProgress('Error: ' + (err && err.message ? err.message : 'unknown') + ' (restored).');
+        setDevStatus('Benchmark aborted on error; live state restored.');
+        return;
+      } finally {
+        // Always restore native Math.random between chunks
+        Math.random = origRandom;
+      }
+
+      var elapsedSec = round1((performance.now() - startWallMs) / 1000);
+      if (sIdx < scenarios.length) {
+        setProgress('Running ' + (sIdx + 1) + '/' + scenarios.length + ': ' + scenarios[sIdx].label + ' (' + elapsedSec.toFixed(1) + 's)');
+        chunkTimer = window.setTimeout(stepChunk, 0);
+      } else {
+        postProcessResults(cfg, results);
+        lastReport = {
+          schemaVersion: 1,
+          generatedAt: new Date().toISOString(),
+          elapsedWallSec: elapsedSec,
+          config: cfg,
+          results: results
+        };
+        restoreAll();
+        renderResultsTable(lastReport);
+        setButtonsState(false, lastReport);
+        setProgress('Done: ' + results.length + ' scenarios in ' + elapsedSec.toFixed(1) + 's');
+        setDevStatus('Benchmark complete (' + results.length + ' scenarios in ' + elapsedSec.toFixed(1) + 's).');
+      }
+    }
+
+    setProgress('Running 1/' + scenarios.length + ': ' + scenarios[0].label + ' (0.0s)');
+    chunkTimer = window.setTimeout(stepChunk, 0);
+  }
+
+  function cancel() {
+    if (!running) return;
+    cancelRequested = true;
+  }
+
+  function exportCsv() {
+    if (!lastReport || !lastReport.results || !lastReport.results.length) return;
+    var cfg = lastReport.config;
+    var header = [
+      'suite', 'group', 'name', 'id', 'tier', 'augmented', 'rankOrBudget', 'cost',
+      'outcome', 'wavesCleared', 'simDurationSec', 'totalDmg', 'dps', 'bossDmg', 'kills',
+      'wallHpPct', 'goldEarned', 'dmgLiftPct', 'clearTimeDeltaSec', 'vsMedianPct', 'tag',
+      'slowEnemySec', 'armorShredBonusDmg', 'buffUptimeSec', 'wallBlockedDmg'
+    ];
+    var lines = [header.join(',')];
+    for (var i = 0; i < lastReport.results.length; i++) {
+      var r = lastReport.results[i];
+      var u = r.utilityMetrics || {};
+      var idCol = r.weaponId || r.talentId || r.towerType || '';
+      var rbCol = r.kingRank || (r.budget ? (r.budget + 'g/R' + (r.rank || 1)) : '');
+      var relCol = typeof r.vsTierMedianPct === 'number' ? r.vsTierMedianPct : (typeof r.vsMedianPct === 'number' ? r.vsMedianPct : '');
+      lines.push([
+        r.suite, r.group, r.name, idCol, r.tier != null ? r.tier : '', Boolean(r.augmented), rbCol, r.cost != null ? r.cost : '',
+        r.outcome, r.wavesCleared, r.simDurationSec, r.totalDmg, r.dps, r.bossDmg, r.kills,
+        r.wallHpPct, r.goldEarned, r.dmgLiftPct != null ? r.dmgLiftPct : '', r.clearTimeDeltaSec != null ? r.clearTimeDeltaSec : '', relCol, r.tag || 'OK',
+        u.slowEnemySec || 0, u.armorShredBonusDmg || 0, u.buffUptimeSec || 0, u.wallBlockedDmg || 0
+      ].map(csvCell).join(','));
+    }
+    var fname = 'ptk-bench-' + cfg.suite + '-w' + cfg.wave + '.csv';
+    downloadBlobFile(fname, lines.join('\r\n'), 'text/csv;charset=utf-8');
+    setDevStatus('Exported ' + fname + ' (' + lastReport.results.length + ' rows).');
+  }
+
+  function exportJson() {
+    if (!lastReport || !lastReport.results || !lastReport.results.length) return;
+    var cfg = lastReport.config;
+    var fname = 'ptk-bench-' + cfg.suite + '-w' + cfg.wave + '.json';
+    downloadBlobFile(fname, JSON.stringify(lastReport, null, 2), 'application/json;charset=utf-8');
+    setDevStatus('Exported ' + fname + '.');
+  }
+
+  function copyMarkdown() {
+    if (!lastReport || !lastReport.results || !lastReport.results.length) return;
+    var cfg = lastReport.config;
+    var sorted = lastReport.results.slice().sort(function (a, b) {
+      var gCmp = String(a.group || '').localeCompare(String(b.group || ''));
+      if (gCmp !== 0) return gCmp;
+      return (b.dps || 0) - (a.dps || 0);
+    });
+    var lines = [
+      '### PTK A/B Benchmark — `' + cfg.suite + '` (W' + cfg.wave + ', P' + cfg.prestigeLevel + ', Synergy: ' + (cfg.synergy ? 'ON' : 'OFF') + ', Seed: ' + cfg.seed + ')',
+      '',
+      '| Group | Name | Outcome | DPS | Rel% | Wall HP% | Tag |',
+      '| :--- | :--- | :--- | ---: | ---: | ---: | :--- |'
+    ];
+    for (var i = 0; i < sorted.length; i++) {
+      var r = sorted[i];
+      var tagStr = r.tag === 'LOW' ? '**LOW**' : (r.tag === 'HIGH' ? '**HIGH**' : 'OK');
+      lines.push('| ' + r.group + ' | ' + r.name + ' | ' + r.outcome + ' | ' + formatNum(Math.round(r.dps || 0)) + ' | ' + (r.relDisplay || '-') + ' | ' + Math.round(r.wallHpPct || 0) + '% | ' + tagStr + ' |');
+    }
+    var md = lines.join('\n');
+    if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+      navigator.clipboard.writeText(md).then(function () {
+        setDevStatus('Copied Markdown table (' + sorted.length + ' rows) to clipboard.');
+      }).catch(function () {
+        fallbackCopyText(md, sorted.length);
+      });
+    } else {
+      fallbackCopyText(md, sorted.length);
+    }
+  }
+
+  function fallbackCopyText(text, rowCount) {
+    try {
+      var ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand('copy');
+      document.body.removeChild(ta);
+      setDevStatus('Copied Markdown table (' + rowCount + ' rows) to clipboard.');
+    } catch (e) {
+      setDevStatus('Clipboard copy failed; use Export CSV or JSON.');
+    }
+  }
+
+  function init() {
+    populateTargets();
+    if (el.devBenchSuite) {
+      el.devBenchSuite.addEventListener('change', populateTargets);
+    }
+    if (el.devBenchWave) {
+      el.devBenchWave.addEventListener('change', function () {
+        if (el.devBenchWaveCustom) {
+          el.devBenchWaveCustom.hidden = el.devBenchWave.value !== 'custom';
+        }
+      });
+    }
+    if (el.devBenchRunBtn) {
+      el.devBenchRunBtn.addEventListener('click', runSuite);
+    }
+    if (el.devBenchCancelBtn) {
+      el.devBenchCancelBtn.addEventListener('click', cancel);
+    }
+    if (el.devBenchCsvBtn) {
+      el.devBenchCsvBtn.addEventListener('click', exportCsv);
+    }
+    if (el.devBenchJsonBtn) {
+      el.devBenchJsonBtn.addEventListener('click', exportJson);
+    }
+    if (el.devBenchMdBtn) {
+      el.devBenchMdBtn.addEventListener('click', copyMarkdown);
+    }
+  }
+
+  return {
+    init: init,
+    run: runSuite,
+    cancel: cancel,
+    isRunning: function () { return running; },
+    getLastReport: function () { return lastReport; }
+  };
+})();
+devBenchmark.init();
 if (el.victoryCrownBtn) {
   el.victoryCrownBtn.addEventListener('click', function () {
     closeVictoryCelebration(true);
@@ -5952,7 +6845,7 @@ window.addEventListener('keydown', function (event) {
 
 // Lightweight 1s paused-time tracker (Tactical Tea Break) & 12-4 AM late-night micro-egg (strictly idle when hidden/sleeping)
 window.setInterval(function () {
-  if (document.hidden || shellSleeping || state.gameOver) return;
+  if (devBenchmarkActive || document.hidden || shellSleeping || state.gameOver) return;
   var hr = new Date().getHours();
   if (hr >= 0 && hr < 4) {
     checkLateNightEgg();

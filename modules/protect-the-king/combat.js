@@ -66,6 +66,21 @@ var el = {
   devTelWavesCsvBtn: document.getElementById('btn-dev-tel-waves-csv'),
   devTelBuildsCsvBtn: document.getElementById('btn-dev-tel-builds-csv'),
   devTelClearBtn: document.getElementById('btn-dev-tel-clear'),
+  devBenchSuite: document.getElementById('dev-bench-suite'),
+  devBenchTarget: document.getElementById('dev-bench-target'),
+  devBenchWave: document.getElementById('dev-bench-wave'),
+  devBenchWaveCustom: document.getElementById('dev-bench-wave-custom'),
+  devBenchPrestige: document.getElementById('dev-bench-prestige'),
+  devBenchSynergy: document.getElementById('dev-bench-synergy'),
+  devBenchSynergyLabel: document.getElementById('dev-bench-synergy-label'),
+  devBenchRunBtn: document.getElementById('btn-dev-bench-run'),
+  devBenchCancelBtn: document.getElementById('btn-dev-bench-cancel'),
+  devBenchProgress: document.getElementById('dev-bench-progress'),
+  devBenchResultsWrap: document.getElementById('dev-bench-results-wrap'),
+  devBenchTableBody: document.getElementById('dev-bench-tbody'),
+  devBenchCsvBtn: document.getElementById('btn-dev-bench-csv'),
+  devBenchJsonBtn: document.getElementById('btn-dev-bench-json'),
+  devBenchMdBtn: document.getElementById('btn-dev-bench-md'),
   devStatus: document.getElementById('dev-status'),
   victoryBackdrop: document.getElementById('victory-backdrop'),
   victoryFxCanvas: document.getElementById('victory-fx-canvas'),
@@ -143,6 +158,39 @@ var autosaveTimer = 0;
 
 var shellSleeping = false;
 var isMuted = true;
+// TODO (DEV ONLY): Sandboxed headless A/B benchmark flags & collector
+var devBenchmarkActive = false;
+var devBenchmarkKingDisabled = false;
+var devBenchCollector = {
+  totalDmg: 0,
+  kingDmg: 0,
+  towerDmg: 0,
+  bossDmg: 0,
+  kills: 0,
+  goldEarned: 0,
+  slowEnemySec: 0,
+  armorShredBonusDmg: 0,
+  buffUptimeSec: 0,
+  wallBlockedDmg: 0,
+  wallDamageTaken: 0,
+  wallThornsDmg: 0,
+  lastWaveOutcome: null,
+  reset: function () {
+    this.totalDmg = 0;
+    this.kingDmg = 0;
+    this.towerDmg = 0;
+    this.bossDmg = 0;
+    this.kills = 0;
+    this.goldEarned = 0;
+    this.slowEnemySec = 0;
+    this.armorShredBonusDmg = 0;
+    this.buffUptimeSec = 0;
+    this.wallBlockedDmg = 0;
+    this.wallDamageTaken = 0;
+    this.wallThornsDmg = 0;
+    this.lastWaveOutcome = null;
+  }
+};
 var audioCtx = null;
 var defeatModalOpen = false;
 var autofarmTipOpen = false;
@@ -960,6 +1008,7 @@ function sanitizeBestiary(raw) {
 }
 
 function recordBestiarySeen(type) {
+  if (devBenchmarkActive) return;
   if (!CONFIG.enemies[type]) return;
   if (!state.bestiary || typeof state.bestiary !== 'object') state.bestiary = {};
   if (!state.bestiary[type]) {
@@ -970,6 +1019,7 @@ function recordBestiarySeen(type) {
 }
 
 function recordBestiaryKill(type) {
+  if (devBenchmarkActive) return;
   if (!CONFIG.enemies[type]) return;
   if (!state.bestiary || typeof state.bestiary !== 'object') state.bestiary = {};
   if (!state.bestiary[type]) {
@@ -2959,6 +3009,7 @@ function ensureAudio() {
   return audioCtx;
 }
 function playTone(f1, f2, dur, type, vol) {
+  if (devBenchmarkActive) return;
   var ac = ensureAudio();
   if (!ac) return;
   try {
@@ -2993,21 +3044,25 @@ function sfxShoot(style) {
 function sfxCoin() { playTone(780, 1140, 0.08, 'sine', 0.032); }
 function sfxClick() { playTone(440, 320, 0.04, 'triangle', 0.028); }
 function sfxBuyWardrobe() {
+  if (devBenchmarkActive) return;
   playTone(523, 659, 0.09, 'sine', 0.045);
   window.setTimeout(function () { playTone(659, 880, 0.12, 'sine', 0.04); }, 70);
 }
 function sfxTalk() {
+  if (devBenchmarkActive) return;
   var p = getAutoPersonality();
   var base = p === 'royal' ? 320 : (p === 'smug' ? 280 : 220);
   playTone(base, base * 1.15, 0.06, 'sine', 0.028);
 }
 function sfxWallHit(heavy) { playTone(heavy ? 88 : 112, 42, heavy ? 0.16 : 0.1, 'square', heavy ? 0.04 : 0.024); }
 function sfxBossIntro() {
+  if (devBenchmarkActive) return;
   playTone(110, 82, 0.34, 'sawtooth', 0.055);
   window.setTimeout(function () { playTone(82, 55, 0.45, 'sawtooth', 0.065); }, 110);
   window.setTimeout(function () { playTone(165, 110, 0.28, 'triangle', 0.045); }, 390);
 }
 function sfxBossDefeat() {
+  if (devBenchmarkActive) return;
   playTone(130.81, 196.0, 0.22, 'sawtooth', 0.055);
   playTone(261.63, 261.63, 0.16, 'triangle', 0.055);
   window.setTimeout(function () {
@@ -3020,22 +3075,26 @@ function sfxBossDefeat() {
   }, 195);
 }
 function sfxPrestigeFanfare() {
+  if (devBenchmarkActive) return;
   playTone(392, 392, 0.12, 'triangle', 0.055);
   window.setTimeout(function () { playTone(523.25, 523.25, 0.14, 'triangle', 0.06); }, 100);
   window.setTimeout(function () { playTone(659.25, 659.25, 0.16, 'triangle', 0.065); }, 210);
   window.setTimeout(function () { playTone(783.99, 1046.5, 0.38, 'triangle', 0.075); }, 330);
 }
 function sfxPinataChime() {
+  if (devBenchmarkActive) return;
   playTone(587.33, 783.99, 0.09, 'sine', 0.048);
   window.setTimeout(function () { playTone(880, 1174.66, 0.11, 'triangle', 0.05); }, 65);
   window.setTimeout(function () { playTone(1174.66, 1567.98, 0.18, 'sine', 0.052); }, 135);
 }
 function sfxTrophyUnlock() {
+  if (devBenchmarkActive) return;
   playTone(523.25, 659.25, 0.10, 'triangle', 0.052);
   window.setTimeout(function () { playTone(659.25, 783.99, 0.11, 'triangle', 0.055); }, 85);
   window.setTimeout(function () { playTone(783.99, 1046.5, 0.22, 'sine', 0.06); }, 175);
 }
 function sfxHonkChord() {
+  if (devBenchmarkActive) return;
   playTone(293.66, 261.63, 0.14, 'sawtooth', 0.045);
   playTone(369.99, 329.63, 0.16, 'triangle', 0.04);
   window.setTimeout(function () {
@@ -3134,6 +3193,7 @@ function showNextTrophyToast() {
   }, 4000);
 }
 function unlockTrophy(id, opts) {
+  if (devBenchmarkActive) return false;
   var tr = TROPHY_BY_ID[id];
   if (!tr) return false;
   if (!state.trophies || typeof state.trophies !== 'object') state.trophies = {};
@@ -3152,6 +3212,7 @@ function unlockTrophy(id, opts) {
   return true;
 }
 function checkTrophies(opts) {
+  if (devBenchmarkActive) return false;
   var unlockedAny = false;
   for (var i = 0; i < CONFIG.trophies.length; i++) {
     var tr = CONFIG.trophies[i];
@@ -3212,6 +3273,7 @@ function pickLine(trigger) {
 }
 
 function say(text, opts) {
+  if (devBenchmarkActive) return;
   if (!text) return;
   var options = opts || {};
   state.bubble = {
@@ -3238,6 +3300,7 @@ function showNotice(msg, isOk) {
 }
 
 function saveState() {
+  if (devBenchmarkActive) return;
   state.lastSeenAt = Date.now();
   window.FiggyBridge.saveState(CONFIG.storageKey, state);
   updateBadge();
@@ -3702,6 +3765,7 @@ var devTelemetry = (function () {
       saveStore();
     },
     onSimTick: function (dt) {
+      if (devBenchmarkActive) return;
       if (!ensureActive()) return;
       if (typeof isSimPaused === 'function' && isSimPaused()) return;
       if (typeof document !== 'undefined' && document.hidden) return;
@@ -3709,11 +3773,16 @@ var devTelemetry = (function () {
       activeRun.durationSec += dt;
     },
     onWaveStart: function () {
+      if (devBenchmarkActive) return;
       if (!ensureActive()) return;
       enemyDebuffSources = {};
       resetWaveAcc();
     },
     onWaveEnd: function (outcome) {
+      if (devBenchmarkActive) {
+        devBenchCollector.lastWaveOutcome = outcome === 'breach' ? 'breach' : 'clear';
+        return;
+      }
       if (!ensureActive() || !state) return;
       if (!waveAcc) resetWaveAcc();
       var waveDur = Math.max(0.01, (activeRun.durationSec || 0) - (waveAcc.startSec || 0));
@@ -3756,6 +3825,11 @@ var devTelemetry = (function () {
       resetWaveAcc();
     },
     onGoldEarned: function (amount) {
+      if (devBenchmarkActive) {
+        var bVal = Number(amount) || 0;
+        if (bVal > 0) devBenchCollector.goldEarned += bVal;
+        return;
+      }
       if (!ensureActive()) return;
       var val = Number(amount) || 0;
       if (val <= 0) return;
@@ -3763,6 +3837,7 @@ var devTelemetry = (function () {
       if (waveAcc) waveAcc.goldEarned += val;
     },
     onDebuffApplied: function (enemyId, debuffType, slotIdx) {
+      if (devBenchmarkActive) return;
       if (!enabled || !activeRun || enemyId == null) return;
       if (!enemyDebuffSources[enemyId]) enemyDebuffSources[enemyId] = {};
       if (typeof slotIdx === 'number') {
@@ -3770,6 +3845,11 @@ var devTelemetry = (function () {
       }
     },
     onArmorShredBonus: function (enemyId, debuffType, bonusDmg) {
+      if (devBenchmarkActive) {
+        var bShred = Number(bonusDmg) || 0;
+        if (bShred > 0) devBenchCollector.armorShredBonusDmg += bShred;
+        return;
+      }
       if (!ensureActive()) return;
       var val = Number(bonusDmg) || 0;
       if (val <= 0) return;
@@ -3781,6 +3861,25 @@ var devTelemetry = (function () {
       if (rec) rec.armorShredBonusDmg += val;
     },
     onDamage: function (source, dmg, killed, isBoss, opts) {
+      if (devBenchmarkActive) {
+        var bAmt = Number(dmg) || 0;
+        if (bAmt <= 0) return;
+        devBenchCollector.totalDmg += bAmt;
+        if (killed) devBenchCollector.kills += 1;
+        if (isBoss) devBenchCollector.bossDmg += bAmt;
+        if (source === 'thorns') {
+          devBenchCollector.wallThornsDmg += bAmt;
+        } else {
+          var btType = sourceToTowerType(source);
+          if (!btType && source === 'combo' && opts) {
+            if (opts.isIglooNova) btType = 'frost';
+            else if (opts.isSporeChain) btType = 'mortar';
+          }
+          if (btType) devBenchCollector.towerDmg += bAmt;
+          else devBenchCollector.kingDmg += bAmt;
+        }
+        return;
+      }
       if (!ensureActive()) return;
       var amount = Number(dmg) || 0;
       if (amount <= 0) return;
@@ -3824,6 +3923,10 @@ var devTelemetry = (function () {
       if (waveAcc) waveAcc.kingDmg += amount;
     },
     onSlowTick: function (towerType, slotIdx, dt, enemyId) {
+      if (devBenchmarkActive) {
+        if (Number.isFinite(dt) && dt > 0) devBenchCollector.slowEnemySec += dt;
+        return;
+      }
       if (!ensureActive() || !Number.isFinite(dt) || dt <= 0) return;
       var sIdx = typeof slotIdx === 'number' ? slotIdx : null;
       if (sIdx === null && enemyId != null && enemyDebuffSources[enemyId]) {
@@ -3836,16 +3939,26 @@ var devTelemetry = (function () {
       if (rec) rec.slowEnemySec += dt;
     },
     onTowerBuffApplied: function (targetSlotIdx, bufferSlotIdx) {
+      if (devBenchmarkActive) return;
       if (!enabled || !activeRun) return;
       towerBuffSource[targetSlotIdx] = bufferSlotIdx;
     },
     onTowerBuffTick: function (targetSlotIdx, dt) {
+      if (devBenchmarkActive) {
+        if (Number.isFinite(dt) && dt > 0) devBenchCollector.buffUptimeSec += dt;
+        return;
+      }
       if (!ensureActive() || !Number.isFinite(dt) || dt <= 0) return;
       var bufSlot = typeof towerBuffSource[targetSlotIdx] === 'number' ? towerBuffSource[targetSlotIdx] : null;
       var rec = findTowerInstance(bufSlot, 'alchemist');
       if (rec) rec.buffUptimeSec += dt;
     },
     onWallHit: function (dmgTaken, blockedDmg) {
+      if (devBenchmarkActive) {
+        if (dmgTaken > 0) devBenchCollector.wallDamageTaken += dmgTaken;
+        if (blockedDmg > 0) devBenchCollector.wallBlockedDmg += blockedDmg;
+        return;
+      }
       if (!ensureActive()) return;
       if (dmgTaken > 0) activeRun.wall.wallDamageTaken += dmgTaken;
       if (blockedDmg > 0) activeRun.wall.wallBlockedDmg += blockedDmg;
@@ -3967,11 +4080,13 @@ var devTelemetry = (function () {
 })();
 
 function addFloatText(x, y, text, color, isCoin) {
+  if (devBenchmarkActive) return;
   floatTexts.push({ x: x, y: y, text: text, color: color, isCoin: Boolean(isCoin), life: 1.05, maxLife: 1.05, spin: 0 });
   if (floatTexts.length > 30) floatTexts.shift();
 }
 
 function spawnParticles(x, y, color, count, kind, speedScale) {
+  if (devBenchmarkActive) return;
   var spdMult = speedScale || 1;
   for (var i = 0; i < count; i++) {
     var angle = kind === 'firework' ? (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.2 : Math.random() * Math.PI * 2;
@@ -4147,7 +4262,7 @@ function beginWave() {
   var waveBossType = arch.id === 'boss' ? getBossTypeForWave(state.wave) : 'boss';
   var waveBossSpec = CONFIG.enemies[waveBossType] || CONFIG.enemies.boss;
   var waveBossIntro = (CONFIG.bossIntros && CONFIG.bossIntros[waveBossType]) || CONFIG.bossIntros.boss;
-  if (isBossWave && !state.farmingMode) {
+  if (isBossWave && !state.farmingMode && !devBenchmarkActive) {
     bossIntro.active = true;
     bossIntro.timer = bossIntro.duration;
     bossIntro.wave = state.wave;
@@ -4859,7 +4974,7 @@ function damageEnemy(enemy, rawDmg, color, style, source, opts) {
   var baseShreddedArmor = Math.max(0, cappedBaseArmor - totalAcidShred - truffleShred - sourdoughShred - brittleShred);
   var effArmor = Math.max(0, baseShreddedArmor * (1 - effArmorPierce));
   var dmg = Math.min(CONFIG.ranking.maxStatClamp, Math.max(1, cleanNum(effectiveRaw * (1 - effArmor))));
-  if (typeof devTelemetry !== 'undefined' && devTelemetry && devTelemetry.isEnabled()) {
+  if (typeof devTelemetry !== 'undefined' && devTelemetry && (devBenchmarkActive || devTelemetry.isEnabled())) {
     var shredTotal = totalAcidShred + truffleShred + sourdoughShred + brittleShred;
     if (shredTotal > 0 && cappedBaseArmor > 0) {
       var unshreddedArmor = Math.max(0, cappedBaseArmor * (1 - effArmorPierce));
@@ -8072,6 +8187,12 @@ function completeWave() {
       addFloatText(CONFIG.world.wallX + 33, CONFIG.world.groundY - 52, 'Tape +' + formatNum(actualHeal) + ' HP', '#3fb950', false);
     }
   }
+  if (devBenchmarkActive) {
+    if (typeof devTelemetry !== 'undefined' && devTelemetry) {
+      devTelemetry.onWaveEnd('clear');
+    }
+    return;
+  }
   addFloatText(CONFIG.world.kingX, CONFIG.world.kingY - 48, 'Wave +' + formatGold(bonus), '#f5c94c', true);
   anim.waveClearTimer = 2.0;
   var preserveBossBanner = !hitW100Clear && anim.bannerIsBoss && anim.bossBannerWave === cleared && anim.bannerTimer > 0.2;
@@ -9264,7 +9385,7 @@ function stepSim(dt) {
   var kingSpeedOverflow = kingEffCd < kingMinCd ? (kingMinCd / kingEffCd) : 1;
   var kingActualCd = Math.max(kingMinCd, kingEffCd);
   state.weaponCooldown -= dt;
-  if (target && state.weaponCooldown <= 0) {
+  if (!(devBenchmarkActive && devBenchmarkKingDisabled) && target && state.weaponCooldown <= 0) {
     fireMainWeapon(target, kingSpeedOverflow);
     state.weaponCooldown = kingActualCd;
   }
@@ -11239,6 +11360,19 @@ function stepSim(dt) {
       state.wallHp = 0;
       if (typeof devTelemetry !== 'undefined' && devTelemetry) {
         devTelemetry.onWaveEnd('breach');
+      }
+      if (devBenchmarkActive) {
+        state.wallHp = 0;
+        state.waveInProgress = false;
+        state.spawnQueue = [];
+        state.enemies = [];
+        state.projectiles = [];
+        enemyProjectiles = [];
+        songbirds = [];
+        state.tarZones = [];
+        state.focusEnemyId = null;
+        clearWaveFx();
+        return true;
       }
       if (ho.attackerType === 'roomba-bear') {
         incStat('roombaDeaths', 1);

@@ -545,27 +545,14 @@ function drawPorcupineOutlinedFitted(ctx, entry, tier, boxX, boxY, boxW, boxH) {
   var fh = Math.max(1, Math.floor(entry.img.naturalHeight / rows));
   var b = (entry.gridBounds && entry.gridBounds[row] && entry.gridBounds[row][0]) || { x: 0, y: 0, w: fw, h: fh };
   if (b.w <= 0 || b.h <= 0) return false;
-  var innerW = Math.max(1, boxW - 2);
-  var innerH = Math.max(1, boxH - 2);
-  var scale = Math.min(innerW / b.w, innerH / b.h);
+  // Native 30x30 cells already carry baked-in 1px #14161f outlines — draw cleanly without double-outlining
+  var scale = Math.min(boxW / b.w, boxH / b.h);
   var dw = Math.max(1, Math.round(b.w * scale));
   var dh = Math.max(1, Math.round(b.h * scale));
-  var key = row + ':' + dw + 'x' + dh;
-  var baked = _porcupineThumbCache[key];
-  if (!baked) {
-    baked = bakeCrispOutlinedCanvas(entry.img, b.x, row * fh + b.y, b.w, b.h, dw, dh);
-    if (baked) _porcupineThumbCache[key] = baked;
-  }
+  var dx = boxX + Math.floor((boxW - dw) / 2);
+  var dy = boxY + Math.floor((boxH - dh) / 2);
   ctx.imageSmoothingEnabled = false;
-  if (baked) {
-    var dx = boxX + Math.floor((boxW - baked.width) / 2);
-    var dy = boxY + Math.floor((boxH - baked.height) / 2);
-    ctx.drawImage(baked, dx, dy);
-    return true;
-  }
-  var fdx = boxX + Math.floor((boxW - dw) / 2);
-  var fdy = boxY + Math.floor((boxH - dh) / 2);
-  ctx.drawImage(entry.img, b.x, row * fh + b.y, b.w, b.h, fdx, fdy, dw, dh);
+  ctx.drawImage(entry.img, b.x, row * fh + b.y, b.w, b.h, dx, dy, dw, dh);
   return true;
 }
 
@@ -809,6 +796,7 @@ function pickSkyEventSpec(forceType) {
 }
 
 function spawnSkyEvent(forceType) {
+  if (devBenchmarkActive) return;
   var spec = pickSkyEventSpec(forceType);
   var dir = Math.random() < 0.5 ? 1 : -1;
   var sy = Math.round(cam.offsetY);
@@ -836,6 +824,7 @@ function spawnSkyEvent(forceType) {
 }
 
 function spawnCameo(forceType) {
+  if (devBenchmarkActive) return;
   var pool = ['baguette-snail', 'crown-duck', 'coin-raccoon'];
   var type = (forceType && pool.indexOf(forceType) !== -1) ? forceType : pool[Math.floor(Math.random() * pool.length)];
   var rightEdgePx = getVisibleRightPx();
@@ -868,6 +857,7 @@ function getCameoBufferPos(cm) {
 }
 
 function updateCameos(dt) {
+  if (devBenchmarkActive) return;
   if (cameos.length < CONFIG.cameos.maxActive) {
     cameoTimer -= dt;
     if (cameoTimer <= 0) {
@@ -940,6 +930,7 @@ function drawCameos(c) {
 }
 
 function updateEasterFx(dt) {
+  if (devBenchmarkActive) return;
   if (easterFx.moonWobbleTimer > 0) easterFx.moonWobbleTimer = Math.max(0, easterFx.moonWobbleTimer - dt);
   if (easterFx.moonWinkTimer > 0) easterFx.moonWinkTimer = Math.max(0, easterFx.moonWinkTimer - dt);
   if (easterFx.moonRewardCd > 0) easterFx.moonRewardCd = Math.max(0, easterFx.moonRewardCd - dt);
@@ -1035,6 +1026,7 @@ function triggerMaximumHonk(fromDev) {
 }
 
 function checkLateNightEgg() {
+  if (devBenchmarkActive) return;
   var hr = new Date().getHours();
   if (hr >= 0 && hr < 4) {
     if (!state.trophies || !state.trophies['midnight-monarch']) {
@@ -5218,7 +5210,7 @@ function drawTowerSlot(c, slotIdx) {
       c.restore();
     }
   } else if (tower.type === 'ballista' && (towerSprite || getLoadedQuillMarksmanSpriteEntry('sheet'))) {
-    // Grounded Quill Marksman: single 4x4 porcupine-all-tiers.png (rows=tiers 1..4, cols=idle 0..3), cached 1px #14161f 4-neighbor outline, zero bounce/hop, flush to BUF_GY
+    // Grounded Quill Marksman: native 1:1 4x4 porcupine-all-tiers.png (120x120 = 30x30 cells, baked 1px #14161f outlines, zero double-outline, zero bounce/hop, flush to BUF_GY)
     var qmLvl = Math.min(4, Math.max(1, getRankVisualLevel(tower.rank || 1)));
     var qmRow = Math.max(0, Math.min(3, qmLvl - 1));
     var qmSilenced = (tower.silenceTimer || 0) > 0;
@@ -5240,7 +5232,6 @@ function drawTowerSlot(c, slotIdx) {
       var qmBottomPx = Math.round(qmSize * qmBottomRatio);
       var qmdx = Math.round(sx - qmSize * 0.5);
       var qmdy = Math.round(sy - qmBottomPx) + 1;
-      var qmOutlined = getPorcupineOutlinedFrameCanvas(qmDrawEntry, qmLvl, qmCol, qmSize);
       c.save();
       c.imageSmoothingEnabled = false;
       if (flipTower) {
@@ -5248,11 +5239,7 @@ function drawTowerSlot(c, slotIdx) {
         c.scale(-1, 1);
         c.translate(-drawCx, 0);
       }
-      if (qmOutlined) {
-        c.drawImage(qmOutlined, qmdx - 1, qmdy - 1);
-      } else {
-        c.drawImage(qmDrawEntry.img, qmCol * qmfW, qmRow * qmfH, qmfW, qmfH, qmdx, qmdy, qmSize, qmSize);
-      }
+      c.drawImage(qmDrawEntry.img, qmCol * qmfW, qmRow * qmfH, qmfW, qmfH, qmdx, qmdy, qmSize, qmSize);
       c.restore();
     }
   } else if (towerSprite) {
@@ -6285,6 +6272,7 @@ function drawTarZones(c) {
 }
 
 function render() {
+  if (devBenchmarkActive) return;
   measureStageSize();
   var dpr = Math.max(1, Math.min(2, window.devicePixelRatio || 1));
   var cw = cachedStageW;
@@ -6992,8 +6980,10 @@ function render() {
         var qpFrame = Math.floor(qpElapsed * 15) % qpFlightCount;
         var qb = (qmProjEntry.gridBounds && qmProjEntry.gridBounds[qpRow] && qmProjEntry.gridBounds[qpRow][qpFrame])
           || { x: 0, y: 0, w: qpw, h: qph };
-        var qpTargetMax = qpFrame === 0 ? 10 : 14;
-        var qpScale = Math.min(qpTargetMax / Math.max(1, qb.w), qpTargetMax / Math.max(1, qb.h));
+        var qpTargetMax = 14;
+        var qpScale = (qb.w <= qpTargetMax && qb.h <= qpTargetMax)
+          ? 1
+          : Math.min(qpTargetMax / Math.max(1, qb.w), qpTargetMax / Math.max(1, qb.h));
         var qpDw = Math.max(4, Math.round(qb.w * qpScale));
         var qpDh = Math.max(3, Math.round(qb.h * qpScale));
         var qpHalfW = Math.floor(qpDw * 0.5);
@@ -7969,7 +7959,9 @@ function render() {
           var qib = (qiEntry.gridBounds && qiEntry.gridBounds[qiRow] && qiEntry.gridBounds[qiRow][qiCol])
             || { x: 0, y: 0, w: qiFw, h: qiFh };
           var qiTarget = 14;
-          var qiScale = Math.min(qiTarget / Math.max(1, qib.w), qiTarget / Math.max(1, qib.h));
+          var qiScale = (qib.w <= qiTarget && qib.h <= qiTarget)
+            ? 1
+            : Math.min(qiTarget / Math.max(1, qib.w), qiTarget / Math.max(1, qib.h));
           var qiDw = Math.max(4, Math.round(qib.w * qiScale));
           var qiDh = Math.max(4, Math.round(qib.h * qiScale));
           var qiX = Math.round(wxToPx(fx.x) - qiDw * 0.5);
@@ -8711,6 +8703,7 @@ function drawVictoryCelebrationFx() {
 }
 
 function openVictoryCelebration(opts) {
+  if (devBenchmarkActive) return;
   var o = opts || {};
   if (!el.victoryBackdrop) return;
   var curP = getPrestigeLevel();
@@ -8804,6 +8797,7 @@ function closeVictoryCelebration(openCrownTab) {
 }
 
 function shouldRunLoop() {
+  if (devBenchmarkActive) return false;
   if (shellSleeping || document.hidden || state.gameOver) return false;
   if (victoryCelebration.active) return true;
   return !isSimPaused();
