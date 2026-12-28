@@ -6,6 +6,8 @@ if (!window.PTK_CONFIG || !window.PTK_STATIC) {
 
 var TOWER_SPRITE_SOURCES = PTK_STATIC.TOWER_SPRITE_SOURCES;
 var WORLD_SPRITE_SOURCES = PTK_STATIC.WORLD_SPRITE_SOURCES;
+var KEEP_BALCONY_ANCHORS = PTK_STATIC.KEEP_BALCONY_ANCHORS;
+var _keepFlashScratch = null;
 var ENEMY_SPRITE_SOURCES = PTK_STATIC.ENEMY_SPRITE_SOURCES;
 var ENEMY_ANIM_FRAMES = PTK_STATIC.ENEMY_ANIM_FRAMES;
 var SONGBIRD_SPRITE_META = PTK_STATIC.SONGBIRD_SPRITE_META;
@@ -2485,12 +2487,158 @@ function drawKeepDoorwayInterior(c, kx, kw, gy) {
   pxRect(c, dx + 2, dy, dw - 4, 3, '#10121a');
 }
 
-function getBalconyFloorY() {
-  return wyToPx(CONFIG.world.kingY);
+function getActiveKeepLayout() {
+  var lvl = clamp(state.wallLevel, 0, 4, 0);
+  var entry = getLoadedSpriteEntry('keep', lvl);
+  var anchor = KEEP_BALCONY_ANCHORS && KEEP_BALCONY_ANCHORS[lvl];
+  if (!entry || !anchor || !entry.img) return null;
+  var nw = entry.img.naturalWidth || 1;
+  var nh = entry.img.naturalHeight || 1;
+  var bounds = entry.bounds || { x: 0, y: 0, w: nw, h: nh };
+  var dw = Math.max(1, Math.round(anchor.targetW));
+  var dh = Math.max(1, Math.round(dw * (bounds.h / Math.max(1, bounds.w))));
+  var dx = 0;
+  var dy = Math.round(anchor.groundBottomY - dh);
+  var balX = Math.round(dx + dw * anchor.balconyU);
+  var balY = Math.round(dy + dh * anchor.balconyV);
+  var gateX = Math.round(dx + dw * anchor.gateU);
+  var gateTopY = Math.round(dy + dh * anchor.gateTopV);
+  return {
+    lvl: lvl,
+    entry: entry,
+    bounds: bounds,
+    anchor: anchor,
+    dx: dx,
+    dy: dy,
+    dw: dw,
+    dh: dh,
+    balX: balX,
+    balY: balY,
+    gateX: gateX,
+    gateTopY: gateTopY,
+    kingWorldX: balX / WORLD_TO_PX,
+    kingWorldY: CONFIG.world.groundY + (balY - BUF_GY) / WORLD_TO_PX
+  };
 }
 
-// Procedural unified Keep + elevated royal balcony (keep-lvl0..4.png are preloaded/reserved; their pitched roofs/central turrets clash with the balcony layout)
+function getKingAnchorBuf() {
+  var layout = getActiveKeepLayout();
+  if (layout) return { x: layout.balX, y: layout.balY };
+  return { x: wxToPx(CONFIG.world.kingX), y: wyToPx(CONFIG.world.kingY) };
+}
+
+function getKingAnchorWorld() {
+  var layout = getActiveKeepLayout();
+  if (layout) return { x: layout.kingWorldX, y: layout.kingWorldY };
+  return { x: CONFIG.world.kingX, y: CONFIG.world.kingY };
+}
+
+function getBalconyFloorY() {
+  return getKingAnchorBuf().y;
+}
+
+// Live left-side Keep (./assets/keep/keep-1..5.png) with silent procedural fallback if a PNG fails to load
 function drawKeepBack(c) {
+  var keepLayout = getActiveKeepLayout();
+  if (keepLayout) {
+    var kb = keepLayout.bounds;
+    var kdx = keepLayout.dx;
+    var kdy = keepLayout.dy;
+    var kdw = keepLayout.dw;
+    var kdh = keepLayout.dh;
+    var kGy = Math.round(keepLayout.anchor.groundBottomY);
+
+    // Subtle ground contact shadow under the keep base
+    c.save();
+    c.globalAlpha = 0.36;
+    pxRect(c, 0, kGy - 1, kdw + 2, 2, PAL.ink);
+    c.restore();
+
+    // P10+: Floating golden toast circling behind the Keep (back-half of orbit)
+    if (hasPrestigePerk(10)) {
+      drawKeepOrbitingToast(c, false);
+    }
+
+    // Draw cropped keep PNG directly with baked-in outlines (no runtime double-outline helper)
+    c.imageSmoothingEnabled = false;
+    c.drawImage(keepLayout.entry.img, kb.x, kb.y, kb.w, kb.h, kdx, kdy, kdw, kdh);
+
+    // Subtle silhouette-only warm hit-flash when enemies strike the gate
+    if (anim.hitFlash > 0.15) {
+      if (!_keepFlashScratch) _keepFlashScratch = document.createElement('canvas');
+      if (_keepFlashScratch.width !== kdw || _keepFlashScratch.height !== kdh) {
+        _keepFlashScratch.width = kdw;
+        _keepFlashScratch.height = kdh;
+      }
+      var fctx = _keepFlashScratch.getContext('2d');
+      if (fctx) {
+        fctx.imageSmoothingEnabled = false;
+        fctx.globalCompositeOperation = 'source-over';
+        fctx.clearRect(0, 0, kdw, kdh);
+        fctx.drawImage(keepLayout.entry.img, kb.x, kb.y, kb.w, kb.h, 0, 0, kdw, kdh);
+        fctx.globalCompositeOperation = 'source-atop';
+        fctx.fillStyle = '#e0604a';
+        fctx.fillRect(0, 0, kdw, kdh);
+        fctx.globalCompositeOperation = 'source-over';
+        c.save();
+        c.globalAlpha = Math.min(0.38, anim.hitFlash * 0.45);
+        c.drawImage(_keepFlashScratch, kdx, kdy);
+        c.restore();
+      }
+    }
+
+    // Royal Trophies: tiny 2x2 / 3x3 pixel plaques studded neatly along the lower-left keep base
+    var kTrophyCount = getUnlockedTrophyCount();
+    if (kTrophyCount > 0) {
+      var kPlaqueY = Math.min(kGy - 12, keepLayout.balY + 18);
+      var kShowPlaques = Math.min(12, kTrophyCount);
+      for (var ktpi = 0; ktpi < kShowPlaques; ktpi++) {
+        var kpx = 4 + (ktpi % 6) * 6;
+        var kpy = kPlaqueY + Math.floor(ktpi / 6) * 5;
+        var kpTier = ktpi < 4 ? 'bronze' : (ktpi < 8 ? 'gold' : 'cyan');
+        var kpBase = kpTier === 'bronze' ? '#cd7f32' : (kpTier === 'gold' ? '#f5c94c' : '#38bdf8');
+        var kpLit = kpTier === 'bronze' ? '#f3b778' : (kpTier === 'gold' ? '#fef08a' : '#bae6fd');
+        pxRect(c, kpx, kpy, 3, 3, PAL.ink);
+        pxRect(c, kpx, kpy, 2, 2, kpBase);
+        pxRect(c, kpx + (kpTier === 'cyan' ? 0 : 1), kpy, 1, 1, kpLit);
+      }
+    }
+
+    // P12+: Hovering golden royal throne glowing behind The King inside the balcony
+    if (hasPrestigePerk(12)) {
+      var kthBob = Math.round(Math.sin(anim.time * 2.6) * 1.4);
+      var kthX = keepLayout.balX - 9;
+      var kthY = keepLayout.balY - 22 + kthBob;
+      c.save();
+      c.globalAlpha = 0.35 + 0.15 * Math.sin(anim.time * 7);
+      pxRect(c, kthX + 2, keepLayout.balY - 4, 14, 3, '#38bdf8');
+      pxRect(c, kthX + 4, keepLayout.balY - 3, 10, 2, '#fef08a');
+      c.restore();
+      pxRect(c, kthX, kthY, 18, 17, PAL.ink);
+      pxRect(c, kthX + 1, kthY + 1, 16, 15, PAL.goldDark);
+      pxRect(c, kthX + 2, kthY + 1, 14, 2, PAL.goldLit);
+      pxRect(c, kthX + 3, kthY + 3, 12, 11, '#991b1b');
+      pxRect(c, kthX + 4, kthY + 4, 10, 9, '#b91c1c');
+      pxRect(c, kthX + 8, kthY + 1, 2, 2, '#38bdf8');
+    }
+
+    // P5+: Flickering blue pixel rocket thrusters under the keep foundation
+    if (hasPrestigePerk(5)) {
+      var kNozzles = [14, 38, 62, kdw - 14];
+      var kFlick = Math.floor(anim.time * 18) % 3;
+      for (var kni = 0; kni < kNozzles.length; kni++) {
+        var knx = kNozzles[kni];
+        var kfLen = 3 + ((kFlick + kni) % 3);
+        pxRect(c, knx - 3, kGy - 2, 6, 3, PAL.ink);
+        pxRect(c, knx - 2, kGy - 1, 4, 2, PAL.ironLit);
+        pxRect(c, knx - 2, kGy + 1, 4, kfLen, '#0284c7');
+        pxRect(c, knx - 1, kGy + 1, 2, Math.max(1, kfLen - 1), '#38bdf8');
+        pxRect(c, knx - 1, kGy + 1, 2, 1, '#e0f2fe');
+      }
+    }
+    return;
+  }
+
   var kx = wxToPx(CONFIG.world.keepX); // 7
   var kw = Math.round(CONFIG.world.keepW * WORLD_TO_PX); // 54 (x = 7..61)
   var keepEndX = kx + kw; // 61
@@ -2737,8 +2885,9 @@ function drawKeepBack(c) {
 }
 
 function drawKeepOrbitingToast(c, frontPass) {
-  var cx = wxToPx(CONFIG.world.keepX) + 27;
-  var cy = getBalconyFloorY() - 10;
+  var kAnchor = getKingAnchorBuf();
+  var cx = kAnchor.x;
+  var cy = kAnchor.y - 10;
   var count = 2;
   for (var i = 0; i < count; i++) {
     var ang = anim.time * 1.15 + i * Math.PI;
@@ -2757,10 +2906,13 @@ function drawKeepOrbitingToast(c, frontPass) {
 
 function drawHonkChoirGeese(c) {
   if (!hasPrestigePerk(3)) return;
-  var kx = wxToPx(CONFIG.world.keepX);
+  var keepLayout = getActiveKeepLayout();
+  var kx = keepLayout ? Math.max(2, keepLayout.balX - 24) : wxToPx(CONFIG.world.keepX);
   var balY = getBalconyFloorY();
   var lvl = state.wallLevel;
-  var parapetY = lvl === 0 ? (balY - 14) : (lvl === 1 ? (balY - 18) : (balY - (lvl === 4 ? 26 : (lvl === 3 ? 23 : 19)) - 4));
+  var parapetY = keepLayout
+    ? Math.max(14, keepLayout.dy + 12)
+    : (lvl === 0 ? (balY - 14) : (lvl === 1 ? (balY - 18) : (balY - (lvl === 4 ? 26 : (lvl === 3 ? 23 : 19)) - 4)));
   var flapping = combat.honkChoirFlapTimer > 0;
   var flapFrame = flapping ? (Math.floor(anim.time * 14) % 2) : 0;
   var geeseX = [kx - 2, kx + 5];
@@ -2787,12 +2939,15 @@ function drawHonkChoirGeese(c) {
 
 function drawHypeman(c) {
   if (!hasTreasury('hired-hypeman')) return;
+  var keepLayout = getActiveKeepLayout();
   var kx = wxToPx(CONFIG.world.keepX);
   var kw = Math.round(CONFIG.world.keepW * WORLD_TO_PX);
   var lvl = state.wallLevel;
   var balY = getBalconyFloorY();
-  var footY = lvl <= 1 ? balY - 14 : balY - (lvl === 4 ? 26 : (lvl === 3 ? 23 : 19));
-  var hx = kx + kw - 10;
+  var footY = keepLayout
+    ? Math.max(18, keepLayout.gateTopY)
+    : (lvl <= 1 ? balY - 14 : balY - (lvl === 4 ? 26 : (lvl === 3 ? 23 : 19)));
+  var hx = keepLayout ? Math.round(keepLayout.gateX - 3) : (kx + kw - 10);
   var hy = footY - 11;
   var playing = combat.hypemanNoteTimer > 0;
   var bob = playing ? (Math.floor(anim.time * 8) % 2 === 0 ? -1 : 0) : 0;
@@ -2823,8 +2978,9 @@ function drawKingInKeep(c) {
   var hpRatio = state.wallHp / Math.max(1, getWallSpec().maxHp);
   var panicked = hpRatio <= 0.3 && !state.gameOver;
   // Stand the strictly symmetrical 24x28 King solidly inside the elevated royal balcony
-  var balY = getBalconyFloorY();
-  var kx = wxToPx(CONFIG.world.kingX) - 12;
+  var kAnchor = getKingAnchorBuf();
+  var balY = kAnchor.y;
+  var kx = kAnchor.x - 12;
   var ky = balY - 25;
 
   // P6+: Tiny translucent golden satellite echo-goose hovering beside the King
@@ -2898,6 +3054,29 @@ function drawKingInKeep(c) {
 }
 
 function drawKeepFrontArch(c) {
+  var keepLayout = getActiveKeepLayout();
+  if (keepLayout) {
+    var rm = keepLayout.anchor.railMask;
+    if (rm) {
+      var rb = keepLayout.bounds;
+      var sx0 = Math.round(rb.x + rb.w * rm.u0);
+      var sy0 = Math.round(rb.y + rb.h * rm.v0);
+      var sw0 = Math.max(1, Math.round(rb.w * (rm.u1 - rm.u0)));
+      var sh0 = Math.max(1, Math.round(rb.h * (rm.v1 - rm.v0)));
+      var dx0 = Math.round(keepLayout.dx + keepLayout.dw * rm.u0);
+      var dy0 = Math.round(keepLayout.dy + keepLayout.dh * rm.v0);
+      var dw0 = Math.max(1, Math.round(keepLayout.dw * (rm.u1 - rm.u0)));
+      var dh0 = Math.max(1, Math.round(keepLayout.dh * (rm.v1 - rm.v0)));
+      c.imageSmoothingEnabled = false;
+      c.drawImage(keepLayout.entry.img, sx0, sy0, sw0, sh0, dx0, dy0, dw0, dh0);
+    }
+    drawHonkChoirGeese(c);
+    if (hasPrestigePerk(10)) {
+      drawKeepOrbitingToast(c, true);
+    }
+    return;
+  }
+
   var kx = wxToPx(CONFIG.world.keepX); // 7
   var kw = Math.round(CONFIG.world.keepW * WORLD_TO_PX); // 54
   var balY = getBalconyFloorY();
@@ -2946,22 +3125,26 @@ function drawKeepFrontArch(c) {
   }
 }
 
-// Procedural front defensive gatehouse (wall-lvl0..4.png are used for makeTalentIcon(); full-width wall PNGs would overlap grounded wall-1/wall-2 courtyard slots)
+// Front defensive gatehouse overlays (live art comes from ./assets/keep/keep-1..5.png; procedural geometry stays as silent fallback)
 function drawFrontWall(c) {
+  var keepLayout = getActiveKeepLayout();
   var wSpec = getWallSpec();
   var x = wxToPx(CONFIG.world.wallX); // 66
   var w = Math.round(CONFIG.world.wallW * WORLD_TO_PX); // 37 (front edge at 103)
-  var frontX = x + w - 10; // Sturdy front defensive gatehouse face (x = 93..104)
+  var frontX = keepLayout ? (keepLayout.dx + keepLayout.dw - 11) : (x + w - 10);
   var frontW = 11;
-  var topY = wyToPx(CONFIG.world.parapetY);
+  var topY = keepLayout ? Math.max(BUF_GY - 42, keepLayout.gateTopY) : wyToPx(CONFIG.world.parapetY);
   var gy = BUF_GY;
   var flash = anim.hitFlash > 0.15;
 
-  // Contact shadow anchored at y = BUF_GY
-  pxRect(c, x, gy, w + 1, 1, PAL.ink);
+  // Contact shadow anchored at y = BUF_GY (procedural fallback only)
+  if (!keepLayout) {
+    pxRect(c, x, gy, w + 1, 1, PAL.ink);
+  }
   // Front flickering pixel torch (can be blown out for 4s by clicking 3x within 2s)
+  var torchDrawX = keepLayout ? Math.max(x + w + 5, keepLayout.dx + keepLayout.dw + 3) : (x + w + 5);
   if (easterFx.frontTorchOutTimer > 0) {
-    var txOut = Math.round(x + w + 5);
+    var txOut = Math.round(torchDrawX);
     var tyOut = Math.round(gy - 12);
     pxRect(c, txOut - 1, tyOut, 3, 12, PAL.ink);
     pxRect(c, txOut, tyOut + 1, 1, 11, PAL.woodMid);
@@ -2971,13 +3154,13 @@ function drawFrontWall(c) {
     pxRect(c, txOut + (smOff % 2), tyOut - 3 - smOff, 1, 1, '#94a3b8');
   } else {
     // Soft warm low-alpha torchlight pool on stone & road beneath front torch
-    drawTorchlightPool(c, x + w + 5, gy - 5, 11, 7, anim.time, 0.9);
-    drawPixelTorch(c, x + w + 5, gy - 12, anim.time, true);
+    drawTorchlightPool(c, torchDrawX, gy - 5, 11, 7, anim.time, 0.9);
+    drawPixelTorch(c, torchDrawX, gy - 12, anim.time, true);
   }
 
   // P7+: Crisp pixel lawn sign staked near the front gate flipping "NO SQUIRRELS" / "BRING GOLD"
   if (hasPrestigePerk(7)) {
-    var lsx = x + w + 14;
+    var lsx = Math.max(x + w + 14, torchDrawX + 9);
     var flipPeriod = CONFIG.prestigeRewards.lawnSignFlipSec;
     var flipPhase = (anim.time % flipPeriod) / flipPeriod;
     var edgeOn = flipPhase > 0.96 || flipPhase < 0.03;
@@ -3001,59 +3184,61 @@ function drawFrontWall(c) {
     }
   }
 
-  if (wSpec.style === 'plank') {
-    // Tier 0: Braced scrap-plank defensive barricade joined to courtyard wall
-    var planks = [
-      { dx: 0, pw: 4, h: 28 },
-      { dx: 4, pw: 4, h: 33 },
-      { dx: 8, pw: 4, h: 30 }
-    ];
-    planks.forEach(function (pk) {
-      pxRect(c, frontX + pk.dx, gy - pk.h, pk.pw, pk.h, PAL.ink);
-      pxRect(c, frontX + pk.dx + 1, gy - pk.h + 1, pk.pw - 2, pk.h - 1, flash ? '#d96f52' : PAL.woodMid);
-      pxRect(c, frontX + pk.dx + 1, gy - pk.h + 1, 1, pk.h - 2, PAL.woodLit);
-    });
-    pxRect(c, frontX - 1, gy - 10, frontW + 2, 4, PAL.ink);
-    pxRect(c, frontX, gy - 9, frontW, 2, PAL.woodDark);
-    pxRect(c, frontX - 1, gy - 22, frontW + 2, 4, PAL.ink);
-    pxRect(c, frontX, gy - 21, frontW, 2, PAL.woodDark);
-    [2, 6, 10].forEach(function (nx) {
-      pxRect(c, frontX + nx, gy - 9, 1, 1, PAL.stoneHi);
-      pxRect(c, frontX + nx, gy - 21, 1, 1, PAL.stoneHi);
-    });
-  } else if (wSpec.style === 'timber') {
-    // Tier 1: Sharpened timber bastion gatehouse front
-    for (var lx = frontX; lx < frontX + frontW; lx += 4) {
-      pxRect(c, lx, topY + 2, 4, gy - topY - 2, PAL.ink);
-      pxRect(c, lx + 1, topY + 3, 2, gy - topY - 3, flash ? '#d96f52' : PAL.woodMid);
-      pxRect(c, lx + 1, topY - 2, 2, 5, PAL.woodLit);
-    }
-    pxRect(c, frontX - 1, topY + 12, frontW + 2, 4, PAL.ink);
-    pxRect(c, frontX, topY + 13, frontW, 2, PAL.woodDark);
-    pxRect(c, frontX - 1, gy - 12, frontW + 2, 4, PAL.ink);
-    pxRect(c, frontX, gy - 11, frontW, 2, PAL.woodDark);
-  } else {
-    // Tiers 2-4: Stone Rampart / Fortress / Iron Citadel Front Gatehouse
-    var wb = flash ? '#c45b44' : (wSpec.style === 'stone' ? PAL.stoneMid : (wSpec.style === 'keep' ? '#3b4454' : PAL.ironMid));
-    var wl = flash ? '#e88b70' : (wSpec.style === 'stone' ? PAL.stoneLit : (wSpec.style === 'keep' ? '#58667d' : PAL.ironLit));
-    var wd = flash ? '#7e3727' : PAL.stoneDark;
-    drawPixelMasonryBlock(c, frontX, topY - 2, frontW + 1, gy - topY + 2, wb, wl, wd);
-
-    // Gatehouse battlements
-    [frontX, frontX + 6].forEach(function (mx) {
-      pxRect(c, mx, topY - 7, 5, 6, PAL.ink);
-      pxRect(c, mx + 1, topY - 6, 3, 4, wl);
-      if (wSpec.style === 'citadel') {
-        pxRect(c, mx + 2, topY - 10, 1, 3, PAL.stoneHi);
+  if (!keepLayout) {
+    if (wSpec.style === 'plank') {
+      // Tier 0: Braced scrap-plank defensive barricade joined to courtyard wall
+      var planks = [
+        { dx: 0, pw: 4, h: 28 },
+        { dx: 4, pw: 4, h: 33 },
+        { dx: 8, pw: 4, h: 30 }
+      ];
+      planks.forEach(function (pk) {
+        pxRect(c, frontX + pk.dx, gy - pk.h, pk.pw, pk.h, PAL.ink);
+        pxRect(c, frontX + pk.dx + 1, gy - pk.h + 1, pk.pw - 2, pk.h - 1, flash ? '#d96f52' : PAL.woodMid);
+        pxRect(c, frontX + pk.dx + 1, gy - pk.h + 1, 1, pk.h - 2, PAL.woodLit);
+      });
+      pxRect(c, frontX - 1, gy - 10, frontW + 2, 4, PAL.ink);
+      pxRect(c, frontX, gy - 9, frontW, 2, PAL.woodDark);
+      pxRect(c, frontX - 1, gy - 22, frontW + 2, 4, PAL.ink);
+      pxRect(c, frontX, gy - 21, frontW, 2, PAL.woodDark);
+      [2, 6, 10].forEach(function (nx) {
+        pxRect(c, frontX + nx, gy - 9, 1, 1, PAL.stoneHi);
+        pxRect(c, frontX + nx, gy - 21, 1, 1, PAL.stoneHi);
+      });
+    } else if (wSpec.style === 'timber') {
+      // Tier 1: Sharpened timber bastion gatehouse front
+      for (var lx = frontX; lx < frontX + frontW; lx += 4) {
+        pxRect(c, lx, topY + 2, 4, gy - topY - 2, PAL.ink);
+        pxRect(c, lx + 1, topY + 3, 2, gy - topY - 3, flash ? '#d96f52' : PAL.woodMid);
+        pxRect(c, lx + 1, topY - 2, 2, 5, PAL.woodLit);
       }
-    });
+      pxRect(c, frontX - 1, topY + 12, frontW + 2, 4, PAL.ink);
+      pxRect(c, frontX, topY + 13, frontW, 2, PAL.woodDark);
+      pxRect(c, frontX - 1, gy - 12, frontW + 2, 4, PAL.ink);
+      pxRect(c, frontX, gy - 11, frontW, 2, PAL.woodDark);
+    } else {
+      // Tiers 2-4: Stone Rampart / Fortress / Iron Citadel Front Gatehouse
+      var wb = flash ? '#c45b44' : (wSpec.style === 'stone' ? PAL.stoneMid : (wSpec.style === 'keep' ? '#3b4454' : PAL.ironMid));
+      var wl = flash ? '#e88b70' : (wSpec.style === 'stone' ? PAL.stoneLit : (wSpec.style === 'keep' ? '#58667d' : PAL.ironLit));
+      var wd = flash ? '#7e3727' : PAL.stoneDark;
+      drawPixelMasonryBlock(c, frontX, topY - 2, frontW + 1, gy - topY + 2, wb, wl, wd);
 
-    // Arched front gate & portcullis bars
-    pxRect(c, frontX + 2, gy - 16, 8, 16, PAL.ink);
-    pxRect(c, frontX + 3, gy - 14, 6, 14, '#14171f');
-    if (wSpec.style === 'keep' || wSpec.style === 'citadel') {
-      for (var gx = frontX + 4; gx < frontX + 9; gx += 2) {
-        pxRect(c, gx, gy - 14, 1, 14, PAL.ironLit);
+      // Gatehouse battlements
+      [frontX, frontX + 6].forEach(function (mx) {
+        pxRect(c, mx, topY - 7, 5, 6, PAL.ink);
+        pxRect(c, mx + 1, topY - 6, 3, 4, wl);
+        if (wSpec.style === 'citadel') {
+          pxRect(c, mx + 2, topY - 10, 1, 3, PAL.stoneHi);
+        }
+      });
+
+      // Arched front gate & portcullis bars
+      pxRect(c, frontX + 2, gy - 16, 8, 16, PAL.ink);
+      pxRect(c, frontX + 3, gy - 14, 6, 14, '#14171f');
+      if (wSpec.style === 'keep' || wSpec.style === 'citadel') {
+        for (var gx = frontX + 4; gx < frontX + 9; gx += 2) {
+          pxRect(c, gx, gy - 14, 1, 14, PAL.ironLit);
+        }
       }
     }
   }
@@ -3934,8 +4119,9 @@ function drawSpeechBubbleScreen(c) {
   var crownPxH = getPrestigeCrownPixelHeight(getPrestigeLevel()) + (hasTreasury('second-crown') ? 4 : 0);
   var choirPadPx = hasPrestigePerk(3) ? 8 : 0;
   var crownWorldH = (crownPxH + choirPadPx) / WORLD_TO_PX;
-  var anchor = worldToScreen(CONFIG.world.kingX, CONFIG.world.kingY - 46 - crownWorldH);
-  var headAnchor = worldToScreen(CONFIG.world.kingX, CONFIG.world.kingY - 34);
+  var kWorld = getKingAnchorWorld();
+  var anchor = worldToScreen(kWorld.x, kWorld.y - 46 - crownWorldH);
+  var headAnchor = worldToScreen(kWorld.x, kWorld.y - 34);
 
   c.save();
   c.globalAlpha = alpha;
@@ -6409,8 +6595,9 @@ function render() {
 
   // P8+: Twin cyan/gold laser eye beams spanning straight across the lane
   if (prestigeFx.laserBeams.length > 0) {
-    var lStartX = wxToPx(CONFIG.world.kingX) + 3;
-    var lEyeY = getBalconyFloorY() - 22;
+    var kLaserAnchor = getKingAnchorBuf();
+    var lStartX = kLaserAnchor.x + 3;
+    var lEyeY = kLaserAnchor.y - 22;
     for (var li = 0; li < prestigeFx.laserBeams.length; li++) {
       var lb = prestigeFx.laserBeams[li];
       var ratio = clamp(lb.life / Math.max(0.01, lb.maxLife), 0, 1, 0);
@@ -6624,9 +6811,22 @@ function render() {
     ctx.fillRect(0, yBot, cw, ch - yBot);
   }
 
-  // Extend left-most pixel column when positive screen shake exposes [0, sx) so no smear appears
+  // Extend left-most pixel column + subtle matching wall continuation when sx > 0 (ultrawide / positive screen shake)
   if (sx > 0) {
-    ctx.drawImage(pxCanvas, 0, 0, 1, BUF_H, 0, sy, sx + 1, bh);
+    ctx.drawImage(pxCanvas, 0, 0, 1, BUF_H, 0, sy, sx + 2, bh);
+    var leftKeepLayout = getActiveKeepLayout();
+    if (leftKeepLayout && leftKeepLayout.anchor) {
+      var lwTopBuf = Math.round(leftKeepLayout.dy + leftKeepLayout.dh * (leftKeepLayout.anchor.leftWallTopV || 0.5));
+      var lwBotBuf = Math.round(leftKeepLayout.anchor.groundBottomY);
+      var lwTopY = Math.round(sy + lwTopBuf * cam.scale);
+      var lwBotY = Math.round(sy + lwBotBuf * cam.scale);
+      var lwH = Math.max(1, lwBotY - lwTopY);
+      ctx.fillStyle = leftKeepLayout.anchor.leftWallColor || '#3c4553';
+      ctx.fillRect(0, lwTopY, Math.ceil(sx) + 2, lwH);
+      ctx.fillStyle = leftKeepLayout.anchor.leftWallTrim || '#242b38';
+      ctx.fillRect(0, lwTopY, Math.ceil(sx) + 2, Math.max(1, Math.round(cam.scale * 2)));
+      ctx.fillRect(0, lwBotY - Math.max(1, Math.round(cam.scale * 2)), Math.ceil(sx) + 2, Math.max(1, Math.round(cam.scale * 2)));
+    }
   }
 
   ctx.drawImage(pxCanvas, sx, sy, bw, bh);
@@ -6915,22 +7115,28 @@ function render() {
     ctx.restore();
   }
 
-  // Rounded Wall/Fence Health Bar above the front gatehouse (hidden at full HP)
+  // Rounded Wall/Fence Health Bar above the active keep's gatehouse/parapet (hidden at full HP)
   var wallMaxHp = Math.max(1, getWallSpec().maxHp);
   var showWallHpBar = state.wallHp < wallMaxHp || anim.hitFlash > 0.01;
   if (showWallHpBar) {
     var gateHpPct = Math.max(0, Math.min(1, state.wallHp / wallMaxHp));
+    var hpKeepLayout = getActiveKeepLayout();
     var frontWallBufX = wxToPx(CONFIG.world.wallX) + Math.round(CONFIG.world.wallW * WORLD_TO_PX) - 10;
-    var frontWallCenterX = Math.round((frontWallBufX + 5.5) * cam.scale + cam.offsetX);
-    // Clear the tallest front wall tier (wall-lvl4 citadel spikes reach topY - 10)
-    var fenceTopBufY = wyToPx(CONFIG.world.parapetY) - 10;
+    var frontWallCenterX = hpKeepLayout
+      ? Math.round(hpKeepLayout.gateX * cam.scale + cam.offsetX)
+      : Math.round((frontWallBufX + 5.5) * cam.scale + cam.offsetX);
+    var fenceTopBufY = hpKeepLayout
+      ? (hpKeepLayout.gateTopY - 4)
+      : (wyToPx(CONFIG.world.parapetY) - 10);
     var fenceTopScreenY = fenceTopBufY * cam.scale + cam.offsetY;
     var barW = Math.round(clamp(CONFIG.world.wallW * WORLD_TO_PX * cam.scale * 1.05, 72, 118, 92));
     var barH = Math.round(clamp(cam.scale * 5.0, 9, 12, 10));
     var labelFontSz = Math.round(clamp(cam.scale * 5.4, 10, 12, 11));
     var clearancePx = Math.round(clamp(cam.scale * 5.5, 8, 15, 11));
-    var barX = Math.round(clamp(frontWallCenterX - barW * 0.5, 4, Math.max(4, cw - barW - 4), frontWallCenterX - barW * 0.5));
-    var barY = Math.round(Math.max(labelFontSz + 6, fenceTopScreenY - clearancePx - barH));
+    var minBarX = hpKeepLayout ? Math.max(4, Math.round((hpKeepLayout.balX + 16) * cam.scale + cam.offsetX)) : 4;
+    var barX = Math.round(clamp(frontWallCenterX - barW * 0.5, minBarX, Math.max(minBarX, cw - barW - 4), frontWallCenterX - barW * 0.5));
+    var minBarTopY = cam.ch > 180 ? Math.max(54, labelFontSz + 10) : (labelFontSz + 6);
+    var barY = Math.round(Math.max(minBarTopY, fenceTopScreenY - clearancePx - barH));
     var barCenterX = Math.round(barX + barW * 0.5);
     var barRad = Math.min(6, barH * 0.5);
 

@@ -4148,13 +4148,14 @@ function damageEnemy(enemy, rawDmg, color, style, source, opts) {
       var chipGold = Math.max(1, cleanNum(computeKillGold(enemy, 'arrow') * (taxHitEff.critChipFrac || 0.08)));
       state.gold = Math.min(CONFIG.ranking.maxStatClamp, state.gold + chipGold);
       spawnParticles(enemy.x, enemy.y - enemy.radius, '#f5c94c', 4, 'spark', 0.7);
+      var kArcAnchor = (typeof getKingAnchorWorld === 'function') ? getKingAnchorWorld() : { x: CONFIG.world.kingX, y: CONFIG.world.kingY };
       pushTalentFx({
         kind: 'arc',
         item: 'coin',
         x1: enemy.x,
         y1: enemy.y - enemy.radius,
-        x2: CONFIG.world.kingX + 10,
-        y2: CONFIG.world.kingY - 12,
+        x2: kArcAnchor.x + 10,
+        y2: kArcAnchor.y - 12,
         arcH: 38,
         color: '#f5c94c',
         life: 0.45,
@@ -4371,8 +4372,9 @@ function fireMainWeapon(target, speedOverflowMult) {
   var spec = stats.spec;
   var isAug = Boolean(stats.augmented);
   var aug = stats.augment;
-  var startX = CONFIG.world.kingX + 14;
-  var startY = CONFIG.world.kingY - 18;
+  var kShotAnchor = (typeof getKingAnchorWorld === 'function') ? getKingAnchorWorld() : { x: CONFIG.world.kingX, y: CONFIG.world.kingY };
+  var startX = kShotAnchor.x + 14;
+  var startY = kShotAnchor.y - 18;
   var dx = target.x - startX;
   var dy = (target.y - target.radius * 0.9) - startY;
   var dist = Math.max(1, Math.hypot(dx, dy));

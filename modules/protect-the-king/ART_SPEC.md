@@ -25,20 +25,16 @@
 - **Accents:** `#f5c94c` (royal gold) / `#ffe89a` (gold lit) / `#f97316` (torch flame) / `#cf6f68` (enemy red) / `#5b9ef0` (royal blue) / `#b68df5` (arcane purple) / `#14161f` (outline)
 
 ## 3. Active Folder Layout (`modules/protect-the-king/assets/`)
-All paths are relative (`./assets/...`). Procedural canvas fallbacks stay intact if any PNG fails to load. The live left-side stronghold (unified Keep + elevated royal balcony + connecting curtain + narrow front gatehouse) is currently drawn procedurally in `drawKeepBack()` and `drawFrontWall()` so all 5 tiers frame The King's balcony and leave the grounded `wall-1`/`wall-2` courtyard clear; `wall-lvl0..4.png` are used for `makeTalentIcon()` and `keep-lvl0..4.png` remain preloaded in `WORLD_SPRITE_SOURCES` as reserved assets.
+All paths are relative (`./assets/...`). Procedural canvas fallbacks stay intact if any PNG fails to load. The live left-side stronghold (`state.wallLevel` `0..4`) renders `./assets/keep/keep-1.png` through `keep-5.png` cropped dynamically from each image's non-transparent bounding box, bottom-flush to the 3/4 road and flush to `x = 0` inside `pxCanvas` with baked-in outlines (no runtime double-outline helper); procedural geometry in `drawKeepBack()`, `drawKeepFrontArch()`, and `drawFrontWall()` remains strictly as a silent fallback if a PNG fails to load.
 
 ```text
 assets/
-  keep-lvl0.png           # 64×96 — watchtower/stronghold tier 0 (preloaded; live canvas uses procedural Keep)
-  keep-lvl1.png           # 64×96 — reinforced timber bastion tier 1 (preloaded; live canvas uses procedural Keep)
-  keep-lvl2.png           # 64×96 — mortared stone keep tier 2 (preloaded; live canvas uses procedural Keep)
-  keep-lvl3.png           # 64×96 — dark-stone fortress + banner tier 3 (preloaded; live canvas uses procedural Keep)
-  keep-lvl4.png           # 64×96 — iron-trimmed citadel + braziers tier 4 (preloaded; live canvas uses procedural Keep)
-  wall-lvl0.png           # 48×72 — plank barricade tier 0 (preloaded; live canvas uses procedural gatehouse)
-  wall-lvl1.png           # 48×72 — timber palisade tier 1 (preloaded; live canvas uses procedural gatehouse)
-  wall-lvl2.png           # 48×72 — stone rampart tier 2 (preloaded; live canvas uses procedural gatehouse)
-  wall-lvl3.png           # 48×72 — reinforced keep wall + portcullis tier 3 (preloaded; live canvas uses procedural gatehouse)
-  wall-lvl4.png           # 48×72 — iron citadel bastion tier 4 (preloaded; live canvas uses procedural gatehouse)
+  keep/                   # 5 live transparent RGBA pixel-art stronghold tiers (1728×2304 native, dynamic bbox crop, baked-in outlines)
+    keep-1.png            # wallLevel 0 — Rickety Timber Watchtower & Palisade (crop 1545×2120)
+    keep-2.png            # wallLevel 1 — Stone & Timber Bastion (crop 1320×1969)
+    keep-3.png            # wallLevel 2 — Mortared Stone Keep & Parapet (crop 1578×1929)
+    keep-4.png            # wallLevel 3 — Iron-Reinforced Slate Citadel (crop 1545×2125)
+    keep-5.png            # wallLevel 4 — Royal Gold-Trimmed Stronghold (crop 1586×2105)
   enemies/
     idle/                 # 10 left-facing native-size transparent PNGs (wired in drawEnemies() & drawBossIntro())
       squirrel.png              # 14×11 — footman (Squirrel)
@@ -102,6 +98,7 @@ assets/
   - All 6 tower slots preserve their exact IDs (`wall-1`, `wall-2`, `lane-1`, `lane-2`, `lane-3`, `lane-4`), array indices, and `zone` range math while standing outside the front gatehouse at **100% full scale** directly on the green grass banks flush to their bank `y` line with **no stone pedestals** (only a faint low-contrast grass contact shadow; empty slots retain a subtle build marker pad `+`, zero shrunk behind-the-fence sprites, zero under-tower tier dots): **Top Bank** (`row: 'top'`, slots `0, 2, 4` at `x = 244, 384, 524`, `y = 201`) and **Bottom Bank** (`row: 'bottom'`, slots `1, 3, 5` staggered at `x = 294, 434, 574`, `y = 260`).
   - Grounded enemies spawn with a visual `laneOffsetY` spread (`-11..+13` world units, bosses `-3..+3`) across the interior width of the 3/4 road while combat distance/collision stays `x`-driven; ground zones (tar/acid puddles, fairy rings, toast patches, Blizzard Totem aura) span the road width visually.
   - Strict back-to-front draw order: (1) Sky, hills, upper/lower grass banks, 3/4 road & twilight green lower grass skirt → (2) Unified left-side Keep (flush to `x = 0`), elevated Goose King balcony & front gatehouse → (3) Ground zones (tar/acid puddles, fairy rings, toast patches, igloos, bread walls) → (4) **Top-row 3 towers** + top ambient songbirds → (5) Cameos & **Y-sorted enemies** (ascending by ground `y` so lower squirrels walk in front of higher squirrels) → (6) **Bottom-row 3 towers** + bottom ambient songbirds → (7) Swooping songbirds, projectiles, talent VFX, particles, floating combat text, damaged-only Wall HP bar (above front gatehouse), and clamped speech bubbles.
+- **Live Pixel-Art Keeps & Per-Tier Balcony Anchors (`KEEP_BALCONY_ANCHORS`):** `drawKeepBack()` crops `./assets/keep/keep-1.png`–`keep-5.png` via `entry.bounds`, anchors each tier flush to `x = 0` and bottom-flush to the 3/4 road (`y = 178..181`, `targetW = 98..108`, clear of `wall-1` / `wall-2`), renders silhouette-only warm hit-flashes on gate impact, and extends a matching wood/stone left-edge wall continuation from `x = 0` to `sx + 2` whenever `sx > 0`. **The King** (`assets/king/base.png`, `24×28`) stands inside each tier's empty recessed upper balcony via per-tier normalized anchors (Tier 0 `(u=0.35, v=0.22)` → `(36, 68)`, Tier 1 `(0.27, 0.40)` → `(26, 92)`, Tier 2 `(0.22, 0.53)` → `(23, 117)`, Tier 3 `(0.34, 0.42)` → `(36, 96)`, Tier 4 `(0.29, 0.50)` → `(31, 110)` in buffer px), with `drawKeepFrontArch()` re-blitting each keep's own cropped foreground railing strip over The King's lower legs. King poke hitbox, weapon launch origin, Prestige crown stack, laser eyes, and clamped speech bubble all track `getKingAnchorBuf()` / `getKingAnchorWorld()`, while the damaged-only Wall HP bar centers above each tier's gatehouse parapet (`gateU` / `gateTopV`).
 - **The King:** Right-facing, uncrowned, natural goose base sprite (`assets/king/base.png`, `24×28`) standing on the elevated royal balcony overlooking the lane, with per-weapon goofy attack animations (`kingAnimTimer` / `kingAnimType`) drawn in `drawKingPixel()`.
 - **Escalating Pixel Crown Stack (`drawPrestigeCrownStack()` in `drawKingPixel()`):** Stacked cleanly above the King's current Wardrobe headwear (with Treasury's miniature `second-crown` stacked on top of the prestige spire), rendered in both the live canvas, Boss `VS.` intro, Wardrobe preview, and the **Crown** shop tab live pedestal:
   - `P0`: Uncrowned / equipped Wardrobe hat only.

@@ -2920,21 +2920,78 @@
   };
   var WORLD_SPRITE_SOURCES = {
     keep: {
-      0: './assets/keep-lvl0.png',
-      1: './assets/keep-lvl1.png',
-      2: './assets/keep-lvl2.png',
-      3: './assets/keep-lvl3.png',
-      4: './assets/keep-lvl4.png'
-    },
-    wall: {
-      0: './assets/wall-lvl0.png',
-      1: './assets/wall-lvl1.png',
-      2: './assets/wall-lvl2.png',
-      3: './assets/wall-lvl3.png',
-      4: './assets/wall-lvl4.png'
+      0: './assets/keep/keep-1.png',
+      1: './assets/keep/keep-2.png',
+      2: './assets/keep/keep-3.png',
+      3: './assets/keep/keep-4.png',
+      4: './assets/keep/keep-5.png'
     },
     king: {
       base: './assets/king/base.png'
+    }
+  };
+  // Per-tier layout & recessed balcony anchors for ./assets/keep/keep-1.png .. keep-5.png
+  // Normalized (u, v) coordinates are relative to each sprite's non-transparent bounding box.
+  var KEEP_BALCONY_ANCHORS = {
+    0: {
+      targetW: 104,
+      groundBottomY: 180,
+      balconyU: 0.35,
+      balconyV: 0.22,
+      railMask: { u0: 0.14, v0: 0.19, u1: 0.56, v1: 0.27 },
+      gateU: 0.72,
+      gateTopV: 0.52,
+      leftWallColor: '#5c3f28',
+      leftWallTrim: '#3d2817',
+      leftWallTopV: 0.56
+    },
+    1: {
+      targetW: 98,
+      groundBottomY: 180,
+      balconyU: 0.27,
+      balconyV: 0.40,
+      railMask: { u0: 0.04, v0: 0.34, u1: 0.48, v1: 0.43 },
+      gateU: 0.74,
+      gateTopV: 0.50,
+      leftWallColor: '#4f5a67',
+      leftWallTrim: '#353e4c',
+      leftWallTopV: 0.58
+    },
+    2: {
+      targetW: 106,
+      groundBottomY: 178,
+      balconyU: 0.22,
+      balconyV: 0.53,
+      railMask: { u0: 0.01, v0: 0.47, u1: 0.42, v1: 0.56 },
+      gateU: 0.74,
+      gateTopV: 0.44,
+      leftWallColor: '#566270',
+      leftWallTrim: '#353e4c',
+      leftWallTopV: 0.55
+    },
+    3: {
+      targetW: 106,
+      groundBottomY: 181,
+      balconyU: 0.34,
+      balconyV: 0.42,
+      railMask: { u0: 0.02, v0: 0.38, u1: 0.62, v1: 0.48 },
+      gateU: 0.72,
+      gateTopV: 0.48,
+      leftWallColor: '#3a4350',
+      leftWallTrim: '#242b38',
+      leftWallTopV: 0.42
+    },
+    4: {
+      targetW: 108,
+      groundBottomY: 181,
+      balconyU: 0.29,
+      balconyV: 0.50,
+      railMask: { u0: 0.04, v0: 0.46, u1: 0.52, v1: 0.56 },
+      gateU: 0.72,
+      gateTopV: 0.43,
+      leftWallColor: '#3c4553',
+      leftWallTrim: '#242b38',
+      leftWallTopV: 0.48
     }
   };
   var ENEMY_SPRITE_SOURCES = {
@@ -3052,6 +3109,7 @@
     TARGET_MODE_LABELS: TARGET_MODE_LABELS,
     TOWER_SPRITE_SOURCES: TOWER_SPRITE_SOURCES,
     WORLD_SPRITE_SOURCES: WORLD_SPRITE_SOURCES,
+    KEEP_BALCONY_ANCHORS: KEEP_BALCONY_ANCHORS,
     ENEMY_SPRITE_SOURCES: ENEMY_SPRITE_SOURCES,
     ENEMY_ANIM_FRAMES: ENEMY_ANIM_FRAMES,
     SONGBIRD_SPRITE_META: SONGBIRD_SPRITE_META,

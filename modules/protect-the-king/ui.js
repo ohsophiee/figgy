@@ -4965,7 +4965,9 @@ el.canvas.addEventListener('click', function (event) {
   }
 
   // 4) Front Gate Torch (3 clicks within 2s blows it out for 4s)
-  var torchBx = wxToPx(CONFIG.world.wallX) + Math.round(CONFIG.world.wallW * WORLD_TO_PX) + 5;
+  var activeKeep = (typeof getActiveKeepLayout === 'function') ? getActiveKeepLayout() : null;
+  var baseTorchBx = wxToPx(CONFIG.world.wallX) + Math.round(CONFIG.world.wallW * WORLD_TO_PX) + 5;
+  var torchBx = activeKeep ? Math.max(baseTorchBx, activeKeep.dx + activeKeep.dw + 3) : baseTorchBx;
   if (bufX >= torchBx - 10 && bufX <= torchBx + 10 && bufY >= BUF_GY - 24 && bufY <= BUF_GY + 4) {
     var nowMs = Date.now();
     easterFx.torchClickTimes.push(nowMs);
@@ -4992,8 +4994,9 @@ el.canvas.addEventListener('click', function (event) {
   }
 
   // 5) Goose King hitbox on the elevated royal balcony (rapid-poke 10x in 3s triggers beak rage!)
-  if (pt.x >= CONFIG.world.kingX - 24 && pt.x <= CONFIG.world.kingX + 24 &&
-      pt.y >= CONFIG.world.kingY - 48 && pt.y <= CONFIG.world.kingY + 12) {
+  var kHitAnchor = (typeof getKingAnchorWorld === 'function') ? getKingAnchorWorld() : { x: CONFIG.world.kingX, y: CONFIG.world.kingY };
+  if (pt.x >= kHitAnchor.x - 24 && pt.x <= kHitAnchor.x + 24 &&
+      pt.y >= kHitAnchor.y - 48 && pt.y <= kHitAnchor.y + 12) {
     var pokeNow = Date.now();
     incStat('kingPokes', 1);
     easterFx.kingPokeTimes.push(pokeNow);
@@ -5003,8 +5006,8 @@ el.canvas.addEventListener('click', function (event) {
       easterFx.kingRageTimer = 4.0;
       anim.bounce = 1;
       addShake(3.2);
-      spawnParticles(CONFIG.world.kingX + 8, CONFIG.world.kingY - 24, '#ef4444', 12, 'spark', 0.9);
-      addFloatText(CONFIG.world.kingX + 12, CONFIG.world.kingY - 42, '2x BEAK RAGE!', '#ef4444', false);
+      spawnParticles(kHitAnchor.x + 8, kHitAnchor.y - 24, '#ef4444', 12, 'spark', 0.9);
+      addFloatText(kHitAnchor.x + 12, kHitAnchor.y - 42, '2x BEAK RAGE!', '#ef4444', false);
       say('TOUCH THE BEAK AGAIN. I DARE YOU.', { sticky: false, sound: false });
       sfxHonkChord();
       unlockTrophy('dont-poke-goose');
