@@ -4967,7 +4967,7 @@ el.canvas.addEventListener('click', function (event) {
   // 4) Front Gate Torch (3 clicks within 2s blows it out for 4s)
   var activeKeep = (typeof getActiveKeepLayout === 'function') ? getActiveKeepLayout() : null;
   var baseTorchBx = wxToPx(CONFIG.world.wallX) + Math.round(CONFIG.world.wallW * WORLD_TO_PX) + 5;
-  var torchBx = activeKeep ? Math.max(baseTorchBx, activeKeep.dx + activeKeep.dw + 3) : baseTorchBx;
+  var torchBx = activeKeep ? Math.round(activeKeep.dx + activeKeep.dw + 3) : baseTorchBx;
   if (bufX >= torchBx - 10 && bufX <= torchBx + 10 && bufY >= BUF_GY - 24 && bufY <= BUF_GY + 4) {
     var nowMs = Date.now();
     easterFx.torchClickTimes.push(nowMs);

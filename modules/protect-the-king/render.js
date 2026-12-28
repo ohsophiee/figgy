@@ -6,8 +6,8 @@ if (!window.PTK_CONFIG || !window.PTK_STATIC) {
 
 var TOWER_SPRITE_SOURCES = PTK_STATIC.TOWER_SPRITE_SOURCES;
 var WORLD_SPRITE_SOURCES = PTK_STATIC.WORLD_SPRITE_SOURCES;
+var KEEP_SPRITE_META = PTK_STATIC.KEEP_SPRITE_META;
 var KEEP_BALCONY_ANCHORS = PTK_STATIC.KEEP_BALCONY_ANCHORS;
-var _keepFlashScratch = null;
 var ENEMY_SPRITE_SOURCES = PTK_STATIC.ENEMY_SPRITE_SOURCES;
 var ENEMY_ANIM_FRAMES = PTK_STATIC.ENEMY_ANIM_FRAMES;
 var SONGBIRD_SPRITE_META = PTK_STATIC.SONGBIRD_SPRITE_META;
@@ -103,9 +103,10 @@ function computeSpriteBounds(img, frameCount) {
   }
 }
 
-function computeGridSpriteBounds(img, cols, rows) {
+function computeGridSpriteBounds(img, cols, rows, alphaMin) {
   var cCount = Math.max(1, Math.floor(cols || 1));
   var rCount = Math.max(1, Math.floor(rows || 1));
+  var aMin = typeof alphaMin === 'number' ? alphaMin : 10;
   var cw = Math.max(1, Math.floor(img.naturalWidth / cCount));
   var ch = Math.max(1, Math.floor(img.naturalHeight / rCount));
   var grid = [];
@@ -115,7 +116,7 @@ function computeGridSpriteBounds(img, cols, rows) {
       var fallback = { x: 0, y: 0, w: cw, h: ch };
       try {
         if (!_boundsScratchCanvas) _boundsScratchCanvas = document.createElement('canvas');
-        var maxDim = 128;
+        var maxDim = 256;
         var sw = cw;
         var sh = ch;
         if (sw > maxDim || sh > maxDim) {
@@ -138,7 +139,7 @@ function computeGridSpriteBounds(img, cols, rows) {
         for (var py = 0; py < sh; py++) {
           var rowOff = py * sw * 4;
           for (var px = 0; px < sw; px++) {
-            if (data[rowOff + px * 4 + 3] > 10) {
+            if (data[rowOff + px * 4 + 3] > aMin) {
               if (px < minX) minX = px;
               if (px > maxX) maxX = px;
               if (py < minY) minY = py;
@@ -184,9 +185,10 @@ function refreshAfterSpriteLoad() {
   });
 }
 
-function loadSpriteEntry(src, frameCount, rowCount) {
+function loadSpriteEntry(src, frameCount, rowCount, perCellBounds, alphaMin) {
   var frames = Math.max(1, Math.floor(frameCount || 1));
   var rows = Math.max(1, Math.floor(rowCount || 1));
+  var useGrid = rows > 1 || !!perCellBounds;
   var entry = { img: null, loaded: false, failed: false, bounds: null, gridBounds: null, frameCount: frames, rowCount: rows };
   try {
     var img = new Image();
@@ -195,8 +197,8 @@ function loadSpriteEntry(src, frameCount, rowCount) {
       entry.loaded = img.complete && img.naturalWidth > 0;
       entry.failed = !entry.loaded;
       if (entry.loaded) {
-        if (entry.rowCount > 1) {
-          entry.gridBounds = computeGridSpriteBounds(img, entry.frameCount, entry.rowCount);
+        if (useGrid) {
+          entry.gridBounds = computeGridSpriteBounds(img, entry.frameCount, entry.rowCount, alphaMin);
           entry.bounds = entry.gridBounds[0][0];
         } else {
           entry.bounds = computeSpriteBounds(img, entry.frameCount);
@@ -212,8 +214,8 @@ function loadSpriteEntry(src, frameCount, rowCount) {
     entry.img = img;
     if (img.complete && img.naturalWidth > 0) {
       entry.loaded = true;
-      if (entry.rowCount > 1) {
-        entry.gridBounds = computeGridSpriteBounds(img, entry.frameCount, entry.rowCount);
+      if (useGrid) {
+        entry.gridBounds = computeGridSpriteBounds(img, entry.frameCount, entry.rowCount, alphaMin);
         entry.bounds = entry.gridBounds[0][0];
       } else {
         entry.bounds = computeSpriteBounds(img, entry.frameCount);
@@ -252,7 +254,11 @@ function initTowerSprites() {
     WORLD_SPRITES[cat] = {};
     var group = WORLD_SPRITE_SOURCES[cat];
     Object.keys(group).forEach(function (key) {
-      WORLD_SPRITES[cat][key] = loadSpriteEntry(group[key]);
+      if (cat === 'keep' && key === 'sheet' && KEEP_SPRITE_META) {
+        WORLD_SPRITES[cat][key] = loadSpriteEntry(group[key], KEEP_SPRITE_META.cols, KEEP_SPRITE_META.rows, true, 20);
+      } else {
+        WORLD_SPRITES[cat][key] = loadSpriteEntry(group[key]);
+      }
     });
   });
   WORLD_SPRITES.enemyIdle = {};
@@ -2467,55 +2473,195 @@ function drawKingPixel(c, outfit, faceId, headId, propId, x, y, opts) {
 }
 
 // ---- Compact, Simple Keep & Front Wall Tiers (Pixel Art) ----
-function drawPixelMasonryBlock(c, x, y, w, h, cBase, cLit, cDark) {
+function drawChunkyStoneBlock(c, x, y, w, h, cBase, cLit, cDark, openLeft) {
   pxRect(c, x, y, w, h, PAL.ink);
-  pxRect(c, x + 1, y + 1, w - 2, h - 2, cBase);
-  // Clean subtle horizontal highlight edge & simple brick lines
-  pxRect(c, x + 1, y + 1, w - 2, 1, cLit);
-  for (var ry = y + 7; ry < y + h - 3; ry += 7) {
-    pxRect(c, x + 2, ry, w - 4, 1, cDark);
+  var ix = openLeft ? x : (x + 1);
+  var iw = openLeft ? (w - 1) : (w - 2);
+  if (iw <= 0 || h <= 2) return;
+  pxRect(c, ix, y + 1, iw, h - 2, cBase);
+  pxRect(c, ix, y + 1, iw, 1, cLit);
+  pxRect(c, ix, y + h - 2, iw, 1, cDark);
+  // Sparse, chunky masonry seams (wide 8px courses with a few staggered vertical joints)
+  var rowIdx = 0;
+  for (var ry = y + 8; ry < y + h - 3; ry += 8) {
+    pxRect(c, ix, ry, iw, 1, cDark);
+    var offset = (rowIdx % 2 === 0) ? 7 : 13;
+    for (var jx = ix + offset; jx < ix + iw - 3; jx += 14) {
+      pxRect(c, jx, ry - 6, 1, 6, cDark);
+    }
+    rowIdx++;
   }
 }
 
-function drawKeepDoorwayInterior(c, kx, kw, gy) {
-  var dx = kx + 18;
-  var dw = kw - 36;
-  var dh = 18;
-  var dy = gy - dh;
-  // Recessed arched lower castle entry below the elevated royal balcony
-  pxRect(c, dx, dy + 2, dw, dh - 2, '#10121a');
-  pxRect(c, dx + 2, dy, dw - 4, 3, '#10121a');
+function drawChunkyTimberWall(c, x, y, w, h, cBase, cLit, cDark, openLeft) {
+  pxRect(c, x, y, w, h, PAL.ink);
+  var ix = openLeft ? x : (x + 1);
+  var iw = openLeft ? (w - 1) : (w - 2);
+  if (iw <= 0 || h <= 2) return;
+  pxRect(c, ix, y + 1, iw, h - 2, cBase);
+  pxRect(c, ix, y + 1, iw, 1, cLit);
+  // Chunky 5px vertical logs/planks
+  for (var lx = ix; lx < ix + iw; lx += 5) {
+    pxRect(c, lx, y + 2, 1, h - 3, cLit);
+    if (lx + 4 < ix + iw) {
+      pxRect(c, lx + 4, y + 2, 1, h - 3, cDark);
+    }
+  }
+}
+
+function drawWavingPennant(c, fx, fy, poleH, colMain, colShade, colTrim, paused) {
+  pxRect(c, fx, fy, 1, poleH, PAL.stoneHi);
+  var wave = paused ? 0 : (Math.floor(anim.time * 4) % 2);
+  pxRect(c, fx + 1, fy, 10, 6, PAL.ink);
+  pxRect(c, fx + 1, fy + 1, 8, 4, colMain);
+  pxRect(c, fx + 1, fy + 4, 8, 1, colShade);
+  if (colTrim) {
+    pxRect(c, fx + 1, fy + 1, 8, 1, colTrim);
+  }
+  // Fluttering pennant tail
+  pxRect(c, fx + 9, fy + 1 + wave, 4, 3, PAL.ink);
+  pxRect(c, fx + 9, fy + 2 + wave, 3, 1, colMain);
+}
+
+function drawGatehouseArchway(c, gx, gy, archW, archH, lvl, flash) {
+  var ay = gy - archH;
+  // Crisp 1px arch outline + deep interior recess
+  pxRect(c, gx, ay + 2, archW, archH - 2, PAL.ink);
+  pxRect(c, gx + 1, ay + 1, archW - 2, 2, PAL.ink);
+  pxRect(c, gx + 3, ay, archW - 6, 2, PAL.ink);
+
+  // Recessed interior shadow
+  pxRect(c, gx + 1, ay + 3, archW - 2, archH - 3, '#10121a');
+  pxRect(c, gx + 2, ay + 2, archW - 4, 2, '#10121a');
+  pxRect(c, gx + 4, ay + 1, archW - 8, 1, '#10121a');
+
+  // 3/4 perspective left inner arch jamb for depth
+  var jambCol = lvl === 0 ? PAL.woodDark : (lvl <= 2 ? PAL.stoneDark : PAL.ironDark);
+  pxRect(c, gx + 1, ay + 3, 2, archH - 3, jambCol);
+
+  if (lvl === 0) {
+    // Tier 0: Chunky cross-braced wooden plank door
+    var dBase = flash ? '#d96f52' : PAL.woodMid;
+    var dLit = flash ? '#f09c7d' : PAL.woodLit;
+    pxRect(c, gx + 3, ay + 3, archW - 4, archH - 3, dBase);
+    pxRect(c, gx + 4, ay + 2, archW - 6, 1, dBase);
+    for (var px0 = gx + 6; px0 < gx + archW - 2; px0 += 4) {
+      pxRect(c, px0, ay + 3, 1, archH - 3, PAL.woodDark);
+    }
+    pxRect(c, gx + 3, ay + 7, archW - 4, 2, PAL.woodDark);
+    pxRect(c, gx + 3, ay + 7, archW - 4, 1, dLit);
+    pxRect(c, gx + 3, gy - 5, archW - 4, 2, PAL.woodDark);
+    pxRect(c, gx + archW - 4, ay + 11, 2, 2, PAL.ink);
+  } else if (lvl === 1) {
+    // Tier 1: Reinforced plank gate with iron strap hinges
+    var dBase1 = flash ? '#d96f52' : '#634832';
+    pxRect(c, gx + 3, ay + 3, archW - 4, archH - 3, dBase1);
+    pxRect(c, gx + 4, ay + 2, archW - 6, 1, dBase1);
+    pxRect(c, gx + Math.floor(archW / 2) + 1, ay + 2, 1, archH - 2, PAL.ink);
+    // Iron hinge straps & rivets
+    pxRect(c, gx + 3, ay + 6, archW - 4, 2, PAL.ironDark);
+    pxRect(c, gx + 3, ay + 6, archW - 4, 1, PAL.ironLit);
+    pxRect(c, gx + 3, gy - 6, archW - 4, 2, PAL.ironDark);
+    pxRect(c, gx + 3, gy - 6, archW - 4, 1, PAL.ironLit);
+    pxRect(c, gx + 5, ay + 6, 1, 1, PAL.stoneHi);
+    pxRect(c, gx + archW - 4, ay + 6, 1, 1, PAL.stoneHi);
+    pxRect(c, gx + 5, gy - 6, 1, 1, PAL.stoneHi);
+    pxRect(c, gx + archW - 4, gy - 6, 1, 1, PAL.stoneHi);
+  } else if (lvl === 2) {
+    // Tier 2: Arched dark doorway with sturdy oak & iron-hinged double doors + keystone
+    pxRect(c, gx + 3, ay + 5, archW - 4, archH - 5, flash ? '#c45b44' : '#4a3525');
+    pxRect(c, gx + 4, ay + 5, 2, archH - 5, '#5e4430');
+    pxRect(c, gx + Math.floor(archW / 2) + 1, ay + 5, 1, archH - 5, PAL.ink);
+    pxRect(c, gx + 3, ay + 8, archW - 4, 2, PAL.ironMid);
+    pxRect(c, gx + 3, gy - 5, archW - 4, 2, PAL.ironMid);
+    // Stone keystone at arch crown
+    pxRect(c, gx + Math.floor(archW / 2) - 1, ay - 1, 3, 3, PAL.ink);
+    pxRect(c, gx + Math.floor(archW / 2), ay, 1, 2, PAL.stoneHi);
+  } else {
+    // Tiers 3-4: Barred iron portcullis gate (+ gold trim & keystone on Tier 4)
+    var barCol = lvl === 4 ? '#93a2b3' : PAL.ironLit;
+    var barHi = lvl === 4 ? PAL.goldMid : PAL.stoneHi;
+    if (lvl === 4) {
+      // Gold arch trim
+      pxRect(c, gx + 1, ay + 2, archW - 2, 1, PAL.goldMid);
+      pxRect(c, gx + 3, ay + 1, archW - 6, 1, PAL.goldLit);
+    }
+    for (var bx = gx + 4; bx < gx + archW - 2; bx += 3) {
+      pxRect(c, bx, ay + 3, 1, archH - 3, barCol);
+      pxRect(c, bx, ay + 3, 1, 2, barHi);
+    }
+    for (var by = ay + 6; by < gy - 2; by += 5) {
+      pxRect(c, gx + 3, by, archW - 4, 1, lvl === 4 ? PAL.goldDark : PAL.ironMid);
+      if (lvl === 4) {
+        pxRect(c, gx + 4, by, 1, 1, PAL.goldLit);
+        pxRect(c, gx + archW - 5, by, 1, 1, PAL.goldLit);
+      }
+    }
+    // Keystone at arch crown
+    pxRect(c, gx + Math.floor(archW / 2) - 1, ay - 1, 3, 3, PAL.ink);
+    pxRect(c, gx + Math.floor(archW / 2), ay, 1, 2, lvl === 4 ? PAL.goldLit : PAL.stoneLit);
+  }
+}
+
+var _keepFlashCanvas = null;
+
+function getKeepColumnForWallLevel(lvl) {
+  var v = clamp(lvl, 0, 4, 0);
+  return v >= 3 ? 3 : v;
 }
 
 function getActiveKeepLayout() {
   var lvl = clamp(state.wallLevel, 0, 4, 0);
-  var entry = getLoadedSpriteEntry('keep', lvl);
-  var anchor = KEEP_BALCONY_ANCHORS && KEEP_BALCONY_ANCHORS[lvl];
-  if (!entry || !anchor || !entry.img) return null;
-  var nw = entry.img.naturalWidth || 1;
-  var nh = entry.img.naturalHeight || 1;
-  var bounds = entry.bounds || { x: 0, y: 0, w: nw, h: nh };
-  var dw = Math.max(1, Math.round(anchor.targetW));
-  var dh = Math.max(1, Math.round(dw * (bounds.h / Math.max(1, bounds.w))));
-  var dx = 0;
-  var dy = Math.round(anchor.groundBottomY - dh);
-  var balX = Math.round(dx + dw * anchor.balconyU);
-  var balY = Math.round(dy + dh * anchor.balconyV);
-  var gateX = Math.round(dx + dw * anchor.gateU);
-  var gateTopY = Math.round(dy + dh * anchor.gateTopV);
+  var col = getKeepColumnForWallLevel(lvl);
+  var anchor = KEEP_BALCONY_ANCHORS && KEEP_BALCONY_ANCHORS[col];
+  if (!anchor) return null;
+  var keepEntry = WORLD_SPRITES.keep && WORLD_SPRITES.keep.sheet;
+  var usingSprite = !!(keepEntry && keepEntry.loaded && !keepEntry.failed && keepEntry.img && keepEntry.img.naturalWidth > 0);
+  var cellBounds = null;
+  if (usingSprite) {
+    if (keepEntry.gridBounds && keepEntry.gridBounds[0] && keepEntry.gridBounds[0][col]) {
+      cellBounds = keepEntry.gridBounds[0][col];
+    } else if (KEEP_SPRITE_META && KEEP_SPRITE_META.fallbackBounds && KEEP_SPRITE_META.fallbackBounds[col]) {
+      cellBounds = KEEP_SPRITE_META.fallbackBounds[col];
+    } else {
+      var fwFallback = Math.max(1, Math.floor(keepEntry.img.naturalWidth / 4));
+      cellBounds = { x: 0, y: 0, w: fwFallback, h: keepEntry.img.naturalHeight };
+    }
+  }
+  var dx = Math.round((KEEP_SPRITE_META && typeof KEEP_SPRITE_META.drawOffsetX === 'number') ? KEEP_SPRITE_META.drawOffsetX : -18);
+  var dw = Math.round(anchor.dw);
+  var groundBottomY = Math.round(anchor.groundBottomY);
+  var dh = usingSprite && cellBounds
+    ? Math.round(dw * (cellBounds.h / Math.max(1, cellBounds.w)))
+    : Math.round(anchor.dh || (groundBottomY - anchor.turretTopY));
+  var dy = Math.round(groundBottomY - dh);
+  var turretTopY = usingSprite ? dy : Math.round(anchor.turretTopY);
+  var balX = Math.round(anchor.balX);
+  var balY = Math.round(anchor.balY);
+  var balWidth = Math.round(anchor.balWidth || 34);
+  var gateX = Math.round(anchor.gateX);
+  var gateTopY = Math.round(anchor.gateTopY);
+  var leftWallTopY = Math.round(anchor.leftWallTopY || (dy + Math.round(dh * 0.52)));
   return {
     lvl: lvl,
-    entry: entry,
-    bounds: bounds,
+    col: col,
+    usingSprite: usingSprite,
+    entry: keepEntry || null,
+    cellBounds: cellBounds,
     anchor: anchor,
     dx: dx,
     dy: dy,
     dw: dw,
     dh: dh,
+    groundBottomY: groundBottomY,
+    turretTopY: turretTopY,
     balX: balX,
     balY: balY,
+    balWidth: balWidth,
     gateX: gateX,
     gateTopY: gateTopY,
+    leftWallTopY: leftWallTopY,
+    keepEndX: Math.round(60 + dx),
     kingWorldX: balX / WORLD_TO_PX,
     kingWorldY: CONFIG.world.groundY + (balY - BUF_GY) / WORLD_TO_PX
   };
@@ -2537,291 +2683,453 @@ function getBalconyFloorY() {
   return getKingAnchorBuf().y;
 }
 
-// Live left-side Keep (./assets/keep/keep-1..5.png) with silent procedural fallback if a PNG fails to load
+// Live left-side Stronghold: renders the active column of ./assets/keep/keep.png (4x1 sheet,
+// baked-in crisp outlines, zero runtime double-outline) shifted left off-screen (dx = -18) so
+// no left outer wall border shows while its 3/4 slanted doorway aligns to the dirt road,
+// keeping procedural rendering strictly as a silent fallback.
 function drawKeepBack(c) {
-  var keepLayout = getActiveKeepLayout();
-  if (keepLayout) {
-    var kb = keepLayout.bounds;
-    var kdx = keepLayout.dx;
-    var kdy = keepLayout.dy;
-    var kdw = keepLayout.dw;
-    var kdh = keepLayout.dh;
-    var kGy = Math.round(keepLayout.anchor.groundBottomY);
+  var layout = getActiveKeepLayout();
+  var lvl = layout ? layout.lvl : clamp(state.wallLevel, 0, 4, 0);
+  var gy = layout ? layout.groundBottomY : 182;
+  var balX = layout ? layout.balX : 19;
+  var balY = layout ? layout.balY : 96;
+  var gateTopY = layout ? layout.gateTopY : 126;
+  var turTop = layout ? layout.turretTopY : 72;
+  var keepEndX = layout ? layout.keepEndX : 42;
+  var gateFaceEndX = layout ? Math.round(95 + layout.dx) : 77;
+  var endcapEndX = layout ? Math.round(layout.dx + layout.dw) : 86;
+  var endcapW = endcapEndX - gateFaceEndX;
+  var paused = isSimPaused() && !state.gameOver;
+  var flash = anim.hitFlash > 0.15;
 
-    // Subtle ground contact shadow under the keep base
-    c.save();
-    c.globalAlpha = 0.36;
-    pxRect(c, 0, kGy - 1, kdw + 2, 2, PAL.ink);
-    c.restore();
-
-    // P10+: Floating golden toast circling behind the Keep (back-half of orbit)
-    if (hasPrestigePerk(10)) {
-      drawKeepOrbitingToast(c, false);
-    }
-
-    // Draw cropped keep PNG directly with baked-in outlines (no runtime double-outline helper)
-    c.imageSmoothingEnabled = false;
-    c.drawImage(keepLayout.entry.img, kb.x, kb.y, kb.w, kb.h, kdx, kdy, kdw, kdh);
-
-    // Subtle silhouette-only warm hit-flash when enemies strike the gate
-    if (anim.hitFlash > 0.15) {
-      if (!_keepFlashScratch) _keepFlashScratch = document.createElement('canvas');
-      if (_keepFlashScratch.width !== kdw || _keepFlashScratch.height !== kdh) {
-        _keepFlashScratch.width = kdw;
-        _keepFlashScratch.height = kdh;
-      }
-      var fctx = _keepFlashScratch.getContext('2d');
-      if (fctx) {
-        fctx.imageSmoothingEnabled = false;
-        fctx.globalCompositeOperation = 'source-over';
-        fctx.clearRect(0, 0, kdw, kdh);
-        fctx.drawImage(keepLayout.entry.img, kb.x, kb.y, kb.w, kb.h, 0, 0, kdw, kdh);
-        fctx.globalCompositeOperation = 'source-atop';
-        fctx.fillStyle = '#e0604a';
-        fctx.fillRect(0, 0, kdw, kdh);
-        fctx.globalCompositeOperation = 'source-over';
-        c.save();
-        c.globalAlpha = Math.min(0.38, anim.hitFlash * 0.45);
-        c.drawImage(_keepFlashScratch, kdx, kdy);
-        c.restore();
-      }
-    }
-
-    // Royal Trophies: tiny 2x2 / 3x3 pixel plaques studded neatly along the lower-left keep base
-    var kTrophyCount = getUnlockedTrophyCount();
-    if (kTrophyCount > 0) {
-      var kPlaqueY = Math.min(kGy - 12, keepLayout.balY + 18);
-      var kShowPlaques = Math.min(12, kTrophyCount);
-      for (var ktpi = 0; ktpi < kShowPlaques; ktpi++) {
-        var kpx = 4 + (ktpi % 6) * 6;
-        var kpy = kPlaqueY + Math.floor(ktpi / 6) * 5;
-        var kpTier = ktpi < 4 ? 'bronze' : (ktpi < 8 ? 'gold' : 'cyan');
-        var kpBase = kpTier === 'bronze' ? '#cd7f32' : (kpTier === 'gold' ? '#f5c94c' : '#38bdf8');
-        var kpLit = kpTier === 'bronze' ? '#f3b778' : (kpTier === 'gold' ? '#fef08a' : '#bae6fd');
-        pxRect(c, kpx, kpy, 3, 3, PAL.ink);
-        pxRect(c, kpx, kpy, 2, 2, kpBase);
-        pxRect(c, kpx + (kpTier === 'cyan' ? 0 : 1), kpy, 1, 1, kpLit);
-      }
-    }
-
-    // P12+: Hovering golden royal throne glowing behind The King inside the balcony
-    if (hasPrestigePerk(12)) {
-      var kthBob = Math.round(Math.sin(anim.time * 2.6) * 1.4);
-      var kthX = keepLayout.balX - 9;
-      var kthY = keepLayout.balY - 22 + kthBob;
-      c.save();
-      c.globalAlpha = 0.35 + 0.15 * Math.sin(anim.time * 7);
-      pxRect(c, kthX + 2, keepLayout.balY - 4, 14, 3, '#38bdf8');
-      pxRect(c, kthX + 4, keepLayout.balY - 3, 10, 2, '#fef08a');
-      c.restore();
-      pxRect(c, kthX, kthY, 18, 17, PAL.ink);
-      pxRect(c, kthX + 1, kthY + 1, 16, 15, PAL.goldDark);
-      pxRect(c, kthX + 2, kthY + 1, 14, 2, PAL.goldLit);
-      pxRect(c, kthX + 3, kthY + 3, 12, 11, '#991b1b');
-      pxRect(c, kthX + 4, kthY + 4, 10, 9, '#b91c1c');
-      pxRect(c, kthX + 8, kthY + 1, 2, 2, '#38bdf8');
-    }
-
-    // P5+: Flickering blue pixel rocket thrusters under the keep foundation
-    if (hasPrestigePerk(5)) {
-      var kNozzles = [14, 38, 62, kdw - 14];
-      var kFlick = Math.floor(anim.time * 18) % 3;
-      for (var kni = 0; kni < kNozzles.length; kni++) {
-        var knx = kNozzles[kni];
-        var kfLen = 3 + ((kFlick + kni) % 3);
-        pxRect(c, knx - 3, kGy - 2, 6, 3, PAL.ink);
-        pxRect(c, knx - 2, kGy - 1, 4, 2, PAL.ironLit);
-        pxRect(c, knx - 2, kGy + 1, 4, kfLen, '#0284c7');
-        pxRect(c, knx - 1, kGy + 1, 2, Math.max(1, kfLen - 1), '#38bdf8');
-        pxRect(c, knx - 1, kGy + 1, 2, 1, '#e0f2fe');
-      }
-    }
-    return;
-  }
-
-  var kx = wxToPx(CONFIG.world.keepX); // 7
-  var kw = Math.round(CONFIG.world.keepW * WORLD_TO_PX); // 54 (x = 7..61)
-  var keepEndX = kx + kw; // 61
-  var wallRightX = wxToPx(CONFIG.world.wallFrontX); // 104
-  var gy = BUF_GY; // 176
-  var balY = getBalconyFloorY(); // 136 (40px above ground)
-  var lvl = state.wallLevel;
-
-  // Continuous stronghold foundation bridging left viewport edge (x=0) -> Keep -> Curtain -> Front Gatehouse
-  pxRect(c, 0, gy - 2, wallRightX + 1, 3, PAL.ink);
-  pxRect(c, 0, gy - 1, wallRightX, 1, lvl <= 1 ? PAL.woodDark : PAL.stoneDark);
-
-  // Connecting lower bastion curtain wall (visually unifies Keep & Front Wall with zero air gap)
-  var curX = keepEndX - 3;
-  var curW = wallRightX - curX;
-  var curH = lvl === 0 ? 22 : (lvl === 1 ? 26 : (lvl === 2 ? 30 : (lvl === 3 ? 33 : 35)));
-  var curTopY = gy - curH;
-  if (lvl <= 1) {
-    pxRect(c, curX, curTopY, curW, curH - 1, PAL.ink);
-    pxRect(c, curX + 1, curTopY + 1, curW - 2, curH - 3, lvl === 0 ? PAL.woodDark : PAL.woodMid);
-    pxRect(c, curX + 1, curTopY + 1, curW - 2, 2, lvl === 0 ? PAL.woodMid : PAL.woodLit);
-    for (var cx = curX + 5; cx < curX + curW - 3; cx += 6) {
-      pxRect(c, cx, curTopY + 2, 1, curH - 4, PAL.woodDark);
-    }
-    // Horizontal reinforcement timber beam across the courtyard
-    pxRect(c, curX + 1, gy - 11, curW - 2, 2, PAL.ink);
-    pxRect(c, curX + 1, gy - 10, curW - 2, 1, PAL.woodLit);
-  } else {
-    var cBody = lvl === 2 ? '#4d5866' : (lvl === 3 ? '#384354' : '#2c3442');
-    var cLit = lvl === 2 ? PAL.stoneLit : (lvl === 3 ? '#69788f' : PAL.ironLit);
-    var cDark = lvl === 2 ? PAL.stoneDark : PAL.ironDark;
-    drawPixelMasonryBlock(c, curX, curTopY, curW, curH - 1, cBody, cLit, cDark);
-    // Continuous stone parapet merlons linking Keep to Front Wall
-    for (var cm = curX + 2; cm < curX + curW - 6; cm += 9) {
-      pxRect(c, cm, curTopY - 4, 6, 5, PAL.ink);
-      pxRect(c, cm + 1, curTopY - 3, 4, 3, cLit);
-    }
-  }
-
-  // Main Keep Tower supporting the elevated Royal Balcony at balY, extended flush to x = 0 (no left outer border)
-  var keepH = gy - balY; // 40px base supporting balcony
-  if (lvl === 0) {
-    // Tier 0: Sturdy scrap-timber watchtower extending off-screen left
-    pxRect(c, 0, balY, keepEndX - 1, keepH - 1, PAL.ink);
-    pxRect(c, 0, balY + 1, keepEndX - 2, keepH - 3, PAL.woodMid);
-    pxRect(c, 0, balY + 1, keepEndX - 2, 2, PAL.woodLit);
-    // Vertical timber framing posts & cross-braces
-    for (var px0 = 2; px0 < keepEndX - 4; px0 += 8) {
-      pxRect(c, px0, balY + 2, 1, keepH - 4, PAL.woodDark);
-    }
-    pxRect(c, 0, balY + 14, keepEndX - 3, 3, PAL.ink);
-    pxRect(c, 0, balY + 15, keepEndX - 3, 1, PAL.woodLit);
-    // Left wall parapet & corner support posts rising beside the elevated wooden balcony
-    pxRect(c, 0, balY - 14, kx + 6, 15, PAL.ink);
-    pxRect(c, 0, balY - 13, kx + 5, 13, PAL.woodMid);
-    pxRect(c, 0, balY - 13, kx + 5, 2, PAL.woodLit);
-    pxRect(c, kx + 2, balY - 13, 3, 13, PAL.woodLit);
-    pxRect(c, keepEndX - 6, balY - 14, 4, 15, PAL.ink);
-    pxRect(c, keepEndX - 5, balY - 13, 2, 13, PAL.woodLit);
-    drawKeepDoorwayInterior(c, kx, kw, gy);
-  } else if (lvl === 1) {
-    // Tier 1: Reinforced timber bastion with wooden parapet gallery extending off-screen left
-    pxRect(c, 0, balY, keepEndX, keepH - 1, PAL.ink);
-    pxRect(c, 0, balY + 1, keepEndX - 1, keepH - 3, PAL.woodMid);
-    pxRect(c, 0, balY + 1, keepEndX - 1, 2, PAL.woodLit);
-    for (var tx = 2; tx < keepEndX - 4; tx += 7) {
-      pxRect(c, tx, balY + 2, 1, keepH - 4, PAL.woodDark);
-    }
-    // Iron-banded timber crossbeam
-    pxRect(c, 0, balY + 15, keepEndX - 1, 4, PAL.ink);
-    pxRect(c, 0, balY + 16, keepEndX - 2, 2, PAL.woodDark);
-    pxRect(c, kx + 5, balY + 16, 2, 2, PAL.stoneHi);
-    pxRect(c, keepEndX - 7, balY + 16, 2, 2, PAL.stoneHi);
-    // Flanking timber gallery parapet (left extends to x=0) behind King
-    pxRect(c, 0, balY - 18, kx + 9, 19, PAL.ink);
-    pxRect(c, 0, balY - 17, kx + 8, 17, PAL.woodMid);
-    pxRect(c, 0, balY - 17, kx + 8, 2, PAL.woodLit);
-    pxRect(c, keepEndX - 9, balY - 18, 9, 19, PAL.ink);
-    pxRect(c, keepEndX - 8, balY - 17, 7, 17, PAL.woodMid);
-    pxRect(c, keepEndX - 8, balY - 17, 7, 2, PAL.woodLit);
-    drawKeepDoorwayInterior(c, kx, kw, gy);
-  } else {
-    // Tiers 2-4: Stone Keep / Dark Royal Fortress / Iron Citadel extending flush to x = 0
-    var body = lvl === 2 ? PAL.stoneMid : (lvl === 3 ? '#465264' : PAL.ironMid);
-    var lit = lvl === 2 ? PAL.stoneLit : (lvl === 3 ? PAL.stoneLit : PAL.ironLit);
-    var dark = lvl === 2 ? PAL.stoneDark : (lvl === 3 ? PAL.stoneDark : PAL.ironDark);
-    // Open left edge body fill (top, bottom, right crisp PAL.ink borders)
-    pxRect(c, 0, balY, keepEndX, keepH - 1, PAL.ink);
-    pxRect(c, 0, balY + 1, keepEndX - 1, keepH - 3, body);
-    pxRect(c, 0, balY + 1, keepEndX - 1, 1, lit);
-    for (var ry0 = balY + 7; ry0 < balY + keepH - 4; ry0 += 7) {
-      pxRect(c, 0, ry0, keepEndX - 2, 1, dark);
-    }
-    drawKeepDoorwayInterior(c, kx, kw, gy);
-
-    // Flanking castle turrets rising cleanly behind left (extended to x=0) & right edges of the balcony
-    var turH = lvl === 4 ? 26 : (lvl === 3 ? 23 : 19);
-    var turTop = balY - turH;
-    pxRect(c, 0, turTop, kx + 11, turH + 1, PAL.ink);
-    pxRect(c, 0, turTop + 1, kx + 10, turH - 1, body);
-    pxRect(c, 0, turTop + 1, kx + 10, 1, lit);
-    for (var ry1 = turTop + 7; ry1 < balY - 2; ry1 += 7) {
-      pxRect(c, 0, ry1, kx + 9, 1, dark);
-    }
-    drawPixelMasonryBlock(c, keepEndX - 11, turTop, 11, turH + 1, body, lit, dark);
-    // Recessed back wall behind King's balcony so it reads as a grand royal loggia
-    pxRect(c, kx + 11, balY - 14, kw - 22, 15, PAL.ink);
-    pxRect(c, kx + 12, balY - 13, kw - 24, 13, dark);
-
-    // Turret battlements (extending across x=0 left turret parapet too)
-    [0, kx, kx + 6, keepEndX - 11, keepEndX - 5].forEach(function (bx) {
-      pxRect(c, bx, turTop - 4, 5, 5, PAL.ink);
-      pxRect(c, bx + (bx === 0 ? 0 : 1), turTop - 3, bx === 0 ? 4 : 3, 3, lit);
-      pxRect(c, bx + (bx === 0 ? 0 : 1), turTop - 3, bx === 0 ? 4 : 3, 1, PAL.stoneHi);
-      if (lvl === 4) pxRect(c, bx + 2, turTop - 6, 1, 2, PAL.stoneHi);
-    });
-
-    // Waving royal banner atop left turret (tier 3+)
-    if (lvl >= 3) {
-      var fx = kx + 5;
-      var fy = turTop - 16;
-      pxRect(c, fx, fy, 1, 13, PAL.stoneHi);
-      var wave = Math.floor(anim.time * 4) % 2;
-      var bc = lvl === 4 ? PAL.goldMid : PAL.red;
-      pxRect(c, fx + 1, fy, 9, 5, PAL.ink);
-      pxRect(c, fx + 1, fy + 1, 8, 3, bc);
-      pxRect(c, fx + 8, fy + 1 + wave, 3, 2, bc);
-    }
-
-    // Citadel corner braziers + warm torchlight pools (tier 4)
-    if (lvl === 4) {
-      drawTorchlightPool(c, kx + 5, turTop - 2, 12, 8, anim.time, 0.2);
-      drawTorchlightPool(c, keepEndX - 6, turTop - 2, 12, 8, anim.time, 1.8);
-      drawPixelTorch(c, kx + 5, turTop - 5, anim.time, false);
-      drawPixelTorch(c, keepEndX - 6, turTop - 5, anim.time + 0.4, false);
-    }
-  }
-
-  // Treasury: Buy the Enemy Army subtle golden trim on the Keep
-  if (hasTreasury('buy-enemy-army')) {
-    pxRect(c, 0, balY + 1, keepEndX - 3, 1, PAL.goldMid);
-    pxRect(c, kx + 16, gy - 19, 1, 18, PAL.goldMid);
-    pxRect(c, keepEndX - 17, gy - 19, 1, 18, PAL.goldMid);
-  }
-
-  // Royal Trophies: tiny 2x2 / 3x3 bronze, gold & cyan pixel plaques studded neatly along the Keep facade (capped at 12)
-  var trophyCount = getUnlockedTrophyCount();
-  if (trophyCount > 0) {
-    var plaqueSpots = [
-      { x: 4, y: balY + 5 }, { x: 10, y: balY + 5 }, { x: 16, y: balY + 5 },
-      { x: 22, y: balY + 5 }, { x: 42, y: balY + 5 }, { x: 48, y: balY + 5 },
-      { x: 54, y: balY + 5 }, { x: 4, y: balY + 11 }, { x: 10, y: balY + 11 },
-      { x: 16, y: balY + 11 }, { x: 48, y: balY + 11 }, { x: 54, y: balY + 11 }
-    ];
-    var showPlaques = Math.min(plaqueSpots.length, trophyCount);
-    for (var tpi = 0; tpi < showPlaques; tpi++) {
-      var ps = plaqueSpots[tpi];
-      var pTier = tpi < 4 ? 'bronze' : (tpi < 8 ? 'gold' : 'cyan');
-      var pBase = pTier === 'bronze' ? '#cd7f32' : (pTier === 'gold' ? '#f5c94c' : '#38bdf8');
-      var pLit = pTier === 'bronze' ? '#f3b778' : (pTier === 'gold' ? '#fef08a' : '#bae6fd');
-      if (pTier === 'cyan') {
-        pxRect(c, ps.x, ps.y, 3, 3, PAL.ink);
-        pxRect(c, ps.x, ps.y, 2, 2, pBase);
-        pxRect(c, ps.x, ps.y, 1, 1, pLit);
-      } else {
-        pxRect(c, ps.x, ps.y, 3, 3, PAL.ink);
-        pxRect(c, ps.x, ps.y, 2, 2, pBase);
-        pxRect(c, ps.x + 1, ps.y, 1, 1, pLit);
-      }
-    }
-  }
+  // Ground contact shadow anchored cleanly to the 3/4 road & lower grass edge
+  c.save();
+  c.globalAlpha = 0.34;
+  pxRect(c, 0, gy - 1, Math.max(42, Math.round(endcapEndX * 0.62)), 2, PAL.ink);
+  pxRect(c, Math.round(endcapEndX * 0.58), gy - 5, Math.round(endcapEndX * 0.42), 2, PAL.ink);
+  c.restore();
 
   // P10+: Floating golden toast circling behind the Keep (back-half of orbit)
   if (hasPrestigePerk(10)) {
     drawKeepOrbitingToast(c, false);
   }
 
-  // P2+: Crimson velvet drapes framing the royal balcony behind the King
-  if (hasPrestigePerk(2)) {
-    var drL = kx + 11;
-    var drR = keepEndX - 16;
+  var keepH = gy - balY;
+  var gateH = gy - gateTopY;
+
+  if (layout && layout.usingSprite && layout.entry && layout.entry.img && layout.cellBounds) {
+    var kImg = layout.entry.img;
+    var kCols = (KEEP_SPRITE_META && KEEP_SPRITE_META.cols) ? KEEP_SPRITE_META.cols : 4;
+    var fw = Math.floor(kImg.naturalWidth / kCols);
+    var cb = layout.cellBounds;
+    var srcX = layout.col * fw + cb.x;
+    var srcY = cb.y;
+    var srcW = cb.w;
+    var srcH = cb.h;
+    var drawX = Math.round(layout.dx);
+    var drawY = Math.round(layout.dy);
+    var drawW = Math.round(layout.dw);
+    var drawH = Math.round(layout.dh);
+
+    // Draw trimmed keep column directly with nearest-neighbor scaling (no double outline!)
+    c.imageSmoothingEnabled = false;
+    c.drawImage(kImg, srcX, srcY, srcW, srcH, drawX, drawY, drawW, drawH);
+
+    // Subtle silhouette-only warm hit-flash when enemies strike the gate
+    if (anim.hitFlash > 0.08) {
+      try {
+        if (!_keepFlashCanvas) _keepFlashCanvas = document.createElement('canvas');
+        if (_keepFlashCanvas.width !== drawW || _keepFlashCanvas.height !== drawH) {
+          _keepFlashCanvas.width = drawW;
+          _keepFlashCanvas.height = drawH;
+        }
+        var fctx = _keepFlashCanvas.getContext('2d');
+        if (fctx) {
+          fctx.imageSmoothingEnabled = false;
+          fctx.clearRect(0, 0, drawW, drawH);
+          fctx.globalCompositeOperation = 'source-over';
+          fctx.drawImage(kImg, srcX, srcY, srcW, srcH, 0, 0, drawW, drawH);
+          fctx.globalCompositeOperation = 'source-atop';
+          var flashAlpha = Math.min(0.45, anim.hitFlash * 0.55);
+          fctx.fillStyle = 'rgba(255, 224, 178, ' + flashAlpha.toFixed(3) + ')';
+          fctx.fillRect(0, 0, drawW, drawH);
+          fctx.globalCompositeOperation = 'source-over';
+          c.drawImage(_keepFlashCanvas, drawX, drawY);
+        }
+      } catch (_err) {
+        // Silent fallback if scratch canvas fails
+      }
+    }
+
+    // Wall Level 4 (max tier): subtle stepped gold & brazier shimmer pixels so max tier feels extra special
+    if (lvl === 4) {
+      var shPhase = paused ? 0 : (Math.floor(anim.time * 5) % 4);
+      var shSpots = [
+        { x: drawX + 19, y: drawY + 12, col: '#fef08a' },
+        { x: drawX + 51, y: drawY + 10, col: '#ffe89a' },
+        { x: drawX + 61, y: drawY + 86, col: '#fef08a' },
+        { x: drawX + 95, y: drawY + 71, col: '#fde047' }
+      ];
+      for (var shi = 0; shi < shSpots.length; shi++) {
+        if (paused ? (shi % 2 === 0) : ((shPhase + shi) % 2 === 0)) {
+          pxRect(c, shSpots[shi].x, shSpots[shi].y, 1, 1, shSpots[shi].col);
+        }
+      }
+    }
+  } else if (lvl === 0) {
+    // =========================================================================
+    // TIER 0: Timber Watchtower & Palisade
+    // =========================================================================
+    var tBase = flash ? '#c4664b' : PAL.woodMid;
+    var tLit = flash ? '#e39074' : PAL.woodLit;
+    var tDark = flash ? '#7a3b2a' : PAL.woodDark;
+
+    // 1) Palisade curtain & gatehouse (x = 58..95) + 3/4 timber endcap (x = 95..103)
+    drawChunkyTimberWall(c, keepEndX - 2, gateTopY + 3, gateFaceEndX - (keepEndX - 2) + 1, gateH - 3, tBase, tLit, tDark, false);
+    // Pointed palisade log tips along top of curtain
+    for (var plx = keepEndX; plx < gateFaceEndX - 2; plx += 5) {
+      var tipH = (plx % 10 === 0) ? 4 : 3;
+      pxRect(c, plx, gateTopY + 3 - tipH, 4, tipH + 1, PAL.ink);
+      pxRect(c, plx + 1, gateTopY + 4 - tipH, 2, tipH, tLit);
+    }
+    // 3/4 shaded right-side timber endcap (steps 1px higher at bottom corner to hug 3/4 road)
+    pxRect(c, gateFaceEndX, gateTopY + 4, endcapW, gateH - 5, PAL.ink);
+    pxRect(c, gateFaceEndX, gateTopY + 5, endcapW - 1, gateH - 7, tDark);
+    pxRect(c, gateFaceEndX, gateTopY + 5, endcapW - 1, 1, tBase);
+    pxRect(c, gateFaceEndX + 3, gateTopY + 6, 1, gateH - 9, PAL.ink);
+    // Angled timber gatehouse eave overhang
+    pxRect(c, keepEndX + 2, gateTopY + 1, gateFaceEndX - keepEndX + 2, 4, PAL.ink);
+    pxRect(c, keepEndX + 3, gateTopY + 2, gateFaceEndX - keepEndX, 2, tLit);
+    pxRect(c, keepEndX + 3, gateTopY + 3, gateFaceEndX - keepEndX, 1, tDark);
+    // Rope lashings across palisade & endcap
+    pxRect(c, keepEndX - 1, gateTopY + 11, endcapEndX - keepEndX, 3, PAL.ink);
+    pxRect(c, keepEndX, gateTopY + 12, gateFaceEndX - keepEndX, 1, '#d6be82');
+    pxRect(c, gateFaceEndX, gateTopY + 12, endcapW - 1, 1, '#a67f5a');
+
+    // 2) Main Timber Watchtower Base (flush to x = 0, no left outer border)
+    drawChunkyTimberWall(c, 0, balY, keepEndX, keepH, PAL.woodMid, PAL.woodLit, PAL.woodDark, true);
+    // Horizontal crossbeam + chunky rope bindings
+    pxRect(c, 0, balY + 18, keepEndX - 1, 4, PAL.ink);
+    pxRect(c, 0, balY + 19, keepEndX - 2, 2, PAL.woodDark);
+    pxRect(c, 0, balY + 19, keepEndX - 2, 1, PAL.woodLit);
+    [6, 22, 40, 52].forEach(function (rx) {
+      pxRect(c, rx, balY + 18, 3, 4, PAL.ink);
+      pxRect(c, rx + 1, balY + 19, 1, 2, '#d6be82');
+    });
+    // Left watchtower timber pier (flush to x = 0) + angled timber roof overhang (clear of King's crowns)
+    drawChunkyTimberWall(c, 0, turTop + 4, 15, balY - (turTop + 4) + 1, PAL.woodMid, PAL.woodLit, PAL.woodDark, true);
+    // Angled chunky timber roof over left pier
+    pxRect(c, 0, turTop + 2, 18, 4, PAL.ink);
+    pxRect(c, 0, turTop + 3, 17, 2, PAL.woodLit);
+    pxRect(c, 0, turTop, 14, 3, PAL.ink);
+    pxRect(c, 0, turTop + 1, 13, 1, '#b89068');
+    // Right balcony timber corner post
+    pxRect(c, 50, turTop + 6, 8, balY - (turTop + 6) + 1, PAL.ink);
+    pxRect(c, 51, turTop + 7, 6, balY - (turTop + 7), PAL.woodMid);
+    pxRect(c, 51, turTop + 7, 2, balY - (turTop + 7), PAL.woodLit);
+    pxRect(c, 49, turTop + 5, 10, 3, PAL.ink);
+    pxRect(c, 50, turTop + 6, 8, 1, PAL.woodLit);
+
+    // 3) Small plank gatehouse door flush against the 3/4 dirt road
+    drawGatehouseArchway(c, 73, gy, 18, 20, 0, flash);
+  } else if (lvl === 1) {
+    // =========================================================================
+    // TIER 1: Stone & Timber Bastion
+    // =========================================================================
+    var sBase1 = flash ? '#c45b44' : PAL.stoneMid;
+    var sLit1 = flash ? '#e88b70' : PAL.stoneLit;
+    var sDark1 = flash ? '#7e3727' : PAL.stoneDark;
+    var splitY = 148; // Stone lower base below y=148, warm timber upper tower above
+
+    // 1) Gatehouse: stone lower base + timber upper hoarding + 3/4 endcap
+    drawChunkyStoneBlock(c, keepEndX - 2, splitY, gateFaceEndX - (keepEndX - 2) + 1, gy - splitY, sBase1, sLit1, sDark1, false);
+    drawChunkyTimberWall(c, keepEndX - 2, gateTopY, gateFaceEndX - (keepEndX - 2) + 1, splitY - gateTopY + 1, PAL.woodMid, PAL.woodLit, PAL.woodDark, false);
+    // Timber hoarding crenellations
+    for (var m1 = keepEndX; m1 < gateFaceEndX - 4; m1 += 9) {
+      pxRect(c, m1, gateTopY - 3, 6, 4, PAL.ink);
+      pxRect(c, m1 + 1, gateTopY - 2, 4, 2, PAL.woodLit);
+    }
+    // 3/4 shaded right-side stone & timber endcap
+    pxRect(c, gateFaceEndX, splitY, endcapW, gy - splitY - 1, PAL.ink);
+    pxRect(c, gateFaceEndX, splitY + 1, endcapW - 1, gy - splitY - 3, sDark1);
+    pxRect(c, gateFaceEndX, splitY + 1, endcapW - 1, 1, sBase1);
+    pxRect(c, gateFaceEndX, gateTopY + 1, endcapW, splitY - gateTopY, PAL.ink);
+    pxRect(c, gateFaceEndX, gateTopY + 2, endcapW - 1, splitY - gateTopY - 2, PAL.woodDark);
+    pxRect(c, gateFaceEndX, gateTopY + 2, endcapW - 1, 1, PAL.woodMid);
+
+    // 2) Main Keep: chunky stone lower base + warm timber upper tower (flush to x = 0)
+    drawChunkyStoneBlock(c, 0, splitY, keepEndX, gy - splitY, PAL.stoneMid, PAL.stoneLit, PAL.stoneDark, true);
+    drawChunkyTimberWall(c, 0, balY, keepEndX, splitY - balY + 1, PAL.woodMid, PAL.woodLit, PAL.woodDark, true);
+    // Stone/timber dividing belt course with iron rivets
+    pxRect(c, 0, splitY - 1, keepEndX, 3, PAL.ink);
+    pxRect(c, 0, splitY, keepEndX - 1, 1, PAL.stoneHi);
+    // Flanking timber gallery turrets behind balcony (left flush to x = 0)
+    drawChunkyTimberWall(c, 0, turTop, 15, balY - turTop + 1, PAL.woodMid, PAL.woodLit, PAL.woodDark, true);
+    drawChunkyTimberWall(c, 49, turTop + 2, 11, balY - (turTop + 2) + 1, PAL.woodMid, PAL.woodLit, PAL.woodDark, false);
+    // Recessed dark wood balcony back wall
+    pxRect(c, 15, balY - 13, 34, 14, PAL.ink);
+    pxRect(c, 16, balY - 12, 32, 12, PAL.woodDark);
+    // Waving royal blue pennant atop left timber turret
+    drawWavingPennant(c, 7, turTop - 13, 13, PAL.blue, '#2d5da6', '#93c5fd', paused);
+
+    // 3) Reinforced plank gate with iron straps inside chunky stone arch
+    drawGatehouseArchway(c, 73, gy, 19, 21, 1, flash);
+  } else if (lvl === 2) {
+    // =========================================================================
+    // TIER 2: Mortared Stone Keep
+    // =========================================================================
+    var sBase2 = flash ? '#c45b44' : PAL.stoneMid;
+    var sLit2 = flash ? '#e88b70' : PAL.stoneLit;
+    var sDark2 = flash ? '#7e3727' : PAL.stoneDark;
+
+    // 1) Solid stone curtain & gatehouse (x = 58..95) + 3/4 shaded endcap (x = 95..104)
+    drawChunkyStoneBlock(c, keepEndX - 2, gateTopY, gateFaceEndX - (keepEndX - 2) + 1, gateH, sBase2, sLit2, sDark2, false);
+    // Crisp stone crenellations across gatehouse parapet
+    for (var m2 = keepEndX; m2 < gateFaceEndX - 3; m2 += 9) {
+      pxRect(c, m2, gateTopY - 4, 6, 5, PAL.ink);
+      pxRect(c, m2 + 1, gateTopY - 3, 4, 3, sLit2);
+      pxRect(c, m2 + 1, gateTopY - 3, 4, 1, PAL.stoneHi);
+    }
+    // 3/4 shaded right-side stone endcap
+    pxRect(c, gateFaceEndX, gateTopY + 1, endcapW, gateH - 2, PAL.ink);
+    pxRect(c, gateFaceEndX, gateTopY + 2, endcapW - 1, gateH - 4, sDark2);
+    pxRect(c, gateFaceEndX, gateTopY + 2, endcapW - 1, 1, sBase2);
+    // 3/4 endcap corner merlon
+    pxRect(c, gateFaceEndX + 1, gateTopY - 3, endcapW - 2, 5, PAL.ink);
+    pxRect(c, gateFaceEndX + 2, gateTopY - 2, endcapW - 4, 3, sBase2);
+    pxRect(c, gateFaceEndX + 2, gateTopY - 2, endcapW - 4, 1, sLit2);
+
+    // 2) Main Mortared Stone Keep (flush to x = 0)
+    drawChunkyStoneBlock(c, 0, balY, keepEndX, keepH, PAL.stoneMid, PAL.stoneLit, PAL.stoneDark, true);
+    // Flanking stone turrets + recessed royal loggia back wall
+    drawChunkyStoneBlock(c, 0, turTop, 15, balY - turTop + 1, PAL.stoneMid, PAL.stoneLit, PAL.stoneDark, true);
+    drawChunkyStoneBlock(c, 49, turTop, 11, balY - turTop + 1, PAL.stoneMid, PAL.stoneLit, PAL.stoneDark, false);
+    pxRect(c, 15, balY - 14, 34, 15, PAL.ink);
+    pxRect(c, 16, balY - 13, 32, 13, PAL.stoneDark);
+    // Turret crenellations (extending flush across x = 0)
+    [0, 8, 49, 55].forEach(function (mx) {
+      var mw = mx === 0 ? 5 : 5;
+      pxRect(c, mx, turTop - 4, mw, 5, PAL.ink);
+      pxRect(c, mx === 0 ? 0 : mx + 1, turTop - 3, mx === 0 ? 4 : 3, 3, PAL.stoneLit);
+      pxRect(c, mx === 0 ? 0 : mx + 1, turTop - 3, mx === 0 ? 4 : 3, 1, PAL.stoneHi);
+    });
+    // Mossy lower stones nestled along the grass/road base
+    [2, 11, 24, 41, 56, 65].forEach(function (msx, msi) {
+      var msw = (msi % 2 === 0) ? 5 : 4;
+      pxRect(c, msx, gy - 4, msw, 3, '#26382f');
+      pxRect(c, msx + 1, gy - 5, msw - 2, 2, '#37523f');
+    });
+    // Hanging royal blue banner on left keep facade + waving pennant on turret
+    pxRect(c, 4, balY + 5, 9, 17, PAL.ink);
+    pxRect(c, 5, balY + 6, 7, 15, PAL.blue);
+    pxRect(c, 5, balY + 6, 2, 15, '#93c5fd');
+    pxRect(c, 10, balY + 6, 2, 15, '#2d5da6');
+    pxRect(c, 6, balY + 19, 5, 2, PAL.goldMid);
+    drawWavingPennant(c, 9, turTop - 15, 12, PAL.blue, '#2d5da6', '#93c5fd', paused);
+
+    // 3) Arched dark doorway with oak & iron-hinged double doors
+    drawGatehouseArchway(c, 73, gy, 19, 22, 2, flash);
+  } else if (lvl === 3) {
+    // =========================================================================
+    // TIER 3: Slate & Iron Citadel
+    // =========================================================================
+    var slBase = flash ? '#b85442' : '#3f4b5e';
+    var slLit = flash ? '#de816b' : '#606d7d';
+    var slDark = flash ? '#6e2e24' : '#242b38';
+
+    // 1) Slate gatehouse (x = 58..95) + spiked iron parapet + 3/4 endcap (x = 95..104)
+    drawChunkyStoneBlock(c, keepEndX - 2, gateTopY, gateFaceEndX - (keepEndX - 2) + 1, gateH, slBase, slLit, slDark, false);
+    for (var m3 = keepEndX; m3 < gateFaceEndX - 3; m3 += 9) {
+      pxRect(c, m3, gateTopY - 4, 6, 5, PAL.ink);
+      pxRect(c, m3 + 1, gateTopY - 3, 4, 3, slLit);
+      pxRect(c, m3 + 1, gateTopY - 3, 4, 1, PAL.stoneLit);
+      // Iron parapet spike
+      pxRect(c, m3 + 2, gateTopY - 7, 2, 3, PAL.ink);
+      pxRect(c, m3 + 2, gateTopY - 6, 1, 2, PAL.stoneHi);
+    }
+    // 3/4 shaded slate endcap
+    pxRect(c, gateFaceEndX, gateTopY + 1, endcapW, gateH - 2, PAL.ink);
+    pxRect(c, gateFaceEndX, gateTopY + 2, endcapW - 1, gateH - 4, slDark);
+    pxRect(c, gateFaceEndX, gateTopY + 2, endcapW - 1, 1, slBase);
+    pxRect(c, gateFaceEndX + 1, gateTopY - 3, endcapW - 2, 5, PAL.ink);
+    pxRect(c, gateFaceEndX + 2, gateTopY - 2, endcapW - 4, 3, slBase);
+    pxRect(c, gateFaceEndX + 3, gateTopY - 6, 2, 3, PAL.ink);
+    pxRect(c, gateFaceEndX + 3, gateTopY - 5, 1, 2, PAL.stoneHi);
+
+    // 2) Main Slate Keep (flush to x = 0)
+    drawChunkyStoneBlock(c, 0, balY, keepEndX, keepH, '#3f4b5e', '#606d7d', '#242b38', true);
+    // Horizontal iron reinforcement band across mid-keep
+    pxRect(c, 0, balY + 24, keepEndX, 3, PAL.ink);
+    pxRect(c, 0, balY + 25, keepEndX - 1, 1, PAL.stoneLit);
+    // Flanking slate turrets + recessed loggia back wall
+    drawChunkyStoneBlock(c, 0, turTop, 15, balY - turTop + 1, '#3f4b5e', '#606d7d', '#242b38', true);
+    drawChunkyStoneBlock(c, 49, turTop, 11, balY - turTop + 1, '#3f4b5e', '#606d7d', '#242b38', false);
+    pxRect(c, 15, balY - 15, 34, 16, PAL.ink);
+    pxRect(c, 16, balY - 14, 32, 14, '#242b38');
+    // Peaked blue-slate turret roof accent on left turret (flush to x = 0, clear of King)
+    pxRect(c, 0, turTop - 3, 17, 4, PAL.ink);
+    pxRect(c, 0, turTop - 2, 16, 2, '#38517a');
+    pxRect(c, 0, turTop - 6, 13, 4, PAL.ink);
+    pxRect(c, 0, turTop - 5, 12, 2, '#2d456b');
+    pxRect(c, 0, turTop - 9, 9, 4, PAL.ink);
+    pxRect(c, 0, turTop - 8, 8, 2, '#5b9ef0');
+    pxRect(c, 0, turTop - 11, 5, 3, PAL.ink);
+    pxRect(c, 0, turTop - 10, 4, 1, '#93c5fd');
+    // Right turret iron-spiked battlements
+    [49, 55].forEach(function (mx3) {
+      pxRect(c, mx3, turTop - 4, 5, 5, PAL.ink);
+      pxRect(c, mx3 + 1, turTop - 3, 3, 3, '#606d7d');
+      pxRect(c, mx3 + 2, turTop - 7, 1, 3, PAL.stoneHi);
+    });
+    // Gold-trimmed royal blue banner on left facade + waving banner on right turret
+    pxRect(c, 4, balY + 5, 9, 17, PAL.ink);
+    pxRect(c, 5, balY + 6, 7, 15, PAL.goldMid);
+    pxRect(c, 6, balY + 7, 5, 13, PAL.blue);
+    pxRect(c, 6, balY + 7, 2, 13, '#93c5fd');
+    drawWavingPennant(c, 53, turTop - 16, 13, PAL.blue, '#1e3a6e', PAL.goldMid, paused);
+
+    // 3) Barred iron portcullis gate + hanging warm amber lantern
+    drawGatehouseArchway(c, 73, gy, 19, 23, 3, flash);
+    // Hanging warm amber lantern on iron bracket left of portcullis
+    var lantX = 67;
+    var lantY = 149;
+    pxRect(c, lantX - 3, lantY - 2, 6, 2, PAL.ink);
+    pxRect(c, lantX - 2, lantY - 1, 4, 1, PAL.ironLit);
+    drawTorchlightPool(c, lantX + 1, lantY + 5, 11, 8, anim.time, 0.5);
+    pxRect(c, lantX - 1, lantY, 5, 7, PAL.ink);
+    pxRect(c, lantX, lantY + 1, 3, 5, '#f59e0b');
+    pxRect(c, lantX + 1, lantY + 2, 1, 3, (paused || Math.floor(anim.time * 6) % 2 === 0) ? '#fef08a' : '#fde047');
+  } else {
+    // =========================================================================
+    // TIER 4: Royal Gold Stronghold
+    // =========================================================================
+    var gBase = flash ? '#b85442' : '#303a4a';
+    var gLit = flash ? '#de816b' : '#4b586e';
+    var gDark = flash ? '#6e2e24' : '#1e2533';
+
+    // 1) Grand slate-and-gold gatehouse (x = 58..95) + 3/4 endcap (x = 95..104)
+    drawChunkyStoneBlock(c, keepEndX - 2, gateTopY, gateFaceEndX - (keepEndX - 2) + 1, gateH, gBase, gLit, gDark, false);
+    // Bold gold horizontal parapet cornice
+    pxRect(c, keepEndX - 2, gateTopY + 1, gateFaceEndX - (keepEndX - 2) + 1, 2, PAL.goldMid);
+    pxRect(c, keepEndX - 2, gateTopY + 1, gateFaceEndX - (keepEndX - 2) + 1, 1, PAL.goldLit);
+    // Gold-gilded crenellations across gatehouse parapet
+    for (var m4 = keepEndX; m4 < gateFaceEndX - 3; m4 += 9) {
+      pxRect(c, m4, gateTopY - 5, 6, 6, PAL.ink);
+      pxRect(c, m4 + 1, gateTopY - 4, 4, 4, gLit);
+      pxRect(c, m4 + 1, gateTopY - 4, 4, 2, PAL.goldMid);
+      pxRect(c, m4 + 1, gateTopY - 4, 4, 1, PAL.goldLit);
+    }
+    // 3/4 shaded right-side stronghold endcap with gold trim
+    pxRect(c, gateFaceEndX, gateTopY + 1, endcapW, gateH - 2, PAL.ink);
+    pxRect(c, gateFaceEndX, gateTopY + 2, endcapW - 1, gateH - 4, gDark);
+    pxRect(c, gateFaceEndX, gateTopY + 2, endcapW - 1, 2, PAL.goldDark);
+    pxRect(c, gateFaceEndX + 1, gateTopY - 4, endcapW - 2, 6, PAL.ink);
+    pxRect(c, gateFaceEndX + 2, gateTopY - 3, endcapW - 4, 4, gBase);
+    pxRect(c, gateFaceEndX + 2, gateTopY - 3, endcapW - 4, 2, PAL.goldMid);
+
+    // 2) Main Royal Gold Stronghold Keep (flush to x = 0)
+    drawChunkyStoneBlock(c, 0, balY, keepEndX, keepH, '#303a4a', '#4b586e', '#1e2533', true);
+    // Bold gold belt trim across Keep
+    pxRect(c, 0, balY + 1, keepEndX - 1, 2, PAL.goldMid);
+    pxRect(c, 0, balY + 1, keepEndX - 1, 1, PAL.goldLit);
+    pxRect(c, 0, balY + 25, keepEndX, 3, PAL.ink);
+    pxRect(c, 0, balY + 26, keepEndX - 1, 1, PAL.goldMid);
+    // Flanking turrets + grand royal loggia back wall
+    drawChunkyStoneBlock(c, 0, turTop, 15, balY - turTop + 1, '#303a4a', '#4b586e', '#1e2533', true);
+    drawChunkyStoneBlock(c, 49, turTop, 11, balY - turTop + 1, '#303a4a', '#4b586e', '#1e2533', false);
+    pxRect(c, 15, balY - 16, 34, 17, PAL.ink);
+    pxRect(c, 16, balY - 15, 32, 15, '#1e2533');
+    // Built-in Tier 4 crimson velvet balcony drapes framing The King
+    pxRect(c, 16, balY - 15, 5, 15, PAL.ink);
+    pxRect(c, 17, balY - 14, 3, 13, '#991b1b');
+    pxRect(c, 18, balY - 14, 1, 13, '#dc2626');
+    pxRect(c, 17, balY - 7, 3, 1, PAL.goldLit);
+    pxRect(c, 43, balY - 15, 5, 15, PAL.ink);
+    pxRect(c, 44, balY - 14, 3, 13, '#991b1b');
+    pxRect(c, 45, balY - 14, 1, 13, '#dc2626');
+    pxRect(c, 44, balY - 7, 3, 1, PAL.goldLit);
+    // Peaked royal blue turret cap with gleaming gold finial on left turret (flush to x = 0)
+    pxRect(c, 0, turTop - 3, 17, 4, PAL.ink);
+    pxRect(c, 0, turTop - 2, 16, 2, PAL.goldMid);
+    pxRect(c, 0, turTop - 7, 14, 5, PAL.ink);
+    pxRect(c, 0, turTop - 6, 13, 3, '#1e3a6e');
+    pxRect(c, 0, turTop - 6, 13, 1, '#5b9ef0');
+    pxRect(c, 0, turTop - 11, 10, 5, PAL.ink);
+    pxRect(c, 0, turTop - 10, 9, 3, '#2d5da6');
+    pxRect(c, 0, turTop - 10, 9, 1, '#93c5fd');
+    pxRect(c, 0, turTop - 14, 6, 4, PAL.ink);
+    pxRect(c, 0, turTop - 13, 5, 2, '#5b9ef0');
+    // Gold finial spire atop turret peak
+    pxRect(c, 2, turTop - 20, 3, 7, PAL.ink);
+    pxRect(c, 3, turTop - 19, 1, 6, PAL.goldLit);
+    pxRect(c, 1, turTop - 17, 5, 2, PAL.goldMid);
+    // Right turret gold-gilded battlements + royal blue/gold pennant
+    [49, 55].forEach(function (mx4) {
+      pxRect(c, mx4, turTop - 5, 5, 6, PAL.ink);
+      pxRect(c, mx4 + 1, turTop - 4, 3, 4, gLit);
+      pxRect(c, mx4 + 1, turTop - 4, 3, 2, PAL.goldMid);
+      pxRect(c, mx4 + 1, turTop - 4, 3, 1, PAL.goldLit);
+    });
+    drawWavingPennant(c, 53, turTop - 17, 13, PAL.blue, '#1e3a6e', PAL.goldLit, paused);
+    // Royal gold-trimmed crimson & blue heraldic banner on left facade
+    pxRect(c, 4, balY + 5, 9, 18, PAL.ink);
+    pxRect(c, 5, balY + 6, 7, 16, PAL.goldMid);
+    pxRect(c, 6, balY + 7, 5, 14, '#1e3a6e');
+    pxRect(c, 7, balY + 9, 3, 5, PAL.goldLit);
+    pxRect(c, 8, balY + 14, 1, 4, PAL.goldMid);
+
+    // 3) Gold-trimmed barred portcullis gate + twin glowing brass braziers flanking it
+    drawGatehouseArchway(c, 73, gy, 19, 23, 4, flash);
+    [68, 95].forEach(function (brx, bri) {
+      // Warm stepped torchlight pool onto the 3/4 dirt road & stone
+      drawTorchlightPool(c, brx, gy - 2, 13, 8, anim.time, 0.3 + bri * 1.4);
+      // Brass brazier stand & bowl
+      pxRect(c, brx - 2, gy - 8, 5, 8, PAL.ink);
+      pxRect(c, brx - 1, gy - 7, 3, 6, PAL.goldDark);
+      pxRect(c, brx - 3, gy - 11, 7, 4, PAL.ink);
+      pxRect(c, brx - 2, gy - 10, 5, 2, PAL.goldMid);
+      pxRect(c, brx - 2, gy - 10, 5, 1, PAL.goldLit);
+      // Flickering flame atop brazier
+      drawPixelTorch(c, brx, gy - 11, anim.time + bri * 0.5, false);
+    });
+  }
+
+  // Treasury: Buy the Enemy Army subtle golden trim on the Keep
+  if (hasTreasury('buy-enemy-army')) {
+    if (layout && layout.usingSprite) {
+      pxRect(c, 0, layout.leftWallTopY + 1, Math.max(12, keepEndX - 4), 1, PAL.goldMid);
+    } else {
+      pxRect(c, 0, balY + 1, keepEndX - 1, 1, PAL.goldMid);
+      pxRect(c, 72, gy - 20, 1, 19, PAL.goldMid);
+      pxRect(c, 92, gy - 20, 1, 19, PAL.goldMid);
+    }
+  }
+
+  // Royal Trophies: up to 12 tiny 3x3 bronze, gold & cyan pixel plaques studded neatly along the visible Keep facade
+  var trophyCount = getUnlockedTrophyCount();
+  if (trophyCount > 0) {
+    var showPlaques = Math.min(12, trophyCount);
+    var plaqueBaseX = (layout && layout.usingSprite) ? Math.max(4, Math.round(layout.dx + 22)) : 5;
+    var plaqueBaseY = (layout && layout.usingSprite) ? (gy - 22) : (balY + 6);
+    for (var tpi = 0; tpi < showPlaques; tpi++) {
+      var pCol = tpi % 6;
+      var pRow = Math.floor(tpi / 6);
+      var px = plaqueBaseX + pCol * 6;
+      var py = plaqueBaseY + pRow * 6;
+      var pTier = tpi < 4 ? 'bronze' : (tpi < 8 ? 'gold' : 'cyan');
+      var pBase = pTier === 'bronze' ? '#cd7f32' : (pTier === 'gold' ? '#f5c94c' : '#38bdf8');
+      var pLit = pTier === 'bronze' ? '#f3b778' : (pTier === 'gold' ? '#fef08a' : '#bae6fd');
+      pxRect(c, px, py, 3, 3, PAL.ink);
+      pxRect(c, px, py, 2, 2, pBase);
+      pxRect(c, px + (pTier === 'cyan' ? 0 : 1), py, 1, 1, pLit);
+    }
+  }
+
+  // P2+: Crimson velvet drapes framing the royal balcony behind The King (procedural fallback tiers 0..3)
+  if (hasPrestigePerk(2) && lvl < 4 && !(layout && layout.usingSprite)) {
+    var drL = 16;
+    var drR = 43;
     var drTop = balY - 15;
-    // Left & right crimson curtains with #14161f outline and gold tiebacks
     pxRect(c, drL, drTop, 5, 15, PAL.ink);
     pxRect(c, drL + 1, drTop + 1, 3, 13, '#991b1b');
     pxRect(c, drL + 2, drTop + 1, 1, 13, '#dc2626');
@@ -2833,48 +3141,41 @@ function drawKeepBack(c) {
     pxRect(c, drR + 1, drTop + 8, 3, 1, PAL.goldLit);
   }
 
-  // P12+: Hovering golden royal throne glowing behind the balcony
+  // P12+: Hovering golden royal throne glowing behind The King inside the balcony
   if (hasPrestigePerk(12)) {
-    var thBob = Math.round(Math.sin(anim.time * 2.6) * 1.4);
-    var thX = wxToPx(CONFIG.world.kingX) - 9;
+    var thBob = paused ? 0 : Math.round(Math.sin(anim.time * 2.6) * 1.4);
+    var thX = balX - 9;
     var thY = balY - 22 + thBob;
-    // Soft cyan/gold hover thruster glow underneath the throne
     c.save();
     c.globalAlpha = 0.35 + 0.15 * Math.sin(anim.time * 7);
     pxRect(c, thX + 2, balY - 4, 14, 3, '#38bdf8');
     pxRect(c, thX + 4, balY - 3, 10, 2, '#fef08a');
     c.restore();
-    // High-backed golden chair with crimson velvet cushion
     pxRect(c, thX, thY, 18, 17, PAL.ink);
     pxRect(c, thX + 1, thY + 1, 16, 15, PAL.goldDark);
     pxRect(c, thX + 2, thY + 1, 14, 2, PAL.goldLit);
     pxRect(c, thX + 3, thY + 3, 12, 11, '#991b1b');
     pxRect(c, thX + 4, thY + 4, 10, 9, '#b91c1c');
-    // Ornate finials at top corners
     pxRect(c, thX + 1, thY - 2, 3, 3, PAL.ink);
     pxRect(c, thX + 2, thY - 1, 1, 2, PAL.goldLit);
     pxRect(c, thX + 14, thY - 2, 3, 3, PAL.ink);
     pxRect(c, thX + 15, thY - 1, 1, 2, PAL.goldLit);
-    // Center gem
     pxRect(c, thX + 8, thY + 1, 2, 2, '#38bdf8');
   }
 
   // P5+: Flickering blue pixel rocket thrusters & exhaust puffs under Keep & gatehouse foundation
   if (hasPrestigePerk(5)) {
-    var nozzles = [kx + 6, kx + 28, kx + 48, wallRightX - 10];
-    var flick = Math.floor(anim.time * 18) % 3;
+    var nozzles = [12, 34, 54, endcapEndX - 12];
+    var flick = paused ? 0 : (Math.floor(anim.time * 18) % 3);
     for (var ni = 0; ni < nozzles.length; ni++) {
       var nx = nozzles[ni];
       var fLen = 3 + ((flick + ni) % 3);
-      // Steel thruster nozzle anchored to foundation
       pxRect(c, nx - 3, gy - 2, 6, 3, PAL.ink);
       pxRect(c, nx - 2, gy - 1, 4, 2, PAL.ironLit);
-      // Flickering blue/cyan/white pixel exhaust jet
       pxRect(c, nx - 2, gy + 1, 4, fLen, '#0284c7');
       pxRect(c, nx - 1, gy + 1, 2, Math.max(1, fLen - 1), '#38bdf8');
       pxRect(c, nx - 1, gy + 1, 2, 1, '#e0f2fe');
-      // Rising/drifting pixel exhaust puffs
-      var puffOff = Math.floor((anim.time * 16 + ni * 5) % 7);
+      var puffOff = paused ? 0 : Math.floor((anim.time * 16 + ni * 5) % 7);
       c.save();
       c.globalAlpha = Math.max(0.15, 0.55 - puffOff * 0.06);
       pxRect(c, nx - 4 - Math.floor(puffOff * 0.5), gy + 2 + Math.floor(puffOff * 0.4), 2, 2, '#bae6fd');
@@ -2907,15 +3208,16 @@ function drawKeepOrbitingToast(c, frontPass) {
 function drawHonkChoirGeese(c) {
   if (!hasPrestigePerk(3)) return;
   var keepLayout = getActiveKeepLayout();
-  var kx = keepLayout ? Math.max(2, keepLayout.balX - 24) : wxToPx(CONFIG.world.keepX);
+  var lvl = keepLayout ? keepLayout.lvl : clamp(state.wallLevel, 0, 4, 0);
   var balY = getBalconyFloorY();
-  var lvl = state.wallLevel;
   var parapetY = keepLayout
-    ? Math.max(14, keepLayout.dy + 12)
-    : (lvl === 0 ? (balY - 14) : (lvl === 1 ? (balY - 18) : (balY - (lvl === 4 ? 26 : (lvl === 3 ? 23 : 19)) - 4)));
+    ? (keepLayout.usingSprite ? keepLayout.gateTopY : (lvl >= 3 ? keepLayout.gateTopY - 4 : keepLayout.turretTopY))
+    : (balY - 18);
+  var geeseX = (keepLayout && keepLayout.usingSprite)
+    ? [Math.round(keepLayout.dx + 60), Math.round(keepLayout.dx + 67)]
+    : (lvl >= 3 ? [44, 51] : [2, 9]);
   var flapping = combat.honkChoirFlapTimer > 0;
   var flapFrame = flapping ? (Math.floor(anim.time * 14) % 2) : 0;
-  var geeseX = [kx - 2, kx + 5];
 
   for (var i = 0; i < geeseX.length; i++) {
     var gx = geeseX[i];
@@ -2940,14 +3242,8 @@ function drawHonkChoirGeese(c) {
 function drawHypeman(c) {
   if (!hasTreasury('hired-hypeman')) return;
   var keepLayout = getActiveKeepLayout();
-  var kx = wxToPx(CONFIG.world.keepX);
-  var kw = Math.round(CONFIG.world.keepW * WORLD_TO_PX);
-  var lvl = state.wallLevel;
-  var balY = getBalconyFloorY();
-  var footY = keepLayout
-    ? Math.max(18, keepLayout.gateTopY)
-    : (lvl <= 1 ? balY - 14 : balY - (lvl === 4 ? 26 : (lvl === 3 ? 23 : 19)));
-  var hx = keepLayout ? Math.round(keepLayout.gateX - 3) : (kx + kw - 10);
+  var footY = keepLayout ? (keepLayout.gateTopY - 3) : (getBalconyFloorY() - 14);
+  var hx = keepLayout ? Math.round(keepLayout.gateX - 3) : 80;
   var hy = footY - 11;
   var playing = combat.hypemanNoteTimer > 0;
   var bob = playing ? (Math.floor(anim.time * 8) % 2 === 0 ? -1 : 0) : 0;
@@ -2987,7 +3283,7 @@ function drawKingInKeep(c) {
   if (hasPrestigePerk(6)) {
     var egBob = paused ? 0 : Math.round(Math.sin(anim.time * 4.2) * 1.8);
     var egRec = anim.weaponRecoil > 0.2 ? -1 : 0;
-    var egx = kx - 8 + egRec;
+    var egx = (kx >= 10) ? (kx - 8 + egRec) : (kx + 22 + egRec);
     var egy = ky + 2 + egBob;
     c.save();
     c.globalAlpha = 0.78;
@@ -3055,64 +3351,83 @@ function drawKingInKeep(c) {
 
 function drawKeepFrontArch(c) {
   var keepLayout = getActiveKeepLayout();
-  if (keepLayout) {
-    var rm = keepLayout.anchor.railMask;
-    if (rm) {
-      var rb = keepLayout.bounds;
-      var sx0 = Math.round(rb.x + rb.w * rm.u0);
-      var sy0 = Math.round(rb.y + rb.h * rm.v0);
-      var sw0 = Math.max(1, Math.round(rb.w * (rm.u1 - rm.u0)));
-      var sh0 = Math.max(1, Math.round(rb.h * (rm.v1 - rm.v0)));
-      var dx0 = Math.round(keepLayout.dx + keepLayout.dw * rm.u0);
-      var dy0 = Math.round(keepLayout.dy + keepLayout.dh * rm.v0);
-      var dw0 = Math.max(1, Math.round(keepLayout.dw * (rm.u1 - rm.u0)));
-      var dh0 = Math.max(1, Math.round(keepLayout.dh * (rm.v1 - rm.v0)));
-      c.imageSmoothingEnabled = false;
-      c.drawImage(keepLayout.entry.img, sx0, sy0, sw0, sh0, dx0, dy0, dw0, dh0);
-    }
-    drawHonkChoirGeese(c);
-    if (hasPrestigePerk(10)) {
-      drawKeepOrbitingToast(c, true);
-    }
-    return;
-  }
-
-  var kx = wxToPx(CONFIG.world.keepX); // 7
-  var kw = Math.round(CONFIG.world.keepW * WORLD_TO_PX); // 54
+  var balX = keepLayout ? keepLayout.balX : 37;
   var balY = getBalconyFloorY();
-  var lvl = state.wallLevel;
-  var railCol = lvl <= 1 ? PAL.woodLit : (lvl === 2 ? PAL.stoneLit : (lvl === 3 ? '#7c8ba1' : PAL.ironLit));
-  var railDark = lvl <= 1 ? PAL.woodDark : (lvl === 2 ? PAL.stoneDark : PAL.ironDark);
-  var bx = kx + 10;
-  var bw = kw - 20; // 34px balcony balustrade framing the 24px King cleanly
-  var railTop = balY - 6;
+  var lvl = keepLayout ? keepLayout.lvl : clamp(state.wallLevel, 0, 4, 0);
+  var bw = keepLayout ? keepLayout.balWidth : 34;
+  var bx = Math.round(balX - bw * 0.5);
 
-  // Crisp 1px-outlined waist-high balustrade in front of King's lower legs
-  pxRect(c, bx - 1, railTop, bw + 2, 3, PAL.ink);
-  pxRect(c, bx, railTop + 1, bw, 1, lvl === 4 ? PAL.goldMid : railCol);
-  // Balustrade floor trim & vertical balusters
-  pxRect(c, bx - 1, balY, bw + 2, 3, PAL.ink);
-  pxRect(c, bx, balY + 1, bw, 1, railCol);
-  for (var px = bx + 2; px <= bx + bw - 4; px += 6) {
-    pxRect(c, px, railTop + 2, 3, balY - railTop - 1, PAL.ink);
-    pxRect(c, px + 1, railTop + 2, 1, balY - railTop - 2, railDark);
-  }
-  // Subtle golden royal crest at the center of the balcony rail (tier 2+)
-  if (lvl >= 2) {
-    var midX = Math.round(bx + bw / 2) - 2;
-    pxRect(c, midX, railTop + 1, 4, 4, PAL.ink);
-    pxRect(c, midX + 1, railTop + 2, 2, 2, PAL.goldMid);
-  }
+  if (keepLayout && keepLayout.usingSprite) {
+    // Layer cropped foreground balustrade rail / crenellation strips from the active keep frame
+    // over The King's lower legs/feet so he stands genuinely inside the upper balcony on all 4 tiers.
+    if (keepLayout.entry && keepLayout.entry.img && keepLayout.cellBounds &&
+        keepLayout.anchor && Array.isArray(keepLayout.anchor.frontRailRects)) {
+      var railImg = keepLayout.entry.img;
+      var railCols = (KEEP_SPRITE_META && KEEP_SPRITE_META.cols) ? KEEP_SPRITE_META.cols : 4;
+      var railFw = Math.floor(railImg.naturalWidth / railCols);
+      var railCb = keepLayout.cellBounds;
+      var sxRatio = keepLayout.dw / Math.max(1, railCb.w);
+      var syRatio = keepLayout.dh / Math.max(1, railCb.h);
+      var railRects = keepLayout.anchor.frontRailRects;
+      c.imageSmoothingEnabled = false;
+      for (var ri = 0; ri < railRects.length; ri++) {
+        var rr = railRects[ri];
+        var rSrcX = Math.round(keepLayout.col * railFw + railCb.x + rr.x / Math.max(0.01, sxRatio));
+        var rSrcY = Math.round(railCb.y + rr.y / Math.max(0.01, syRatio));
+        var rSrcW = Math.max(1, Math.round(rr.w / Math.max(0.01, sxRatio)));
+        var rSrcH = Math.max(1, Math.round(rr.h / Math.max(0.01, syRatio)));
+        var rDstX = Math.round(keepLayout.dx + rr.x);
+        var rDstY = Math.round(keepLayout.dy + rr.y);
+        c.drawImage(railImg, rSrcX, rSrcY, rSrcW, rSrcH, rDstX, rDstY, Math.round(rr.w), Math.round(rr.h));
+      }
+    }
+    // Layer compact P2+ velvet valance & gold tassels neatly along the front balcony lip.
+    if (hasPrestigePerk(2)) {
+      var vx = bx + 2;
+      var vw = Math.max(16, bw - 4);
+      var vy = balY - 1;
+      pxRect(c, vx, vy, vw, 4, PAL.ink);
+      pxRect(c, vx + 1, vy + 1, vw - 2, 2, '#991b1b');
+      pxRect(c, vx + 1, vy + 1, vw - 2, 1, '#dc2626');
+      for (var tsxSprite = vx + 2; tsxSprite <= vx + vw - 4; tsxSprite += 6) {
+        pxRect(c, tsxSprite, vy + 3, 3, 3, PAL.ink);
+        pxRect(c, tsxSprite + 1, vy + 3, 1, 2, PAL.goldLit);
+      }
+    }
+  } else {
+    var railCol = lvl <= 1 ? PAL.woodLit : (lvl === 2 ? PAL.stoneLit : (lvl === 3 ? '#7c8ba1' : PAL.goldLit));
+    var railDark = lvl <= 1 ? PAL.woodDark : (lvl === 2 ? PAL.stoneDark : PAL.ironDark);
+    var railTop = balY - 6;
 
-  // P2+: Crimson velvet valance & hanging gold tassels along the royal balcony rail
-  if (hasPrestigePerk(2)) {
-    pxRect(c, bx, railTop + 2, bw, 4, PAL.ink);
-    pxRect(c, bx + 1, railTop + 3, bw - 2, 2, '#b91c1c');
-    pxRect(c, bx + 1, railTop + 3, bw - 2, 1, '#dc2626');
-    for (var tsx = bx + 2; tsx <= bx + bw - 4; tsx += 6) {
-      pxRect(c, tsx, railTop + 5, 3, 3, PAL.ink);
-      pxRect(c, tsx + 1, railTop + 5, 1, 2, PAL.goldLit);
-      pxRect(c, tsx + 1, railTop + 7, 1, 1, PAL.goldMid);
+    // Crisp 1px #14161f-outlined waist-high balustrade drawn across The King's lower legs (procedural fallback)
+    pxRect(c, bx - 1, railTop, bw + 2, 3, PAL.ink);
+    pxRect(c, bx, railTop + 1, bw, 1, lvl === 4 ? PAL.goldMid : railCol);
+    pxRect(c, bx - 1, balY, bw + 2, 3, PAL.ink);
+    pxRect(c, bx, balY + 1, bw, 1, lvl === 4 ? PAL.goldMid : railCol);
+    for (var px = bx + 2; px <= bx + bw - 4; px += 6) {
+      pxRect(c, px, railTop + 2, 3, balY - railTop - 1, PAL.ink);
+      pxRect(c, px + 1, railTop + 2, 1, balY - railTop - 2, railDark);
+    }
+    if (lvl >= 2) {
+      var midX = Math.round(bx + bw / 2) - 2;
+      pxRect(c, midX, railTop + 1, 4, 4, PAL.ink);
+      pxRect(c, midX + 1, railTop + 2, 2, 2, PAL.goldMid);
+    }
+
+    // Tier 4 or P2+: Crimson velvet valance & hanging gold tassels along the royal balcony rail
+    if (lvl === 4 || hasPrestigePerk(2)) {
+      pxRect(c, bx, railTop + 2, bw, 4, PAL.ink);
+      pxRect(c, bx + 1, railTop + 3, bw - 2, 2, '#991b1b');
+      pxRect(c, bx + 1, railTop + 3, bw - 2, 1, '#dc2626');
+      if (hasPrestigePerk(2)) {
+        for (var tsx = bx + 2; tsx <= bx + bw - 4; tsx += 6) {
+          pxRect(c, tsx, railTop + 5, 3, 3, PAL.ink);
+          pxRect(c, tsx + 1, railTop + 5, 1, 2, PAL.goldLit);
+          pxRect(c, tsx + 1, railTop + 7, 1, 1, PAL.goldMid);
+        }
+      } else {
+        pxRect(c, bx + 1, railTop + 4, bw - 2, 1, PAL.goldMid);
+      }
     }
   }
 
@@ -3125,37 +3440,32 @@ function drawKeepFrontArch(c) {
   }
 }
 
-// Front defensive gatehouse overlays (live art comes from ./assets/keep/keep-1..5.png; procedural geometry stays as silent fallback)
+// Front gatehouse interactive props & Caustic Toad wall talent overlays
 function drawFrontWall(c) {
   var keepLayout = getActiveKeepLayout();
-  var wSpec = getWallSpec();
   var x = wxToPx(CONFIG.world.wallX); // 66
-  var w = Math.round(CONFIG.world.wallW * WORLD_TO_PX); // 37 (front edge at 103)
+  var w = Math.round(CONFIG.world.wallW * WORLD_TO_PX); // 37
   var frontX = keepLayout ? (keepLayout.dx + keepLayout.dw - 11) : (x + w - 10);
   var frontW = 11;
-  var topY = keepLayout ? Math.max(BUF_GY - 42, keepLayout.gateTopY) : wyToPx(CONFIG.world.parapetY);
-  var gy = BUF_GY;
-  var flash = anim.hitFlash > 0.15;
+  var topY = keepLayout ? keepLayout.gateTopY : wyToPx(CONFIG.world.parapetY);
+  var gy = keepLayout ? keepLayout.groundBottomY : BUF_GY;
 
-  // Contact shadow anchored at y = BUF_GY (procedural fallback only)
-  if (!keepLayout) {
-    pxRect(c, x, gy, w + 1, 1, PAL.ink);
-  }
   // Front flickering pixel torch (can be blown out for 4s by clicking 3x within 2s)
-  var torchDrawX = keepLayout ? Math.max(x + w + 5, keepLayout.dx + keepLayout.dw + 3) : (x + w + 5);
+  var torchDrawX = keepLayout ? Math.round(keepLayout.dx + keepLayout.dw + 3) : (x + w + 5);
+  var torchBaseY = gy - 2; // Flush against the lower edge of the 3/4 dirt road
   if (easterFx.frontTorchOutTimer > 0) {
     var txOut = Math.round(torchDrawX);
-    var tyOut = Math.round(gy - 12);
+    var tyOut = Math.round(torchBaseY - 12);
     pxRect(c, txOut - 1, tyOut, 3, 12, PAL.ink);
     pxRect(c, txOut, tyOut + 1, 1, 11, PAL.woodMid);
     pxRect(c, txOut, tyOut - 1, 1, 1, '#475569');
     // Faint rising grey smoke pixel
-    var smOff = Math.floor(anim.time * 5) % 4;
+    var smOff = isSimPaused() ? 0 : (Math.floor(anim.time * 5) % 4);
     pxRect(c, txOut + (smOff % 2), tyOut - 3 - smOff, 1, 1, '#94a3b8');
   } else {
     // Soft warm low-alpha torchlight pool on stone & road beneath front torch
-    drawTorchlightPool(c, torchDrawX, gy - 5, 11, 7, anim.time, 0.9);
-    drawPixelTorch(c, torchDrawX, gy - 12, anim.time, true);
+    drawTorchlightPool(c, torchDrawX, torchBaseY - 3, 12, 7, anim.time, 0.9);
+    drawPixelTorch(c, torchDrawX, torchBaseY - 12, anim.time, true);
   }
 
   // P7+: Crisp pixel lawn sign staked near the front gate flipping "NO SQUIRRELS" / "BRING GOLD"
@@ -3165,18 +3475,17 @@ function drawFrontWall(c) {
     var flipPhase = (anim.time % flipPeriod) / flipPeriod;
     var edgeOn = flipPhase > 0.96 || flipPhase < 0.03;
     // Wooden stake grounded at BUF_GY
-    pxRect(c, lsx - 1, gy - 11, 3, 12, PAL.ink);
-    pxRect(c, lsx, gy - 10, 1, 10, PAL.woodLit);
+    pxRect(c, lsx - 1, BUF_GY - 11, 3, 12, PAL.ink);
+    pxRect(c, lsx, BUF_GY - 10, 1, 10, PAL.woodLit);
     // Sign board
     var sbW = edgeOn ? 4 : 18;
     var sbX = lsx - Math.floor(sbW / 2);
-    var sbY = gy - 18;
+    var sbY = BUF_GY - 18;
     pxRect(c, sbX, sbY, sbW, 9, PAL.ink);
     if (!edgeOn) {
       var isGoldFace = Math.floor(anim.time / flipPeriod) % 2 === 1;
       pxRect(c, sbX + 1, sbY + 1, sbW - 2, 7, isGoldFace ? '#fef08a' : '#f1f5f9');
       pxRect(c, sbX + 1, sbY + 1, sbW - 2, 1, isGoldFace ? '#f59e0b' : '#ef4444');
-      // Tiny pixel faux-text bars on buffer (crisp readable label overlaid in screen-space)
       pxRect(c, sbX + 3, sbY + 3, sbW - 6, 1, PAL.ink);
       pxRect(c, sbX + 4, sbY + 5, sbW - 8, 1, isGoldFace ? '#b45309' : '#dc2626');
     } else {
@@ -3184,75 +3493,14 @@ function drawFrontWall(c) {
     }
   }
 
-  if (!keepLayout) {
-    if (wSpec.style === 'plank') {
-      // Tier 0: Braced scrap-plank defensive barricade joined to courtyard wall
-      var planks = [
-        { dx: 0, pw: 4, h: 28 },
-        { dx: 4, pw: 4, h: 33 },
-        { dx: 8, pw: 4, h: 30 }
-      ];
-      planks.forEach(function (pk) {
-        pxRect(c, frontX + pk.dx, gy - pk.h, pk.pw, pk.h, PAL.ink);
-        pxRect(c, frontX + pk.dx + 1, gy - pk.h + 1, pk.pw - 2, pk.h - 1, flash ? '#d96f52' : PAL.woodMid);
-        pxRect(c, frontX + pk.dx + 1, gy - pk.h + 1, 1, pk.h - 2, PAL.woodLit);
-      });
-      pxRect(c, frontX - 1, gy - 10, frontW + 2, 4, PAL.ink);
-      pxRect(c, frontX, gy - 9, frontW, 2, PAL.woodDark);
-      pxRect(c, frontX - 1, gy - 22, frontW + 2, 4, PAL.ink);
-      pxRect(c, frontX, gy - 21, frontW, 2, PAL.woodDark);
-      [2, 6, 10].forEach(function (nx) {
-        pxRect(c, frontX + nx, gy - 9, 1, 1, PAL.stoneHi);
-        pxRect(c, frontX + nx, gy - 21, 1, 1, PAL.stoneHi);
-      });
-    } else if (wSpec.style === 'timber') {
-      // Tier 1: Sharpened timber bastion gatehouse front
-      for (var lx = frontX; lx < frontX + frontW; lx += 4) {
-        pxRect(c, lx, topY + 2, 4, gy - topY - 2, PAL.ink);
-        pxRect(c, lx + 1, topY + 3, 2, gy - topY - 3, flash ? '#d96f52' : PAL.woodMid);
-        pxRect(c, lx + 1, topY - 2, 2, 5, PAL.woodLit);
-      }
-      pxRect(c, frontX - 1, topY + 12, frontW + 2, 4, PAL.ink);
-      pxRect(c, frontX, topY + 13, frontW, 2, PAL.woodDark);
-      pxRect(c, frontX - 1, gy - 12, frontW + 2, 4, PAL.ink);
-      pxRect(c, frontX, gy - 11, frontW, 2, PAL.woodDark);
-    } else {
-      // Tiers 2-4: Stone Rampart / Fortress / Iron Citadel Front Gatehouse
-      var wb = flash ? '#c45b44' : (wSpec.style === 'stone' ? PAL.stoneMid : (wSpec.style === 'keep' ? '#3b4454' : PAL.ironMid));
-      var wl = flash ? '#e88b70' : (wSpec.style === 'stone' ? PAL.stoneLit : (wSpec.style === 'keep' ? '#58667d' : PAL.ironLit));
-      var wd = flash ? '#7e3727' : PAL.stoneDark;
-      drawPixelMasonryBlock(c, frontX, topY - 2, frontW + 1, gy - topY + 2, wb, wl, wd);
-
-      // Gatehouse battlements
-      [frontX, frontX + 6].forEach(function (mx) {
-        pxRect(c, mx, topY - 7, 5, 6, PAL.ink);
-        pxRect(c, mx + 1, topY - 6, 3, 4, wl);
-        if (wSpec.style === 'citadel') {
-          pxRect(c, mx + 2, topY - 10, 1, 3, PAL.stoneHi);
-        }
-      });
-
-      // Arched front gate & portcullis bars
-      pxRect(c, frontX + 2, gy - 16, 8, 16, PAL.ink);
-      pxRect(c, frontX + 3, gy - 14, 6, 14, '#14171f');
-      if (wSpec.style === 'keep' || wSpec.style === 'citadel') {
-        for (var gx = frontX + 4; gx < frontX + 9; gx += 2) {
-          pxRect(c, gx, gy - 14, 1, 14, PAL.ironLit);
-        }
-      }
-    }
-  }
-
   // Caustic Toad T2 (Swamp-Glue Masonry): grey-and-lime pixel "swamp-tape" cross-braces on the Front Wall
   if (hasTalent('duct-tape-masonry')) {
     var tapeY1 = Math.max(topY + 4, gy - 26);
     var tapeY2 = gy - 14;
-    // Upper X-brace
     pxRect(c, frontX + 1, tapeY1, 9, 4, PAL.ink);
     pxRect(c, frontX + 2, tapeY1 + 1, 7, 2, '#94a3b8');
     pxRect(c, frontX + 3, tapeY1 + 1, 2, 1, '#a3e635');
     pxRect(c, frontX + 6, tapeY1 + 2, 2, 1, '#bef264');
-    // Lower diagonal patch
     pxRect(c, frontX + 2, tapeY2, 7, 4, PAL.ink);
     pxRect(c, frontX + 3, tapeY2 + 1, 5, 2, '#cbd5e1');
     pxRect(c, frontX + 4, tapeY2 + 1, 3, 1, '#84cc16');
@@ -3276,10 +3524,8 @@ function drawFrontWall(c) {
     pxRect(c, frontX + 4, spY - 3, 8, 6, PAL.ink);
     pxRect(c, frontX + 5, spY - 2, 6, 4, PAL.ironDark);
     pxRect(c, frontX + 5, spY - 2, 6, 1, '#84cc16');
-    // Pour spout jutting right
     pxRect(c, frontX + 11, spY - 2, 3, 3, PAL.ink);
     pxRect(c, frontX + 11, spY - 1, 2, 1, '#a3e635');
-    // Bubbling lime droplets above cauldron
     pxRect(c, frontX + 6 + (spBub % 2), spY - 4 - (spBub === 2 ? 1 : 0), 2, 1, '#bef264');
     pxRect(c, frontX + 12, spY + 1 + (spBub % 2), 1, 1, '#84cc16');
   }
@@ -3301,11 +3547,9 @@ function drawFrontWall(c) {
     var waveW = Math.round(14 + waveFrac * 52);
     var waveH = Math.max(6, Math.round(16 * Math.sin(clamp(waveFrac, 0.08, 0.95, 0.5) * Math.PI) + 4));
     var wx0 = frontX + frontW;
-    // Tall crested lime-gold acid wave with 1px #14161f outline
     pxRect(c, wx0, gy - Math.round(waveH * 0.55) - 1, waveW + 1, Math.round(waveH * 0.55) + 2, PAL.ink);
     pxRect(c, wx0, gy - Math.round(waveH * 0.55), waveW, Math.round(waveH * 0.55), '#65a30d');
     pxRect(c, wx0 + 2, gy - Math.round(waveH * 0.55), Math.max(4, waveW - 4), 2, '#a3e635');
-    // Crested leading curl
     var crestX = wx0 + waveW - 8;
     pxRect(c, crestX - 1, gy - waveH - 1, 10, waveH + 2, PAL.ink);
     pxRect(c, crestX, gy - waveH, 8, waveH, '#84cc16');
@@ -6811,21 +7055,34 @@ function render() {
     ctx.fillRect(0, yBot, cw, ch - yBot);
   }
 
-  // Extend left-most pixel column + subtle matching wall continuation when sx > 0 (ultrawide / positive screen shake)
+  // Extend left-most sky/hills/grass column and matching wood/stone wall continuation
+  // from x = 0 to sx + 2 whenever sx > 0 (ultrawide / maximized viewports / positive screen shake)
+  // so zero sky/hill gap shows to the left of the keep.
   if (sx > 0) {
-    ctx.drawImage(pxCanvas, 0, 0, 1, BUF_H, 0, sy, sx + 2, bh);
-    var leftKeepLayout = getActiveKeepLayout();
-    if (leftKeepLayout && leftKeepLayout.anchor) {
-      var lwTopBuf = Math.round(leftKeepLayout.dy + leftKeepLayout.dh * (leftKeepLayout.anchor.leftWallTopV || 0.5));
-      var lwBotBuf = Math.round(leftKeepLayout.anchor.groundBottomY);
-      var lwTopY = Math.round(sy + lwTopBuf * cam.scale);
-      var lwBotY = Math.round(sy + lwBotBuf * cam.scale);
-      var lwH = Math.max(1, lwBotY - lwTopY);
-      ctx.fillStyle = leftKeepLayout.anchor.leftWallColor || '#3c4553';
-      ctx.fillRect(0, lwTopY, Math.ceil(sx) + 2, lwH);
-      ctx.fillStyle = leftKeepLayout.anchor.leftWallTrim || '#242b38';
-      ctx.fillRect(0, lwTopY, Math.ceil(sx) + 2, Math.max(1, Math.round(cam.scale * 2)));
-      ctx.fillRect(0, lwBotY - Math.max(1, Math.round(cam.scale * 2)), Math.ceil(sx) + 2, Math.max(1, Math.round(cam.scale * 2)));
+    var leftFillW = Math.ceil(sx) + 2;
+    ctx.drawImage(pxCanvas, 0, 0, 1, BUF_H, 0, sy, leftFillW, bh);
+    var sxKeep = getActiveKeepLayout();
+    if (sxKeep && sxKeep.anchor) {
+      var wTopY = Math.round(sy + sxKeep.leftWallTopY * cam.scale);
+      var wBotY = Math.round(sy + sxKeep.groundBottomY * cam.scale);
+      var wHeight = Math.max(2, wBotY - wTopY);
+      var capH = Math.max(2, Math.round(3 * cam.scale));
+      var inkH = Math.max(1, Math.round(cam.scale));
+      var plinthH = Math.max(2, Math.round(5 * cam.scale));
+      ctx.fillStyle = sxKeep.anchor.leftWallColor;
+      ctx.fillRect(0, wTopY, leftFillW, wHeight);
+      ctx.fillStyle = sxKeep.anchor.leftWallLit;
+      ctx.fillRect(0, wTopY + inkH, leftFillW, capH);
+      ctx.fillStyle = sxKeep.anchor.leftWallTrim;
+      ctx.fillRect(0, wBotY - plinthH, leftFillW, plinthH);
+      // Subtle horizontal timber/masonry seam bands
+      var seamStep = Math.max(6, Math.round(9 * cam.scale));
+      for (var smY = wTopY + capH + seamStep; smY < wBotY - plinthH; smY += seamStep) {
+        ctx.fillRect(0, smY, leftFillW, inkH);
+      }
+      ctx.fillStyle = PAL.ink;
+      ctx.fillRect(0, wTopY, leftFillW, inkH);
+      ctx.fillRect(0, wBotY - inkH, leftFillW, inkH);
     }
   }
 

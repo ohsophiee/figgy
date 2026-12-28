@@ -2918,80 +2918,110 @@
       4: './assets/towers/caustic_toad/caustic_toad_lv4.png'
     }
   };
+  // Live left-side Keep (wallLevel 0..4) renders from the 4x1 horizontal sprite sheet ./assets/keep/keep.png
+  // (procedural rendering remains strictly as a silent fallback if the PNG fails to load).
   var WORLD_SPRITE_SOURCES = {
-    keep: {
-      0: './assets/keep/keep-1.png',
-      1: './assets/keep/keep-2.png',
-      2: './assets/keep/keep-3.png',
-      3: './assets/keep/keep-4.png',
-      4: './assets/keep/keep-5.png'
-    },
     king: {
       base: './assets/king/base.png'
+    },
+    keep: {
+      sheet: './assets/keep/keep.png'
     }
   };
-  // Per-tier layout & recessed balcony anchors for ./assets/keep/keep-1.png .. keep-5.png
-  // Normalized (u, v) coordinates are relative to each sprite's non-transparent bounding box.
+  var KEEP_SPRITE_META = {
+    cols: 4,
+    rows: 1,
+    // Horizontal pixel-buffer offset so the keep's left wall border & left balcony edge bleed
+    // seamlessly off the left edge of pxCanvas while keeping the right-side 3/4 doorway on the road.
+    drawOffsetX: -18,
+    // Verified fallback non-transparent crop bounds per column (448x128 sharpened 1:1 sheet, fw=112, fh=128)
+    // used only if canvas getImageData is unavailable; live bounds are computed dynamically on load.
+    fallbackBounds: [
+      { x: 4, y: 14, w: 104, h: 110 },
+      { x: 4, y: 10, w: 104, h: 114 },
+      { x: 4, y: 7, w: 104, h: 117 },
+      { x: 3, y: 5, w: 106, h: 119 }
+    ]
+  };
+  // Per-column (0..3) native pixel-buffer layout, balcony anchors & foreground rail overlays for ./assets/keep/keep.png.
+  // wallLevel 0 -> col 0, wallLevel 1 -> col 1, wallLevel 2 -> col 2, wallLevel 3 & 4 -> col 3.
+  // All coordinates are native pxCanvas integers; Keep draws at dx = KEEP_SPRITE_META.drawOffsetX (-18) so its
+  // left wall border runs off-screen left while its slanted 3/4 doorway aligns with the dirt road (y = 156..178,
+  // centerline BUF_GY = 166). frontRailRects are cropped from the active keep frame (relative to trimmed top-left)
+  // and drawn in drawKeepFrontArch() over The King's lower legs/feet so he stands cleanly inside each balcony.
   var KEEP_BALCONY_ANCHORS = {
     0: {
-      targetW: 104,
-      groundBottomY: 180,
-      balconyU: 0.35,
-      balconyV: 0.22,
-      railMask: { u0: 0.14, v0: 0.19, u1: 0.56, v1: 0.27 },
-      gateU: 0.72,
-      gateTopV: 0.52,
-      leftWallColor: '#5c3f28',
-      leftWallTrim: '#3d2817',
-      leftWallTopV: 0.56
+      dw: 104,
+      dh: 110,
+      groundBottomY: 182,
+      balX: 16,
+      balY: 93,
+      balWidth: 34,
+      frontRailRects: [
+        { x: 11, y: 17, w: 38, h: 5 },
+        { x: 43, y: 14, w: 6, h: 12 }
+      ],
+      gateX: 66,
+      gateTopY: 126,
+      turretTopY: 72,
+      leftWallTopY: 128,
+      leftWallColor: '#7b5b3e',
+      leftWallLit: '#a67f5a',
+      leftWallTrim: '#4e3929'
     },
     1: {
-      targetW: 98,
-      groundBottomY: 180,
-      balconyU: 0.27,
-      balconyV: 0.40,
-      railMask: { u0: 0.04, v0: 0.34, u1: 0.48, v1: 0.43 },
-      gateU: 0.74,
-      gateTopV: 0.50,
-      leftWallColor: '#4f5a67',
-      leftWallTrim: '#353e4c',
-      leftWallTopV: 0.58
+      dw: 104,
+      dh: 114,
+      groundBottomY: 182,
+      balX: 13,
+      balY: 88,
+      balWidth: 34,
+      frontRailRects: [
+        { x: 11, y: 14, w: 37, h: 15 }
+      ],
+      gateX: 66,
+      gateTopY: 124,
+      turretTopY: 68,
+      leftWallTopY: 122,
+      leftWallColor: '#6b4c33',
+      leftWallLit: '#8f6845',
+      leftWallTrim: '#3f2c1e'
     },
     2: {
-      targetW: 106,
-      groundBottomY: 178,
-      balconyU: 0.22,
-      balconyV: 0.53,
-      railMask: { u0: 0.01, v0: 0.47, u1: 0.42, v1: 0.56 },
-      gateU: 0.74,
-      gateTopV: 0.44,
-      leftWallColor: '#566270',
-      leftWallTrim: '#353e4c',
-      leftWallTopV: 0.55
+      dw: 104,
+      dh: 117,
+      groundBottomY: 182,
+      balX: 16,
+      balY: 83,
+      balWidth: 36,
+      frontRailRects: [
+        { x: 10, y: 13, w: 40, h: 13 }
+      ],
+      gateX: 66,
+      gateTopY: 122,
+      turretTopY: 65,
+      leftWallTopY: 120,
+      leftWallColor: '#606d7d',
+      leftWallLit: '#93a2b3',
+      leftWallTrim: '#353e4c'
     },
     3: {
-      targetW: 106,
-      groundBottomY: 181,
-      balconyU: 0.34,
-      balconyV: 0.42,
-      railMask: { u0: 0.02, v0: 0.38, u1: 0.62, v1: 0.48 },
-      gateU: 0.72,
-      gateTopV: 0.48,
-      leftWallColor: '#3a4350',
-      leftWallTrim: '#242b38',
-      leftWallTopV: 0.42
-    },
-    4: {
-      targetW: 108,
-      groundBottomY: 181,
-      balconyU: 0.29,
-      balconyV: 0.50,
-      railMask: { u0: 0.04, v0: 0.46, u1: 0.52, v1: 0.56 },
-      gateU: 0.72,
-      gateTopV: 0.43,
-      leftWallColor: '#3c4553',
-      leftWallTrim: '#242b38',
-      leftWallTopV: 0.48
+      dw: 106,
+      dh: 119,
+      groundBottomY: 182,
+      balX: 16,
+      balY: 81,
+      balWidth: 36,
+      frontRailRects: [
+        { x: 10, y: 13, w: 40, h: 13 }
+      ],
+      gateX: 68,
+      gateTopY: 119,
+      turretTopY: 63,
+      leftWallTopY: 118,
+      leftWallColor: '#566375',
+      leftWallLit: '#f5c94c',
+      leftWallTrim: '#2f3847'
     }
   };
   var ENEMY_SPRITE_SOURCES = {
@@ -3109,6 +3139,7 @@
     TARGET_MODE_LABELS: TARGET_MODE_LABELS,
     TOWER_SPRITE_SOURCES: TOWER_SPRITE_SOURCES,
     WORLD_SPRITE_SOURCES: WORLD_SPRITE_SOURCES,
+    KEEP_SPRITE_META: KEEP_SPRITE_META,
     KEEP_BALCONY_ANCHORS: KEEP_BALCONY_ANCHORS,
     ENEMY_SPRITE_SOURCES: ENEMY_SPRITE_SOURCES,
     ENEMY_ANIM_FRAMES: ENEMY_ANIM_FRAMES,
