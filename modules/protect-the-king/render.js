@@ -3624,15 +3624,42 @@ function drawFrontWall(c) {
     pxRect(c, frontX + 4, tapeY2 + 1, 3, 1, '#84cc16');
   }
 
-  // Caustic Toad T1 (Spiteful Brambles): lime-dripping swamp brambles along Front Wall
+  // Caustic Toad T1 (Spiteful Brambles): thorny lime-dripping vine hugging the Front Wall edge (clear of the gate torch)
   if (hasTalent('spite-spikes')) {
     var brDrip = isSimPaused() ? 0 : (Math.floor(anim.time * 4) % 2);
-    for (var sy = topY + 6; sy <= gy - 6; sy += 6) {
-      pxRect(c, frontX + frontW, sy - 1, 4, 4, PAL.ink);
-      pxRect(c, frontX + frontW + 1, sy, 2, 2, '#3f6212');
-      pxRect(c, frontX + frontW + 2, sy, 2, 1, '#84cc16');
-      pxRect(c, frontX + frontW + 3, sy + brDrip, 1, 1, '#bef264');
+    var brX = frontX + frontW - 2; // Right stone edge of the wall, leaving a gap before torchDrawX
+    var vineTop = topY + 4;
+    var vineBot = gy - 3;
+    // Vertical meandering olive vine stem with dark ink edge
+    for (var vy = vineTop; vy <= vineBot; vy += 2) {
+      var sway = ((vy - vineTop) % 8 < 4) ? 0 : -1;
+      var vx = brX + sway;
+      pxRect(c, vx - 1, vy, 3, 2, PAL.ink);
+      pxRect(c, vx, vy, 1, 2, ((vy - vineTop) % 6 === 0) ? '#65a30d' : '#3f6212');
     }
+    // Alternating pointed thorn spurs & small lime drips (kept <= frontX + frontW near the torch)
+    var thornIdx = 0;
+    for (var ty = vineTop + 3; ty <= vineBot - 3; ty += 9) {
+      var nearTorch = ty >= gy - 20;
+      var spurRight = (thornIdx % 2 === 0) && !nearTorch;
+      if (spurRight) {
+        // Upper right-pointing thorn barb (above the torch flame)
+        pxRect(c, brX + 1, ty - 1, 3, 3, PAL.ink);
+        pxRect(c, brX + 1, ty, 2, 1, '#65a30d');
+        pxRect(c, brX + 2, ty, 1, 1, '#bef264');
+      } else {
+        // Left-tucked thorn & dripping venom pixel (clear of the torch)
+        pxRect(c, brX - 3, ty - 1, 3, 3, PAL.ink);
+        pxRect(c, brX - 2, ty, 2, 1, '#84cc16');
+        pxRect(c, brX - 2, ty + brDrip, 1, 1, '#bef264');
+      }
+      thornIdx++;
+    }
+    // Small low bramble tuft grounded at the wall base
+    pxRect(c, brX - 4, gy - 4, 6, 4, PAL.ink);
+    pxRect(c, brX - 3, gy - 3, 4, 2, '#3f6212');
+    pxRect(c, brX - 2, gy - 3, 2, 1, '#84cc16');
+    pxRect(c, brX, gy - 2, 1, 1, '#bef264');
   }
 
   // Caustic Toad T3 (Tidal Drool Surge): bubbling swamp-cauldron spout on the wall parapet
