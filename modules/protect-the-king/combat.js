@@ -931,7 +931,7 @@ function isBossEnemy(enemy) {
 function isHeavyEnemy(enemy) {
   if (!enemy) return false;
   if (isBossEnemy(enemy)) return true;
-  return enemy.type === 'brute' || enemy.type === 'ram' || enemy.type === 'shielder' || enemy.type === 'raccoon-tank' || enemy.type === 'cart-rush';
+  return enemy.type === 'brute' || enemy.type === 'ram' || enemy.type === 'shielder' || enemy.type === 'raccoon-tank' || enemy.type === 'cart-rush' || enemy.type === 'hawk-rider';
 }
 
 function sanitizeBestiary(raw) {
@@ -976,7 +976,12 @@ function sanitizeEnemy(raw) {
   var maxClamp = CONFIG.ranking.maxStatClamp;
   var maxHp = clamp(raw.maxHp, 1, maxClamp, spec.hp);
   var poppedBalloon = Boolean(raw.poppedBalloon);
-  var isFlying = Boolean(spec.flying) && !poppedBalloon;
+  var poppedMount = Boolean(raw.poppedMount);
+  var landed = Boolean(raw.landed);
+  var ninjaSurged = Boolean(raw.ninjaSurged);
+  var droppedBomb = Boolean(raw.droppedBomb);
+  var disguiseBlown = Boolean(raw.disguiseBlown);
+  var isFlying = Boolean(spec.flying) && !poppedBalloon && !poppedMount && !landed;
   var hoverHeight = typeof spec.hoverHeight === 'number' ? spec.hoverHeight : 19;
   var moveStyle = spec.moveStyle || (isFlying ? 'glide' : 'march');
   var isBurrow = moveStyle === 'burrow';
@@ -1014,11 +1019,26 @@ function sanitizeEnemy(raw) {
     burrowed: isBurrow && !popped && (typeof raw.burrowed === 'boolean' ? raw.burrowed : true),
     popped: popped,
     poppedBalloon: poppedBalloon,
+    poppedMount: poppedMount,
+    landed: landed,
+    ninjaSurged: ninjaSurged,
+    ninjaSurgeTimer: clamp(raw.ninjaSurgeTimer, 0, 5, 0),
+    droppedBomb: droppedBomb,
+    disguiseBlown: disguiseBlown,
     vaultTimer: 0,
     vaultCd: 0,
     bardTimer: clamp(raw.bardTimer, 0, 5, 1.2),
     bardPulseFx: 0,
     bardBuffTimer: clamp(raw.bardBuffTimer, 0, 5, 0),
+    wizardShieldCd: clamp(raw.wizardShieldCd, 0, 6, spec.shieldAuraCd ? 1.4 : 0),
+    wizardShieldTimer: clamp(raw.wizardShieldTimer, 0, 6, 0),
+    wizardShieldPulseFx: 0,
+    djTimer: clamp(raw.djTimer, 0, 6, spec.djAuraCd ? 1.4 : 0),
+    djPulseFx: 0,
+    djBuffTimer: clamp(raw.djBuffTimer, 0, 6, 0),
+    stepShakeCd: clamp(raw.stepShakeCd, 0, 5, spec.stepShakeInterval ? 0.8 : 0),
+    contrailTimer: 0,
+    hopYellCd: 0,
     burstLeft: 0,
     burstTimer: 0,
     burrowDustTimer: 0,
@@ -3015,18 +3035,29 @@ function spawnParticles(x, y, color, count, kind, speedScale) {
 function getBossTypeForWave(waveNum) {
   var w = Math.max(1, Math.floor(waveNum || 1));
   if (w <= 10) return 'boss';
-  if (w === 20 || w === 30) return 'birdfeeder-mech';
-  if (w === 40 || w === 50) return 'hoa-president';
+  if (w === 20) return 'birdfeeder-mech';
+  if (w === 30) return 'squirrelzilla';
+  if (w === 40) return 'hoa-president';
+  if (w === 50) return 'baron-nutcracker';
   if (w === 60 || w === 75) return 'roomba-bear';
+  if (w === 70) return 'scooter-squad';
+  if (w === 80) return 'squirrelzilla';
+  if (w === 90) return 'baron-nutcracker';
   if (w === 100) return 'biblically-accurate-squirrel';
   if (w > 100) {
-    var endlessBosses = ['biblically-accurate-squirrel', 'birdfeeder-mech', 'hoa-president', 'roomba-bear', 'boss'];
+    var endlessBosses = [
+      'biblically-accurate-squirrel',
+      'birdfeeder-mech',
+      'squirrelzilla',
+      'hoa-president',
+      'baron-nutcracker',
+      'roomba-bear',
+      'scooter-squad',
+      'boss'
+    ];
     var slot = Math.floor((w - 100) / 10) % endlessBosses.length;
     return endlessBosses[slot];
   }
-  if (w === 70) return 'birdfeeder-mech';
-  if (w === 80) return 'roomba-bear';
-  if (w === 90) return 'hoa-president';
   return 'boss';
 }
 
@@ -3042,12 +3073,19 @@ function getComedyPoolForWave(waveNum) {
   var pool = [];
   if (waveNum >= 12) pool.push('trenchcoat');
   if (waveNum >= 14) pool.push('skater');
+  if (waveNum >= 15) pool.push('airplane-squirrel');
   if (waveNum >= 16) pool.push('balloonist');
   if (waveNum >= 18) pool.push('bard');
+  if (waveNum >= 22) pool.push('hawk-rider');
   if (waveNum >= 24) pool.push('cart-rush');
+  if (waveNum >= 26) pool.push('pogo-squirrel');
   if (waveNum >= 28) pool.push('raccoon-tank');
+  if (waveNum >= 30) pool.push('wizard-squirrel');
   if (waveNum >= 32) pool.push('traitor-goose');
+  if (waveNum >= 34) pool.push('ninja-squirrel');
   if (waveNum >= 36) pool.push('drone');
+  if (waveNum >= 42) pool.push('paratrooper-squirrel');
+  if (waveNum >= 48) pool.push('dj-squirrel');
   return pool;
 }
 
@@ -3234,11 +3272,26 @@ function spawnEnemy(type, opts) {
     burrowed: moveStyle === 'burrow',
     popped: false,
     poppedBalloon: false,
+    poppedMount: false,
+    landed: false,
+    ninjaSurged: false,
+    ninjaSurgeTimer: 0,
+    droppedBomb: false,
+    disguiseBlown: false,
     vaultTimer: 0,
     vaultCd: 0,
     bardTimer: spec.bardAuraCd ? 1.2 : 0,
     bardPulseFx: 0,
     bardBuffTimer: 0,
+    wizardShieldCd: spec.shieldAuraCd ? 1.4 : 0,
+    wizardShieldTimer: 0,
+    wizardShieldPulseFx: 0,
+    djTimer: spec.djAuraCd ? 1.4 : 0,
+    djPulseFx: 0,
+    djBuffTimer: 0,
+    stepShakeCd: spec.stepShakeInterval ? 0.8 : 0,
+    contrailTimer: 0,
+    hopYellCd: 0.4,
     burstLeft: 0,
     burstTimer: 0,
     burrowDustTimer: 0,
@@ -3315,6 +3368,11 @@ function awardEnemyKill(enemy, source) {
   state.gold = Math.min(CONFIG.ranking.maxStatClamp, state.gold + earned);
   addFloatText(enemy.x, enemy.y - enemy.radius * 2 - 6, '+' + formatGold(earned), '#f5c94c', true);
   spawnParticles(enemy.x, enemy.y - enemy.radius, spec.color, bossFlag ? 22 : 10, 'splinter');
+  if (enemy.type === 'traitor-goose' && !enemy.disguiseBlown) {
+    enemy.disguiseBlown = true;
+    addFloatText(enemy.x, enemy.y - enemy.radius * 2 - 18, 'DISGUISE BLOWN!', '#fde047', false);
+    spawnParticles(enemy.x, enemy.y - enemy.radius, '#f8fafc', 7, 'spark', 0.85);
+  }
   if (spec.confettiKill) {
     ['#fde047', '#f472b6', '#38bdf8', '#4ade80', '#cbd5e1'].forEach(function (cc) {
       spawnParticles(enemy.x, enemy.y - enemy.radius, cc, 4, 'firework', 1.0);
@@ -3347,7 +3405,7 @@ function awardEnemyKill(enemy, source) {
       }
       addFloatText(
         enemy.x,
-        enemy.y - enemy.radius * 2 - 22,
+        enemy.y - enemy.radius * 2 - (spec.splitInto ? 34 : 22),
         (bEntry && bEntry.pop) || 'DEFEATED!',
         (bEntry && bEntry.popColor) || '#fde047',
         false
@@ -3580,6 +3638,8 @@ function damageEnemy(enemy, rawDmg, color, style, source, opts) {
   }
   if (o.stripBardBuff) {
     if ((enemy.bardBuffTimer || 0) > 0) enemy.bardBuffTimer = 0;
+    if ((enemy.djBuffTimer || 0) > 0) enemy.djBuffTimer = 0;
+    if ((enemy.wizardShieldTimer || 0) > 0) enemy.wizardShieldTimer = 0;
     if (o.stripShieldBuff && (enemy.armor || 0) > 0) {
       enemy.acidStacks = Math.max(enemy.acidStacks || 0, 1);
       enemy.acidShred = Math.max(enemy.acidShred || 0, 0.18);
@@ -3793,11 +3853,21 @@ function damageEnemy(enemy, rawDmg, color, style, source, opts) {
   var truffleShred = (enemy.truffleCrackTimer || 0) > 0 ? (enemy.truffleCrackAmt || 0) : 0;
   var sourdoughShred = (enemy.sourdoughCrackTimer || 0) > 0 ? (enemy.sourdoughCrackAmt || 0) : 0;
   var brittleShred = ((enemy.chillTimer || 0) > 0 && cbBrittleEff) ? (cbBrittleEff.armorCrack || 0.15) : 0;
-  var baseShreddedArmor = Math.max(0, (enemy.armor || 0) - totalAcidShred - truffleShred - sourdoughShred - brittleShred);
+  var wizardBonus = (enemy.wizardShieldTimer || 0) > 0 ? 0.15 : 0;
+  var cappedBaseArmor = Math.min(0.65, (enemy.armor || 0) + wizardBonus);
+  var baseShreddedArmor = Math.max(0, cappedBaseArmor - totalAcidShred - truffleShred - sourdoughShred - brittleShred);
   var effArmor = Math.max(0, baseShreddedArmor * (1 - effArmorPierce));
   var dmg = Math.min(CONFIG.ranking.maxStatClamp, Math.max(1, cleanNum(effectiveRaw * (1 - effArmor))));
   var prevHp = enemy.hp;
   enemy.hp -= dmg;
+  // Goose-Suit Squirrel: pop "DISGUISE BLOWN!" when hit hard
+  if (enemy.type === 'traitor-goose' && !enemy.disguiseBlown && (source === 'main' || dmg >= enemy.maxHp * 0.25 || enemy.hp <= enemy.maxHp * 0.5)) {
+    enemy.disguiseBlown = true;
+    spawnParticles(enemy.x, enemy.y - enemy.radius, '#f8fafc', 7, 'spark', 0.85);
+    if (floatTexts.length < 22) {
+      addFloatText(enemy.x, enemy.y - enemy.radius * 2 - 18, 'DISGUISE BLOWN!', '#fde047', false);
+    }
+  }
   // Butter Knife T3B (Sunday Roast Carving): execute non-bosses below 18% HP
   if (o.bkCarvingExecute && !bossFlag && enemy.hp > 0 && enemy.hp <= enemy.maxHp * 0.18) {
     enemy.hp = 0;
@@ -3845,6 +3915,10 @@ function damageEnemy(enemy, rawDmg, color, style, source, opts) {
   if (o.bsPretzelGround && enemy.flying) {
     if (enemy.type === 'balloonist' && !enemy.poppedBalloon) {
       enemy.poppedBalloon = true;
+    } else if (enemy.type === 'hawk-rider' && !enemy.poppedMount) {
+      enemy.poppedMount = true;
+    } else if (enemy.type === 'paratrooper-squirrel' && !enemy.landed) {
+      enemy.landed = true;
     }
     enemy.flying = false;
     enemy.y = CONFIG.world.groundY;
@@ -3858,6 +3932,10 @@ function damageEnemy(enemy, rawDmg, color, style, source, opts) {
   if (o.blHeavyGround && enemy.flying) {
     if (enemy.type === 'balloonist' && !enemy.poppedBalloon) {
       enemy.poppedBalloon = true;
+    } else if (enemy.type === 'hawk-rider' && !enemy.poppedMount) {
+      enemy.poppedMount = true;
+    } else if (enemy.type === 'paratrooper-squirrel' && !enemy.landed) {
+      enemy.landed = true;
     }
     enemy.flying = false;
     enemy.y = CONFIG.world.groundY;
@@ -4121,10 +4199,32 @@ function damageEnemy(enemy, rawDmg, color, style, source, opts) {
     spawnParticles(enemy.x, enemy.y - 46, '#fde047', 4, 'spark', 0.8);
     spawnParticles(enemy.x + 4, enemy.y - 44, '#38bdf8', 4, 'spark', 0.8);
   }
+  // Hawk-Rider Squirrel: at <= 50% HP, hawk gets spooked and flies off with SQUAWK!, dropping squirrel on foot
+  if (enemy.type === 'hawk-rider' && enemy.hp > 0 && !enemy.poppedMount && enemy.hp <= enemy.maxHp * 0.5) {
+    enemy.poppedMount = true;
+    enemy.flying = false;
+    enemy.y = CONFIG.world.groundY;
+    enemy.stunTimer = Math.max(enemy.stunTimer || 0, 0.7);
+    addFloatText(enemy.x, enemy.y - 34, 'SQUAWK!', '#fbbf24', false);
+    spawnParticles(enemy.x, enemy.y - 34, '#8f5633', 7, 'spark', 0.9);
+    spawnParticles(enemy.x + 4, enemy.y - 38, '#ebd1a7', 5, 'dust', 0.85);
+  }
+  // Shadow-Tail Ninja: brief smoke-puff blink & high-speed surge on first hit
+  if (enemy.type === 'ninja-squirrel' && enemy.hp > 0 && !enemy.ninjaSurged) {
+    enemy.ninjaSurged = true;
+    enemy.ninjaSurgeTimer = 1.1;
+    var ninjaStopX = CONFIG.world.wallFrontX + enemy.radius * 0.75;
+    enemy.x = Math.max(ninjaStopX, enemy.x - 14);
+    spawnParticles(enemy.x + 12, enemy.y - enemy.radius, '#cbd5e1', 8, 'smoke', 0.85);
+    if (floatTexts.length < 22) {
+      addFloatText(enemy.x, enemy.y - enemy.radius * 2 - 14, 'POOF!', '#e2e8f0', false);
+    }
+  }
 
   if (o.knockback && o.knockback > 0 && !bossFlag) {
     var heavyKbMult = heavyFlag ? 0.45 : 1;
-    var appliedKb = o.knockback * (1 - (enemy.slowResist || 0)) * heavyKbMult;
+    var djKbMult = (enemy.djBuffTimer || 0) > 0 ? 0.50 : 1;
+    var appliedKb = o.knockback * (1 - (enemy.slowResist || 0)) * heavyKbMult * djKbMult;
     if (appliedKb > 0) {
       enemy.x = Math.min(getActiveLaneWidth() + 10, enemy.x + appliedKb);
     }
@@ -6827,14 +6927,14 @@ function completeWave() {
 var _frozenEnemyXs = [];
 var _frozenEnemyIds = [];
 
-function fireEnemyRangedShot(mob, mobSpec, shotDmg) {
-  var pStyle = mob.projStyle || 'acorn';
+function fireEnemyRangedShot(mob, mobSpec, shotDmg, styleOverride) {
+  var pStyle = styleOverride || mob.projStyle || 'acorn';
   var startX = mob.x - 10;
   var startY = mob.y - mob.radius * 1.2;
   var targetX = CONFIG.world.wallFrontX + 2;
-  var targetY = CONFIG.world.groundY - (pStyle === 'seed' ? 20 + Math.random() * 14 : 26);
-  var gProj = pStyle === 'seed' ? 110 : (pStyle === 'fine' ? 140 : 240);
-  var ftProj = pStyle === 'seed' ? 0.52 : (pStyle === 'bread' ? 0.65 : 0.78);
+  var targetY = CONFIG.world.groundY - (pStyle === 'seed' ? 20 + Math.random() * 14 : (pStyle === 'ember' ? 22 : 26));
+  var gProj = pStyle === 'seed' ? 110 : (pStyle === 'ember' ? 75 : (pStyle === 'fine' ? 140 : (pStyle === 'hex-acorn' ? 150 : 240)));
+  var ftProj = pStyle === 'seed' ? 0.52 : (pStyle === 'ember' ? 0.48 : (pStyle === 'bread' ? 0.65 : (pStyle === 'hex-acorn' ? 0.68 : 0.78)));
   if (enemyProjectiles.length >= 60) enemyProjectiles.shift();
   enemyProjectiles.push({
     x: startX,
@@ -6848,7 +6948,12 @@ function fireEnemyRangedShot(mob, mobSpec, shotDmg) {
     style: pStyle,
     silenceDur: mobSpec.silenceDur || 0
   });
-  spawnParticles(startX, startY, pStyle === 'divine-acorn' ? '#fde047' : (pStyle === 'fine' ? '#f87171' : '#d2a679'), 4, pStyle === 'divine-acorn' ? 'spark' : 'dust', 0.55);
+  var pCol = pStyle === 'divine-acorn' ? '#fde047' : (pStyle === 'ember' ? '#f97316' : (pStyle === 'hex-acorn' ? '#c084fc' : (pStyle === 'fine' ? '#f87171' : '#d2a679')));
+  var pKind = (pStyle === 'divine-acorn' || pStyle === 'ember' || pStyle === 'hex-acorn') ? 'spark' : 'dust';
+  spawnParticles(startX, startY, pCol, pStyle === 'ember' ? 7 : 4, pKind, 0.65);
+  if (mob.type === 'squirrelzilla' && pStyle === 'ember' && floatTexts.length < 22) {
+    addFloatText(mob.x - 10, mob.y - mob.radius * 2 - 14, 'SKREEEONK!', '#86efac', false);
+  }
   sfxShoot(pStyle === 'seed' || pStyle === 'bread' ? 'arrow' : 'boulder');
 }
 
@@ -7648,7 +7753,7 @@ function stepSim(dt) {
     if (en.droolCoated > 0) en.droolCoated = Math.max(0, en.droolCoated - dt);
     var wasInTar = Boolean(en.inTar);
     en.inTar = false;
-    // Roomba-Riding Bear Cub vacuums/deletes any ground tar puddle it rolls across!
+    // Roomba-Riding Overlord Squirrel vacuums/deletes any ground tar puddle it rolls across!
     if (enSpec.slurpsTar && state.tarZones.length > 0) {
       for (var rzi = state.tarZones.length - 1; rzi >= 0; rzi--) {
         var rZone = state.tarZones[rzi];
@@ -7660,7 +7765,8 @@ function stepSim(dt) {
         }
       }
     }
-    var airborneHop = !chunkyEff && ((en.moveStyle === 'hop' && (en.hopY || 0) > 2) || (en.moveStyle === 'skate' && (en.vaultTimer || 0) > 0));
+    var pogoAirborne = en.type === 'pogo-squirrel' && (en.hopY || 0) > 2 && !(en.droolCoated > 0);
+    var airborneHop = pogoAirborne || (!chunkyEff && ((en.moveStyle === 'hop' && (en.hopY || 0) > 2) || (en.moveStyle === 'skate' && (en.vaultTimer || 0) > 0)));
     if (state.tarZones.length > 0 && !en.flying && !en.burrowed && !airborneHop) {
       var maxDps = 0;
       var maxSlow = 0;
@@ -9809,7 +9915,7 @@ function stepSim(dt) {
             spawnParticles(finedSlot.x, finedSlot.y - 12, '#f85149', 7, 'spark', 0.8);
           }
         }
-        if (applyWallHit(eProj.damage, { heavy: eProj.style !== 'seed' && eProj.style !== 'bread', isAcorn: eProj.style === 'acorn' || eProj.style === 'divine-acorn', impactY: hitY })) {
+        if (applyWallHit(eProj.damage, { heavy: eProj.style !== 'seed' && eProj.style !== 'bread', isAcorn: eProj.style === 'acorn' || eProj.style === 'divine-acorn' || eProj.style === 'hex-acorn', impactY: hitY })) {
           wallBreached = true;
           break;
         }
@@ -9945,6 +10051,24 @@ function stepSim(dt) {
     if (mob.bardPulseFx > 0) {
       mob.bardPulseFx = Math.max(0, mob.bardPulseFx - dt);
     }
+    if (mob.wizardShieldTimer > 0) {
+      mob.wizardShieldTimer = Math.max(0, mob.wizardShieldTimer - dt);
+    }
+    if (mob.wizardShieldPulseFx > 0) {
+      mob.wizardShieldPulseFx = Math.max(0, mob.wizardShieldPulseFx - dt);
+    }
+    if (mob.djBuffTimer > 0) {
+      mob.djBuffTimer = Math.max(0, mob.djBuffTimer - dt);
+    }
+    if (mob.djPulseFx > 0) {
+      mob.djPulseFx = Math.max(0, mob.djPulseFx - dt);
+    }
+    if (mob.ninjaSurgeTimer > 0) {
+      mob.ninjaSurgeTimer = Math.max(0, mob.ninjaSurgeTimer - dt);
+    }
+    if (mob.hopYellCd > 0) {
+      mob.hopYellCd = Math.max(0, mob.hopYellCd - dt);
+    }
     if (mob.vaultCd > 0) {
       mob.vaultCd = Math.max(0, mob.vaultCd - dt);
     }
@@ -9982,13 +10106,58 @@ function stepSim(dt) {
         spawnParticles(mob.x, mob.y - mob.radius - 6, '#fde047', 6, 'spark', 0.75);
       }
     }
+    // Wiz-Nut the Intern: periodically casts glowing shimmer shield (+15% capped armor) on self & nearby allies
+    if (mobSpec.shieldAuraCd) {
+      mob.wizardShieldCd = (mob.wizardShieldCd || 0) - dt;
+      if (mob.wizardShieldCd <= 0) {
+        mob.wizardShieldCd = mobSpec.shieldAuraCd;
+        mob.wizardShieldPulseFx = 0.7;
+        var sRad = mobSpec.shieldRadius || 96;
+        var sDur = mobSpec.shieldDur || 2.6;
+        var shieldedCount = 0;
+        mob.wizardShieldTimer = Math.max(mob.wizardShieldTimer || 0, sDur);
+        for (var wsi = 0; wsi < state.enemies.length && shieldedCount < 3; wsi++) {
+          var wAlly = state.enemies[wsi];
+          if (wAlly !== mob && Math.abs(wAlly.x - mob.x) <= sRad) {
+            wAlly.wizardShieldTimer = Math.max(wAlly.wizardShieldTimer || 0, sDur);
+            shieldedCount += 1;
+          }
+        }
+        spawnParticles(mob.x, mob.y - mob.radius - 6, '#c084fc', 6, 'spark', 0.75);
+        if (floatTexts.length < 22) {
+          addFloatText(mob.x, mob.y - mob.radius * 2 - 14, 'SHIMMER!', '#d8b4fe', false);
+        }
+      }
+    }
+    // DJ Boombox Squirrel: pulses beat wave every 3.0s ("UNTZ!") granting 1.25x speed + KB resist hype buff
+    if (mobSpec.djAuraCd) {
+      mob.djTimer = (mob.djTimer || 0) - dt;
+      if (mob.djTimer <= 0) {
+        mob.djTimer = mobSpec.djAuraCd;
+        mob.djPulseFx = 0.75;
+        var djRad = mobSpec.djRadius || 110;
+        var djDur = mobSpec.djBuffDur || 2.2;
+        for (var dji = 0; dji < state.enemies.length; dji++) {
+          var djAlly = state.enemies[dji];
+          if (Math.abs(djAlly.x - mob.x) <= djRad) {
+            djAlly.djBuffTimer = Math.max(djAlly.djBuffTimer || 0, djDur);
+          }
+        }
+        spawnParticles(mob.x, mob.y - mob.radius - 6, '#38bdf8', 5, 'spark', 0.75);
+        spawnParticles(mob.x, mob.y - mob.radius - 6, '#f472b6', 5, 'spark', 0.75);
+        if (floatTexts.length < 22) {
+          addFloatText(mob.x, mob.y - mob.radius * 2 - 14, 'UNTZ!', '#f472b6', false);
+        }
+      }
+    }
     var stopX = mob.ranged
       ? (CONFIG.world.wallFrontX + (mob.throwRange || 135))
       : (CONFIG.world.wallFrontX + mob.radius * 0.75);
     var mStyle = mob.moveStyle || (mob.flying ? 'glide' : 'march');
     var totalSlow = Math.min(0.75, (mob.slowFactor || 0) + (mob.chillSlow || 0));
-    var bardMult = (mob.bardBuffTimer || 0) > 0 ? 1.20 : 1.0;
-    var baseSpd = (mob.rootTimer || 0) > 0 ? 0 : (mob.speed * (1 - totalSlow) * bardMult);
+    var auraSpdMult = Math.max((mob.bardBuffTimer || 0) > 0 ? 1.20 : 1.0, (mob.djBuffTimer || 0) > 0 ? 1.25 : 1.0);
+    var burstSpdMult = ((mob.ninjaSurgeTimer || 0) > 0 ? 1.55 : 1.0) * ((mob.type === 'paratrooper-squirrel' && mob.landed) ? 1.35 : 1.0);
+    var baseSpd = (mob.rootTimer || 0) > 0 ? 0 : (mob.speed * (1 - totalSlow) * auraSpdMult * burstSpdMult);
 
     if (mob.x > stopX) {
       var moveMult = 1.0;
@@ -10009,13 +10178,19 @@ function stepSim(dt) {
           mob.y = CONFIG.world.groundY;
           moveMult = 0.85;
         } else {
-          mob.moveTimer = ((mob.moveTimer || 0) + dt) % 0.78;
+          var prevHopTimer = mob.moveTimer || 0;
+          mob.moveTimer = (prevHopTimer + dt) % 0.78;
           if (mob.moveTimer < 0.22) {
             mob.hopY = 0;
             moveMult = 0.14;
           } else {
+            if (prevHopTimer < 0.22 && mobSpec.hopYell && (mob.hopYellCd || 0) <= 0 && floatTexts.length < 22) {
+              mob.hopYellCd = 2.4;
+              addFloatText(mob.x, mob.y - 28, mobSpec.hopYell, '#fde047', false);
+            }
             var uHop = (mob.moveTimer - 0.22) / 0.56;
-            mob.hopY = 4 * uHop * (1 - uHop) * 12;
+            var hopPeak = mobSpec.hopPeak || 12;
+            mob.hopY = 4 * uHop * (1 - uHop) * hopPeak;
             moveMult = 1.48;
           }
           mob.y = CONFIG.world.groundY - mob.hopY;
@@ -10025,7 +10200,8 @@ function stepSim(dt) {
         if (mob.moveTimer < 0.75) {
           moveMult = 1.65;
           if (Math.random() < dt * 8) {
-            spawnParticles(mob.x + 2, mob.y - mob.radius - 4, mob.type === 'cart-rush' ? '#cbd5e1' : '#f97316', 1, 'spark', 0.45);
+            var dashCol = mob.type === 'cart-rush' ? '#cbd5e1' : (mob.type === 'ninja-squirrel' ? '#94a3b8' : '#f97316');
+            spawnParticles(mob.x + 2, mob.y - mob.radius - 4, dashCol, 1, mob.type === 'ninja-squirrel' ? 'smoke' : 'spark', 0.45);
           }
         } else {
           moveMult = 0.22;
@@ -10040,8 +10216,48 @@ function stepSim(dt) {
           spawnParticles(mob.x, CONFIG.world.groundY - 2, '#9a7f67', 2, 'dust', 0.45);
         }
       }
+      // SQUIRRELZILLA heavy stomp screen-shake
+      if (mobSpec.stepShakeInterval) {
+        mob.stepShakeCd = (mob.stepShakeCd || 0) - dt;
+        if (mob.stepShakeCd <= 0) {
+          mob.stepShakeCd = mobSpec.stepShakeInterval;
+          addShake(1.6);
+          spawnParticles(mob.x, CONFIG.world.groundY - 2, '#9a7f67', 4, 'dust', 0.65);
+        }
+      }
       var spd = baseSpd * moveMult;
       mob.x = Math.max(stopX, mob.x - spd * dt);
+      // Biplane Squirrel: drops a spinning acorn bomb mid-lane with NYOOM!
+      if (mob.type === 'airplane-squirrel' && !mob.droppedBomb && mob.x <= CONFIG.world.wallFrontX + 185) {
+        mob.droppedBomb = true;
+        fireEnemyRangedShot(mob, mobSpec, Math.max(1, cleanNum(mob.damage * 0.65)), 'acorn');
+        spawnParticles(mob.x + 8, mob.y - 6, '#e2e8f0', 5, 'smoke', 0.55);
+        if (floatTexts.length < 22) {
+          addFloatText(mob.x, mob.y - 26, 'NYOOM!', '#fca5a5', false);
+        }
+      }
+      // Paratrooper Squirrel: cuts chute near mid-lane (wallFrontX + 135) and sprints on foot
+      if (mob.type === 'paratrooper-squirrel' && !mob.landed) {
+        var landTargetX = CONFIG.world.wallFrontX + (mobSpec.landX || 135);
+        if (mob.x <= landTargetX) {
+          mob.landed = true;
+          mob.flying = false;
+          mob.y = CONFIG.world.groundY;
+          spawnParticles(mob.x, CONFIG.world.groundY - 18, '#f8fafc', 7, 'smoke', 0.75);
+          spawnParticles(mob.x, CONFIG.world.groundY - 2, '#9a7f67', 5, 'dust', 0.65);
+          if (floatTexts.length < 22) {
+            addFloatText(mob.x, CONFIG.world.groundY - 30, 'DROP!', '#fde047', false);
+          }
+        }
+      }
+      // Baron Von Nutcracker: white pixel contrails across the skyline
+      if (mob.type === 'baron-nutcracker' && mob.flying) {
+        mob.contrailTimer = (mob.contrailTimer || 0) - dt;
+        if (mob.contrailTimer <= 0) {
+          mob.contrailTimer = 0.18;
+          spawnParticles(mob.x + 18, mob.y - 12, '#f8fafc', 1, 'smoke', 0.55);
+        }
+      }
       // Seal Sentry T2 (Brain Freeze): frozen squirrels act as icy obstacles briefly slowing passersby
       if (!mob.flying && !mob.burrowed && hasFlashFreeze && _frozenEnemyXs.length > 0) {
         for (var fbi2 = 0; fbi2 < _frozenEnemyXs.length; fbi2++) {
@@ -10099,12 +10315,17 @@ function stepSim(dt) {
       if (mob.x <= stopX) mob.bobPhase += dt * 3.0;
       var diveT = clamp((mob.x - stopX) / 56, 0, 1, 1);
       var targetHover = typeof mob.hoverHeight === 'number' ? mob.hoverHeight : 19;
-      if (mStyle === 'swoop') {
+      if (mStyle === 'paratroop' && !mob.landed) {
+        var paraLandX = CONFIG.world.wallFrontX + (mobSpec.landX || 135);
+        var paraSpan = Math.max(60, getActiveLaneWidth() - paraLandX);
+        var paraFrac = clamp((mob.x - paraLandX) / paraSpan, 0, 1, 0);
+        mob.y = CONFIG.world.groundY - Math.max(4, targetHover * paraFrac);
+      } else if (mStyle === 'swoop') {
         // Wide sine-wave swoop between 10 and 34 world px above ground
         var swoopWave = 22 + Math.sin(mob.bobPhase * 1.15) * 12;
         var hoverSwoop = 8 + (swoopWave - 8) * diveT;
         mob.y = CONFIG.world.groundY - hoverSwoop;
-      } else if (mob.type === 'balloonist' || mob.type === 'biblically-accurate-squirrel') {
+      } else if (mob.type === 'balloonist' || mob.type === 'biblically-accurate-squirrel' || mob.type === 'baron-nutcracker') {
         mob.y = CONFIG.world.groundY - targetHover + Math.sin(mob.bobPhase * 1.3) * 2.6;
       } else {
         var hoverH = 7 + (targetHover - 7) * diveT;
@@ -10159,6 +10380,9 @@ function stepSim(dt) {
 
         if (mob.ranged) {
           fireEnemyRangedShot(mob, mobSpec, rawWallDmg);
+          if (mob.type === 'baron-nutcracker' && floatTexts.length < 20 && Math.random() < 0.6) {
+            addFloatText(mob.x, mob.y - mob.radius * 2 - 12, 'TALLY-HO!', '#fca5a5', false);
+          }
           if (mobSpec.burstCount && mobSpec.burstCount > 1) {
             mob.burstLeft = mobSpec.burstCount - 1;
             mob.burstTimer = 0.16;

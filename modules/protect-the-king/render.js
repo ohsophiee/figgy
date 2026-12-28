@@ -3953,38 +3953,38 @@ var ENEMY_SPRITES = {
     '..oooo....oooo....'
   ],
   'raccoon-tank': [
-    '......oo....oo......',
-    '.....oCCooooCCo.....',
-    '....oCsisCCsisCo....',
-    '....oCtttCCtttCo....',
-    '.ooo.oCCCCCCCCo.....',
-    'ossssobbbbbbbbooo...',
-    'ossssobnnwnnnbbbo...',
-    '.oooobnwwwnnnnbo....',
-    '....obnnwnnnnnbo....',
-    '....obnnnnnwwnbo....',
-    '....obbbbbbwwbbo....',
-    '...oossssssssssoo...',
-    '..oswswswswswswswo..',
-    '..osssssssssssssso..',
-    '...oosswsssswssoo...',
-    '....oooooooooooo....'
+    '........oooo....ooo...',
+    '.......ommmmo..oCCCo..',
+    '......ommmmmmo.oCACCo.',
+    '......ooCeCCoo.oCCCCo.',
+    '.oo....oCiCCo..oCCACo.',
+    'oyyobbbboCCtooCCCCo...',
+    'oyyobbbbobbbbbbnnbbbo.',
+    '.oo.oooobnnwwnnnnnnbo.',
+    '.......obnwwnnnnnnnbo.',
+    '.......obnnnnnwwnnnbo.',
+    '.......obbbbbwwbbbbbo.',
+    '......oossssssssssssoo',
+    '.....oswswswswswswswso',
+    '.....ossssssssssssssso',
+    '......oosswssssswssoo.',
+    '.......ooooooooooooo..'
   ],
   'traitor-goose': [
-    '..ooooo........',
-    '.ossssso.......',
-    'ossssssso......',
-    'ooyossiiio.....',
-    'ooyosssssso....',
-    '..o.osssso.....',
-    '....osssso.....',
-    '....ossssoo....',
-    '....oCCCCCCCoo.',
-    '...oCCAAAAACCCo',
-    '...oCCCCCCCCCCo',
-    '....oCCCCCCCCo.',
-    '.....ooyoooyo..',
-    '.....ooo..ooo..'
+    '....ooooo.........',
+    '...ossssso........',
+    '..osieswsso.......',
+    'ooyyoswsso....ooo.',
+    'oyyyosssso...oCCCo',
+    '.ooo.osssso.oCACCo',
+    '.....ossssooCACCCo',
+    '....osssiiioCACCCo',
+    '...oCCiiiiioCCCCo.',
+    '...oCCimmmioCCCo..',
+    '....oCCiiioCCCo...',
+    '.....oCCCCCCCo....',
+    '.....ooyoooyo.....',
+    '.....ooo..ooo.....'
   ],
   drone: [
     'oooo..oooo..oooo',
@@ -4001,6 +4001,154 @@ var ENEMY_SPRITES = {
     '....oobnnboo....',
     '.....obbbbo.....',
     '......oooo......'
+  ],
+  'airplane-squirrel': [
+    '.......oo...........',
+    '......oAAo....ooo...',
+    '.....oCCCCo..oCCCo..',
+    '....ooohhooo.oCACo..',
+    '..oo..ohkto...oCCo..',
+    '.omoooCCttCCoooCCo..',
+    'ommoCCCCCCCCCCCCCo..',
+    'ommoCCCCCCCCCCCCCAo.',
+    '.omooAAAAnnnAAAAAo..',
+    '..oo..oAnnnnoo......',
+    '.....oCCCCCCo.......',
+    '......osoooso.......',
+    '......ooooooo.......'
+  ],
+  'hawk-rider': [
+    '.......oo....oo.......',
+    '......ohho..ohho......',
+    '.....ohehhoohzho......',
+    '.....ohhthorrrro......',
+    '....ooohhhoorrro..ooo.',
+    '...oCCCCCCCoooo..oCCCo',
+    '.ooCeCCCCCCCCCoooCACCo',
+    'oyyoCiCCCCCCCCCCCACCCo',
+    '.oooCCCttttCCCCCCCCCo.',
+    '...oCCCCttttCCCCCCCoo.',
+    '....oCCCCttttCCCCAAo..',
+    '.....ooCCCCCCCAAAoo...',
+    '.......oooCCCCooo.....',
+    '........ogooogo.......',
+    '.......oggo.oggo......',
+    '.......ooo...ooo......'
+  ],
+  'hawk-rider-ground': [
+    '..oo....oooo..',
+    '.ohho..ohhhho.',
+    'ohehhoohhzhhro',
+    'ohihhohhzrrro.',
+    'ohhhthhhorrro.',
+    '.ohhthhohhhho.',
+    '..ohthhhhoro..',
+    '..ohthhhhho...',
+    '...ohhhhhho...',
+    '...ozzoozzo...',
+    '...ooo..ooo...'
+  ],
+  'pogo-squirrel': [
+    '..oo....oooo...',
+    '.oCCo..oCCCCo..',
+    'oCeCCooCCACCo..',
+    'oCiCCoCCACCCC..',
+    'oCCCtCCoCACCCo.',
+    '.oCCtCCoCCCCo..',
+    '..oCtCCCCoCo...',
+    '.ommmCCCCCo....',
+    '..ooAAooAAo....',
+    '....ommmmo.....',
+    '.....oyyo......',
+    '.....ommo......',
+    '.....oyyo......',
+    '.....ommo......',
+    '.....osso......',
+    '.....osso......',
+    '.....oooo......'
+  ],
+  'wizard-squirrel': [
+    '.....oo.........',
+    '....oddo........',
+    '...odyddo.......',
+    '..oddddddo......',
+    '.oddydddddo.....',
+    'oddddddddddo.oo.',
+    '.oooooooooo.oCCo',
+    '.ouo.oCeCCooCACo',
+    'oupouoCiCCoCACCo',
+    '.ouo.oCCtCCoCCCo',
+    '.obo..oCtCCCCCo.',
+    '.obo..oCCCCCCo..',
+    '.obo..oCCCCCCo..',
+    '.obo...oCCCCo...',
+    '.obo...oAooAo...',
+    '.ooo...oo..oo...'
+  ],
+  'ninja-squirrel': [
+    '..oo....oooo...',
+    '.oCCo..oCCCCo..',
+    'oCrrCooCCACCo..',
+    'oCiCCrrrCACCCo.',
+    'omCCtCCoCACCCo.',
+    'ommCtCCoCCCCo..',
+    '.moCtCCCCoCo...',
+    '..oCtCCCCCo....',
+    '...oCCCCCCo....',
+    '...oAAooAAo....',
+    '...oAAooAAo....',
+    '...ooo..ooo....'
+  ],
+  'paratrooper-squirrel': [
+    '....oooooooo....',
+    '..oorriiiirroo..',
+    '.orrrriiiirrrro.',
+    'orrrriiiiiirrrro',
+    'orrrriiiiiirrrro',
+    '.oooooooooooooo.',
+    '..o...o..o...o..',
+    '...o..o..o..o...',
+    '....o.oooo.o....',
+    '....oovvvvoo....',
+    '...oCvvAAvvCo...',
+    '..oCeCCooCACCo..',
+    '..oCiCCoCCACCCo.',
+    '..oCCCtCCoCCCCo.',
+    '...oCCtCCoCCCo..',
+    '....oCtCCCCCo...',
+    '....oCCCCCCo....',
+    '.....oAooAo.....',
+    '.....oAooAo.....',
+    '.....oo..oo.....'
+  ],
+  'paratrooper-ground': [
+    '..oooo..oooo..',
+    '.ovvvvooCCCCo.',
+    'oCeCCooCCACCo.',
+    'oCiCCoCCACCCC.',
+    'oCCCtCCoCACCCo',
+    '.oCCtCCoCCCCo.',
+    '..oCtCCCCoCo..',
+    '..oCtCCCCCo...',
+    '...oCCCCCCo...',
+    '...oAAooAAo...',
+    '...ooo..ooo...'
+  ],
+  'dj-squirrel': [
+    '.........oo....ooo.',
+    '........oCCo..oCCCo',
+    '.oooooooCskCooCACCo',
+    'osmmmmmsCskCoCACCCo',
+    'oskksppsCCtCCoCCCCo',
+    'oskksposCCtCCoCCCo.',
+    'osmmmmmsCtCCCCoCo..',
+    'ossswsssCtCCCCCo...',
+    'osssssssCCCCCCCo...',
+    '.oooooooCCCCCCo....',
+    '........oCCCCCo....',
+    '........oAAooAAo...',
+    '........oAAooAAo...',
+    '........ooo..ooo...'
   ],
   'birdfeeder-mech': [
     '........oooooooooo........',
@@ -4028,47 +4176,102 @@ var ENEMY_SPRITES = {
     '...oosssssso..ossssssoo...',
     '...ooooooooo..ooooooooo...'
   ],
+  squirrelzilla: [
+    '.........oo....oo....oooo.........',
+    '........oCCo..oCCo..ovkkvo........',
+    '.......oCCCCooCCCCo.ovkkvo........',
+    '......oCCyCCCCCCCCCooCCCCo...ooo..',
+    '.....oCCyeCCCCCCCCCkovkkvo..oCCCo.',
+    '....oCCCiiCCCCCCCCkvovkkvo.oCACCCo',
+    '....oCCCCCCCCCCCCCkvovkkvooCACCCCo',
+    '.....oCCttttCCCCCCkooCCCCoCACCCCCo',
+    '....ooCCtttttCCCCCCCovkkvoCCCCCCCo',
+    '..ovvooCCttttCCCCCCCovkkvoCCCCCCCo',
+    '.ovvvvoACCttttCCCCCCoCCCCoCCCCCACo',
+    '.ovvvvoACCttttCCCCCCovkkvoCCCCACCo',
+    '..ovbo.oCCttttCCCCCCovkkvoCCCCACo.',
+    '...obo.oCCtttttCCCCCooCCCoCCCACo..',
+    '...obo.oACCtttttCCCCCovkvoCCACo...',
+    '...oo..oACCtttttCCCCCovkvoCACo....',
+    '.......oACCCtttttCCCCCoooCACo.....',
+    '.......oACCCttttttCCCCCCCCCo......',
+    '.......oACCCttttttCCCCCCCCo.......',
+    '........oACCttttttCCCCCCCoo.......',
+    '........oAACCttttCCCCCCCoo........',
+    '.........oAACCCCCCCCCCCoo.........',
+    '.........oCCCCCCCCCCCCCo..........',
+    '..........oCCCCCCCCCCCo...........',
+    '..........oCCCCoooCCCCo...........',
+    '..........oAAAAo.oAAAAo...........',
+    '.........oAAAAAo.oAAAAAo..........',
+    '.........oAAAAAo.oAAAAAo..........',
+    '........oiiiiAAo.oiiiiAAo.........',
+    '........oooooooo.oooooooo.........'
+  ],
   'hoa-president': [
-    '......oooooooooo......',
-    '.....owwwwwwwwwwo.....',
-    '....owwwttttttwwwo....',
-    '....owttessssettwo....',
-    '....ottttiittitttto...',
-    '.....ottttttttttto....',
-    '......ottttrtttto.....',
-    '..oooo.ooooooooo......',
-    '.onnnnooCCCCCCoo......',
-    '.onrrnooCCirCCoo......',
-    '.onnnnooCCirCCoo......',
-    '.onrrnooCCirCCoo......',
-    '.onnnnooCCCCCCoo......',
-    '..oooo.oCCAAACCoo.....',
-    '.......oCCCCCCCCo.....',
-    '.......oCCgCCgCCo.....',
-    '.......oCCCCCCCCo.....',
-    '.......oAAAAAAAAo.....',
-    '.......ossssosssso....',
-    '.......ossssosssso....',
-    '.......ossssosssso....',
-    '......osssssossssso...',
-    '......osssssossssso...',
-    '......oooooo.oooooo...'
+    '......oo....oo....ooo...',
+    '.....oCCooooCCo..oCCCo..',
+    '...oovvvvvvvvvvooCACCo..',
+    '..ovvviiiiiiiivvoCACCCo.',
+    '...ooCCeCCCCeCCooCACCCo.',
+    '....oCCiCCCCiCCoCCCCCo..',
+    '....oCCCttttCCCoCCCCo...',
+    '..oooooooCCoooooCCCo....',
+    '.onnnnooCkkCCkkoCCo.....',
+    '.onrrnooCkrrCkkoCo......',
+    '.onnnnooCkrrCkko........',
+    '.onrrnooCkkCCkko........',
+    'ommnnnooCkkkkkko........',
+    'omrrooo.oCCCCCCo........',
+    '.ooo....oCCggCCo........',
+    '........oCCCCCCo........',
+    '........oCCCCCCo........',
+    '........oAAAAAAo........',
+    '........osssosss........',
+    '........osssosss........',
+    '........osssosss........',
+    '.......ossssosssso......',
+    '.......ossssosssso......',
+    '.......ooooo.ooooo......'
+  ],
+  'baron-nutcracker': [
+    '.......oooooooooooooooooo.......',
+    '......oCCCCCCCCCCCCCCCCCCo......',
+    '.......oooonnooooooonnooo.......',
+    '...........on..oohho.on.........',
+    '..........oon.ohehho.noo........',
+    '.....oooooooonoihihionooooooo...',
+    '....oCCCCCCCCCoiiiioCCCCCCCCCo..',
+    '.....ooooonnooohhhhooonnooooo...',
+    '..oo......onooCCCCCCoo.on...ooo.',
+    '.ommooo...onCCCCCCCCCCoon..oCCCo',
+    'ommmoCCooooCCCCCCCCCCCCooooCACCo',
+    'ommmoCCCCCCCCCCggCCCCCCCCCCCACCo',
+    'ommmoCCCCCCCCCCggCCCCCCCCCCCCCo.',
+    '.ommoooCCCCCCCCCCCCCCCCCCCCoo...',
+    '..oo...oooooooCCCCooooooo.......',
+    '.....oCCCCCCCCCCCCCCCCCCo.......',
+    '......oooooooooooooooooo........',
+    '.........o..o......o..o.........',
+    '........osssso....osssso........',
+    '........osggso....osggso........',
+    '........osssso....osssso........',
+    '.........oooo......oooo.........'
   ],
   'roomba-bear': [
-    '......ooo........ooo......',
-    '.....oCCCo......oCCCo.....',
-    '.....oCACooooooooCACo.....',
-    '......oCCCCCCCCCCCCo......',
-    '.....oCCCeCCCCCCeCCCo.....',
-    '.....oCCCiCCCCCCiCCCo.....',
-    '.....oCCCCttttttCCCCo.....',
-    '.....oCCCCttoottCCCCo.....',
-    '......oCCCCttttCCCCo......',
-    '......oCCCCCCCCCCCCo......',
-    '.....oCCCttttttttCCCo.....',
-    '....oCCCttttttttttCCCo....',
-    '....oCCAAttttttttAACCoo...',
-    '.....ooCCCCCCCCCCCCoo.....',
+    '.......oo....oo.....oooo..',
+    '......oCCooooCCo..ooCCCCo.',
+    '.....oCCCCCCCCCCooCCAAACCo',
+    '.....oCCssssssCCoCACCCCCCo',
+    '....oCCskksskkCCoCACCCCCCo',
+    '....oCCssssssCCCoCACCCCCo.',
+    '.....oCCCttttCCCoCCCCCCo..',
+    '.....oCCCttttCCCoCCCCCo...',
+    '....oCCCttttttCCoCCCCo....',
+    '...oCCCttttttttCCoCCo.....',
+    '...oCCAAttttttAACCoo......',
+    '....oCCCCCCCCCCCCoo.......',
+    '.....ooCCCCCCCCoo.........',
     '...oooossssssssssssoooo...',
     '..osssskkkkkkkkkkkksssso..',
     '.ossskksssssssssssskkssso.',
@@ -4077,6 +4280,31 @@ var ENEMY_SPRITES = {
     '.ossswwwwwwwwwwwwwwwwssso.',
     '..oossssssssssssssssssoo..',
     '....oooooooooooooooooo....'
+  ],
+  'scooter-squad': [
+    '...........oooo.................',
+    '..........oiiiio................',
+    '.........oihhhhio.........oo....',
+    '........ohhkhhkhho.......oRo....',
+    '........ohhhtthhho........o.....',
+    '........ooohhhhooo..oo....o.....',
+    '....oooo..ohhhho...ohho...o.....',
+    '...obnnbo.orrrro..ohehho.ohho...',
+    '..obnnnnboorrrro..ohhthoohehho..',
+    '..obbbbbboorrrro.oohhhhoohhtho..',
+    '...oooommorrrrooohhhhhhohhhho...',
+    '......ommoCCCCCCCCCCCCCCCCCo....',
+    '.....ommoCCCCCCCCCCCCCCCCCCCo...',
+    '....oCCCoCCCCggggggggggCCCCCo...',
+    '...oCCCCoCCCCggggggggggCCCCCo...',
+    '...oCCCCoCCCCCCCCCCCCCCCCCCCo...',
+    '...oAAAAoAAAAAAAAAAAAAAAAAAAo...',
+    '..oossssoooooooooooooooooooosoo.',
+    '.ossgggssso...............ossgso',
+    '.osgggggsso...............osggso',
+    '.ossgggssso...............ossgso',
+    '..oossssoo.................osoo.',
+    '....oooo....................oo..'
   ],
   'biblically-accurate-squirrel': [
     '........oooooooooo........',
@@ -4117,9 +4345,10 @@ function getEnemyPalette(type, mob, silhouette) {
     return {
       o: '#0c101d', C: '#182138', A: '#131b2e', t: '#182138',
       e: '#0c101d', i: '#182138', b: '#151d32', n: '#182138',
-      g: '#1d2742', f: '#182138', r: '#182138', p: '#182138',
-      k: '#182138', y: '#182138', m: '#182138', s: '#131b2e',
-      w: '#182138', v: '#182138'
+      g: '#1d2742', f: '#182138', r: '#182138', R: '#182138',
+      p: '#182138', k: '#182138', y: '#182138', m: '#182138',
+      s: '#131b2e', w: '#182138', v: '#182138', u: '#182138',
+      d: '#151d32', h: '#182138', z: '#131b2e'
     };
   }
   var hit = mob && mob.hitFlash > 0;
@@ -4142,13 +4371,18 @@ function getEnemyPalette(type, mob, silhouette) {
     g: hit ? PAL.white : PAL.goldMid,
     f: hit ? PAL.white : fuseCol,
     r: hit ? PAL.white : '#ef4444',
+    R: hit ? PAL.white : '#f97316',
     p: hit ? PAL.white : '#f472b6',
     k: hit ? PAL.white : '#38bdf8',
     y: hit ? PAL.white : '#fde047',
     m: hit ? PAL.white : '#cbd5e1',
     s: hit ? PAL.white : '#334155',
     w: hit ? PAL.white : '#94a3b8',
-    v: hit ? PAL.white : '#4ade80'
+    v: hit ? PAL.white : '#4ade80',
+    u: hit ? PAL.white : '#a855f7',
+    d: hit ? PAL.white : '#1d4ed8',
+    h: hit ? PAL.white : (frozen ? '#bae6fd' : '#b5673b'),
+    z: hit ? PAL.white : (frozen ? '#7dd3fc' : '#6e3a1e')
   };
 }
 
@@ -4166,6 +4400,64 @@ function drawEnemyExtras(c, type, ex, ey, drawW, drawH, mob, timeNow) {
     pxRect(c, cx - 2, ey - 5 - Math.round(pulseProg * 4), 2, 2, '#fde047');
     pxRect(c, cx + 2, ey - 7 - Math.round(pulseProg * 3), 2, 2, '#f5c94c');
   }
+  // Biplane Squirrel: spinning nose propeller + white speed glint
+  if (type === 'airplane-squirrel') {
+    var propPh = Math.floor(t * 24) % 2;
+    pxRect(c, ex - 1, ey + (propPh === 0 ? 4 : 5), 1, propPh === 0 ? 5 : 3, '#f8fafc');
+    if (propPh === 0) pxRect(c, ex + drawW - 1, ey + 6, 2, 1, '#e2e8f0');
+  }
+  // Hawk-Rider Squirrel: animated flapping hawk wings while mounted
+  if (type === 'hawk-rider' && (!mob || !mob.poppedMount)) {
+    var flapUp = Math.floor(t * 10) % 2 === 0;
+    if (flapUp) {
+      pxRect(c, ex + 8, ey + 2, 5, 2, PAL.ink);
+      pxRect(c, ex + 9, ey + 3, 3, 1, '#8f5633');
+    } else {
+      pxRect(c, ex + 7, ey + 10, 6, 2, PAL.ink);
+      pxRect(c, ex + 8, ey + 11, 4, 1, '#4d2b16');
+    }
+  }
+  // Pogo-Stick Squirrel: animated bouncing spring highlight
+  if (type === 'pogo-squirrel') {
+    var pgPh = Math.floor(t * 12) % 2;
+    pxRect(c, ex + 5, ey + drawH - 6 + pgPh, 2, 1, '#fde047');
+  }
+  // Wiz-Nut the Intern: twinkling arcane crystal & shimmer cast aura
+  if (type === 'wizard-squirrel') {
+    var wzPh = Math.floor(t * 10) % 2;
+    pxRect(c, ex + 1, ey + 7 - wzPh, 1, 1, wzPh === 0 ? '#fde047' : '#e879f9');
+    if (mob && mob.wizardShieldPulseFx > 0) {
+      var wProg = 1 - (mob.wizardShieldPulseFx / 0.7);
+      var wRad = Math.round(6 + wProg * 12);
+      var wcx = ex + Math.floor(drawW * 0.5);
+      var wcy = ey + Math.floor(drawH * 0.5);
+      pxRect(c, wcx - wRad, wcy, 2, 2, '#c084fc');
+      pxRect(c, wcx + wRad - 1, wcy, 2, 2, '#e879f9');
+      pxRect(c, wcx, wcy - wRad, 2, 2, '#fde047');
+    }
+  }
+  // Shadow-Tail Ninja: spinning pixel shuriken glint + crimson headband flutter
+  if (type === 'ninja-squirrel') {
+    var njPh = Math.floor(t * 18) % 2;
+    pxRect(c, ex - 1, ey + 4 + njPh, 2, 1, njPh === 0 ? '#f8fafc' : '#cbd5e1');
+    pxRect(c, ex + 10, ey + 2 + njPh, 2, 1, '#ef4444');
+  }
+  // DJ Boombox Squirrel: pulsing neon cyan/pink equalizer soundbars + beat wave ring
+  if (type === 'dj-squirrel') {
+    var eq1 = 1 + (Math.floor(t * 14) % 3);
+    var eq2 = 1 + (Math.floor(t * 14 + 1) % 3);
+    pxRect(c, ex + 2, ey + 6 - eq1, 2, eq1, '#38bdf8');
+    pxRect(c, ex + 5, ey + 6 - eq2, 2, eq2, '#f472b6');
+    if (mob && mob.djPulseFx > 0) {
+      var djProg = 1 - (mob.djPulseFx / 0.75);
+      var djR = Math.round(7 + djProg * 15);
+      var dcx = ex + Math.floor(drawW * 0.5);
+      var dcy = ey + Math.floor(drawH * 0.5);
+      pxRect(c, dcx - djR, dcy - 1, 2, 2, '#38bdf8');
+      pxRect(c, dcx + djR - 1, dcy - 1, 2, 2, '#f472b6');
+      pxRect(c, dcx - 1, dcy - djR, 2, 2, '#fde047');
+    }
+  }
   // Delivery-Drone Squirrel: spinning quadcopter rotor blades
   if (type === 'drone') {
     var spinPhase = Math.floor(t * 22) % 2;
@@ -4174,10 +4466,37 @@ function drawEnemyExtras(c, type, ex, ey, drawW, drawH, mob, timeNow) {
     pxRect(c, rx1, ey, 4, 1, '#e2e8f0');
     pxRect(c, rx2, ey, 4, 1, '#e2e8f0');
   }
-  // Roomba-Riding Bear Cub: spinning blue LED indicator along Roomba rim
+  // SQUIRRELZILLA: pulsing dorsal spine plasma glow + fiery snout spark
+  if (type === 'squirrelzilla') {
+    var gzPh = Math.floor(t * 8) % 3;
+    var spineCol = gzPh === 0 ? '#7dd3fc' : (gzPh === 1 ? '#4ade80' : '#fde047');
+    pxRect(c, ex + 21, ey + 3, 2, 2, spineCol);
+    pxRect(c, ex + 21, ey + 9, 2, 2, spineCol);
+    pxRect(c, ex + 21, ey + 14, 2, 2, spineCol);
+    if (gzPh === 2) {
+      pxRect(c, ex + 3, ey + 7, 2, 1, '#f97316');
+      pxRect(c, ex + 2, ey + 7, 1, 1, '#fde047');
+    }
+  }
+  // Baron Von Nutcracker: spinning triplane nose propeller + fluttering white silk scarf
+  if (type === 'baron-nutcracker') {
+    var bnPh = Math.floor(t * 26) % 2;
+    pxRect(c, ex, ey + (bnPh === 0 ? 8 : 9), 1, bnPh === 0 ? 7 : 5, '#f8fafc');
+    pxRect(c, ex + 20, ey + 5 + bnPh, 3, 1, '#f8fafc');
+    pxRect(c, ex + 22, ey + 6 - bnPh, 2, 1, '#e2e8f0');
+  }
+  // Roomba-Riding Overlord Squirrel: spinning blue LED indicator along Roomba rim
   if (type === 'roomba-bear') {
     var ledX = ex + 4 + (Math.floor(t * 14) % Math.max(1, drawW - 8));
     pxRect(c, ledX, ey + drawH - 5, 2, 1, '#7dd3fc');
+  }
+  // Nana Edna's Scooter Gang: flashing safety flag atop rear antenna + hubcap glints
+  if (type === 'scooter-squad') {
+    var scPh = Math.floor(t * 10) % 2;
+    pxRect(c, ex + 25, ey + 2, 3, 2, scPh === 0 ? '#ef4444' : '#fde047');
+    pxRect(c, ex + 28, ey + 2 + scPh, 2, 1, scPh === 0 ? '#fde047' : '#ef4444');
+    pxRect(c, ex + 5, ey + drawH - 4, 1, 1, scPh === 0 ? '#ffffff' : '#fde047');
+    pxRect(c, ex + 28, ey + drawH - 4, 1, 1, scPh === 0 ? '#fde047' : '#ffffff');
   }
   // Biblically Accurate Squirrel: spinning concentric golden rings & orbiting googly eyes
   if (type === 'biblically-accurate-squirrel') {
@@ -4256,7 +4575,11 @@ function drawEnemies(c) {
     if (!mob) return;
     var spec = CONFIG.enemies[mob.type] || CONFIG.enemies.footman;
     var isBurrowed = Boolean(mob.burrowed);
-    var fallbackKey = (mob.type === 'balloonist' && mob.poppedBalloon) ? 'footman' : mob.type;
+    var fallbackKey = (mob.type === 'balloonist' && mob.poppedBalloon)
+      ? 'footman'
+      : ((mob.type === 'hawk-rider' && mob.poppedMount)
+        ? 'hawk-rider-ground'
+        : ((mob.type === 'paratrooper-squirrel' && mob.landed) ? 'paratrooper-ground' : mob.type));
     var fallbackRows = isBurrowed ? BURROW_MOUND_SPRITE : (ENEMY_SPRITES[fallbackKey] || ENEMY_SPRITES.footman);
     var stopX = mob.ranged
       ? (CONFIG.world.wallFrontX + (mob.throwRange || 135))
@@ -4298,7 +4621,10 @@ function drawEnemies(c) {
     var bounce = (!chosenImg && !mob.flying && !isHopper && !isBurrowed && moving)
       ? (Math.floor(mob.bobPhase * 2) % 2 === 0 ? 0 : -1)
       : 0;
-    var ex = Math.round(wxToPx(mob.x) - Math.floor(drawW / 2));
+    var paraSwayPx = (mob.type === 'paratrooper-squirrel' && !mob.landed && mob.flying)
+      ? Math.round(Math.sin(mob.bobPhase * 1.8) * 2)
+      : 0;
+    var ex = Math.round(wxToPx(mob.x) - Math.floor(drawW / 2)) + paraSwayPx;
     var groundPx = getEnemyVisualGroundPx(mob);
     var liftPx = (mob.flying || isHopper) ? Math.round((CONFIG.world.groundY - mob.y) * WORLD_TO_PX) : 0;
     var baseY = groundPx - liftPx;
@@ -4335,6 +4661,20 @@ function drawEnemies(c) {
     if (mob.bardBuffTimer > 0 && mob.type !== 'bard') {
       var nBob = Math.floor(anim.time * 8 + mob.id) % 2;
       pxRect(c, ex + drawW - 2, ey - 3 - nBob, 2, 2, '#fde047');
+    }
+
+    // DJ Boombox hype buff neon cyan/pink beat cue on hyped allies
+    if ((mob.djBuffTimer || 0) > 0 && mob.type !== 'dj-squirrel') {
+      var djBob = Math.floor(anim.time * 12 + mob.id) % 2;
+      pxRect(c, ex + 1, ey - 3 - djBob, 2, 2, djBob === 0 ? '#38bdf8' : '#f472b6');
+    }
+
+    // Wiz-Nut shimmer shield glowing purple aura pixels
+    if ((mob.wizardShieldTimer || 0) > 0) {
+      var shPh = Math.floor(anim.time * 10 + mob.id) % 2;
+      pxRect(c, ex - 1, ey + 2 + shPh, 1, 2, '#c084fc');
+      pxRect(c, ex + drawW, ey + Math.max(2, drawH - 5 - shPh), 1, 2, '#e879f9');
+      pxRect(c, ex + Math.floor(drawW * 0.5), ey - 1, 2, 1, shPh === 0 ? '#d8b4fe' : '#fde047');
     }
 
     // Cryo-Brittle sharp cyan fracture glints on chilled enemies
@@ -4458,7 +4798,7 @@ function drawEnemies(c) {
     var isBrute = !isBoss && isHeavyEnemy(mob);
     var bw = isBoss ? 34 : (isBrute ? 20 : Math.max(12, drawW + 2));
     var bh = isBoss ? 5 : (isBrute ? 4 : 3);
-    var bx = Math.round(wxToPx(mob.x) - bw / 2);
+    var bx = Math.round(wxToPx(mob.x) - bw / 2) + paraSwayPx;
     var by = ey - (isBoss ? 7 : 5);
     var pct = Math.max(0, mob.hp / Math.max(1, mob.maxHp));
     pxRect(c, bx, by, bw, bh, PAL.ink);
@@ -5104,7 +5444,7 @@ function drawTowerSlot(c, slotIdx) {
     }
   }
 
-  // HOA President Gerald FINED! violation slip / paused cue on silenced towers
+  // HOA President Nutley FINED! violation slip / paused cue on silenced towers
   if (tower.silenceTimer > 0) {
     var sBob = Math.floor(anim.time * 6 + slotIdx) % 2;
     pxRect(c, sx - 5, sy - 23 - sBob, 10, 7, PAL.ink);
@@ -6709,6 +7049,16 @@ function render() {
       pxRect(pxCtx, ax - 2, ay - 2, 5, 4, '#fef2f2');
       pxRect(pxCtx, ax - 2, ay - 2, 5, 1, '#ef4444');
       pxRect(pxCtx, ax - 1, ay, 3, 1, '#dc2626');
+    } else if (ep.style === 'hex-acorn') {
+      pxRect(pxCtx, ax - 3, ay - 3, 6, 6, PAL.ink);
+      pxRect(pxCtx, ax - 2, ay - 2, 4, 2, '#7e22ce');
+      pxRect(pxCtx, ax - 2, ay, 4, 2, '#c084fc');
+      pxRect(pxCtx, ax - 1, ay - 1, 2, 2, af % 2 === 0 ? '#fde047' : '#e879f9');
+    } else if (ep.style === 'ember') {
+      pxRect(pxCtx, ax - 4, ay - 3, 8, 7, PAL.ink);
+      pxRect(pxCtx, ax - 3, ay - 2, 6, 5, '#f97316');
+      pxRect(pxCtx, ax - 2, ay - 1, 4, 3, '#fde047');
+      pxRect(pxCtx, ax - 1, ay, 2, 1, af % 2 === 0 ? PAL.white : '#ef4444');
     } else if (ep.style === 'divine-acorn') {
       pxRect(pxCtx, ax - 4, ay - 4, 8, 8, PAL.ink);
       pxRect(pxCtx, ax - 3, ay - 3, 6, 6, '#f5c94c');
@@ -7860,7 +8210,7 @@ function drawBossIntro(ctx, cw, ch) {
   // Render left-facing boss PNG (fallback to procedural ENEMY_SPRITES[bType] + animated extras)
   var bossEntry = getLoadedSpriteEntry('enemyIdle', bType);
   var bossRows = ENEMY_SPRITES[bType] || ENEMY_SPRITES.boss;
-  var padExtra = bType === 'biblically-accurate-squirrel' ? 10 : 0;
+  var padExtra = bType === 'biblically-accurate-squirrel' ? 10 : 2;
   var bossSpW = bossEntry ? bossEntry.img.naturalWidth : (bossRows[0].length + padExtra * 2);
   var bossSpH = bossEntry ? bossEntry.img.naturalHeight : (bossRows.length + padExtra * 2);
   var bossScale = Math.max(2, Math.floor(clamp(Math.min((ch * 0.52) / bossSpH, (halfX * 0.72) / bossSpW), 3, 8, 5)));

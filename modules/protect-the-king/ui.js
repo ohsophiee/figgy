@@ -3801,7 +3801,7 @@ function renderShop(force) {
 function makeBestiarySpriteCanvas(enemyKey, seen) {
   var rows = ENEMY_SPRITES[enemyKey] || ENEMY_SPRITES.footman;
   var idleEntry = getLoadedSpriteEntry('enemyIdle', enemyKey);
-  var pad = enemyKey === 'biblically-accurate-squirrel' ? 6 : 1;
+  var pad = enemyKey === 'biblically-accurate-squirrel' ? 6 : 2;
   var srcW = idleEntry ? idleEntry.img.naturalWidth : (rows[0].length + pad * 2);
   var srcH = idleEntry ? idleEntry.img.naturalHeight : (rows.length + pad * 2);
   var scratch = document.createElement('canvas');

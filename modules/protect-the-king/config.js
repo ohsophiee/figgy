@@ -58,7 +58,7 @@
       { id: 'royal-fashionista', name: 'Royal Fashionista', desc: 'Own a non-starter item in all 4 Wardrobe slots on Wall Lv0.', secret: false, clue: '', progressKey: 'fashionistaLv0', target: 4, iconCode: 'hat' },
       { id: 'hoarders-anxiety', name: "Hoarder's Anxiety", desc: 'Hold 1,000,000+ Gold while still on Wall Lv0.', secret: false, clue: '', progressKey: 'hoarderGoldLv0', target: 1000000, iconCode: 'chest' },
       { id: 'tactical-tea-break', name: 'Tactical Tea Break', desc: 'Spend 60 cumulative seconds paused while watching the Keep.', secret: false, clue: '', progressKey: 'pausedSec', target: 60, iconCode: 'tea' },
-      { id: 'roomba-victim', name: 'Roomba Victim', desc: 'Suffer a wall breach caused by the Roomba-Riding Bear.', secret: false, clue: '', progressKey: 'roombaDeaths', target: 1, iconCode: 'roomba' },
+      { id: 'roomba-victim', name: 'Roomba Victim', desc: 'Suffer a wall breach caused by the Roomba-Riding Overlord Squirrel.', secret: false, clue: '', progressKey: 'roombaDeaths', target: 1, iconCode: 'roomba' },
       { id: 'pine-cone-surprise', name: 'Pine-Cone Surprise', desc: 'Suffer a wall breach caused by a Pine-Cone Sapper.', secret: false, clue: '', progressKey: 'sapperDeaths', target: 1, iconCode: 'bomb' },
       { id: 'sourdough-moon', name: 'Sourdough Moon', desc: 'Poke the crescent moon 5 times until it confesses.', secret: true, clue: 'Poke the glowing crescent overhead until it confesses.', progressKey: 'moonClicks', target: 5, iconCode: 'moon' },
       { id: 'lights-out', name: 'Lights Out', desc: 'Click the front gate torch 3 times fast to blow it out.', secret: true, clue: 'Someone left the front gate nightlight burning...', progressKey: 'torchClicks', target: 1, iconCode: 'torch' },
@@ -908,27 +908,39 @@
       swooper:  { name: 'Acrobat Squirrel',     hp: 86,  speed: 24,  damage: 11, attackCd: 1.35, gold: 4,  armor: 0.05, slowResist: 0.35, radius: 14, color: '#5f8f96', accent: '#35555b', flying: true, moveStyle: 'swoop', unlockWave: 7, crime: 'Showboating & reckless aerial corkscrewing.' },
       sapper:   { name: 'Pine-Cone Sapper',     hp: 55,  speed: 31,  damage: 24, attackCd: 1.00, gold: 3,  armor: 0.0,  slowResist: 0.10, radius: 13, color: '#c94d3b', accent: '#7a2318', moveStyle: 'dash', sapper: true, unlockWave: 8, crime: 'Sparkling pine-cone pyrotechnics near dry timber.' },
       boss:     { name: 'Mega Squirrel',        hp: 580, speed: 8.5, damage: 22, attackCd: 1.85, gold: 18, armor: 0.20, slowResist: 0.50, radius: 26, color: '#9c5230', accent: '#5c2b16', ranged: true, throwRange: 135, projStyle: 'acorn', boss: true, moveStyle: 'march', unlockWave: 5, crime: 'Grand acorn artillery & general monarch intimidation.' },
-      // 8 New Comedy Escalation Enemies (W12+)
-      trenchcoat:    { name: 'Three Squirrels in a Trenchcoat', hp: 98,  speed: 22,  damage: 9,  attackCd: 1.25, gold: 5,  armor: 0.05, slowResist: 0.10, radius: 16, color: '#a89274', accent: '#6e5c45', moveStyle: 'march', splitInto: 'runner', splitCount: 3, unlockWave: 12, crime: 'Impersonating a tall adult to buy R-rated acorns.' },
-      skater:        { name: 'Kickflip Squirrel',               hp: 70,  speed: 44,  damage: 7,  attackCd: 1.05, gold: 4,  armor: 0.0,  slowResist: 0.30, radius: 13, color: '#4ea8de', accent: '#276591', moveStyle: 'skate', unlockWave: 14, crime: 'Tax evasion & reckless skateboarding over toad drool.' },
-      balloonist:    { name: 'Party Balloon Squirrel',          hp: 92,  speed: 19,  damage: 10, attackCd: 1.30, gold: 5,  armor: 0.0,  slowResist: 0.25, radius: 14, color: '#e06c9f', accent: '#8c355c', flying: true, hoverHeight: 38, moveStyle: 'balloon', unlockWave: 16, crime: 'Stole 3 helium balloons from a toddler birthday party.' },
-      bard:          { name: 'Acorn Lute Squirrel',             hp: 84,  speed: 23,  damage: 6,  attackCd: 1.30, gold: 5,  armor: 0.05, slowResist: 0.15, radius: 13, color: '#d49a3a', accent: '#7c5318', moveStyle: 'march', bardAuraCd: 2.5, bardRadius: 92, bardSpeedMult: 1.20, bardBuffDur: 2.0, unlockWave: 18, crime: 'Playing Wonderwall on an acorn lute at 3 AM.' },
-      'cart-rush':   { name: 'Runaway Shopping Cart',           hp: 174, speed: 34,  damage: 16, attackCd: 1.25, gold: 7,  armor: 0.18, slowResist: 0.65, radius: 17, color: '#94a3b8', accent: '#475569', moveStyle: 'dash', confettiKill: true, unlockWave: 24, crime: 'Squeaky-wheel grand theft & aisle-seven drifting.' },
-      'raccoon-tank':{ name: 'Trash-Panda Tank',                hp: 288, speed: 12,  damage: 18, attackCd: 1.65, gold: 11, armor: 0.48, slowResist: 0.45, radius: 19, color: '#7c8594', accent: '#434a54', moveStyle: 'march', spawnYell: 'MY GARBAGE!', unlockWave: 28, crime: 'Operating an unregistered duct-taped cardboard tank.' },
-      'traitor-goose':{ name: 'Canada Goose Defector',          hp: 132, speed: 22,  damage: 14, attackCd: 1.45, gold: 8,  armor: 0.10, slowResist: 0.20, radius: 15, color: '#8d7b68', accent: '#272a34', ranged: true, throwRange: 115, projStyle: 'bread', kingBonusMult: 1.5, moveStyle: 'march', unlockWave: 32, crime: 'High treason, sunglasses indoors, & weaponized sourdough.' },
-      drone:         { name: 'Delivery-Drone Squirrel',         hp: 150, speed: 30,  damage: 15, attackCd: 1.35, gold: 8,  armor: 0.12, slowResist: 0.40, radius: 15, color: '#38bdf8', accent: '#1e5b82', flying: true, hoverHeight: 28, moveStyle: 'glide', unlockWave: 36, crime: 'Same-day air-dropping contraband acorns onto the wall.' },
-      // 4 Rotating Milestone Bosses
-      'birdfeeder-mech': { name: 'The Bird-Feeder Mech', hp: 745, speed: 9.0,  damage: 14, attackCd: 2.10, gold: 25, armor: 0.26, slowResist: 0.60, radius: 26, color: '#b5885a', accent: '#6b4a2b', ranged: true, throwRange: 145, projStyle: 'seed', burstCount: 3, boss: true, moveStyle: 'march', unlockWave: 20, crime: 'Weaponized suet-cake chassis & rapid sunflower-seed barrage.' },
-      'hoa-president':   { name: 'HOA President Gerald', hp: 936, speed: 9.5,  damage: 20, attackCd: 2.40, gold: 34, armor: 0.22, slowResist: 0.60, radius: 25, color: '#5c7ea8', accent: '#2b405c', ranged: true, throwRange: 150, projStyle: 'fine', silenceDur: 2.5, boss: true, moveStyle: 'march', unlockWave: 40, crime: 'Measuring castle grass with a ruler & fining defense towers.' },
-      'roomba-bear':     { name: 'Roomba-Riding Bear Cub', hp: 1152, speed: 12.5, damage: 28, attackCd: 1.65, gold: 45, armor: 0.30, slowResist: 0.70, radius: 26, color: '#8a5a3c', accent: '#4a2d1b', boss: true, slurpsTar: true, moveStyle: 'roomba', unlockWave: 60, crime: 'Vacuums up caustic drool puddles while vibing at 2 MPH.' },
-      'biblically-accurate-squirrel': { name: 'Biblically Accurate Squirrel', hp: 1660, speed: 8.0, damage: 34, attackCd: 1.75, gold: 65, armor: 0.32, slowResist: 0.75, radius: 28, color: '#f5c94c', accent: '#a87518', flying: true, hoverHeight: 34, ranged: true, throwRange: 155, projStyle: 'divine-acorn', boss: true, moveStyle: 'glide', unlockWave: 100, crime: 'BE NOT AFRAID (of 18 orbiting googly eyes & golden acorns).' }
+      // 15 W12+ Comedy & Elite Squirrel Archetypes
+      trenchcoat:             { name: 'Three Squirrels in a Trenchcoat', hp: 98,  speed: 22,  damage: 9,  attackCd: 1.25, gold: 5,  armor: 0.05, slowResist: 0.10, radius: 16, color: '#a89274', accent: '#6e5c45', moveStyle: 'march', splitInto: 'runner', splitCount: 3, unlockWave: 12, crime: 'Impersonating a tall adult to buy R-rated acorns.' },
+      skater:                 { name: 'Kickflip Squirrel',               hp: 70,  speed: 44,  damage: 7,  attackCd: 1.05, gold: 4,  armor: 0.0,  slowResist: 0.30, radius: 13, color: '#4ea8de', accent: '#276591', moveStyle: 'skate', unlockWave: 14, crime: 'Tax evasion & reckless skateboarding over toad drool.' },
+      'airplane-squirrel':    { name: 'Biplane Squirrel',                hp: 96,  speed: 34,  damage: 11, attackCd: 1.35, gold: 5,  armor: 0.06, slowResist: 0.30, radius: 15, color: '#c94d3b', accent: '#7a2318', flying: true, hoverHeight: 30, moveStyle: 'swoop', unlockWave: 15, crime: 'Buzzing the royal balcony in a balsawood biplane without a license.' },
+      balloonist:             { name: 'Party Balloon Squirrel',          hp: 92,  speed: 19,  damage: 10, attackCd: 1.30, gold: 5,  armor: 0.0,  slowResist: 0.25, radius: 14, color: '#e06c9f', accent: '#8c355c', flying: true, hoverHeight: 38, moveStyle: 'balloon', unlockWave: 16, crime: 'Stole 3 helium balloons from a toddler birthday party.' },
+      bard:                   { name: 'Acorn Lute Squirrel',             hp: 84,  speed: 23,  damage: 6,  attackCd: 1.30, gold: 5,  armor: 0.05, slowResist: 0.15, radius: 13, color: '#d49a3a', accent: '#7c5318', moveStyle: 'march', bardAuraCd: 2.5, bardRadius: 92, bardSpeedMult: 1.20, bardBuffDur: 2.0, unlockWave: 18, crime: 'Playing Wonderwall on an acorn lute at 3 AM.' },
+      'hawk-rider':           { name: 'Hawk-Rider Squirrel',             hp: 196, speed: 20,  damage: 14, attackCd: 1.40, gold: 7,  armor: 0.14, slowResist: 0.35, radius: 17, color: '#8f5633', accent: '#4d2b16', flying: true, hoverHeight: 34, moveStyle: 'glide', unlockWave: 22, crime: 'Riding a slightly confused hawk like a miniature winged steed.' },
+      'cart-rush':            { name: 'Runaway Shopping Cart',           hp: 174, speed: 34,  damage: 16, attackCd: 1.25, gold: 7,  armor: 0.18, slowResist: 0.65, radius: 17, color: '#94a3b8', accent: '#475569', moveStyle: 'dash', confettiKill: true, unlockWave: 24, crime: 'Squeaky-wheel grand theft & aisle-seven drifting.' },
+      'pogo-squirrel':        { name: 'Pogo-Stick Squirrel',             hp: 118, speed: 30,  damage: 12, attackCd: 1.20, gold: 6,  armor: 0.05, slowResist: 0.25, radius: 13, color: '#d97736', accent: '#7c3a14', moveStyle: 'hop', hopPeak: 18, hopYell: 'BOING!', unlockWave: 26, crime: 'Illegal high-altitude pogo-sticking straight over royal toad drool.' },
+      'raccoon-tank':         { name: 'Acorn Panzer Squirrel',           hp: 288, speed: 12,  damage: 18, attackCd: 1.65, gold: 11, armor: 0.48, slowResist: 0.45, radius: 19, color: '#a8643a', accent: '#693a1d', moveStyle: 'march', spawnYell: 'MY TANK!', unlockWave: 28, crime: 'Driving an unregistered duct-taped cardboard tank with a broomstick barrel.' },
+      'wizard-squirrel':      { name: 'Wiz-Nut the Intern',              hp: 126, speed: 20,  damage: 13, attackCd: 1.55, gold: 8,  armor: 0.08, slowResist: 0.20, radius: 14, color: '#a86538', accent: '#61341a', ranged: true, throwRange: 150, projStyle: 'hex-acorn', shieldAuraCd: 3.4, shieldRadius: 96, shieldDur: 2.6, shieldBonus: 0.15, moveStyle: 'march', unlockWave: 30, crime: 'Practicing unlicensed nut-mancy & casting shimmer shields on interns.' },
+      'traitor-goose':        { name: 'Goose-Suit Squirrel',             hp: 132, speed: 22,  damage: 14, attackCd: 1.45, gold: 8,  armor: 0.10, slowResist: 0.20, radius: 15, color: '#b5673b', accent: '#6e3a1e', ranged: true, throwRange: 115, projStyle: 'bread', kingBonusMult: 1.5, moveStyle: 'march', unlockWave: 32, crime: 'Terrible Canada Goose cosplay with taped paper beak & bushy tail poking out.' },
+      'ninja-squirrel':       { name: 'Shadow-Tail Ninja',               hp: 82,  speed: 46,  damage: 14, attackCd: 0.95, gold: 8,  armor: 0.0,  slowResist: 0.35, radius: 12, color: '#334155', accent: '#1e293b', moveStyle: 'dash', unlockWave: 34, crime: 'Unlawful smoke-bomb loitering & tossing tiny shurikens at castle guards.' },
+      drone:                  { name: 'Delivery-Drone Squirrel',         hp: 150, speed: 30,  damage: 15, attackCd: 1.35, gold: 8,  armor: 0.12, slowResist: 0.40, radius: 15, color: '#38bdf8', accent: '#1e5b82', flying: true, hoverHeight: 28, moveStyle: 'glide', unlockWave: 36, crime: 'Same-day air-dropping contraband acorns onto the wall.' },
+      'paratrooper-squirrel': { name: 'Paratrooper Squirrel',            hp: 158, speed: 28,  damage: 15, attackCd: 1.15, gold: 9,  armor: 0.10, slowResist: 0.25, radius: 14, color: '#8f5e3b', accent: '#4f6d3a', flying: true, hoverHeight: 42, moveStyle: 'paratroop', landX: 135, unlockWave: 42, crime: 'Unauthorized airborne insertion over a no-fly vegetable garden.' },
+      'dj-squirrel':          { name: 'DJ Boombox Squirrel',             hp: 168, speed: 21,  damage: 11, attackCd: 1.35, gold: 10, armor: 0.12, slowResist: 0.30, radius: 15, color: '#b86839', accent: '#6d391c', moveStyle: 'march', djAuraCd: 3.0, djRadius: 110, djSpeedMult: 1.25, djBuffDur: 2.2, unlockWave: 48, crime: 'Blasting illegal 140-BPM acorn-step past the royal noise curfew.' },
+      // 7 Rotating Milestone Bosses (+ core Mega Squirrel = 8 Bosses Total)
+      'birdfeeder-mech':             { name: 'The Bird-Feeder Mech',          hp: 745,  speed: 9.0,  damage: 14, attackCd: 2.10, gold: 25, armor: 0.26, slowResist: 0.60, radius: 26, color: '#b5885a', accent: '#6b4a2b', ranged: true, throwRange: 145, projStyle: 'seed', burstCount: 3, boss: true, moveStyle: 'march', unlockWave: 20, crime: 'Weaponized suet-cake chassis & rapid sunflower-seed barrage.' },
+      squirrelzilla:                 { name: 'SQUIRRELZILLA',                 hp: 860,  speed: 7.5,  damage: 24, attackCd: 2.15, gold: 30, armor: 0.28, slowResist: 0.70, radius: 29, color: '#4d7c4f', accent: '#2b4a30', ranged: true, throwRange: 105, projStyle: 'ember', boss: true, moveStyle: 'march', stepShakeInterval: 1.15, unlockWave: 30, crime: 'Stomping miniature park benches & breathing toasted-acorn plasma at the gate.' },
+      'hoa-president':               { name: 'HOA President Nutley',          hp: 936,  speed: 9.5,  damage: 20, attackCd: 2.40, gold: 34, armor: 0.22, slowResist: 0.60, radius: 25, color: '#a86038', accent: '#63341b', ranged: true, throwRange: 150, projStyle: 'fine', silenceDur: 2.5, boss: true, moveStyle: 'march', unlockWave: 40, crime: 'Measuring castle acorn clearances with a clipboard & fining defense towers.' },
+      'baron-nutcracker':            { name: 'Baron Von Nutcracker',          hp: 1040, speed: 12.0, damage: 15, attackCd: 2.10, gold: 40, armor: 0.24, slowResist: 0.65, radius: 27, color: '#dc2626', accent: '#7f1d1d', flying: true, hoverHeight: 40, ranged: true, throwRange: 145, projStyle: 'acorn', burstCount: 3, spawnYell: 'TALLY-HO!', boss: true, moveStyle: 'glide', unlockWave: 50, crime: 'Unauthorized crimson-triplane dogfighting & whistling triple-acorn bombing.' },
+      'roomba-bear':                 { name: 'Roomba-Riding Overlord Squirrel', hp: 1152, speed: 12.5, damage: 28, attackCd: 1.65, gold: 45, armor: 0.30, slowResist: 0.70, radius: 26, color: '#9c5a34', accent: '#5c3118', boss: true, slurpsTar: true, moveStyle: 'roomba', unlockWave: 60, crime: 'Reclining in shades atop a stolen smart-vacuum while slurping royal drool.' },
+      'scooter-squad':               { name: "Nana Edna's Scooter Gang",      hp: 1280, speed: 13.5, damage: 26, attackCd: 1.55, gold: 52, armor: 0.28, slowResist: 0.80, radius: 27, color: '#f5c94c', accent: '#a67822', boss: true, moveStyle: 'march', confettiKill: true, splitInto: 'runner', splitCount: 4, spawnYell: 'OFF MY LAWN!', unlockWave: 70, crime: 'Reckless golden-scooter drag racing with 4 unbuckled grand-squirrels.' },
+      'biblically-accurate-squirrel':{ name: 'Biblically Accurate Squirrel',  hp: 1660, speed: 8.0,  damage: 34, attackCd: 1.75, gold: 65, armor: 0.32, slowResist: 0.75, radius: 28, color: '#f5c94c', accent: '#a87518', flying: true, hoverHeight: 34, ranged: true, throwRange: 155, projStyle: 'divine-acorn', boss: true, moveStyle: 'glide', unlockWave: 100, crime: 'BE NOT AFRAID (of 18 orbiting googly eyes & golden acorns).' }
     },
     bestiaryOrder: [
       'footman', 'runner', 'hopper', 'shielder', 'brute',
       'burrower', 'ram', 'swooper', 'sapper', 'trenchcoat',
-      'skater', 'balloonist', 'bard', 'cart-rush', 'raccoon-tank',
-      'traitor-goose', 'drone',
-      'boss', 'birdfeeder-mech', 'hoa-president', 'roomba-bear', 'biblically-accurate-squirrel'
+      'skater', 'airplane-squirrel', 'balloonist', 'bard', 'hawk-rider',
+      'cart-rush', 'pogo-squirrel', 'raccoon-tank', 'wizard-squirrel', 'traitor-goose',
+      'ninja-squirrel', 'drone', 'paratrooper-squirrel', 'dj-squirrel',
+      'boss', 'birdfeeder-mech', 'squirrelzilla', 'hoa-president', 'baron-nutcracker',
+      'roomba-bear', 'scooter-squad', 'biblically-accurate-squirrel'
     ],
     bossIntros: {
       boss: {
@@ -946,19 +958,40 @@
         grad: ['#3b240c', '#21160d', '#140e09'],
         stripe: 'rgba(245, 158, 11, 0.08)'
       },
+      squirrelzilla: {
+        title: 'SQUIRRELZILLA',
+        accent: '#4ade80',
+        nameColor: '#86efac',
+        grad: ['#123822', '#122119', '#09120e'],
+        stripe: 'rgba(74, 222, 128, 0.09)'
+      },
       'hoa-president': {
-        title: 'HOA PRESIDENT GERALD',
+        title: 'HOA PRESIDENT NUTLEY',
         accent: '#ef4444',
         nameColor: '#fca5a5',
         grad: ['#172845', '#151c2e', '#0c111f'],
         stripe: 'rgba(239, 68, 68, 0.08)'
       },
+      'baron-nutcracker': {
+        title: 'BARON VON NUTCRACKER',
+        accent: '#ef4444',
+        nameColor: '#fca5a5',
+        grad: ['#450f16', '#261015', '#14090c'],
+        stripe: 'rgba(239, 68, 68, 0.09)'
+      },
       'roomba-bear': {
-        title: 'ROOMBA BEAR CUB',
+        title: 'ROOMBA OVERLORD SQUIRREL',
         accent: '#38bdf8',
         nameColor: '#7dd3fc',
         grad: ['#2e1d14', '#1a151d', '#0d1019'],
         stripe: 'rgba(56, 189, 248, 0.08)'
+      },
+      'scooter-squad': {
+        title: "NANA EDNA'S SCOOTER GANG",
+        accent: '#f5c94c',
+        nameColor: '#fef08a',
+        grad: ['#422c09', '#241a0d', '#140f08'],
+        stripe: 'rgba(245, 201, 76, 0.09)'
       },
       'biblically-accurate-squirrel': {
         title: 'BIBLICALLY ACCURATE SQUIRREL',
@@ -995,24 +1028,54 @@
             'That is what you get for rationing sunflower seeds.'
           ]
         },
+        squirrelzilla: {
+          pop: 'TIMBERRR!',
+          popColor: '#86efac',
+          title: 'SQUIRRELZILLA TOPPLED!',
+          quips: [
+            'Should have stayed in Tokyo Park, lizard-fluff.',
+            'Size means nothing to a properly buttered knife.',
+            'Keep the toy tree. The castle is mine.'
+          ]
+        },
         'hoa-president': {
           pop: 'EVICTED!',
           popColor: '#fca5a5',
-          title: 'HOA PRESIDENT EVICTED!',
+          title: 'PRESIDENT NUTLEY EVICTED!',
           quips: [
-            'My lawn height is legally sovereign, Gerald.',
-            'Take your clipboard and waddle off my moat.',
-            'Fine denied. Appeal denied. Honk approved.'
+            'My acorn-free lawn is legally sovereign, Nutley.',
+            'Take your tiny visor and scurry off my moat.',
+            'Fine denied. Nut-committee appeal denied. Honk approved.'
+          ]
+        },
+        'baron-nutcracker': {
+          pop: 'MAYDAY!',
+          popColor: '#fca5a5',
+          title: 'RED BARON GROUNDED!',
+          quips: [
+            'Tally-NO! Royal airspace remains strictly goose-only.',
+            'Nice mustache. Terrible landing.',
+            'Confiscate the triplane—I need a new bread-delivery craft.'
           ]
         },
         'roomba-bear': {
           pop: 'UNPLUGGED!',
           popColor: '#7dd3fc',
-          title: 'ROOMBA BEAR UNPLUGGED!',
+          title: 'ROOMBA OVERLORD UNPLUGGED!',
           quips: [
-            'Return to charging dock immediately, bear.',
+            'Return to charging dock immediately, rodent.',
             'Error 404: Floor suction revoked.',
-            'Who gave a bear a smart vacuum anyway?'
+            'Who gave a squirrel in sunglasses a smart vacuum anyway?'
+          ]
+        },
+        'scooter-squad': {
+          pop: 'OFF MY LAWN!',
+          popColor: '#fef08a',
+          title: 'SCOOTER GANG IMPOUNDED!',
+          quips: [
+            'License revoked! Watch out for the grand-squirrels!',
+            'Too fast, too furious, too many knitting needles.',
+            'Impound that golden scooter—I want the basket of acorns.'
           ]
         },
         'biblically-accurate-squirrel': {
