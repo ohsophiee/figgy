@@ -756,7 +756,6 @@ var ROAD_WILDFLOWERS = [
   { x: 282, bank: 'bot', dy: 6, col: '#bae6fd' },
   { x: 346, bank: 'bot', dy: 4, col: '#f5c94c' }
 ];
-var ROAD_POSTS_X = [118, 178, 256, 338];
 
 
 // Non-persisted rare upper-sky Easter egg flybys
@@ -1747,13 +1746,13 @@ function drawAtmosphere(c) {
   pxRect(c, 0, ROAD_BOT_Y - 1, bufW, 1, '#3b2c20');
   pxRect(c, 0, ROAD_BOT_Y, bufW, 1, '#2f2219');
 
-  // ---- Band 3: Lower Grass Bank & Deep Earth Skirt (LOWER_GRASS_Y .. BUF_H) ----
+  // ---- Band 3: Lower Grass Bank & Twilight Grass Skirt (LOWER_GRASS_Y .. BUF_H) ----
   pxRect(c, 0, LOWER_GRASS_Y, bufW, EARTH_START_Y - LOWER_GRASS_Y, '#2c3b2e');
   pxRect(c, 0, LOWER_GRASS_Y, bufW, 2, '#384a39');
   pxRect(c, 0, LOWER_GRASS_Y + 2, bufW, 2, '#324333');
-  pxRect(c, 0, EARTH_START_Y - 2, bufW, 2, '#223025');
+  pxRect(c, 0, EARTH_START_Y - 2, bufW, 2, '#26382f');
 
-  // Grass tufts, tiny pebbles, wildflowers & wooden road posts along both banks (tiled seamlessly)
+  // Grass tufts, tiny pebbles & wildflowers along both banks (tiled seamlessly)
   for (var gTile = 0; gTile < bufW; gTile += BUF_W) {
     GRASS_TICKS.forEach(function (gx, gi) {
       var gtx = gx + gTile;
@@ -1777,36 +1776,19 @@ function drawAtmosphere(c) {
       pxRect(c, wfx, wfy + 1, 1, 1, '#223025');
       pxRect(c, wfx, wfy, 1, 1, wf.col);
     });
-    ROAD_POSTS_X.forEach(function (pxPost) {
-      var postX = pxPost + gTile;
-      if (postX >= bufW) return;
-      // Upper bank wooden road marker post
-      var upY = ROAD_TOP_Y - 5;
-      pxRect(c, postX - 1, upY, 3, 5, PAL.ink);
-      pxRect(c, postX, upY + 1, 1, 3, PAL.woodMid);
-      pxRect(c, postX, upY + 1, 1, 1, PAL.woodLit);
-      // Lower bank wooden road marker post (slightly staggered)
-      var lpX = postX + 14;
-      if (lpX < bufW) {
-        var loY = LOWER_GRASS_Y - 1;
-        pxRect(c, lpX - 1, loY, 3, 5, PAL.ink);
-        pxRect(c, lpX, loY + 1, 1, 3, PAL.woodMid);
-        pxRect(c, lpX, loY + 1, 1, 1, PAL.woodLit);
-      }
-    });
   }
 
-  // Deeper stepped earth & shadow bands below the lower grass bank (for bottom badges)
-  pxRect(c, 0, EARTH_START_Y, bufW, 10, PAL.dirt1);
-  pxRect(c, 0, EARTH_START_Y + 10, bufW, 10, '#271d1a');
-  pxRect(c, 0, EARTH_START_Y + 20, bufW, Math.max(1, BUF_H - (EARTH_START_Y + 20)), PAL.dirt2);
+  // Seamless deeper twilight green grass skirt below the lower grass bank (for bottom badges)
+  pxRect(c, 0, EARTH_START_Y, bufW, 10, '#26382f');
+  pxRect(c, 0, EARTH_START_Y + 10, bufW, 10, '#1e2d26');
+  pxRect(c, 0, EARTH_START_Y + 20, bufW, Math.max(1, BUF_H - (EARTH_START_Y + 20)), '#18241f');
 
-  // Sparse low-noise earth/pebble texture ticks
+  // Sparse low-noise twilight grass tufts across the lower skirt
   for (var sTile = 0; sTile < bufW; sTile += BUF_W) {
     GROUND_SPECKS.forEach(function (sp) {
       var spx = sp.x + sTile;
       if (spx < bufW && sp.y < BUF_H) {
-        pxRect(c, spx, sp.y, sp.w, 1, sp.y < EARTH_START_Y + 10 ? '#291d17' : PAL.dirt2);
+        pxRect(c, spx, sp.y, sp.w, 1, sp.y < EARTH_START_Y + 10 ? '#31493a' : '#24362c');
       }
     });
   }
@@ -4505,14 +4487,6 @@ function drawTowerSlot(c, slotIdx) {
     pxRect(c, sx + 1, sy - 20 - sBob, 1, 2, '#dc2626');
   }
 
-  // Crisp pixel level pips (1-4 gold dots) along the tower base
-  var pipsW = lvl * 2 + 1;
-  var pipStart = sx - Math.floor(pipsW / 2);
-  pxRect(c, pipStart, sy - 2, pipsW, 2, PAL.ink);
-  for (var lp = 0; lp < lvl; lp++) {
-    pxRect(c, pipStart + 1 + lp * 2, sy - 2, 1, 1, PAL.goldMid);
-  }
-
   // Selected highlight & exact horizontal lane range bracket along BUF_GY + 4
   if (isSelected) {
     pxRect(c, sx - 7, sy - 3, 2, 1, PAL.goldLit);
@@ -6515,17 +6489,17 @@ function render() {
     ctx.fillStyle = '#384a39';
     ctx.fillRect(rxRight, yLowerGrass, rightW, Math.max(1, yLowerGrassLit - yLowerGrass));
 
-    // Deep twilight earth skirt
-    ctx.fillStyle = PAL.dirt1;
+    // Seamless twilight green grass skirt
+    ctx.fillStyle = '#26382f';
     ctx.fillRect(rxRight, yEarthStart, rightW, Math.max(0, yEarthMid - yEarthStart));
-    ctx.fillStyle = '#271d1a';
+    ctx.fillStyle = '#1e2d26';
     ctx.fillRect(rxRight, yEarthMid, rightW, Math.max(0, yDeep - yEarthMid));
-    ctx.fillStyle = PAL.dirt2;
+    ctx.fillStyle = '#18241f';
     ctx.fillRect(rxRight, yDeep, rightW, Math.max(0, yBot - yDeep));
   }
 
   if (yBot < ch) {
-    ctx.fillStyle = PAL.dirt2;
+    ctx.fillStyle = '#18241f';
     ctx.fillRect(0, yBot, cw, ch - yBot);
   }
 

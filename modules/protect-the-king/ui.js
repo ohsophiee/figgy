@@ -4069,8 +4069,10 @@ function syncTowerBadges(forceLayout) {
     var isTopRow = slot && slot.row === 'top';
     var spec = CONFIG.towerTypes[tower.type];
     var fullName = spec ? spec.name : 'Tower';
-    var badgeLabel = (spec && spec.shortName) ? spec.shortName : fullName;
     var curRank = Math.max(1, Math.floor(tower.rank || 1));
+    var lvlSpec = getTowerLevelSpec(tower, curRank);
+    var rankedName = (lvlSpec && lvlSpec.name) ? lvlSpec.name : fullName;
+    var badgeLabel = rankedName;
     var isCapped = curRank >= CONFIG.ranking.maxRank;
     var plan = isCapped
       ? { qty: 0, cost: 0, affordable: false, isMax: false }
@@ -4081,10 +4083,10 @@ function syncTowerBadges(forceLayout) {
     var costText = isCapped ? 'MAX' : formatGold(plan.cost);
     var stateClass = isCapped ? 'is-capped' : (isAffordable ? 'is-affordable' : 'is-unaffordable');
     var nextTitle = isCapped
-      ? (fullName + ' \u00b7 Rank ' + curRank + ' \u2014 Max Rank')
-      : (fullName + ' \u00b7 Rank ' + curRank + (plan.qty > 1 ? ' (+' + plan.qty + ')' : '') + ' \u2014 ' + costText + (isAffordable ? '' : ' (Not enough gold)'));
+      ? (fullName + ' \u2014 ' + rankedName + ' \u00b7 Rank ' + curRank + ' (MAX)')
+      : (fullName + ' \u2014 ' + rankedName + ' \u00b7 Rank ' + curRank + (plan.qty > 1 ? ' (+' + plan.qty + ')' : '') + ' (' + costText + (isAffordable ? '' : ', not enough gold') + ')');
 
-    var estHalfW = showTalent ? (isCompact ? 34 : 40) : (isCompact ? 24 : 30);
+    var estHalfW = isCompact ? 42 : 52;
     var estH = showTalent
       ? (isCompact ? 42 : 50)
       : (isCompact ? 26 : 31);
