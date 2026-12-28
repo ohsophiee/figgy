@@ -3615,7 +3615,7 @@ function drawFrontWall(c) {
   }
 
   // Caustic Toad T2 (Swamp-Glue Masonry): grey-and-lime pixel "swamp-tape" cross-braces on the Front Wall
-  if (hasTalent('duct-tape-masonry')) {
+  if (findBestTowerWithTalent('duct-tape-masonry')) {
     var tapeY1 = Math.max(topY + 4, gy - 26);
     var tapeY2 = gy - 14;
     pxRect(c, frontX + 1, tapeY1, 9, 4, PAL.ink);
@@ -3628,7 +3628,7 @@ function drawFrontWall(c) {
   }
 
   // Caustic Toad T1 (Spiteful Brambles): thorny lime-dripping vine hugging the Front Wall edge (clear of the gate torch)
-  if (hasTalent('spite-spikes')) {
+  if (findBestTowerWithTalent('spite-spikes')) {
     var brDrip = isSimPaused() ? 0 : (Math.floor(anim.time * 4) % 2);
     var brX = frontX + frontW - 2; // Right stone edge of the wall, leaving a gap before torchDrawX
     var vineTop = topY + 4;
@@ -3666,7 +3666,7 @@ function drawFrontWall(c) {
   }
 
   // Caustic Toad T3 (Tidal Drool Surge): bubbling swamp-cauldron spout on the wall parapet
-  if (hasTalent('boiling-oil-surplus')) {
+  if (findBestTowerWithTalent('boiling-oil-surplus')) {
     var spY = topY - 4;
     var spBub = isSimPaused() ? 0 : (Math.floor(anim.time * 6) % 3);
     pxRect(c, frontX + 4, spY - 3, 8, 6, PAL.ink);
@@ -4698,7 +4698,7 @@ function drawEnemies(c) {
     }
 
     // Cryo-Brittle sharp cyan fracture glints on chilled enemies
-    if ((mob.chillTimer || 0) > 0 && hasTalent('cryo-brittle')) {
+    if ((mob.chillTimer || 0) > 0 && mob.cryoBrittle) {
       var cbPh = Math.floor(anim.time * 10 + mob.id) % 3;
       pxRect(c, ex + 1 + cbPh, ey + 2, 2, 1, '#e0f2fe');
       pxRect(c, ex + drawW - 3 - (cbPh % 2), ey + Math.max(2, drawH - 5), 1, 2, '#7dd3fc');
@@ -4723,8 +4723,8 @@ function drawEnemies(c) {
       }
     }
 
-    // Magpie Tax Collectors: subtle tiny gold coin glint on Songbird-tagged enemies
-    if (mob.songbirdTagged && hasTalent('tax-collection')) {
+    // Magpie Tax Collectors: subtle tiny gold coin glint on Magpie-tagged enemies
+    if (mob.taxTagged) {
       var txPh = Math.floor(anim.time * 6 + mob.id) % 3;
       var tcx = ex + drawW - 2;
       var tcy = ey + 2;
@@ -5473,7 +5473,7 @@ function drawTowerTalentProps(c, slot, tower, sx, sy, slotIdx) {
   if (tower.type === 'archer') {
     var roofY = sy - (isWall ? 30 : 38);
     // T1A: tiny steaming white espresso mug perched on the post/base
-    if (hasTalent('caffeinated-archers')) {
+    if (hasTowerTalent(tower, 'caffeinated-archers')) {
       var mx = sx - 8;
       var my = baseY - 5;
       pxRect(c, mx, my, 5, 5, PAL.ink);
@@ -5485,7 +5485,7 @@ function drawTowerTalentProps(c, slot, tower, sx, sy, slotIdx) {
       }
     }
     // T2A: mini red rubber plunger propped against the perch base
-    if (hasTalent('plunger-arrows')) {
+    if (hasTowerTalent(tower, 'plunger-arrows')) {
       var px0 = sx + 5;
       var py0 = baseY - 6;
       pxRect(c, px0, py0, 2, 4, PAL.ink);
@@ -5495,7 +5495,7 @@ function drawTowerTalentProps(c, slot, tower, sx, sy, slotIdx) {
       pxRect(c, px0, py0 + 4, 1, 1, '#fca5a5');
     }
     // T2B: tiny gleaming gold coin sack hanging from the perch peg
-    if (hasTalent('tax-collection')) {
+    if (hasTowerTalent(tower, 'tax-collection')) {
       var cx0 = sx - 7;
       var cy0 = sy - (isWall ? 16 : 20);
       pxRect(c, cx0 + 1, cy0 - 1, 2, 1, PAL.woodMid);
@@ -5504,7 +5504,7 @@ function drawTowerTalentProps(c, slot, tower, sx, sy, slotIdx) {
       pxRect(c, cx0 + 1, cy0 + 2, 2, 1, ph2 ? '#fef08a' : '#f5c94c');
     }
     // T1C: small brass spyglass/goggles glint near the roof
-    if (hasTalent('dive-bomber-flock')) {
+    if (hasTowerTalent(tower, 'dive-bomber-flock')) {
       var gx0 = sx + 4;
       var gy0 = roofY + 6;
       pxRect(c, gx0, gy0, 5, 3, PAL.ink);
@@ -5512,13 +5512,13 @@ function drawTowerTalentProps(c, slot, tower, sx, sy, slotIdx) {
       pxRect(c, gx0 + 3, gy0 + 1, 1, 1, ph2 ? PAL.white : '#7dd3fc');
     }
     // T3A: golden feather crest above birdhouse
-    if (hasTalent('panic-volley')) {
+    if (hasTowerTalent(tower, 'panic-volley')) {
       pxRect(c, sx - 3, roofY - 4, 6, 4, PAL.ink);
       pxRect(c, sx - 2, roofY - 3, 4, 2, '#f5c94c');
       pxRect(c, sx - 1, roofY - 4, 2, 2, '#fef08a');
     }
     // T3B: drifting tiny gold pixel music notes above birdhouse
-    if (hasTalent('symphony-of-feathers')) {
+    if (hasTowerTalent(tower, 'symphony-of-feathers')) {
       var ny = roofY - 5 - ph3;
       pxRect(c, sx + 3, ny, 3, 3, PAL.ink);
       pxRect(c, sx + 4, ny + 1, 1, 1, '#fde047');
@@ -5527,13 +5527,13 @@ function drawTowerTalentProps(c, slot, tower, sx, sy, slotIdx) {
     }
   } else if (tower.type === 'tar') {
     // T1A: tiny bubbling lime drip-puddle right under the toad's log
-    if (hasTalent('chunky-gravy')) {
+    if (hasTowerTalent(tower, 'chunky-gravy')) {
       pxRect(c, sx - 9, sy, 18, 2, PAL.ink);
       pxRect(c, sx - 8, sy, 16, 1, '#84cc16');
       pxRect(c, sx - 5 + ph3 * 3, sy - 1, 2, 1, '#bef264');
     }
     // T2A: flickering pixel jalapeno/amber flame bobbing beside the toad
-    if (hasTalent('flaming-croutons')) {
+    if (hasTowerTalent(tower, 'flaming-croutons')) {
       var fx0 = sx + (isWall ? 7 : 10);
       var fy0 = baseY - 6 - ph2;
       pxRect(c, fx0 - 1, fy0 - 1, 4, 6, PAL.ink);
@@ -5542,7 +5542,7 @@ function drawTowerTalentProps(c, slot, tower, sx, sy, slotIdx) {
       pxRect(c, fx0 + ph2, fy0 - 2, 1, 2, '#fb923c');
     }
     // T3B: tiny glowing raincloud droplets above the toad
-    if (hasTalent('ribbit-monsoon')) {
+    if (hasTowerTalent(tower, 'ribbit-monsoon')) {
       var ry0 = sy - (isWall ? 24 : 31);
       pxRect(c, sx - 5, ry0, 10, 4, PAL.ink);
       pxRect(c, sx - 4, ry0 + 1, 8, 2, '#64748b');
@@ -5552,27 +5552,27 @@ function drawTowerTalentProps(c, slot, tower, sx, sy, slotIdx) {
     }
   } else if (tower.type === 'mortar') {
     // T1A: faint drifting purple-coral spore motes around the log barrel
-    if (hasTalent('extra-gunpowder')) {
+    if (hasTowerTalent(tower, 'extra-gunpowder')) {
       var smY = sy - (isWall ? 16 : 22);
       pxRect(c, sx - 8 + ph3, smY - ph2, 2, 2, '#c084fc');
       pxRect(c, sx + 7 - ph2, smY - 3 - (ph3 % 2), 2, 2, '#fb7185');
     }
     // T1C / T2B: extra stacked red-spotted mini-shrooms beside the deer's feet
-    if (hasTalent('rapid-loader') || hasTalent('mortar-arc-barrage')) {
+    if (hasTowerTalent(tower, 'rapid-loader') || hasTowerTalent(tower, 'mortar-arc-barrage')) {
       var shx = sx - (isWall ? 9 : 12);
       var shy = baseY - 5;
       pxRect(c, shx, shy, 5, 5, PAL.ink);
       pxRect(c, shx + 1, shy + 1, 3, 2, '#dc2626');
       pxRect(c, shx + 2, shy + 1, 1, 1, '#fef3c7');
       pxRect(c, shx + 2, shy + 3, 1, 2, '#fef3c7');
-      if (hasTalent('mortar-arc-barrage')) {
+      if (hasTowerTalent(tower, 'mortar-arc-barrage')) {
         pxRect(c, shx + 3, shy + 1, 4, 4, PAL.ink);
         pxRect(c, shx + 4, shy + 2, 2, 1, '#ef4444');
         pxRect(c, shx + 4, shy + 3, 2, 1, '#fef3c7');
       }
     }
     // T3A: glowing golden-rimmed truffle bomb by the barrel
-    if (hasTalent('cluster-bombard')) {
+    if (hasTowerTalent(tower, 'cluster-bombard')) {
       var tbx = sx + (isWall ? 6 : 10);
       var tby = baseY - 6;
       pxRect(c, tbx, tby, 6, 6, PAL.ink);
@@ -5581,7 +5581,7 @@ function drawTowerTalentProps(c, slot, tower, sx, sy, slotIdx) {
       pxRect(c, tbx + 2, tby - 1, 2, 1, ph2 ? '#fef08a' : '#f97316');
     }
     // T3B: 3 tiny glowing ring-mushrooms sprouting around the pad base
-    if (hasTalent('fairy-ring-artillery')) {
+    if (hasTowerTalent(tower, 'fairy-ring-artillery')) {
       [-9, 0, 8].forEach(function (ox, idx) {
         var fmx = sx + ox;
         var fmy = baseY - 3;
@@ -5592,7 +5592,7 @@ function drawTowerTalentProps(c, slot, tower, sx, sy, slotIdx) {
     }
   } else if (tower.type === 'frost') {
     // T1A: stacked snowboulders jutting out of the seal's snowbank
-    if (hasTalent('deep-chill')) {
+    if (hasTowerTalent(tower, 'deep-chill')) {
       var sbx = sx + (isWall ? 6 : 9);
       var sby = baseY - 5;
       pxRect(c, sbx, sby, 5, 5, PAL.ink);
@@ -5602,7 +5602,7 @@ function drawTowerTalentProps(c, slot, tower, sx, sy, slotIdx) {
       pxRect(c, sbx + 2, sby - 2, 2, 2, '#f8fafc');
     }
     // T1C: sharp cyan icicle spikes jutting out of snowbank
-    if (hasTalent('icicle-hail')) {
+    if (hasTowerTalent(tower, 'icicle-hail')) {
       var icx = sx - (isWall ? 9 : 11);
       var icy = baseY - 7;
       pxRect(c, icx, icy, 4, 7, PAL.ink);
@@ -5610,7 +5610,7 @@ function drawTowerTalentProps(c, slot, tower, sx, sy, slotIdx) {
       pxRect(c, icx + 1, icy + 1, 1, 3, '#e0f2fe');
     }
     // T2B / T1B: shimmering pale-cyan frost crystal floating behind the seal
-    if (hasTalent('flash-freeze') || hasTalent('cryo-brittle')) {
+    if (hasTowerTalent(tower, 'flash-freeze') || hasTowerTalent(tower, 'cryo-brittle')) {
       var crx = sx - (isWall ? 7 : 9);
       var cry = sy - (isWall ? 18 : 24) - ph2;
       pxRect(c, crx, cry, 4, 6, PAL.ink);
@@ -5618,14 +5618,14 @@ function drawTowerTalentProps(c, slot, tower, sx, sy, slotIdx) {
       pxRect(c, crx + 1, cry + 1, 1, 2, PAL.white);
     }
     // T3A: miniature orbiting frost shards
-    if (hasTalent('shatter-storm')) {
+    if (hasTowerTalent(tower, 'shatter-storm')) {
       var shOx = ph4 === 0 ? -9 : (ph4 === 1 ? 0 : (ph4 === 2 ? 9 : 2));
       var shOy = sy - (isWall ? 15 : 21) + (ph4 % 2 === 0 ? -1 : 1);
       pxRect(c, sx + shOx - 1, shOy - 1, 3, 3, PAL.ink);
       pxRect(c, sx + shOx, shOy, 1, 1, '#e0f2fe');
     }
     // T3B: tiny crisp snow-block bricks flanking the snowbank
-    if (hasTalent('glacier-barricade')) {
+    if (hasTowerTalent(tower, 'glacier-barricade')) {
       pxRect(c, sx - (isWall ? 10 : 12), baseY - 4, 5, 4, PAL.ink);
       pxRect(c, sx - (isWall ? 9 : 11), baseY - 3, 3, 2, '#bae6fd');
       pxRect(c, sx + (isWall ? 5 : 8), baseY - 4, 5, 4, PAL.ink);
@@ -5633,7 +5633,7 @@ function drawTowerTalentProps(c, slot, tower, sx, sy, slotIdx) {
     }
   } else if (tower.type === 'alchemist') {
     // T1A: chunky silver thermos sitting on the booth counter
-    if (hasTalent('double-corked')) {
+    if (hasTowerTalent(tower, 'double-corked')) {
       var thx = sx + (isWall ? 5 : 8);
       var thy = baseY - 7;
       pxRect(c, thx, thy, 4, 7, PAL.ink);
@@ -5642,7 +5642,7 @@ function drawTowerTalentProps(c, slot, tower, sx, sy, slotIdx) {
       pxRect(c, thx + 1, thy + 2, 1, 3, PAL.white);
     }
     // T1C: blue-rimmed iced-coffee cup on the counter
-    if (hasTalent('iced-coffee-tonic')) {
+    if (hasTowerTalent(tower, 'iced-coffee-tonic')) {
       var iccx = sx - (isWall ? 8 : 11);
       var iccy = baseY - 6;
       pxRect(c, iccx, iccy, 4, 6, PAL.ink);
@@ -5651,12 +5651,12 @@ function drawTowerTalentProps(c, slot, tower, sx, sy, slotIdx) {
       pxRect(c, iccx + 2, iccy - 2, 1, 3, '#7dd3fc');
     }
     // T2A: jittery yellow caffeine sparks beside the booth
-    if (hasTalent('liquid-courage') && !paused) {
+    if (hasTowerTalent(tower, 'liquid-courage') && !paused) {
       pxRect(c, sx - 8 + ph2 * 2, sy - 16 - ph3, 2, 1, '#fde047');
       pxRect(c, sx + 8 - ph2, sy - 14 - ((ph3 + 1) % 3), 1, 2, '#facc15');
     }
     // T2B: extra stacked to-go cups beside the booth
-    if (hasTalent('splash-brew')) {
+    if (hasTowerTalent(tower, 'splash-brew')) {
       var cpx = sx + (isWall ? 6 : 10);
       var cpy = baseY - 6;
       pxRect(c, cpx, cpy, 4, 6, PAL.ink);
@@ -5665,7 +5665,7 @@ function drawTowerTalentProps(c, slot, tower, sx, sy, slotIdx) {
       pxRect(c, cpx + 1, cpy + 1, 2, 1, '#86efac');
     }
     // T3A: gleaming twin-tap copper cold-brew keg beside the stand
-    if (hasTalent('philosophers-keg')) {
+    if (hasTowerTalent(tower, 'philosophers-keg')) {
       var kgx = sx - (isWall ? 10 : 13);
       var kgy = baseY - 7;
       pxRect(c, kgx, kgy, 6, 7, PAL.ink);
@@ -5676,7 +5676,7 @@ function drawTowerTalentProps(c, slot, tower, sx, sy, slotIdx) {
       pxRect(c, kgx + 4, kgy - 2, 1, 2, '#fde047');
     }
     // T3B: warm golden cafe awning twinkle lights
-    if (hasTalent('espresso-overdrive')) {
+    if (hasTowerTalent(tower, 'espresso-overdrive')) {
       var awY = sy - (isWall ? 20 : 27);
       pxRect(c, sx - 7, awY, 15, 1, PAL.ink);
       [-6, -2, 2, 6].forEach(function (lx, idx) {
@@ -5686,7 +5686,7 @@ function drawTowerTalentProps(c, slot, tower, sx, sy, slotIdx) {
     }
   } else if (tower.type === 'ballista') {
     // T1A: crimson-tipped quill quiver resting by the sniper post
-    if (hasTalent('barbed-tips')) {
+    if (hasTowerTalent(tower, 'barbed-tips')) {
       var qvx = sx - (isWall ? 8 : 11);
       var qvy = baseY - 7;
       pxRect(c, qvx, qvy, 4, 7, PAL.ink);
@@ -5695,7 +5695,7 @@ function drawTowerTalentProps(c, slot, tower, sx, sy, slotIdx) {
       pxRect(c, qvx + 2, qvy + 1, 1, 1, '#fca5a5');
     }
     // T2B: heavy steel-banded bolts resting by the post
-    if (hasTalent('heavy-bolts')) {
+    if (hasTowerTalent(tower, 'heavy-bolts')) {
       var hbx = sx + (isWall ? 6 : 9);
       var hby = baseY - 4;
       pxRect(c, hbx, hby, 6, 4, PAL.ink);
@@ -5704,7 +5704,7 @@ function drawTowerTalentProps(c, slot, tower, sx, sy, slotIdx) {
       pxRect(c, hbx + 4, hby + 1, 1, 2, '#e2e8f0');
     }
     // T1C: coiled bright-green thorny vine spool beside the porcupine
-    if (hasTalent('harpooning-tether')) {
+    if (hasTowerTalent(tower, 'harpooning-tether')) {
       var vnx = sx - (isWall ? 9 : 12);
       var vny = baseY - 4;
       pxRect(c, vnx, vny, 5, 4, PAL.ink);
@@ -5712,20 +5712,20 @@ function drawTowerTalentProps(c, slot, tower, sx, sy, slotIdx) {
       pxRect(c, vnx + 2, vny + 1, 1, 1, '#bbf7d0');
     }
     // T2C: glinting crimson laser-lens dot on the scope
-    if (hasTalent('synergy-marksman-debuff')) {
+    if (hasTowerTalent(tower, 'synergy-marksman-debuff')) {
       var scx = sx + (isWall ? 5 : 8);
       var scy = sy - (isWall ? 13 : 18);
       pxRect(c, scx - 1, scy - 1, 3, 3, PAL.ink);
       pxRect(c, scx, scy, 1, 1, ph2 ? '#ef4444' : '#fca5a5');
     }
     // T3A: gleaming golden rail-trim along the sniper rest
-    if (hasTalent('siege-skewer')) {
+    if (hasTowerTalent(tower, 'siege-skewer')) {
       var rty = sy - (isWall ? 10 : 14);
       pxRect(c, sx - 1, rty, 9, 2, PAL.ink);
       pxRect(c, sx, rty, 7, 1, ph2 ? '#fef08a' : '#f5c94c');
     }
     // T3B: crossed mini-quill emblem on the pad
-    if (hasTalent('quill-storm-execute')) {
+    if (hasTowerTalent(tower, 'quill-storm-execute')) {
       pxRect(c, sx + 4, sy - 3, 5, 4, PAL.ink);
       pxRect(c, sx + 5, sy - 2, 1, 1, '#fde047');
       pxRect(c, sx + 7, sy - 2, 1, 1, '#fde047');
@@ -6074,8 +6074,6 @@ function drawSwoopingSongbirds(c) {
 function drawTarZones(c) {
   if (!state.tarZones || state.tarZones.length === 0) return;
   var goldMoat = hasTreasury('gold-moat');
-  var chunkyGravy = hasTalent('chunky-gravy');
-  var hasCroutons = hasTalent('flaming-croutons');
   // Vertically center puddles squarely inside the 3/4 dirt road band (ROAD_TOP_Y .. ROAD_BOT_Y)
   var roadCy = BUF_GY + 1;
   var minY = ROAD_TOP_Y + 2;
@@ -6085,6 +6083,8 @@ function drawTarZones(c) {
     var zone = state.tarZones[zi];
     var zx = Math.round(wxToPx(zone.x));
     var zr = Math.max(9, Math.round(zone.radius * WORLD_TO_PX));
+    var chunkyGravy = Boolean(zone.chunkyGravy);
+    var hasCroutons = Boolean(zone.flamingCroutons);
     var isLava50 = Boolean(zone.mutated50);
     var isGarlicButter = Boolean(zone.garlicButter);
     var isSoapZone = Boolean(zone.soapZone);

@@ -198,21 +198,25 @@ function getShopRenderKey() {
   var hasEmptySlot = false;
   var slotSnap = [];
   var towerUpgBits = '';
+  var towerTalAffBits = '';
   for (var tsi = 0; tsi < CONFIG.towerSlots.length; tsi++) {
     var tw = slots[tsi];
     if (!tw) {
       hasEmptySlot = true;
       slotSnap.push('-');
       towerUpgBits += '0';
+      towerTalAffBits += '0';
     } else {
       var twRank = Math.max(1, Math.floor(tw.rank || 1));
-      slotSnap.push(tw.type[0] + twRank + (tw.branch || '') + (tw.targetMode ? tw.targetMode[0] : 'f') + (tw.autoBuy ? 'A' : ''));
+      var twTalSnap = tw.talents ? Object.keys(tw.talents).sort().join('.') : '';
+      slotSnap.push(tw.type[0] + twRank + (tw.branch || '') + (tw.targetMode ? tw.targetMode[0] : 'f') + (tw.autoBuy ? 'A' : '') + '[' + twTalSnap + ']');
       var tPlan = getBuyPlan(state.gold, getTowerRankFirstCost(tw.type, twRank), CONFIG.ranking.costGrowth, buyQty);
       if (buyQty === 'max' && tsi === selectedTowerSlot) {
         towerUpgBits += '(' + tPlan.qty + ')';
       } else {
         towerUpgBits += tPlan.affordable ? '1' : '0';
       }
+      towerTalAffBits += canAffordAnyTalentForTower(tw) ? '1' : '0';
     }
   }
   var towerBuildBits = '';
@@ -222,21 +226,21 @@ function getShopRenderKey() {
   var wallPlan = getBuyPlan(state.gold, getWallRankFirstCost(state.wallRank), CONFIG.ranking.wallCostGrowth, buyQty);
   var wallBit = buyQty === 'max' && activeShopTab === 'defenses' ? ('(' + wallPlan.qty + ')') : (wallPlan.affordable ? '1' : '0');
   var upgBits = wallBit + (rep.missing > 0 && state.gold >= rep.cost ? '1' : '0');
-  var treeUnlockBits = '';
-  for (var tui = 0; tui < CONFIG.talentTrees.length; tui++) {
-    treeUnlockBits += isTreeUnlocked(CONFIG.talentTrees[tui].id) ? '1' : '0';
-  }
-  var talBits = '';
-  for (var ti = 0; ti < CONFIG.talents.length; ti++) {
-    var tal = CONFIG.talents[ti];
-    if (hasTalent(tal.id)) {
-      talBits += 'M';
-    } else if (isTalentExcludedByTier(tal)) {
-      talBits += 'X';
-    } else if (!isTalentUnlocked(tal)) {
-      talBits += 'L';
-    } else {
-      talBits += state.gold >= tal.cost ? 'A' : 'U';
+  var selTowerForKey = slots[selectedTowerSlot] || null;
+  var selSlotTalBits = '';
+  if (selTowerForKey) {
+    for (var ti = 0; ti < CONFIG.talents.length; ti++) {
+      var tal = CONFIG.talents[ti];
+      if (tal.tree !== selTowerForKey.type) continue;
+      if (hasTowerTalent(selTowerForKey, tal.id)) {
+        selSlotTalBits += 'M';
+      } else if (isTowerTalentExcluded(selTowerForKey, tal)) {
+        selSlotTalBits += 'X';
+      } else if (!isTowerTalentUnlocked(selTowerForKey, tal)) {
+        selSlotTalBits += 'L';
+      } else {
+        selSlotTalBits += state.gold >= tal.cost ? 'A' : 'U';
+      }
     }
   }
   var selWid = KING_WEAPON_BY_ID[selectedKingWeapon] ? selectedKingWeapon : (state.equippedKingWeapon || 'butter-knife');
@@ -308,7 +312,6 @@ function getShopRenderKey() {
       kingWeaponBits += 'M';
     }
   }
-  var talentKey = Object.keys(state.talents || {}).sort().map(function (k) { return k + ':' + state.talents[k]; }).join(',');
   var kingTalentKey = Object.keys(state.kingTalents || {}).sort().map(function (k) { return k + ':' + state.kingTalents[k]; }).join(',');
   var treasuryKey = Object.keys(state.treasury || {}).sort().join(',');
   var trophyBits = '';
@@ -330,7 +333,7 @@ function getShopRenderKey() {
     state.autoBuyEnabled ? 1 : 0, state.autoBuyKing ? 1 : 0, state.autoBuyWall ? 1 : 0,
     state.equippedKingWeapon, kingWeaponSnap.join(','), kingWeaponBits,
     state.wallLevel, state.wallRank,
-    slotSnap.join(','), towerBuildBits, towerUpgBits,
+    slotSnap.join(','), towerBuildBits, towerUpgBits, towerTalAffBits,
     activeShopTab === 'defenses' ? (rep.missing > 0 ? 1 : 0) : 0,
     state.nameUnlocked ? 1 : 0, state.kingName || '', nameTagAffBit, state.gameOver ? 1 : 0,
     state.ownedItems.head.length, state.ownedItems.outfit.length,
@@ -339,8 +342,8 @@ function getShopRenderKey() {
     getPrestigeLevel(), getMaxPicksForTier(1) + ',' + getMaxPicksForTier(2) + ',' + getMaxPicksForTier(3), state.prestigeBestWave || 1, state.totalAbdications || 0,
     isPrestigeReady() ? 1 : 0, activeShopTab === 'crown' ? Math.max(0, (state.bestWave || 1) - 1) : 0, crownConfirmOpen ? 1 : 0,
     trophyBits, trophyProgKey,
-    talentKey, kingTalentKey, kingTalBits, anyOwnedKingTalAff, ownedKingTalAffBits, curKingRank, kingRankBit,
-    treasuryKey, treeUnlockBits, upgBits, talBits, trBits, wardBits
+    kingTalentKey, kingTalBits, anyOwnedKingTalAff, ownedKingTalAffBits, curKingRank, kingRankBit,
+    treasuryKey, upgBits, selSlotTalBits, trBits, wardBits
   ].join('|');
 }
 
@@ -453,12 +456,8 @@ function getShopTabActionable() {
       }
     }
     if (!canTowers) {
-      for (var ti = 0; ti < CONFIG.talents.length; ti++) {
-        var tal = CONFIG.talents[ti];
-        if (hasTalent(tal.id)) continue;
-        if (isTalentExcludedByTier(tal)) continue;
-        if (!isTalentUnlocked(tal)) continue;
-        if (state.gold >= tal.cost) {
+      for (var tsi2 = 0; tsi2 < CONFIG.towerSlots.length; tsi2++) {
+        if (slots[tsi2] && canAffordAnyTalentForTower(slots[tsi2])) {
           canTowers = true;
           break;
         }
@@ -2153,7 +2152,7 @@ function buildRoyalRankBarElement() {
   return bar;
 }
 
-function syncSelectedTalentForTree(treeId, eqWeaponId) {
+function syncSelectedTalentForTree(treeId, eqWeaponId, towerObj) {
   var isKing = treeId === 'arsenal';
   var selTal = TALENT_BY_ID[selectedTalentId];
   if (isKing) {
@@ -2175,13 +2174,11 @@ function syncSelectedTalentForTree(treeId, eqWeaponId) {
   for (var i = 0; i < treeNodes.length; i++) {
     var node = treeNodes[i];
     if (!firstTier1 && node.tier === 1) firstTier1 = node;
-    var rank = getTalentRank(node.id);
-    var maxR = getTalentMaxRank(node);
-    var unlocked = isTalentUnlocked(node);
-    if (unlocked && rank < maxR) {
+    var owned = towerObj ? hasTowerTalent(towerObj, node.id) : false;
+    var unlocked = towerObj ? isTowerTalentUnlocked(towerObj, node) : false;
+    if (unlocked && !owned) {
       if (!firstAvail) firstAvail = node;
-      var bundle = getTalentBuyBundle(node, buyQty, state.gold);
-      if (!firstAff && bundle.affordable && bundle.qty >= 1) {
+      if (!firstAff && state.gold >= node.cost) {
         firstAff = node;
       }
     }
@@ -2213,18 +2210,26 @@ function renderTowerTreePanel(treeId, opts) {
   var compact = Boolean(options.compact);
   var tree = TALENT_TREE_BY_ID[treeId] || CONFIG.talentTrees[0];
   var isKingTree = tree.id === 'arsenal';
+  var slotIdx = typeof options.slotIdx === 'number' ? options.slotIdx : selectedTowerSlot;
+  var slotMeta = (!isKingTree && CONFIG.towerSlots[slotIdx]) ? CONFIG.towerSlots[slotIdx] : null;
+  var targetTower = !isKingTree
+    ? (options.tower || (state.towerSlots && state.towerSlots[slotIdx]) || null)
+    : null;
+  if (targetTower && targetTower.type !== tree.id) targetTower = null;
   var eqWeaponId = options.weaponId || options.eqWeaponId || state.equippedKingWeapon || 'butter-knife';
   var eqWeaponSpec = KING_WEAPON_BY_ID[eqWeaponId] || CONFIG.kingArsenal[0];
   var eqWeaponTals = isKingTree ? getWeaponTalentsList(eqWeaponId) : [];
-  var selTal = syncSelectedTalentForTree(tree.id, eqWeaponId);
+  var selTal = syncSelectedTalentForTree(tree.id, eqWeaponId, targetTower);
   var curP = getPrestigeLevel();
 
   var weaponOwned = isKingTree ? (isKingWeaponPrestigeUnlocked(eqWeaponId) && getKingWeaponRank(eqWeaponId) >= 1) : true;
-  var ownedInActive = isKingTree ? countOwnedKingTalents(eqWeaponId) : countOwnedTalents();
-  var refundActive = isKingTree ? getKingTalentRefundTotal(eqWeaponId) : getTalentRefundTotal();
-  var treeUnlocked = isKingTree ? weaponOwned : isTreeUnlocked(tree.id);
-  var treeOwnedCount = isKingTree ? countOwnedKingTalents(eqWeaponId) : countOwnedTalents(tree.id);
+  var ownedInActive = isKingTree ? countOwnedKingTalents(eqWeaponId) : getTowerTalentCount(targetTower);
+  var refundActive = isKingTree ? getKingTalentRefundTotal(eqWeaponId) : getTowerTalentSpend(targetTower);
+  var allTowersRefund = !isKingTree ? getTalentRefundTotal() : 0;
+  var treeUnlocked = isKingTree ? weaponOwned : Boolean(targetTower);
+  var treeOwnedCount = ownedInActive;
   var treeMaxPicks = getTreeMaxPossiblePicks(tree.id, eqWeaponId, curP);
+  var towerRankNum = targetTower ? Math.max(1, Math.floor(targetTower.rank || 1)) : 1;
 
   // 1. Horizontal Talent Tree Stage
   var stage = document.createElement('div');
@@ -2235,7 +2240,11 @@ function renderTowerTreePanel(treeId, opts) {
   var stageTitle = document.createElement('div');
   stageTitle.className = 'ptk-talent-stage-title';
   var stName = document.createElement('span');
-  stName.textContent = isKingTree ? (eqWeaponSpec.name + ' Talents') : (compact ? (tree.title + ' Talents') : tree.title);
+  stName.textContent = isKingTree
+    ? (eqWeaponSpec.name + ' Talents')
+    : (slotMeta && targetTower
+      ? (tree.title + ' \u2014 ' + slotMeta.label + ' \u00b7 R' + towerRankNum)
+      : (tree.title + ' Talents'));
   var stSub = document.createElement('span');
   stSub.className = 'ptk-talent-stage-sub';
   stSub.textContent = '(' + treeOwnedCount + '/' + treeMaxPicks + ' Learned)';
@@ -2256,7 +2265,7 @@ function renderTowerTreePanel(treeId, opts) {
     lockBanner.className = 'ptk-talent-lock-banner';
     lockBanner.textContent = isKingTree
       ? ('Unlock ' + eqWeaponSpec.name + ' in Weapons to learn its talents.')
-      : ('Requires Tower Unlock! Build at least 1 ' + tree.label + ' in the Towers tab to unlock this tree.');
+      : ('Build a ' + tree.label + ' in this slot to specialize its talents.');
     stage.appendChild(lockBanner);
   }
 
@@ -2268,9 +2277,9 @@ function renderTowerTreePanel(treeId, opts) {
   treeNodesSource.forEach(function (t) {
     if (byTier[t.tier]) byTier[t.tier].push(t);
   });
-  var t1OwnedCount = getOwnedCountInTier(tree.id, 1, eqWeaponId);
-  var t2OwnedCount = getOwnedCountInTier(tree.id, 2, eqWeaponId);
-  var t3OwnedCount = getOwnedCountInTier(tree.id, 3, eqWeaponId);
+  var t1OwnedCount = isKingTree ? getOwnedCountInTier('arsenal', 1, eqWeaponId) : getTowerOwnedCountInTier(targetTower, 1);
+  var t2OwnedCount = isKingTree ? getOwnedCountInTier('arsenal', 2, eqWeaponId) : getTowerOwnedCountInTier(targetTower, 2);
+  var t3OwnedCount = isKingTree ? getOwnedCountInTier('arsenal', 3, eqWeaponId) : getTowerOwnedCountInTier(targetTower, 3);
   var t1CapDisp = isKingTree ? getTierPickCap('arsenal', 1, eqWeaponId, curP) : getMaxPicksForTier(1, curP);
   var t2CapDisp = isKingTree ? getTierPickCap('arsenal', 2, eqWeaponId, curP) : getMaxPicksForTier(2, curP);
   var t3CapDisp = isKingTree ? getTierPickCap('arsenal', 3, eqWeaponId, curP) : getMaxPicksForTier(3, curP);
@@ -2306,9 +2315,9 @@ function renderTowerTreePanel(treeId, opts) {
     col.className = 'ptk-talent-tier-col has-' + tierList.length + (tierNum === 3 ? ' is-capstone' : '');
 
     tierList.forEach(function (tal) {
-      var owned = hasTalent(tal.id);
-      var excluded = !owned && isTalentExcludedByTier(tal);
-      var unlocked = isTalentUnlocked(tal);
+      var owned = isKingTree ? hasKingTalent(tal.id) : hasTowerTalent(targetTower, tal.id);
+      var excluded = !owned && (isKingTree ? isTalentExcludedByTier(tal) : isTowerTalentExcluded(targetTower, tal));
+      var unlocked = isKingTree ? isTalentUnlocked(tal) : isTowerTalentUnlocked(targetTower, tal);
       var canBuy = !owned && unlocked && state.gold >= tal.cost && !state.gameOver;
       var unaffordable = !owned && unlocked && state.gold < tal.cost;
       var selected = selectedTalentId === tal.id;
@@ -2364,10 +2373,10 @@ function renderTowerTreePanel(treeId, opts) {
   if (selTal) {
     var selTree = TALENT_TREE_BY_ID[selTal.tree] || tree;
     var selIsKing = Boolean(KING_TALENT_BY_ID[selTal.id]);
-    var selOwned = hasTalent(selTal.id);
-    var selTreeUnlocked = selIsKing ? weaponOwned : isTreeUnlocked(selTal.tree);
-    var selExcluded = !selOwned && isTalentExcludedByTier(selTal);
-    var selUnlocked = isTalentUnlocked(selTal);
+    var selOwned = selIsKing ? hasKingTalent(selTal.id) : hasTowerTalent(targetTower, selTal.id);
+    var selTreeUnlocked = selIsKing ? weaponOwned : Boolean(targetTower);
+    var selExcluded = !selOwned && (selIsKing ? isTalentExcludedByTier(selTal) : isTowerTalentExcluded(targetTower, selTal));
+    var selUnlocked = selIsKing ? isTalentUnlocked(selTal) : isTowerTalentUnlocked(targetTower, selTal);
     var selAffordable = state.gold >= selTal.cost;
     var selCanBuy = !selOwned && selUnlocked && selAffordable && !state.gameOver;
 
@@ -2394,22 +2403,21 @@ function renderTowerTreePanel(treeId, opts) {
     detailLeft.appendChild(effectEl);
 
     if (!selIsKing) {
-      var hasTowerBuilt = countTowersOfType(selTal.tree) > 0;
-      var liveRank = (typeof options.towerRank === 'number' && options.towerRank > 0)
-        ? Math.floor(options.towerRank)
-        : getHighestTowerRank(selTal.tree);
+      var hasTowerBuilt = Boolean(targetTower);
+      var liveRank = targetTower
+        ? Math.max(1, Math.floor(targetTower.rank || 1))
+        : ((typeof options.towerRank === 'number' && options.towerRank > 0) ? Math.floor(options.towerRank) : 1);
       var bonusRow = document.createElement('div');
       bonusRow.className = 'ptk-talent-bonus-row';
       var curSpan = document.createElement('span');
       curSpan.className = 'ptk-talent-bonus-cur';
-      curSpan.textContent = (hasTowerBuilt ? ('Live (' + selTree.label + ' R' + liveRank + '): ') : 'Base (R1): ')
+      var instTag = slotMeta ? (slotMeta.label + ' R' + liveRank) : (selTree.label + ' R' + liveRank);
+      curSpan.textContent = (hasTowerBuilt ? ('Live (' + instTag + '): ') : 'Base (R1): ')
         + getTalentStatSummary(selTal, liveRank);
       bonusRow.appendChild(curSpan);
       var scaleNote = document.createElement('span');
       scaleNote.className = 'ptk-talent-bonus-next';
-      scaleNote.textContent = hasTowerBuilt
-        ? ('Scales w/ ' + selTree.label + ' Rank')
-        : ('Auto-scales w/ ' + selTree.label + ' Rank');
+      scaleNote.textContent = 'Scales w/ this tower\u2019s Rank';
       bonusRow.appendChild(scaleNote);
       detailLeft.appendChild(bonusRow);
     } else {
@@ -2429,7 +2437,7 @@ function renderTowerTreePanel(treeId, opts) {
         towerWarn.className = 'ptk-talent-req is-warn';
         towerWarn.textContent = selIsKing
           ? ('Unlock ' + eqWeaponSpec.name + ' in Weapons to learn its talents.')
-          : ('Locked: Build at least 1 ' + selTree.label + ' (Towers tab) first.');
+          : ('Build a ' + selTree.label + ' in this slot first.');
         detailLeft.appendChild(towerWarn);
       } else if (selExcluded) {
         var sibWarn = document.createElement('div');
@@ -2439,7 +2447,7 @@ function renderTowerTreePanel(treeId, opts) {
       } else if (!selUnlocked) {
         var tierWarn = document.createElement('div');
         tierWarn.className = 'ptk-talent-req';
-        tierWarn.textContent = 'Locked: Learn a Tier ' + (selTal.tier - 1) + ' ' + (selIsKing ? getKingWeaponShortName(eqWeaponId) : selTree.label) + ' upgrade first.';
+        tierWarn.textContent = 'Locked: Learn a Tier ' + (selTal.tier - 1) + ' ' + (selIsKing ? getKingWeaponShortName(eqWeaponId) : selTree.label) + ' upgrade on this ' + (selIsKing ? 'weapon' : 'tower') + ' first.';
         detailLeft.appendChild(tierWarn);
       } else if (!selAffordable) {
         var goldWarn = document.createElement('div');
@@ -2447,11 +2455,6 @@ function renderTowerTreePanel(treeId, opts) {
         goldWarn.textContent = 'Need ' + formatGold(Math.max(1, selTal.cost - Math.floor(state.gold))) + ' more gold.';
         detailLeft.appendChild(goldWarn);
       }
-    } else if (!selTreeUnlocked) {
-      var inactiveWarn = document.createElement('div');
-      inactiveWarn.className = 'ptk-talent-req';
-      inactiveWarn.textContent = 'Owned (inactive until you rebuild a ' + selTree.label + ').';
-      detailLeft.appendChild(inactiveWarn);
     }
 
     var actions = document.createElement('div');
@@ -2469,7 +2472,11 @@ function renderTowerTreePanel(treeId, opts) {
     }
     learnBtn.disabled = !selCanBuy;
     if (selCanBuy) {
-      learnBtn.addEventListener('click', function () { buyTalent(selTal.id); });
+      if (selIsKing) {
+        learnBtn.addEventListener('click', function () { buyTalent(selTal.id); });
+      } else {
+        learnBtn.addEventListener('click', function () { buyTowerTalent(slotIdx, selTal.id); });
+      }
     }
     actions.appendChild(learnBtn);
 
@@ -2486,14 +2493,24 @@ function renderTowerTreePanel(treeId, opts) {
         pardonBtn.addEventListener('click', function () { respecKingTalents(eqWeaponId); });
       }
     } else {
-      pardonBtn.textContent = refundActive > 0 ? 'Royal Pardon (+' + formatGold(refundActive) + ')' : 'Royal Pardon';
-      pardonBtn.title = 'Refund 100% of gold spent on Tower talents';
+      pardonBtn.textContent = refundActive > 0 ? 'Respec Tower (+' + formatGold(refundActive) + ')' : 'Respec Tower';
+      pardonBtn.title = 'Royal Pardon: Refund 100% of gold spent on ' + (slotMeta ? slotMeta.label : 'this tower') + '\u2019s talents (other towers stay intact)';
       pardonBtn.disabled = ownedInActive === 0 || state.gameOver;
       if (ownedInActive > 0 && !state.gameOver) {
-        pardonBtn.addEventListener('click', respecTalents);
+        pardonBtn.addEventListener('click', function () { respecTowerTalents(slotIdx); });
       }
     }
     actions.appendChild(pardonBtn);
+
+    if (!isKingTree && allTowersRefund > refundActive && !state.gameOver) {
+      var respecAllBtn = document.createElement('button');
+      respecAllBtn.type = 'button';
+      respecAllBtn.className = 'ptk-btn ptk-talent-respec-btn ptk-talent-respec-all-btn';
+      respecAllBtn.textContent = 'Respec All (+' + formatGold(allTowersRefund) + ')';
+      respecAllBtn.title = 'Refund 100% of gold spent on talents across all placed towers';
+      respecAllBtn.addEventListener('click', respecAllTowerTalents);
+      actions.appendChild(respecAllBtn);
+    }
 
     if (ownedInActive === 0 && !compact) {
       var respecNote = document.createElement('span');
@@ -2682,11 +2699,14 @@ function renderTowersTab() {
       var placed = slots[idx];
       var isSel = selectedTowerSlot === idx;
       var canAct = false;
+      var slotTalCount = placed ? getTowerTalentCount(placed) : 0;
+      var slotTalMax = placed ? getTreeMaxPossiblePicks(placed.type) : 0;
       if (!placed) {
         canAct = !state.gameOver && state.gold >= minBuildCost;
       } else {
         var sPlan = getBuyPlan(state.gold, getTowerRankFirstCost(placed.type, placed.rank || 1), CONFIG.ranking.costGrowth, buyQty);
-        canAct = Boolean(!state.gameOver && sPlan.affordable && sPlan.qty >= 1);
+        var sCanTal = canAffordAnyTalentForTower(placed);
+        canAct = Boolean(!state.gameOver && ((sPlan.affordable && sPlan.qty >= 1) || sCanTal));
       }
 
       var btn = document.createElement('button');
@@ -2695,7 +2715,9 @@ function renderTowersTab() {
         + (placed ? ' is-occupied' : '')
         + (canAct ? ' is-affordable' : '')
         + (isSel ? ' is-selected' : '');
-      if (slot.flavor) {
+      if (placed) {
+        btn.title = slot.label + ' \u2014 ' + CONFIG.towerTypes[placed.type].name + ' R' + (placed.rank || 1) + ' (' + slotTalCount + '/' + slotTalMax + ' Talents)' + (slot.flavor ? (' \u00b7 ' + slot.flavor) : '');
+      } else if (slot.flavor) {
         btn.title = slot.label + ' \u2014 ' + slot.flavor;
       }
 
@@ -2713,13 +2735,18 @@ function renderTowersTab() {
       var st = document.createElement('span');
       st.className = 'ptk-slot-btn-status';
       st.textContent = placed
-        ? (CONFIG.towerTypes[placed.type].shortName + ' R' + (placed.rank || 1))
+        ? (CONFIG.towerTypes[placed.type].shortName + ' R' + (placed.rank || 1) + (slotTalCount > 0 ? (' \u00b7 ' + slotTalCount + '/' + slotTalMax) : ''))
         : '+ Empty';
 
       btn.appendChild(lbl);
       btn.appendChild(st);
       btn.addEventListener('click', function () {
         selectedTowerSlot = idx;
+        var nextTw = state.towerSlots ? state.towerSlots[idx] : null;
+        if (nextTw) {
+          selectedTalentId = '';
+          syncSelectedTalentForTree(nextTw.type, null, nextTw);
+        }
         sfxClick();
         renderShop(true);
         render(true);
@@ -2950,7 +2977,12 @@ function renderTowersTab() {
   var sellBtn = document.createElement('button');
   sellBtn.type = 'button';
   sellBtn.className = 'ptk-btn ptk-btn-danger-muted';
+  var rankRefund = getTowerRankSellRefund(tower);
+  var talRefund = getTowerTalentSpend(tower);
   sellBtn.textContent = 'Sell +' + formatGold(refund);
+  sellBtn.title = talRefund > 0
+    ? ('Refunds ' + formatGold(rankRefund) + ' (75% build/rank) + ' + formatGold(talRefund) + ' (100% talents)')
+    : ('Refunds ' + formatGold(rankRefund) + ' (75% of build/rank gold)');
   sellBtn.disabled = state.gameOver;
   if (!state.gameOver) {
     sellBtn.addEventListener('click', function () { sellTower(slotIdx); });
@@ -2966,10 +2998,10 @@ function renderTowersTab() {
 
   el.shopBody.appendChild(insp);
 
-  // 3) Embedded horizontal Talent Tree for the selected occupied tower
+  // 3) Embedded horizontal Talent Tree for the selected occupied tower instance
   var towerTalentsWrap = document.createElement('div');
   towerTalentsWrap.className = 'ptk-tower-talents-wrap';
-  var towerTreePanel = renderTowerTreePanel(tower.type, { compact: true, towerRank: curRank });
+  var towerTreePanel = renderTowerTreePanel(tower.type, { compact: true, slotIdx: slotIdx, tower: tower, towerRank: curRank });
   towerTalentsWrap.appendChild(towerTreePanel.stage);
   if (towerTreePanel.detail) {
     towerTalentsWrap.appendChild(towerTreePanel.detail);
@@ -3981,6 +4013,8 @@ function handleUnderTowerTalentClick(slotIdx) {
   var tower = state.towerSlots ? state.towerSlots[slotIdx] : null;
   if (!tower) return;
   selectedTowerSlot = slotIdx;
+  selectedTalentId = '';
+  syncSelectedTalentForTree(tower.type, null, tower);
   activeShopTab = 'towers';
   sfxClick();
   setShopOpen(true);
@@ -4121,7 +4155,7 @@ function syncTowerBadges(forceLayout) {
       ? { qty: 0, cost: 0, affordable: false, isMax: false }
       : getBuyPlan(state.gold, getTowerRankFirstCost(tower.type, curRank), CONFIG.ranking.costGrowth, buyQty);
     var isAffordable = Boolean(!isCapped && plan.affordable && plan.qty >= 1 && state.gold >= plan.cost);
-    var showTalent = canAffordAnyTalentForTower(tower.type);
+    var showTalent = canAffordAnyTalentForTower(tower);
 
     var costText = isCapped ? 'MAX' : formatGold(plan.cost);
     var stateClass = isCapped ? 'is-capped' : (isAffordable ? 'is-affordable' : 'is-unaffordable');
@@ -4551,6 +4585,7 @@ function buildTower(slotIdx, type) {
     targetMode: 'first',
     autoBuy: false,
     investedGold: cost,
+    talents: {},
     cooldown: 0.25,
     burstLeft: 0,
     burstTimer: 0,
@@ -4561,10 +4596,14 @@ function buildTower(slotIdx, type) {
     hasteCrit: 0,
     hasteCritMult: 0,
     hasteJittery: false,
+    hasteHappyHour: false,
     silenceTimer: 0,
     shotCount: 0,
+    sealHitCount: 0,
     iglooCd: 0,
-    belchCd: 0
+    boilingOilCd: 4.0,
+    belchCd: 0,
+    facing: 1
   };
   sfxClick();
   spawnParticles(slot.x, slot.y - 12, '#f5c94c', 8, 'spark', 0.65);
@@ -4617,27 +4656,46 @@ function sellTower(slotIdx) {
   var tower = state.towerSlots[slotIdx];
   if (!slot || !tower || state.gameOver) return;
   var refund = getTowerSellRefund(tower);
-  state.gold += refund;
+  state.gold = Math.min(CONFIG.ranking.maxStatClamp, state.gold + refund);
   state.towerSlots[slotIdx] = null;
+  if (!findBestTowerWithTalent('boiling-oil-surplus')) combat.boilingOilFx = 0;
   spawnParticles(slot.x, slot.y - 10, '#8b7355', 8, 'dust', 0.6);
   addFloatText(slot.x, slot.y - 24, '+' + formatGold(refund), '#f5c94c', true);
   sfxCoin();
   saveState(); syncUI(); render(true);
 }
-function buyTalent(id) {
-  var tal = TALENT_BY_ID[id];
-  if (!tal || !isTalentUnlocked(tal) || hasTalent(id) || state.gameOver) return;
-  var isKingTal = Boolean(KING_TALENT_BY_ID[id]);
+function buyTowerTalent(slotIdx, talentId) {
+  var slot = CONFIG.towerSlots[slotIdx];
+  var tower = state.towerSlots ? state.towerSlots[slotIdx] : null;
+  var tal = TALENT_BY_ID[talentId];
+  if (!slot || !tower || !tal || tal.tree !== tower.type || state.gameOver) return;
+  if (hasTowerTalent(tower, talentId) || !isTowerTalentUnlocked(tower, tal)) return;
   var cost = tal.cost;
   if (!Number.isFinite(cost) || state.gold < cost) return;
   state.gold = Math.max(0, state.gold - cost);
-  if (isKingTal) {
-    if (!state.kingTalents) state.kingTalents = {};
-    state.kingTalents[id] = 1;
-  } else {
-    if (!state.talents) state.talents = {};
-    state.talents[id] = 1;
+  if (!tower.talents || typeof tower.talents !== 'object') tower.talents = {};
+  tower.talents[talentId] = 1;
+  sfxBuyWardrobe();
+  spawnParticles(slot.x, slot.y - 16, '#f5c94c', 12, 'firework', 0.65);
+  say('Learned ' + tal.name + ' on ' + slot.label + '! ' + tal.flavor, { sticky: isSimPaused(), sound: false });
+  checkTrophies();
+  saveState(); syncUI(); render(true);
+}
+function buyTalent(id, slotIdx) {
+  var tal = TALENT_BY_ID[id];
+  if (!tal || state.gameOver) return;
+  var isKingTal = Boolean(KING_TALENT_BY_ID[id]);
+  if (!isKingTal) {
+    var targetIdx = typeof slotIdx === 'number' ? slotIdx : selectedTowerSlot;
+    buyTowerTalent(targetIdx, id);
+    return;
   }
+  if (!isTalentUnlocked(tal) || hasKingTalent(id)) return;
+  var cost = tal.cost;
+  if (!Number.isFinite(cost) || state.gold < cost) return;
+  state.gold = Math.max(0, state.gold - cost);
+  if (!state.kingTalents) state.kingTalents = {};
+  state.kingTalents[id] = 1;
   sfxBuyWardrobe();
   spawnParticles(CONFIG.world.kingX, CONFIG.world.kingY - 18, '#f5c94c', 12, 'firework', 0.65);
   say('Learned ' + tal.name + '! ' + tal.flavor, { sticky: isSimPaused(), sound: false });
@@ -4654,29 +4712,48 @@ function respecKingTalents(weaponId) {
       delete state.kingTalents[list[i].id];
     }
   }
-  state.gold += refund;
+  state.gold = Math.min(CONFIG.ranking.maxStatClamp, state.gold + refund);
   combat.mainShotCount = 0;
   sfxCoin();
   say('Royal Pardon granted! Refunded ' + formatGold(refund) + ' from ' + getKingWeaponShortName(wid) + ' talents.', { sticky: isSimPaused() });
   saveState(); syncUI(); render(true);
 }
-function respecTalents() {
+function respecTowerTalents(slotIdx) {
+  var slot = CONFIG.towerSlots[slotIdx];
+  var tower = state.towerSlots ? state.towerSlots[slotIdx] : null;
+  if (!slot || !tower || state.gameOver) return;
+  var refund = getTowerTalentSpend(tower);
+  if (refund <= 0) return;
+  tower.talents = {};
+  tower.burstLeft = 0;
+  tower.burstTimer = 0;
+  state.gold = Math.min(CONFIG.ranking.maxStatClamp, state.gold + refund);
+  if (!findBestTowerWithTalent('boiling-oil-surplus')) combat.boilingOilFx = 0;
+  var typeSpec = CONFIG.towerTypes[tower.type];
+  sfxCoin();
+  say('Royal Pardon granted! Refunded ' + formatGold(refund) + ' from ' + slot.label + ' ' + (typeSpec ? typeSpec.shortName : 'Tower') + ' talents.', { sticky: isSimPaused() });
+  saveState(); syncUI(); render(true);
+}
+function respecAllTowerTalents() {
+  if (state.gameOver) return;
   var refund = getTalentRefundTotal();
-  if (refund <= 0 || state.gameOver) return;
-  state.talents = {};
-  state.gold += refund;
-  combat.boilingOilFx = 0;
+  if (refund <= 0) return;
   var slots = state.towerSlots || [];
-  for (var i = 0; i < slots.length; i++) {
-    if (slots[i]) {
+  for (var i = 0; i < CONFIG.towerSlots.length; i++) {
+    if (slots[i] && getTowerTalentCount(slots[i]) > 0) {
+      slots[i].talents = {};
       slots[i].burstLeft = 0;
       slots[i].burstTimer = 0;
-      slots[i].shotCount = 0;
     }
   }
+  state.gold = Math.min(CONFIG.ranking.maxStatClamp, state.gold + refund);
+  combat.boilingOilFx = 0;
   sfxCoin();
-  say('Royal Pardon granted! Refunded ' + formatGold(refund) + ' from Tower talents.', { sticky: isSimPaused() });
+  say('Royal Pardon granted! Refunded ' + formatGold(refund) + ' from all Tower talents.', { sticky: isSimPaused() });
   saveState(); syncUI(); render(true);
+}
+function respecTalents() {
+  respecAllTowerTalents();
 }
 function buyTreasuryItem(id) {
   var item = TREASURY_BY_ID[id];
@@ -5088,6 +5165,11 @@ el.canvas.addEventListener('click', function (event) {
   }
   if (hitSlot !== -1) {
     selectedTowerSlot = hitSlot;
+    var hitTw = state.towerSlots ? state.towerSlots[hitSlot] : null;
+    if (hitTw) {
+      selectedTalentId = '';
+      syncSelectedTalentForTree(hitTw.type, null, hitTw);
+    }
     activeShopTab = 'towers';
     sfxClick();
     setShopOpen(true);

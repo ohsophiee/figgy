@@ -3797,6 +3797,17 @@
   font-size: 9.5px;
 }
 
+.ptk-talent-respec-all-btn {
+  opacity: 0.85;
+  height: 20px !important;
+  font-size: 9px !important;
+  padding: 0 6px;
+}
+
+.ptk-talent-respec-all-btn:hover {
+  opacity: 1;
+}
+
 .ptk-talent-learn-btn {
   appearance: none;
   height: 36px;
