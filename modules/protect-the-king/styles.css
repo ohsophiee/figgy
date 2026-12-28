@@ -587,6 +587,16 @@
   pointer-events: none;
 }
 
+.ptk-tb-group.is-top-row {
+  transform: translate(-50%, -100%);
+  flex-direction: column-reverse;
+}
+
+.ptk-tb-group.is-top-row .ptk-tb-talent {
+  margin-top: 0;
+  margin-bottom: 3px;
+}
+
 .ptk-tb-group[hidden] {
   display: none !important;
 }

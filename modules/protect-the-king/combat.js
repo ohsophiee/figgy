@@ -485,7 +485,8 @@ var victoryCelebration = {
 };
 
 function getActiveRightWorldX() {
-  var baseLane = CONFIG.world.baseWidth;
+  var minViewLane = (CONFIG.pixel.viewWidth || CONFIG.pixel.width) / WORLD_TO_PX;
+  var baseLane = Math.max(CONFIG.world.baseWidth, minViewLane);
   if (!cam.cw || !cam.scale) return baseLane;
   var rightWorldX = (cam.cw - cam.offsetX) / (cam.scale * WORLD_TO_PX);
   return Math.max(baseLane, rightWorldX);
@@ -501,7 +502,6 @@ function getVisibleRightPx() {
 }
 
 function getSpawnX() {
-  if (!cam.cw || !cam.scale) return CONFIG.world.baseWidth + 20;
   return getActiveRightWorldX() + 36;
 }
 
@@ -981,11 +981,16 @@ function sanitizeEnemy(raw) {
   var moveStyle = spec.moveStyle || (isFlying ? 'glide' : 'march');
   var isBurrow = moveStyle === 'burrow';
   var popped = Boolean(raw.popped);
+  var rawLaneOff = typeof raw.laneOffsetY === 'number' && Number.isFinite(raw.laneOffsetY)
+    ? raw.laneOffsetY
+    : (((Math.max(1, Math.floor(clamp(raw.id, 1, 1e9, 1))) * 37) % 23) - 10);
+  var laneOffsetY = spec.boss ? clamp(rawLaneOff, -4, 4, 0) : clamp(rawLaneOff, -11, 13, 0);
   return {
     id: Math.max(1, Math.floor(clamp(raw.id, 1, 1e9, 1))),
     type: type,
-    x: clamp(raw.x, CONFIG.world.wallFrontX - 4, Math.max(CONFIG.world.maxLaneWidth + 120, getSpawnX() + 40), CONFIG.world.baseWidth + 20),
+    x: clamp(raw.x, CONFIG.world.wallFrontX - 4, Math.max(CONFIG.world.maxLaneWidth + 480, getSpawnX() + 80), getSpawnX()),
     y: isFlying ? CONFIG.world.groundY - hoverHeight : CONFIG.world.groundY,
+    laneOffsetY: laneOffsetY,
     hp: clamp(raw.hp, 1, maxHp, maxHp),
     maxHp: maxHp,
     speed: clamp(raw.speed, 4, 150, spec.speed),
@@ -1040,7 +1045,7 @@ function sanitizeProjectile(raw) {
   var style = typeof raw.style === 'string' ? raw.style : 'bolt';
   var src = typeof raw.source === 'string' ? raw.source : (style === 'arrow' ? 'arrow' : (style === 'tar' ? 'tar' : (style === 'boulder' ? 'trebuchet' : (style === 'mortar' ? 'mortar' : 'main'))));
   return {
-    x: clamp(raw.x, -40, Math.max(CONFIG.world.maxLaneWidth + 100, getActiveRightWorldX() + 100), CONFIG.world.wallFrontX),
+    x: clamp(raw.x, -40, Math.max(CONFIG.world.maxLaneWidth + 460, getActiveRightWorldX() + 120), CONFIG.world.wallFrontX),
     y: clamp(raw.y, -40, CONFIG.world.height + 40, CONFIG.world.parapetY),
     vx: clamp(raw.vx, -800, 800, 260),
     vy: clamp(raw.vy, -800, 800, 0),
@@ -1214,7 +1219,7 @@ function sanitizeTarZone(raw) {
   if (!raw || typeof raw !== 'object') return null;
   var isUtilityZeroDps = Boolean(raw.coffeePuddle || raw.garlicButter || raw.aisleSpill);
   var zone = {
-    x: clamp(raw.x, CONFIG.world.wallFrontX + 10, Math.max(CONFIG.world.maxLaneWidth - 10, getActiveRightWorldX() - 10), 320),
+    x: clamp(raw.x, CONFIG.world.wallFrontX + 10, Math.max(CONFIG.world.maxLaneWidth + 380, getActiveRightWorldX() - 10), 320),
     radius: clamp(raw.radius, 20, 90, 38),
     slow: clamp(raw.slow, 0, 0.75, raw.coffeePuddle ? 0 : 0.34),
     dps: clamp(raw.dps, 0, CONFIG.ranking.maxStatClamp, isUtilityZeroDps ? 0 : 5),
@@ -2663,7 +2668,9 @@ function worldToScreen(wx, wy) {
 }
 
 function updateCameraTransform() {
-  cam.scale = Math.max(0.5, Math.min(cam.cw / BUF_W, cam.ch / BUF_H));
+  var targetW = CONFIG.pixel.viewWidth || BUF_W;
+  var targetH = CONFIG.pixel.viewHeight || BUF_H;
+  cam.scale = Math.max(0.5, Math.min(cam.cw / targetW, cam.ch / targetH));
   // Anchor the playfield flush left so the keep stays crisp and locked to the left edge
   cam.offsetX = 0;
   // Anchor the ground buffer cleanly to the bottom edge so no black bar sits beneath the dirt
@@ -3192,11 +3199,15 @@ function spawnEnemy(type, opts) {
     ? clamp(o.x, CONFIG.world.wallFrontX + 16, getSpawnX(), getSpawnX())
     : getSpawnX();
   recordBestiarySeen(safeType);
+  var laneSpread = spec.boss
+    ? Math.round((Math.random() * 2 - 1) * 3)
+    : Math.round(-11 + Math.random() * 24);
   var spawned = {
     id: state.nextEntityId++,
     type: safeType,
     x: spawnX,
     y: isFlying ? CONFIG.world.groundY - hoverHeight : CONFIG.world.groundY,
+    laneOffsetY: typeof o.laneOffsetY === 'number' ? clamp(o.laneOffsetY, -11, 13, 0) : laneSpread,
     hp: maxHp,
     maxHp: maxHp,
     speed: spec.speed,
@@ -5791,23 +5802,23 @@ function spawnPrestigeDuckDrop() {
 }
 
 function getTowerFireY(slot, tower) {
-  var baseY = CONFIG.world.groundY;
+  var baseY = (slot && typeof slot.y === 'number') ? slot.y : CONFIG.world.groundY;
   if (tower.type === 'archer') {
-    return slot.zone === 'wall' ? (baseY - (34 + tower.level * 3)) : (baseY - (32 + tower.level * 4));
+    return baseY - (32 + tower.level * 4);
   }
   if (tower.type === 'tar') {
-    return slot.zone === 'wall' ? (baseY - 22) : (baseY - 20);
+    return baseY - 20;
   }
   if (tower.type === 'frost') {
-    return slot.zone === 'wall' ? (baseY - 30) : (baseY - 28);
+    return baseY - 28;
   }
   if (tower.type === 'alchemist') {
-    return slot.zone === 'wall' ? (baseY - 24) : (baseY - 22);
+    return baseY - 22;
   }
   if (tower.type === 'ballista') {
-    return slot.zone === 'wall' ? (baseY - 22) : (baseY - 20);
+    return baseY - 20;
   }
-  return slot.zone === 'wall' ? (baseY - 24) : (baseY - 20);
+  return baseY - 20;
 }
 
 function spawnAttackSongbird(startX, startY, targetX, targetY, lvl, spreadIdx, ghostColor) {

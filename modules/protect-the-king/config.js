@@ -14,7 +14,9 @@
     pixel: {
       width: 360,
       height: 220,
-      groundY: 176
+      groundY: 166,
+      viewWidth: 450,
+      viewHeight: 264
     },
     skyEvents: {
       minDelaySec: 28,
@@ -606,12 +608,12 @@
       { name: 'Iron Citadel', cost: 620, maxHp: 430, armor: 0.30, style: 'citadel', wallColor: '#353e4c', trimColor: '#70849f' }
     ],
     towerSlots: [
-      { id: 'wall-1', label: 'Wall 1', zone: 'wall', x: 120, y: 226 },
-      { id: 'wall-2', label: 'Wall 2', zone: 'wall', x: 154, y: 226 },
-      { id: 'lane-1', label: 'Outpost 1', zone: 'lane', x: 250, y: 226 },
-      { id: 'lane-2', label: 'Outpost 2', zone: 'lane', x: 340, y: 226 },
-      { id: 'lane-3', label: 'Outpost 3', zone: 'lane', x: 430, y: 226 },
-      { id: 'lane-4', label: 'Outpost 4', zone: 'lane', x: 520, y: 226 }
+      { id: 'wall-1', label: 'Top 1', zone: 'wall', row: 'top', x: 244, y: 201 },
+      { id: 'wall-2', label: 'Bottom 1', zone: 'wall', row: 'bottom', x: 294, y: 260 },
+      { id: 'lane-1', label: 'Top 2', zone: 'lane', row: 'top', x: 384, y: 201 },
+      { id: 'lane-2', label: 'Bottom 2', zone: 'lane', row: 'bottom', x: 434, y: 260 },
+      { id: 'lane-3', label: 'Top 3', zone: 'lane', row: 'top', x: 524, y: 201 },
+      { id: 'lane-4', label: 'Bottom 3', zone: 'lane', row: 'bottom', x: 574, y: 260 }
     ],
     towerTypes: {
       archer: {

@@ -639,10 +639,11 @@ var NEBULA_WISPS = (function () {
   return pts;
 })();
 var CLOUDS = [
-  { x: 24,  y: 52, w: 54, h: 10, speed: 1.4, layer: 0 },
-  { x: 176, y: 40, w: 46, h: 8,  speed: 1.0, layer: 0 },
-  { x: 102, y: 82, w: 68, h: 11, speed: 1.9, layer: 1 },
-  { x: 264, y: 74, w: 60, h: 10, speed: 1.6, layer: 1 }
+  { x: 24,  y: 52, w: 54, h: 10, speed: 1.4,  layer: 0 },
+  { x: 176, y: 40, w: 46, h: 8,  speed: 1.0,  layer: 0 },
+  { x: 102, y: 82, w: 68, h: 11, speed: 1.9,  layer: 1 },
+  { x: 264, y: 74, w: 60, h: 10, speed: 1.6,  layer: 1 },
+  { x: 382, y: 58, w: 56, h: 9,  speed: 1.25, layer: 0 }
 ];
 var UPPER_STARS = [
   { fx: 0.06, fy: 0.14, phase: 0.3, sparkle: false },
@@ -662,15 +663,22 @@ var UPPER_STARS = [
   { fx: 0.76, fy: 0.84, phase: 2.0, sparkle: false },
   { fx: 0.91, fy: 0.78, phase: 3.8, sparkle: false }
 ];
+// Mild 3/4 woodland road vertical bands (in native 360x220 buffer pixels)
+var UPPER_GRASS_Y = BUF_GY - 20; // 146: top of upper grass bank
+var ROAD_TOP_Y = BUF_GY - 10;    // 156: top edge of dirt/cobble road
+var ROAD_BOT_Y = BUF_GY + 12;    // 178: bottom edge of dirt/cobble road
+var LOWER_GRASS_Y = BUF_GY + 13; // 179: top of lower grass bank
+var EARTH_START_Y = BUF_GY + 23; // 189: deep twilight earth skirt
+
 // Precomputed cohesive twilight sky gradient bands (shared by drawAtmosphere & render wings)
 var SKY_BANDS = (function () {
   var stops = [
-    { y: 0,   rgb: [11, 17, 34] },    // #0b1122 deep starry indigo
-    { y: 38,  rgb: [30, 35, 72] },    // #1e2348 midnight indigo
-    { y: 78,  rgb: [75, 61, 115] },   // #4b3d73 dusty lavender-violet
-    { y: 114, rgb: [141, 99, 140] },  // #8d638c muted plum-mauve
-    { y: 146, rgb: [201, 136, 141] }, // #c9888d dusty rose
-    { y: 176, rgb: [229, 176, 159] }  // #e5b09f warm peach-rose
+    { y: 0,             rgb: [11, 17, 34] },    // #0b1122 deep starry indigo
+    { y: 32,            rgb: [30, 35, 72] },    // #1e2348 midnight indigo
+    { y: 66,            rgb: [75, 61, 115] },   // #4b3d73 dusty lavender-violet
+    { y: 98,            rgb: [141, 99, 140] },  // #8d638c muted plum-mauve
+    { y: 124,           rgb: [201, 136, 141] }, // #c9888d dusty rose
+    { y: UPPER_GRASS_Y, rgb: [229, 176, 159] }  // #e5b09f warm peach-rose
   ];
   var toHex = function (r, g, b) {
     var h = function (v) {
@@ -681,7 +689,7 @@ var SKY_BANDS = (function () {
   };
   var bands = [];
   var bandH = 4;
-  for (var y = 0; y < BUF_GY; y += bandH) {
+  for (var y = 0; y < UPPER_GRASS_Y + 2; y += bandH) {
     var sampleY = y + bandH * 0.5;
     var a = stops[0], b = stops[stops.length - 1];
     for (var si = 0; si < stops.length - 1; si++) {
@@ -695,7 +703,7 @@ var SKY_BANDS = (function () {
     f = Math.max(0, Math.min(1, f));
     bands.push({
       y: y,
-      h: Math.min(bandH, BUF_GY - y),
+      h: Math.min(bandH, UPPER_GRASS_Y + 2 - y),
       color: toHex(
         a.rgb[0] + (b.rgb[0] - a.rgb[0]) * f,
         a.rgb[1] + (b.rgb[1] - a.rgb[1]) * f,
@@ -713,31 +721,42 @@ var DISTANT_PINES = [
   { x: 318, count: 3, spread: 4, h: 7 }
 ];
 var ROAD_STONES = [
-  { x: 6, y: BUF_GY + 3, w: 5 }, { x: 22, y: BUF_GY + 5, w: 4 }, { x: 38, y: BUF_GY + 3, w: 6 },
-  { x: 56, y: BUF_GY + 6, w: 4 }, { x: 74, y: BUF_GY + 4, w: 5 }, { x: 96, y: BUF_GY + 6, w: 5 },
-  { x: 118, y: BUF_GY + 3, w: 6 }, { x: 138, y: BUF_GY + 5, w: 4 }, { x: 156, y: BUF_GY + 3, w: 5 },
-  { x: 174, y: BUF_GY + 6, w: 6 }, { x: 196, y: BUF_GY + 4, w: 4 }, { x: 214, y: BUF_GY + 6, w: 5 },
-  { x: 234, y: BUF_GY + 3, w: 6 }, { x: 254, y: BUF_GY + 5, w: 4 }, { x: 272, y: BUF_GY + 3, w: 5 },
-  { x: 292, y: BUF_GY + 6, w: 6 }, { x: 314, y: BUF_GY + 4, w: 4 }, { x: 334, y: BUF_GY + 6, w: 5 },
-  { x: 348, y: BUF_GY + 3, w: 5 }
+  { x: 112, y: ROAD_TOP_Y + 3, w: 5 }, { x: 128, y: ROAD_TOP_Y + 12, w: 4 }, { x: 144, y: ROAD_TOP_Y + 6, w: 6 },
+  { x: 158, y: ROAD_TOP_Y + 16, w: 4 }, { x: 174, y: ROAD_TOP_Y + 4, w: 5 }, { x: 190, y: ROAD_TOP_Y + 11, w: 5 },
+  { x: 206, y: ROAD_TOP_Y + 17, w: 6 }, { x: 222, y: ROAD_TOP_Y + 5, w: 4 }, { x: 238, y: ROAD_TOP_Y + 13, w: 5 },
+  { x: 254, y: ROAD_TOP_Y + 8, w: 6 }, { x: 270, y: ROAD_TOP_Y + 16, w: 4 }, { x: 286, y: ROAD_TOP_Y + 4, w: 5 },
+  { x: 302, y: ROAD_TOP_Y + 12, w: 6 }, { x: 318, y: ROAD_TOP_Y + 7, w: 4 }, { x: 334, y: ROAD_TOP_Y + 15, w: 5 },
+  { x: 348, y: ROAD_TOP_Y + 4, w: 5 }, { x: 166, y: ROAD_TOP_Y + 9, w: 4 }, { x: 246, y: ROAD_TOP_Y + 3, w: 4 },
+  { x: 294, y: ROAD_TOP_Y + 17, w: 5 }, { x: 326, y: ROAD_TOP_Y + 11, w: 4 }
 ];
 var GROUND_SPECKS = [
-  { x: 14, y: BUF_GY + 12, w: 3 },
-  { x: 48, y: BUF_GY + 15, w: 2 },
-  { x: 86, y: BUF_GY + 11, w: 4 },
-  { x: 118, y: BUF_GY + 18, w: 3 },
-  { x: 152, y: BUF_GY + 13, w: 2 },
-  { x: 184, y: BUF_GY + 20, w: 4 },
-  { x: 212, y: BUF_GY + 12, w: 3 },
-  { x: 244, y: BUF_GY + 16, w: 2 },
-  { x: 276, y: BUF_GY + 11, w: 4 },
-  { x: 308, y: BUF_GY + 19, w: 3 },
-  { x: 336, y: BUF_GY + 13, w: 2 },
-  { x: 64, y: BUF_GY + 22, w: 3 },
-  { x: 198, y: BUF_GY + 15, w: 2 },
-  { x: 262, y: BUF_GY + 23, w: 3 }
+  { x: 14, y: EARTH_START_Y + 3, w: 3 },
+  { x: 48, y: EARTH_START_Y + 10, w: 2 },
+  { x: 86, y: EARTH_START_Y + 5, w: 4 },
+  { x: 118, y: EARTH_START_Y + 15, w: 3 },
+  { x: 152, y: EARTH_START_Y + 7, w: 2 },
+  { x: 184, y: EARTH_START_Y + 19, w: 4 },
+  { x: 212, y: EARTH_START_Y + 4, w: 3 },
+  { x: 244, y: EARTH_START_Y + 12, w: 2 },
+  { x: 276, y: EARTH_START_Y + 6, w: 4 },
+  { x: 308, y: EARTH_START_Y + 16, w: 3 },
+  { x: 336, y: EARTH_START_Y + 8, w: 2 },
+  { x: 64, y: EARTH_START_Y + 21, w: 3 },
+  { x: 198, y: EARTH_START_Y + 11, w: 2 },
+  { x: 262, y: EARTH_START_Y + 22, w: 3 }
 ];
-var GRASS_TICKS = [10, 11, 32, 46, 62, 78, 95, 112, 124, 146, 168, 192, 206, 218, 232, 246, 272, 286, 298, 326, 340, 348];
+var GRASS_TICKS = [10, 26, 46, 62, 78, 95, 114, 124, 148, 168, 184, 198, 210, 228, 246, 264, 282, 304, 326, 342, 352];
+var ROAD_WILDFLOWERS = [
+  { x: 122, bank: 'top', dy: 3, col: '#f5c94c' },
+  { x: 176, bank: 'top', dy: 6, col: '#e9d5ff' },
+  { x: 258, bank: 'top', dy: 4, col: '#bae6fd' },
+  { x: 334, bank: 'top', dy: 5, col: '#f5c94c' },
+  { x: 136, bank: 'bot', dy: 5, col: '#e9d5ff' },
+  { x: 204, bank: 'bot', dy: 3, col: '#f5c94c' },
+  { x: 282, bank: 'bot', dy: 6, col: '#bae6fd' },
+  { x: 346, bank: 'bot', dy: 4, col: '#f5c94c' }
+];
+var ROAD_POSTS_X = [118, 178, 256, 338];
 
 
 // Non-persisted rare upper-sky Easter egg flybys
@@ -1461,17 +1480,18 @@ function getHillY(x, base, amp1, freq1, phase1, amp2, freq2, phase2) {
 function drawRollingHill(c, fn, fillColor, rimColor) {
   var bufW = c.canvas ? c.canvas.width : BUF_W;
   var step = 2;
+  var horizonY = UPPER_GRASS_Y + 1;
   c.fillStyle = fillColor;
   for (var mx = 0; mx < bufW; mx += step) {
-    var mh = Math.min(BUF_GY - 2, fn(mx));
-    c.fillRect(mx, mh, step, BUF_GY - mh);
+    var mh = Math.min(horizonY - 2, fn(mx));
+    c.fillRect(mx, mh, step, horizonY - mh);
   }
   if (rimColor) {
     c.save();
     c.fillStyle = rimColor;
     c.globalAlpha = 0.28;
     for (var rmx = 0; rmx < bufW; rmx += step) {
-      var rmh = Math.min(BUF_GY - 2, fn(rmx));
+      var rmh = Math.min(horizonY - 2, fn(rmx));
       c.fillRect(rmx, rmh, step, 1);
     }
     c.restore();
@@ -1673,13 +1693,13 @@ function drawAtmosphere(c) {
 
   // 3 gentle rolling misty hill silhouettes (no castles, no floating islands)
   var farHillFn = function (x) {
-    return getHillY(x, 118, 12, 0.022, 0.4, 6, 0.048, 1.8);
+    return getHillY(x, 100, 11, 0.022, 0.4, 5, 0.048, 1.8);
   };
   var midHillFn = function (x) {
-    return getHillY(x, 138, 9, 0.026, 2.2, 4, 0.056, 0.7);
+    return getHillY(x, 118, 8, 0.026, 2.2, 4, 0.056, 0.7);
   };
   var nearHillFn = function (x) {
-    return getHillY(x, 158, 5, 0.030, 1.1, 2, 0.064, 2.9);
+    return getHillY(x, 134, 5, 0.030, 1.1, 2, 0.064, 2.9);
   };
 
   drawRollingHill(c, farHillFn, PAL.mtnFar, '#cfc2df');
@@ -1700,22 +1720,20 @@ function drawAtmosphere(c) {
     }
   }
 
-  // Crisp 2px grass/moss edge along y = BUF_GY with sparse pixel tufts
-  pxRect(c, 0, GY - 1, bufW, 2, PAL.grassDark);
-  pxRect(c, 0, GY - 1, bufW, 1, PAL.grassMid);
-  for (var gTile = 0; gTile < bufW; gTile += BUF_W) {
-    GRASS_TICKS.forEach(function (gx, gi) {
-      var gtx = gx + gTile;
-      if (gtx < bufW) {
-        pxRect(c, gtx, GY - 2, 1, 1, gi % 3 === 0 ? '#44634c' : PAL.grassMid);
-      }
-    });
-  }
+  // ---- Band 1: Upper Grass Bank (UPPER_GRASS_Y .. ROAD_TOP_Y - 1) ----
+  pxRect(c, 0, UPPER_GRASS_Y, bufW, ROAD_TOP_Y - UPPER_GRASS_Y, '#2c3b2e');
+  pxRect(c, 0, UPPER_GRASS_Y, bufW, 2, '#384a39');
+  pxRect(c, 0, UPPER_GRASS_Y + 2, bufW, 2, '#324333');
+  pxRect(c, 0, ROAD_TOP_Y - 1, bufW, 1, '#223025');
 
-  // Stepped cobblestone / packed-dirt road lane strip for enemies
-  pxRect(c, 0, GY + 1, bufW, 1, '#3b2c20');
-  pxRect(c, 0, GY + 2, bufW, 8, PAL.dirt0);
-  pxRect(c, 0, GY + 4, bufW, 2, '#5a4331');
+  // ---- Band 2: Central Mild 3/4 Dirt/Cobble Woodland Road (ROAD_TOP_Y .. ROAD_BOT_Y) ----
+  pxRect(c, 0, ROAD_TOP_Y, bufW, 1, '#2f2219');
+  pxRect(c, 0, ROAD_TOP_Y + 1, bufW, 1, '#3b2c20');
+  pxRect(c, 0, ROAD_TOP_Y + 2, bufW, ROAD_BOT_Y - ROAD_TOP_Y - 3, PAL.dirt0);
+  // Subtle lighter worn center wheel/foot track
+  pxRect(c, 0, GY - 3, bufW, 7, '#5a4331');
+  pxRect(c, 0, GY - 1, bufW, 2, '#644c38');
+  // Subtle stepped cobblestone / pebble texture tiled seamlessly across wide viewports
   for (var rTile = 0; rTile < bufW; rTile += BUF_W) {
     ROAD_STONES.forEach(function (rs, ri) {
       var rsx = rs.x + rTile;
@@ -1726,19 +1744,69 @@ function drawAtmosphere(c) {
       }
     });
   }
-  pxRect(c, 0, GY + 10, bufW, 2, PAL.dirt1);
+  pxRect(c, 0, ROAD_BOT_Y - 1, bufW, 1, '#3b2c20');
+  pxRect(c, 0, ROAD_BOT_Y, bufW, 1, '#2f2219');
 
-  // Deeper stepped earth & shadow bands below the road so the horizon feels grounded
-  pxRect(c, 0, GY + 12, bufW, 12, PAL.dirt1);
-  pxRect(c, 0, GY + 24, bufW, 10, '#271d1a');
-  pxRect(c, 0, GY + 34, bufW, BUF_H - (GY + 34), PAL.dirt2);
+  // ---- Band 3: Lower Grass Bank & Deep Earth Skirt (LOWER_GRASS_Y .. BUF_H) ----
+  pxRect(c, 0, LOWER_GRASS_Y, bufW, EARTH_START_Y - LOWER_GRASS_Y, '#2c3b2e');
+  pxRect(c, 0, LOWER_GRASS_Y, bufW, 2, '#384a39');
+  pxRect(c, 0, LOWER_GRASS_Y + 2, bufW, 2, '#324333');
+  pxRect(c, 0, EARTH_START_Y - 2, bufW, 2, '#223025');
+
+  // Grass tufts, tiny pebbles, wildflowers & wooden road posts along both banks (tiled seamlessly)
+  for (var gTile = 0; gTile < bufW; gTile += BUF_W) {
+    GRASS_TICKS.forEach(function (gx, gi) {
+      var gtx = gx + gTile;
+      if (gtx < bufW) {
+        // Upper bank tufts & tiny pebbles
+        pxRect(c, gtx, UPPER_GRASS_Y - 1, 1, 1, gi % 3 === 0 ? '#44634c' : '#384a39');
+        if (gi % 2 === 0) {
+          pxRect(c, gtx + 3, UPPER_GRASS_Y + 4 + (gi % 3), 2, 1, gi % 4 === 0 ? '#4b5a52' : '#3d513e');
+        }
+        // Lower bank tufts & tiny pebbles
+        pxRect(c, gtx + 2, LOWER_GRASS_Y + 1 + (gi % 3), 1, 1, gi % 3 === 0 ? '#44634c' : '#384a39');
+        if (gi % 2 === 1) {
+          pxRect(c, gtx, LOWER_GRASS_Y + 6 + (gi % 2), 2, 1, '#4b5a52');
+        }
+      }
+    });
+    ROAD_WILDFLOWERS.forEach(function (wf) {
+      var wfx = wf.x + gTile;
+      if (wfx >= bufW) return;
+      var wfy = (wf.bank === 'top' ? UPPER_GRASS_Y : LOWER_GRASS_Y) + wf.dy;
+      pxRect(c, wfx, wfy + 1, 1, 1, '#223025');
+      pxRect(c, wfx, wfy, 1, 1, wf.col);
+    });
+    ROAD_POSTS_X.forEach(function (pxPost) {
+      var postX = pxPost + gTile;
+      if (postX >= bufW) return;
+      // Upper bank wooden road marker post
+      var upY = ROAD_TOP_Y - 5;
+      pxRect(c, postX - 1, upY, 3, 5, PAL.ink);
+      pxRect(c, postX, upY + 1, 1, 3, PAL.woodMid);
+      pxRect(c, postX, upY + 1, 1, 1, PAL.woodLit);
+      // Lower bank wooden road marker post (slightly staggered)
+      var lpX = postX + 14;
+      if (lpX < bufW) {
+        var loY = LOWER_GRASS_Y - 1;
+        pxRect(c, lpX - 1, loY, 3, 5, PAL.ink);
+        pxRect(c, lpX, loY + 1, 1, 3, PAL.woodMid);
+        pxRect(c, lpX, loY + 1, 1, 1, PAL.woodLit);
+      }
+    });
+  }
+
+  // Deeper stepped earth & shadow bands below the lower grass bank (for bottom badges)
+  pxRect(c, 0, EARTH_START_Y, bufW, 10, PAL.dirt1);
+  pxRect(c, 0, EARTH_START_Y + 10, bufW, 10, '#271d1a');
+  pxRect(c, 0, EARTH_START_Y + 20, bufW, Math.max(1, BUF_H - (EARTH_START_Y + 20)), PAL.dirt2);
 
   // Sparse low-noise earth/pebble texture ticks
   for (var sTile = 0; sTile < bufW; sTile += BUF_W) {
     GROUND_SPECKS.forEach(function (sp) {
       var spx = sp.x + sTile;
-      if (spx < bufW) {
-        pxRect(c, spx, sp.y, sp.w, 1, sp.y < GY + 22 ? '#291d17' : PAL.dirt2);
+      if (spx < bufW && sp.y < BUF_H) {
+        pxRect(c, spx, sp.y, sp.w, 1, sp.y < EARTH_START_Y + 10 ? '#291d17' : PAL.dirt2);
       }
     });
   }
@@ -3615,9 +3683,20 @@ function drawTintedEnemyFrame(ctx, img, sx, sy, sw, sh, dx, dy, tint) {
   ctx.drawImage(_enemyTintCanvas, 0, 0, sw, sh, dx, dy, sw, sh);
 }
 
+function getEnemyVisualGroundPx(mob) {
+  var off = (mob && typeof mob.laneOffsetY === 'number' && Number.isFinite(mob.laneOffsetY)) ? mob.laneOffsetY : 0;
+  return BUF_GY + Math.round(off * WORLD_TO_PX);
+}
+
 function drawEnemies(c) {
   c.imageSmoothingEnabled = false;
-  state.enemies.forEach(function (mob) {
+  var sortedEnemies = state.enemies.slice().sort(function (a, b) {
+    var ya = getEnemyVisualGroundPx(a);
+    var yb = getEnemyVisualGroundPx(b);
+    if (ya !== yb) return ya - yb;
+    return (a ? a.id : 0) - (b ? b.id : 0);
+  });
+  sortedEnemies.forEach(function (mob) {
     if (!mob) return;
     var spec = CONFIG.enemies[mob.type] || CONFIG.enemies.footman;
     var isBurrowed = Boolean(mob.burrowed);
@@ -3659,17 +3738,19 @@ function drawEnemies(c) {
       }
     }
 
-    // Keep PNG feet flush on road/baseY; preserve gentle procedural bounce only for fallback
+    // Keep PNG feet flush on their road laneOffsetY; preserve gentle procedural bounce only for fallback
     var bounce = (!chosenImg && !mob.flying && !isHopper && !isBurrowed && moving)
       ? (Math.floor(mob.bobPhase * 2) % 2 === 0 ? 0 : -1)
       : 0;
     var ex = Math.round(wxToPx(mob.x) - Math.floor(drawW / 2));
-    var baseY = (mob.flying || isHopper) ? wyToPx(mob.y) : BUF_GY;
+    var groundPx = getEnemyVisualGroundPx(mob);
+    var liftPx = (mob.flying || isHopper) ? Math.round((CONFIG.world.groundY - mob.y) * WORLD_TO_PX) : 0;
+    var baseY = groundPx - liftPx;
     var ey = Math.round(baseY - drawH + bounce);
 
-    // Ground shadow anchored cleanly to y = 176 (BUF_GY)
+    // Ground shadow anchored cleanly to this enemy's road groundPx
     var shadowPad = mob.flying ? 3 : (isHopper && (mob.hopY || 0) > 2 ? 2 : 1);
-    pxRect(c, ex + shadowPad, BUF_GY, Math.max(4, drawW - shadowPad * 2), 1, PAL.ink);
+    pxRect(c, ex + shadowPad, groundPx, Math.max(4, drawW - shadowPad * 2), 1, PAL.ink);
 
     // Focus-fire pixel reticle
     if (state.focusEnemyId === mob.id) {
@@ -3762,7 +3843,7 @@ function drawEnemies(c) {
 
     // Amphibian Downpour: crisp pixel swamp vines / lime tendrils wrapping enemy's feet to the road
     if ((mob.rootTimer || 0) > 0) {
-      var rtY = BUF_GY - 3;
+      var rtY = groundPx - 3;
       pxRect(c, ex - 2, rtY + 1, drawW + 4, 3, PAL.ink);
       pxRect(c, ex - 1, rtY + 2, drawW + 2, 1, '#4d7c0f');
       pxRect(c, ex, rtY + 1, Math.max(3, drawW - 2), 1, '#84cc16');
@@ -3946,35 +4027,32 @@ function drawTowerSlot(c, slotIdx) {
   if (!slot) return;
   var tower = state.towerSlots ? state.towerSlots[slotIdx] : null;
   var sx = wxToPx(slot.x);
-  // Every tower slot (Rear Courtyard, Inner Gatehouse, and Lane Outposts) is grounded solidly on BUF_GY
-  var sy = BUF_GY;
+  // Every tower slot (3 Top Bank + 3 Bottom Bank) is grounded flush to its bank y line
+  var sy = wyToPx(slot.y);
   var isTowersOpen = !el.shopBackdrop.hidden && activeShopTab === 'towers';
   var isSelected = isTowersOpen && selectedTowerSlot === slotIdx;
 
-  // Grounded foundation pad (zero air gap at all wall levels 0-4)
-  if (slot.zone === 'lane') {
-    pxRect(c, sx - 6, sy - 2, 12, 3, PAL.ink);
-    pxRect(c, sx - 5, sy - 1, 10, 1, PAL.stoneMid);
-  } else {
-    var mDark = state.wallLevel >= 2 ? PAL.stoneDark : PAL.woodDark;
-    var mMid = state.wallLevel >= 2 ? PAL.stoneMid : PAL.woodMid;
-    var mLit = state.wallLevel >= 2 ? PAL.stoneLit : PAL.woodLit;
-    pxRect(c, sx - 7, sy - 3, 14, 4, PAL.ink);
-    pxRect(c, sx - 6, sy - 2, 12, 2, mDark);
-    pxRect(c, sx - 6, sy - 2, 12, 1, mMid);
-    pxRect(c, sx - 5, sy - 2, 10, 1, mLit);
-  }
+  // Subtle grounded stone/grass turret pad flush to this slot's exact y line
+  pxRect(c, sx - 9, sy - 2, 18, 4, PAL.ink);
+  pxRect(c, sx - 8, sy - 1, 16, 2, PAL.stoneDark);
+  pxRect(c, sx - 7, sy - 1, 14, 1, PAL.stoneMid);
+  pxRect(c, sx - 5, sy - 1, 10, 1, PAL.stoneLit);
+  // Tiny grass rim tufts anchoring the stone pad into the woodland bank
+  pxRect(c, sx - 10, sy, 2, 1, '#384a39');
+  pxRect(c, sx + 8, sy, 2, 1, '#384a39');
+  pxRect(c, sx - 9, sy + 1, 1, 1, '#223025');
+  pxRect(c, sx + 8, sy + 1, 1, 1, '#223025');
 
   if (!tower) {
     // Subtle low-glare '+' build marker
-    var pipCol = isSelected ? PAL.goldLit : (isTowersOpen ? PAL.goldMid : PAL.stoneMid);
+    var pipCol = isSelected ? PAL.goldLit : (isTowersOpen ? PAL.goldMid : PAL.stoneLit);
     var pipY = sy - 7;
     pxRect(c, sx - 1, pipY, 3, 1, pipCol);
     pxRect(c, sx, pipY - 1, 1, 3, pipCol);
     if (isSelected) {
-      pxRect(c, sx - 7, sy - 3, 2, 1, PAL.goldMid);
-      pxRect(c, sx + 5, sy - 3, 2, 1, PAL.goldMid);
-      pxRect(c, sx - 7, sy + 1, 14, 1, PAL.goldMid);
+      pxRect(c, sx - 9, sy - 3, 2, 1, PAL.goldMid);
+      pxRect(c, sx + 7, sy - 3, 2, 1, PAL.goldMid);
+      pxRect(c, sx - 9, sy + 2, 18, 1, PAL.goldMid);
     }
     return;
   }
@@ -3984,13 +4062,13 @@ function drawTowerSlot(c, slotIdx) {
 
   // Subtle warm torchlight pool beneath Tar Brazier towers
   if (tower.type === 'tar') {
-    drawTorchlightPool(c, sx, sy - 4, slot.zone === 'wall' ? 10 : 12, 7, anim.time, slotIdx * 1.1);
+    drawTorchlightPool(c, sx, sy - 4, 12, 7, anim.time, slotIdx * 1.1);
   }
 
   // P12+: Tiny decorative golden pixel wings on Rank 25+ towers
   if (hasPrestigePerk(12) && (tower.rank || 1) >= CONFIG.prestigeRewards.hoverTowerWingsMinRank) {
     var wingFlap = Math.floor(anim.time * 5 + slotIdx) % 2;
-    var wy = sy - (slot.zone === 'wall' ? 14 : 16) - wingFlap;
+    var wy = sy - 16 - wingFlap;
     // Left golden wing
     pxRect(c, sx - 11, wy, 5, 4, PAL.ink);
     pxRect(c, sx - 10, wy + 1, 4, 2, PAL.goldMid);
@@ -4015,7 +4093,7 @@ function drawTowerSlot(c, slotIdx) {
     var pb = (towerSpriteEntry && towerSpriteEntry.bounds) ? towerSpriteEntry.bounds : { x: 0, y: 0, w: pfw, h: pfh };
     var pBottom = Math.max(1, pb.y + pb.h);
     var pdx = Math.round(sx - Math.floor(pfw / 2));
-    var pdy = Math.round(sy - (slot.zone === 'wall' ? 1 : 0) - pBottom);
+    var pdy = Math.round(sy - pBottom);
     c.imageSmoothingEnabled = false;
     c.drawImage(towerSprite, 0, 0, pfw, pfh, pdx, pdy, pfw, pfh);
   } else if (tower.type === 'tar' && (towerSprite || getLoadedCausticToadSpriteEntry('idle', getRankVisualLevel(tower.rank || 1)) || getLoadedCausticToadSpriteEntry('attack', getRankVisualLevel(tower.rank || 1)))) {
@@ -4055,12 +4133,12 @@ function drawTowerSlot(c, slotIdx) {
     if (toadDrawEntry && toadDrawEntry.img) {
       var tfw = Math.max(1, Math.floor(toadDrawEntry.img.naturalWidth / toadFrameCount));
       var tfh = Math.max(1, toadDrawEntry.img.naturalHeight);
-      var tSize = slot.zone === 'wall' ? 22 : 32;
+      var tSize = 32;
       var tBounds = toadDrawEntry.bounds || { x: 0, y: 0, w: tfw, h: tfh };
       var tBottomRatio = Math.min(1, Math.max(0.5, (tBounds.y + tBounds.h) / tfh));
       var tBottomPx = Math.round(tSize * tBottomRatio);
       var tdx = Math.round(sx - tSize * 0.5);
-      var tdy = Math.round(sy - (slot.zone === 'wall' ? 1 : 0) - tBottomPx) + 1;
+      var tdy = Math.round(sy - tBottomPx) + 1;
       c.save();
       c.imageSmoothingEnabled = false;
       c.drawImage(toadDrawEntry.img, toadFrameIdx * tfw, 0, tfw, tfh, tdx, tdy, tSize, tSize);
@@ -4104,12 +4182,12 @@ function drawTowerSlot(c, slotIdx) {
     if (tsDrawEntry && tsDrawEntry.img) {
       var tsfW = Math.max(1, Math.floor(tsDrawEntry.img.naturalWidth / tsFrameCount));
       var tsfH = Math.max(1, tsDrawEntry.img.naturalHeight);
-      var tsSize = slot.zone === 'wall' ? 24 : 34;
+      var tsSize = 34;
       var tsBounds = tsDrawEntry.bounds || { x: 0, y: 0, w: tsfW, h: tsfH };
       var tsBottomRatio = Math.min(1, Math.max(0.5, (tsBounds.y + tsBounds.h) / tsfH));
       var tsBottomPx = Math.round(tsSize * tsBottomRatio);
       var tsdx = Math.round(sx - tsSize * 0.5);
-      var tsdy = Math.round(sy - (slot.zone === 'wall' ? 1 : 0) - tsBottomPx) + 1;
+      var tsdy = Math.round(sy - tsBottomPx) + 1;
       c.save();
       c.imageSmoothingEnabled = false;
       c.drawImage(tsDrawEntry.img, tsFrameIdx * tsfW, 0, tsfW, tsfH, tsdx, tsdy, tsSize, tsSize);
@@ -4153,26 +4231,28 @@ function drawTowerSlot(c, slotIdx) {
     if (ssDrawEntry && ssDrawEntry.img) {
       var ssfW = Math.max(1, Math.floor(ssDrawEntry.img.naturalWidth / ssFrameCount));
       var ssfH = Math.max(1, ssDrawEntry.img.naturalHeight);
-      var ssSize = slot.zone === 'wall' ? 22 : 30;
+      var ssSize = 30;
       var ssBounds = ssDrawEntry.bounds || { x: 0, y: 0, w: ssfW, h: ssfH };
       var ssBottomRatio = Math.min(1, Math.max(0.5, (ssBounds.y + ssBounds.h) / ssfH));
       var ssBottomPx = Math.round(ssSize * ssBottomRatio);
       var ssdx = Math.round(sx - ssSize * 0.5);
-      var ssdy = Math.round(sy - (slot.zone === 'wall' ? 1 : 0) - ssBottomPx) + 1;
+      var ssdy = Math.round(sy - ssBottomPx) + 1;
       c.save();
       c.imageSmoothingEnabled = false;
       c.drawImage(ssDrawEntry.img, ssFrameIdx * ssfW, 0, ssfW, ssfH, ssdx, ssdy, ssSize, ssSize);
       c.restore();
     }
-    // Keep Frost Blizzard Totem (Path B) subtle ground chill-aura ticks visible
+    // Keep Frost Blizzard Totem (Path B) subtle ground chill-aura ticks spanning the 3/4 road
     if (tower.branch === 'b') {
       var ssAura = getTowerLevelSpec(tower);
       if (ssAura && ssAura.chillAuraRadius) {
         var ssBufW = c.canvas ? c.canvas.width : BUF_W;
         var ssAMin = Math.max(2, Math.min(ssBufW - 3, wxToPx(slot.x - ssAura.chillAuraRadius)));
         var ssAMax = Math.max(2, Math.min(ssBufW - 3, wxToPx(slot.x + ssAura.chillAuraRadius)));
-        for (var ssAx = ssAMin; ssAx <= ssAMax; ssAx += 6) {
-          pxRect(c, ssAx, BUF_GY, 2, 1, '#67e8f9');
+        for (var ssAx = ssAMin; ssAx <= ssAMax; ssAx += 7) {
+          pxRect(c, ssAx, ROAD_TOP_Y + 4, 2, 1, '#67e8f9');
+          pxRect(c, ssAx + 3, BUF_GY + 1, 2, 1, '#bae6fd');
+          pxRect(c, ssAx + 1, ROAD_BOT_Y - 4, 2, 1, '#67e8f9');
         }
       }
     }
@@ -4190,12 +4270,12 @@ function drawTowerSlot(c, slotIdx) {
     if (bbDrawEntry && bbDrawEntry.img) {
       var bbfW = Math.max(1, Math.floor(bbDrawEntry.img.naturalWidth / bbFrameCount));
       var bbfH = Math.max(1, bbDrawEntry.img.naturalHeight);
-      var bbSize = slot.zone === 'wall' ? 22 : 30;
+      var bbSize = 30;
       var bbBounds = bbDrawEntry.bounds || { x: 0, y: 0, w: bbfW, h: bbfH };
       var bbBottomRatio = Math.min(1, Math.max(0.5, (bbBounds.y + bbBounds.h) / bbfH));
       var bbBottomPx = Math.round(bbSize * bbBottomRatio);
       var bbdx = Math.round(sx - bbSize * 0.5);
-      var bbdy = Math.round(sy - (slot.zone === 'wall' ? 1 : 0) - bbBottomPx) + 1;
+      var bbdy = Math.round(sy - bbBottomPx) + 1;
       var bbOutlined = getBadgerOutlinedFrameCanvas(bbDrawEntry, bbLvl, bbFrameIdx, bbSize);
       c.save();
       c.imageSmoothingEnabled = false;
@@ -4222,13 +4302,13 @@ function drawTowerSlot(c, slotIdx) {
     if (qmDrawEntry && qmDrawEntry.img) {
       var qmfW = Math.max(1, Math.floor(qmDrawEntry.img.naturalWidth / qmCols));
       var qmfH = Math.max(1, Math.floor(qmDrawEntry.img.naturalHeight / qmRows));
-      var qmSize = slot.zone === 'wall' ? 22 : 30;
+      var qmSize = 30;
       var qmBounds = (qmDrawEntry.gridBounds && qmDrawEntry.gridBounds[qmRow] && qmDrawEntry.gridBounds[qmRow][0])
         || qmDrawEntry.bounds || { x: 0, y: 0, w: qmfW, h: qmfH };
       var qmBottomRatio = Math.min(1, Math.max(0.5, (qmBounds.y + qmBounds.h) / qmfH));
       var qmBottomPx = Math.round(qmSize * qmBottomRatio);
       var qmdx = Math.round(sx - qmSize * 0.5);
-      var qmdy = Math.round(sy - (slot.zone === 'wall' ? 1 : 0) - qmBottomPx) + 1;
+      var qmdy = Math.round(sy - qmBottomPx) + 1;
       var qmOutlined = getPorcupineOutlinedFrameCanvas(qmDrawEntry, qmLvl, qmCol, qmSize);
       c.save();
       c.imageSmoothingEnabled = false;
@@ -4241,39 +4321,28 @@ function drawTowerSlot(c, slotIdx) {
     }
   } else if (towerSprite) {
     c.imageSmoothingEnabled = false;
-    if (slot.zone === 'wall' && towerSpriteEntry.bounds) {
-      // Scale bastion-mounted turrets cleanly from their trimmed bounds so Wall 1 & Wall 2 never crowd
-      var wb = towerSpriteEntry.bounds;
-      var maxW = 17;
-      var maxH = 26;
-      var wScale = Math.min(maxW / Math.max(1, wb.w), maxH / Math.max(1, wb.h));
-      var dw = Math.max(1, Math.round(wb.w * wScale));
-      var dh = Math.max(1, Math.round(wb.h * wScale));
-      var wdx = Math.round(sx - dw * 0.5 - rec);
-      var wdy = Math.round(sy - dh - 1);
-      c.drawImage(towerSprite, wb.x, wb.y, wb.w, wb.h, wdx, wdy, dw, dh);
-    } else {
-      var sw = towerSprite.naturalWidth;
-      var sh = towerSprite.naturalHeight;
-      var dx = Math.round(sx - Math.floor(sw / 2) - rec);
-      var dy = Math.round(sy - sh);
-      c.drawImage(towerSprite, dx, dy);
-    }
-    // Keep Frost Blizzard Totem subtle ground aura ticks visible
+    var sw = towerSprite.naturalWidth;
+    var sh = towerSprite.naturalHeight;
+    var dx = Math.round(sx - Math.floor(sw / 2) - rec);
+    var dy = Math.round(sy - sh);
+    c.drawImage(towerSprite, dx, dy);
+    // Keep Frost Blizzard Totem subtle ground aura ticks spanning the 3/4 road
     if (tower.type === 'frost' && tower.branch === 'b') {
       var fsAura = getTowerLevelSpec(tower);
       if (fsAura && fsAura.chillAuraRadius) {
         var fsBufW = c.canvas ? c.canvas.width : BUF_W;
         var aMinS = Math.max(2, Math.min(fsBufW - 3, wxToPx(slot.x - fsAura.chillAuraRadius)));
         var aMaxS = Math.max(2, Math.min(fsBufW - 3, wxToPx(slot.x + fsAura.chillAuraRadius)));
-        for (var axS = aMinS; axS <= aMaxS; axS += 6) {
-          pxRect(c, axS, BUF_GY, 2, 1, '#67e8f9');
+        for (var axS = aMinS; axS <= aMaxS; axS += 7) {
+          pxRect(c, axS, ROAD_TOP_Y + 4, 2, 1, '#67e8f9');
+          pxRect(c, axS + 3, BUF_GY + 1, 2, 1, '#bae6fd');
+          pxRect(c, axS + 1, ROAD_BOT_Y - 4, 2, 1, '#67e8f9');
         }
       }
     }
   } else if (tower.type === 'archer') {
     var tw = 10;
-    var th = (slot.zone === 'wall' ? 9 : 13) + lvl * 2;
+    var th = 13 + lvl * 2;
     var tx = sx - 5;
     var ty = sy - th - 1;
     pxRect(c, tx, ty, tw, th, PAL.ink);
@@ -4295,7 +4364,7 @@ function drawTowerSlot(c, slotIdx) {
     pxRect(c, tx + tw - 2 - rec, ty + 2, 1, 4, PAL.woodLit);
   } else if (tower.type === 'tar') {
     var goldMoat = hasTreasury('gold-moat');
-    var pedH = slot.zone === 'wall' ? 4 : 7;
+    var pedH = 7;
     var bw = lvl >= 3 ? 10 : 8;
     var bx = sx - Math.floor(bw / 2);
     var by = sy - pedH - 5 + (rec ? 1 : 0);
@@ -4315,7 +4384,7 @@ function drawTowerSlot(c, slotIdx) {
       pxRect(c, sx + 2 - fl2, by - 2, 1, 2, PAL.goldLit);
     }
   } else if (tower.type === 'mortar') {
-    var baseH = slot.zone === 'wall' ? 6 : 8;
+    var baseH = 8;
     var mx = sx - 5;
     var my = sy - baseH - 1;
     // Squat reinforced stone/iron turret base
@@ -4334,7 +4403,7 @@ function drawTowerSlot(c, slotIdx) {
       if (lvl === 4) pxRect(c, rx + 3, ry - 1, 2, 1, PAL.goldLit);
     }
   } else if (tower.type === 'frost') {
-    var fh = (slot.zone === 'wall' ? 10 : 14) + Math.min(4, lvl);
+    var fh = 14 + Math.min(4, lvl);
     var fx = sx - 4;
     var fy = sy - fh - 1;
     var fSpec = getTowerLevelSpec(tower);
@@ -4365,7 +4434,7 @@ function drawTowerSlot(c, slotIdx) {
       }
     }
   } else if (tower.type === 'alchemist') {
-    var alh = slot.zone === 'wall' ? 7 : 10;
+    var alh = 10;
     var alx = sx - 5;
     var aly = sy - alh - 1;
     // Wooden / iron workbench
@@ -4383,7 +4452,7 @@ function drawTowerSlot(c, slotIdx) {
       pxRect(c, sx + 3, aly - 3, 2, 3, '#fde047');
     }
   } else if (tower.type === 'ballista') {
-    var blh = slot.zone === 'wall' ? 6 : 9;
+    var blh = 9;
     var blx = sx - 5;
     var bly = sy - blh - 1;
     // Base frame
@@ -4463,7 +4532,7 @@ function drawTowerSlot(c, slotIdx) {
 }
 
 function drawTowerTalentProps(c, slot, tower, sx, sy, slotIdx) {
-  var isWall = slot.zone === 'wall';
+  var isWall = false;
   var paused = isSimPaused();
   var t = anim.time;
   var ph2 = paused ? 0 : (Math.floor(t * 6 + slotIdx * 1.7) % 2);
@@ -4743,6 +4812,12 @@ function drawTowerSlotsByZone(c, zone) {
   }
 }
 
+function drawTowerSlotsByRow(c, row) {
+  for (var i = 0; i < CONFIG.towerSlots.length; i++) {
+    if (CONFIG.towerSlots[i].row === row) drawTowerSlot(c, i);
+  }
+}
+
 function drawSongbirdFrame(c, entry, frameCount, frameIdx, cx, cy, drawSize, facingDir, fallbackLvl) {
   var dx = Math.round(cx);
   var dy = Math.round(cy);
@@ -4774,7 +4849,7 @@ function drawSongbirdFrame(c, entry, frameCount, frameIdx, cx, cy, drawSize, fac
   pxRect(c, dx - 1, dy + (wingUp ? -3 : 1), 2, 1, PAL.white);
 }
 
-function drawAmbientSongbirds(c) {
+function drawAmbientSongbirds(c, rowFilter) {
   var slots = state.towerSlots || [];
   var paused = isSimPaused();
   var flapCycle = [0, 1, 2, 3, 2, 1];
@@ -4782,11 +4857,12 @@ function drawAmbientSongbirds(c) {
     var tower = slots[i];
     if (!tower || tower.type !== 'archer') continue;
     var slot = CONFIG.towerSlots[i];
+    if (rowFilter && slot.row !== rowFilter) continue;
     var lvl = Math.min(4, Math.max(1, tower.level || getRankVisualLevel(tower.rank || 1)));
     var silenced = (tower.silenceTimer || 0) > 0;
     var birdCount = lvl >= 3 ? 2 : 1;
     var basePxX = wxToPx(slot.x);
-    var perchTopY = slot.zone === 'wall' ? (BUF_GY - 25) : (BUF_GY - 34 - lvl * 2);
+    var perchTopY = wyToPx(slot.y) - 34 - lvl * 2;
     var birdEntry = getLoadedSongbirdSpriteEntry('birdAmbient', lvl);
     var drawSize = lvl >= 3 ? 11 : 10;
     for (var bi = 0; bi < birdCount; bi++) {
@@ -4853,23 +4929,27 @@ function render() {
   updateCameraTransform();
   if (typeof syncTowerBadgesLayout === 'function') syncTowerBadgesLayout();
 
-  // Dynamically widen offscreen pixel buffer on wide viewports (keeping BUF_H = 220 & 1:1 pixel density)
-  var pxBufW = getVisibleRightPx();
+  // Dynamically widen offscreen pixel buffer (+6px shake overscan so entering enemies never clip at the right edge)
+  var pxBufW = getVisibleRightPx() + 6;
   if (pxCanvas.width !== pxBufW || pxCanvas.height !== BUF_H) {
     pxCanvas.width = pxBufW;
     pxCanvas.height = BUF_H;
   }
 
-  // 1) Draw entire game scene onto the low-res pixel buffer (pxBufW x 220)
+  // 1) Draw entire game scene onto the low-res pixel buffer (pxBufW x 220) in strict back-to-front depth order
   pxCtx.imageSmoothingEnabled = false;
   drawAtmosphere(pxCtx);
   drawKeepBack(pxCtx);
   drawKingInKeep(pxCtx);
   drawKeepFrontArch(pxCtx);
+  drawFrontWall(pxCtx);
+  drawHypeman(pxCtx);
 
-  // Pixel tar zones on ground (gleaming gold with Solid Gold Moat; bubbling volcano-gold lava at Rank 50+)
+  // Pixel tar/acid/coffee/soap zones spanning the 3/4 road width (gleaming gold with Solid Gold Moat; lava at Rank 50+)
   var goldMoat = hasTreasury('gold-moat');
   var chunkyGravy = hasTalent('chunky-gravy');
+  var roadZoneTop = BUF_GY - 6;
+  var roadZoneH = 14;
   state.tarZones.forEach(function (zone) {
     var zx = wxToPx(zone.x);
     var zr = Math.max(8, Math.round(zone.radius * WORLD_TO_PX));
@@ -4878,57 +4958,65 @@ function render() {
     var isSoapZone = Boolean(zone.soapZone);
     var isAisleSpill = Boolean(zone.aisleSpill);
     var isCoffeePuddle = Boolean(zone.coffeePuddle);
-    pxRect(pxCtx, zx - zr, BUF_GY + 1, zr * 2, 4, PAL.ink);
+    // Stepped 3/4 oval-ish puddle silhouette spanning the road width
+    pxRect(pxCtx, zx - zr + 2, roadZoneTop, Math.max(4, zr * 2 - 4), roadZoneH, PAL.ink);
+    pxRect(pxCtx, zx - zr, roadZoneTop + 2, zr * 2, roadZoneH - 4, PAL.ink);
     if (isCoffeePuddle) {
       // Extra-Large Thermos: espresso-brown & lime swirling crema puddle with rising steam
-      pxRect(pxCtx, zx - zr + 1, BUF_GY + 2, zr * 2 - 2, 2, '#451a03');
-      pxRect(pxCtx, zx - zr + 2, BUF_GY + 1, zr * 2 - 4, 1, '#92400e');
+      pxRect(pxCtx, zx - zr + 3, roadZoneTop + 1, Math.max(2, zr * 2 - 6), roadZoneH - 2, '#451a03');
+      pxRect(pxCtx, zx - zr + 1, roadZoneTop + 3, Math.max(2, zr * 2 - 2), roadZoneH - 6, '#451a03');
+      pxRect(pxCtx, zx - zr + 3, roadZoneTop + 2, Math.max(2, zr * 2 - 6), 3, '#92400e');
       var cfPh = Math.floor(anim.time * 7 + zx);
-      for (var cfx = -zr + 3; cfx <= zr - 4; cfx += 5) {
+      for (var cfx = -zr + 4; cfx <= zr - 5; cfx += 5) {
         var cfSwirl = ((cfPh + Math.abs(cfx)) % 3);
-        pxRect(pxCtx, zx + cfx, BUF_GY + 1 + (cfSwirl === 1 ? 1 : 0), 2, 1, cfSwirl === 0 ? '#d97706' : (cfSwirl === 1 ? '#86efac' : '#fef3c7'));
+        pxRect(pxCtx, zx + cfx, roadZoneTop + 3 + cfSwirl * 3, 2, 1, cfSwirl === 0 ? '#d97706' : (cfSwirl === 1 ? '#86efac' : '#fef3c7'));
         if (cfSwirl === 0) {
-          pxRect(pxCtx, zx + cfx, BUF_GY - 2 - (cfPh % 2), 1, 2, '#fef3c7');
+          pxRect(pxCtx, zx + cfx, roadZoneTop - 2 - (cfPh % 2), 1, 2, '#fef3c7');
         }
       }
     } else if (isSoapZone) {
-      pxRect(pxCtx, zx - zr + 1, BUF_GY + 2, zr * 2 - 2, 2, '#38bdf8');
-      pxRect(pxCtx, zx - zr + 2, BUF_GY + 1, zr * 2 - 4, 1, '#e0f2fe');
+      pxRect(pxCtx, zx - zr + 3, roadZoneTop + 1, Math.max(2, zr * 2 - 6), roadZoneH - 2, '#38bdf8');
+      pxRect(pxCtx, zx - zr + 1, roadZoneTop + 3, Math.max(2, zr * 2 - 2), roadZoneH - 6, '#38bdf8');
+      pxRect(pxCtx, zx - zr + 3, roadZoneTop + 2, Math.max(2, zr * 2 - 6), 3, '#e0f2fe');
       var sPhase = Math.floor(anim.time * 8 + zx);
-      for (var sx = -zr + 3; sx <= zr - 4; sx += 5) {
+      for (var sx = -zr + 4; sx <= zr - 5; sx += 5) {
         var sbPop = ((sPhase + sx) % 3 === 0);
-        pxRect(pxCtx, zx + sx, BUF_GY + (sbPop ? -1 : 0), 2, 2, sbPop ? PAL.white : '#bae6fd');
+        pxRect(pxCtx, zx + sx, roadZoneTop + 2 + (Math.abs(sx) % 3) * 3 - (sbPop ? 1 : 0), 2, 2, sbPop ? PAL.white : '#bae6fd');
       }
     } else if (isAisleSpill) {
-      pxRect(pxCtx, zx - zr + 1, BUF_GY + 2, zr * 2 - 2, 2, '#e0f2fe');
-      pxRect(pxCtx, zx - zr + 2, BUF_GY + 1, zr * 2 - 4, 1, PAL.white);
+      pxRect(pxCtx, zx - zr + 3, roadZoneTop + 1, Math.max(2, zr * 2 - 6), roadZoneH - 2, '#e0f2fe');
+      pxRect(pxCtx, zx - zr + 1, roadZoneTop + 3, Math.max(2, zr * 2 - 2), roadZoneH - 6, '#e0f2fe');
+      pxRect(pxCtx, zx - zr + 3, roadZoneTop + 2, Math.max(2, zr * 2 - 6), 3, PAL.white);
       var spillCols = ['#ef4444', '#4ade80', '#fde047', '#f97316'];
-      for (var ax = -zr + 3; ax <= zr - 4; ax += 6) {
-        pxRect(pxCtx, zx + ax, BUF_GY + 1, 2, 2, spillCols[Math.abs(ax) % spillCols.length]);
+      for (var ax = -zr + 4; ax <= zr - 5; ax += 6) {
+        pxRect(pxCtx, zx + ax, roadZoneTop + 3 + (Math.abs(ax) % 3) * 3, 2, 2, spillCols[Math.abs(ax) % spillCols.length]);
       }
     } else if (isGarlicButter) {
-      pxRect(pxCtx, zx - zr + 1, BUF_GY + 2, zr * 2 - 2, 2, '#eab308');
-      pxRect(pxCtx, zx - zr + 2, BUF_GY + 1, zr * 2 - 4, 1, '#fef08a');
+      pxRect(pxCtx, zx - zr + 3, roadZoneTop + 1, Math.max(2, zr * 2 - 6), roadZoneH - 2, '#eab308');
+      pxRect(pxCtx, zx - zr + 1, roadZoneTop + 3, Math.max(2, zr * 2 - 2), roadZoneH - 6, '#eab308');
+      pxRect(pxCtx, zx - zr + 3, roadZoneTop + 2, Math.max(2, zr * 2 - 6), 3, '#fef08a');
       var gPhase = Math.floor(anim.time * 7 + zx);
-      for (var gx = -zr + 3; gx <= zr - 4; gx += 5) {
-        pxRect(pxCtx, zx + gx, BUF_GY + 2, 1, 1, ((gPhase + gx) % 2 === 0) ? '#4ade80' : '#fde047');
+      for (var gx = -zr + 4; gx <= zr - 5; gx += 5) {
+        pxRect(pxCtx, zx + gx, roadZoneTop + 4 + (Math.abs(gx) % 3) * 3, 1, 1, ((gPhase + gx) % 2 === 0) ? '#4ade80' : '#fde047');
       }
     } else if (isLava50) {
-      pxRect(pxCtx, zx - zr + 1, BUF_GY + 2, zr * 2 - 2, 2, goldMoat ? '#f59e0b' : '#dc2626');
-      pxRect(pxCtx, zx - zr + 2, BUF_GY + 1, zr * 2 - 4, 1, goldMoat ? '#fef08a' : '#f97316');
+      pxRect(pxCtx, zx - zr + 3, roadZoneTop + 1, Math.max(2, zr * 2 - 6), roadZoneH - 2, goldMoat ? '#f59e0b' : '#dc2626');
+      pxRect(pxCtx, zx - zr + 1, roadZoneTop + 3, Math.max(2, zr * 2 - 2), roadZoneH - 6, goldMoat ? '#f59e0b' : '#dc2626');
+      pxRect(pxCtx, zx - zr + 3, roadZoneTop + 2, Math.max(2, zr * 2 - 6), 3, goldMoat ? '#fef08a' : '#f97316');
       var bPhase = Math.floor(anim.time * 8 + zx);
-      for (var bx = -zr + 3; bx <= zr - 4; bx += 6) {
+      for (var bx = -zr + 4; bx <= zr - 5; bx += 6) {
         var pop = ((bPhase + bx) % 3 === 0);
-        pxRect(pxCtx, zx + bx, BUF_GY + (pop ? 0 : 1), 2, pop ? 2 : 1, goldMoat ? PAL.white : '#fde047');
+        pxRect(pxCtx, zx + bx, roadZoneTop + 3 + (Math.abs(bx) % 3) * 3 - (pop ? 1 : 0), 2, pop ? 2 : 1, goldMoat ? PAL.white : '#fde047');
       }
     } else {
-      pxRect(pxCtx, zx - zr + 1, BUF_GY + 2, zr * 2 - 2, 2, goldMoat ? PAL.goldMid : '#65a30d');
-      pxRect(pxCtx, zx - zr + 2, BUF_GY + 1, zr * 2 - 4, 1, goldMoat ? PAL.goldLit : '#84cc16');
+      pxRect(pxCtx, zx - zr + 3, roadZoneTop + 1, Math.max(2, zr * 2 - 6), roadZoneH - 2, goldMoat ? PAL.goldMid : '#65a30d');
+      pxRect(pxCtx, zx - zr + 1, roadZoneTop + 3, Math.max(2, zr * 2 - 2), roadZoneH - 6, goldMoat ? PAL.goldMid : '#65a30d');
+      pxRect(pxCtx, zx - zr + 3, roadZoneTop + 2, Math.max(2, zr * 2 - 6), 3, goldMoat ? PAL.goldLit : '#84cc16');
       if (!goldMoat) {
         var acidPhase = Math.floor(anim.time * 6 + zx);
-        for (var acx = -zr + 3; acx <= zr - 4; acx += 6) {
+        for (var acx = -zr + 4; acx <= zr - 5; acx += 6) {
           var acPop = ((acidPhase + acx) % 3 === 0);
-          pxRect(pxCtx, zx + acx, BUF_GY + (acPop ? 0 : 1), 1, 1, acPop ? '#bef264' : '#a3e635');
+          pxRect(pxCtx, zx + acx, roadZoneTop + 3 + (Math.abs(acx) % 3) * 3 - (acPop ? 1 : 0), 1, 1, acPop ? '#bef264' : '#a3e635');
         }
       }
     }
@@ -4936,29 +5024,29 @@ function render() {
       var cgPh = Math.floor(anim.time * 7 + zx);
       for (var cgx = -zr + 4; cgx <= zr - 5; cgx += 7) {
         var cgPop = ((cgPh + Math.abs(cgx)) % 3 === 0);
-        pxRect(pxCtx, zx + cgx - 1, BUF_GY - (cgPop ? 2 : 0), 4, cgPop ? 3 : 2, PAL.ink);
-        pxRect(pxCtx, zx + cgx, BUF_GY - (cgPop ? 1 : 0), 2, cgPop ? 2 : 1, goldMoat ? '#fef08a' : '#bef264');
+        pxRect(pxCtx, zx + cgx - 1, roadZoneTop + 2 + (Math.abs(cgx) % 2) * 5 - (cgPop ? 2 : 0), 4, cgPop ? 3 : 2, PAL.ink);
+        pxRect(pxCtx, zx + cgx, roadZoneTop + 2 + (Math.abs(cgx) % 2) * 5 - (cgPop ? 1 : 0), 2, cgPop ? 2 : 1, goldMoat ? '#fef08a' : '#bef264');
       }
     }
     if (!isSoapZone && !isAisleSpill && !isGarlicButter && !isCoffeePuddle && hasTalent('flaming-croutons')) {
       var embPh = Math.floor(anim.time * 10 + zx);
       for (var ex = -zr + 4; ex <= zr - 4; ex += 8) {
         var ePop = ((embPh + ex) % 3 === 0);
-        pxRect(pxCtx, zx + ex, BUF_GY - (ePop ? 1 : 0), 2, 2, ePop ? '#fde047' : '#f97316');
+        pxRect(pxCtx, zx + ex, roadZoneTop + 3 + (Math.abs(ex) % 3) * 3 - (ePop ? 1 : 0), 2, 2, ePop ? '#fde047' : '#f97316');
       }
     }
     if (zone.jacuzziTimer > 0) {
-      pxRect(pxCtx, zx - zr + 1, BUF_GY + 1, zr * 2 - 2, 2, '#f59e0b');
-      pxRect(pxCtx, zx - zr + 2, BUF_GY + 1, zr * 2 - 4, 1, '#fef08a');
+      pxRect(pxCtx, zx - zr + 3, roadZoneTop + 1, Math.max(2, zr * 2 - 6), roadZoneH - 2, '#f59e0b');
+      pxRect(pxCtx, zx - zr + 3, roadZoneTop + 2, Math.max(2, zr * 2 - 6), 3, '#fef08a');
       var jzPh = Math.floor(anim.time * 9 + zx);
       for (var jzx = -zr + 3; jzx <= zr - 4; jzx += 5) {
         var jzLift = (jzPh + Math.abs(jzx)) % 4;
-        pxRect(pxCtx, zx + jzx, BUF_GY - 2 - jzLift, 2, 2, jzLift % 2 === 0 ? '#e0f2fe' : '#fde047');
+        pxRect(pxCtx, zx + jzx, roadZoneTop - 1 - jzLift, 2, 2, jzLift % 2 === 0 ? '#e0f2fe' : '#fde047');
       }
     }
   });
 
-  // Toadstool T3 (The Fairy Ring): glowing pixel mushroom rings on the road
+  // Toadstool T3 (The Fairy Ring): glowing pixel mushroom rings spanning the 3/4 road
   if (combat.fairyRings && combat.fairyRings.length > 0) {
     for (var fri = 0; fri < combat.fairyRings.length; fri++) {
       var fr = combat.fairyRings[fri];
@@ -4967,13 +5055,17 @@ function render() {
       var frPulse = Math.floor(anim.time * 8 + fri) % 2;
       pxCtx.save();
       pxCtx.globalAlpha = Math.min(0.95, (fr.remaining / Math.max(0.1, fr.maxLife)) * 2.0);
-      pxRect(pxCtx, frx - frr, BUF_GY + 1, frr * 2, 2, frPulse ? '#e879f9' : '#c084fc');
-      pxRect(pxCtx, frx - frr + 2, BUF_GY + 2, frr * 2 - 4, 1, '#fae8ff');
-      // Tiny glowing toadstools ringing the perimeter
-      [-frr + 1, -Math.floor(frr * 0.45), Math.floor(frr * 0.45), frr - 3].forEach(function (ox) {
-        pxRect(pxCtx, frx + ox, BUF_GY - 2, 3, 2, PAL.ink);
-        pxRect(pxCtx, frx + ox + 1, BUF_GY - 2, 1, 1, frPulse ? '#f0abfc' : '#fde047');
-        pxRect(pxCtx, frx + ox + 1, BUF_GY, 1, 1, '#fef3c7');
+      pxRect(pxCtx, frx - frr, BUF_GY - 6, frr * 2, 2, frPulse ? '#e879f9' : '#c084fc');
+      pxRect(pxCtx, frx - frr, BUF_GY + 6, frr * 2, 2, frPulse ? '#e879f9' : '#c084fc');
+      pxRect(pxCtx, frx - frr, BUF_GY - 5, 2, 12, '#c084fc');
+      pxRect(pxCtx, frx + frr - 2, BUF_GY - 5, 2, 12, '#c084fc');
+      pxRect(pxCtx, frx - frr + 2, BUF_GY + 7, frr * 2 - 4, 1, '#fae8ff');
+      // Tiny glowing toadstools ringing top & bottom perimeter
+      [-frr + 1, -Math.floor(frr * 0.45), Math.floor(frr * 0.45), frr - 3].forEach(function (ox, oIdx) {
+        var mshY = oIdx % 2 === 0 ? (BUF_GY - 8) : (BUF_GY + 4);
+        pxRect(pxCtx, frx + ox, mshY, 3, 2, PAL.ink);
+        pxRect(pxCtx, frx + ox + 1, mshY, 1, 1, frPulse ? '#f0abfc' : '#fde047');
+        pxRect(pxCtx, frx + ox + 1, mshY + 2, 1, 1, '#fef3c7');
       });
       pxCtx.restore();
     }
@@ -5063,7 +5155,7 @@ function render() {
     }
   }
 
-  // Brief charred toast ground patches left by Orbital Toast Satellite
+  // Brief charred toast ground patches left by Orbital Toast Satellite (widened for 3/4 road)
   if (prestigeFx.toastPatches.length > 0) {
     for (var tpi = 0; tpi < prestigeFx.toastPatches.length; tpi++) {
       var tp = prestigeFx.toastPatches[tpi];
@@ -5071,50 +5163,55 @@ function render() {
       var tpr = Math.max(7, Math.round(tp.radius * WORLD_TO_PX));
       pxCtx.save();
       pxCtx.globalAlpha = Math.min(0.9, (tp.life / Math.max(0.01, tp.maxLife)) * 1.4);
-      pxRect(pxCtx, tpx - tpr, BUF_GY + 1, tpr * 2, 3, '#291a10');
-      pxRect(pxCtx, tpx - tpr + 2, BUF_GY + 1, tpr * 2 - 4, 1, tp.jamDrip ? '#a855f7' : '#92400e');
+      pxRect(pxCtx, tpx - tpr, BUF_GY - 5, tpr * 2, 12, '#291a10');
+      pxRect(pxCtx, tpx - tpr + 2, BUF_GY - 4, tpr * 2 - 4, 3, tp.jamDrip ? '#a855f7' : '#92400e');
       if (tp.jamDrip) {
         for (var jx = -tpr + 3; jx <= tpr - 4; jx += 6) {
-          pxRect(pxCtx, tpx + jx, BUF_GY + 2, 2, 1, (Math.abs(jx) % 2 === 0) ? '#c084fc' : '#fb923c');
+          pxRect(pxCtx, tpx + jx, BUF_GY - 1 + (Math.abs(jx) % 3) * 2, 2, 1, (Math.abs(jx) % 2 === 0) ? '#c084fc' : '#fb923c');
         }
       }
       if (tp.blazing) {
         var flPh = Math.floor(anim.time * 12 + tpi);
         for (var fx = -tpr + 3; fx <= tpr - 4; fx += 5) {
           var fTall = ((flPh + fx) % 2 === 0);
-          pxRect(pxCtx, tpx + fx, BUF_GY - (fTall ? 2 : 1), 2, fTall ? 3 : 2, fTall ? '#f97316' : '#fde047');
+          pxRect(pxCtx, tpx + fx, BUF_GY - 5 - (fTall ? 2 : 1), 2, fTall ? 3 : 2, fTall ? '#f97316' : '#fde047');
         }
       } else if (Math.floor(anim.time * 10 + tpi) % 2 === 0) {
-        pxRect(pxCtx, tpx - Math.floor(tpr * 0.4), BUF_GY, 1, 1, '#f97316');
-        pxRect(pxCtx, tpx + Math.floor(tpr * 0.3), BUF_GY, 1, 1, '#fde047');
+        pxRect(pxCtx, tpx - Math.floor(tpr * 0.4), BUF_GY - 2, 1, 1, '#f97316');
+        pxRect(pxCtx, tpx + Math.floor(tpr * 0.3), BUF_GY + 2, 1, 1, '#fde047');
       }
       pxCtx.restore();
     }
   }
 
-  // Lane Outpost slots drawn BEFORE enemies so enemies march cleanly in front of tower bases
-  drawTowerSlotsByZone(pxCtx, 'lane');
+  // 3) Top-row 3 towers on the upper grass bank (behind the road & enemies)
+  drawTowerSlotsByRow(pxCtx, 'top');
+  drawAmbientSongbirds(pxCtx, 'top');
 
-  drawFrontWall(pxCtx);
-  drawTowerSlotsByZone(pxCtx, 'wall');
-  // Badger Barista T3B (Rush-Hour Frenzy): warm golden cafe shimmer across the tower row while Happy Hour is active
+  // 4) Cameos & Y-sorted enemies marching down the 3/4 road (in front of top row, behind bottom row)
+  drawCameos(pxCtx);
+  drawEnemies(pxCtx);
+
+  // 5) Bottom-row 3 towers on the lower grass bank (framing the front edge of the road)
+  drawTowerSlotsByRow(pxCtx, 'bottom');
+  drawAmbientSongbirds(pxCtx, 'bottom');
+
+  // Badger Barista T3B (Rush-Hour Frenzy): warm golden cafe shimmer across both tower banks while Happy Hour is active
   if (combat.happyHourRemaining > 0) {
     var hhPh = Math.floor(anim.time * 12) % 6;
     pxCtx.save();
-    pxCtx.globalAlpha = 0.24;
-    pxRect(pxCtx, wxToPx(CONFIG.world.wallX) - 4, BUF_GY - 26, wxToPx(540) - wxToPx(CONFIG.world.wallX) + 8, 26, '#f59e0b');
+    pxCtx.globalAlpha = 0.22;
+    pxRect(pxCtx, wxToPx(220), UPPER_GRASS_Y - 26, wxToPx(590) - wxToPx(220), 66, '#f59e0b');
     pxCtx.globalAlpha = 0.85;
     for (var hhi = 0; hhi < CONFIG.towerSlots.length; hhi++) {
       if (!state.towerSlots[hhi]) continue;
       var hhsx = wxToPx(CONFIG.towerSlots[hhi].x);
-      var hhy = BUF_GY - 22 - ((hhPh + hhi) % 4) * 2;
+      var hhy = wyToPx(CONFIG.towerSlots[hhi].y) - 22 - ((hhPh + hhi) % 4) * 2;
       pxRect(pxCtx, hhsx - 6 + ((hhPh + hhi * 2) % 12), hhy, 2, 2, '#fef08a');
       pxRect(pxCtx, hhsx + 5 - ((hhPh + hhi) % 10), hhy + 5, 1, 1, '#fde047');
     }
     pxCtx.restore();
   }
-  drawHypeman(pxCtx);
-  drawAmbientSongbirds(pxCtx);
   drawSwoopingSongbirds(pxCtx);
 
   // Directional pixel projectiles & stepped trails
@@ -6325,17 +6422,19 @@ function render() {
     drawSkyEvents('upper', sy);
   }
 
-  // Extend horizontal sky, rolling hills & ground bands across full width (zero side seams)
-  var yGrassTop = Math.round(sy + (BUF_GY - 1) * cam.scale);
-  var yGy = Math.round(sy + BUF_GY * cam.scale);
-  var yRoadTop = Math.round(sy + (BUF_GY + 1) * cam.scale);
-  var yRoadMain = Math.round(sy + (BUF_GY + 2) * cam.scale);
-  var yRoadWear = Math.round(sy + (BUF_GY + 4) * cam.scale);
-  var yRoadWearEnd = Math.round(sy + (BUF_GY + 6) * cam.scale);
-  var yRoadEdge = Math.round(sy + (BUF_GY + 10) * cam.scale);
-  var yRoad = Math.round(sy + (BUF_GY + 12) * cam.scale);
-  var yEarth = Math.round(sy + (BUF_GY + 24) * cam.scale);
-  var yDeep = Math.round(sy + (BUF_GY + 34) * cam.scale);
+  // Extend horizontal sky, rolling hills & 3/4 woodland road bands across full width (zero side seams)
+  var yUpperGrass = Math.round(sy + UPPER_GRASS_Y * cam.scale);
+  var yUpperGrassLit = Math.round(sy + (UPPER_GRASS_Y + 2) * cam.scale);
+  var yRoadTop = Math.round(sy + ROAD_TOP_Y * cam.scale);
+  var yRoadMain = Math.round(sy + (ROAD_TOP_Y + 2) * cam.scale);
+  var yRoadWear = Math.round(sy + (BUF_GY - 3) * cam.scale);
+  var yRoadWearEnd = Math.round(sy + (BUF_GY + 4) * cam.scale);
+  var yRoadBotEdge = Math.round(sy + (ROAD_BOT_Y - 1) * cam.scale);
+  var yLowerGrass = Math.round(sy + LOWER_GRASS_Y * cam.scale);
+  var yLowerGrassLit = Math.round(sy + (LOWER_GRASS_Y + 2) * cam.scale);
+  var yEarthStart = Math.round(sy + EARTH_START_Y * cam.scale);
+  var yEarthMid = Math.round(sy + (EARTH_START_Y + 10) * cam.scale);
+  var yDeep = Math.round(sy + (EARTH_START_Y + 20) * cam.scale);
   var yBot = sy + bh;
 
   if (sx + bw < cw) {
@@ -6363,10 +6462,10 @@ function render() {
         var rw = Math.min(stepPx, xEnd - rx);
         var dist = dir < 0 ? (xEnd - rx) : (rx - xStart);
         var bufX = originBufX + dir * (dist * invScale);
-        var rh = Math.min(BUF_GY - 2, fn(bufX));
+        var rh = Math.min(UPPER_GRASS_Y - 1, fn(bufX));
         var ry = Math.round(sy + rh * cam.scale);
-        if (ry < yGy) {
-          ctx.fillRect(rx, ry, rw, yGy - ry);
+        if (ry < yUpperGrass) {
+          ctx.fillRect(rx, ry, rw, yUpperGrass - ry);
         }
       }
       if (rimColor) {
@@ -6377,44 +6476,50 @@ function render() {
           var rrw = Math.min(stepPx, xEnd - rrx2);
           var rdist = dir < 0 ? (xEnd - rrx2) : (rrx2 - xStart);
           var rbufX = originBufX + dir * (rdist * invScale);
-          var rrh = Math.min(BUF_GY - 2, fn(rbufX));
+          var rrh = Math.min(UPPER_GRASS_Y - 1, fn(rbufX));
           var rry = Math.round(sy + rrh * cam.scale);
-          if (rry < yGy) {
+          if (rry < yUpperGrass) {
             ctx.fillRect(rrx2, rry, rrw, rimH);
           }
         }
         ctx.restore();
       }
     };
-    var farWingFn = function (bx) { return getHillY(bx, 118, 12, 0.022, 0.4, 6, 0.048, 1.8); };
-    var midWingFn = function (bx) { return getHillY(bx, 138, 9, 0.026, 2.2, 4, 0.056, 0.7); };
-    var nearWingFn = function (bx) { return getHillY(bx, 158, 5, 0.030, 1.1, 2, 0.064, 2.9); };
+    var farWingFn = function (bx) { return getHillY(bx, 100, 11, 0.022, 0.4, 5, 0.048, 1.8); };
+    var midWingFn = function (bx) { return getHillY(bx, 118, 8, 0.026, 2.2, 4, 0.056, 0.7); };
+    var nearWingFn = function (bx) { return getHillY(bx, 134, 5, 0.030, 1.1, 2, 0.064, 2.9); };
 
     drawWingHill(rxRight, cw, pxBufW, 1, farWingFn, PAL.mtnFar, '#cfc2df');
     drawWingHill(rxRight, cw, pxBufW, 1, midWingFn, PAL.mtnMid, '#9a92ba');
     drawWingHill(rxRight, cw, pxBufW, 1, nearWingFn, PAL.mtnNear, '#696891');
 
-    // Grass/moss strip along BUF_GY - 1 .. BUF_GY + 1
-    ctx.fillStyle = PAL.grassDark;
-    ctx.fillRect(rxRight, yGrassTop, rightW, Math.max(1, yRoadTop - yGrassTop));
-    ctx.fillStyle = PAL.grassMid;
-    ctx.fillRect(rxRight, yGrassTop, rightW, Math.max(1, yGy - yGrassTop));
+    // Upper grass bank
+    ctx.fillStyle = '#2c3b2e';
+    ctx.fillRect(rxRight, yUpperGrass, rightW, Math.max(1, yRoadTop - yUpperGrass));
+    ctx.fillStyle = '#384a39';
+    ctx.fillRect(rxRight, yUpperGrass, rightW, Math.max(1, yUpperGrassLit - yUpperGrass));
 
-    // Stepped road strip matching drawAtmosphere()
+    // Central 3/4 dirt/cobble road
     ctx.fillStyle = '#3b2c20';
     ctx.fillRect(rxRight, yRoadTop, rightW, Math.max(1, yRoadMain - yRoadTop));
     ctx.fillStyle = PAL.dirt0;
-    ctx.fillRect(rxRight, yRoadMain, rightW, Math.max(0, yRoadEdge - yRoadMain));
+    ctx.fillRect(rxRight, yRoadMain, rightW, Math.max(0, yRoadBotEdge - yRoadMain));
     ctx.fillStyle = '#5a4331';
     ctx.fillRect(rxRight, yRoadWear, rightW, Math.max(1, yRoadWearEnd - yRoadWear));
-    ctx.fillStyle = PAL.dirt1;
-    ctx.fillRect(rxRight, yRoadEdge, rightW, Math.max(0, yRoad - yRoadEdge));
+    ctx.fillStyle = '#3b2c20';
+    ctx.fillRect(rxRight, yRoadBotEdge, rightW, Math.max(1, yLowerGrass - yRoadBotEdge));
 
-    // Lower earth bands matching drawAtmosphere()
+    // Lower grass bank
+    ctx.fillStyle = '#2c3b2e';
+    ctx.fillRect(rxRight, yLowerGrass, rightW, Math.max(1, yEarthStart - yLowerGrass));
+    ctx.fillStyle = '#384a39';
+    ctx.fillRect(rxRight, yLowerGrass, rightW, Math.max(1, yLowerGrassLit - yLowerGrass));
+
+    // Deep twilight earth skirt
     ctx.fillStyle = PAL.dirt1;
-    ctx.fillRect(rxRight, yRoad, rightW, Math.max(0, yEarth - yRoad));
+    ctx.fillRect(rxRight, yEarthStart, rightW, Math.max(0, yEarthMid - yEarthStart));
     ctx.fillStyle = '#271d1a';
-    ctx.fillRect(rxRight, yEarth, rightW, Math.max(0, yDeep - yEarth));
+    ctx.fillRect(rxRight, yEarthMid, rightW, Math.max(0, yDeep - yEarthMid));
     ctx.fillStyle = PAL.dirt2;
     ctx.fillRect(rxRight, yDeep, rightW, Math.max(0, yBot - yDeep));
   }
@@ -6431,15 +6536,12 @@ function render() {
 
   ctx.drawImage(pxCanvas, sx, sy, bw, bh);
 
-  // Draw cameos, enemies (HP bars, shadows, reticles, status pips), and particles directly
-  // on the main canvas using the pixel-buffer transform so they never clip at BUF_W (360px)
-  // on widescreen/maximized viewports.
+  // Draw transient VFX, tornadoes, leaf vortices, and particles directly on the main canvas
+  // in pixel-buffer space above the depth-sorted scene.
   ctx.save();
   ctx.translate(sx, sy);
   ctx.scale(cam.scale, cam.scale);
   ctx.imageSmoothingEnabled = false;
-  drawCameos(ctx);
-  drawEnemies(ctx);
   // Render transient tower talent VFX unclipped in pixel-buffer space
   if (combat.talentFx && combat.talentFx.length > 0) {
     for (var tfxIdx = 0; tfxIdx < combat.talentFx.length; tfxIdx++) {

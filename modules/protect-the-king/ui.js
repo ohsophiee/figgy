@@ -4016,7 +4016,7 @@ function initTowerBadges() {
         costText: '',
         stateClass: '',
         showTalent: false,
-        wallTight: false,
+        isTopRow: false,
         title: ''
       });
     })(i);
@@ -4050,22 +4050,9 @@ function syncTowerBadges(forceLayout) {
     el.towerBadgesLayer.classList.toggle('is-compact', isCompact);
   }
 
-  var badgeDropPx = Math.round(clamp(cam.scale * 4.5, 9, 14, 11));
+  var badgeDropPx = Math.round(clamp(cam.scale * 3.5, 5, 11, 8));
+  var topGapPx = Math.round(clamp(cam.scale * 2.5, 3, 7, 5));
   var slots = state.towerSlots || [];
-  var wall0 = slots[0];
-  var wall1 = slots[1];
-  var wallDistPx = 999;
-  if (wall0 && wall1) {
-    var wp0 = worldToScreen(CONFIG.towerSlots[0].x, CONFIG.world.groundY + 1);
-    var wp1 = worldToScreen(CONFIG.towerSlots[1].x, CONFIG.world.groundY + 1);
-    wallDistPx = Math.abs(wp1.x - wp0.x);
-  }
-  var minWallSpacing = isCompact ? 56 : 68;
-  var wallNudgeMag = (wall0 && wall1 && wallDistPx < minWallSpacing)
-    ? Math.ceil((minWallSpacing - wallDistPx) * 0.5)
-    : 0;
-  var wallBothTalent = Boolean(wall0 && wall1 && canAffordAnyTalentForTower(wall0.type) && canAffordAnyTalentForTower(wall1.type));
-  var wallTight = Boolean(wall0 && wall1 && (wallBothTalent ? wallDistPx < 104 : wallDistPx < 66));
 
   for (var i = 0; i < towerBadgeWidgets.length; i++) {
     var w = towerBadgeWidgets[i];
@@ -4079,6 +4066,7 @@ function syncTowerBadges(forceLayout) {
     }
 
     var slot = CONFIG.towerSlots[i];
+    var isTopRow = slot && slot.row === 'top';
     var spec = CONFIG.towerTypes[tower.type];
     var fullName = spec ? spec.name : 'Tower';
     var badgeLabel = (spec && spec.shortName) ? spec.shortName : fullName;
@@ -4096,34 +4084,40 @@ function syncTowerBadges(forceLayout) {
       ? (fullName + ' \u00b7 Rank ' + curRank + ' \u2014 Max Rank')
       : (fullName + ' \u00b7 Rank ' + curRank + (plan.qty > 1 ? ' (+' + plan.qty + ')' : '') + ' \u2014 ' + costText + (isAffordable ? '' : ' (Not enough gold)'));
 
-    var isWallSlot = i === 0 || i === 1;
-    var slotWallTight = isWallSlot && wallTight;
-    var nudgeX = 0;
-    if (wallNudgeMag > 0) {
-      nudgeX = i === 0 ? -wallNudgeMag : (i === 1 ? wallNudgeMag : 0);
+    var estHalfW = showTalent ? (isCompact ? 34 : 40) : (isCompact ? 24 : 30);
+    var estH = showTalent
+      ? (isCompact ? 42 : 50)
+      : (isCompact ? 26 : 31);
+
+    var sx, sy;
+    if (isTopRow) {
+      // Tuck top-row badge cleanly above the tower's head in the open twilight sky (never blocking the road)
+      var headOffsetWorld = tower.type === 'archer' ? 68 : (tower.type === 'mortar' ? 60 : 56);
+      var topAnchor = worldToScreen(slot.x, slot.y - headOffsetWorld);
+      sx = Math.round(topAnchor.x);
+      sy = Math.round(topAnchor.y - topGapPx);
+      var minTopY = estH + 46;
+      if (sy < minTopY) sy = minTopY;
+    } else {
+      // Seat bottom-row badge comfortably inside the deep earth skirt below the lower grass bank
+      var botAnchor = worldToScreen(slot.x, slot.y + 1);
+      sx = Math.round(botAnchor.x);
+      sy = Math.round(botAnchor.y + badgeDropPx);
+      if (sy + estH > cam.ch - 4) {
+        sy = Math.max(4, cam.ch - estH - 4);
+      }
     }
 
-    var anchor = worldToScreen(slot.x, CONFIG.world.groundY + 1);
-    var estHalfW = showTalent ? (slotWallTight ? 28 : (isCompact ? 34 : 40)) : (isCompact ? 24 : 30);
-    var sx = Math.round(anchor.x + nudgeX);
     if (sx < estHalfW + 4) sx = estHalfW + 4;
     if (sx > cam.cw - estHalfW - 4) sx = Math.max(estHalfW + 4, cam.cw - estHalfW - 4);
-
-    var estH = showTalent
-      ? (slotWallTight ? (isCompact ? 46 : 54) : (isCompact ? 42 : 50))
-      : (isCompact ? 26 : 31);
-    var sy = Math.round(anchor.y + badgeDropPx);
-    if (sy + estH > cam.ch - 4) {
-      sy = Math.max(4, cam.ch - estH - 4);
-    }
 
     if (!w.visible) {
       w.visible = true;
       w.group.hidden = false;
     }
-    if (w.wallTight !== slotWallTight) {
-      w.wallTight = slotWallTight;
-      w.group.classList.toggle('is-wall-tight', slotWallTight);
+    if (w.isTopRow !== isTopRow) {
+      w.isTopRow = isTopRow;
+      w.group.classList.toggle('is-top-row', isTopRow);
     }
     if (forceLayout || w.x !== sx) {
       w.x = sx;
@@ -5029,14 +5023,14 @@ el.canvas.addEventListener('click', function (event) {
     state.focusEnemyId = state.focusEnemyId === hit.id ? null : hit.id;
     sfxClick(); saveState(); render(); return;
   }
-  // 7) Tower slot hit test (6 buildable Wall & Lane slots)
+  // 7) Tower slot hit test (6 full-scale Top & Bottom bank slots)
   var hitSlot = -1, bestSlotDist = Infinity;
   for (var si = 0; si < CONFIG.towerSlots.length; si++) {
     var sl = CONFIG.towerSlots[si];
-    var halfW = sl.zone === 'wall' ? 16 : 24;
-    var topOff = sl.zone === 'wall' ? 42 : 46;
+    var halfW = 24;
+    var topOff = 48;
     if (Math.abs(pt.x - sl.x) <= halfW && pt.y >= sl.y - topOff && pt.y <= sl.y + 14) {
-      var sd = Math.hypot(pt.x - sl.x, pt.y - (sl.y - 16));
+      var sd = Math.hypot(pt.x - sl.x, pt.y - (sl.y - 18));
       if (sd < bestSlotDist) { bestSlotDist = sd; hitSlot = si; }
     }
   }
