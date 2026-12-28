@@ -5972,7 +5972,8 @@ function fireTarBrazier(slotIdx, tower, target, speedOverflowMult) {
   var startX = slot.x;
   var startY = getTowerFireY(slot, tower);
   var laneW = getActiveLaneWidth();
-  var landX = clamp(target.x - 8, CONFIG.world.wallFrontX + 20, laneW - 24, target.x);
+  var aimX = (target && typeof target.x === 'number' && Number.isFinite(target.x)) ? (target.x - 8) : slot.x;
+  var landX = clamp(aimX, CONFIG.world.wallFrontX + 20, laneW - 24, slot.x);
   var g = 320;
   var tongueEff = getTalentEffect('tongue-snatch', tower);
   var monsoonEff = getTalentEffect('ribbit-monsoon', tower);
@@ -6026,9 +6027,10 @@ function fireTarBrazier(slotIdx, tower, target, speedOverflowMult) {
   if (isMonsoon && floatTexts.length < 22) {
     addFloatText(startX, startY - 14, 'RIBBIT!', '#bef264', false);
   }
+  var minFt = startY > CONFIG.world.groundY - 12 ? 0.50 : 0.42;
   for (var gi = 0; gi < globOffsets.length; gi++) {
     var gLandX = clamp(landX + globOffsets[gi], CONFIG.world.wallFrontX + 20, laneW - 24, landX);
-    var ft = clamp(Math.abs(gLandX - startX) / 260, 0.42, 0.85, 0.65);
+    var ft = clamp(Math.abs(gLandX - startX) / 260, minFt, 0.85, 0.65);
     var gRad = isMonsoon ? Math.max(24, Math.round(radVal * 0.78)) : radVal;
     var gDur = isMonsoon ? Math.max(2.6, durVal * 0.85) : durVal;
     pushCappedProjectile({
@@ -8265,7 +8267,7 @@ function stepSim(dt) {
       }
     }
 
-    if (proj.style === 'tar' && proj.y >= CONFIG.world.groundY - 2) {
+    if (proj.style === 'tar' && proj.vy >= 0 && proj.y >= CONFIG.world.groundY - 2) {
       var ts = proj.tarSpec || { slow: 0.34, dps: 7, radius: 40, duration: 4.4 };
       pushCappedTarZone({
         x: clamp(proj.x, CONFIG.world.wallFrontX + 20, laneW - 24, 320),

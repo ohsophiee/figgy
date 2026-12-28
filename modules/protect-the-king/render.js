@@ -4014,19 +4014,16 @@ function drawTowerSlot(c, slotIdx) {
   var isTowersOpen = !el.shopBackdrop.hidden && activeShopTab === 'towers';
   var isSelected = isTowersOpen && selectedTowerSlot === slotIdx;
 
-  // Subtle grounded stone/grass turret pad flush to this slot's exact y line
-  pxRect(c, sx - 9, sy - 2, 18, 4, PAL.ink);
-  pxRect(c, sx - 8, sy - 1, 16, 2, PAL.stoneDark);
-  pxRect(c, sx - 7, sy - 1, 14, 1, PAL.stoneMid);
-  pxRect(c, sx - 5, sy - 1, 10, 1, PAL.stoneLit);
-  // Tiny grass rim tufts anchoring the stone pad into the woodland bank
-  pxRect(c, sx - 10, sy, 2, 1, '#384a39');
-  pxRect(c, sx + 8, sy, 2, 1, '#384a39');
-  pxRect(c, sx - 9, sy + 1, 1, 1, '#223025');
-  pxRect(c, sx + 8, sy + 1, 1, 1, '#223025');
-
   if (!tower) {
-    // Subtle low-glare '+' build marker
+    // Subtle grounded build pad + low-glare '+' marker for empty slots
+    pxRect(c, sx - 9, sy - 2, 18, 4, PAL.ink);
+    pxRect(c, sx - 8, sy - 1, 16, 2, PAL.stoneDark);
+    pxRect(c, sx - 7, sy - 1, 14, 1, PAL.stoneMid);
+    pxRect(c, sx - 5, sy - 1, 10, 1, PAL.stoneLit);
+    pxRect(c, sx - 10, sy, 2, 1, '#384a39');
+    pxRect(c, sx + 8, sy, 2, 1, '#384a39');
+    pxRect(c, sx - 9, sy + 1, 1, 1, '#223025');
+    pxRect(c, sx + 8, sy + 1, 1, 1, '#223025');
     var pipCol = isSelected ? PAL.goldLit : (isTowersOpen ? PAL.goldMid : PAL.stoneLit);
     var pipY = sy - 7;
     pxRect(c, sx - 1, pipY, 3, 1, pipCol);
@@ -4038,6 +4035,14 @@ function drawTowerSlot(c, slotIdx) {
     }
     return;
   }
+
+  // Subtle low-contrast contact shadow directly on the grass (no stone pedestal)
+  c.save();
+  c.globalAlpha = 0.25;
+  pxRect(c, sx - 5, sy - 1, 10, 1, '#0e1712');
+  pxRect(c, sx - 7, sy, 14, 1, '#0e1712');
+  pxRect(c, sx - 5, sy + 1, 10, 1, '#0e1712');
+  c.restore();
 
   var lvl = Math.min(4, Math.max(1, tower.level || getRankVisualLevel(tower.rank || 1)));
   var rec = tower.recoil > 0.2 ? 1 : 0;
@@ -4075,7 +4080,7 @@ function drawTowerSlot(c, slotIdx) {
     var pb = (towerSpriteEntry && towerSpriteEntry.bounds) ? towerSpriteEntry.bounds : { x: 0, y: 0, w: pfw, h: pfh };
     var pBottom = Math.max(1, pb.y + pb.h);
     var pdx = Math.round(sx - Math.floor(pfw / 2));
-    var pdy = Math.round(sy - pBottom);
+    var pdy = Math.round(sy - pBottom) + 1;
     c.imageSmoothingEnabled = false;
     c.drawImage(towerSprite, 0, 0, pfw, pfh, pdx, pdy, pfw, pfh);
   } else if (tower.type === 'tar' && (towerSprite || getLoadedCausticToadSpriteEntry('idle', getRankVisualLevel(tower.rank || 1)) || getLoadedCausticToadSpriteEntry('attack', getRankVisualLevel(tower.rank || 1)))) {
@@ -4306,7 +4311,7 @@ function drawTowerSlot(c, slotIdx) {
     var sw = towerSprite.naturalWidth;
     var sh = towerSprite.naturalHeight;
     var dx = Math.round(sx - Math.floor(sw / 2) - rec);
-    var dy = Math.round(sy - sh);
+    var dy = Math.round(sy - sh) + 1;
     c.drawImage(towerSprite, dx, dy);
     // Keep Frost Blizzard Totem subtle ground aura ticks spanning the 3/4 road
     if (tower.type === 'frost' && tower.branch === 'b') {
@@ -4887,6 +4892,219 @@ function drawSwoopingSongbirds(c) {
   }
 }
 
+function drawTarZones(c) {
+  if (!state.tarZones || state.tarZones.length === 0) return;
+  var goldMoat = hasTreasury('gold-moat');
+  var chunkyGravy = hasTalent('chunky-gravy');
+  var hasCroutons = hasTalent('flaming-croutons');
+  // Vertically center puddles squarely inside the 3/4 dirt road band (ROAD_TOP_Y .. ROAD_BOT_Y)
+  var roadCy = BUF_GY + 1;
+  var minY = ROAD_TOP_Y + 2;
+  var maxY = ROAD_BOT_Y - 2;
+
+  for (var zi = 0; zi < state.tarZones.length; zi++) {
+    var zone = state.tarZones[zi];
+    var zx = Math.round(wxToPx(zone.x));
+    var zr = Math.max(9, Math.round(zone.radius * WORLD_TO_PX));
+    var isLava50 = Boolean(zone.mutated50);
+    var isGarlicButter = Boolean(zone.garlicButter);
+    var isSoapZone = Boolean(zone.soapZone);
+    var isAisleSpill = Boolean(zone.aisleSpill);
+    var isCoffeePuddle = Boolean(zone.coffeePuddle);
+    var isJacuzzi = zone.jacuzziTimer > 0;
+    var isStandardAcid = !isCoffeePuddle && !isSoapZone && !isAisleSpill && !isGarlicButter;
+
+    // Deterministic per-puddle wobble so each splat has an organic, non-boxy stepped silhouette
+    var seed = Math.abs(Math.round(zone.x * 3)) % 7;
+    var topShift = (seed % 3) - 1;
+    var botShift = -topShift;
+    var tall = (chunkyGravy && isStandardAcid) || zr >= 28;
+    var halfH = tall ? 6 : 5;
+
+    // Build stepped horizontal scanlines (left/right half-widths per pixel row)
+    var rows = [];
+    for (var dy = -halfH; dy <= halfH; dy++) {
+      var py = roadCy + dy;
+      if (py < minY || py > maxY) continue;
+      var norm = Math.abs(dy) / (halfH + 0.5);
+      // Rounded elliptical base inset + organic stepped edge notches
+      var baseSpan = Math.round(zr * Math.sqrt(Math.max(0.08, 1 - norm * norm * 0.92)));
+      var shift = dy <= -2 ? topShift * 2 : (dy >= 2 ? botShift * 2 : 0);
+      var notchL = ((seed + Math.abs(dy * 2)) % 4 === 0 && Math.abs(dy) >= 2) ? 1 : 0;
+      var notchR = ((seed + Math.abs(dy * 3) + 1) % 4 === 0 && Math.abs(dy) >= 2) ? 1 : 0;
+      var x0 = zx - Math.max(3, baseSpan - notchL) + shift;
+      var x1 = zx + Math.max(3, baseSpan - notchR) + shift;
+      rows.push({ y: py, x0: x0, w: Math.max(4, x1 - x0) });
+    }
+    if (rows.length === 0) continue;
+
+    // Select layered pixel palette (dark rim, main fill, highlight sheen)
+    var rimCol = '#4d7c0f';
+    var midCol = '#65a30d';
+    var litCol = '#84cc16';
+    var specCol = '#bef264';
+    if (isJacuzzi) {
+      rimCol = '#b45309';
+      midCol = '#f59e0b';
+      litCol = '#fde047';
+      specCol = '#fef9c3';
+    } else if (isCoffeePuddle) {
+      rimCol = '#2c1102';
+      midCol = '#451a03';
+      litCol = '#92400e';
+      specCol = '#d97706';
+    } else if (isSoapZone) {
+      rimCol = '#0284c7';
+      midCol = '#38bdf8';
+      litCol = '#bae6fd';
+      specCol = PAL.white;
+    } else if (isAisleSpill) {
+      rimCol = '#93c5fd';
+      midCol = '#e0f2fe';
+      litCol = PAL.white;
+      specCol = PAL.white;
+    } else if (isGarlicButter) {
+      rimCol = '#a16207';
+      midCol = '#eab308';
+      litCol = '#fef08a';
+      specCol = '#fefce8';
+    } else if (isLava50) {
+      rimCol = goldMoat ? '#b45309' : '#991b1b';
+      midCol = goldMoat ? '#f59e0b' : '#dc2626';
+      litCol = goldMoat ? '#fef08a' : '#f97316';
+      specCol = goldMoat ? PAL.white : '#fde047';
+    } else if (goldMoat) {
+      rimCol = PAL.goldDark;
+      midCol = PAL.goldMid;
+      litCol = PAL.goldLit;
+      specCol = '#fef9c3';
+    }
+
+    // 1) Crisp 1px #14161f outer pixel outline around every step of the organic silhouette
+    for (var ri = 0; ri < rows.length; ri++) {
+      var r0 = rows[ri];
+      pxRect(c, r0.x0 - 1, r0.y, r0.w + 2, 1, PAL.ink);
+      pxRect(c, r0.x0, r0.y - 1, r0.w, 1, PAL.ink);
+      pxRect(c, r0.x0, r0.y + 1, r0.w, 1, PAL.ink);
+    }
+
+    // 2) Darker outer rim fill + main liquid body
+    for (var fi = 0; fi < rows.length; fi++) {
+      var rf = rows[fi];
+      var isEdgeRow = (fi === 0 || fi === rows.length - 1);
+      pxRect(c, rf.x0, rf.y, rf.w, 1, isEdgeRow ? rimCol : midCol);
+      if (!isEdgeRow && rf.w > 4) {
+        pxRect(c, rf.x0, rf.y, 1, 1, rimCol);
+        pxRect(c, rf.x0 + rf.w - 1, rf.y, 1, 1, rimCol);
+      }
+    }
+
+    // 3) Upper-center organic sheen band + crisp specular highlight pixels
+    var sheenTop = Math.max(1, Math.floor(rows.length * 0.2));
+    var sheenBot = Math.min(rows.length - 2, sheenTop + 2);
+    for (var si = sheenTop; si <= sheenBot; si++) {
+      var rs = rows[si];
+      var inset = si === sheenTop ? 3 : 2;
+      if (rs.w > inset * 2 + 2) {
+        pxRect(c, rs.x0 + inset, rs.y, rs.w - inset * 2, 1, litCol);
+      }
+    }
+    var hlRow = rows[sheenTop];
+    if (hlRow && hlRow.w > 10) {
+      pxRect(c, hlRow.x0 + 4, hlRow.y, Math.min(4, Math.floor(hlRow.w * 0.22)), 1, specCol);
+      pxRect(c, hlRow.x0 + Math.floor(hlRow.w * 0.62), hlRow.y, 2, 1, specCol);
+    }
+
+    // 4) Small peripheral splat droplets on the dirt road (reads as spit drool, never boxy)
+    var dropL = zx - zr - 2;
+    var dropLy = Math.max(minY + 1, Math.min(maxY - 2, roadCy + (seed % 2 === 0 ? -2 : 2)));
+    pxRect(c, dropL - 1, dropLy - 1, 4, 3, PAL.ink);
+    pxRect(c, dropL, dropLy, 2, 1, midCol);
+    var dropR = zx + zr + 1;
+    var dropRy = Math.max(minY + 1, Math.min(maxY - 2, roadCy + (seed % 2 === 0 ? 2 : -2)));
+    pxRect(c, dropR - 1, dropRy - 1, 3, 3, PAL.ink);
+    pxRect(c, dropR, dropRy, 1, 1, litCol);
+
+    // 5) Surface details & animated rising bubble specks per puddle type
+    var topY = rows[0].y;
+    var innerSpan = Math.max(4, zr - 5);
+    if (isCoffeePuddle) {
+      var cfPh = Math.floor(anim.time * 7 + zx);
+      for (var cfx = -innerSpan; cfx <= innerSpan; cfx += 5) {
+        var cfSwirl = ((cfPh + Math.abs(cfx)) % 3);
+        pxRect(c, zx + cfx, roadCy - 2 + cfSwirl * 2, 2, 1, cfSwirl === 0 ? '#d97706' : (cfSwirl === 1 ? '#86efac' : '#fef3c7'));
+        if (cfSwirl === 0) {
+          pxRect(c, zx + cfx, topY - 2 - (cfPh % 2), 1, 2, '#fef3c7');
+        }
+      }
+    } else if (isSoapZone) {
+      var sPhase = Math.floor(anim.time * 8 + zx);
+      for (var sx = -innerSpan; sx <= innerSpan; sx += 5) {
+        var sbPop = ((sPhase + sx) % 3 === 0);
+        pxRect(c, zx + sx, roadCy - 3 + (Math.abs(sx) % 3) * 2 - (sbPop ? 1 : 0), 2, 2, sbPop ? PAL.white : '#bae6fd');
+      }
+    } else if (isAisleSpill) {
+      var spillCols = ['#ef4444', '#4ade80', '#fde047', '#f97316'];
+      for (var ax = -innerSpan; ax <= innerSpan; ax += 6) {
+        pxRect(c, zx + ax, roadCy - 2 + (Math.abs(ax) % 3) * 2, 2, 2, spillCols[Math.abs(ax) % spillCols.length]);
+      }
+    } else if (isGarlicButter) {
+      var gPhase = Math.floor(anim.time * 7 + zx);
+      for (var gx = -innerSpan; gx <= innerSpan; gx += 5) {
+        pxRect(c, zx + gx, roadCy - 2 + (Math.abs(gx) % 3) * 2, 1, 1, ((gPhase + gx) % 2 === 0) ? '#4ade80' : '#fde047');
+      }
+    } else if (isLava50) {
+      var bPhase = Math.floor(anim.time * 8 + zx);
+      for (var bx = -innerSpan; bx <= innerSpan; bx += 6) {
+        var pop = ((bPhase + bx) % 3 === 0);
+        pxRect(c, zx + bx, roadCy - 3 + (Math.abs(bx) % 3) * 2 - (pop ? 1 : 0), 2, pop ? 2 : 1, goldMoat ? PAL.white : '#fde047');
+        if (pop && ((bPhase + Math.abs(bx)) % 6 === 0)) {
+          pxRect(c, zx + bx, topY - 2, 1, 1, goldMoat ? '#fef08a' : '#f97316');
+        }
+      }
+    } else {
+      var acidPhase = Math.floor(anim.time * 6 + zx);
+      for (var acx = -innerSpan; acx <= innerSpan; acx += 6) {
+        var acCycle = (acidPhase + Math.abs(acx)) % 4;
+        var bubY = roadCy - 2 + (Math.abs(acx) % 3) * 2 - (acCycle === 0 ? 1 : 0);
+        if (acCycle === 0) {
+          pxRect(c, zx + acx, bubY, 2, 1, goldMoat ? '#fef9c3' : '#bef264');
+        } else if (acCycle === 1) {
+          pxRect(c, zx + acx, bubY, 1, 1, goldMoat ? PAL.goldLit : '#a3e635');
+        } else if (acCycle === 2 && (Math.abs(acx) % 12 === 0)) {
+          // Occasional rising bubble speck above puddle surface
+          pxRect(c, zx + acx, topY - 2, 1, 1, goldMoat ? '#fef08a' : '#d9f99d');
+        }
+      }
+    }
+
+    // 6) Talent overlays: Extra Chunky Drool blobs, Flaming Croutons embers, Jacuzzi steam
+    if (chunkyGravy && isStandardAcid) {
+      var cgPh = Math.floor(anim.time * 7 + zx);
+      for (var cgx = -innerSpan; cgx <= innerSpan; cgx += 7) {
+        var cgPop = ((cgPh + Math.abs(cgx)) % 3 === 0);
+        var cgy = roadCy - 2 + (Math.abs(cgx) % 2) * 3 - (cgPop ? 2 : 0);
+        pxRect(c, zx + cgx - 1, cgy, 4, cgPop ? 3 : 2, PAL.ink);
+        pxRect(c, zx + cgx, cgy, 2, cgPop ? 2 : 1, goldMoat ? '#fef08a' : '#bef264');
+      }
+    }
+    if (isStandardAcid && hasCroutons) {
+      var embPh = Math.floor(anim.time * 10 + zx);
+      for (var ex = -innerSpan; ex <= innerSpan; ex += 8) {
+        var ePop = ((embPh + ex) % 3 === 0);
+        pxRect(c, zx + ex, roadCy - 2 + (Math.abs(ex) % 3) * 2 - (ePop ? 1 : 0), 2, 2, ePop ? '#fde047' : '#f97316');
+      }
+    }
+    if (isJacuzzi) {
+      var jzPh = Math.floor(anim.time * 9 + zx);
+      for (var jzx = -innerSpan; jzx <= innerSpan; jzx += 5) {
+        var jzLift = (jzPh + Math.abs(jzx)) % 4;
+        pxRect(c, zx + jzx, topY - 1 - jzLift, 2, 2, jzLift % 2 === 0 ? '#e0f2fe' : '#fde047');
+      }
+    }
+  }
+}
+
 function render() {
   measureStageSize();
   var dpr = Math.max(1, Math.min(2, window.devicePixelRatio || 1));
@@ -4919,106 +5137,9 @@ function render() {
   drawFrontWall(pxCtx);
   drawHypeman(pxCtx);
 
-  // Pixel tar/acid/coffee/soap zones spanning the 3/4 road width (gleaming gold with Solid Gold Moat; lava at Rank 50+)
+  // 2) Ground/road layer: organic stepped pixel tar/acid/coffee/soap puddles strictly underneath towers & enemies
   var goldMoat = hasTreasury('gold-moat');
-  var chunkyGravy = hasTalent('chunky-gravy');
-  var roadZoneTop = BUF_GY - 6;
-  var roadZoneH = 14;
-  state.tarZones.forEach(function (zone) {
-    var zx = wxToPx(zone.x);
-    var zr = Math.max(8, Math.round(zone.radius * WORLD_TO_PX));
-    var isLava50 = Boolean(zone.mutated50);
-    var isGarlicButter = Boolean(zone.garlicButter);
-    var isSoapZone = Boolean(zone.soapZone);
-    var isAisleSpill = Boolean(zone.aisleSpill);
-    var isCoffeePuddle = Boolean(zone.coffeePuddle);
-    // Stepped 3/4 oval-ish puddle silhouette spanning the road width
-    pxRect(pxCtx, zx - zr + 2, roadZoneTop, Math.max(4, zr * 2 - 4), roadZoneH, PAL.ink);
-    pxRect(pxCtx, zx - zr, roadZoneTop + 2, zr * 2, roadZoneH - 4, PAL.ink);
-    if (isCoffeePuddle) {
-      // Extra-Large Thermos: espresso-brown & lime swirling crema puddle with rising steam
-      pxRect(pxCtx, zx - zr + 3, roadZoneTop + 1, Math.max(2, zr * 2 - 6), roadZoneH - 2, '#451a03');
-      pxRect(pxCtx, zx - zr + 1, roadZoneTop + 3, Math.max(2, zr * 2 - 2), roadZoneH - 6, '#451a03');
-      pxRect(pxCtx, zx - zr + 3, roadZoneTop + 2, Math.max(2, zr * 2 - 6), 3, '#92400e');
-      var cfPh = Math.floor(anim.time * 7 + zx);
-      for (var cfx = -zr + 4; cfx <= zr - 5; cfx += 5) {
-        var cfSwirl = ((cfPh + Math.abs(cfx)) % 3);
-        pxRect(pxCtx, zx + cfx, roadZoneTop + 3 + cfSwirl * 3, 2, 1, cfSwirl === 0 ? '#d97706' : (cfSwirl === 1 ? '#86efac' : '#fef3c7'));
-        if (cfSwirl === 0) {
-          pxRect(pxCtx, zx + cfx, roadZoneTop - 2 - (cfPh % 2), 1, 2, '#fef3c7');
-        }
-      }
-    } else if (isSoapZone) {
-      pxRect(pxCtx, zx - zr + 3, roadZoneTop + 1, Math.max(2, zr * 2 - 6), roadZoneH - 2, '#38bdf8');
-      pxRect(pxCtx, zx - zr + 1, roadZoneTop + 3, Math.max(2, zr * 2 - 2), roadZoneH - 6, '#38bdf8');
-      pxRect(pxCtx, zx - zr + 3, roadZoneTop + 2, Math.max(2, zr * 2 - 6), 3, '#e0f2fe');
-      var sPhase = Math.floor(anim.time * 8 + zx);
-      for (var sx = -zr + 4; sx <= zr - 5; sx += 5) {
-        var sbPop = ((sPhase + sx) % 3 === 0);
-        pxRect(pxCtx, zx + sx, roadZoneTop + 2 + (Math.abs(sx) % 3) * 3 - (sbPop ? 1 : 0), 2, 2, sbPop ? PAL.white : '#bae6fd');
-      }
-    } else if (isAisleSpill) {
-      pxRect(pxCtx, zx - zr + 3, roadZoneTop + 1, Math.max(2, zr * 2 - 6), roadZoneH - 2, '#e0f2fe');
-      pxRect(pxCtx, zx - zr + 1, roadZoneTop + 3, Math.max(2, zr * 2 - 2), roadZoneH - 6, '#e0f2fe');
-      pxRect(pxCtx, zx - zr + 3, roadZoneTop + 2, Math.max(2, zr * 2 - 6), 3, PAL.white);
-      var spillCols = ['#ef4444', '#4ade80', '#fde047', '#f97316'];
-      for (var ax = -zr + 4; ax <= zr - 5; ax += 6) {
-        pxRect(pxCtx, zx + ax, roadZoneTop + 3 + (Math.abs(ax) % 3) * 3, 2, 2, spillCols[Math.abs(ax) % spillCols.length]);
-      }
-    } else if (isGarlicButter) {
-      pxRect(pxCtx, zx - zr + 3, roadZoneTop + 1, Math.max(2, zr * 2 - 6), roadZoneH - 2, '#eab308');
-      pxRect(pxCtx, zx - zr + 1, roadZoneTop + 3, Math.max(2, zr * 2 - 2), roadZoneH - 6, '#eab308');
-      pxRect(pxCtx, zx - zr + 3, roadZoneTop + 2, Math.max(2, zr * 2 - 6), 3, '#fef08a');
-      var gPhase = Math.floor(anim.time * 7 + zx);
-      for (var gx = -zr + 4; gx <= zr - 5; gx += 5) {
-        pxRect(pxCtx, zx + gx, roadZoneTop + 4 + (Math.abs(gx) % 3) * 3, 1, 1, ((gPhase + gx) % 2 === 0) ? '#4ade80' : '#fde047');
-      }
-    } else if (isLava50) {
-      pxRect(pxCtx, zx - zr + 3, roadZoneTop + 1, Math.max(2, zr * 2 - 6), roadZoneH - 2, goldMoat ? '#f59e0b' : '#dc2626');
-      pxRect(pxCtx, zx - zr + 1, roadZoneTop + 3, Math.max(2, zr * 2 - 2), roadZoneH - 6, goldMoat ? '#f59e0b' : '#dc2626');
-      pxRect(pxCtx, zx - zr + 3, roadZoneTop + 2, Math.max(2, zr * 2 - 6), 3, goldMoat ? '#fef08a' : '#f97316');
-      var bPhase = Math.floor(anim.time * 8 + zx);
-      for (var bx = -zr + 4; bx <= zr - 5; bx += 6) {
-        var pop = ((bPhase + bx) % 3 === 0);
-        pxRect(pxCtx, zx + bx, roadZoneTop + 3 + (Math.abs(bx) % 3) * 3 - (pop ? 1 : 0), 2, pop ? 2 : 1, goldMoat ? PAL.white : '#fde047');
-      }
-    } else {
-      pxRect(pxCtx, zx - zr + 3, roadZoneTop + 1, Math.max(2, zr * 2 - 6), roadZoneH - 2, goldMoat ? PAL.goldMid : '#65a30d');
-      pxRect(pxCtx, zx - zr + 1, roadZoneTop + 3, Math.max(2, zr * 2 - 2), roadZoneH - 6, goldMoat ? PAL.goldMid : '#65a30d');
-      pxRect(pxCtx, zx - zr + 3, roadZoneTop + 2, Math.max(2, zr * 2 - 6), 3, goldMoat ? PAL.goldLit : '#84cc16');
-      if (!goldMoat) {
-        var acidPhase = Math.floor(anim.time * 6 + zx);
-        for (var acx = -zr + 4; acx <= zr - 5; acx += 6) {
-          var acPop = ((acidPhase + acx) % 3 === 0);
-          pxRect(pxCtx, zx + acx, roadZoneTop + 3 + (Math.abs(acx) % 3) * 3 - (acPop ? 1 : 0), 1, 1, acPop ? '#bef264' : '#a3e635');
-        }
-      }
-    }
-    if (chunkyGravy && !isCoffeePuddle && !isSoapZone && !isAisleSpill && !isGarlicButter) {
-      var cgPh = Math.floor(anim.time * 7 + zx);
-      for (var cgx = -zr + 4; cgx <= zr - 5; cgx += 7) {
-        var cgPop = ((cgPh + Math.abs(cgx)) % 3 === 0);
-        pxRect(pxCtx, zx + cgx - 1, roadZoneTop + 2 + (Math.abs(cgx) % 2) * 5 - (cgPop ? 2 : 0), 4, cgPop ? 3 : 2, PAL.ink);
-        pxRect(pxCtx, zx + cgx, roadZoneTop + 2 + (Math.abs(cgx) % 2) * 5 - (cgPop ? 1 : 0), 2, cgPop ? 2 : 1, goldMoat ? '#fef08a' : '#bef264');
-      }
-    }
-    if (!isSoapZone && !isAisleSpill && !isGarlicButter && !isCoffeePuddle && hasTalent('flaming-croutons')) {
-      var embPh = Math.floor(anim.time * 10 + zx);
-      for (var ex = -zr + 4; ex <= zr - 4; ex += 8) {
-        var ePop = ((embPh + ex) % 3 === 0);
-        pxRect(pxCtx, zx + ex, roadZoneTop + 3 + (Math.abs(ex) % 3) * 3 - (ePop ? 1 : 0), 2, 2, ePop ? '#fde047' : '#f97316');
-      }
-    }
-    if (zone.jacuzziTimer > 0) {
-      pxRect(pxCtx, zx - zr + 3, roadZoneTop + 1, Math.max(2, zr * 2 - 6), roadZoneH - 2, '#f59e0b');
-      pxRect(pxCtx, zx - zr + 3, roadZoneTop + 2, Math.max(2, zr * 2 - 6), 3, '#fef08a');
-      var jzPh = Math.floor(anim.time * 9 + zx);
-      for (var jzx = -zr + 3; jzx <= zr - 4; jzx += 5) {
-        var jzLift = (jzPh + Math.abs(jzx)) % 4;
-        pxRect(pxCtx, zx + jzx, roadZoneTop - 1 - jzLift, 2, 2, jzLift % 2 === 0 ? '#e0f2fe' : '#fde047');
-      }
-    }
-  });
+  drawTarZones(pxCtx);
 
   // Toadstool T3 (The Fairy Ring): glowing pixel mushroom rings spanning the 3/4 road
   if (combat.fairyRings && combat.fairyRings.length > 0) {
