@@ -3002,10 +3002,10 @@
       4: './assets/towers/songbird_perch/idle/songbird_perch_lv4.png'
     },
     ballista: {
-      1: './assets/towers/porcupine/porcupine-all-tiers.png',
-      2: './assets/towers/porcupine/porcupine-all-tiers.png',
-      3: './assets/towers/porcupine/porcupine-all-tiers.png',
-      4: './assets/towers/porcupine/porcupine-all-tiers.png'
+      1: './assets/towers/porcupine/porcupine_all_tiers.png',
+      2: './assets/towers/porcupine/porcupine_all_tiers.png',
+      3: './assets/towers/porcupine/porcupine_all_tiers.png',
+      4: './assets/towers/porcupine/porcupine_all_tiers.png'
     },
     frost: {
       1: './assets/towers/seal_sentry/snow_seal_lv1.png',
@@ -3281,6 +3281,13 @@
     'ninja-squirrel': 'ninja_squirrel.png',
     'paratrooper-squirrel': 'paratrooper_squirrel.png',
     'dj-squirrel': 'dj_squirrel.png',
+    trenchcoat: 'trenchcoat_squirrel.png',
+    skater: 'kickflip_squirrel.png',
+    balloonist: 'balloon_squirrel.png',
+    bard: 'lute_squirrel.png',
+    'cart-rush': 'shopping_cart_squirrel.png',
+    drone: 'drone_squirrel.png',
+    'birdfeeder-mech': 'mech_squirrel.png',
     burrowMound: 'tunnel_mound.png'
   };
   var ENEMY_ANIM_FRAMES = 4;

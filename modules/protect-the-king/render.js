@@ -239,9 +239,9 @@ function initTowerSprites() {
     TOWER_SPRITES[type] = {};
     var levels = TOWER_SPRITE_SOURCES[type];
     if (type === 'ballista') {
-      // Share a single loaded 4x4 porcupine-all-tiers.png sheet across all 4 tiers so the PNG is fetched once
+      // Share a single loaded 4x4 porcupine_all_tiers.png sheet across all 4 tiers so the PNG is fetched once
       var qmSheetEntry = loadSpriteEntry(
-        levels[1] || './assets/towers/porcupine/porcupine-all-tiers.png',
+        levels[1] || './assets/towers/porcupine/porcupine_all_tiers.png',
         QUILL_MARKSMAN_SPRITE_META.cols,
         QUILL_MARKSMAN_SPRITE_META.rows
       );
@@ -321,13 +321,13 @@ function initTowerSprites() {
   }
   if (!QUILL_MARKSMAN_SPRITES.sheet) {
     QUILL_MARKSMAN_SPRITES.sheet = loadSpriteEntry(
-      './assets/towers/porcupine/porcupine-all-tiers.png',
+      './assets/towers/porcupine/porcupine_all_tiers.png',
       QUILL_MARKSMAN_SPRITE_META.cols,
       QUILL_MARKSMAN_SPRITE_META.rows
     );
   }
   QUILL_MARKSMAN_SPRITES.quills = loadSpriteEntry(
-    './assets/towers/porcupine/quills-all-tiers.png',
+    './assets/towers/porcupine/quills_all_tiers.png',
     QUILL_MARKSMAN_SPRITE_META.projectileCols,
     QUILL_MARKSMAN_SPRITE_META.projectileRows
   );
@@ -4591,9 +4591,11 @@ function drawEnemies(c) {
 
     var spriteKey = isBurrowed
       ? 'burrowMound'
-      : ((mob.type === 'hawk-rider' && mob.poppedMount)
+      : ((mob.type === 'balloonist' && mob.poppedBalloon)
         ? 'footman'
-        : ((mob.type === 'paratrooper-squirrel' && mob.landed) ? 'footman' : mob.type));
+        : ((mob.type === 'hawk-rider' && mob.poppedMount)
+          ? 'footman'
+          : ((mob.type === 'paratrooper-squirrel' && mob.landed) ? 'footman' : mob.type)));
     var idleEntry = getLoadedSpriteEntry('enemyIdle', spriteKey);
     var animEntry = getLoadedSpriteEntry('enemyAnim', spriteKey);
     var chosenImg = null;
@@ -5234,7 +5236,7 @@ function drawTowerSlot(c, slotIdx) {
       c.restore();
     }
   } else if (tower.type === 'ballista' && (towerSprite || getLoadedQuillMarksmanSpriteEntry('sheet'))) {
-    // Grounded Quill Marksman: native 1:1 4x4 porcupine-all-tiers.png (120x120 = 30x30 cells, baked 1px #14161f outlines, zero double-outline, zero bounce/hop, flush to BUF_GY)
+    // Grounded Quill Marksman: native 1:1 4x4 porcupine_all_tiers.png (120x120 = 30x30 cells, baked 1px #14161f outlines, zero double-outline, zero bounce/hop, flush to BUF_GY)
     var qmLvl = Math.min(4, Math.max(1, getRankVisualLevel(tower.rank || 1)));
     var qmRow = Math.max(0, Math.min(3, qmLvl - 1));
     var qmSilenced = (tower.silenceTimer || 0) > 0;
@@ -7171,7 +7173,7 @@ function render() {
         var qpw = Math.max(1, Math.floor(qmProjEntry.img.naturalWidth / qpCols));
         var qph = Math.max(1, Math.floor(qmProjEntry.img.naturalHeight / qpRows));
         var qpElapsed = Math.max(0, 2.2 - (proj.life || 0));
-        // Cycle flight frames 0..2 from row (lvl - 1) of quills-all-tiers.png (col 3 reserved for impact bursts)
+        // Cycle flight frames 0..2 from row (lvl - 1) of quills_all_tiers.png (col 3 reserved for impact bursts)
         var qpFlightCount = QUILL_MARKSMAN_SPRITE_META.projectileFlightFrames || 3;
         var qpFrame = Math.floor(qpElapsed * 15) % qpFlightCount;
         var qb = (qmProjEntry.gridBounds && qmProjEntry.gridBounds[qpRow] && qmProjEntry.gridBounds[qpRow][qpFrame])
