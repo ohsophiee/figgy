@@ -1,6 +1,9 @@
 # Changelog
 ## 2026-12-26
 ## 2026-12-29
+- fix(protect-the-king): replace flat purple Toadstool spore blocks with stepped pixel mist and fairy-ring VFX (bd7477a)
+
+## 2026-12-29
 - balance(protect-the-king): pass-3 late-game king scaling, gold curve, and wave pacing (b499344)
 - feat(protect-the-king): remove paid wall repair and restore full wall HP every wave (6c469b1)
 - art(protect-the-king): unify Quill Marksman and quill sprites onto native 1:1 pixel grid (e4372ca)
