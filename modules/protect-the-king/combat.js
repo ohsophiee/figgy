@@ -562,6 +562,39 @@ function getSpawnX() {
   return getActiveRightWorldX() + 36;
 }
 
+function getKnockbackMaxX() {
+  var cc = CONFIG.combatCC || {};
+  var margin = typeof cc.kbRightEdgeMargin === 'number' ? cc.kbRightEdgeMargin : 60;
+  return Math.max(CONFIG.world.wallFrontX + 40, getActiveRightWorldX() - margin);
+}
+
+function applyEnemyKnockback(enemy, rawImpulse, opts) {
+  if (!enemy || !rawImpulse || rawImpulse <= 0) return 0;
+  if (isBossEnemy(enemy)) return 0;
+  var o = opts || {};
+  var kbMaxX = getKnockbackMaxX();
+  if (enemy.x >= kbMaxX) return 0;
+  var cc = CONFIG.combatCC || {};
+  var drMult = typeof cc.kbDrMult === 'number' ? cc.kbDrMult : 0.50;
+  var drWindow = typeof cc.kbDrWindowSec === 'number' ? cc.kbDrWindowSec : 3.0;
+  var drFloor = typeof cc.kbDrFloor === 'number' ? cc.kbDrFloor : 0.15;
+  var stacks = (enemy.kbDrTimer || 0) > 0 ? (enemy.kbDrStacks || 0) : 0;
+  var drFactor = Math.max(drFloor, Math.pow(drMult, stacks));
+  var resistMult = o.ignoreResist ? 1 : (1 - (enemy.slowResist || 0));
+  var heavyKbMult = (!o.ignoreResist && isHeavyEnemy(enemy)) ? 0.45 : 1;
+  var djKbMult = (!o.ignoreResist && (enemy.djBuffTimer || 0) > 0) ? 0.50 : 1;
+  var appliedKb = rawImpulse * resistMult * heavyKbMult * djKbMult * drFactor;
+  if (appliedKb <= 0) return 0;
+  var nextX = Math.min(kbMaxX, enemy.x + appliedKb);
+  var moved = Math.max(0, nextX - enemy.x);
+  if (moved > 0) {
+    enemy.x = nextX;
+    enemy.kbDrStacks = stacks + 1;
+    enemy.kbDrTimer = drWindow;
+  }
+  return moved;
+}
+
 function defaultOwnedItems() {
   return { head: ['none'], outfit: ['none'], face: ['none'], prop: ['none'] };
 }
@@ -1121,6 +1154,10 @@ function sanitizeEnemy(raw) {
     acidTimer: clamp(raw.acidTimer, 0, 15, 0),
     acidShred: clamp(raw.acidShred, 0, CONFIG.ranking.alchemistShredCap, 0),
     stunTimer: clamp(raw.stunTimer, 0, 5, 0),
+    ccImmuneTimer: 0,
+    kbDrTimer: 0,
+    kbDrStacks: 0,
+    thermalShockKbCd: 0,
     plungerTimer: clamp(raw.plungerTimer, 0, 10, 0),
     plungerDmgRed: clamp(raw.plungerDmgRed, 0, 0.75, 0),
     songbirdTagged: Boolean(raw.songbirdTagged),
@@ -1993,9 +2030,10 @@ function getTalentEffect(id, towerOrOpts) {
     };
     case 'synergy-mortar-frost': return {
       bonusDmgMult: 0.60,
-      ringRadius: 68,
-      knockback: 20,
-      procCd: 0.80
+      ringRadius: tal.ringRadius || 58,
+      knockback: tal.knockback || 14,
+      procCd: 0.80,
+      kbCd: tal.kbCd || 1.5
     };
     case 'cluster-bombard': return {
       bombletCount: Math.min(8, 4 + Math.floor(tRank / 25)),
@@ -2013,9 +2051,9 @@ function getTalentEffect(id, towerOrOpts) {
     // Seal Sentry (frost) — 3 x 3 x 2
     case 'deep-chill': return {
       pierce: 4,
-      bonusDur: 2.0,
+      bonusDur: typeof tal.bonusDur === 'number' ? tal.bonusDur : 1.2,
       bonusSlow: 0.16,
-      slowCap: tal.slowCap || 0.50
+      slowCap: tal.slowCap || 0.40
     };
     case 'cryo-brittle': return {
       bonusMult: 1.35,
@@ -2049,7 +2087,7 @@ function getTalentEffect(id, towerOrOpts) {
       shardCount: Math.min(10, 5 + Math.floor(tRank / 25)),
       sealDmgMult: 0.55,
       chillSlow: tal.chillSlow || 0.25,
-      chillDur: tal.chillDur || 2.5
+      chillDur: tal.chillDur || 1.0
     };
     case 'glacier-barricade': return {
       interval: 14.0,
@@ -2204,7 +2242,7 @@ function getTalentStatSummary(tal, towerRankOverride) {
     case 'fairy-ring-artillery':
       return 'Every 5th: 5s ring pops 50% mini-shells';
     case 'deep-chill':
-      return 'Rolling snowboulder: 4 pierce, +2s chill, 50% slow';
+      return 'Rolling snowboulder: 4 pierce, +1.2s chill, 40% slow';
     case 'cryo-brittle':
       return '+35% Toadstool/Marksman DMG & -15% armor';
     case 'icicle-hail':
@@ -4054,7 +4092,7 @@ var devTelemetry = (function () {
           sIdx = enemyDebuffSources[enemyId][dKey];
         }
       }
-      var rec = findTowerInstance(sIdx, towerType);
+      var rec = (sIdx !== null ? findTowerInstance(sIdx, null) : null) || findTowerInstance(sIdx, towerType);
       if (rec) rec.slowEnemySec += dt;
     },
     onTowerBuffApplied: function (targetSlotIdx, bufferSlotIdx) {
@@ -4933,17 +4971,17 @@ function damageEnemy(enemy, rawDmg, color, style, source, opts) {
   if (source === 'frost' && !o.isCombo && (enemy.soakedTimer || 0) > 0) {
     appliedFreezeDur = Math.max(appliedFreezeDur, bossFlag ? 0.35 : 1.1);
   }
-  if (appliedFreezeDur > 0) {
-    enemy.freezeTimer = Math.max(enemy.freezeTimer || 0, appliedFreezeDur);
+  if (appliedFreezeDur > 0 && !(enemy.freezeTimer > 0) && !(enemy.ccImmuneTimer > 0)) {
+    enemy.freezeTimer = appliedFreezeDur;
     if (fromBrainFreeze) enemy.freezeBumpSlow = true;
     if (floatTexts.length < 22) {
       addFloatText(enemy.x, enemy.y - enemy.radius * 2 - 14, 'FROZEN!', '#a5f3fc', false);
     }
   }
-  if (o.stunDur && o.stunDur > 0) {
+  if (o.stunDur && o.stunDur > 0 && !(enemy.stunTimer > 0) && !(enemy.ccImmuneTimer > 0)) {
     var appliedStun = bossFlag ? (o.bossStunDur || 0) : o.stunDur;
     if (appliedStun > 0) {
-      enemy.stunTimer = Math.max(enemy.stunTimer || 0, appliedStun);
+      enemy.stunTimer = appliedStun;
     }
   }
   if (o.plungerSec && o.plungerSec > 0) {
@@ -5178,7 +5216,7 @@ function damageEnemy(enemy, rawDmg, color, style, source, opts) {
     enemy.y = Math.min(CONFIG.world.groundY, enemy.y + 18);
     enemy.diveKnockTimer = Math.max(enemy.diveKnockTimer || 0, 1.2);
     if (!bossFlag) {
-      enemy.x = Math.min(getActiveLaneWidth() + 10, enemy.x + 14);
+      applyEnemyKnockback(enemy, 14, { ignoreResist: true });
     }
   }
   // Bread Slingshot T1C (Twisted Pretzel Sling): ground airborne squirrels
@@ -5348,10 +5386,15 @@ function damageEnemy(enemy, rawDmg, color, style, source, opts) {
     });
   }
 
-  // Toadstool T2 (Thermal Shock Truffles): blasting a Chilled/Frozen enemy triggers +60% steam-shatter ring + icy shrapnel knockback
+  // Toadstool T2 (Thermal Shock Truffles): blasting a Chilled/Frozen enemy triggers +60% steam-shatter ring + icy shrapnel knockback (gated by 1.5s per-enemy KB cooldown)
   if (!o.isCombo && isChilledOrFrozen && source === 'mortar' && !(enemy.thermalShockCd > 0) && o.thermalShock) {
     enemy.thermalShockCd = o.thermalShockCd || 0.80;
-    var thmRad = o.thermalShockRad || 68;
+    var thmRad = o.thermalShockRad || 58;
+    var thmKb = 0;
+    if (!(enemy.thermalShockKbCd > 0)) {
+      thmKb = o.thermalShockKb || 14;
+      enemy.thermalShockKbCd = o.thermalShockKbCd || 1.5;
+    }
     spawnParticles(enemy.x, enemy.y - enemy.radius, '#e0f2fe', 8, 'spark', 1.0);
     spawnParticles(enemy.x, enemy.y - enemy.radius, '#38bdf8', 6, 'firework', 0.95);
     if (floatTexts.length < 22) {
@@ -5362,7 +5405,7 @@ function damageEnemy(enemy, rawDmg, color, style, source, opts) {
       radius: thmRad,
       dmg: Math.min(CONFIG.ranking.maxStatClamp, Math.max(1, cleanNum(effectiveRaw * (o.thermalShockMult || 0.60)))),
       color: '#67e8f9',
-      knockback: o.thermalShockKb || 20
+      knockback: thmKb
     });
     pushTalentFx({
       kind: 'ring',
@@ -5484,12 +5527,7 @@ function damageEnemy(enemy, rawDmg, color, style, source, opts) {
   }
 
   if (o.knockback && o.knockback > 0 && !bossFlag) {
-    var heavyKbMult = heavyFlag ? 0.45 : 1;
-    var djKbMult = (enemy.djBuffTimer || 0) > 0 ? 0.50 : 1;
-    var appliedKb = o.knockback * (1 - (enemy.slowResist || 0)) * heavyKbMult * djKbMult;
-    if (appliedKb > 0) {
-      enemy.x = Math.min(getActiveLaneWidth() + 10, enemy.x + appliedKb);
-    }
+    applyEnemyKnockback(enemy, o.knockback);
   }
   if (o.isSuperCrit && source === 'main') {
     addFloatText(enemy.x, enemy.y - enemy.radius * 2 - 14, 'SUPER CRIT!', '#f472b6', false);
@@ -5731,7 +5769,7 @@ function damageEnemy(enemy, rawDmg, color, style, source, opts) {
           ricochetLeft: 0,
           isDiamond: false,
           chillSlow: shatterSnap.chillSlow || 0.25,
-          chillDur: shatterSnap.chillDur || 2.5,
+          chillDur: shatterSnap.chillDur || 1.0,
           chillVuln: 0,
           freezeDur: 0,
           acidShred: 0,
@@ -7416,28 +7454,36 @@ function fireTarBrazier(slotIdx, tower, target, speedOverflowMult) {
       if (!closestMob || tcand.x < closestMob.x) closestMob = tcand;
     }
     if (closestMob) {
-      var destX = Math.min(laneW - 14, closestMob.x + (tongueEff.yankPx || 35));
+      var kbMaxX = getKnockbackMaxX();
+      var destX = closestMob.x >= kbMaxX ? closestMob.x : Math.min(kbMaxX, closestMob.x + (tongueEff.yankPx || 35));
       var bestPuddleX = null;
       var bestPuddleDist = 70;
       for (var pzi = 0; pzi < state.tarZones.length; pzi++) {
         var pz = state.tarZones[pzi];
-        if (pz.x >= closestMob.x + 8) {
+        if (pz.x >= closestMob.x + 8 && pz.x <= kbMaxX) {
           var pd = Math.abs(pz.x - destX);
           if (pd < bestPuddleDist) { bestPuddleDist = pd; bestPuddleX = pz.x; }
         }
       }
-      if (bestPuddleX !== null) destX = clamp(bestPuddleX, CONFIG.world.wallFrontX + 24, laneW - 14, destX);
+      if (bestPuddleX !== null) destX = clamp(bestPuddleX, CONFIG.world.wallFrontX + 24, kbMaxX, destX);
       if (combat.tongueLashes.length >= 4) combat.tongueLashes.shift();
       combat.tongueLashes.push({
         x1: startX + 4 * facing, y1: startY - 2,
         x2: closestMob.x, y2: closestMob.y - closestMob.radius,
         life: 0.24, maxLife: 0.24
       });
-      closestMob.x = destX;
-      closestMob.stunTimer = Math.max(closestMob.stunTimer || 0, 0.25);
-      spawnParticles(destX, closestMob.y - closestMob.radius, '#f472b6', 5, 'spark', 0.7);
+      if (destX > closestMob.x) {
+        applyEnemyKnockback(closestMob, destX - closestMob.x, { ignoreResist: true });
+      }
+      if (!(closestMob.stunTimer > 0) && !(closestMob.ccImmuneTimer > 0)) {
+        closestMob.stunTimer = 0.25;
+      }
+      if (typeof devTelemetry !== 'undefined' && devTelemetry) {
+        devTelemetry.onSlowTick('tar', slotIdx, 0.25, closestMob.id);
+      }
+      spawnParticles(closestMob.x, closestMob.y - closestMob.radius, '#f472b6', 5, 'spark', 0.7);
       if (floatTexts.length < 22) {
-        addFloatText(destX, closestMob.y - closestMob.radius * 2 - 14, 'YOINK!', '#f472b6', false);
+        addFloatText(closestMob.x, closestMob.y - closestMob.radius * 2 - 14, 'YOINK!', '#f472b6', false);
       }
     }
   }
@@ -7618,9 +7664,10 @@ function fireMortarTower(slotIdx, tower, target, speedOverflowMult) {
       sporePrimeRadius: chainEff ? (chainEff.chainRadius || 52) : 52,
       thermalShock: Boolean(thmEff),
       thermalShockMult: thmEff ? thmEff.bonusDmgMult : 0,
-      thermalShockRad: thmEff ? thmEff.ringRadius : 68,
-      thermalShockKb: thmEff ? thmEff.knockback : 20,
+      thermalShockRad: thmEff ? thmEff.ringRadius : 58,
+      thermalShockKb: thmEff ? thmEff.knockback : 14,
       thermalShockCd: thmEff ? thmEff.procCd : 0.80,
+      thermalShockKbCd: thmEff ? thmEff.kbCd : 1.5,
       plantFairyRing: Boolean(plantRing && isPrimary),
       fairyRingDmg: fairyMiniDmg,
       pierceLeft: 0,
@@ -7688,7 +7735,7 @@ function fireFrostObelisk(slotIdx, tower, target, speedOverflowMult) {
     shardCount: ssEff.shardCount || 5,
     shardDmg: Math.min(CONFIG.ranking.maxStatClamp, Math.max(1, cleanNum(sealBaseRankDmg * (ssEff.sealDmgMult || 0.55)))),
     chillSlow: ssEff.chillSlow || 0.25,
-    chillDur: ssEff.chillDur || 2.5
+    chillDur: ssEff.chillDur || 1.0
   } : null;
   var frostSlowCap = deepEff ? deepEff.slowCap : CONFIG.ranking.frostSlowCap;
   var chillSlow = Math.min(frostSlowCap, (spec.slow || 0.22) + (deepEff ? deepEff.bonusSlow : 0));
@@ -8475,7 +8522,16 @@ function stepSim(dt) {
   if (combat.skyPinataHasteRemaining > 0) combat.skyPinataHasteRemaining = Math.max(0, combat.skyPinataHasteRemaining - dt);
   if (combat.honkProtocolHasteRemaining > 0) combat.honkProtocolHasteRemaining = Math.max(0, combat.honkProtocolHasteRemaining - dt);
   if (combat.kingCortadoTimer > 0) combat.kingCortadoTimer = Math.max(0, combat.kingCortadoTimer - dt);
-  if (combat.happyHourRemaining > 0) combat.happyHourRemaining = Math.max(0, combat.happyHourRemaining - dt);
+  if (combat.happyHourRemaining > 0) {
+    if (typeof devTelemetry !== 'undefined' && devTelemetry) {
+      var hhBestTick = findBestTowerWithTalent('espresso-overdrive');
+      if (hhBestTick) {
+        devTelemetry.onTowerBuffApplied(hhBestTick.slotIdx, hhBestTick.slotIdx);
+        devTelemetry.onTowerBuffTick(hhBestTick.slotIdx, dt);
+      }
+    }
+    combat.happyHourRemaining = Math.max(0, combat.happyHourRemaining - dt);
+  }
   if (combat.happyHourCd > 0) combat.happyHourCd = Math.max(0, combat.happyHourCd - dt);
   updateEasterFx(dt);
   updateCameos(dt);
@@ -9043,7 +9099,7 @@ function stepSim(dt) {
           if (!rten || rten.hp <= 0) continue;
           if (Math.abs(rten.x - rt.x) <= rten.radius + 26) {
             if (!isBossEnemy(rten)) {
-              rten.x = Math.min(laneWSim + 10, rten.x + 18);
+              applyEnemyKnockback(rten, 18, { ignoreResist: true });
             }
             if (damageEnemy(rten, rt.damage, '#4ade80', 'royal-rake', 'main', {
               isCombo: true,
@@ -9198,6 +9254,7 @@ function stepSim(dt) {
     if (en.refluxCd > 0) en.refluxCd = Math.max(0, en.refluxCd - dt);
     if (en.tweetComboCd > 0) en.tweetComboCd = Math.max(0, en.tweetComboCd - dt);
     if (en.thermalShockCd > 0) en.thermalShockCd = Math.max(0, en.thermalShockCd - dt);
+    if (en.thermalShockKbCd > 0) en.thermalShockKbCd = Math.max(0, en.thermalShockKbCd - dt);
     if (en.chillWindCd > 0) en.chillWindCd = Math.max(0, en.chillWindCd - dt);
     if (en.jitteryCd > 0) en.jitteryCd = Math.max(0, en.jitteryCd - dt);
     if (en.coffeeAcidCd > 0) en.coffeeAcidCd = Math.max(0, en.coffeeAcidCd - dt);
@@ -9696,7 +9753,7 @@ function stepSim(dt) {
           shardCount: auraSsEff.shardCount || 5,
           shardDmg: Math.min(CONFIG.ranking.maxStatClamp, Math.max(1, cleanNum(auraSealBase * (auraSsEff.sealDmgMult || 0.55)))),
           chillSlow: auraSsEff.chillSlow || 0.25,
-          chillDur: auraSsEff.chillDur || 2.5
+          chillDur: auraSsEff.chillDur || 1.0
         } : null;
         for (var fai = 0; fai < state.enemies.length; fai++) {
           var fen = state.enemies[fai];
@@ -10344,9 +10401,10 @@ function stepSim(dt) {
                   sporePrimeRadius: proj.sporePrimeRadius || 52,
                   thermalShock: Boolean(proj.thermalShock),
                   thermalShockMult: proj.thermalShockMult || 0,
-                  thermalShockRad: proj.thermalShockRad || 68,
-                  thermalShockKb: proj.thermalShockKb || 20,
+                  thermalShockRad: proj.thermalShockRad || 58,
+                  thermalShockKb: proj.thermalShockKb || 14,
                   thermalShockCd: proj.thermalShockCd || 0.80,
+                  thermalShockKbCd: proj.thermalShockKbCd || 1.5,
                   augSlowFactor: proj.giantChallah ? 0.40 : (proj.bsPretzel ? 0.35 : ((proj.augmented && proj.style === 'bread-slingshot') ? 0.20 : ((proj.augmented && proj.style === 'rubber-duck-trebuchet') ? 0.25 : 0))),
                   augSlowDur: proj.giantChallah ? 3.5 : (proj.bsPretzel ? 2.5 : ((proj.augmented && proj.style === 'bread-slingshot') ? 2.0 : ((proj.augmented && proj.style === 'rubber-duck-trebuchet') ? 2.5 : 0))),
                   acidShred: proj.acidShred || 0,
@@ -10665,7 +10723,7 @@ function stepSim(dt) {
               spawnParticles(hitX, hitY, proj.giantPlunger ? '#fde047' : '#e05a4f', proj.augmented || proj.giantPlunger ? 9 : 5, 'spark', 0.8);
               if (proj.pcHarpoon && !isBossEnemy(cand)) {
                 var oldX = cand.x;
-                cand.x = Math.min(laneW + 10, cand.x + 38);
+                applyEnemyKnockback(cand, 38, { ignoreResist: true });
                 if (!combat.tetherLines) combat.tetherLines = [];
                 if (combat.tetherLines.length >= 8) combat.tetherLines.shift();
                 combat.tetherLines.push({
@@ -10683,7 +10741,7 @@ function stepSim(dt) {
                 for (var gpi = 0; gpi < state.enemies.length; gpi++) {
                   var gpen = state.enemies[gpi];
                   if (gpen.id !== hitId && !isBossEnemy(gpen) && Math.abs(gpen.x - hitX) <= 58) {
-                    gpen.x = Math.min(laneW + 10, gpen.x + 22);
+                    applyEnemyKnockback(gpen, 22, { ignoreResist: true });
                   }
                 }
               } else if (proj.pcDrain && (proj.isCrit || isHeavyEnemy(cand) || isBossEnemy(cand) || (cand.armor || 0) > 0)) {
@@ -10923,7 +10981,7 @@ function stepSim(dt) {
                   if (firstEn.id === proj.tetherFirstId) {
                     if (!isBossEnemy(firstEn)) {
                       var yankDx = Math.min(48, Math.max(12, (hitX - firstEn.x) * 0.65));
-                      firstEn.x = Math.min(laneW + 10, firstEn.x + yankDx);
+                      applyEnemyKnockback(firstEn, yankDx, { ignoreResist: true });
                     }
                     var pinSlow1 = 0.30 * (1 - (firstEn.slowResist || 0));
                     firstEn.slowFactor = Math.max(firstEn.slowFactor || 0, pinSlow1);
@@ -11188,9 +11246,10 @@ function stepSim(dt) {
               sporePrimeRadius: proj.sporePrimeRadius || 52,
               thermalShock: Boolean(proj.thermalShock),
               thermalShockMult: proj.thermalShockMult || 0,
-              thermalShockRad: proj.thermalShockRad || 68,
-              thermalShockKb: proj.thermalShockKb || 20,
+              thermalShockRad: proj.thermalShockRad || 58,
+              thermalShockKb: proj.thermalShockKb || 14,
               thermalShockCd: proj.thermalShockCd || 0.80,
+              thermalShockKbCd: proj.thermalShockKbCd || 1.5,
               fromBaristaBuff: Boolean(proj.fromBaristaBuff),
               fromHappyHourBuff: Boolean(proj.fromHappyHourBuff)
             })) {
@@ -11736,19 +11795,33 @@ function stepSim(dt) {
     if (mob.vaultCd > 0) {
       mob.vaultCd = Math.max(0, mob.vaultCd - dt);
     }
+    if (mob.ccImmuneTimer > 0) {
+      mob.ccImmuneTimer = Math.max(0, mob.ccImmuneTimer - dt);
+    }
+    if (mob.kbDrTimer > 0) {
+      mob.kbDrTimer = Math.max(0, mob.kbDrTimer - dt);
+      if (mob.kbDrTimer === 0) mob.kbDrStacks = 0;
+    }
     if (mob.freezeTimer > 0) {
       mob.freezeTimer = Math.max(0, mob.freezeTimer - dt);
-      if (mob.freezeTimer === 0) mob.freezeBumpSlow = false;
+      if (mob.freezeTimer === 0) {
+        mob.freezeBumpSlow = false;
+        mob.ccImmuneTimer = Math.max(mob.ccImmuneTimer || 0, (CONFIG.combatCC && CONFIG.combatCC.ccImmunitySec) || 0.6);
+      }
       continue;
     }
     if (mob.stunTimer > 0) {
       mob.stunTimer = Math.max(0, mob.stunTimer - dt);
+      if (mob.stunTimer === 0) {
+        mob.ccImmuneTimer = Math.max(mob.ccImmuneTimer || 0, (CONFIG.combatCC && CONFIG.combatCC.ccImmunitySec) || 0.6);
+      }
       continue;
     }
     if (mob.terrorTimer > 0) {
       mob.terrorTimer = Math.max(0, mob.terrorTimer - dt);
       if (!isBossEnemy(mob)) {
-        mob.x = Math.min(laneW + 8, mob.x + Math.max(24, mob.speed * 0.75) * dt);
+        var terrorMaxX = Math.max(mob.x, getKnockbackMaxX());
+        mob.x = Math.min(terrorMaxX, mob.x + Math.max(24, mob.speed * 0.75) * dt);
         mob.bobPhase = (mob.bobPhase || 0) + dt * 11;
         continue;
       }
