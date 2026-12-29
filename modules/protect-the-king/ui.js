@@ -4966,21 +4966,6 @@ function importSave(file) {
   reader.readAsText(file);
 }
 
-function getScaledWaveBonusGold(waveMult) {
-  var baseWaveGold = (state.waveEnemyGold && state.waveEnemyGold > 0)
-    ? state.waveEnemyGold
-    : computeWaveEnemyGold(buildWaveQueue(state.wave, getWaveArchetype(state.wave).id), state.wave);
-  var pMult = getPrestigeGoldMult();
-  var bfMult = getKingRankGoldMult();
-  var flatMult = 1;
-  if (hasTreasury('second-crown')) flatMult += TREASURY_BY_ID['second-crown'].goldBonus;
-  if (hasTreasury('buy-enemy-army')) flatMult += TREASURY_BY_ID['buy-enemy-army'].goldBonus;
-  return Math.min(
-    CONFIG.ranking.maxStatClamp,
-    Math.max(10, cleanNum(baseWaveGold * waveMult * pMult * bfMult * flatMult * getTrophyGoldMult()))
-  );
-}
-
 // Direct click/tap hit testing mapped to the static world transform (strict priority order)
 el.canvas.addEventListener('click', function (event) {
   if (bossIntro.active) {
@@ -5011,9 +4996,9 @@ el.canvas.addEventListener('click', function (event) {
         }
         var isRareSky = SKY_EVENT_RARE_TYPES.indexOf(sev.type) !== -1;
         var skyWaveMult = isRareSky
-          ? (CONFIG.skyEvents.pinataRareWaveGoldMult || 18)
-          : (CONFIG.skyEvents.pinataWaveGoldMult || 10);
-        var pinataGold = getUnreducedScaledWaveBonusGold(skyWaveMult);
+          ? (CONFIG.skyEvents.pinataRareWaveGoldMult || 3.0)
+          : (CONFIG.skyEvents.pinataWaveGoldMult || 1.5);
+        var pinataGold = getScaledWaveBonusGold(skyWaveMult);
         state.gold = Math.min(CONFIG.ranking.maxStatClamp, state.gold + pinataGold);
         combat.skyPinataHasteRemaining = Math.max(combat.skyPinataHasteRemaining, CONFIG.skyEvents.pinataHasteDurationSec);
         var burstX = clamp(pt.x, 30, getActiveLaneWidth() - 30, CONFIG.world.kingX + 120);
@@ -5094,7 +5079,7 @@ el.canvas.addEventListener('click', function (event) {
       });
       if (easterFx.moonRewardCd <= 0) {
         easterFx.moonRewardCd = 30;
-        var cheeseGold = getScaledWaveBonusGold(10);
+        var cheeseGold = getScaledWaveBonusGold(CONFIG.skyEvents.moonWaveGoldMult || 2.0);
         state.gold = Math.min(CONFIG.ranking.maxStatClamp, state.gold + cheeseGold);
         addFloatText(moonWx, moonWy + 10, 'CHEESE! +' + formatGold(cheeseGold), '#fde047', false);
       } else {

@@ -2010,7 +2010,7 @@ function getTalentEffect(id, towerOrOpts) {
     case 'shrapnel-shells': return {
       bounces: 2,
       bounceDmgMults: [1.0, 0.70, 0.45],
-      armorCrack: 0.12,
+      armorCrack: 0.10,
       armorCrackDur: 4.0
     };
     case 'mortar-arc-barrage': return {
@@ -2037,7 +2037,7 @@ function getTalentEffect(id, towerOrOpts) {
     };
     case 'cluster-bombard': return {
       bombletCount: Math.min(8, 4 + Math.floor(tRank / 25)),
-      bombletDmgMult: 0.45,
+      bombletDmgMult: 0.52,
       bombletSplashMult: tal.bombletSplashMult || 0.55
     };
     case 'fairy-ring-artillery': return {
@@ -2045,7 +2045,7 @@ function getTalentEffect(id, towerOrOpts) {
       ringDur: 5.0,
       maxRings: 2,
       ringRadius: 34,
-      miniDmgMult: 0.50,
+      miniDmgMult: 0.40,
       internalCd: 0.35
     };
     // Seal Sentry (frost) — 3 x 3 x 2
@@ -2228,7 +2228,7 @@ function getTalentStatSummary(tal, towerRankOverride) {
     case 'extra-gunpowder':
       return '3s Spore Cloud (+35% rad, -20% enemy atk spd)';
     case 'shrapnel-shells':
-      return '2 bounces (100%\u219270%\u219245%) + -12% armor';
+      return '2 bounces (100%\u219270%\u219245%) + -10% armor';
     case 'mortar-arc-barrage':
       return '3-shroom carpet spread (55% DMG each)';
     case 'concussive-blast':
@@ -2238,9 +2238,9 @@ function getTalentStatSummary(tal, towerRankOverride) {
     case 'synergy-mortar-frost':
       return '+60% steam-shatter ring vs Chilled/Frozen';
     case 'cluster-bombard':
-      return eff.bombletCount + ' mini-shrooms @ 45% DMG';
+      return eff.bombletCount + ' mini-shrooms @ 52% DMG';
     case 'fairy-ring-artillery':
-      return 'Every 5th: 5s ring pops 50% mini-shells';
+      return 'Every 5th: 5s ring pops 40% mini-shells';
     case 'deep-chill':
       return 'Rolling snowboulder: 4 pierce, +1.2s chill, 40% slow';
     case 'cryo-brittle':
@@ -3155,24 +3155,17 @@ function getUnlockedTrophyCount() {
 function getTrophyGoldMult() {
   return 1 + getUnlockedTrophyCount() * CONFIG.trophyGoldBonusEach;
 }
-function computeUnreducedWaveEnemyGold(queue, waveNum) {
+function getWaveGoldScale(waveNum) {
   var w = Math.max(1, waveNum || 1);
-  var goldScale = Math.pow(CONFIG.economy.goldScalePerWave, w - 1);
-  var total = 0;
-  for (var i = 0; i < queue.length; i++) {
-    var spec = CONFIG.enemies[queue[i].type] || CONFIG.enemies.footman;
-    total += Math.max(1, cleanNum(spec.gold * goldScale));
-  }
-  return Math.min(CONFIG.ranking.maxStatClamp, Math.max(1, cleanNum(total)));
+  var campaignW = Math.min(w, CONFIG.campaignWaves);
+  var endlessW = Math.max(0, w - CONFIG.campaignWaves);
+  return Math.pow(CONFIG.economy.goldScalePerWave, campaignW - 1)
+    * Math.pow(CONFIG.economy.endlessGoldScalePerWave || CONFIG.economy.goldScalePerWave, endlessW);
 }
-function getUnreducedScaledWaveBonusGold(waveMult) {
+function getScaledWaveBonusGold(waveMult) {
   var w = Math.max(1, state.wave || 1);
-  var queue = (state.spawnQueue && state.spawnQueue.length > 0)
-    ? state.spawnQueue
-    : buildWaveQueue(w, getWaveArchetype(w).id);
-  // Use full wave roster when mid-wave so partial remaining spawnQueue never shrinks payouts
   var fullQueue = buildWaveQueue(w, getWaveArchetype(w).id);
-  var baseWaveGold = computeUnreducedWaveEnemyGold(fullQueue.length >= queue.length ? fullQueue : queue, w);
+  var baseWaveGold = computeWaveEnemyGold(fullQueue, w);
   var pMult = getPrestigeGoldMult();
   var bfMult = getKingRankGoldMult();
   var flatMult = 1;
@@ -3184,12 +3177,12 @@ function getUnreducedScaledWaveBonusGold(waveMult) {
   );
 }
 function getTrophyBountyGold(tr) {
-  if (!tr) return 200;
+  if (!tr) return 100;
   var rewards = CONFIG.trophyRewards || {};
-  var tierSpec = rewards[tr.tier || 'bronze'] || { waveMult: 20, minGold: 200 };
+  var tierSpec = rewards[tr.tier || 'bronze'] || { waveMult: 3, minGold: 100 };
   var waveMult = typeof tr.rewardWaveMult === 'number' ? tr.rewardWaveMult : tierSpec.waveMult;
   var minGold = typeof tr.minGold === 'number' ? tr.minGold : tierSpec.minGold;
-  var scaled = getUnreducedScaledWaveBonusGold(waveMult);
+  var scaled = getScaledWaveBonusGold(waveMult);
   return Math.min(CONFIG.ranking.maxStatClamp, Math.max(minGold, scaled));
 }
 function countUnlockedKingWeapons() {
@@ -4393,7 +4386,7 @@ function buildWaveQueue(waveNum, archetypeId) {
 
 function computeWaveEnemyGold(queue, waveNum) {
   var w = Math.max(1, waveNum || 1);
-  var goldScale = Math.pow(CONFIG.economy.goldScalePerWave, w - 1);
+  var goldScale = getWaveGoldScale(w);
   var densityMult = 1 + Math.floor((w - 1) / 3) * 0.24;
   var densityDiv = Math.pow(densityMult, 0.72);
   var total = 0;
@@ -4466,7 +4459,7 @@ function spawnEnemy(type, opts) {
     hpScale *= arch.bossHpMult;
   }
   var dmgScale = Math.pow(CONFIG.economy.dmgScalePerWave, w - 1);
-  var goldScale = Math.pow(CONFIG.economy.goldScalePerWave, w - 1);
+  var goldScale = getWaveGoldScale(w);
   var densityMult = 1 + Math.floor((w - 1) / 3) * 0.24;
   var densityDiv = Math.pow(densityMult, 0.72);
   var maxClamp = CONFIG.ranking.maxStatClamp;
@@ -7556,7 +7549,7 @@ function spawnClusterBomblets(x, y, parentProj) {
   if (Math.random() < 0.45 && floatTexts.length < 24) {
     addFloatText(x, Math.min(y, CONFIG.world.groundY - 12), Math.random() < 0.5 ? 'SPORE!' : 'POOF!', '#fb923c', false);
   }
-  var dmgFrac = clusterCnt > 0 ? (parentProj.clusterDmgMult || 0.45) : 0.30;
+  var dmgFrac = clusterCnt > 0 ? (parentProj.clusterDmgMult || 0.52) : 0.30;
   var splashFrac = clusterCnt > 0 ? (parentProj.clusterSplashMult || 0.55) : 0.50;
   var bDmg = Math.min(CONFIG.ranking.maxStatClamp, Math.max(1, cleanNum(parentProj.damage * dmgFrac)));
   var bSplash = Math.max(18, Math.min(64, Math.round((parentProj.splashRadius || 32) * splashFrac)));
