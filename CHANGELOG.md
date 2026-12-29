@@ -1,6 +1,11 @@
 # Changelog
 ## 2026-12-26
 ## 2026-12-29
+- feat(protect-the-king): wire weapon icon and projectile sprite sheets (cadddec)
+- fix(protect-the-king): fix boomerang/lance weapon talents and tune W50 weapon and seal sentry balance (86a7be5)
+- fix(protect-the-king): fix boomerang/lance weapon talents and tune W50 weapon and seal sentry balance (ee9c157)
+
+## 2026-12-29
 - fix(protect-the-king): bust iframe script cache for Wave 95 horde and center VS fighters (2055675)
 
 ## 2026-12-29
