@@ -1,6 +1,9 @@
 # Changelog
 ## 2026-12-26
 ## 2026-12-29
+- balance(protect-the-king): add knockback clamp and CC DR, trim frost/mortar CC and late King scaling (9b54656)
+
+## 2026-12-29
 - fix(protect-the-king): replace flat purple Toadstool spore blocks with stepped pixel mist and fairy-ring VFX (bd7477a)
 
 ## 2026-12-29
