@@ -194,6 +194,13 @@
       farmRespawnSec: 4.0,
       towerSellRefund: 0.75
     },
+    combatCC: {
+      kbRightEdgeMargin: 60,
+      kbDrMult: 0.50,
+      kbDrWindowSec: 3.0,
+      kbDrFloor: 0.15,
+      ccImmunitySec: 0.60
+    },
     prestige: {
       minBestWave: 100,
       maxPrestige: 999,
@@ -395,10 +402,10 @@
         name: 'Brass Chaos Bell',
         animTag: 'CLANG! AoE Notes',
         unlockCost: 25000,
-        baseDamage: 42,
+        baseDamage: 34,
         baseCooldown: 1.12,
         projectileSpeed: 270,
-        splashRadius: 34,
+        splashRadius: 29,
         gravity: 15,
         pierce: 0,
         bounceCount: 0,
@@ -1279,7 +1286,7 @@
       costGrowth: 1.17,
       powerGrowth: 1.075,
       milestoneEvery: 10,
-      milestoneMult: 1.60,
+      milestoneMult: 1.45,
       atkSpdPerRank: 0.015,
       critPerRank: 0.005,
       goldPerMilestone: 0.06
@@ -2622,7 +2629,10 @@
         cost: 38000,
         maxRank: 1,
         flavor: 'Hot fungal steam meets Seal frostbite. Physics does the rest.',
-        effect: 'Blasting a Chilled or Frozen (Seal) enemy triggers a steam-shatter burst dealing +60% Toadstool DMG in a wide ring and flinging icy shrapnel backward (SHATTER-BOOM!).'
+        effect: 'Blasting a Chilled or Frozen (Seal) enemy triggers a steam-shatter burst dealing +60% Toadstool DMG in a wide ring and flinging icy shrapnel backward (SHATTER-BOOM!).',
+        ringRadius: 58,
+        knockback: 14,
+        kbCd: 1.5
       },
       {
         id: 'cluster-bombard',
@@ -2657,8 +2667,9 @@
         cost: 1800,
         maxRank: 1,
         flavor: 'Starts as a polite snowball. Ends as a squirrel bowling league.',
-        effect: 'Replaces snowballs with a ground-rolling snowboulder (pierces up to 4 squirrels, grows as it rolls, extends chill +2s, slows up to 50%).',
-        slowCap: 0.50
+        effect: 'Replaces snowballs with a ground-rolling snowboulder (pierces up to 4 squirrels, grows as it rolls, extends chill +1.2s, slows up to 40%).',
+        bonusDur: 1.2,
+        slowCap: 0.40
       },
       {
         id: 'cryo-brittle',
@@ -2725,9 +2736,9 @@
         cost: 550000,
         maxRank: 1,
         flavor: 'When a frozen squirrel pops, everybody gets a snowy souvenir.',
-        effect: 'Capstone: Chilled/frozen enemies killed by any source burst into 5 razor ice shards (+1 per 25 Seal Ranks, cap 10) dealing 55% Seal DMG and chilling hit foes (SHATTER!).',
+        effect: 'Capstone: Chilled/frozen enemies killed by any source burst into 5 razor ice shards (+1 per 25 Seal Ranks, cap 10) dealing 55% Seal DMG and briefly chilling hit foes (1s, SHATTER!).',
         chillSlow: 0.25,
-        chillDur: 2.5
+        chillDur: 1.0
       },
       {
         id: 'glacier-barricade',
