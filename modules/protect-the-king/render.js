@@ -8587,14 +8587,15 @@ function drawBossIntro(ctx, cw, ch) {
     }
   );
 
-  var kingScale = Math.max(1, Math.min(6, Math.floor(Math.min(spriteZoneH / kingBufH, leftSpriteMaxW / kingBufW))));
+  var kingScale = Math.max(1, Math.min(8, Math.floor(Math.min(spriteZoneH / kingBufH, leftSpriteMaxW / kingBufW))));
   var kingDrawW = kingBufW * kingScale;
   var kingDrawH = kingBufH * kingScale;
+  var kingDrawY = Math.max(spriteTop, Math.min(spriteBottom - kingDrawH, Math.round(spriteCY - kingDrawH * 0.5)));
   ctx.imageSmoothingEnabled = false;
   ctx.drawImage(
     bossIntroKingCanvas,
     Math.round(leftSpriteCX - kingDrawW * 0.5),
-    Math.round(spriteBottom - kingDrawH),
+    kingDrawY,
     kingDrawW,
     kingDrawH
   );
@@ -8694,7 +8695,7 @@ function drawBossIntro(ctx, cw, ch) {
         ];
     var formWUnits = bossCount >= 3 ? (bossSpW * 1.88) : (bossSpW * 1.54);
     var formHUnits = bossCount >= 3 ? (bossSpH * 1.36) : (bossSpH * 1.26);
-    var hordeScale = Math.max(1, Math.min(6, Math.floor(Math.min(spriteZoneH / formHUnits, rightSpriteMaxW / formWUnits))));
+    var hordeScale = Math.max(1, Math.min(7, Math.floor(Math.min(spriteZoneH / formHUnits, rightSpriteMaxW / formWUnits))));
     var hDrawW = bossSpW * hordeScale;
     var hDrawH = bossSpH * hordeScale;
     var formCenterY = Math.round(spriteCY);
@@ -8719,13 +8720,11 @@ function drawBossIntro(ctx, cw, ch) {
     ctx.fillStyle = '#fde047';
     ctx.fillText(badgeText, badgeX, badgeY);
   } else {
-    var bossScale = Math.max(1, Math.min(7, Math.floor(Math.min(spriteZoneH / bossSpH, rightSpriteMaxW / bossSpW))));
+    var bossScale = Math.max(1, Math.min(9, Math.floor(Math.min(spriteZoneH / bossSpH, rightSpriteMaxW / bossSpW))));
     var bossDrawW = bossSpW * bossScale;
     var bossDrawH = bossSpH * bossScale;
     var bossDrawX = Math.round(rightSpriteCX - bossDrawW * 0.5);
-    var bossDrawY = bSpec.flying
-      ? Math.round(spriteCY - bossDrawH * 0.5)
-      : Math.round(spriteBottom - bossDrawH);
+    var bossDrawY = Math.max(spriteTop, Math.min(spriteBottom - bossDrawH, Math.round(spriteCY - bossDrawH * 0.5)));
     ctx.drawImage(bossSourceImg, bossDrawX, bossDrawY, bossDrawW, bossDrawH);
   }
 
