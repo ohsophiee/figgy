@@ -333,7 +333,7 @@ function getShopRenderKey() {
     state.equippedKingWeapon, kingWeaponSnap.join(','), kingWeaponBits,
     state.wallLevel, state.wallRank,
     slotSnap.join(','), towerBuildBits, towerUpgBits, towerTalAffBits,
-    activeShopTab === 'defenses' ? (rep.missing > 0 ? 1 : 0) : 0,
+    activeShopTab === 'defenses' ? 0 : 0,
     state.nameUnlocked ? 1 : 0, state.kingName || '', nameTagAffBit, state.gameOver ? 1 : 0,
     state.ownedItems.head.length, state.ownedItems.outfit.length,
     state.ownedItems.face.length, state.ownedItems.prop.length,
