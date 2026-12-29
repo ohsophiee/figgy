@@ -193,26 +193,29 @@ function makeTowerThumb(type, level) {
 }
 
 function getShopRenderKey() {
-  var rep = getRepairInfo();
   var slots = state.towerSlots || [];
   var hasEmptySlot = false;
   var slotSnap = [];
   var towerUpgBits = '';
+  var towerTalAffBits = '';
   for (var tsi = 0; tsi < CONFIG.towerSlots.length; tsi++) {
     var tw = slots[tsi];
     if (!tw) {
       hasEmptySlot = true;
       slotSnap.push('-');
       towerUpgBits += '0';
+      towerTalAffBits += '0';
     } else {
       var twRank = Math.max(1, Math.floor(tw.rank || 1));
-      slotSnap.push(tw.type[0] + twRank + (tw.branch || '') + (tw.targetMode ? tw.targetMode[0] : 'f') + (tw.autoBuy ? 'A' : ''));
+      var twTalSnap = tw.talents ? Object.keys(tw.talents).sort().join('.') : '';
+      slotSnap.push(tw.type[0] + twRank + (tw.branch || '') + (tw.targetMode ? tw.targetMode[0] : 'f') + (tw.autoBuy ? 'A' : '') + '[' + twTalSnap + ']');
       var tPlan = getBuyPlan(state.gold, getTowerRankFirstCost(tw.type, twRank), CONFIG.ranking.costGrowth, buyQty);
       if (buyQty === 'max' && tsi === selectedTowerSlot) {
         towerUpgBits += '(' + tPlan.qty + ')';
       } else {
         towerUpgBits += tPlan.affordable ? '1' : '0';
       }
+      towerTalAffBits += canAffordAnyTalentForTower(tw) ? '1' : '0';
     }
   }
   var towerBuildBits = '';
@@ -221,22 +224,22 @@ function getShopRenderKey() {
   }
   var wallPlan = getBuyPlan(state.gold, getWallRankFirstCost(state.wallRank), CONFIG.ranking.wallCostGrowth, buyQty);
   var wallBit = buyQty === 'max' && activeShopTab === 'defenses' ? ('(' + wallPlan.qty + ')') : (wallPlan.affordable ? '1' : '0');
-  var upgBits = wallBit + (rep.missing > 0 && state.gold >= rep.cost ? '1' : '0');
-  var treeUnlockBits = '';
-  for (var tui = 0; tui < CONFIG.talentTrees.length; tui++) {
-    treeUnlockBits += isTreeUnlocked(CONFIG.talentTrees[tui].id) ? '1' : '0';
-  }
-  var talBits = '';
-  for (var ti = 0; ti < CONFIG.talents.length; ti++) {
-    var tal = CONFIG.talents[ti];
-    if (hasTalent(tal.id)) {
-      talBits += 'M';
-    } else if (isTalentExcludedByTier(tal)) {
-      talBits += 'X';
-    } else if (!isTalentUnlocked(tal)) {
-      talBits += 'L';
-    } else {
-      talBits += state.gold >= tal.cost ? 'A' : 'U';
+  var upgBits = wallBit;
+  var selTowerForKey = slots[selectedTowerSlot] || null;
+  var selSlotTalBits = '';
+  if (selTowerForKey) {
+    for (var ti = 0; ti < CONFIG.talents.length; ti++) {
+      var tal = CONFIG.talents[ti];
+      if (tal.tree !== selTowerForKey.type) continue;
+      if (hasTowerTalent(selTowerForKey, tal.id)) {
+        selSlotTalBits += 'M';
+      } else if (isTowerTalentExcluded(selTowerForKey, tal)) {
+        selSlotTalBits += 'X';
+      } else if (!isTowerTalentUnlocked(selTowerForKey, tal)) {
+        selSlotTalBits += 'L';
+      } else {
+        selSlotTalBits += state.gold >= tal.cost ? 'A' : 'U';
+      }
     }
   }
   var selWid = KING_WEAPON_BY_ID[selectedKingWeapon] ? selectedKingWeapon : (state.equippedKingWeapon || 'butter-knife');
@@ -308,7 +311,6 @@ function getShopRenderKey() {
       kingWeaponBits += 'M';
     }
   }
-  var talentKey = Object.keys(state.talents || {}).sort().map(function (k) { return k + ':' + state.talents[k]; }).join(',');
   var kingTalentKey = Object.keys(state.kingTalents || {}).sort().map(function (k) { return k + ':' + state.kingTalents[k]; }).join(',');
   var treasuryKey = Object.keys(state.treasury || {}).sort().join(',');
   var trophyBits = '';
@@ -330,7 +332,7 @@ function getShopRenderKey() {
     state.autoBuyEnabled ? 1 : 0, state.autoBuyKing ? 1 : 0, state.autoBuyWall ? 1 : 0,
     state.equippedKingWeapon, kingWeaponSnap.join(','), kingWeaponBits,
     state.wallLevel, state.wallRank,
-    slotSnap.join(','), towerBuildBits, towerUpgBits,
+    slotSnap.join(','), towerBuildBits, towerUpgBits, towerTalAffBits,
     activeShopTab === 'defenses' ? (rep.missing > 0 ? 1 : 0) : 0,
     state.nameUnlocked ? 1 : 0, state.kingName || '', nameTagAffBit, state.gameOver ? 1 : 0,
     state.ownedItems.head.length, state.ownedItems.outfit.length,
@@ -338,14 +340,14 @@ function getShopRenderKey() {
     state.equipped.head, state.equipped.outfit, state.equipped.face, state.equipped.prop,
     getPrestigeLevel(), getMaxPicksForTier(1) + ',' + getMaxPicksForTier(2) + ',' + getMaxPicksForTier(3), state.prestigeBestWave || 1, state.totalAbdications || 0,
     isPrestigeReady() ? 1 : 0, activeShopTab === 'crown' ? Math.max(0, (state.bestWave || 1) - 1) : 0, crownConfirmOpen ? 1 : 0,
-    trophyBits, trophyProgKey,
-    talentKey, kingTalentKey, kingTalBits, anyOwnedKingTalAff, ownedKingTalAffBits, curKingRank, kingRankBit,
-    treasuryKey, treeUnlockBits, upgBits, talBits, trBits, wardBits
+    trophyBits, trophyProgKey, activeShopTab === 'trophies' ? state.wave : 0,
+    kingTalentKey, kingTalBits, anyOwnedKingTalAff, ownedKingTalAffBits, curKingRank, kingRankBit,
+    treasuryKey, upgBits, selSlotTalBits, trBits, wardBits
   ].join('|');
 }
 
 function makeShopCard(title, sub, actionLabel, disabled, isEquipped, tagText, tagClass, thumbEl, onClick) {
-  var isBuyAction = actionLabel.indexOf('Buy') === 0 || actionLabel.indexOf('Repair') === 0;
+  var isBuyAction = actionLabel.indexOf('Buy') === 0;
   var card = document.createElement('div');
   card.className = 'ptk-shop-card' + (isEquipped ? ' is-equipped' : (!disabled && isBuyAction ? ' is-affordable' : ''));
   if (thumbEl) card.appendChild(thumbEl);
@@ -453,12 +455,8 @@ function getShopTabActionable() {
       }
     }
     if (!canTowers) {
-      for (var ti = 0; ti < CONFIG.talents.length; ti++) {
-        var tal = CONFIG.talents[ti];
-        if (hasTalent(tal.id)) continue;
-        if (isTalentExcludedByTier(tal)) continue;
-        if (!isTalentUnlocked(tal)) continue;
-        if (state.gold >= tal.cost) {
+      for (var tsi2 = 0; tsi2 < CONFIG.towerSlots.length; tsi2++) {
+        if (slots[tsi2] && canAffordAnyTalentForTower(slots[tsi2])) {
           canTowers = true;
           break;
         }
@@ -466,8 +464,7 @@ function getShopTabActionable() {
     }
 
     var wallPlan = getBuyPlan(state.gold, getWallRankFirstCost(state.wallRank), CONFIG.ranking.wallCostGrowth, buyQty);
-    var rep = getRepairInfo();
-    canDefenses = Boolean((wallPlan.affordable && wallPlan.qty >= 1) || (rep.missing > 0 && state.gold >= rep.cost));
+    canDefenses = Boolean(wallPlan.affordable && wallPlan.qty >= 1);
   }
 
   return {
@@ -2153,7 +2150,7 @@ function buildRoyalRankBarElement() {
   return bar;
 }
 
-function syncSelectedTalentForTree(treeId, eqWeaponId) {
+function syncSelectedTalentForTree(treeId, eqWeaponId, towerObj) {
   var isKing = treeId === 'arsenal';
   var selTal = TALENT_BY_ID[selectedTalentId];
   if (isKing) {
@@ -2175,13 +2172,11 @@ function syncSelectedTalentForTree(treeId, eqWeaponId) {
   for (var i = 0; i < treeNodes.length; i++) {
     var node = treeNodes[i];
     if (!firstTier1 && node.tier === 1) firstTier1 = node;
-    var rank = getTalentRank(node.id);
-    var maxR = getTalentMaxRank(node);
-    var unlocked = isTalentUnlocked(node);
-    if (unlocked && rank < maxR) {
+    var owned = towerObj ? hasTowerTalent(towerObj, node.id) : false;
+    var unlocked = towerObj ? isTowerTalentUnlocked(towerObj, node) : false;
+    if (unlocked && !owned) {
       if (!firstAvail) firstAvail = node;
-      var bundle = getTalentBuyBundle(node, buyQty, state.gold);
-      if (!firstAff && bundle.affordable && bundle.qty >= 1) {
+      if (!firstAff && state.gold >= node.cost) {
         firstAff = node;
       }
     }
@@ -2213,18 +2208,26 @@ function renderTowerTreePanel(treeId, opts) {
   var compact = Boolean(options.compact);
   var tree = TALENT_TREE_BY_ID[treeId] || CONFIG.talentTrees[0];
   var isKingTree = tree.id === 'arsenal';
+  var slotIdx = typeof options.slotIdx === 'number' ? options.slotIdx : selectedTowerSlot;
+  var slotMeta = (!isKingTree && CONFIG.towerSlots[slotIdx]) ? CONFIG.towerSlots[slotIdx] : null;
+  var targetTower = !isKingTree
+    ? (options.tower || (state.towerSlots && state.towerSlots[slotIdx]) || null)
+    : null;
+  if (targetTower && targetTower.type !== tree.id) targetTower = null;
   var eqWeaponId = options.weaponId || options.eqWeaponId || state.equippedKingWeapon || 'butter-knife';
   var eqWeaponSpec = KING_WEAPON_BY_ID[eqWeaponId] || CONFIG.kingArsenal[0];
   var eqWeaponTals = isKingTree ? getWeaponTalentsList(eqWeaponId) : [];
-  var selTal = syncSelectedTalentForTree(tree.id, eqWeaponId);
+  var selTal = syncSelectedTalentForTree(tree.id, eqWeaponId, targetTower);
   var curP = getPrestigeLevel();
 
   var weaponOwned = isKingTree ? (isKingWeaponPrestigeUnlocked(eqWeaponId) && getKingWeaponRank(eqWeaponId) >= 1) : true;
-  var ownedInActive = isKingTree ? countOwnedKingTalents(eqWeaponId) : countOwnedTalents();
-  var refundActive = isKingTree ? getKingTalentRefundTotal(eqWeaponId) : getTalentRefundTotal();
-  var treeUnlocked = isKingTree ? weaponOwned : isTreeUnlocked(tree.id);
-  var treeOwnedCount = isKingTree ? countOwnedKingTalents(eqWeaponId) : countOwnedTalents(tree.id);
+  var ownedInActive = isKingTree ? countOwnedKingTalents(eqWeaponId) : getTowerTalentCount(targetTower);
+  var refundActive = isKingTree ? getKingTalentRefundTotal(eqWeaponId) : getTowerTalentSpend(targetTower);
+  var allTowersRefund = !isKingTree ? getTalentRefundTotal() : 0;
+  var treeUnlocked = isKingTree ? weaponOwned : Boolean(targetTower);
+  var treeOwnedCount = ownedInActive;
   var treeMaxPicks = getTreeMaxPossiblePicks(tree.id, eqWeaponId, curP);
+  var towerRankNum = targetTower ? Math.max(1, Math.floor(targetTower.rank || 1)) : 1;
 
   // 1. Horizontal Talent Tree Stage
   var stage = document.createElement('div');
@@ -2235,7 +2238,11 @@ function renderTowerTreePanel(treeId, opts) {
   var stageTitle = document.createElement('div');
   stageTitle.className = 'ptk-talent-stage-title';
   var stName = document.createElement('span');
-  stName.textContent = isKingTree ? (eqWeaponSpec.name + ' Talents') : (compact ? (tree.title + ' Talents') : tree.title);
+  stName.textContent = isKingTree
+    ? (eqWeaponSpec.name + ' Talents')
+    : (slotMeta && targetTower
+      ? (tree.title + ' \u2014 ' + slotMeta.label + ' \u00b7 R' + towerRankNum)
+      : (tree.title + ' Talents'));
   var stSub = document.createElement('span');
   stSub.className = 'ptk-talent-stage-sub';
   stSub.textContent = '(' + treeOwnedCount + '/' + treeMaxPicks + ' Learned)';
@@ -2256,7 +2263,7 @@ function renderTowerTreePanel(treeId, opts) {
     lockBanner.className = 'ptk-talent-lock-banner';
     lockBanner.textContent = isKingTree
       ? ('Unlock ' + eqWeaponSpec.name + ' in Weapons to learn its talents.')
-      : ('Requires Tower Unlock! Build at least 1 ' + tree.label + ' in the Towers tab to unlock this tree.');
+      : ('Build a ' + tree.label + ' in this slot to specialize its talents.');
     stage.appendChild(lockBanner);
   }
 
@@ -2268,9 +2275,9 @@ function renderTowerTreePanel(treeId, opts) {
   treeNodesSource.forEach(function (t) {
     if (byTier[t.tier]) byTier[t.tier].push(t);
   });
-  var t1OwnedCount = getOwnedCountInTier(tree.id, 1, eqWeaponId);
-  var t2OwnedCount = getOwnedCountInTier(tree.id, 2, eqWeaponId);
-  var t3OwnedCount = getOwnedCountInTier(tree.id, 3, eqWeaponId);
+  var t1OwnedCount = isKingTree ? getOwnedCountInTier('arsenal', 1, eqWeaponId) : getTowerOwnedCountInTier(targetTower, 1);
+  var t2OwnedCount = isKingTree ? getOwnedCountInTier('arsenal', 2, eqWeaponId) : getTowerOwnedCountInTier(targetTower, 2);
+  var t3OwnedCount = isKingTree ? getOwnedCountInTier('arsenal', 3, eqWeaponId) : getTowerOwnedCountInTier(targetTower, 3);
   var t1CapDisp = isKingTree ? getTierPickCap('arsenal', 1, eqWeaponId, curP) : getMaxPicksForTier(1, curP);
   var t2CapDisp = isKingTree ? getTierPickCap('arsenal', 2, eqWeaponId, curP) : getMaxPicksForTier(2, curP);
   var t3CapDisp = isKingTree ? getTierPickCap('arsenal', 3, eqWeaponId, curP) : getMaxPicksForTier(3, curP);
@@ -2306,9 +2313,9 @@ function renderTowerTreePanel(treeId, opts) {
     col.className = 'ptk-talent-tier-col has-' + tierList.length + (tierNum === 3 ? ' is-capstone' : '');
 
     tierList.forEach(function (tal) {
-      var owned = hasTalent(tal.id);
-      var excluded = !owned && isTalentExcludedByTier(tal);
-      var unlocked = isTalentUnlocked(tal);
+      var owned = isKingTree ? hasKingTalent(tal.id) : hasTowerTalent(targetTower, tal.id);
+      var excluded = !owned && (isKingTree ? isTalentExcludedByTier(tal) : isTowerTalentExcluded(targetTower, tal));
+      var unlocked = isKingTree ? isTalentUnlocked(tal) : isTowerTalentUnlocked(targetTower, tal);
       var canBuy = !owned && unlocked && state.gold >= tal.cost && !state.gameOver;
       var unaffordable = !owned && unlocked && state.gold < tal.cost;
       var selected = selectedTalentId === tal.id;
@@ -2364,10 +2371,10 @@ function renderTowerTreePanel(treeId, opts) {
   if (selTal) {
     var selTree = TALENT_TREE_BY_ID[selTal.tree] || tree;
     var selIsKing = Boolean(KING_TALENT_BY_ID[selTal.id]);
-    var selOwned = hasTalent(selTal.id);
-    var selTreeUnlocked = selIsKing ? weaponOwned : isTreeUnlocked(selTal.tree);
-    var selExcluded = !selOwned && isTalentExcludedByTier(selTal);
-    var selUnlocked = isTalentUnlocked(selTal);
+    var selOwned = selIsKing ? hasKingTalent(selTal.id) : hasTowerTalent(targetTower, selTal.id);
+    var selTreeUnlocked = selIsKing ? weaponOwned : Boolean(targetTower);
+    var selExcluded = !selOwned && (selIsKing ? isTalentExcludedByTier(selTal) : isTowerTalentExcluded(targetTower, selTal));
+    var selUnlocked = selIsKing ? isTalentUnlocked(selTal) : isTowerTalentUnlocked(targetTower, selTal);
     var selAffordable = state.gold >= selTal.cost;
     var selCanBuy = !selOwned && selUnlocked && selAffordable && !state.gameOver;
 
@@ -2394,22 +2401,21 @@ function renderTowerTreePanel(treeId, opts) {
     detailLeft.appendChild(effectEl);
 
     if (!selIsKing) {
-      var hasTowerBuilt = countTowersOfType(selTal.tree) > 0;
-      var liveRank = (typeof options.towerRank === 'number' && options.towerRank > 0)
-        ? Math.floor(options.towerRank)
-        : getHighestTowerRank(selTal.tree);
+      var hasTowerBuilt = Boolean(targetTower);
+      var liveRank = targetTower
+        ? Math.max(1, Math.floor(targetTower.rank || 1))
+        : ((typeof options.towerRank === 'number' && options.towerRank > 0) ? Math.floor(options.towerRank) : 1);
       var bonusRow = document.createElement('div');
       bonusRow.className = 'ptk-talent-bonus-row';
       var curSpan = document.createElement('span');
       curSpan.className = 'ptk-talent-bonus-cur';
-      curSpan.textContent = (hasTowerBuilt ? ('Live (' + selTree.label + ' R' + liveRank + '): ') : 'Base (R1): ')
+      var instTag = slotMeta ? (slotMeta.label + ' R' + liveRank) : (selTree.label + ' R' + liveRank);
+      curSpan.textContent = (hasTowerBuilt ? ('Live (' + instTag + '): ') : 'Base (R1): ')
         + getTalentStatSummary(selTal, liveRank);
       bonusRow.appendChild(curSpan);
       var scaleNote = document.createElement('span');
       scaleNote.className = 'ptk-talent-bonus-next';
-      scaleNote.textContent = hasTowerBuilt
-        ? ('Scales w/ ' + selTree.label + ' Rank')
-        : ('Auto-scales w/ ' + selTree.label + ' Rank');
+      scaleNote.textContent = 'Scales w/ this tower\u2019s Rank';
       bonusRow.appendChild(scaleNote);
       detailLeft.appendChild(bonusRow);
     } else {
@@ -2429,7 +2435,7 @@ function renderTowerTreePanel(treeId, opts) {
         towerWarn.className = 'ptk-talent-req is-warn';
         towerWarn.textContent = selIsKing
           ? ('Unlock ' + eqWeaponSpec.name + ' in Weapons to learn its talents.')
-          : ('Locked: Build at least 1 ' + selTree.label + ' (Towers tab) first.');
+          : ('Build a ' + selTree.label + ' in this slot first.');
         detailLeft.appendChild(towerWarn);
       } else if (selExcluded) {
         var sibWarn = document.createElement('div');
@@ -2439,7 +2445,7 @@ function renderTowerTreePanel(treeId, opts) {
       } else if (!selUnlocked) {
         var tierWarn = document.createElement('div');
         tierWarn.className = 'ptk-talent-req';
-        tierWarn.textContent = 'Locked: Learn a Tier ' + (selTal.tier - 1) + ' ' + (selIsKing ? getKingWeaponShortName(eqWeaponId) : selTree.label) + ' upgrade first.';
+        tierWarn.textContent = 'Locked: Learn a Tier ' + (selTal.tier - 1) + ' ' + (selIsKing ? getKingWeaponShortName(eqWeaponId) : selTree.label) + ' upgrade on this ' + (selIsKing ? 'weapon' : 'tower') + ' first.';
         detailLeft.appendChild(tierWarn);
       } else if (!selAffordable) {
         var goldWarn = document.createElement('div');
@@ -2447,11 +2453,6 @@ function renderTowerTreePanel(treeId, opts) {
         goldWarn.textContent = 'Need ' + formatGold(Math.max(1, selTal.cost - Math.floor(state.gold))) + ' more gold.';
         detailLeft.appendChild(goldWarn);
       }
-    } else if (!selTreeUnlocked) {
-      var inactiveWarn = document.createElement('div');
-      inactiveWarn.className = 'ptk-talent-req';
-      inactiveWarn.textContent = 'Owned (inactive until you rebuild a ' + selTree.label + ').';
-      detailLeft.appendChild(inactiveWarn);
     }
 
     var actions = document.createElement('div');
@@ -2469,7 +2470,11 @@ function renderTowerTreePanel(treeId, opts) {
     }
     learnBtn.disabled = !selCanBuy;
     if (selCanBuy) {
-      learnBtn.addEventListener('click', function () { buyTalent(selTal.id); });
+      if (selIsKing) {
+        learnBtn.addEventListener('click', function () { buyTalent(selTal.id); });
+      } else {
+        learnBtn.addEventListener('click', function () { buyTowerTalent(slotIdx, selTal.id); });
+      }
     }
     actions.appendChild(learnBtn);
 
@@ -2486,14 +2491,24 @@ function renderTowerTreePanel(treeId, opts) {
         pardonBtn.addEventListener('click', function () { respecKingTalents(eqWeaponId); });
       }
     } else {
-      pardonBtn.textContent = refundActive > 0 ? 'Royal Pardon (+' + formatGold(refundActive) + ')' : 'Royal Pardon';
-      pardonBtn.title = 'Refund 100% of gold spent on Tower talents';
+      pardonBtn.textContent = refundActive > 0 ? 'Respec Tower (+' + formatGold(refundActive) + ')' : 'Respec Tower';
+      pardonBtn.title = 'Royal Pardon: Refund 100% of gold spent on ' + (slotMeta ? slotMeta.label : 'this tower') + '\u2019s talents (other towers stay intact)';
       pardonBtn.disabled = ownedInActive === 0 || state.gameOver;
       if (ownedInActive > 0 && !state.gameOver) {
-        pardonBtn.addEventListener('click', respecTalents);
+        pardonBtn.addEventListener('click', function () { respecTowerTalents(slotIdx); });
       }
     }
     actions.appendChild(pardonBtn);
+
+    if (!isKingTree && allTowersRefund > refundActive && !state.gameOver) {
+      var respecAllBtn = document.createElement('button');
+      respecAllBtn.type = 'button';
+      respecAllBtn.className = 'ptk-btn ptk-talent-respec-btn ptk-talent-respec-all-btn';
+      respecAllBtn.textContent = 'Respec All (+' + formatGold(allTowersRefund) + ')';
+      respecAllBtn.title = 'Refund 100% of gold spent on talents across all placed towers';
+      respecAllBtn.addEventListener('click', respecAllTowerTalents);
+      actions.appendChild(respecAllBtn);
+    }
 
     if (ownedInActive === 0 && !compact) {
       var respecNote = document.createElement('span');
@@ -2652,55 +2667,98 @@ function renderTowersTab() {
     if (c < minBuildCost) minBuildCost = c;
   }
 
-  // 1) 6-Slot Selector Strip (6x1 on desktop, 3x2 below 600px)
-  var grid = document.createElement('div');
-  grid.className = 'ptk-slot-grid';
-  CONFIG.towerSlots.forEach(function (slot, idx) {
-    var placed = slots[idx];
-    var isSel = selectedTowerSlot === idx;
-    var canAct = false;
-    if (!placed) {
-      canAct = !state.gameOver && state.gold >= minBuildCost;
-    } else {
-      var sPlan = getBuyPlan(state.gold, getTowerRankFirstCost(placed.type, placed.rank || 1), CONFIG.ranking.costGrowth, buyQty);
-      canAct = Boolean(!state.gameOver && sPlan.affordable && sPlan.qty >= 1);
-    }
+  // 1) 11-Slot Spatial Map (Row 1: 5 Top Bank left-to-right, Row 2: 6 Bottom Bank left-to-right)
+  var slotMap = document.createElement('div');
+  slotMap.className = 'ptk-slot-map';
 
-    var btn = document.createElement('button');
-    btn.type = 'button';
-    btn.className = 'ptk-slot-btn'
-      + (placed ? ' is-occupied' : '')
-      + (canAct ? ' is-affordable' : '')
-      + (isSel ? ' is-selected' : '');
+  var topRowIdxs = [];
+  var botRowIdxs = [];
+  for (var si = 0; si < CONFIG.towerSlots.length; si++) {
+    if (CONFIG.towerSlots[si].row === 'top') topRowIdxs.push(si);
+    else botRowIdxs.push(si);
+  }
+  topRowIdxs.sort(function (a, b) { return CONFIG.towerSlots[a].x - CONFIG.towerSlots[b].x; });
+  botRowIdxs.sort(function (a, b) { return CONFIG.towerSlots[a].x - CONFIG.towerSlots[b].x; });
 
-    if (canAct) {
-      var sDot = document.createElement('span');
-      sDot.className = 'ptk-slot-dot';
-      sDot.setAttribute('aria-hidden', 'true');
-      btn.appendChild(sDot);
-    }
+  function buildSlotRow(rowTitle, rowClass, idxs) {
+    var rowWrap = document.createElement('div');
+    rowWrap.className = 'ptk-slot-row-wrap';
 
-    var lbl = document.createElement('span');
-    lbl.className = 'ptk-slot-btn-label';
-    lbl.textContent = slot.label + (placed && placed.autoBuy ? ' \u2605' : '');
+    var tag = document.createElement('span');
+    tag.className = 'ptk-slot-row-tag';
+    tag.textContent = rowTitle;
+    rowWrap.appendChild(tag);
 
-    var st = document.createElement('span');
-    st.className = 'ptk-slot-btn-status';
-    st.textContent = placed
-      ? (CONFIG.towerTypes[placed.type].shortName + ' R' + (placed.rank || 1))
-      : '+ Empty';
+    var grid = document.createElement('div');
+    grid.className = 'ptk-slot-grid ' + rowClass;
 
-    btn.appendChild(lbl);
-    btn.appendChild(st);
-    btn.addEventListener('click', function () {
-      selectedTowerSlot = idx;
-      sfxClick();
-      renderShop(true);
-      render(true);
+    idxs.forEach(function (idx) {
+      var slot = CONFIG.towerSlots[idx];
+      var placed = slots[idx];
+      var isSel = selectedTowerSlot === idx;
+      var canAct = false;
+      var slotTalCount = placed ? getTowerTalentCount(placed) : 0;
+      var slotTalMax = placed ? getTreeMaxPossiblePicks(placed.type) : 0;
+      if (!placed) {
+        canAct = !state.gameOver && state.gold >= minBuildCost;
+      } else {
+        var sPlan = getBuyPlan(state.gold, getTowerRankFirstCost(placed.type, placed.rank || 1), CONFIG.ranking.costGrowth, buyQty);
+        var sCanTal = canAffordAnyTalentForTower(placed);
+        canAct = Boolean(!state.gameOver && ((sPlan.affordable && sPlan.qty >= 1) || sCanTal));
+      }
+
+      var btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'ptk-slot-btn'
+        + (placed ? ' is-occupied' : '')
+        + (canAct ? ' is-affordable' : '')
+        + (isSel ? ' is-selected' : '');
+      if (placed) {
+        btn.title = slot.label + ' \u2014 ' + CONFIG.towerTypes[placed.type].name + ' R' + (placed.rank || 1) + ' (' + slotTalCount + '/' + slotTalMax + ' Talents)' + (slot.flavor ? (' \u00b7 ' + slot.flavor) : '');
+      } else if (slot.flavor) {
+        btn.title = slot.label + ' \u2014 ' + slot.flavor;
+      }
+
+      if (canAct) {
+        var sDot = document.createElement('span');
+        sDot.className = 'ptk-slot-dot';
+        sDot.setAttribute('aria-hidden', 'true');
+        btn.appendChild(sDot);
+      }
+
+      var lbl = document.createElement('span');
+      lbl.className = 'ptk-slot-btn-label';
+      lbl.textContent = slot.label + (placed && placed.autoBuy ? ' \u2605' : '');
+
+      var st = document.createElement('span');
+      st.className = 'ptk-slot-btn-status';
+      st.textContent = placed
+        ? (CONFIG.towerTypes[placed.type].shortName + ' R' + (placed.rank || 1) + (slotTalCount > 0 ? (' \u00b7 ' + slotTalCount + '/' + slotTalMax) : ''))
+        : '+ Empty';
+
+      btn.appendChild(lbl);
+      btn.appendChild(st);
+      btn.addEventListener('click', function () {
+        selectedTowerSlot = idx;
+        var nextTw = state.towerSlots ? state.towerSlots[idx] : null;
+        if (nextTw) {
+          selectedTalentId = '';
+          syncSelectedTalentForTree(nextTw.type, null, nextTw);
+        }
+        sfxClick();
+        renderShop(true);
+        render(true);
+      });
+      grid.appendChild(btn);
     });
-    grid.appendChild(btn);
-  });
-  el.shopBody.appendChild(grid);
+
+    rowWrap.appendChild(grid);
+    return rowWrap;
+  }
+
+  slotMap.appendChild(buildSlotRow('Top', 'is-top-bank', topRowIdxs));
+  slotMap.appendChild(buildSlotRow('Bot', 'is-bot-bank', botRowIdxs));
+  el.shopBody.appendChild(slotMap);
 
   // 2) Selected Slot Inspector Panel
   var slotIdx = Math.max(0, Math.min(CONFIG.towerSlots.length - 1, selectedTowerSlot));
@@ -2711,9 +2769,9 @@ function renderTowersTab() {
     var head = document.createElement('div');
     head.className = 'ptk-section-head';
     var hLeft = document.createElement('span');
-    hLeft.textContent = slot.label + ' \u00b7 Empty';
+    hLeft.textContent = slot.label + ' \u00b7 Empty' + (slot.flavor ? ' \u2014 ' + slot.flavor : '');
     var hRight = document.createElement('span');
-    hRight.textContent = slot.zone === 'wall' ? 'Wall Parapet (+Range)' : 'Lane Outpost';
+    hRight.textContent = slot.zone === 'wall' ? 'Wall Front (+Range)' : 'Roadside Bank';
     head.appendChild(hLeft);
     head.appendChild(hRight);
     el.shopBody.appendChild(head);
@@ -2917,7 +2975,12 @@ function renderTowersTab() {
   var sellBtn = document.createElement('button');
   sellBtn.type = 'button';
   sellBtn.className = 'ptk-btn ptk-btn-danger-muted';
+  var rankRefund = getTowerRankSellRefund(tower);
+  var talRefund = getTowerTalentSpend(tower);
   sellBtn.textContent = 'Sell +' + formatGold(refund);
+  sellBtn.title = talRefund > 0
+    ? ('Refunds ' + formatGold(rankRefund) + ' (75% build/rank) + ' + formatGold(talRefund) + ' (100% talents)')
+    : ('Refunds ' + formatGold(rankRefund) + ' (75% of build/rank gold)');
   sellBtn.disabled = state.gameOver;
   if (!state.gameOver) {
     sellBtn.addEventListener('click', function () { sellTower(slotIdx); });
@@ -2933,10 +2996,10 @@ function renderTowersTab() {
 
   el.shopBody.appendChild(insp);
 
-  // 3) Embedded horizontal Talent Tree for the selected occupied tower
+  // 3) Embedded horizontal Talent Tree for the selected occupied tower instance
   var towerTalentsWrap = document.createElement('div');
   towerTalentsWrap.className = 'ptk-tower-talents-wrap';
-  var towerTreePanel = renderTowerTreePanel(tower.type, { compact: true, towerRank: curRank });
+  var towerTreePanel = renderTowerTreePanel(tower.type, { compact: true, slotIdx: slotIdx, tower: tower, towerRank: curRank });
   towerTalentsWrap.appendChild(towerTreePanel.stage);
   if (towerTreePanel.detail) {
     towerTalentsWrap.appendChild(towerTreePanel.detail);
@@ -3008,47 +3071,6 @@ function renderDefensesTab() {
   wallCard.appendChild(wInfo);
   wallCard.appendChild(wActions);
   el.shopBody.appendChild(wallCard);
-
-  var rep = getRepairInfo();
-  var repCard = makeShopCard(
-    'Repair Wall',
-    rep.missing > 0 ? 'Heal +' + formatNum(rep.heal) + ' HP (' + formatNum(rep.missing) + ' missing)' : 'Wall is at full HP',
-    rep.missing > 0 ? 'Repair ' + formatGold(rep.cost) : 'Full',
-    rep.missing <= 0 || state.gold < rep.cost || state.gameOver, rep.missing <= 0,
-    rep.missing > 0 ? 'Damaged' : 'Full', rep.missing > 0 ? 'ptk-tag-gold' : 'ptk-tag-equipped', null, repairWall
-  );
-  defensesRepairRefs = {
-    card: repCard,
-    sub: repCard.querySelector('.ptk-shop-sub'),
-    btn: repCard.querySelector('.ptk-btn'),
-    tag: repCard.querySelector('.ptk-tag')
-  };
-  el.shopBody.appendChild(repCard);
-}
-
-function patchDefensesRepairCard() {
-  if (activeShopTab !== 'defenses' || !defensesRepairRefs) return;
-  var r = defensesRepairRefs;
-  if (!r.card || !r.card.isConnected) { defensesRepairRefs = null; return; }
-  var rep = getRepairInfo();
-  var damaged = rep.missing > 0;
-  var disabled = !damaged || state.gold < rep.cost || state.gameOver;
-  if (r.sub) {
-    r.sub.textContent = damaged
-      ? 'Heal +' + formatNum(rep.heal) + ' HP (' + formatNum(rep.missing) + ' missing)'
-      : 'Wall is at full HP';
-  }
-  if (r.btn) {
-    r.btn.textContent = damaged ? 'Repair ' + formatGold(rep.cost) : 'Full';
-    r.btn.disabled = disabled;
-    r.btn.classList.toggle('ptk-btn-buy', !disabled && damaged);
-  }
-  if (r.tag) {
-    r.tag.textContent = damaged ? 'Damaged' : 'Full';
-    r.tag.className = 'ptk-tag ' + (damaged ? 'ptk-tag-gold' : 'ptk-tag-equipped');
-  }
-  r.card.classList.toggle('is-equipped', !damaged);
-  r.card.classList.toggle('is-affordable', !disabled && damaged);
 }
 
 function syncShopControls() {
@@ -3100,6 +3122,10 @@ function abdicate() {
   setOptionsOpen(false);
   setShopOpen(false);
 
+  if (typeof devTelemetry !== 'undefined' && devTelemetry) {
+    devTelemetry.onPrestige();
+  }
+
   state = createDefaultState({
     bestWave: 1,
     prestigeLevel: nextP,
@@ -3120,6 +3146,9 @@ function abdicate() {
 
   combat = createCombatCounters();
   resetPrestigeFx();
+  if (typeof devTelemetry !== 'undefined' && devTelemetry) {
+    devTelemetry.resetActiveRun();
+  }
   particles = [];
   floatTexts = [];
   enemyProjectiles = [];
@@ -3536,6 +3565,7 @@ function makeTrophyIconCanvas(iconCode, unlocked, isSecretLocked) {
 function renderTrophiesTab() {
   var total = CONFIG.trophies.length;
   var unlockedCount = getUnlockedTrophyCount();
+  var eachPct = Math.round(CONFIG.trophyGoldBonusEach * 100);
   var bonusPct = Math.round(unlockedCount * CONFIG.trophyGoldBonusEach * 100);
 
   var summary = document.createElement('div');
@@ -3547,7 +3577,7 @@ function renderTrophiesTab() {
   sTitle.textContent = 'Royal Trophies (' + unlockedCount + ' / ' + total + ')';
   var sSub = document.createElement('div');
   sSub.className = 'ptk-trophy-summary-sub';
-  sSub.textContent = 'Kept across Prestige & run resets. Each trophy grants +5% permanent Gold.';
+  sSub.textContent = 'Kept across Prestige & run resets. Each trophy awards an instant Gold bounty + +' + eachPct + '% permanent Gold.';
   sLeft.appendChild(sTitle);
   sLeft.appendChild(sSub);
 
@@ -3581,7 +3611,7 @@ function renderTrophiesTab() {
 
     var tag = document.createElement('span');
     tag.className = 'ptk-tag ' + (isUnlocked ? 'ptk-tag-gold' : (isSecretLocked ? '' : 'ptk-tag-starter'));
-    tag.textContent = isUnlocked ? '+5%' : (isSecretLocked ? 'Secret' : 'Locked');
+    tag.textContent = isUnlocked ? ('Earned · +' + eachPct + '%') : (isSecretLocked ? 'Secret' : ('+' + eachPct + '%'));
     head.appendChild(tag);
 
     var desc = document.createElement('div');
@@ -3590,6 +3620,13 @@ function renderTrophiesTab() {
 
     body.appendChild(head);
     body.appendChild(desc);
+
+    if (!isSecretLocked && !isUnlocked) {
+      var rewardEl = document.createElement('div');
+      rewardEl.className = 'ptk-trophy-reward';
+      rewardEl.textContent = 'Bounty: +' + formatGold(getTrophyBountyGold(tr)) + ' Gold';
+      body.appendChild(rewardEl);
+    }
 
     if (!isSecretLocked && tr.target > 1) {
       var curVal = isUnlocked ? tr.target : Math.min(tr.target, getTrophyProgress(tr));
@@ -3617,24 +3654,22 @@ function renderTrophiesTab() {
 }
 
 function renderShop(force) {
+  if (devBenchmarkActive) return;
   if (el.shopBackdrop.hidden) return;
   if (activeShopTab === 'talents') activeShopTab = 'arsenal';
   el.shopGold.textContent = formatGold(state.gold);
   syncShopControls();
   var key = getShopRenderKey();
   if (!force && key === lastShopRenderKey) {
-    patchDefensesRepairCard();
     return;
   }
   if (!force && shopPointerDown) {
     shopRebuildDeferred = true;
-    patchDefensesRepairCard();
     return;
   }
   if (!force && el.shopBody.contains(document.activeElement) && document.activeElement.tagName === 'INPUT') return;
   shopRebuildDeferred = false;
   lastShopRenderKey = key;
-  defensesRepairRefs = null;
 
   el.shopDrawer.classList.toggle('is-arsenal', activeShopTab === 'arsenal');
   if (el.shopkeeperQuip) {
@@ -3801,7 +3836,7 @@ function renderShop(force) {
 function makeBestiarySpriteCanvas(enemyKey, seen) {
   var rows = ENEMY_SPRITES[enemyKey] || ENEMY_SPRITES.footman;
   var idleEntry = getLoadedSpriteEntry('enemyIdle', enemyKey);
-  var pad = enemyKey === 'biblically-accurate-squirrel' ? 6 : 1;
+  var pad = enemyKey === 'biblically-accurate-squirrel' ? 6 : 2;
   var srcW = idleEntry ? idleEntry.img.naturalWidth : (rows[0].length + pad * 2);
   var srcH = idleEntry ? idleEntry.img.naturalHeight : (rows.length + pad * 2);
   var scratch = document.createElement('canvas');
@@ -3923,6 +3958,7 @@ var towerBadgeWidgets = [];
 var lastBadgeCamKey = '';
 var lastBadgeLayerHidden = null;
 var lastBadgeCompact = null;
+var lastBadgeMaxW = 0;
 
 function handleUnderTowerRankClick(slotIdx) {
   if (!state || state.gameOver) return;
@@ -3947,6 +3983,8 @@ function handleUnderTowerTalentClick(slotIdx) {
   var tower = state.towerSlots ? state.towerSlots[slotIdx] : null;
   if (!tower) return;
   selectedTowerSlot = slotIdx;
+  selectedTalentId = '';
+  syncSelectedTalentForTree(tower.type, null, tower);
   activeShopTab = 'towers';
   sfxClick();
   setShopOpen(true);
@@ -4016,6 +4054,7 @@ function initTowerBadges() {
         costText: '',
         stateClass: '',
         showTalent: false,
+        talentText: 'Talent Available',
         isTopRow: false,
         title: ''
       });
@@ -4050,6 +4089,14 @@ function syncTowerBadges(forceLayout) {
     el.towerBadgesLayer.classList.toggle('is-compact', isCompact);
   }
 
+  // Keep adjacent same-row badges (70 world units apart) cleanly separated at every viewport width
+  var maxBadgeW = Math.max(38, Math.floor(70 * WORLD_TO_PX * cam.scale - 6));
+  if (lastBadgeMaxW !== maxBadgeW) {
+    lastBadgeMaxW = maxBadgeW;
+    el.towerBadgesLayer.style.setProperty('--ptk-badge-max-w', maxBadgeW + 'px');
+  }
+  var talentPillLabel = maxBadgeW < 76 ? 'Talent!' : 'Talent Available';
+
   var badgeDropPx = Math.round(clamp(cam.scale * 3.5, 5, 11, 8));
   var topGapPx = Math.round(clamp(cam.scale * 2.5, 3, 7, 5));
   var slots = state.towerSlots || [];
@@ -4078,7 +4125,7 @@ function syncTowerBadges(forceLayout) {
       ? { qty: 0, cost: 0, affordable: false, isMax: false }
       : getBuyPlan(state.gold, getTowerRankFirstCost(tower.type, curRank), CONFIG.ranking.costGrowth, buyQty);
     var isAffordable = Boolean(!isCapped && plan.affordable && plan.qty >= 1 && state.gold >= plan.cost);
-    var showTalent = canAffordAnyTalentForTower(tower.type);
+    var showTalent = canAffordAnyTalentForTower(tower);
 
     var costText = isCapped ? 'MAX' : formatGold(plan.cost);
     var stateClass = isCapped ? 'is-capped' : (isAffordable ? 'is-affordable' : 'is-unaffordable');
@@ -4086,7 +4133,7 @@ function syncTowerBadges(forceLayout) {
       ? (fullName + ' \u2014 ' + rankedName + ' \u00b7 Rank ' + curRank + ' (MAX)')
       : (fullName + ' \u2014 ' + rankedName + ' \u00b7 Rank ' + curRank + (plan.qty > 1 ? ' (+' + plan.qty + ')' : '') + ' (' + costText + (isAffordable ? '' : ', not enough gold') + ')');
 
-    var estHalfW = isCompact ? 42 : 52;
+    var estHalfW = Math.min(isCompact ? 42 : 52, Math.floor(maxBadgeW / 2));
     var estH = showTalent
       ? (isCompact ? 42 : 50)
       : (isCompact ? 26 : 31);
@@ -4150,6 +4197,10 @@ function syncTowerBadges(forceLayout) {
       w.showTalent = showTalent;
       w.talentBtn.hidden = !showTalent;
     }
+    if (showTalent && w.talentText !== talentPillLabel) {
+      w.talentText = talentPillLabel;
+      w.talentBtn.textContent = talentPillLabel;
+    }
   }
 }
 
@@ -4205,6 +4256,7 @@ function setShopOpen(open) {
 }
 
 function syncUI() {
+  if (devBenchmarkActive) return;
   uiSyncTimer = 0;
   el.playBtn.textContent = state.userPaused ? '\u25b6 Play' : '\u23f8 Pause';
   el.playBtn.classList.toggle('is-paused', state.userPaused);
@@ -4235,17 +4287,6 @@ function syncUI() {
   syncFarmingOverlay();
   el.statGold.textContent = formatGold(state.gold);
   el.shopGold.textContent = formatGold(state.gold);
-
-  // Quick Repair HUD button whenever wallHp < maxHp
-  var rep = getRepairInfo();
-  if (rep.missing > 0 && !defeatModalOpen && state.respawnTimer <= 0) {
-    el.repairHudBtn.textContent = 'Repair (' + formatGold(rep.cost) + ')';
-    el.repairHudBtn.title = 'Repair Wall +' + formatNum(rep.heal) + ' HP for ' + formatGold(rep.cost);
-    el.repairHudBtn.disabled = state.gold < rep.cost || state.gameOver;
-    el.repairHudBtn.hidden = false;
-  } else {
-    el.repairHudBtn.hidden = true;
-  }
 
   // Prominent gold action button while Farming Mode is active
   if (state.farmingMode && !defeatModalOpen) {
@@ -4312,6 +4353,9 @@ function syncUI() {
     el.victoryBar.hidden = false;
   } else {
     el.victoryBar.hidden = true;
+  }
+  if (typeof refreshDevTelemetryUI === 'function' && el.devConsole && !el.devConsole.hidden) {
+    refreshDevTelemetryUI();
   }
 
   if (state.respawnTimer > 0 || defeatModalOpen || offlineModalOpen) el.pauseBadge.hidden = true;
@@ -4393,7 +4437,11 @@ function setTowerBranch(slotIdx, branchId) {
   if (!typeSpec || !typeSpec.branches) return;
   if ((tower.rank || 1) < 25 && tower.level < 3) return;
   tower.branch = branchId;
+  if (typeof devTelemetry !== 'undefined' && devTelemetry) {
+    devTelemetry.onTowerMetaChanged(slotIdx);
+  }
   sfxClick();
+  checkTrophies();
   saveState();
   syncUI();
   render(true);
@@ -4411,6 +4459,9 @@ function unlockOrUpgradeKingWeapon(weaponId, opts) {
     state.gold = Math.max(0, state.gold - uCost);
     state.kingWeapons[weaponId] = 1;
     state.equippedKingWeapon = weaponId;
+    if (typeof devTelemetry !== 'undefined' && devTelemetry) {
+      devTelemetry.onKingWeaponUnlockedOrAugmented(weaponId, uCost, false);
+    }
     if (!o.silent) {
       sfxBuyWardrobe();
       spawnParticles(CONFIG.world.kingX, CONFIG.world.kingY - 18, '#f5c94c', 12, 'firework', 0.7);
@@ -4422,6 +4473,9 @@ function unlockOrUpgradeKingWeapon(weaponId, opts) {
     state.gold = Math.max(0, state.gold - aCost);
     state.kingWeapons[weaponId] = 2;
     state.equippedKingWeapon = weaponId;
+    if (typeof devTelemetry !== 'undefined' && devTelemetry) {
+      devTelemetry.onKingWeaponUnlockedOrAugmented(weaponId, aCost, true);
+    }
     if (!o.silent) {
       sfxBuyWardrobe();
       spawnParticles(CONFIG.world.kingX, CONFIG.world.kingY - 20, '#f5c94c', 16, 'firework', 0.9);
@@ -4443,11 +4497,15 @@ function equipKingWeapon(weaponId) {
   if (!KING_WEAPON_BY_ID[weaponId] || !isKingWeaponPrestigeUnlocked(weaponId) || getKingWeaponRank(weaponId) < 1 || state.gameOver) return;
   state.equippedKingWeapon = weaponId;
   selectedKingWeapon = weaponId;
+  if (typeof devTelemetry !== 'undefined' && devTelemetry) {
+    devTelemetry.onKingWeaponEquipped(weaponId);
+  }
   syncSelectedTalentForTree('arsenal', weaponId);
   anim.kingAnimTimer = 0.45;
   anim.kingAnimType = KING_WEAPON_BY_ID[weaponId].animStyle;
   anim.bounce = 0.9;
   sfxClick();
+  checkTrophies();
   saveState(); syncUI(); render(true);
 }
 function upgradeWall(opts) {
@@ -4458,7 +4516,6 @@ function upgradeWall(opts) {
   var mode = typeof o.qtyOverride === 'number' ? o.qtyOverride : buyQty;
   var plan = getBuyPlan(state.gold, getWallRankFirstCost(curRank), CONFIG.ranking.wallCostGrowth, mode);
   if (!plan.affordable || plan.qty < 1 || state.gold < plan.cost) return;
-  var prevMax = getWallSpec().maxHp;
   var clampedQty = Math.min(plan.qty, CONFIG.ranking.maxRank - curRank);
   if (clampedQty < 1) return;
   var spendCost = clampedQty === plan.qty
@@ -4468,25 +4525,23 @@ function upgradeWall(opts) {
   state.gold = Math.max(0, state.gold - spendCost);
   state.wallRank = curRank + clampedQty;
   state.wallLevel = Math.max(state.wallLevel, getWallVisualLevel(state.wallRank));
+  if (typeof devTelemetry !== 'undefined' && devTelemetry) {
+    devTelemetry.onWallUpgraded(spendCost);
+  }
   incStat('wallUpgrades', clampedQty);
   var nextMax = getWallSpec().maxHp;
-  state.wallHp = Math.min(nextMax, state.wallHp + Math.max(0, nextMax - prevMax));
+  state.wallHp = nextMax;
+  lastLowHpWarned = false;
   if (o.silent) {
     spawnParticles(CONFIG.world.wallX + 33, CONFIG.world.groundY - 28, '#ffe89a', 4, 'spark', 0.5);
+    checkTrophies();
   } else {
     sfxClick();
     spawnParticles(CONFIG.world.wallX + 33, CONFIG.world.groundY - 28, '#f5c94c', plan.qty >= 10 ? 12 : 7, 'spark', 0.65);
     sayTrigger('upgrade', { sticky: isSimPaused() });
+    checkTrophies();
     saveState(); syncUI(); render(true);
   }
-}
-function repairWall() {
-  var rep = getRepairInfo();
-  if (rep.missing <= 0 || state.gold < rep.cost || state.gameOver) return;
-  state.gold = Math.max(0, state.gold - rep.cost);
-  state.wallHp = Math.min(getWallSpec().maxHp, state.wallHp + rep.heal);
-  sfxClick(); addFloatText(CONFIG.world.wallX + 33, CONFIG.world.groundY - 40, '+' + formatNum(rep.heal) + ' HP', '#3fb950', false);
-  saveState(); syncUI(); render(true);
 }
 function buildTower(slotIdx, type) {
   var slot = CONFIG.towerSlots[slotIdx];
@@ -4504,6 +4559,7 @@ function buildTower(slotIdx, type) {
     targetMode: 'first',
     autoBuy: false,
     investedGold: cost,
+    talents: {},
     cooldown: 0.25,
     burstLeft: 0,
     burstTimer: 0,
@@ -4514,14 +4570,22 @@ function buildTower(slotIdx, type) {
     hasteCrit: 0,
     hasteCritMult: 0,
     hasteJittery: false,
+    hasteHappyHour: false,
     silenceTimer: 0,
     shotCount: 0,
+    sealHitCount: 0,
     iglooCd: 0,
-    belchCd: 0
+    boilingOilCd: 4.0,
+    belchCd: 0,
+    facing: 1
   };
+  if (typeof devTelemetry !== 'undefined' && devTelemetry) {
+    devTelemetry.onTowerBuilt(slotIdx, cost);
+  }
   sfxClick();
   spawnParticles(slot.x, slot.y - 12, '#f5c94c', 8, 'spark', 0.65);
   sayTrigger('upgrade', { sticky: isSimPaused() });
+  checkTrophies();
   saveState(); syncUI(); render(true);
 }
 function upgradeTower(slotIdx, opts) {
@@ -4549,12 +4613,17 @@ function upgradeTower(slotIdx, opts) {
     tower.branch = 'a';
   }
   tower.investedGold = Math.min(CONFIG.ranking.maxStatClamp, (tower.investedGold || 0) + spendCost);
+  if (typeof devTelemetry !== 'undefined' && devTelemetry) {
+    devTelemetry.onTowerUpgraded(slotIdx, spendCost);
+  }
   if (o.silent) {
     spawnParticles(slot.x, slot.y - 14, '#ffe89a', 4, 'spark', 0.5);
+    checkTrophies();
   } else {
     sfxClick();
     spawnParticles(slot.x, slot.y - 14, '#f5c94c', plan.qty >= 10 ? 12 : 8, 'spark', 0.7);
     sayTrigger('upgrade', { sticky: isSimPaused() });
+    checkTrophies();
     saveState(); syncUI(); render(true);
   }
 }
@@ -4562,6 +4631,9 @@ function setTowerTargetMode(slotIdx, mode) {
   var tower = state.towerSlots[slotIdx];
   if (!tower || TARGET_MODES.indexOf(mode) === -1) return;
   tower.targetMode = mode;
+  if (typeof devTelemetry !== 'undefined' && devTelemetry) {
+    devTelemetry.onTowerMetaChanged(slotIdx);
+  }
   sfxClick();
   saveState(); syncUI();
 }
@@ -4570,26 +4642,54 @@ function sellTower(slotIdx) {
   var tower = state.towerSlots[slotIdx];
   if (!slot || !tower || state.gameOver) return;
   var refund = getTowerSellRefund(tower);
-  state.gold += refund;
+  state.gold = Math.min(CONFIG.ranking.maxStatClamp, state.gold + refund);
   state.towerSlots[slotIdx] = null;
+  if (typeof devTelemetry !== 'undefined' && devTelemetry) {
+    devTelemetry.onTowerSold(slotIdx, refund);
+  }
+  if (!findBestTowerWithTalent('boiling-oil-surplus')) combat.boilingOilFx = 0;
   spawnParticles(slot.x, slot.y - 10, '#8b7355', 8, 'dust', 0.6);
   addFloatText(slot.x, slot.y - 24, '+' + formatGold(refund), '#f5c94c', true);
   sfxCoin();
   saveState(); syncUI(); render(true);
 }
-function buyTalent(id) {
-  var tal = TALENT_BY_ID[id];
-  if (!tal || !isTalentUnlocked(tal) || hasTalent(id) || state.gameOver) return;
-  var isKingTal = Boolean(KING_TALENT_BY_ID[id]);
+function buyTowerTalent(slotIdx, talentId) {
+  var slot = CONFIG.towerSlots[slotIdx];
+  var tower = state.towerSlots ? state.towerSlots[slotIdx] : null;
+  var tal = TALENT_BY_ID[talentId];
+  if (!slot || !tower || !tal || tal.tree !== tower.type || state.gameOver) return;
+  if (hasTowerTalent(tower, talentId) || !isTowerTalentUnlocked(tower, tal)) return;
   var cost = tal.cost;
   if (!Number.isFinite(cost) || state.gold < cost) return;
   state.gold = Math.max(0, state.gold - cost);
-  if (isKingTal) {
-    if (!state.kingTalents) state.kingTalents = {};
-    state.kingTalents[id] = 1;
-  } else {
-    if (!state.talents) state.talents = {};
-    state.talents[id] = 1;
+  if (!tower.talents || typeof tower.talents !== 'object') tower.talents = {};
+  tower.talents[talentId] = 1;
+  if (typeof devTelemetry !== 'undefined' && devTelemetry) {
+    devTelemetry.onTowerTalentBought(slotIdx, cost);
+  }
+  sfxBuyWardrobe();
+  spawnParticles(slot.x, slot.y - 16, '#f5c94c', 12, 'firework', 0.65);
+  say('Learned ' + tal.name + ' on ' + slot.label + '! ' + tal.flavor, { sticky: isSimPaused(), sound: false });
+  checkTrophies();
+  saveState(); syncUI(); render(true);
+}
+function buyTalent(id, slotIdx) {
+  var tal = TALENT_BY_ID[id];
+  if (!tal || state.gameOver) return;
+  var isKingTal = Boolean(KING_TALENT_BY_ID[id]);
+  if (!isKingTal) {
+    var targetIdx = typeof slotIdx === 'number' ? slotIdx : selectedTowerSlot;
+    buyTowerTalent(targetIdx, id);
+    return;
+  }
+  if (!isTalentUnlocked(tal) || hasKingTalent(id)) return;
+  var cost = tal.cost;
+  if (!Number.isFinite(cost) || state.gold < cost) return;
+  state.gold = Math.max(0, state.gold - cost);
+  if (!state.kingTalents) state.kingTalents = {};
+  state.kingTalents[id] = 1;
+  if (typeof devTelemetry !== 'undefined' && devTelemetry) {
+    devTelemetry.onKingTalentBought(tal.weaponId || state.equippedKingWeapon, cost);
   }
   sfxBuyWardrobe();
   spawnParticles(CONFIG.world.kingX, CONFIG.world.kingY - 18, '#f5c94c', 12, 'firework', 0.65);
@@ -4607,29 +4707,64 @@ function respecKingTalents(weaponId) {
       delete state.kingTalents[list[i].id];
     }
   }
-  state.gold += refund;
+  state.gold = Math.min(CONFIG.ranking.maxStatClamp, state.gold + refund);
+  if (typeof devTelemetry !== 'undefined' && devTelemetry) {
+    devTelemetry.onKingTalentsRespecced(wid, refund);
+  }
   combat.mainShotCount = 0;
+  incStat('royalPardons', 1);
   sfxCoin();
   say('Royal Pardon granted! Refunded ' + formatGold(refund) + ' from ' + getKingWeaponShortName(wid) + ' talents.', { sticky: isSimPaused() });
+  checkTrophies();
+  saveState(); syncUI(); render(true);
+}
+function respecTowerTalents(slotIdx) {
+  var slot = CONFIG.towerSlots[slotIdx];
+  var tower = state.towerSlots ? state.towerSlots[slotIdx] : null;
+  if (!slot || !tower || state.gameOver) return;
+  var refund = getTowerTalentSpend(tower);
+  if (refund <= 0) return;
+  tower.talents = {};
+  tower.burstLeft = 0;
+  tower.burstTimer = 0;
+  state.gold = Math.min(CONFIG.ranking.maxStatClamp, state.gold + refund);
+  if (typeof devTelemetry !== 'undefined' && devTelemetry) {
+    devTelemetry.onTowerTalentsRespecced(slotIdx, refund);
+  }
+  if (!findBestTowerWithTalent('boiling-oil-surplus')) combat.boilingOilFx = 0;
+  var typeSpec = CONFIG.towerTypes[tower.type];
+  incStat('royalPardons', 1);
+  sfxCoin();
+  say('Royal Pardon granted! Refunded ' + formatGold(refund) + ' from ' + slot.label + ' ' + (typeSpec ? typeSpec.shortName : 'Tower') + ' talents.', { sticky: isSimPaused() });
+  checkTrophies();
+  saveState(); syncUI(); render(true);
+}
+function respecAllTowerTalents() {
+  if (state.gameOver) return;
+  var refund = getTalentRefundTotal();
+  if (refund <= 0) return;
+  var slots = state.towerSlots || [];
+  for (var i = 0; i < CONFIG.towerSlots.length; i++) {
+    if (slots[i] && getTowerTalentCount(slots[i]) > 0) {
+      var perSlotRef = getTowerTalentSpend(slots[i]);
+      slots[i].talents = {};
+      slots[i].burstLeft = 0;
+      slots[i].burstTimer = 0;
+      if (typeof devTelemetry !== 'undefined' && devTelemetry) {
+        devTelemetry.onTowerTalentsRespecced(i, perSlotRef);
+      }
+    }
+  }
+  state.gold = Math.min(CONFIG.ranking.maxStatClamp, state.gold + refund);
+  combat.boilingOilFx = 0;
+  incStat('royalPardons', 1);
+  sfxCoin();
+  say('Royal Pardon granted! Refunded ' + formatGold(refund) + ' from all Tower talents.', { sticky: isSimPaused() });
+  checkTrophies();
   saveState(); syncUI(); render(true);
 }
 function respecTalents() {
-  var refund = getTalentRefundTotal();
-  if (refund <= 0 || state.gameOver) return;
-  state.talents = {};
-  state.gold += refund;
-  combat.boilingOilFx = 0;
-  var slots = state.towerSlots || [];
-  for (var i = 0; i < slots.length; i++) {
-    if (slots[i]) {
-      slots[i].burstLeft = 0;
-      slots[i].burstTimer = 0;
-      slots[i].shotCount = 0;
-    }
-  }
-  sfxCoin();
-  say('Royal Pardon granted! Refunded ' + formatGold(refund) + ' from Tower talents.', { sticky: isSimPaused() });
-  saveState(); syncUI(); render(true);
+  respecAllTowerTalents();
 }
 function buyTreasuryItem(id) {
   var item = TREASURY_BY_ID[id];
@@ -4743,6 +4878,9 @@ function resetRunKeepWardrobe() {
   el.confirmBar.hidden = true;
   setOptionsOpen(false);
   syncPrestigeBestWave();
+  if (typeof devTelemetry !== 'undefined' && devTelemetry) {
+    devTelemetry.onRunReset();
+  }
   state = createDefaultState({
     bestWave: state.bestWave,
     prestigeLevel: state.prestigeLevel,
@@ -4758,6 +4896,9 @@ function resetRunKeepWardrobe() {
   });
   combat = createCombatCounters();
   resetPrestigeFx();
+  if (typeof devTelemetry !== 'undefined' && devTelemetry) {
+    devTelemetry.resetActiveRun();
+  }
   particles = []; floatTexts = []; enemyProjectiles = []; songbirds = []; lastLowHpWarned = false; anim.shakeMag = 0;
   sayTrigger('paused', { sticky: true });
   saveState(); syncUI(); syncLoop();
@@ -4868,20 +5009,26 @@ el.canvas.addEventListener('click', function (event) {
           incStat('spaceGooseClicks', 1);
           unlockTrophy('space-goose-hunter');
         }
-        var pinataGold = getScaledWaveBonusGold(CONFIG.skyEvents.pinataWaveGoldMult);
+        var isRareSky = SKY_EVENT_RARE_TYPES.indexOf(sev.type) !== -1;
+        var skyWaveMult = isRareSky
+          ? (CONFIG.skyEvents.pinataRareWaveGoldMult || 18)
+          : (CONFIG.skyEvents.pinataWaveGoldMult || 10);
+        var pinataGold = getUnreducedScaledWaveBonusGold(skyWaveMult);
         state.gold = Math.min(CONFIG.ranking.maxStatClamp, state.gold + pinataGold);
         combat.skyPinataHasteRemaining = Math.max(combat.skyPinataHasteRemaining, CONFIG.skyEvents.pinataHasteDurationSec);
         var burstX = clamp(pt.x, 30, getActiveLaneWidth() - 30, CONFIG.world.kingX + 120);
         var burstY = clamp(pt.y, 18, CONFIG.world.groundY - 40, 64);
+        var burstCount = isRareSky ? 8 : 6;
         ['#fde047', '#f472b6', '#38bdf8', '#4ade80', '#fb923c', '#c084fc'].forEach(function (cc) {
-          spawnParticles(burstX, burstY, cc, 6, 'firework', 1.15);
+          spawnParticles(burstX, burstY, cc, burstCount, 'firework', isRareSky ? 1.3 : 1.15);
         });
-        addFloatText(burstX, burstY, '+' + formatGold(pinataGold) + ' & +30% HASTE!', '#fde047', false);
+        var popLabel = (isRareSky ? 'JACKPOT! +' : '+') + formatGold(pinataGold) + ' & +30% HASTE!';
+        addFloatText(burstX, burstY, popLabel, '#fde047', false);
         var quipsMap = CONFIG.skyEvents.pinataQuips || {};
         var pQuip = quipsMap[sev.type] || 'Sky piñata secured! Royal treasury approves!';
         say(pQuip, { sticky: false, sound: false });
         sfxPinataChime();
-        addShake(2.2);
+        addShake(isRareSky ? 3.2 : 2.2);
         checkTrophies();
         saveState(); syncUI(); render(true);
         return;
@@ -5028,7 +5175,7 @@ el.canvas.addEventListener('click', function (event) {
     state.focusEnemyId = state.focusEnemyId === hit.id ? null : hit.id;
     sfxClick(); saveState(); render(); return;
   }
-  // 7) Tower slot hit test (6 full-scale Top & Bottom bank slots)
+  // 7) Tower slot hit test (11 full-scale Top & Bottom bank slots)
   var hitSlot = -1, bestSlotDist = Infinity;
   for (var si = 0; si < CONFIG.towerSlots.length; si++) {
     var sl = CONFIG.towerSlots[si];
@@ -5041,6 +5188,11 @@ el.canvas.addEventListener('click', function (event) {
   }
   if (hitSlot !== -1) {
     selectedTowerSlot = hitSlot;
+    var hitTw = state.towerSlots ? state.towerSlots[hitSlot] : null;
+    if (hitTw) {
+      selectedTalentId = '';
+      syncSelectedTalentForTree(hitTw.type, null, hitTw);
+    }
     activeShopTab = 'towers';
     sfxClick();
     setShopOpen(true);
@@ -5126,7 +5278,6 @@ if (el.offlineBackdrop) {
     if (event.target === el.offlineBackdrop) closeOfflineModal();
   });
 }
-el.repairHudBtn.addEventListener('click', repairWall);
 el.pushBtn.addEventListener('click', exitFarmingAndAdvance);
 if (el.prestigeHudBtn) {
   el.prestigeHudBtn.addEventListener('click', function () {
@@ -5197,7 +5348,10 @@ function setDevConsoleOpen(open) {
   el.devConsole.hidden = !open;
   if (open) {
     refreshDevWaveInput();
+    if (typeof refreshDevTelemetryUI === 'function') refreshDevTelemetryUI();
     setDevStatus('');
+  } else {
+    if (typeof resetDevTelClearConfirm === 'function') resetDevTelClearConfirm();
   }
 }
 function devAddGold(rawAmount) {
@@ -5442,6 +5596,15 @@ if (el.devTrophyNextBtn) {
     setDevStatus('All ' + CONFIG.trophies.length + ' trophies already unlocked!');
   });
 }
+if (el.devSkyPinataBtn) {
+  el.devSkyPinataBtn.addEventListener('click', function () {
+    var stdPool = ['planet', 'satellite', 'comet', 'ufo', 'rocket', 'goose', 'duck', 'bread', 'plunger'];
+    var sType = stdPool[Math.floor(Math.random() * stdPool.length)];
+    spawnSkyEvent(sType);
+    render(true);
+    setDevStatus('Spawned sky piñata: ' + sType);
+  });
+}
 if (el.devSkyEggBtn) {
   el.devSkyEggBtn.addEventListener('click', function () {
     var rType = SKY_EVENT_RARE_TYPES[Math.floor(Math.random() * SKY_EVENT_RARE_TYPES.length)];
@@ -5472,6 +5635,1122 @@ if (el.devVictory100Btn) {
     setDevStatus('Previewing Wave 100 Victory celebration.');
   });
 }
+
+// TODO (DEV ONLY): Multi-Run Balance Telemetry UI & Exporters
+var devTelClearArmed = false;
+var devTelClearTimer = null;
+
+function resetDevTelClearConfirm() {
+  devTelClearArmed = false;
+  if (devTelClearTimer) {
+    window.clearTimeout(devTelClearTimer);
+    devTelClearTimer = null;
+  }
+  if (el.devTelClearBtn) {
+    el.devTelClearBtn.textContent = 'Clear History';
+    el.devTelClearBtn.classList.remove('is-confirm');
+  }
+}
+
+function formatDevTelDuration(sec) {
+  var total = Math.max(0, Math.floor(Number(sec) || 0));
+  var m = Math.floor(total / 60);
+  var s = total % 60;
+  return m + 'm' + (s < 10 ? '0' : '') + s + 's';
+}
+
+function refreshDevTelemetryUI() {
+  if (typeof devTelemetry === 'undefined' || !devTelemetry) return;
+  var recOn = devTelemetry.isEnabled();
+  if (el.devTelToggleBtn) {
+    el.devTelToggleBtn.textContent = recOn ? 'Rec: ON' : 'Rec: OFF';
+    el.devTelToggleBtn.setAttribute('aria-pressed', recOn ? 'true' : 'false');
+    el.devTelToggleBtn.classList.toggle('ptk-dev-btn-gold', recOn);
+  }
+  if (el.devTelPatchInput && document.activeElement !== el.devTelPatchInput) {
+    el.devTelPatchInput.value = devTelemetry.getPatchTag();
+  }
+  if (el.devTelReadout) {
+    var sum = devTelemetry.getLiveSummary();
+    el.devTelReadout.textContent = 'Active: W' + sum.wave
+      + ' \u00b7 ' + formatDevTelDuration(sum.durationSec)
+      + ' \u00b7 King ' + Math.round(sum.kingSharePct) + '% / Towers ' + Math.round(sum.towerSharePct) + '%'
+      + ' \u00b7 ' + formatGold(sum.goldPerMin) + '/min'
+      + ' | Saved Runs: ' + sum.savedRuns;
+  }
+}
+
+function csvCell(val) {
+  var s = val === null || val === undefined ? '' : String(val);
+  if (s.indexOf('"') !== -1 || s.indexOf(',') !== -1 || s.indexOf('\n') !== -1 || s.indexOf('\r') !== -1) {
+    return '"' + s.replace(/"/g, '""') + '"';
+  }
+  return s;
+}
+
+function downloadBlobFile(filename, content, mimeType) {
+  var blob = new Blob([content], { type: mimeType || 'text/plain;charset=utf-8' });
+  var url = URL.createObjectURL(blob);
+  var a = document.createElement('a');
+  a.href = url;
+  a.download = filename;
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  window.setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+}
+
+function exportDevTelemetryJson() {
+  if (typeof devTelemetry === 'undefined' || !devTelemetry) return;
+  var payload = devTelemetry.getStoreData();
+  downloadBlobFile('ptk-telemetry-runs.json', JSON.stringify(payload, null, 2), 'application/json;charset=utf-8');
+  var totalCount = payload.runs.length + (payload.activeRun ? 1 : 0);
+  setDevStatus('Exported ptk-telemetry-runs.json (' + totalCount + ' run' + (totalCount === 1 ? '' : 's') + ').');
+}
+
+function exportDevTelemetryWavesCsv() {
+  if (typeof devTelemetry === 'undefined' || !devTelemetry) return;
+  var runs = devTelemetry.getAllRunsForExport();
+  var header = [
+    'runId', 'patchTag', 'prestigeLevel', 'endReason',
+    'wave', 'archetype', 'outcome', 'farmingMode', 'durationSec',
+    'goldEarned', 'goldPerMin', 'goldBalanceEnd', 'wallHpPct',
+    'kingRank', 'equippedWeapon', 'activeTowerCount',
+    'waveKingDmg', 'waveTowerDmg', 'kingSharePct'
+  ];
+  var lines = [header.join(',')];
+  var rowCount = 0;
+  for (var i = 0; i < runs.length; i++) {
+    var r = runs[i];
+    var waves = Array.isArray(r.waves) ? r.waves : [];
+    for (var j = 0; j < waves.length; j++) {
+      var w = waves[j];
+      lines.push([
+        r.runId, r.patchTag, r.prestigeLevel, r.endReason,
+        w.wave, w.archetype, w.outcome, w.farmingMode, w.durationSec,
+        w.goldEarned, w.goldPerMin, w.goldBalanceEnd, w.wallHpPct,
+        w.kingRank, w.equippedWeapon, w.activeTowerCount,
+        w.waveKingDmg, w.waveTowerDmg, w.kingSharePct
+      ].map(csvCell).join(','));
+      rowCount++;
+    }
+  }
+  downloadBlobFile('ptk-waves.csv', lines.join('\r\n'), 'text/csv;charset=utf-8');
+  setDevStatus('Exported ptk-waves.csv (' + rowCount + ' wave row' + (rowCount === 1 ? '' : 's') + ').');
+}
+
+function exportDevTelemetryBuildsCsv() {
+  if (typeof devTelemetry === 'undefined' || !devTelemetry) return;
+  var runs = devTelemetry.getAllRunsForExport();
+  var header = [
+    'runId', 'patchTag', 'prestigeLevel', 'endReason', 'bestWave',
+    'entityKind', 'slotOrWeapon', 'type', 'rank', 'augmented', 'talents',
+    'goldInvested', 'totalDmg', 'kills', 'bossDmg', 'dmgPer1kGold',
+    'kingSharePct', 'slowEnemySec', 'armorShredBonusDmg', 'buffUptimeSec',
+    'wallBlockedDmg', 'sold'
+  ];
+  var lines = [header.join(',')];
+  var rowCount = 0;
+  for (var i = 0; i < runs.length; i++) {
+    var r = runs[i];
+    var wKeys = Object.keys(r.kingWeapons || {});
+    for (var k = 0; k < wKeys.length; k++) {
+      var kw = r.kingWeapons[wKeys[k]];
+      if (!kw) continue;
+      lines.push([
+        r.runId, r.patchTag, r.prestigeLevel, r.endReason, r.bestWave,
+        'king', kw.weaponId, 'king-weapon', kw.kingRank, Boolean(kw.augmented),
+        Array.isArray(kw.kingTalents) ? kw.kingTalents.join('|') : '',
+        kw.goldInvested, kw.totalDmg, kw.kills, kw.bossDmg, kw.dmgPer1kGold,
+        r.kingSharePct, 0, 0, 0, 0, false
+      ].map(csvCell).join(','));
+      rowCount++;
+    }
+    var towers = Array.isArray(r.towers) ? r.towers : [];
+    for (var t = 0; t < towers.length; t++) {
+      var tw = towers[t];
+      if (!tw) continue;
+      lines.push([
+        r.runId, r.patchTag, r.prestigeLevel, r.endReason, r.bestWave,
+        'tower', tw.slotId + '#' + tw.instanceId, tw.type + (tw.branch ? '-' + tw.branch : ''),
+        tw.rank, false, Array.isArray(tw.talents) ? tw.talents.join('|') : '',
+        tw.goldInvested, tw.totalDmg, tw.kills, tw.bossDmg, tw.dmgPer1kGold,
+        r.kingSharePct, tw.slowEnemySec, tw.armorShredBonusDmg, tw.buffUptimeSec,
+        0, Boolean(tw.sold)
+      ].map(csvCell).join(','));
+      rowCount++;
+    }
+    if (r.wall) {
+      var wGoldTotal = (r.wall.wallGoldInvested || 0) + (r.wall.wallRepairGold || 0);
+      var wDpg = wGoldTotal > 0 ? Math.round(((r.wall.wallThornsDmg || 0) / wGoldTotal) * 100000) / 100 : 0;
+      lines.push([
+        r.runId, r.patchTag, r.prestigeLevel, r.endReason, r.bestWave,
+        'wall', 'wall', 'wall-L' + (r.wall.wallLevel || 0), r.wall.wallRank || 1, false, '',
+        wGoldTotal, r.wall.wallThornsDmg || 0, 0, 0, wDpg,
+        r.kingSharePct, 0, 0, 0, r.wall.wallBlockedDmg || 0, false
+      ].map(csvCell).join(','));
+      rowCount++;
+    }
+  }
+  downloadBlobFile('ptk-builds.csv', lines.join('\r\n'), 'text/csv;charset=utf-8');
+  setDevStatus('Exported ptk-builds.csv (' + rowCount + ' build row' + (rowCount === 1 ? '' : 's') + ').');
+}
+
+if (el.devTelToggleBtn) {
+  el.devTelToggleBtn.addEventListener('click', function () {
+    if (typeof devTelemetry === 'undefined' || !devTelemetry) return;
+    devTelemetry.setEnabled(!devTelemetry.isEnabled());
+    refreshDevTelemetryUI();
+    setDevStatus('Telemetry recording ' + (devTelemetry.isEnabled() ? 'ON.' : 'OFF.'));
+  });
+}
+if (el.devTelPatchInput) {
+  el.devTelPatchInput.addEventListener('change', function () {
+    if (typeof devTelemetry === 'undefined' || !devTelemetry) return;
+    devTelemetry.setPatchTag(el.devTelPatchInput.value);
+    refreshDevTelemetryUI();
+    setDevStatus('Patch tag set to "' + devTelemetry.getPatchTag() + '".');
+  });
+  el.devTelPatchInput.addEventListener('keydown', function (event) {
+    if (event.key === 'Enter') {
+      event.preventDefault();
+      if (typeof devTelemetry !== 'undefined' && devTelemetry) {
+        devTelemetry.setPatchTag(el.devTelPatchInput.value);
+        refreshDevTelemetryUI();
+        setDevStatus('Patch tag set to "' + devTelemetry.getPatchTag() + '".');
+      }
+      el.devTelPatchInput.blur();
+    }
+  });
+}
+if (el.devTelSaveBtn) {
+  el.devTelSaveBtn.addEventListener('click', function () {
+    if (typeof devTelemetry === 'undefined' || !devTelemetry) return;
+    var res = devTelemetry.saveRunManual();
+    refreshDevTelemetryUI();
+    if (res && res.archived) {
+      setDevStatus('Saved run ' + res.run.runId + ' (' + devTelemetry.getSavedRunsCount() + ' archived).');
+    } else {
+      setDevStatus('Skipped saving empty run (0 waves & 0 dmg).');
+    }
+  });
+}
+if (el.devTelJsonBtn) {
+  el.devTelJsonBtn.addEventListener('click', exportDevTelemetryJson);
+}
+if (el.devTelWavesCsvBtn) {
+  el.devTelWavesCsvBtn.addEventListener('click', exportDevTelemetryWavesCsv);
+}
+if (el.devTelBuildsCsvBtn) {
+  el.devTelBuildsCsvBtn.addEventListener('click', exportDevTelemetryBuildsCsv);
+}
+if (el.devTelClearBtn) {
+  el.devTelClearBtn.addEventListener('click', function () {
+    if (typeof devTelemetry === 'undefined' || !devTelemetry) return;
+    if (!devTelClearArmed) {
+      devTelClearArmed = true;
+      el.devTelClearBtn.textContent = 'Confirm Clear?';
+      el.devTelClearBtn.classList.add('is-confirm');
+      devTelClearTimer = window.setTimeout(resetDevTelClearConfirm, 4000);
+      return;
+    }
+    devTelemetry.clearHistory();
+    resetDevTelClearConfirm();
+    refreshDevTelemetryUI();
+    setDevStatus('Cleared archived telemetry history.');
+  });
+}
+
+// TODO (DEV ONLY): Fast-Forward Headless A/B Benchmark Runner (zero save contamination)
+var devBenchmark = (function () {
+  var BENCH_SEED = 1337;
+  var SIM_DT = 0.05;
+  var MAX_SCENARIO_SIM_SEC = 180;
+  var CHUNK_BUDGET_MS = 16;
+
+  var running = false;
+  var cancelRequested = false;
+  var chunkTimer = null;
+  var lastReport = null;
+
+  function round1(n) { return Math.round((Number(n) || 0) * 10) / 10; }
+  function round2(n) { return Math.round((Number(n) || 0) * 100) / 100; }
+
+  function createMulberry32(seed) {
+    var a = seed >>> 0;
+    return function () {
+      a |= 0;
+      a = (a + 0x6D2B79F5) | 0;
+      var t = Math.imul(a ^ (a >>> 15), 1 | a);
+      t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+  }
+
+  function computeMedian(nums) {
+    if (!nums || !nums.length) return 0;
+    var sorted = nums.slice().sort(function (a, b) { return a - b; });
+    var mid = Math.floor(sorted.length / 2);
+    return sorted.length % 2 === 1 ? sorted[mid] : (sorted[mid - 1] + sorted[mid]) / 2;
+  }
+
+  function stdRankForWave(wave) {
+    return Math.max(1, Math.round(wave * 1.2));
+  }
+
+  function stdWallRankForWave(wave) {
+    return Math.max(1, Math.round(wave * 0.9));
+  }
+
+  function makeBenchTower(type, rank, talentsMap, branchChoice) {
+    var r = Math.max(1, Math.floor(rank || 1));
+    var lvl = getRankVisualLevel(r);
+    var spec = CONFIG.towerTypes[type];
+    var branch = null;
+    if (lvl >= 3 && spec && spec.branches) {
+      branch = (branchChoice === 'b' && spec.branches.b) ? 'b' : 'a';
+    }
+    return {
+      type: type,
+      level: lvl,
+      rank: r,
+      branch: branch,
+      targetMode: 'first',
+      autoBuy: false,
+      investedGold: 0,
+      talents: talentsMap ? Object.assign({}, talentsMap) : {},
+      cooldown: 0.05,
+      burstLeft: 0,
+      burstTimer: 0,
+      panicCd: 0,
+      recoil: 0,
+      hasteTimer: 0,
+      hasteBonus: 0,
+      hasteCrit: 0,
+      hasteCritMult: 0,
+      hasteJittery: false,
+      hasteHappyHour: false,
+      silenceTimer: 0,
+      shotCount: 0,
+      sealHitCount: 0,
+      iglooCd: 0,
+      boilingOilCd: 4.0,
+      belchCd: 0,
+      facing: 1
+    };
+  }
+
+  function getSelectedWave() {
+    if (!el.devBenchWave) return 25;
+    if (el.devBenchWave.value === 'custom') {
+      var raw = el.devBenchWaveCustom ? parseInt(el.devBenchWaveCustom.value, 10) : 25;
+      return Math.max(1, Math.min(500, Number.isFinite(raw) ? raw : 25));
+    }
+    return Math.max(1, parseInt(el.devBenchWave.value, 10) || 25);
+  }
+
+  function getSelectedConfig() {
+    var suite = el.devBenchSuite ? el.devBenchSuite.value : 'weapons';
+    var target = el.devBenchTarget ? el.devBenchTarget.value : '';
+    var wave = getSelectedWave();
+    var prestigeLevel = el.devBenchPrestige ? (parseInt(el.devBenchPrestige.value, 10) || 0) : 0;
+    var synergy = Boolean(el.devBenchSynergy && el.devBenchSynergy.checked);
+    return {
+      suite: suite,
+      target: target,
+      wave: wave,
+      prestigeLevel: prestigeLevel,
+      synergy: synergy,
+      seed: BENCH_SEED
+    };
+  }
+
+  function populateTargets() {
+    if (!el.devBenchSuite || !el.devBenchTarget) return;
+    var suite = el.devBenchSuite.value;
+    while (el.devBenchTarget.firstChild) {
+      el.devBenchTarget.removeChild(el.devBenchTarget.firstChild);
+    }
+    function addOpt(val, label) {
+      var opt = document.createElement('option');
+      opt.value = val;
+      opt.textContent = label;
+      el.devBenchTarget.appendChild(opt);
+    }
+    if (suite === 'weapons') {
+      addOpt('base', 'Base Only (11)');
+      addOpt('both', 'Base vs. Aug (22)');
+      addOpt('aug', 'Augmented Only (11)');
+      if (el.devBenchSynergyLabel) el.devBenchSynergyLabel.textContent = '+Support Board';
+    } else if (suite === 'talents') {
+      addOpt('all-towers', 'All 6 Towers');
+      for (var ti = 0; ti < TOWER_TYPE_ORDER.length; ti++) {
+        var tid = TOWER_TYPE_ORDER[ti];
+        var tSpec = CONFIG.towerTypes[tid];
+        if (tSpec) addOpt('tower:' + tid, tSpec.name);
+      }
+      addOpt('all-weapons', 'All 11 Weapons');
+      for (var wi = 0; wi < CONFIG.kingArsenal.length; wi++) {
+        var wSpec = CONFIG.kingArsenal[wi];
+        addOpt('weapon:' + wSpec.id, wSpec.name);
+      }
+      if (el.devBenchSynergyLabel) el.devBenchSynergyLabel.textContent = 'Synergy Partner';
+    } else {
+      addOpt('1000', '1,000g Budget');
+      addOpt('25000', '25,000g Budget');
+      addOpt('500000', '500,000g Budget');
+      if (el.devBenchSynergyLabel) el.devBenchSynergyLabel.textContent = 'Team Value (+DPS)';
+    }
+  }
+
+  function buildScenarios(cfg) {
+    var scenarios = [];
+    var stdRank = stdRankForWave(cfg.wave);
+    var partnerRank = Math.max(1, Math.round(stdRank * 0.5));
+    var gauntletWaves = ['horde', 'siege', 'boss'];
+
+    if (cfg.suite === 'weapons') {
+      var modes = cfg.target === 'both' ? [false, true] : (cfg.target === 'aug' ? [true] : [false]);
+      for (var mi = 0; mi < modes.length; mi++) {
+        var isAug = modes[mi];
+        for (var wi = 0; wi < CONFIG.kingArsenal.length; wi++) {
+          var wSpec = CONFIG.kingArsenal[wi];
+          scenarios.push({
+            suite: 'weapons',
+            group: isAug ? 'Aug' : 'Base',
+            label: wSpec.name + (isAug ? ' (Aug)' : ''),
+            weaponId: wSpec.id,
+            name: wSpec.name + (isAug ? ' [Aug]' : ''),
+            augmented: isAug,
+            kingRank: stdRank,
+            kingDisabled: false,
+            waves: gauntletWaves.slice(),
+            setup: (function (wid, aug, kRank, useSupport, pRank) {
+              return function () {
+                state.kingWeapons = {};
+                state.kingWeapons[wid] = aug ? 2 : 1;
+                state.equippedKingWeapon = wid;
+                state.kingRank = kRank;
+                state.kingTalents = {};
+                if (useSupport) {
+                  state.towerSlots[0] = makeBenchTower('frost', pRank, null, 'b');
+                  state.towerSlots[1] = makeBenchTower('tar', pRank, null, 'a');
+                }
+              };
+            })(wSpec.id, isAug, stdRank, cfg.synergy, partnerRank)
+          });
+        }
+      }
+      return scenarios;
+    }
+
+    if (cfg.suite === 'talents') {
+      var target = cfg.target || 'all-towers';
+      var towerTrees = [];
+      var weaponTrees = [];
+      if (target === 'all-towers') {
+        towerTrees = TOWER_TYPE_ORDER.slice();
+      } else if (target.indexOf('tower:') === 0) {
+        towerTrees = [target.slice(6)];
+      } else if (target === 'all-weapons') {
+        weaponTrees = CONFIG.kingArsenal.map(function (w) { return w.id; });
+      } else if (target.indexOf('weapon:') === 0) {
+        weaponTrees = [target.slice(7)];
+      }
+
+      for (var tti = 0; tti < towerTrees.length; tti++) {
+        var tType = towerTrees[tti];
+        var tInfo = CONFIG.towerTypes[tType];
+        if (!tInfo) continue;
+        var tNodes = CONFIG.talents.filter(function (t) { return t.tree === tType; }).sort(function (a, b) {
+          return (a.tier - b.tier) || a.id.localeCompare(b.id);
+        });
+        var tPartnerTypes = ['frost', 'alchemist', 'tar', 'archer'].filter(function (p) { return p !== tType; }).slice(0, 3);
+        var makeTowerSetup = function (typeId, nodeId, useSyn) {
+          return function () {
+            var tMap = {};
+            if (nodeId) tMap[nodeId] = 1;
+            state.towerSlots[0] = makeBenchTower(typeId, stdRank, tMap, 'a');
+            state.kingRank = useSyn ? Math.max(1, Math.round(stdRank * 0.45)) : 1;
+            if (useSyn) {
+              for (var pi = 0; pi < tPartnerTypes.length; pi++) {
+                state.towerSlots[pi + 1] = makeBenchTower(tPartnerTypes[pi], Math.max(1, Math.round(stdRank * 0.45)), null, 'a');
+              }
+            }
+          };
+        };
+        scenarios.push({
+          suite: 'talents',
+          treeId: tType,
+          treeShort: tInfo.shortName || tType,
+          tier: 0,
+          group: (tInfo.shortName || tType) + ' Base',
+          talentId: 'baseline',
+          talentName: 'Baseline (0)',
+          name: 'Baseline (0)',
+          cost: 0,
+          label: (tInfo.shortName || tType) + ' · Baseline',
+          kingDisabled: !cfg.synergy,
+          waves: gauntletWaves.slice(),
+          setup: makeTowerSetup(tType, null, cfg.synergy)
+        });
+        for (var ni = 0; ni < tNodes.length; ni++) {
+          var tn = tNodes[ni];
+          scenarios.push({
+            suite: 'talents',
+            treeId: tType,
+            treeShort: tInfo.shortName || tType,
+            tier: tn.tier || 1,
+            group: (tInfo.shortName || tType) + ' T' + (tn.tier || 1),
+            talentId: tn.id,
+            talentName: tn.name,
+            name: tn.name,
+            cost: tn.cost || 0,
+            label: (tInfo.shortName || tType) + ' · ' + tn.name,
+            kingDisabled: !cfg.synergy,
+            waves: gauntletWaves.slice(),
+            setup: makeTowerSetup(tType, tn.id, cfg.synergy)
+          });
+        }
+      }
+
+      for (var wti = 0; wti < weaponTrees.length; wti++) {
+        var wid = weaponTrees[wti];
+        var wInfo = KING_WEAPON_BY_ID[wid];
+        if (!wInfo) continue;
+        var wNodes = (CONFIG.kingWeaponTalents[wid] || []).slice().sort(function (a, b) {
+          return (a.tier - b.tier) || a.id.localeCompare(b.id);
+        });
+        var makeWeaponSetup = function (wId, nodeId, useSyn) {
+          return function () {
+            state.kingWeapons = {};
+            state.kingWeapons[wId] = 1;
+            state.equippedKingWeapon = wId;
+            state.kingRank = stdRank;
+            state.kingTalents = {};
+            if (nodeId) state.kingTalents[nodeId] = 1;
+            if (useSyn) {
+              var wPartners = ['frost', 'alchemist', 'tar', 'mortar'];
+              for (var pi = 0; pi < wPartners.length; pi++) {
+                state.towerSlots[pi] = makeBenchTower(wPartners[pi], Math.max(1, Math.round(stdRank * 0.45)), null, 'a');
+              }
+            }
+          };
+        };
+        var shortW = wInfo.name.split(' ')[0];
+        scenarios.push({
+          suite: 'talents',
+          treeId: wid,
+          treeShort: shortW,
+          tier: 0,
+          group: shortW + ' Base',
+          talentId: 'baseline',
+          talentName: 'Baseline (0)',
+          name: 'Baseline (0)',
+          cost: 0,
+          label: wInfo.name + ' · Baseline',
+          kingDisabled: false,
+          waves: gauntletWaves.slice(),
+          setup: makeWeaponSetup(wid, null, cfg.synergy)
+        });
+        for (var wni = 0; wni < wNodes.length; wni++) {
+          var wn = wNodes[wni];
+          scenarios.push({
+            suite: 'talents',
+            treeId: wid,
+            treeShort: shortW,
+            tier: wn.tier || 1,
+            group: shortW + ' T' + (wn.tier || 1),
+            talentId: wn.id,
+            talentName: wn.name,
+            name: wn.name,
+            cost: wn.cost || 0,
+            label: wInfo.name + ' · ' + wn.name,
+            kingDisabled: false,
+            waves: gauntletWaves.slice(),
+            setup: makeWeaponSetup(wid, wn.id, cfg.synergy)
+          });
+        }
+      }
+      return scenarios;
+    }
+
+    // Suite C — Tower Role Matrix (All 6 Towers at Equal Gold across Swarm, Armored, Boss)
+    var budget = Math.max(100, parseInt(cfg.target, 10) || 25000);
+    var archetypes = [
+      { id: 'horde', label: 'Swarm' },
+      { id: 'march', label: 'Armored' },
+      { id: 'boss', label: 'Boss' }
+    ];
+    for (var ai = 0; ai < archetypes.length; ai++) {
+      var arch = archetypes[ai];
+      for (var ti2 = 0; ti2 < TOWER_TYPE_ORDER.length; ti2++) {
+        var tId = TOWER_TYPE_ORDER[ti2];
+        var tSp = CONFIG.towerTypes[tId];
+        if (!tSp) continue;
+        scenarios.push({
+          suite: 'towers',
+          group: arch.label,
+          archetype: arch.id,
+          towerType: tId,
+          budget: budget,
+          name: tSp.shortName || tSp.name,
+          label: arch.label + ' · ' + (tSp.shortName || tSp.name),
+          kingDisabled: !cfg.synergy,
+          waves: [arch.id],
+          setup: (function (typeKey, goldBudget, teamVal, sRank) {
+            return function () {
+              var buildCost = getTowerBuildCost(typeKey);
+              var rem = Math.max(0, goldBudget - buildCost);
+              var extraRanks = goldBudget >= buildCost
+                ? getMaxAffordableRanks(rem, getTowerRankFirstCost(typeKey, 1), CONFIG.ranking.costGrowth)
+                : 0;
+              var boughtRank = 1 + extraRanks;
+              state.towerSlots[0] = makeBenchTower(typeKey, boughtRank, null, 'a');
+              if (teamVal) {
+                var dpsRank = Math.max(1, Math.round(sRank * 0.7));
+                state.towerSlots[1] = makeBenchTower('archer', dpsRank, null, 'a');
+                state.kingRank = dpsRank;
+                state.kingWeapons = { 'butter-knife': 1 };
+                state.equippedKingWeapon = 'butter-knife';
+              }
+              return { boughtRank: boughtRank };
+            };
+          })(tId, budget, cfg.synergy, stdRank)
+        });
+      }
+    }
+    return scenarios;
+  }
+
+  function postProcessResults(cfg, rows) {
+    if (cfg.suite === 'weapons') {
+      var byGroup = {};
+      for (var i = 0; i < rows.length; i++) {
+        var g = rows[i].group;
+        if (!byGroup[g]) byGroup[g] = [];
+        byGroup[g].push(rows[i].dps);
+      }
+      for (var j = 0; j < rows.length; j++) {
+        var r = rows[j];
+        var med = computeMedian(byGroup[r.group]);
+        r.vsMedianPct = med > 0 ? round1((r.dps / med) * 100) : 100;
+        r.relDisplay = r.vsMedianPct + '%';
+        r.tag = r.vsMedianPct < 75 ? 'LOW' : (r.vsMedianPct > 135 ? 'HIGH' : 'OK');
+      }
+      return rows;
+    }
+
+    if (cfg.suite === 'talents') {
+      var baseByTree = {};
+      var dpsByTreeTier = {};
+      for (var i2 = 0; i2 < rows.length; i2++) {
+        var r2 = rows[i2];
+        if (r2.tier === 0) {
+          baseByTree[r2.treeId] = r2;
+        } else {
+          var key = r2.treeId + ':' + r2.tier;
+          if (!dpsByTreeTier[key]) dpsByTreeTier[key] = [];
+          dpsByTreeTier[key].push(r2.dps);
+        }
+      }
+      for (var j2 = 0; j2 < rows.length; j2++) {
+        var row = rows[j2];
+        var base = baseByTree[row.treeId];
+        if (row.tier === 0 || !base) {
+          row.dmgLiftPct = 0;
+          row.clearTimeDeltaSec = 0;
+          row.vsTierMedianPct = 100;
+          row.relDisplay = 'BASE';
+          row.tag = 'OK';
+        } else {
+          row.dmgLiftPct = base.dps > 0 ? round1(((row.dps - base.dps) / base.dps) * 100) : 0;
+          row.clearTimeDeltaSec = round2(row.simDurationSec - base.simDurationSec);
+          var tMed = computeMedian(dpsByTreeTier[row.treeId + ':' + row.tier]);
+          row.vsTierMedianPct = tMed > 0 ? round1((row.dps / tMed) * 100) : 100;
+          row.relDisplay = (row.dmgLiftPct >= 0 ? '+' : '') + row.dmgLiftPct + '%';
+          row.tag = row.vsTierMedianPct < 75 ? 'LOW' : (row.vsTierMedianPct > 135 ? 'HIGH' : 'OK');
+        }
+      }
+      return rows;
+    }
+
+    // Suite C — Tower Role Matrix
+    var byArch = {};
+    var timeByArch = {};
+    for (var i3 = 0; i3 < rows.length; i3++) {
+      var r3 = rows[i3];
+      if (!byArch[r3.group]) { byArch[r3.group] = []; timeByArch[r3.group] = []; }
+      byArch[r3.group].push(r3.dps);
+      timeByArch[r3.group].push(r3.simDurationSec);
+    }
+    for (var j3 = 0; j3 < rows.length; j3++) {
+      var row3 = rows[j3];
+      var medDps = computeMedian(byArch[row3.group]);
+      var medTime = computeMedian(timeByArch[row3.group]);
+      row3.vsMedianPct = medDps > 0 ? round1((row3.dps / medDps) * 100) : 100;
+      row3.relDisplay = row3.vsMedianPct + '%';
+      var isSupport = row3.towerType === 'tar' || row3.towerType === 'frost' || row3.towerType === 'alchemist';
+      if (isSupport && cfg.synergy && medTime > 0) {
+        var speedRatio = (medTime / Math.max(0.1, row3.simDurationSec)) * 100;
+        row3.tag = speedRatio < 75 ? 'LOW' : (speedRatio > 135 ? 'HIGH' : 'OK');
+      } else {
+        row3.tag = row3.vsMedianPct < 75 ? 'LOW' : (row3.vsMedianPct > 135 ? 'HIGH' : 'OK');
+      }
+    }
+    return rows;
+  }
+
+  function renderResultsTable(report) {
+    if (!el.devBenchTableBody || !el.devBenchResultsWrap) return;
+    while (el.devBenchTableBody.firstChild) {
+      el.devBenchTableBody.removeChild(el.devBenchTableBody.firstChild);
+    }
+    var rows = report && report.results ? report.results : [];
+    el.devBenchResultsWrap.hidden = rows.length === 0;
+    for (var i = 0; i < rows.length; i++) {
+      var r = rows[i];
+      var tr = document.createElement('tr');
+      var cells = [
+        r.group || '-',
+        r.name || '-',
+        r.outcome === 'clear' ? 'CLR' : (r.outcome === 'breach' ? 'BRC' : 'TMO'),
+        formatNum(Math.round(r.dps || 0)),
+        r.relDisplay || '-',
+        Math.round(r.wallHpPct || 0) + '%'
+      ];
+      for (var c = 0; c < cells.length; c++) {
+        var td = document.createElement('td');
+        td.textContent = cells[c];
+        tr.appendChild(td);
+      }
+      var tagTd = document.createElement('td');
+      var tagSpan = document.createElement('span');
+      var tagVal = r.tag || 'OK';
+      tagSpan.className = 'ptk-dev-bench-tag ' + (tagVal === 'LOW' ? 'is-low' : (tagVal === 'HIGH' ? 'is-high' : 'is-ok'));
+      tagSpan.textContent = tagVal;
+      tagTd.appendChild(tagSpan);
+      tr.appendChild(tagTd);
+      el.devBenchTableBody.appendChild(tr);
+    }
+  }
+
+  function setButtonsState(isRunning, hasReport) {
+    if (el.devBenchRunBtn) el.devBenchRunBtn.disabled = isRunning;
+    if (el.devBenchCancelBtn) el.devBenchCancelBtn.disabled = !isRunning;
+    if (el.devBenchSuite) el.devBenchSuite.disabled = isRunning;
+    if (el.devBenchTarget) el.devBenchTarget.disabled = isRunning;
+    if (el.devBenchWave) el.devBenchWave.disabled = isRunning;
+    if (el.devBenchWaveCustom) el.devBenchWaveCustom.disabled = isRunning;
+    if (el.devBenchPrestige) el.devBenchPrestige.disabled = isRunning;
+    if (el.devBenchSynergy) el.devBenchSynergy.disabled = isRunning;
+    var canExport = !isRunning && Boolean(hasReport && hasReport.results && hasReport.results.length > 0);
+    if (el.devBenchCsvBtn) el.devBenchCsvBtn.disabled = !canExport;
+    if (el.devBenchJsonBtn) el.devBenchJsonBtn.disabled = !canExport;
+    if (el.devBenchMdBtn) el.devBenchMdBtn.disabled = !canExport;
+  }
+
+  function setProgress(msg) {
+    if (el.devBenchProgress) el.devBenchProgress.textContent = msg;
+  }
+
+  function runSuite() {
+    if (running) return;
+    var cfg = getSelectedConfig();
+    var scenarios = buildScenarios(cfg);
+    if (!scenarios.length) {
+      setProgress('No scenarios selected.');
+      return;
+    }
+
+    running = true;
+    cancelRequested = false;
+    setButtonsState(true, false);
+    if (el.devBenchResultsWrap) el.devBenchResultsWrap.hidden = true;
+
+    // 1. Stop live loop and capture complete snapshot
+    stopLoop();
+    var origRandom = Math.random;
+    var snap = {
+      stateJson: JSON.stringify(state),
+      combatJson: JSON.stringify(combat),
+      anim: Object.assign({}, anim),
+      bossIntro: Object.assign({}, bossIntro),
+      particles: particles.slice(),
+      floatTexts: floatTexts.slice(),
+      enemyProjectiles: enemyProjectiles.slice(),
+      songbirds: songbirds.slice(),
+      cameos: cameos.slice(),
+      skyEvents: skyEvents.slice(),
+      defeatModalOpen: defeatModalOpen,
+      lastLowHpWarned: lastLowHpWarned,
+      wallHitLineCooldown: wallHitLineCooldown,
+      autoBuyTimer: autoBuyTimer,
+      autoBuyCursor: autoBuyCursor
+    };
+
+    var restored = false;
+    function restoreAll() {
+      if (restored) return;
+      restored = true;
+      if (chunkTimer !== null) {
+        window.clearTimeout(chunkTimer);
+        chunkTimer = null;
+      }
+      Math.random = origRandom;
+      devBenchmarkActive = false;
+      devBenchmarkKingDisabled = false;
+      state = JSON.parse(snap.stateJson);
+      combat = JSON.parse(snap.combatJson);
+      Object.assign(anim, snap.anim);
+      Object.assign(bossIntro, snap.bossIntro);
+      particles = snap.particles;
+      floatTexts = snap.floatTexts;
+      enemyProjectiles = snap.enemyProjectiles;
+      songbirds = snap.songbirds;
+      cameos = snap.cameos;
+      skyEvents = snap.skyEvents;
+      defeatModalOpen = snap.defeatModalOpen;
+      lastLowHpWarned = snap.lastLowHpWarned;
+      wallHitLineCooldown = snap.wallHitLineCooldown;
+      autoBuyTimer = snap.autoBuyTimer;
+      autoBuyCursor = snap.autoBuyCursor;
+      resetPrestigeFx();
+      running = false;
+      syncUI();
+      render(true);
+      syncLoop();
+    }
+
+    devBenchmarkActive = true;
+    var startWallMs = performance.now();
+    var results = [];
+    var sIdx = 0;
+    var waveIdx = 0;
+    var scenarioSimSec = 0;
+    var scenarioWavesCleared = 0;
+    var scenarioRng = null;
+    var scenarioExtra = null;
+    var scenarioInitialized = false;
+
+    function launchWave(archId) {
+      state.wave = cfg.wave;
+      state.waveArchetype = archId;
+      state.spawnQueue = buildWaveQueue(cfg.wave, archId);
+      state.waveEnemyGold = computeWaveEnemyGold(state.spawnQueue, cfg.wave);
+      state.spawnTimer = state.spawnQueue.length > 0 ? state.spawnQueue[0].delay : 0.1;
+      state.waveInProgress = true;
+      devBenchCollector.lastWaveOutcome = null;
+    }
+
+    function initScenario(sc) {
+      scenarioRng = createMulberry32(cfg.seed);
+      Math.random = scenarioRng;
+      state = createDefaultState({ prestigeLevel: cfg.prestigeLevel });
+      state.userPaused = false;
+      state.autoNextWave = false;
+      state.autoBuyEnabled = false;
+      state.farmingMode = false;
+      state.gameOver = false;
+      state.speed = 1;
+      state.wave = cfg.wave;
+      state.bestWave = Math.max(cfg.wave, 1);
+      var wallR = stdWallRankForWave(cfg.wave);
+      state.wallRank = wallR;
+      state.wallLevel = getWallVisualLevel(wallR);
+      state.wallHp = getWallSpec().maxHp;
+
+      combat = createCombatCounters();
+      resetPrestigeFx();
+      particles = [];
+      floatTexts = [];
+      enemyProjectiles = [];
+      songbirds = [];
+      lastLowHpWarned = false;
+      wallHitLineCooldown = 0;
+      defeatModalOpen = false;
+      bossIntro.active = false;
+      devBenchCollector.reset();
+      devBenchmarkKingDisabled = Boolean(sc.kingDisabled);
+
+      scenarioExtra = sc.setup ? sc.setup() : null;
+      // Refresh wall HP in case tower talent (Spiteful Brambles) raised Wall Max HP
+      state.wallHp = getWallSpec().maxHp;
+
+      waveIdx = 0;
+      scenarioSimSec = 0;
+      scenarioWavesCleared = 0;
+      launchWave(sc.waves[0]);
+      scenarioInitialized = true;
+    }
+
+    function recordScenario(sc, outcome) {
+      var maxWallHp = Math.max(1, getWallSpec().maxHp);
+      var wallHpPct = round1((Math.max(0, state.wallHp || 0) / maxWallHp) * 100);
+      var dur = Math.max(SIM_DT, round2(scenarioSimSec));
+      var totalDmg = Math.round(devBenchCollector.totalDmg);
+      var dps = round2(totalDmg / dur);
+      var util = {
+        slowEnemySec: round2(devBenchCollector.slowEnemySec),
+        armorShredBonusDmg: Math.round(devBenchCollector.armorShredBonusDmg),
+        buffUptimeSec: round2(devBenchCollector.buffUptimeSec),
+        wallBlockedDmg: Math.round(devBenchCollector.wallBlockedDmg)
+      };
+      var row = {
+        suite: sc.suite,
+        group: sc.group,
+        name: sc.name,
+        outcome: outcome,
+        wavesCleared: scenarioWavesCleared,
+        simDurationSec: dur,
+        totalDmg: totalDmg,
+        dps: dps,
+        bossDmg: Math.round(devBenchCollector.bossDmg),
+        kills: devBenchCollector.kills,
+        wallHpPct: wallHpPct,
+        goldEarned: Math.round(devBenchCollector.goldEarned),
+        utilityMetrics: util
+      };
+      if (sc.suite === 'weapons') {
+        row.weaponId = sc.weaponId;
+        row.augmented = Boolean(sc.augmented);
+        row.kingRank = sc.kingRank;
+      } else if (sc.suite === 'talents') {
+        row.treeId = sc.treeId;
+        row.tier = sc.tier;
+        row.talentId = sc.talentId;
+        row.talentName = sc.talentName;
+        row.cost = sc.cost;
+      } else {
+        row.archetype = sc.archetype;
+        row.towerType = sc.towerType;
+        row.budget = sc.budget;
+        row.rank = (scenarioExtra && scenarioExtra.boughtRank) || 1;
+        row.name = sc.name + ' R' + row.rank;
+      }
+      results.push(row);
+    }
+
+    function stepChunk() {
+      chunkTimer = null;
+      if (cancelRequested) {
+        restoreAll();
+        setButtonsState(false, lastReport);
+        setProgress('Canceled (live state restored).');
+        setDevStatus('Benchmark canceled; live save restored cleanly.');
+        return;
+      }
+
+      var chunkStart = performance.now();
+      try {
+        while (sIdx < scenarios.length) {
+          var sc = scenarios[sIdx];
+          if (!scenarioInitialized) {
+            initScenario(sc);
+          } else {
+            Math.random = scenarioRng;
+          }
+
+          var outcome = null;
+          while (true) {
+            stepSim(SIM_DT);
+            scenarioSimSec += SIM_DT;
+
+            if (devBenchCollector.lastWaveOutcome === 'breach' || state.wallHp <= 0) {
+              outcome = 'breach';
+              break;
+            }
+            if (devBenchCollector.lastWaveOutcome === 'clear' || !state.waveInProgress) {
+              scenarioWavesCleared += 1;
+              waveIdx += 1;
+              if (waveIdx >= sc.waves.length) {
+                outcome = 'clear';
+                break;
+              }
+              launchWave(sc.waves[waveIdx]);
+            }
+            if (scenarioSimSec >= MAX_SCENARIO_SIM_SEC) {
+              outcome = 'timeout';
+              break;
+            }
+            if (performance.now() - chunkStart >= CHUNK_BUDGET_MS) {
+              break;
+            }
+          }
+
+          if (outcome !== null) {
+            recordScenario(sc, outcome);
+            sIdx += 1;
+            scenarioInitialized = false;
+          }
+
+          if (performance.now() - chunkStart >= CHUNK_BUDGET_MS) {
+            break;
+          }
+        }
+      } catch (err) {
+        console.error('[devBenchmark] Error during benchmark:', err);
+        restoreAll();
+        setButtonsState(false, lastReport);
+        setProgress('Error: ' + (err && err.message ? err.message : 'unknown') + ' (restored).');
+        setDevStatus('Benchmark aborted on error; live state restored.');
+        return;
+      } finally {
+        // Always restore native Math.random between chunks
+        Math.random = origRandom;
+      }
+
+      var elapsedSec = round1((performance.now() - startWallMs) / 1000);
+      if (sIdx < scenarios.length) {
+        setProgress('Running ' + (sIdx + 1) + '/' + scenarios.length + ': ' + scenarios[sIdx].label + ' (' + elapsedSec.toFixed(1) + 's)');
+        chunkTimer = window.setTimeout(stepChunk, 0);
+      } else {
+        postProcessResults(cfg, results);
+        lastReport = {
+          schemaVersion: 1,
+          generatedAt: new Date().toISOString(),
+          elapsedWallSec: elapsedSec,
+          config: cfg,
+          results: results
+        };
+        restoreAll();
+        renderResultsTable(lastReport);
+        setButtonsState(false, lastReport);
+        setProgress('Done: ' + results.length + ' scenarios in ' + elapsedSec.toFixed(1) + 's');
+        setDevStatus('Benchmark complete (' + results.length + ' scenarios in ' + elapsedSec.toFixed(1) + 's).');
+      }
+    }
+
+    setProgress('Running 1/' + scenarios.length + ': ' + scenarios[0].label + ' (0.0s)');
+    chunkTimer = window.setTimeout(stepChunk, 0);
+  }
+
+  function cancel() {
+    if (!running) return;
+    cancelRequested = true;
+  }
+
+  function exportCsv() {
+    if (!lastReport || !lastReport.results || !lastReport.results.length) return;
+    var cfg = lastReport.config;
+    var header = [
+      'suite', 'group', 'name', 'id', 'tier', 'augmented', 'rankOrBudget', 'cost',
+      'outcome', 'wavesCleared', 'simDurationSec', 'totalDmg', 'dps', 'bossDmg', 'kills',
+      'wallHpPct', 'goldEarned', 'dmgLiftPct', 'clearTimeDeltaSec', 'vsMedianPct', 'tag',
+      'slowEnemySec', 'armorShredBonusDmg', 'buffUptimeSec', 'wallBlockedDmg'
+    ];
+    var lines = [header.join(',')];
+    for (var i = 0; i < lastReport.results.length; i++) {
+      var r = lastReport.results[i];
+      var u = r.utilityMetrics || {};
+      var idCol = r.weaponId || r.talentId || r.towerType || '';
+      var rbCol = r.kingRank || (r.budget ? (r.budget + 'g/R' + (r.rank || 1)) : '');
+      var relCol = typeof r.vsTierMedianPct === 'number' ? r.vsTierMedianPct : (typeof r.vsMedianPct === 'number' ? r.vsMedianPct : '');
+      lines.push([
+        r.suite, r.group, r.name, idCol, r.tier != null ? r.tier : '', Boolean(r.augmented), rbCol, r.cost != null ? r.cost : '',
+        r.outcome, r.wavesCleared, r.simDurationSec, r.totalDmg, r.dps, r.bossDmg, r.kills,
+        r.wallHpPct, r.goldEarned, r.dmgLiftPct != null ? r.dmgLiftPct : '', r.clearTimeDeltaSec != null ? r.clearTimeDeltaSec : '', relCol, r.tag || 'OK',
+        u.slowEnemySec || 0, u.armorShredBonusDmg || 0, u.buffUptimeSec || 0, u.wallBlockedDmg || 0
+      ].map(csvCell).join(','));
+    }
+    var fname = 'ptk-bench-' + cfg.suite + '-w' + cfg.wave + '.csv';
+    downloadBlobFile(fname, lines.join('\r\n'), 'text/csv;charset=utf-8');
+    setDevStatus('Exported ' + fname + ' (' + lastReport.results.length + ' rows).');
+  }
+
+  function exportJson() {
+    if (!lastReport || !lastReport.results || !lastReport.results.length) return;
+    var cfg = lastReport.config;
+    var fname = 'ptk-bench-' + cfg.suite + '-w' + cfg.wave + '.json';
+    downloadBlobFile(fname, JSON.stringify(lastReport, null, 2), 'application/json;charset=utf-8');
+    setDevStatus('Exported ' + fname + '.');
+  }
+
+  function copyMarkdown() {
+    if (!lastReport || !lastReport.results || !lastReport.results.length) return;
+    var cfg = lastReport.config;
+    var sorted = lastReport.results.slice().sort(function (a, b) {
+      var gCmp = String(a.group || '').localeCompare(String(b.group || ''));
+      if (gCmp !== 0) return gCmp;
+      return (b.dps || 0) - (a.dps || 0);
+    });
+    var lines = [
+      '### PTK A/B Benchmark — `' + cfg.suite + '` (W' + cfg.wave + ', P' + cfg.prestigeLevel + ', Synergy: ' + (cfg.synergy ? 'ON' : 'OFF') + ', Seed: ' + cfg.seed + ')',
+      '',
+      '| Group | Name | Outcome | DPS | Rel% | Wall HP% | Tag |',
+      '| :--- | :--- | :--- | ---: | ---: | ---: | :--- |'
+    ];
+    for (var i = 0; i < sorted.length; i++) {
+      var r = sorted[i];
+      var tagStr = r.tag === 'LOW' ? '**LOW**' : (r.tag === 'HIGH' ? '**HIGH**' : 'OK');
+      lines.push('| ' + r.group + ' | ' + r.name + ' | ' + r.outcome + ' | ' + formatNum(Math.round(r.dps || 0)) + ' | ' + (r.relDisplay || '-') + ' | ' + Math.round(r.wallHpPct || 0) + '% | ' + tagStr + ' |');
+    }
+    var md = lines.join('\n');
+    if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+      navigator.clipboard.writeText(md).then(function () {
+        setDevStatus('Copied Markdown table (' + sorted.length + ' rows) to clipboard.');
+      }).catch(function () {
+        fallbackCopyText(md, sorted.length);
+      });
+    } else {
+      fallbackCopyText(md, sorted.length);
+    }
+  }
+
+  function fallbackCopyText(text, rowCount) {
+    try {
+      var ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand('copy');
+      document.body.removeChild(ta);
+      setDevStatus('Copied Markdown table (' + rowCount + ' rows) to clipboard.');
+    } catch (e) {
+      setDevStatus('Clipboard copy failed; use Export CSV or JSON.');
+    }
+  }
+
+  function init() {
+    populateTargets();
+    if (el.devBenchSuite) {
+      el.devBenchSuite.addEventListener('change', populateTargets);
+    }
+    if (el.devBenchWave) {
+      el.devBenchWave.addEventListener('change', function () {
+        if (el.devBenchWaveCustom) {
+          el.devBenchWaveCustom.hidden = el.devBenchWave.value !== 'custom';
+        }
+      });
+    }
+    if (el.devBenchRunBtn) {
+      el.devBenchRunBtn.addEventListener('click', runSuite);
+    }
+    if (el.devBenchCancelBtn) {
+      el.devBenchCancelBtn.addEventListener('click', cancel);
+    }
+    if (el.devBenchCsvBtn) {
+      el.devBenchCsvBtn.addEventListener('click', exportCsv);
+    }
+    if (el.devBenchJsonBtn) {
+      el.devBenchJsonBtn.addEventListener('click', exportJson);
+    }
+    if (el.devBenchMdBtn) {
+      el.devBenchMdBtn.addEventListener('click', copyMarkdown);
+    }
+  }
+
+  return {
+    init: init,
+    run: runSuite,
+    cancel: cancel,
+    isRunning: function () { return running; },
+    getLastReport: function () { return lastReport; }
+  };
+})();
+devBenchmark.init();
 if (el.victoryCrownBtn) {
   el.victoryCrownBtn.addEventListener('click', function () {
     closeVictoryCelebration(true);
@@ -5533,7 +6812,7 @@ window.addEventListener('keydown', function (event) {
 
 // Lightweight 1s paused-time tracker (Tactical Tea Break) & 12-4 AM late-night micro-egg (strictly idle when hidden/sleeping)
 window.setInterval(function () {
-  if (document.hidden || shellSleeping || state.gameOver) return;
+  if (devBenchmarkActive || document.hidden || shellSleeping || state.gameOver) return;
   var hr = new Date().getHours();
   if (hr >= 0 && hr < 4) {
     checkLateNightEgg();
@@ -5620,6 +6899,10 @@ if (loaded) {
 } else {
   state = createDefaultState();
   sayTrigger('paused', { sticky: true, sound: false });
+}
+
+if (typeof devTelemetry !== 'undefined' && devTelemetry) {
+  devTelemetry.init();
 }
 
 initTowerSprites();

@@ -185,6 +185,9 @@ function refreshAfterSpriteLoad() {
     if (typeof renderShop === 'function' && el && el.shopBackdrop && !el.shopBackdrop.hidden) {
       renderShop(true);
     }
+    if (typeof renderBestiary === 'function' && el && el.bestiaryBackdrop && !el.bestiaryBackdrop.hidden) {
+      renderBestiary();
+    }
   });
 }
 
@@ -269,7 +272,7 @@ function initTowerSprites() {
   Object.keys(ENEMY_SPRITE_SOURCES).forEach(function (enemyKey) {
     var fileName = ENEMY_SPRITE_SOURCES[enemyKey];
     WORLD_SPRITES.enemyIdle[enemyKey] = loadSpriteEntry('./assets/enemies/idle/' + fileName);
-    WORLD_SPRITES.enemyAnim[enemyKey] = loadSpriteEntry('./assets/enemies/animations/' + fileName);
+    WORLD_SPRITES.enemyAnim[enemyKey] = loadSpriteEntry('./assets/enemies/animations/' + fileName, ENEMY_ANIM_FRAMES, 1, true);
   });
   SONGBIRD_SPRITES.perchIdle = {};
   SONGBIRD_SPRITES.birdAmbient = {};
@@ -542,27 +545,14 @@ function drawPorcupineOutlinedFitted(ctx, entry, tier, boxX, boxY, boxW, boxH) {
   var fh = Math.max(1, Math.floor(entry.img.naturalHeight / rows));
   var b = (entry.gridBounds && entry.gridBounds[row] && entry.gridBounds[row][0]) || { x: 0, y: 0, w: fw, h: fh };
   if (b.w <= 0 || b.h <= 0) return false;
-  var innerW = Math.max(1, boxW - 2);
-  var innerH = Math.max(1, boxH - 2);
-  var scale = Math.min(innerW / b.w, innerH / b.h);
+  // Native 30x30 cells already carry baked-in 1px #14161f outlines — draw cleanly without double-outlining
+  var scale = Math.min(boxW / b.w, boxH / b.h);
   var dw = Math.max(1, Math.round(b.w * scale));
   var dh = Math.max(1, Math.round(b.h * scale));
-  var key = row + ':' + dw + 'x' + dh;
-  var baked = _porcupineThumbCache[key];
-  if (!baked) {
-    baked = bakeCrispOutlinedCanvas(entry.img, b.x, row * fh + b.y, b.w, b.h, dw, dh);
-    if (baked) _porcupineThumbCache[key] = baked;
-  }
+  var dx = boxX + Math.floor((boxW - dw) / 2);
+  var dy = boxY + Math.floor((boxH - dh) / 2);
   ctx.imageSmoothingEnabled = false;
-  if (baked) {
-    var dx = boxX + Math.floor((boxW - baked.width) / 2);
-    var dy = boxY + Math.floor((boxH - baked.height) / 2);
-    ctx.drawImage(baked, dx, dy);
-    return true;
-  }
-  var fdx = boxX + Math.floor((boxW - dw) / 2);
-  var fdy = boxY + Math.floor((boxH - dh) / 2);
-  ctx.drawImage(entry.img, b.x, row * fh + b.y, b.w, b.h, fdx, fdy, dw, dh);
+  ctx.drawImage(entry.img, b.x, row * fh + b.y, b.w, b.h, dx, dy, dw, dh);
   return true;
 }
 
@@ -806,6 +796,7 @@ function pickSkyEventSpec(forceType) {
 }
 
 function spawnSkyEvent(forceType) {
+  if (devBenchmarkActive) return;
   var spec = pickSkyEventSpec(forceType);
   var dir = Math.random() < 0.5 ? 1 : -1;
   var sy = Math.round(cam.offsetY);
@@ -833,6 +824,7 @@ function spawnSkyEvent(forceType) {
 }
 
 function spawnCameo(forceType) {
+  if (devBenchmarkActive) return;
   var pool = ['baguette-snail', 'crown-duck', 'coin-raccoon'];
   var type = (forceType && pool.indexOf(forceType) !== -1) ? forceType : pool[Math.floor(Math.random() * pool.length)];
   var rightEdgePx = getVisibleRightPx();
@@ -865,6 +857,7 @@ function getCameoBufferPos(cm) {
 }
 
 function updateCameos(dt) {
+  if (devBenchmarkActive) return;
   if (cameos.length < CONFIG.cameos.maxActive) {
     cameoTimer -= dt;
     if (cameoTimer <= 0) {
@@ -937,6 +930,7 @@ function drawCameos(c) {
 }
 
 function updateEasterFx(dt) {
+  if (devBenchmarkActive) return;
   if (easterFx.moonWobbleTimer > 0) easterFx.moonWobbleTimer = Math.max(0, easterFx.moonWobbleTimer - dt);
   if (easterFx.moonWinkTimer > 0) easterFx.moonWinkTimer = Math.max(0, easterFx.moonWinkTimer - dt);
   if (easterFx.moonRewardCd > 0) easterFx.moonRewardCd = Math.max(0, easterFx.moonRewardCd - dt);
@@ -1032,6 +1026,7 @@ function triggerMaximumHonk(fromDev) {
 }
 
 function checkLateNightEgg() {
+  if (devBenchmarkActive) return;
   var hr = new Date().getHours();
   if (hr >= 0 && hr < 4) {
     if (!state.trophies || !state.trophies['midnight-monarch']) {
@@ -3612,7 +3607,7 @@ function drawFrontWall(c) {
   }
 
   // Caustic Toad T2 (Swamp-Glue Masonry): grey-and-lime pixel "swamp-tape" cross-braces on the Front Wall
-  if (hasTalent('duct-tape-masonry')) {
+  if (findBestTowerWithTalent('duct-tape-masonry')) {
     var tapeY1 = Math.max(topY + 4, gy - 26);
     var tapeY2 = gy - 14;
     pxRect(c, frontX + 1, tapeY1, 9, 4, PAL.ink);
@@ -3624,19 +3619,46 @@ function drawFrontWall(c) {
     pxRect(c, frontX + 4, tapeY2 + 1, 3, 1, '#84cc16');
   }
 
-  // Caustic Toad T1 (Spiteful Brambles): lime-dripping swamp brambles along Front Wall
-  if (hasTalent('spite-spikes')) {
+  // Caustic Toad T1 (Spiteful Brambles): thorny lime-dripping vine hugging the Front Wall edge (clear of the gate torch)
+  if (findBestTowerWithTalent('spite-spikes')) {
     var brDrip = isSimPaused() ? 0 : (Math.floor(anim.time * 4) % 2);
-    for (var sy = topY + 6; sy <= gy - 6; sy += 6) {
-      pxRect(c, frontX + frontW, sy - 1, 4, 4, PAL.ink);
-      pxRect(c, frontX + frontW + 1, sy, 2, 2, '#3f6212');
-      pxRect(c, frontX + frontW + 2, sy, 2, 1, '#84cc16');
-      pxRect(c, frontX + frontW + 3, sy + brDrip, 1, 1, '#bef264');
+    var brX = frontX + frontW - 2; // Right stone edge of the wall, leaving a gap before torchDrawX
+    var vineTop = topY + 4;
+    var vineBot = gy - 3;
+    // Vertical meandering olive vine stem with dark ink edge
+    for (var vy = vineTop; vy <= vineBot; vy += 2) {
+      var sway = ((vy - vineTop) % 8 < 4) ? 0 : -1;
+      var vx = brX + sway;
+      pxRect(c, vx - 1, vy, 3, 2, PAL.ink);
+      pxRect(c, vx, vy, 1, 2, ((vy - vineTop) % 6 === 0) ? '#65a30d' : '#3f6212');
     }
+    // Alternating pointed thorn spurs & small lime drips (kept <= frontX + frontW near the torch)
+    var thornIdx = 0;
+    for (var ty = vineTop + 3; ty <= vineBot - 3; ty += 9) {
+      var nearTorch = ty >= gy - 20;
+      var spurRight = (thornIdx % 2 === 0) && !nearTorch;
+      if (spurRight) {
+        // Upper right-pointing thorn barb (above the torch flame)
+        pxRect(c, brX + 1, ty - 1, 3, 3, PAL.ink);
+        pxRect(c, brX + 1, ty, 2, 1, '#65a30d');
+        pxRect(c, brX + 2, ty, 1, 1, '#bef264');
+      } else {
+        // Left-tucked thorn & dripping venom pixel (clear of the torch)
+        pxRect(c, brX - 3, ty - 1, 3, 3, PAL.ink);
+        pxRect(c, brX - 2, ty, 2, 1, '#84cc16');
+        pxRect(c, brX - 2, ty + brDrip, 1, 1, '#bef264');
+      }
+      thornIdx++;
+    }
+    // Small low bramble tuft grounded at the wall base
+    pxRect(c, brX - 4, gy - 4, 6, 4, PAL.ink);
+    pxRect(c, brX - 3, gy - 3, 4, 2, '#3f6212');
+    pxRect(c, brX - 2, gy - 3, 2, 1, '#84cc16');
+    pxRect(c, brX, gy - 2, 1, 1, '#bef264');
   }
 
   // Caustic Toad T3 (Tidal Drool Surge): bubbling swamp-cauldron spout on the wall parapet
-  if (hasTalent('boiling-oil-surplus')) {
+  if (findBestTowerWithTalent('boiling-oil-surplus')) {
     var spY = topY - 4;
     var spBub = isSimPaused() ? 0 : (Math.floor(anim.time * 6) % 3);
     pxRect(c, frontX + 4, spY - 3, 8, 6, PAL.ink);
@@ -3926,38 +3948,38 @@ var ENEMY_SPRITES = {
     '..oooo....oooo....'
   ],
   'raccoon-tank': [
-    '......oo....oo......',
-    '.....oCCooooCCo.....',
-    '....oCsisCCsisCo....',
-    '....oCtttCCtttCo....',
-    '.ooo.oCCCCCCCCo.....',
-    'ossssobbbbbbbbooo...',
-    'ossssobnnwnnnbbbo...',
-    '.oooobnwwwnnnnbo....',
-    '....obnnwnnnnnbo....',
-    '....obnnnnnwwnbo....',
-    '....obbbbbbwwbbo....',
-    '...oossssssssssoo...',
-    '..oswswswswswswswo..',
-    '..osssssssssssssso..',
-    '...oosswsssswssoo...',
-    '....oooooooooooo....'
+    '........oooo....ooo...',
+    '.......ommmmo..oCCCo..',
+    '......ommmmmmo.oCACCo.',
+    '......ooCeCCoo.oCCCCo.',
+    '.oo....oCiCCo..oCCACo.',
+    'oyyobbbboCCtooCCCCo...',
+    'oyyobbbbobbbbbbnnbbbo.',
+    '.oo.oooobnnwwnnnnnnbo.',
+    '.......obnwwnnnnnnnbo.',
+    '.......obnnnnnwwnnnbo.',
+    '.......obbbbbwwbbbbbo.',
+    '......oossssssssssssoo',
+    '.....oswswswswswswswso',
+    '.....ossssssssssssssso',
+    '......oosswssssswssoo.',
+    '.......ooooooooooooo..'
   ],
   'traitor-goose': [
-    '..ooooo........',
-    '.ossssso.......',
-    'ossssssso......',
-    'ooyossiiio.....',
-    'ooyosssssso....',
-    '..o.osssso.....',
-    '....osssso.....',
-    '....ossssoo....',
-    '....oCCCCCCCoo.',
-    '...oCCAAAAACCCo',
-    '...oCCCCCCCCCCo',
-    '....oCCCCCCCCo.',
-    '.....ooyoooyo..',
-    '.....ooo..ooo..'
+    '....ooooo.........',
+    '...ossssso........',
+    '..osieswsso.......',
+    'ooyyoswsso....ooo.',
+    'oyyyosssso...oCCCo',
+    '.ooo.osssso.oCACCo',
+    '.....ossssooCACCCo',
+    '....osssiiioCACCCo',
+    '...oCCiiiiioCCCCo.',
+    '...oCCimmmioCCCo..',
+    '....oCCiiioCCCo...',
+    '.....oCCCCCCCo....',
+    '.....ooyoooyo.....',
+    '.....ooo..ooo.....'
   ],
   drone: [
     'oooo..oooo..oooo',
@@ -3974,6 +3996,154 @@ var ENEMY_SPRITES = {
     '....oobnnboo....',
     '.....obbbbo.....',
     '......oooo......'
+  ],
+  'airplane-squirrel': [
+    '.......oo...........',
+    '......oAAo....ooo...',
+    '.....oCCCCo..oCCCo..',
+    '....ooohhooo.oCACo..',
+    '..oo..ohkto...oCCo..',
+    '.omoooCCttCCoooCCo..',
+    'ommoCCCCCCCCCCCCCo..',
+    'ommoCCCCCCCCCCCCCAo.',
+    '.omooAAAAnnnAAAAAo..',
+    '..oo..oAnnnnoo......',
+    '.....oCCCCCCo.......',
+    '......osoooso.......',
+    '......ooooooo.......'
+  ],
+  'hawk-rider': [
+    '.......oo....oo.......',
+    '......ohho..ohho......',
+    '.....ohehhoohzho......',
+    '.....ohhthorrrro......',
+    '....ooohhhoorrro..ooo.',
+    '...oCCCCCCCoooo..oCCCo',
+    '.ooCeCCCCCCCCCoooCACCo',
+    'oyyoCiCCCCCCCCCCCACCCo',
+    '.oooCCCttttCCCCCCCCCo.',
+    '...oCCCCttttCCCCCCCoo.',
+    '....oCCCCttttCCCCAAo..',
+    '.....ooCCCCCCCAAAoo...',
+    '.......oooCCCCooo.....',
+    '........ogooogo.......',
+    '.......oggo.oggo......',
+    '.......ooo...ooo......'
+  ],
+  'hawk-rider-ground': [
+    '..oo....oooo..',
+    '.ohho..ohhhho.',
+    'ohehhoohhzhhro',
+    'ohihhohhzrrro.',
+    'ohhhthhhorrro.',
+    '.ohhthhohhhho.',
+    '..ohthhhhoro..',
+    '..ohthhhhho...',
+    '...ohhhhhho...',
+    '...ozzoozzo...',
+    '...ooo..ooo...'
+  ],
+  'pogo-squirrel': [
+    '..oo....oooo...',
+    '.oCCo..oCCCCo..',
+    'oCeCCooCCACCo..',
+    'oCiCCoCCACCCC..',
+    'oCCCtCCoCACCCo.',
+    '.oCCtCCoCCCCo..',
+    '..oCtCCCCoCo...',
+    '.ommmCCCCCo....',
+    '..ooAAooAAo....',
+    '....ommmmo.....',
+    '.....oyyo......',
+    '.....ommo......',
+    '.....oyyo......',
+    '.....ommo......',
+    '.....osso......',
+    '.....osso......',
+    '.....oooo......'
+  ],
+  'wizard-squirrel': [
+    '.....oo.........',
+    '....oddo........',
+    '...odyddo.......',
+    '..oddddddo......',
+    '.oddydddddo.....',
+    'oddddddddddo.oo.',
+    '.oooooooooo.oCCo',
+    '.ouo.oCeCCooCACo',
+    'oupouoCiCCoCACCo',
+    '.ouo.oCCtCCoCCCo',
+    '.obo..oCtCCCCCo.',
+    '.obo..oCCCCCCo..',
+    '.obo..oCCCCCCo..',
+    '.obo...oCCCCo...',
+    '.obo...oAooAo...',
+    '.ooo...oo..oo...'
+  ],
+  'ninja-squirrel': [
+    '..oo....oooo...',
+    '.oCCo..oCCCCo..',
+    'oCrrCooCCACCo..',
+    'oCiCCrrrCACCCo.',
+    'omCCtCCoCACCCo.',
+    'ommCtCCoCCCCo..',
+    '.moCtCCCCoCo...',
+    '..oCtCCCCCo....',
+    '...oCCCCCCo....',
+    '...oAAooAAo....',
+    '...oAAooAAo....',
+    '...ooo..ooo....'
+  ],
+  'paratrooper-squirrel': [
+    '....oooooooo....',
+    '..oorriiiirroo..',
+    '.orrrriiiirrrro.',
+    'orrrriiiiiirrrro',
+    'orrrriiiiiirrrro',
+    '.oooooooooooooo.',
+    '..o...o..o...o..',
+    '...o..o..o..o...',
+    '....o.oooo.o....',
+    '....oovvvvoo....',
+    '...oCvvAAvvCo...',
+    '..oCeCCooCACCo..',
+    '..oCiCCoCCACCCo.',
+    '..oCCCtCCoCCCCo.',
+    '...oCCtCCoCCCo..',
+    '....oCtCCCCCo...',
+    '....oCCCCCCo....',
+    '.....oAooAo.....',
+    '.....oAooAo.....',
+    '.....oo..oo.....'
+  ],
+  'paratrooper-ground': [
+    '..oooo..oooo..',
+    '.ovvvvooCCCCo.',
+    'oCeCCooCCACCo.',
+    'oCiCCoCCACCCC.',
+    'oCCCtCCoCACCCo',
+    '.oCCtCCoCCCCo.',
+    '..oCtCCCCoCo..',
+    '..oCtCCCCCo...',
+    '...oCCCCCCo...',
+    '...oAAooAAo...',
+    '...ooo..ooo...'
+  ],
+  'dj-squirrel': [
+    '.........oo....ooo.',
+    '........oCCo..oCCCo',
+    '.oooooooCskCooCACCo',
+    'osmmmmmsCskCoCACCCo',
+    'oskksppsCCtCCoCCCCo',
+    'oskksposCCtCCoCCCo.',
+    'osmmmmmsCtCCCCoCo..',
+    'ossswsssCtCCCCCo...',
+    'osssssssCCCCCCCo...',
+    '.oooooooCCCCCCo....',
+    '........oCCCCCo....',
+    '........oAAooAAo...',
+    '........oAAooAAo...',
+    '........ooo..ooo...'
   ],
   'birdfeeder-mech': [
     '........oooooooooo........',
@@ -4001,47 +4171,102 @@ var ENEMY_SPRITES = {
     '...oosssssso..ossssssoo...',
     '...ooooooooo..ooooooooo...'
   ],
+  squirrelzilla: [
+    '.........oo....oo....oooo.........',
+    '........oCCo..oCCo..ovkkvo........',
+    '.......oCCCCooCCCCo.ovkkvo........',
+    '......oCCyCCCCCCCCCooCCCCo...ooo..',
+    '.....oCCyeCCCCCCCCCkovkkvo..oCCCo.',
+    '....oCCCiiCCCCCCCCkvovkkvo.oCACCCo',
+    '....oCCCCCCCCCCCCCkvovkkvooCACCCCo',
+    '.....oCCttttCCCCCCkooCCCCoCACCCCCo',
+    '....ooCCtttttCCCCCCCovkkvoCCCCCCCo',
+    '..ovvooCCttttCCCCCCCovkkvoCCCCCCCo',
+    '.ovvvvoACCttttCCCCCCoCCCCoCCCCCACo',
+    '.ovvvvoACCttttCCCCCCovkkvoCCCCACCo',
+    '..ovbo.oCCttttCCCCCCovkkvoCCCCACo.',
+    '...obo.oCCtttttCCCCCooCCCoCCCACo..',
+    '...obo.oACCtttttCCCCCovkvoCCACo...',
+    '...oo..oACCtttttCCCCCovkvoCACo....',
+    '.......oACCCtttttCCCCCoooCACo.....',
+    '.......oACCCttttttCCCCCCCCCo......',
+    '.......oACCCttttttCCCCCCCCo.......',
+    '........oACCttttttCCCCCCCoo.......',
+    '........oAACCttttCCCCCCCoo........',
+    '.........oAACCCCCCCCCCCoo.........',
+    '.........oCCCCCCCCCCCCCo..........',
+    '..........oCCCCCCCCCCCo...........',
+    '..........oCCCCoooCCCCo...........',
+    '..........oAAAAo.oAAAAo...........',
+    '.........oAAAAAo.oAAAAAo..........',
+    '.........oAAAAAo.oAAAAAo..........',
+    '........oiiiiAAo.oiiiiAAo.........',
+    '........oooooooo.oooooooo.........'
+  ],
   'hoa-president': [
-    '......oooooooooo......',
-    '.....owwwwwwwwwwo.....',
-    '....owwwttttttwwwo....',
-    '....owttessssettwo....',
-    '....ottttiittitttto...',
-    '.....ottttttttttto....',
-    '......ottttrtttto.....',
-    '..oooo.ooooooooo......',
-    '.onnnnooCCCCCCoo......',
-    '.onrrnooCCirCCoo......',
-    '.onnnnooCCirCCoo......',
-    '.onrrnooCCirCCoo......',
-    '.onnnnooCCCCCCoo......',
-    '..oooo.oCCAAACCoo.....',
-    '.......oCCCCCCCCo.....',
-    '.......oCCgCCgCCo.....',
-    '.......oCCCCCCCCo.....',
-    '.......oAAAAAAAAo.....',
-    '.......ossssosssso....',
-    '.......ossssosssso....',
-    '.......ossssosssso....',
-    '......osssssossssso...',
-    '......osssssossssso...',
-    '......oooooo.oooooo...'
+    '......oo....oo....ooo...',
+    '.....oCCooooCCo..oCCCo..',
+    '...oovvvvvvvvvvooCACCo..',
+    '..ovvviiiiiiiivvoCACCCo.',
+    '...ooCCeCCCCeCCooCACCCo.',
+    '....oCCiCCCCiCCoCCCCCo..',
+    '....oCCCttttCCCoCCCCo...',
+    '..oooooooCCoooooCCCo....',
+    '.onnnnooCkkCCkkoCCo.....',
+    '.onrrnooCkrrCkkoCo......',
+    '.onnnnooCkrrCkko........',
+    '.onrrnooCkkCCkko........',
+    'ommnnnooCkkkkkko........',
+    'omrrooo.oCCCCCCo........',
+    '.ooo....oCCggCCo........',
+    '........oCCCCCCo........',
+    '........oCCCCCCo........',
+    '........oAAAAAAo........',
+    '........osssosss........',
+    '........osssosss........',
+    '........osssosss........',
+    '.......ossssosssso......',
+    '.......ossssosssso......',
+    '.......ooooo.ooooo......'
+  ],
+  'baron-nutcracker': [
+    '.......oooooooooooooooooo.......',
+    '......oCCCCCCCCCCCCCCCCCCo......',
+    '.......oooonnooooooonnooo.......',
+    '...........on..oohho.on.........',
+    '..........oon.ohehho.noo........',
+    '.....oooooooonoihihionooooooo...',
+    '....oCCCCCCCCCoiiiioCCCCCCCCCo..',
+    '.....ooooonnooohhhhooonnooooo...',
+    '..oo......onooCCCCCCoo.on...ooo.',
+    '.ommooo...onCCCCCCCCCCoon..oCCCo',
+    'ommmoCCooooCCCCCCCCCCCCooooCACCo',
+    'ommmoCCCCCCCCCCggCCCCCCCCCCCACCo',
+    'ommmoCCCCCCCCCCggCCCCCCCCCCCCCo.',
+    '.ommoooCCCCCCCCCCCCCCCCCCCCoo...',
+    '..oo...oooooooCCCCooooooo.......',
+    '.....oCCCCCCCCCCCCCCCCCCo.......',
+    '......oooooooooooooooooo........',
+    '.........o..o......o..o.........',
+    '........osssso....osssso........',
+    '........osggso....osggso........',
+    '........osssso....osssso........',
+    '.........oooo......oooo.........'
   ],
   'roomba-bear': [
-    '......ooo........ooo......',
-    '.....oCCCo......oCCCo.....',
-    '.....oCACooooooooCACo.....',
-    '......oCCCCCCCCCCCCo......',
-    '.....oCCCeCCCCCCeCCCo.....',
-    '.....oCCCiCCCCCCiCCCo.....',
-    '.....oCCCCttttttCCCCo.....',
-    '.....oCCCCttoottCCCCo.....',
-    '......oCCCCttttCCCCo......',
-    '......oCCCCCCCCCCCCo......',
-    '.....oCCCttttttttCCCo.....',
-    '....oCCCttttttttttCCCo....',
-    '....oCCAAttttttttAACCoo...',
-    '.....ooCCCCCCCCCCCCoo.....',
+    '.......oo....oo.....oooo..',
+    '......oCCooooCCo..ooCCCCo.',
+    '.....oCCCCCCCCCCooCCAAACCo',
+    '.....oCCssssssCCoCACCCCCCo',
+    '....oCCskksskkCCoCACCCCCCo',
+    '....oCCssssssCCCoCACCCCCo.',
+    '.....oCCCttttCCCoCCCCCCo..',
+    '.....oCCCttttCCCoCCCCCo...',
+    '....oCCCttttttCCoCCCCo....',
+    '...oCCCttttttttCCoCCo.....',
+    '...oCCAAttttttAACCoo......',
+    '....oCCCCCCCCCCCCoo.......',
+    '.....ooCCCCCCCCoo.........',
     '...oooossssssssssssoooo...',
     '..osssskkkkkkkkkkkksssso..',
     '.ossskksssssssssssskkssso.',
@@ -4050,6 +4275,31 @@ var ENEMY_SPRITES = {
     '.ossswwwwwwwwwwwwwwwwssso.',
     '..oossssssssssssssssssoo..',
     '....oooooooooooooooooo....'
+  ],
+  'scooter-squad': [
+    '...........oooo.................',
+    '..........oiiiio................',
+    '.........oihhhhio.........oo....',
+    '........ohhkhhkhho.......oRo....',
+    '........ohhhtthhho........o.....',
+    '........ooohhhhooo..oo....o.....',
+    '....oooo..ohhhho...ohho...o.....',
+    '...obnnbo.orrrro..ohehho.ohho...',
+    '..obnnnnboorrrro..ohhthoohehho..',
+    '..obbbbbboorrrro.oohhhhoohhtho..',
+    '...oooommorrrrooohhhhhhohhhho...',
+    '......ommoCCCCCCCCCCCCCCCCCo....',
+    '.....ommoCCCCCCCCCCCCCCCCCCCo...',
+    '....oCCCoCCCCggggggggggCCCCCo...',
+    '...oCCCCoCCCCggggggggggCCCCCo...',
+    '...oCCCCoCCCCCCCCCCCCCCCCCCCo...',
+    '...oAAAAoAAAAAAAAAAAAAAAAAAAo...',
+    '..oossssoooooooooooooooooooosoo.',
+    '.ossgggssso...............ossgso',
+    '.osgggggsso...............osggso',
+    '.ossgggssso...............ossgso',
+    '..oossssoo.................osoo.',
+    '....oooo....................oo..'
   ],
   'biblically-accurate-squirrel': [
     '........oooooooooo........',
@@ -4090,9 +4340,10 @@ function getEnemyPalette(type, mob, silhouette) {
     return {
       o: '#0c101d', C: '#182138', A: '#131b2e', t: '#182138',
       e: '#0c101d', i: '#182138', b: '#151d32', n: '#182138',
-      g: '#1d2742', f: '#182138', r: '#182138', p: '#182138',
-      k: '#182138', y: '#182138', m: '#182138', s: '#131b2e',
-      w: '#182138', v: '#182138'
+      g: '#1d2742', f: '#182138', r: '#182138', R: '#182138',
+      p: '#182138', k: '#182138', y: '#182138', m: '#182138',
+      s: '#131b2e', w: '#182138', v: '#182138', u: '#182138',
+      d: '#151d32', h: '#182138', z: '#131b2e'
     };
   }
   var hit = mob && mob.hitFlash > 0;
@@ -4115,17 +4366,22 @@ function getEnemyPalette(type, mob, silhouette) {
     g: hit ? PAL.white : PAL.goldMid,
     f: hit ? PAL.white : fuseCol,
     r: hit ? PAL.white : '#ef4444',
+    R: hit ? PAL.white : '#f97316',
     p: hit ? PAL.white : '#f472b6',
     k: hit ? PAL.white : '#38bdf8',
     y: hit ? PAL.white : '#fde047',
     m: hit ? PAL.white : '#cbd5e1',
     s: hit ? PAL.white : '#334155',
     w: hit ? PAL.white : '#94a3b8',
-    v: hit ? PAL.white : '#4ade80'
+    v: hit ? PAL.white : '#4ade80',
+    u: hit ? PAL.white : '#a855f7',
+    d: hit ? PAL.white : '#1d4ed8',
+    h: hit ? PAL.white : (frozen ? '#bae6fd' : '#b5673b'),
+    z: hit ? PAL.white : (frozen ? '#7dd3fc' : '#6e3a1e')
   };
 }
 
-function drawEnemyExtras(c, type, ex, ey, drawW, drawH, mob, timeNow) {
+function drawEnemyExtras(c, type, ex, ey, drawW, drawH, mob, timeNow, hasPngSprite) {
   var t = typeof timeNow === 'number' ? timeNow : anim.time;
   // Acorn Lute Squirrel: golden music aura pulse
   if (type === 'bard' && mob && mob.bardPulseFx > 0) {
@@ -4139,6 +4395,68 @@ function drawEnemyExtras(c, type, ex, ey, drawW, drawH, mob, timeNow) {
     pxRect(c, cx - 2, ey - 5 - Math.round(pulseProg * 4), 2, 2, '#fde047');
     pxRect(c, cx + 2, ey - 7 - Math.round(pulseProg * 3), 2, 2, '#f5c94c');
   }
+  // Biplane Squirrel: spinning nose propeller + white speed glint (procedural fallback only; PNG has baked-in prop)
+  if (type === 'airplane-squirrel' && !hasPngSprite) {
+    var propPh = Math.floor(t * 24) % 2;
+    pxRect(c, ex - 1, ey + (propPh === 0 ? 4 : 5), 1, propPh === 0 ? 5 : 3, '#f8fafc');
+    if (propPh === 0) pxRect(c, ex + drawW - 1, ey + 6, 2, 1, '#e2e8f0');
+  }
+  // Hawk-Rider Squirrel: animated flapping hawk wings while mounted (procedural fallback only; PNG has baked-in wings)
+  if (type === 'hawk-rider' && !hasPngSprite && (!mob || !mob.poppedMount)) {
+    var flapUp = Math.floor(t * 10) % 2 === 0;
+    if (flapUp) {
+      pxRect(c, ex + 8, ey + 2, 5, 2, PAL.ink);
+      pxRect(c, ex + 9, ey + 3, 3, 1, '#8f5633');
+    } else {
+      pxRect(c, ex + 7, ey + 10, 6, 2, PAL.ink);
+      pxRect(c, ex + 8, ey + 11, 4, 1, '#4d2b16');
+    }
+  }
+  // Pogo-Stick Squirrel: animated bouncing spring highlight (procedural fallback only)
+  if (type === 'pogo-squirrel' && !hasPngSprite) {
+    var pgPh = Math.floor(t * 12) % 2;
+    pxRect(c, ex + 5, ey + drawH - 6 + pgPh, 2, 1, '#fde047');
+  }
+  // Wiz-Nut the Intern: twinkling arcane crystal (fallback only) & shimmer cast aura
+  if (type === 'wizard-squirrel') {
+    if (!hasPngSprite) {
+      var wzPh = Math.floor(t * 10) % 2;
+      pxRect(c, ex + 1, ey + 7 - wzPh, 1, 1, wzPh === 0 ? '#fde047' : '#e879f9');
+    }
+    if (mob && mob.wizardShieldPulseFx > 0) {
+      var wProg = 1 - (mob.wizardShieldPulseFx / 0.7);
+      var wRad = Math.round(6 + wProg * 12);
+      var wcx = ex + Math.floor(drawW * 0.5);
+      var wcy = ey + Math.floor(drawH * 0.5);
+      pxRect(c, wcx - wRad, wcy, 2, 2, '#c084fc');
+      pxRect(c, wcx + wRad - 1, wcy, 2, 2, '#e879f9');
+      pxRect(c, wcx, wcy - wRad, 2, 2, '#fde047');
+    }
+  }
+  // Shadow-Tail Ninja: spinning pixel shuriken glint + crimson headband flutter (procedural fallback only)
+  if (type === 'ninja-squirrel' && !hasPngSprite) {
+    var njPh = Math.floor(t * 18) % 2;
+    pxRect(c, ex - 1, ey + 4 + njPh, 2, 1, njPh === 0 ? '#f8fafc' : '#cbd5e1');
+    pxRect(c, ex + 10, ey + 2 + njPh, 2, 1, '#ef4444');
+  }
+  // DJ Boombox Squirrel: pulsing neon cyan/pink equalizer soundbars (fallback only) + beat wave ring
+  if (type === 'dj-squirrel') {
+    if (!hasPngSprite) {
+      var eq1 = 1 + (Math.floor(t * 14) % 3);
+      var eq2 = 1 + (Math.floor(t * 14 + 1) % 3);
+      pxRect(c, ex + 2, ey + 6 - eq1, 2, eq1, '#38bdf8');
+      pxRect(c, ex + 5, ey + 6 - eq2, 2, eq2, '#f472b6');
+    }
+    if (mob && mob.djPulseFx > 0) {
+      var djProg = 1 - (mob.djPulseFx / 0.75);
+      var djR = Math.round(7 + djProg * 15);
+      var dcx = ex + Math.floor(drawW * 0.5);
+      var dcy = ey + Math.floor(drawH * 0.5);
+      pxRect(c, dcx - djR, dcy - 1, 2, 2, '#38bdf8');
+      pxRect(c, dcx + djR - 1, dcy - 1, 2, 2, '#f472b6');
+      pxRect(c, dcx - 1, dcy - djR, 2, 2, '#fde047');
+    }
+  }
   // Delivery-Drone Squirrel: spinning quadcopter rotor blades
   if (type === 'drone') {
     var spinPhase = Math.floor(t * 22) % 2;
@@ -4147,10 +4465,37 @@ function drawEnemyExtras(c, type, ex, ey, drawW, drawH, mob, timeNow) {
     pxRect(c, rx1, ey, 4, 1, '#e2e8f0');
     pxRect(c, rx2, ey, 4, 1, '#e2e8f0');
   }
-  // Roomba-Riding Bear Cub: spinning blue LED indicator along Roomba rim
-  if (type === 'roomba-bear') {
+  // SQUIRRELZILLA: pulsing dorsal spine plasma glow + fiery snout spark (procedural fallback only)
+  if (type === 'squirrelzilla' && !hasPngSprite) {
+    var gzPh = Math.floor(t * 8) % 3;
+    var spineCol = gzPh === 0 ? '#7dd3fc' : (gzPh === 1 ? '#4ade80' : '#fde047');
+    pxRect(c, ex + 21, ey + 3, 2, 2, spineCol);
+    pxRect(c, ex + 21, ey + 9, 2, 2, spineCol);
+    pxRect(c, ex + 21, ey + 14, 2, 2, spineCol);
+    if (gzPh === 2) {
+      pxRect(c, ex + 3, ey + 7, 2, 1, '#f97316');
+      pxRect(c, ex + 2, ey + 7, 1, 1, '#fde047');
+    }
+  }
+  // Baron Von Nutcracker: spinning triplane nose propeller + fluttering white silk scarf (procedural fallback only)
+  if (type === 'baron-nutcracker' && !hasPngSprite) {
+    var bnPh = Math.floor(t * 26) % 2;
+    pxRect(c, ex, ey + (bnPh === 0 ? 8 : 9), 1, bnPh === 0 ? 7 : 5, '#f8fafc');
+    pxRect(c, ex + 20, ey + 5 + bnPh, 3, 1, '#f8fafc');
+    pxRect(c, ex + 22, ey + 6 - bnPh, 2, 1, '#e2e8f0');
+  }
+  // Roomba-Riding Overlord Squirrel: spinning blue LED indicator along Roomba rim (procedural fallback only)
+  if (type === 'roomba-bear' && !hasPngSprite) {
     var ledX = ex + 4 + (Math.floor(t * 14) % Math.max(1, drawW - 8));
     pxRect(c, ledX, ey + drawH - 5, 2, 1, '#7dd3fc');
+  }
+  // Nana Edna's Scooter Gang: flashing safety flag atop rear antenna + hubcap glints (procedural fallback only)
+  if (type === 'scooter-squad' && !hasPngSprite) {
+    var scPh = Math.floor(t * 10) % 2;
+    pxRect(c, ex + 25, ey + 2, 3, 2, scPh === 0 ? '#ef4444' : '#fde047');
+    pxRect(c, ex + 28, ey + 2 + scPh, 2, 1, scPh === 0 ? '#fde047' : '#ef4444');
+    pxRect(c, ex + 5, ey + drawH - 4, 1, 1, scPh === 0 ? '#ffffff' : '#fde047');
+    pxRect(c, ex + 28, ey + drawH - 4, 1, 1, scPh === 0 ? '#fde047' : '#ffffff');
   }
   // Biblically Accurate Squirrel: spinning concentric golden rings & orbiting googly eyes
   if (type === 'biblically-accurate-squirrel') {
@@ -4229,7 +4574,11 @@ function drawEnemies(c) {
     if (!mob) return;
     var spec = CONFIG.enemies[mob.type] || CONFIG.enemies.footman;
     var isBurrowed = Boolean(mob.burrowed);
-    var fallbackKey = (mob.type === 'balloonist' && mob.poppedBalloon) ? 'footman' : mob.type;
+    var fallbackKey = (mob.type === 'balloonist' && mob.poppedBalloon)
+      ? 'footman'
+      : ((mob.type === 'hawk-rider' && mob.poppedMount)
+        ? 'hawk-rider-ground'
+        : ((mob.type === 'paratrooper-squirrel' && mob.landed) ? 'paratrooper-ground' : mob.type));
     var fallbackRows = isBurrowed ? BURROW_MOUND_SPRITE : (ENEMY_SPRITES[fallbackKey] || ENEMY_SPRITES.footman);
     var stopX = mob.ranged
       ? (CONFIG.world.wallFrontX + (mob.throwRange || 135))
@@ -4237,45 +4586,61 @@ function drawEnemies(c) {
     var moving = mob.x > stopX;
     var isHopper = mob.moveStyle === 'hop' || (mob.moveStyle === 'skate' && (mob.vaultTimer || 0) > 0);
     var frozenOrStunned = mob.freezeTimer > 0 || mob.stunTimer > 0;
-    var useAnimSheet = moving && !frozenOrStunned;
+    var simPaused = typeof isSimPaused === 'function' && isSimPaused();
+    var useAnimSheet = moving && !frozenOrStunned && !simPaused;
 
-    var idleEntry = isBurrowed ? null : getLoadedSpriteEntry('enemyIdle', mob.type);
-    var animEntry = isBurrowed ? null : getLoadedSpriteEntry('enemyAnim', mob.type);
+    var spriteKey = isBurrowed
+      ? 'burrowMound'
+      : ((mob.type === 'hawk-rider' && mob.poppedMount)
+        ? 'footman'
+        : ((mob.type === 'paratrooper-squirrel' && mob.landed) ? 'footman' : mob.type));
+    var idleEntry = getLoadedSpriteEntry('enemyIdle', spriteKey);
+    var animEntry = getLoadedSpriteEntry('enemyAnim', spriteKey);
     var chosenImg = null;
+    var chosenBounds = null;
     var srcX = 0;
     var drawW = fallbackRows[0].length;
     var drawH = fallbackRows.length;
 
-    if (!isBurrowed) {
-      if (useAnimSheet && animEntry) {
-        var aImg = animEntry.img;
-        var frameW = idleEntry ? idleEntry.img.naturalWidth : Math.floor(aImg.naturalWidth / ENEMY_ANIM_FRAMES);
-        if (frameW > 0 && aImg.naturalWidth >= frameW) {
-          var frameCount = Math.max(1, Math.floor(aImg.naturalWidth / frameW));
-          var frameIdx = Math.abs(Math.floor(mob.bobPhase * 2)) % frameCount;
-          chosenImg = aImg;
-          srcX = frameIdx * frameW;
-          drawW = frameW;
-          drawH = aImg.naturalHeight;
+    if (useAnimSheet && animEntry) {
+      var aImg = animEntry.img;
+      var frameW = idleEntry ? idleEntry.img.naturalWidth : Math.floor(aImg.naturalWidth / ENEMY_ANIM_FRAMES);
+      if (frameW > 0 && aImg.naturalWidth >= frameW) {
+        var frameCount = Math.max(1, Math.floor(aImg.naturalWidth / frameW));
+        var frameIdx = Math.abs(Math.floor(mob.bobPhase * 2)) % frameCount;
+        chosenImg = aImg;
+        srcX = frameIdx * frameW;
+        drawW = frameW;
+        drawH = aImg.naturalHeight;
+        if (animEntry.gridBounds && animEntry.gridBounds[0] && animEntry.gridBounds[0][frameIdx]) {
+          chosenBounds = animEntry.gridBounds[0][frameIdx];
         }
       }
-      if (!chosenImg && idleEntry) {
-        chosenImg = idleEntry.img;
-        srcX = 0;
-        drawW = idleEntry.img.naturalWidth;
-        drawH = idleEntry.img.naturalHeight;
-      }
+    }
+    if (!chosenImg && idleEntry) {
+      chosenImg = idleEntry.img;
+      srcX = 0;
+      drawW = idleEntry.img.naturalWidth;
+      drawH = idleEntry.img.naturalHeight;
+      chosenBounds = idleEntry.bounds || null;
     }
 
-    // Keep PNG feet flush on their road laneOffsetY; preserve gentle procedural bounce only for fallback
+    // Keep PNG feet/base flush on their road laneOffsetY using non-transparent bottom bounds;
+    // preserve gentle procedural bounce only for fallback
+    var bottomPad = (chosenImg && chosenBounds && !mob.flying && !isHopper)
+      ? Math.max(0, drawH - (chosenBounds.y + chosenBounds.h))
+      : 0;
     var bounce = (!chosenImg && !mob.flying && !isHopper && !isBurrowed && moving)
       ? (Math.floor(mob.bobPhase * 2) % 2 === 0 ? 0 : -1)
       : 0;
-    var ex = Math.round(wxToPx(mob.x) - Math.floor(drawW / 2));
+    var paraSwayPx = (mob.type === 'paratrooper-squirrel' && !mob.landed && mob.flying)
+      ? Math.round(Math.sin(mob.bobPhase * 1.8) * 2)
+      : 0;
+    var ex = Math.round(wxToPx(mob.x) - Math.floor(drawW / 2)) + paraSwayPx;
     var groundPx = getEnemyVisualGroundPx(mob);
     var liftPx = (mob.flying || isHopper) ? Math.round((CONFIG.world.groundY - mob.y) * WORLD_TO_PX) : 0;
     var baseY = groundPx - liftPx;
-    var ey = Math.round(baseY - drawH + bounce);
+    var ey = Math.round(baseY - drawH + bottomPad + bounce);
 
     // Ground shadow anchored cleanly to this enemy's road groundPx
     var shadowPad = mob.flying ? 3 : (isHopper && (mob.hopY || 0) > 2 ? 2 : 1);
@@ -4302,7 +4667,7 @@ function drawEnemies(c) {
     }
 
     // Animated procedural extras (bard music aura, drone rotors, Roomba LED, Biblically Accurate Squirrel rings)
-    drawEnemyExtras(c, mob.type, ex, ey, drawW, drawH, mob, anim.time);
+    drawEnemyExtras(c, mob.type, ex, ey, drawW, drawH, mob, anim.time, Boolean(chosenImg));
 
     // Bard speed-buff golden music note cue on buffed allies
     if (mob.bardBuffTimer > 0 && mob.type !== 'bard') {
@@ -4310,8 +4675,22 @@ function drawEnemies(c) {
       pxRect(c, ex + drawW - 2, ey - 3 - nBob, 2, 2, '#fde047');
     }
 
+    // DJ Boombox hype buff neon cyan/pink beat cue on hyped allies
+    if ((mob.djBuffTimer || 0) > 0 && mob.type !== 'dj-squirrel') {
+      var djBob = Math.floor(anim.time * 12 + mob.id) % 2;
+      pxRect(c, ex + 1, ey - 3 - djBob, 2, 2, djBob === 0 ? '#38bdf8' : '#f472b6');
+    }
+
+    // Wiz-Nut shimmer shield glowing purple aura pixels
+    if ((mob.wizardShieldTimer || 0) > 0) {
+      var shPh = Math.floor(anim.time * 10 + mob.id) % 2;
+      pxRect(c, ex - 1, ey + 2 + shPh, 1, 2, '#c084fc');
+      pxRect(c, ex + drawW, ey + Math.max(2, drawH - 5 - shPh), 1, 2, '#e879f9');
+      pxRect(c, ex + Math.floor(drawW * 0.5), ey - 1, 2, 1, shPh === 0 ? '#d8b4fe' : '#fde047');
+    }
+
     // Cryo-Brittle sharp cyan fracture glints on chilled enemies
-    if ((mob.chillTimer || 0) > 0 && hasTalent('cryo-brittle')) {
+    if ((mob.chillTimer || 0) > 0 && mob.cryoBrittle) {
       var cbPh = Math.floor(anim.time * 10 + mob.id) % 3;
       pxRect(c, ex + 1 + cbPh, ey + 2, 2, 1, '#e0f2fe');
       pxRect(c, ex + drawW - 3 - (cbPh % 2), ey + Math.max(2, drawH - 5), 1, 2, '#7dd3fc');
@@ -4336,8 +4715,8 @@ function drawEnemies(c) {
       }
     }
 
-    // Magpie Tax Collectors: subtle tiny gold coin glint on Songbird-tagged enemies
-    if (mob.songbirdTagged && hasTalent('tax-collection')) {
+    // Magpie Tax Collectors: subtle tiny gold coin glint on Magpie-tagged enemies
+    if (mob.taxTagged) {
       var txPh = Math.floor(anim.time * 6 + mob.id) % 3;
       var tcx = ex + drawW - 2;
       var tcy = ey + 2;
@@ -4431,8 +4810,8 @@ function drawEnemies(c) {
     var isBrute = !isBoss && isHeavyEnemy(mob);
     var bw = isBoss ? 34 : (isBrute ? 20 : Math.max(12, drawW + 2));
     var bh = isBoss ? 5 : (isBrute ? 4 : 3);
-    var bx = Math.round(wxToPx(mob.x) - bw / 2);
-    var by = ey - (isBoss ? 7 : 5);
+    var bx = Math.round(wxToPx(mob.x) - bw / 2) + paraSwayPx;
+    var by = Math.max(2, ey - (isBoss ? 7 : 5));
     var pct = Math.max(0, mob.hp / Math.max(1, mob.maxHp));
     pxRect(c, bx, by, bw, bh, PAL.ink);
     if (isBoss) {
@@ -4557,7 +4936,7 @@ function drawTowerSlot(c, slotIdx) {
   if (!slot) return;
   var tower = state.towerSlots ? state.towerSlots[slotIdx] : null;
   var sx = wxToPx(slot.x);
-  // Every tower slot (3 Top Bank + 3 Bottom Bank) is grounded flush to its bank y line
+  // Every tower slot (5 Top Bank + 6 Bottom Bank) is grounded flush to its bank y line
   var sy = wyToPx(slot.y);
   var isTowersOpen = !el.shopBackdrop.hidden && activeShopTab === 'towers';
   var isSelected = isTowersOpen && selectedTowerSlot === slotIdx;
@@ -4591,6 +4970,30 @@ function drawTowerSlot(c, slotIdx) {
   pxRect(c, sx - 7, sy, 14, 1, '#0e1712');
   pxRect(c, sx - 5, sy + 1, 10, 1, '#0e1712');
   c.restore();
+
+  // Badger Barista T3B (Rush-Hour Frenzy): compact per-tower golden pad glow flush under occupied slots only
+  if (combat.happyHourRemaining > 0) {
+    var hhPadPaused = isSimPaused();
+    var hhPadPulse = hhPadPaused ? 0 : (Math.floor(anim.time * 6 + slotIdx * 1.3) % 2);
+    c.save();
+    c.globalAlpha = hhPadPulse ? 0.26 : 0.19;
+    pxRect(c, sx - 6, sy - 2, 12, 1, '#fbbf24');
+    pxRect(c, sx - 8, sy - 1, 16, 1, '#f5c94c');
+    pxRect(c, sx - 9, sy, 18, 1, '#f5c94c');
+    pxRect(c, sx - 8, sy + 1, 16, 1, '#f5c94c');
+    pxRect(c, sx - 6, sy + 2, 12, 1, '#fbbf24');
+    // Crisp stepped golden bracket ring edges flush on the pad
+    c.globalAlpha = hhPadPulse ? 0.72 : 0.56;
+    pxRect(c, sx - 9, sy - 1, 2, 1, '#fbbf24');
+    pxRect(c, sx - 10, sy, 2, 1, '#fde047');
+    pxRect(c, sx - 9, sy + 1, 2, 1, '#fbbf24');
+    pxRect(c, sx + 7, sy - 1, 2, 1, '#fbbf24');
+    pxRect(c, sx + 8, sy, 2, 1, '#fde047');
+    pxRect(c, sx + 7, sy + 1, 2, 1, '#fbbf24');
+    pxRect(c, sx - 5, sy + 2, 10, 1, '#f5c94c');
+    pxRect(c, sx - 2 + hhPadPulse * 3, sy + 2, 2, 1, '#fde047');
+    c.restore();
+  }
 
   var lvl = Math.min(4, Math.max(1, tower.level || getRankVisualLevel(tower.rank || 1)));
   var rec = tower.recoil > 0.2 ? 1 : 0;
@@ -4794,20 +5197,7 @@ function drawTowerSlot(c, slotIdx) {
       c.drawImage(ssDrawEntry.img, ssFrameIdx * ssfW, 0, ssfW, ssfH, ssdx, ssdy, ssSize, ssSize);
       c.restore();
     }
-    // Keep Frost Blizzard Totem (Path B) subtle ground chill-aura ticks spanning the 3/4 road
-    if (tower.branch === 'b') {
-      var ssAura = getTowerLevelSpec(tower);
-      if (ssAura && ssAura.chillAuraRadius) {
-        var ssBufW = c.canvas ? c.canvas.width : BUF_W;
-        var ssAMin = Math.max(2, Math.min(ssBufW - 3, wxToPx(slot.x - ssAura.chillAuraRadius)));
-        var ssAMax = Math.max(2, Math.min(ssBufW - 3, wxToPx(slot.x + ssAura.chillAuraRadius)));
-        for (var ssAx = ssAMin; ssAx <= ssAMax; ssAx += 7) {
-          pxRect(c, ssAx, ROAD_TOP_Y + 4, 2, 1, '#67e8f9');
-          pxRect(c, ssAx + 3, BUF_GY + 1, 2, 1, '#bae6fd');
-          pxRect(c, ssAx + 1, ROAD_BOT_Y - 4, 2, 1, '#67e8f9');
-        }
-      }
-    }
+    // Blizzard Totem (Path B) chill aura is rendered in the road-lane ground layer via drawBlizzardAuras()
   } else if (tower.type === 'alchemist' && (towerSprite || getLoadedBadgerBaristaSpriteEntry('idle', getRankVisualLevel(tower.rank || 1)))) {
     // Grounded Badger Barista: single 4-frame strip (badger-tier-1..4.png), cached 1px #14161f 4-neighbor silhouette outline (baked once per tier/frame/size), zero bounce/hop, flush to BUF_GY
     var bbLvl = Math.min(4, Math.max(1, getRankVisualLevel(tower.rank || 1)));
@@ -4844,7 +5234,7 @@ function drawTowerSlot(c, slotIdx) {
       c.restore();
     }
   } else if (tower.type === 'ballista' && (towerSprite || getLoadedQuillMarksmanSpriteEntry('sheet'))) {
-    // Grounded Quill Marksman: single 4x4 porcupine-all-tiers.png (rows=tiers 1..4, cols=idle 0..3), cached 1px #14161f 4-neighbor outline, zero bounce/hop, flush to BUF_GY
+    // Grounded Quill Marksman: native 1:1 4x4 porcupine-all-tiers.png (120x120 = 30x30 cells, baked 1px #14161f outlines, zero double-outline, zero bounce/hop, flush to BUF_GY)
     var qmLvl = Math.min(4, Math.max(1, getRankVisualLevel(tower.rank || 1)));
     var qmRow = Math.max(0, Math.min(3, qmLvl - 1));
     var qmSilenced = (tower.silenceTimer || 0) > 0;
@@ -4866,7 +5256,6 @@ function drawTowerSlot(c, slotIdx) {
       var qmBottomPx = Math.round(qmSize * qmBottomRatio);
       var qmdx = Math.round(sx - qmSize * 0.5);
       var qmdy = Math.round(sy - qmBottomPx) + 1;
-      var qmOutlined = getPorcupineOutlinedFrameCanvas(qmDrawEntry, qmLvl, qmCol, qmSize);
       c.save();
       c.imageSmoothingEnabled = false;
       if (flipTower) {
@@ -4874,11 +5263,7 @@ function drawTowerSlot(c, slotIdx) {
         c.scale(-1, 1);
         c.translate(-drawCx, 0);
       }
-      if (qmOutlined) {
-        c.drawImage(qmOutlined, qmdx - 1, qmdy - 1);
-      } else {
-        c.drawImage(qmDrawEntry.img, qmCol * qmfW, qmRow * qmfH, qmfW, qmfH, qmdx, qmdy, qmSize, qmSize);
-      }
+      c.drawImage(qmDrawEntry.img, qmCol * qmfW, qmRow * qmfH, qmfW, qmfH, qmdx, qmdy, qmSize, qmSize);
       c.restore();
     }
   } else if (towerSprite) {
@@ -4895,20 +5280,7 @@ function drawTowerSlot(c, slotIdx) {
     }
     c.drawImage(towerSprite, dx, dy);
     c.restore();
-    // Keep Frost Blizzard Totem subtle ground aura ticks spanning the 3/4 road
-    if (tower.type === 'frost' && tower.branch === 'b') {
-      var fsAura = getTowerLevelSpec(tower);
-      if (fsAura && fsAura.chillAuraRadius) {
-        var fsBufW = c.canvas ? c.canvas.width : BUF_W;
-        var aMinS = Math.max(2, Math.min(fsBufW - 3, wxToPx(slot.x - fsAura.chillAuraRadius)));
-        var aMaxS = Math.max(2, Math.min(fsBufW - 3, wxToPx(slot.x + fsAura.chillAuraRadius)));
-        for (var axS = aMinS; axS <= aMaxS; axS += 7) {
-          pxRect(c, axS, ROAD_TOP_Y + 4, 2, 1, '#67e8f9');
-          pxRect(c, axS + 3, BUF_GY + 1, 2, 1, '#bae6fd');
-          pxRect(c, axS + 1, ROAD_BOT_Y - 4, 2, 1, '#67e8f9');
-        }
-      }
-    }
+    // Blizzard Totem (Path B) chill aura is rendered in the road-lane ground layer via drawBlizzardAuras()
   } else if (tower.type === 'archer') {
     var tw = 10;
     var th = 13 + lvl * 2;
@@ -4998,16 +5370,10 @@ function drawTowerSlot(c, slotIdx) {
       pxRect(c, sx - 1, fy - 4, 2, 3, '#e0f2fe');
       pxRect(c, sx, fy - 5, 1, 1, PAL.white);
     } else if (tower.branch === 'b' && fSpec && fSpec.chillAuraRadius) {
-      // Blizzard Totem orbiting snow pixels & faint ground aura ticks
+      // Blizzard Totem orbiting snow pixels (road-lane chill aura drawn via drawBlizzardAuras())
       var boff = Math.floor(anim.time * 6 + slotIdx) % 3;
       pxRect(c, sx - 6 + boff, fy + 3, 1, 1, '#e0f2fe');
       pxRect(c, sx + 5 - boff, fy + 6, 1, 1, '#a5f3fc');
-      var fBufW = c.canvas ? c.canvas.width : BUF_W;
-      var aMin = Math.max(2, Math.min(fBufW - 3, wxToPx(slot.x - fSpec.chillAuraRadius)));
-      var aMax = Math.max(2, Math.min(fBufW - 3, wxToPx(slot.x + fSpec.chillAuraRadius)));
-      for (var ax = aMin; ax <= aMax; ax += 6) {
-        pxRect(c, ax, BUF_GY, 2, 1, '#67e8f9');
-      }
     }
   } else if (tower.type === 'alchemist') {
     var alh = 10;
@@ -5055,6 +5421,38 @@ function drawTowerSlot(c, slotIdx) {
   // Visible on-tower talent props & mutations (1px #14161f outlined, pad-anchored, never obscuring faces/rank pips)
   drawTowerTalentProps(c, slot, tower, sx, sy, slotIdx);
 
+  // Badger Barista T3B (Rush-Hour Frenzy): ambient rising pixel sparkles & gentle cafe steam wisps on buffed towers
+  if (combat.happyHourRemaining > 0) {
+    var hhPaused = isSimPaused();
+    var hhStep = hhPaused ? 0 : Math.floor(anim.time * 7 + slotIdx * 2.3);
+    var hhSpark1 = hhStep % 6;
+    var hhSpark2 = (hhStep + 3) % 6;
+    var hhSteam = (hhPaused ? 0 : Math.floor(anim.time * 5 + slotIdx * 1.7)) % 5;
+    c.save();
+    // Crisp rising gold & cream sparkles flanking shoulders/crown (clear of faces & badges)
+    c.globalAlpha = hhSpark1 >= 4 ? 0.55 : 0.9;
+    pxRect(c, sx - 8 + (hhSpark1 % 2), sy - 15 - hhSpark1 * 2, 2, 1, '#fde047');
+    pxRect(c, sx - 8 + (hhSpark1 % 2), sy - 16 - hhSpark1 * 2, 1, 1, '#fef3c7');
+    c.globalAlpha = hhSpark2 >= 4 ? 0.5 : 0.85;
+    pxRect(c, sx + 7 - (hhSpark2 % 2), sy - 14 - hhSpark2 * 2, 1, 2, '#fde047');
+    // Gentle tiny cafe steam wisp rising above tower shoulder
+    c.globalAlpha = hhSteam >= 3 ? 0.38 : 0.62;
+    var stX = sx - 5 + ((hhSteam % 2 === 0) ? 0 : 1);
+    var stY = sy - 20 - hhSteam * 2;
+    pxRect(c, stX, stY, 1, 2, '#fef3c7');
+    pxRect(c, stX + 1, stY - 1, 1, 1, '#fef3c7');
+    // Extra espresso-rig steam curl & gold glint on the Badger Barista itself
+    if (tower.type === 'alchemist') {
+      var bSteam = (hhSteam + 2) % 5;
+      var bsX = sx + 4 - (bSteam % 2);
+      var bsY = sy - 22 - bSteam * 2;
+      c.globalAlpha = bSteam >= 3 ? 0.42 : 0.72;
+      pxRect(c, bsX, bsY, 1, 2, '#fef3c7');
+      pxRect(c, bsX - 1, bsY - 1, 1, 1, '#fde047');
+    }
+    c.restore();
+  }
+
   // Floating haste elixir / espresso-steam spark cue when buffed by Alchemist / Badger Barista
   if (tower.hasteTimer > 0) {
     var hPaused = isSimPaused();
@@ -5077,7 +5475,7 @@ function drawTowerSlot(c, slotIdx) {
     }
   }
 
-  // HOA President Gerald FINED! violation slip / paused cue on silenced towers
+  // HOA President Nutley FINED! violation slip / paused cue on silenced towers
   if (tower.silenceTimer > 0) {
     var sBob = Math.floor(anim.time * 6 + slotIdx) % 2;
     pxRect(c, sx - 5, sy - 23 - sBob, 10, 7, PAL.ink);
@@ -5118,7 +5516,7 @@ function drawTowerTalentProps(c, slot, tower, sx, sy, slotIdx) {
   if (tower.type === 'archer') {
     var roofY = sy - (isWall ? 30 : 38);
     // T1A: tiny steaming white espresso mug perched on the post/base
-    if (hasTalent('caffeinated-archers')) {
+    if (hasTowerTalent(tower, 'caffeinated-archers')) {
       var mx = sx - 8;
       var my = baseY - 5;
       pxRect(c, mx, my, 5, 5, PAL.ink);
@@ -5130,7 +5528,7 @@ function drawTowerTalentProps(c, slot, tower, sx, sy, slotIdx) {
       }
     }
     // T2A: mini red rubber plunger propped against the perch base
-    if (hasTalent('plunger-arrows')) {
+    if (hasTowerTalent(tower, 'plunger-arrows')) {
       var px0 = sx + 5;
       var py0 = baseY - 6;
       pxRect(c, px0, py0, 2, 4, PAL.ink);
@@ -5140,7 +5538,7 @@ function drawTowerTalentProps(c, slot, tower, sx, sy, slotIdx) {
       pxRect(c, px0, py0 + 4, 1, 1, '#fca5a5');
     }
     // T2B: tiny gleaming gold coin sack hanging from the perch peg
-    if (hasTalent('tax-collection')) {
+    if (hasTowerTalent(tower, 'tax-collection')) {
       var cx0 = sx - 7;
       var cy0 = sy - (isWall ? 16 : 20);
       pxRect(c, cx0 + 1, cy0 - 1, 2, 1, PAL.woodMid);
@@ -5149,7 +5547,7 @@ function drawTowerTalentProps(c, slot, tower, sx, sy, slotIdx) {
       pxRect(c, cx0 + 1, cy0 + 2, 2, 1, ph2 ? '#fef08a' : '#f5c94c');
     }
     // T1C: small brass spyglass/goggles glint near the roof
-    if (hasTalent('dive-bomber-flock')) {
+    if (hasTowerTalent(tower, 'dive-bomber-flock')) {
       var gx0 = sx + 4;
       var gy0 = roofY + 6;
       pxRect(c, gx0, gy0, 5, 3, PAL.ink);
@@ -5157,13 +5555,13 @@ function drawTowerTalentProps(c, slot, tower, sx, sy, slotIdx) {
       pxRect(c, gx0 + 3, gy0 + 1, 1, 1, ph2 ? PAL.white : '#7dd3fc');
     }
     // T3A: golden feather crest above birdhouse
-    if (hasTalent('panic-volley')) {
+    if (hasTowerTalent(tower, 'panic-volley')) {
       pxRect(c, sx - 3, roofY - 4, 6, 4, PAL.ink);
       pxRect(c, sx - 2, roofY - 3, 4, 2, '#f5c94c');
       pxRect(c, sx - 1, roofY - 4, 2, 2, '#fef08a');
     }
     // T3B: drifting tiny gold pixel music notes above birdhouse
-    if (hasTalent('symphony-of-feathers')) {
+    if (hasTowerTalent(tower, 'symphony-of-feathers')) {
       var ny = roofY - 5 - ph3;
       pxRect(c, sx + 3, ny, 3, 3, PAL.ink);
       pxRect(c, sx + 4, ny + 1, 1, 1, '#fde047');
@@ -5172,13 +5570,13 @@ function drawTowerTalentProps(c, slot, tower, sx, sy, slotIdx) {
     }
   } else if (tower.type === 'tar') {
     // T1A: tiny bubbling lime drip-puddle right under the toad's log
-    if (hasTalent('chunky-gravy')) {
+    if (hasTowerTalent(tower, 'chunky-gravy')) {
       pxRect(c, sx - 9, sy, 18, 2, PAL.ink);
       pxRect(c, sx - 8, sy, 16, 1, '#84cc16');
       pxRect(c, sx - 5 + ph3 * 3, sy - 1, 2, 1, '#bef264');
     }
     // T2A: flickering pixel jalapeno/amber flame bobbing beside the toad
-    if (hasTalent('flaming-croutons')) {
+    if (hasTowerTalent(tower, 'flaming-croutons')) {
       var fx0 = sx + (isWall ? 7 : 10);
       var fy0 = baseY - 6 - ph2;
       pxRect(c, fx0 - 1, fy0 - 1, 4, 6, PAL.ink);
@@ -5187,7 +5585,7 @@ function drawTowerTalentProps(c, slot, tower, sx, sy, slotIdx) {
       pxRect(c, fx0 + ph2, fy0 - 2, 1, 2, '#fb923c');
     }
     // T3B: tiny glowing raincloud droplets above the toad
-    if (hasTalent('ribbit-monsoon')) {
+    if (hasTowerTalent(tower, 'ribbit-monsoon')) {
       var ry0 = sy - (isWall ? 24 : 31);
       pxRect(c, sx - 5, ry0, 10, 4, PAL.ink);
       pxRect(c, sx - 4, ry0 + 1, 8, 2, '#64748b');
@@ -5197,27 +5595,27 @@ function drawTowerTalentProps(c, slot, tower, sx, sy, slotIdx) {
     }
   } else if (tower.type === 'mortar') {
     // T1A: faint drifting purple-coral spore motes around the log barrel
-    if (hasTalent('extra-gunpowder')) {
+    if (hasTowerTalent(tower, 'extra-gunpowder')) {
       var smY = sy - (isWall ? 16 : 22);
       pxRect(c, sx - 8 + ph3, smY - ph2, 2, 2, '#c084fc');
       pxRect(c, sx + 7 - ph2, smY - 3 - (ph3 % 2), 2, 2, '#fb7185');
     }
     // T1C / T2B: extra stacked red-spotted mini-shrooms beside the deer's feet
-    if (hasTalent('rapid-loader') || hasTalent('mortar-arc-barrage')) {
+    if (hasTowerTalent(tower, 'rapid-loader') || hasTowerTalent(tower, 'mortar-arc-barrage')) {
       var shx = sx - (isWall ? 9 : 12);
       var shy = baseY - 5;
       pxRect(c, shx, shy, 5, 5, PAL.ink);
       pxRect(c, shx + 1, shy + 1, 3, 2, '#dc2626');
       pxRect(c, shx + 2, shy + 1, 1, 1, '#fef3c7');
       pxRect(c, shx + 2, shy + 3, 1, 2, '#fef3c7');
-      if (hasTalent('mortar-arc-barrage')) {
+      if (hasTowerTalent(tower, 'mortar-arc-barrage')) {
         pxRect(c, shx + 3, shy + 1, 4, 4, PAL.ink);
         pxRect(c, shx + 4, shy + 2, 2, 1, '#ef4444');
         pxRect(c, shx + 4, shy + 3, 2, 1, '#fef3c7');
       }
     }
     // T3A: glowing golden-rimmed truffle bomb by the barrel
-    if (hasTalent('cluster-bombard')) {
+    if (hasTowerTalent(tower, 'cluster-bombard')) {
       var tbx = sx + (isWall ? 6 : 10);
       var tby = baseY - 6;
       pxRect(c, tbx, tby, 6, 6, PAL.ink);
@@ -5226,7 +5624,7 @@ function drawTowerTalentProps(c, slot, tower, sx, sy, slotIdx) {
       pxRect(c, tbx + 2, tby - 1, 2, 1, ph2 ? '#fef08a' : '#f97316');
     }
     // T3B: 3 tiny glowing ring-mushrooms sprouting around the pad base
-    if (hasTalent('fairy-ring-artillery')) {
+    if (hasTowerTalent(tower, 'fairy-ring-artillery')) {
       [-9, 0, 8].forEach(function (ox, idx) {
         var fmx = sx + ox;
         var fmy = baseY - 3;
@@ -5237,7 +5635,7 @@ function drawTowerTalentProps(c, slot, tower, sx, sy, slotIdx) {
     }
   } else if (tower.type === 'frost') {
     // T1A: stacked snowboulders jutting out of the seal's snowbank
-    if (hasTalent('deep-chill')) {
+    if (hasTowerTalent(tower, 'deep-chill')) {
       var sbx = sx + (isWall ? 6 : 9);
       var sby = baseY - 5;
       pxRect(c, sbx, sby, 5, 5, PAL.ink);
@@ -5247,7 +5645,7 @@ function drawTowerTalentProps(c, slot, tower, sx, sy, slotIdx) {
       pxRect(c, sbx + 2, sby - 2, 2, 2, '#f8fafc');
     }
     // T1C: sharp cyan icicle spikes jutting out of snowbank
-    if (hasTalent('icicle-hail')) {
+    if (hasTowerTalent(tower, 'icicle-hail')) {
       var icx = sx - (isWall ? 9 : 11);
       var icy = baseY - 7;
       pxRect(c, icx, icy, 4, 7, PAL.ink);
@@ -5255,7 +5653,7 @@ function drawTowerTalentProps(c, slot, tower, sx, sy, slotIdx) {
       pxRect(c, icx + 1, icy + 1, 1, 3, '#e0f2fe');
     }
     // T2B / T1B: shimmering pale-cyan frost crystal floating behind the seal
-    if (hasTalent('flash-freeze') || hasTalent('cryo-brittle')) {
+    if (hasTowerTalent(tower, 'flash-freeze') || hasTowerTalent(tower, 'cryo-brittle')) {
       var crx = sx - (isWall ? 7 : 9);
       var cry = sy - (isWall ? 18 : 24) - ph2;
       pxRect(c, crx, cry, 4, 6, PAL.ink);
@@ -5263,14 +5661,14 @@ function drawTowerTalentProps(c, slot, tower, sx, sy, slotIdx) {
       pxRect(c, crx + 1, cry + 1, 1, 2, PAL.white);
     }
     // T3A: miniature orbiting frost shards
-    if (hasTalent('shatter-storm')) {
+    if (hasTowerTalent(tower, 'shatter-storm')) {
       var shOx = ph4 === 0 ? -9 : (ph4 === 1 ? 0 : (ph4 === 2 ? 9 : 2));
       var shOy = sy - (isWall ? 15 : 21) + (ph4 % 2 === 0 ? -1 : 1);
       pxRect(c, sx + shOx - 1, shOy - 1, 3, 3, PAL.ink);
       pxRect(c, sx + shOx, shOy, 1, 1, '#e0f2fe');
     }
     // T3B: tiny crisp snow-block bricks flanking the snowbank
-    if (hasTalent('glacier-barricade')) {
+    if (hasTowerTalent(tower, 'glacier-barricade')) {
       pxRect(c, sx - (isWall ? 10 : 12), baseY - 4, 5, 4, PAL.ink);
       pxRect(c, sx - (isWall ? 9 : 11), baseY - 3, 3, 2, '#bae6fd');
       pxRect(c, sx + (isWall ? 5 : 8), baseY - 4, 5, 4, PAL.ink);
@@ -5278,7 +5676,7 @@ function drawTowerTalentProps(c, slot, tower, sx, sy, slotIdx) {
     }
   } else if (tower.type === 'alchemist') {
     // T1A: chunky silver thermos sitting on the booth counter
-    if (hasTalent('double-corked')) {
+    if (hasTowerTalent(tower, 'double-corked')) {
       var thx = sx + (isWall ? 5 : 8);
       var thy = baseY - 7;
       pxRect(c, thx, thy, 4, 7, PAL.ink);
@@ -5287,7 +5685,7 @@ function drawTowerTalentProps(c, slot, tower, sx, sy, slotIdx) {
       pxRect(c, thx + 1, thy + 2, 1, 3, PAL.white);
     }
     // T1C: blue-rimmed iced-coffee cup on the counter
-    if (hasTalent('iced-coffee-tonic')) {
+    if (hasTowerTalent(tower, 'iced-coffee-tonic')) {
       var iccx = sx - (isWall ? 8 : 11);
       var iccy = baseY - 6;
       pxRect(c, iccx, iccy, 4, 6, PAL.ink);
@@ -5296,12 +5694,12 @@ function drawTowerTalentProps(c, slot, tower, sx, sy, slotIdx) {
       pxRect(c, iccx + 2, iccy - 2, 1, 3, '#7dd3fc');
     }
     // T2A: jittery yellow caffeine sparks beside the booth
-    if (hasTalent('liquid-courage') && !paused) {
+    if (hasTowerTalent(tower, 'liquid-courage') && !paused) {
       pxRect(c, sx - 8 + ph2 * 2, sy - 16 - ph3, 2, 1, '#fde047');
       pxRect(c, sx + 8 - ph2, sy - 14 - ((ph3 + 1) % 3), 1, 2, '#facc15');
     }
     // T2B: extra stacked to-go cups beside the booth
-    if (hasTalent('splash-brew')) {
+    if (hasTowerTalent(tower, 'splash-brew')) {
       var cpx = sx + (isWall ? 6 : 10);
       var cpy = baseY - 6;
       pxRect(c, cpx, cpy, 4, 6, PAL.ink);
@@ -5310,7 +5708,7 @@ function drawTowerTalentProps(c, slot, tower, sx, sy, slotIdx) {
       pxRect(c, cpx + 1, cpy + 1, 2, 1, '#86efac');
     }
     // T3A: gleaming twin-tap copper cold-brew keg beside the stand
-    if (hasTalent('philosophers-keg')) {
+    if (hasTowerTalent(tower, 'philosophers-keg')) {
       var kgx = sx - (isWall ? 10 : 13);
       var kgy = baseY - 7;
       pxRect(c, kgx, kgy, 6, 7, PAL.ink);
@@ -5321,17 +5719,22 @@ function drawTowerTalentProps(c, slot, tower, sx, sy, slotIdx) {
       pxRect(c, kgx + 4, kgy - 2, 1, 2, '#fde047');
     }
     // T3B: warm golden cafe awning twinkle lights
-    if (hasTalent('espresso-overdrive')) {
+    if (hasTowerTalent(tower, 'espresso-overdrive')) {
       var awY = sy - (isWall ? 20 : 27);
+      var hhActive = combat.happyHourRemaining > 0;
+      var twinklePh = paused ? 0 : Math.floor(t * (hhActive ? 10 : 6) + slotIdx * 1.7);
       pxRect(c, sx - 7, awY, 15, 1, PAL.ink);
       [-6, -2, 2, 6].forEach(function (lx, idx) {
-        var lit = ((ph2 + idx) % 2 === 0);
-        pxRect(c, sx + lx, awY + 1, 2, 2, lit ? '#fef08a' : '#f59e0b');
+        var lit = ((twinklePh + idx) % 2 === 0);
+        pxRect(c, sx + lx, awY + 1, 2, 2, lit ? '#fde047' : '#f59e0b');
+        if (hhActive && lit) {
+          pxRect(c, sx + lx, awY + 1, 1, 1, '#fef9c3');
+        }
       });
     }
   } else if (tower.type === 'ballista') {
     // T1A: crimson-tipped quill quiver resting by the sniper post
-    if (hasTalent('barbed-tips')) {
+    if (hasTowerTalent(tower, 'barbed-tips')) {
       var qvx = sx - (isWall ? 8 : 11);
       var qvy = baseY - 7;
       pxRect(c, qvx, qvy, 4, 7, PAL.ink);
@@ -5340,7 +5743,7 @@ function drawTowerTalentProps(c, slot, tower, sx, sy, slotIdx) {
       pxRect(c, qvx + 2, qvy + 1, 1, 1, '#fca5a5');
     }
     // T2B: heavy steel-banded bolts resting by the post
-    if (hasTalent('heavy-bolts')) {
+    if (hasTowerTalent(tower, 'heavy-bolts')) {
       var hbx = sx + (isWall ? 6 : 9);
       var hby = baseY - 4;
       pxRect(c, hbx, hby, 6, 4, PAL.ink);
@@ -5349,7 +5752,7 @@ function drawTowerTalentProps(c, slot, tower, sx, sy, slotIdx) {
       pxRect(c, hbx + 4, hby + 1, 1, 2, '#e2e8f0');
     }
     // T1C: coiled bright-green thorny vine spool beside the porcupine
-    if (hasTalent('harpooning-tether')) {
+    if (hasTowerTalent(tower, 'harpooning-tether')) {
       var vnx = sx - (isWall ? 9 : 12);
       var vny = baseY - 4;
       pxRect(c, vnx, vny, 5, 4, PAL.ink);
@@ -5357,20 +5760,20 @@ function drawTowerTalentProps(c, slot, tower, sx, sy, slotIdx) {
       pxRect(c, vnx + 2, vny + 1, 1, 1, '#bbf7d0');
     }
     // T2C: glinting crimson laser-lens dot on the scope
-    if (hasTalent('synergy-marksman-debuff')) {
+    if (hasTowerTalent(tower, 'synergy-marksman-debuff')) {
       var scx = sx + (isWall ? 5 : 8);
       var scy = sy - (isWall ? 13 : 18);
       pxRect(c, scx - 1, scy - 1, 3, 3, PAL.ink);
       pxRect(c, scx, scy, 1, 1, ph2 ? '#ef4444' : '#fca5a5');
     }
     // T3A: gleaming golden rail-trim along the sniper rest
-    if (hasTalent('siege-skewer')) {
+    if (hasTowerTalent(tower, 'siege-skewer')) {
       var rty = sy - (isWall ? 10 : 14);
       pxRect(c, sx - 1, rty, 9, 2, PAL.ink);
       pxRect(c, sx, rty, 7, 1, ph2 ? '#fef08a' : '#f5c94c');
     }
     // T3B: crossed mini-quill emblem on the pad
-    if (hasTalent('quill-storm-execute')) {
+    if (hasTowerTalent(tower, 'quill-storm-execute')) {
       pxRect(c, sx + 4, sy - 3, 5, 4, PAL.ink);
       pxRect(c, sx + 5, sy - 2, 1, 1, '#fde047');
       pxRect(c, sx + 7, sy - 2, 1, 1, '#fde047');
@@ -5378,6 +5781,234 @@ function drawTowerTalentProps(c, slot, tower, sx, sy, slotIdx) {
       pxRect(c, sx + 5, sy, 1, 1, '#fde047');
       pxRect(c, sx + 7, sy, 1, 1, '#fde047');
     }
+  }
+}
+
+// Layered native-grid pixel blizzard gust for Seal Sentry Path B (Blizzard Totem / Beanie Blizzard).
+// Anchors smoothly over the active/chilled enemy cluster on the 3/4 dirt road and fades out when idle.
+// Drawn on the ground-zone layer so enemies, HP bars, splashes, and projectiles stay crisp on top.
+var blizzardVisState = [];
+
+function drawBlizzardAura(c, slot, tower, slotIdx) {
+  var spec = getTowerLevelSpec(tower);
+  if (!spec || !spec.chillAuraRadius) return;
+
+  var bufW = c.canvas ? c.canvas.width : BUF_W;
+  var maxRightPx = Math.min(bufW - 3, wxToPx(getActiveRightWorldX()) + 4);
+  if (maxRightPx < 10) return;
+
+  var auraRadius = spec.chillAuraRadius;
+  var auraRadiusPx = Math.max(12, Math.round(auraRadius * WORLD_TO_PX));
+  var paused = isSimPaused() || document.hidden;
+  var silenced = (tower.silenceTimer || 0) > 0;
+
+  var vs = blizzardVisState[slotIdx];
+  if (!vs) {
+    vs = {
+      phase: slotIdx * 1.37,
+      lastT: anim.time,
+      x: slot.x,
+      halfPx: Math.min(auraRadiusPx, 36),
+      alpha: 0
+    };
+    blizzardVisState[slotIdx] = vs;
+  }
+
+  var dT = anim.time - vs.lastT;
+  vs.lastT = anim.time;
+  if (dT < 0) dT = 0;
+  if (dT > 0.25) dT = 0.25;
+
+  // Locate living enemies inside this seal's chill aura radius (visual-only; combat math untouched)
+  var sumX = 0;
+  var count = 0;
+  var chilledSumX = 0;
+  var chilledCount = 0;
+  var minEnX = Infinity;
+  var maxEnX = -Infinity;
+  var minChilledX = Infinity;
+  var maxChilledX = -Infinity;
+
+  for (var ei = 0; ei < state.enemies.length; ei++) {
+    var en = state.enemies[ei];
+    if (!en || en.hp <= 0) continue;
+    if (Math.abs(en.x - slot.x) <= auraRadius) {
+      sumX += en.x;
+      count++;
+      if (en.x < minEnX) minEnX = en.x;
+      if (en.x > maxEnX) maxEnX = en.x;
+      if ((en.chillTimer || 0) > 0 || (en.freezeTimer || 0) > 0) {
+        chilledSumX += en.x;
+        chilledCount++;
+        if (en.x < minChilledX) minChilledX = en.x;
+        if (en.x > maxChilledX) maxChilledX = en.x;
+      }
+    }
+  }
+
+  var hasTarget = count > 0;
+  var targetWorldX = vs.x;
+  var targetHalfPx = vs.halfPx;
+  if (hasTarget) {
+    if (chilledCount > 0) {
+      targetWorldX = chilledSumX / chilledCount;
+      var cSpreadPx = Math.round((maxChilledX - minChilledX) * 0.5 * WORLD_TO_PX);
+      targetHalfPx = Math.max(24, Math.min(Math.min(auraRadiusPx, 58), cSpreadPx + 20));
+    } else {
+      targetWorldX = sumX / count;
+      var eSpreadPx = Math.round((maxEnX - minEnX) * 0.5 * WORLD_TO_PX);
+      targetHalfPx = Math.max(24, Math.min(Math.min(auraRadiusPx, 58), eSpreadPx + 20));
+    }
+  }
+
+  if (!paused && !silenced) {
+    if (dT > 0) vs.phase += dT;
+    var alphaGoal = hasTarget ? 1 : 0;
+    var alphaRate = hasTarget ? 8.0 : 4.5;
+    vs.alpha += (alphaGoal - vs.alpha) * (1 - Math.exp(-dT * alphaRate));
+    if (Math.abs(vs.alpha - alphaGoal) < 0.01) vs.alpha = alphaGoal;
+
+    if (hasTarget) {
+      if (vs.alpha <= 0.12) {
+        // Snap onto the enemy cluster when waking from idle instead of sliding from a stale spot
+        vs.x = targetWorldX;
+        vs.halfPx = targetHalfPx;
+      } else {
+        var moveLerp = 1 - Math.exp(-dT * 7.5);
+        vs.x += (targetWorldX - vs.x) * moveLerp;
+        vs.halfPx += (targetHalfPx - vs.halfPx) * moveLerp;
+      }
+    }
+  }
+
+  var visAlpha = vs.alpha;
+  if (visAlpha <= 0.02) return;
+
+  var t = vs.phase;
+  var cx = wxToPx(vs.x);
+  var half = Math.round(vs.halfPx);
+  var aMin = Math.max(2, Math.min(maxRightPx - 8, cx - half));
+  var aMax = Math.max(aMin, Math.min(maxRightPx, cx + half));
+  var span = aMax - aMin;
+  if (span < 8) return;
+
+  var minY = ROAD_TOP_Y + 2;
+  var maxY = ROAD_BOT_Y - 3;
+
+  c.save();
+
+  // 1) Subtle grounded frost mist hugging the road interior over the enemy cluster
+  c.globalAlpha = 0.08 * visAlpha;
+  pxRect(c, aMin + 2, ROAD_TOP_Y + 3, Math.max(1, span - 4), ROAD_BOT_Y - ROAD_TOP_Y - 6, '#5b9ef0');
+  c.globalAlpha = 0.07 * visAlpha;
+  pxRect(c, aMin + 7, ROAD_TOP_Y + 5, Math.max(1, span - 14), ROAD_BOT_Y - ROAD_TOP_Y - 10, '#67e8f9');
+
+  // 2) Flowing stepped pixel wind ribbons with curling swirl eddies across the 3/4 dirt road
+  var ribbons = [
+    { baseY: ROAD_TOP_Y + 5, amp: 1.8, freq: 0.14, speed: 0.42, len: 22, main: '#38bdf8', hi: '#d8f1ff', alpha: 0.62, seed: 0.0, curlDir: -1 },
+    { baseY: BUF_GY,         amp: 2.2, freq: 0.11, speed: 0.56, len: 28, main: '#67e8f9', hi: '#eef7ff', alpha: 0.72, seed: 2.1, curlDir: -1 },
+    { baseY: ROAD_BOT_Y - 5, amp: 1.6, freq: 0.16, speed: 0.35, len: 20, main: '#5b9ef0', hi: '#d8f1ff', alpha: 0.56, seed: 4.3, curlDir: 1 }
+  ];
+
+  for (var ri = 0; ri < ribbons.length; ri++) {
+    var rb = ribbons[ri];
+    var cycle = (t * rb.speed + ri * 0.34 + slotIdx * 0.19) % 1;
+    var headX = Math.round(aMin - 8 + cycle * (span + rb.len + 16));
+    var tailX = headX - rb.len;
+    var drawStart = Math.max(aMin, tailX);
+    var drawEnd = Math.min(aMax, headX);
+    if (drawEnd <= drawStart) continue;
+
+    // Gentle fade near gust left/right edges so ribbons emerge & dissolve organically
+    var edgeFade = 1;
+    var center = (drawStart + drawEnd) * 0.5;
+    if (center - aMin < 10) edgeFade = Math.max(0.25, (center - aMin) / 10);
+    else if (aMax - center < 10) edgeFade = Math.max(0.25, (aMax - center) / 10);
+
+    var prevY = rb.baseY;
+    for (var rx = drawStart; rx <= drawEnd; rx += 2) {
+      var segW = Math.min(2, drawEnd - rx + 1);
+      var wy = Math.round(rb.baseY + Math.sin(rx * rb.freq - t * 3.8 + rb.seed) * rb.amp);
+      if (wy < minY) wy = minY;
+      if (wy > maxY) wy = maxY;
+      var u = (rx - tailX) / Math.max(1, rb.len);
+      var isCore = (u > 0.35 && u < 0.78);
+      c.globalAlpha = rb.alpha * edgeFade * visAlpha * (isCore ? 1 : 0.72);
+      pxRect(c, rx, wy, segW, 1, rb.main);
+      if (isCore && (rx % 4 === 0 || (ri === 1 && segW === 2))) {
+        c.globalAlpha = Math.min(0.95, rb.alpha * 1.15 * edgeFade) * visAlpha;
+        pxRect(c, rx, wy, 1, 1, rb.hi);
+      }
+      prevY = wy;
+    }
+
+    // Curling swirl tip / eddy at the leading end when inside gust bounds
+    if (headX >= aMin + 3 && headX <= aMax - 2) {
+      var cd = rb.curlDir;
+      var cy1 = Math.max(minY, Math.min(maxY, prevY + cd));
+      var cy2 = Math.max(minY, Math.min(maxY, prevY + cd * 2));
+      var cy3 = Math.max(minY, Math.min(maxY, prevY + cd * 3));
+      c.globalAlpha = rb.alpha * 0.9 * edgeFade * visAlpha;
+      pxRect(c, headX, cy1, 1, 1, rb.main);
+      pxRect(c, headX - 1, cy2, 2, 1, rb.hi);
+      pxRect(c, headX - 2, cy1, 1, 1, rb.main);
+      if (ri === 1) {
+        c.globalAlpha = rb.alpha * 0.65 * edgeFade * visAlpha;
+        pxRect(c, headX - 3, cy3, 2, 1, '#5b9ef0');
+      }
+    }
+
+    // Subtle trailing curl on middle ribbon
+    if (ri === 1 && tailX >= aMin + 2 && tailX <= aMax - 3) {
+      var ty0 = Math.round(rb.baseY + Math.sin(tailX * rb.freq - t * 3.8 + rb.seed) * rb.amp);
+      ty0 = Math.max(minY, Math.min(maxY, ty0));
+      c.globalAlpha = rb.alpha * 0.55 * edgeFade * visAlpha;
+      pxRect(c, tailX - 1, Math.max(minY, Math.min(maxY, ty0 + 1)), 1, 1, '#5b9ef0');
+      pxRect(c, tailX - 2, Math.max(minY, Math.min(maxY, ty0 + 2)), 2, 1, '#38bdf8');
+    }
+  }
+
+  // 3) Staggered drifting pixel snowflakes (3×3 cross) & twinkling frost motes (1×1 / 2×1)
+  var flakeCount = auraRadius > 80 ? 12 : 9;
+  var roadH = Math.max(6, (ROAD_BOT_Y - 2) - (ROAD_TOP_Y + 2));
+  for (var fi = 0; fi < flakeCount; fi++) {
+    var seedA = ((fi * 73 + slotIdx * 31) % 97) / 97;
+    var seedB = ((fi * 41 + slotIdx * 53) % 89) / 89;
+    var speed = 10 + (fi % 4) * 4.5;
+    var fxRaw = (aMin + (seedA * span + t * speed) % span);
+    var fx = Math.round(fxRaw);
+    var bob = Math.sin(t * (2.0 + (fi % 3) * 0.7) + fi * 1.9 + slotIdx) * 1.6;
+    var fy = Math.round((ROAD_TOP_Y + 2) + seedB * roadH + bob);
+    if (fy < minY) fy = minY;
+    if (fy > maxY) fy = maxY;
+
+    var pulse = 0.45 + 0.45 * Math.sin(t * 4.2 + fi * 2.3 + slotIdx * 0.9);
+    var fEdge = Math.min(1, Math.min(fx - aMin, aMax - fx) / 7);
+    c.globalAlpha = Math.max(0.18, pulse * Math.max(0.25, fEdge)) * visAlpha;
+
+    if (fi % 3 === 0) {
+      // Crisp 3×3 pixel snowflake cross
+      var armCol = (Math.floor(t * 3 + fi) % 2 === 0) ? '#d8f1ff' : '#67e8f9';
+      pxRect(c, fx - 1, fy, 3, 1, armCol);
+      pxRect(c, fx, fy - 1, 1, 3, armCol);
+      pxRect(c, fx, fy, 1, 1, '#eef7ff');
+    } else if (fi % 2 === 0) {
+      // 2×1 frost streak mote
+      pxRect(c, fx, fy, 2, 1, '#67e8f9');
+    } else {
+      // 1×1 twinkling frost speck
+      pxRect(c, fx, fy, 1, 1, (fi % 5 === 1) ? '#eef7ff' : '#bae6fd');
+    }
+  }
+
+  c.restore();
+}
+
+function drawBlizzardAuras(c) {
+  for (var bi = 0; bi < CONFIG.towerSlots.length; bi++) {
+    var bTower = state.towerSlots[bi];
+    if (!bTower || bTower.type !== 'frost' || bTower.branch !== 'b') continue;
+    drawBlizzardAura(c, CONFIG.towerSlots[bi], bTower, bi);
   }
 }
 
@@ -5491,8 +6122,6 @@ function drawSwoopingSongbirds(c) {
 function drawTarZones(c) {
   if (!state.tarZones || state.tarZones.length === 0) return;
   var goldMoat = hasTreasury('gold-moat');
-  var chunkyGravy = hasTalent('chunky-gravy');
-  var hasCroutons = hasTalent('flaming-croutons');
   // Vertically center puddles squarely inside the 3/4 dirt road band (ROAD_TOP_Y .. ROAD_BOT_Y)
   var roadCy = BUF_GY + 1;
   var minY = ROAD_TOP_Y + 2;
@@ -5502,6 +6131,8 @@ function drawTarZones(c) {
     var zone = state.tarZones[zi];
     var zx = Math.round(wxToPx(zone.x));
     var zr = Math.max(9, Math.round(zone.radius * WORLD_TO_PX));
+    var chunkyGravy = Boolean(zone.chunkyGravy);
+    var hasCroutons = Boolean(zone.flamingCroutons);
     var isLava50 = Boolean(zone.mutated50);
     var isGarlicButter = Boolean(zone.garlicButter);
     var isSoapZone = Boolean(zone.soapZone);
@@ -5702,6 +6333,7 @@ function drawTarZones(c) {
 }
 
 function render() {
+  if (devBenchmarkActive) return;
   measureStageSize();
   var dpr = Math.max(1, Math.min(2, window.devicePixelRatio || 1));
   var cw = cachedStageW;
@@ -5875,7 +6507,10 @@ function render() {
     }
   }
 
-  // 3) Top-row 3 towers on the upper grass bank (behind the road & enemies)
+  // 2.5) Seal Sentry Path B (Blizzard Totem / Beanie Blizzard) layered pixel wind aura along the road
+  drawBlizzardAuras(pxCtx);
+
+  // 3) Top-row 5 towers on the upper grass bank (behind the road & enemies)
   drawTowerSlotsByRow(pxCtx, 'top');
   drawAmbientSongbirds(pxCtx, 'top');
 
@@ -5883,26 +6518,10 @@ function render() {
   drawCameos(pxCtx);
   drawEnemies(pxCtx);
 
-  // 5) Bottom-row 3 towers on the lower grass bank (framing the front edge of the road)
+  // 5) Bottom-row 6 towers on the lower grass bank (framing the front edge of the road)
   drawTowerSlotsByRow(pxCtx, 'bottom');
   drawAmbientSongbirds(pxCtx, 'bottom');
 
-  // Badger Barista T3B (Rush-Hour Frenzy): warm golden cafe shimmer across both tower banks while Happy Hour is active
-  if (combat.happyHourRemaining > 0) {
-    var hhPh = Math.floor(anim.time * 12) % 6;
-    pxCtx.save();
-    pxCtx.globalAlpha = 0.22;
-    pxRect(pxCtx, wxToPx(220), UPPER_GRASS_Y - 26, wxToPx(590) - wxToPx(220), 66, '#f59e0b');
-    pxCtx.globalAlpha = 0.85;
-    for (var hhi = 0; hhi < CONFIG.towerSlots.length; hhi++) {
-      if (!state.towerSlots[hhi]) continue;
-      var hhsx = wxToPx(CONFIG.towerSlots[hhi].x);
-      var hhy = wyToPx(CONFIG.towerSlots[hhi].y) - 22 - ((hhPh + hhi) % 4) * 2;
-      pxRect(pxCtx, hhsx - 6 + ((hhPh + hhi * 2) % 12), hhy, 2, 2, '#fef08a');
-      pxRect(pxCtx, hhsx + 5 - ((hhPh + hhi) % 10), hhy + 5, 1, 1, '#fde047');
-    }
-    pxCtx.restore();
-  }
   drawSwoopingSongbirds(pxCtx);
 
   // Directional pixel projectiles & stepped trails
@@ -6406,8 +7025,10 @@ function render() {
         var qpFrame = Math.floor(qpElapsed * 15) % qpFlightCount;
         var qb = (qmProjEntry.gridBounds && qmProjEntry.gridBounds[qpRow] && qmProjEntry.gridBounds[qpRow][qpFrame])
           || { x: 0, y: 0, w: qpw, h: qph };
-        var qpTargetMax = qpFrame === 0 ? 10 : 14;
-        var qpScale = Math.min(qpTargetMax / Math.max(1, qb.w), qpTargetMax / Math.max(1, qb.h));
+        var qpTargetMax = 14;
+        var qpScale = (qb.w <= qpTargetMax && qb.h <= qpTargetMax)
+          ? 1
+          : Math.min(qpTargetMax / Math.max(1, qb.w), qpTargetMax / Math.max(1, qb.h));
         var qpDw = Math.max(4, Math.round(qb.w * qpScale));
         var qpDh = Math.max(3, Math.round(qb.h * qpScale));
         var qpHalfW = Math.floor(qpDw * 0.5);
@@ -6682,6 +7303,16 @@ function render() {
       pxRect(pxCtx, ax - 2, ay - 2, 5, 4, '#fef2f2');
       pxRect(pxCtx, ax - 2, ay - 2, 5, 1, '#ef4444');
       pxRect(pxCtx, ax - 1, ay, 3, 1, '#dc2626');
+    } else if (ep.style === 'hex-acorn') {
+      pxRect(pxCtx, ax - 3, ay - 3, 6, 6, PAL.ink);
+      pxRect(pxCtx, ax - 2, ay - 2, 4, 2, '#7e22ce');
+      pxRect(pxCtx, ax - 2, ay, 4, 2, '#c084fc');
+      pxRect(pxCtx, ax - 1, ay - 1, 2, 2, af % 2 === 0 ? '#fde047' : '#e879f9');
+    } else if (ep.style === 'ember') {
+      pxRect(pxCtx, ax - 4, ay - 3, 8, 7, PAL.ink);
+      pxRect(pxCtx, ax - 3, ay - 2, 6, 5, '#f97316');
+      pxRect(pxCtx, ax - 2, ay - 1, 4, 3, '#fde047');
+      pxRect(pxCtx, ax - 1, ay, 2, 1, af % 2 === 0 ? PAL.white : '#ef4444');
     } else if (ep.style === 'divine-acorn') {
       pxRect(pxCtx, ax - 4, ay - 4, 8, 8, PAL.ink);
       pxRect(pxCtx, ax - 3, ay - 3, 6, 6, '#f5c94c');
@@ -7373,7 +8004,9 @@ function render() {
           var qib = (qiEntry.gridBounds && qiEntry.gridBounds[qiRow] && qiEntry.gridBounds[qiRow][qiCol])
             || { x: 0, y: 0, w: qiFw, h: qiFh };
           var qiTarget = 14;
-          var qiScale = Math.min(qiTarget / Math.max(1, qib.w), qiTarget / Math.max(1, qib.h));
+          var qiScale = (qib.w <= qiTarget && qib.h <= qiTarget)
+            ? 1
+            : Math.min(qiTarget / Math.max(1, qib.w), qiTarget / Math.max(1, qib.h));
           var qiDw = Math.max(4, Math.round(qib.w * qiScale));
           var qiDh = Math.max(4, Math.round(qib.h * qiScale));
           var qiX = Math.round(wxToPx(fx.x) - qiDw * 0.5);
@@ -7540,7 +8173,7 @@ function render() {
 
   // Rounded Wall/Fence Health Bar above the active keep's gatehouse/parapet (hidden at full HP)
   var wallMaxHp = Math.max(1, getWallSpec().maxHp);
-  var showWallHpBar = state.wallHp < wallMaxHp || anim.hitFlash > 0.01;
+  var showWallHpBar = state.wallHp < wallMaxHp;
   if (showWallHpBar) {
     var gateHpPct = Math.max(0, Math.min(1, state.wallHp / wallMaxHp));
     var hpKeepLayout = getActiveKeepLayout();
@@ -7833,7 +8466,7 @@ function drawBossIntro(ctx, cw, ch) {
   // Render left-facing boss PNG (fallback to procedural ENEMY_SPRITES[bType] + animated extras)
   var bossEntry = getLoadedSpriteEntry('enemyIdle', bType);
   var bossRows = ENEMY_SPRITES[bType] || ENEMY_SPRITES.boss;
-  var padExtra = bType === 'biblically-accurate-squirrel' ? 10 : 0;
+  var padExtra = bType === 'biblically-accurate-squirrel' ? 10 : 2;
   var bossSpW = bossEntry ? bossEntry.img.naturalWidth : (bossRows[0].length + padExtra * 2);
   var bossSpH = bossEntry ? bossEntry.img.naturalHeight : (bossRows.length + padExtra * 2);
   var bossScale = Math.max(2, Math.floor(clamp(Math.min((ch * 0.52) / bossSpH, (halfX * 0.72) / bossSpW), 3, 8, 5)));
@@ -8115,6 +8748,7 @@ function drawVictoryCelebrationFx() {
 }
 
 function openVictoryCelebration(opts) {
+  if (devBenchmarkActive) return;
   var o = opts || {};
   if (!el.victoryBackdrop) return;
   var curP = getPrestigeLevel();
@@ -8208,6 +8842,7 @@ function closeVictoryCelebration(openCrownTab) {
 }
 
 function shouldRunLoop() {
+  if (devBenchmarkActive) return false;
   if (shellSleeping || document.hidden || state.gameOver) return false;
   if (victoryCelebration.active) return true;
   return !isSimPaused();
