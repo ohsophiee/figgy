@@ -2009,10 +2009,10 @@ function getTalentEffect(id, towerOrOpts) {
       knockback: tal.knockback || 40
     };
     case 'ribbit-monsoon': return {
-      everyN: 4,
+      everyN: 3,
       globCount: 3,
-      rootDur: 0.80,
-      rootImmuneCd: 3.5
+      rootDur: 1.10,
+      rootImmuneCd: 3.0
     };
     // Toadstool Bombardier (mortar) — 3 x 3 x 2
     case 'extra-gunpowder': return {
@@ -2091,12 +2091,12 @@ function getTalentEffect(id, towerOrOpts) {
       bumpDur: 0.45
     };
     case 'synergy-seal-songbird': return {
-      bonusMult: 0.25,
-      sealDmgMult: 0.45,
-      radius: 56,
-      chillSlow: 0.24,
-      chillDur: 2.5,
-      procCd: 0.55
+      bonusMult: 0.35,
+      sealDmgMult: 0.65,
+      radius: 68,
+      chillSlow: 0.28,
+      chillDur: 3.0,
+      procCd: 0.40
     };
     case 'shatter-storm': return {
       shardCount: Math.min(10, 5 + Math.floor(tRank / 25)),
@@ -2119,8 +2119,9 @@ function getTalentEffect(id, towerOrOpts) {
       bonusDur: 2.0
     };
     case 'corrosive-mix': return {
-      maxSplashTargets: 4,
-      splashRadius: 46,
+      maxSplashTargets: 0,
+      splashRadius: 52,
+      dmgMult: 1.25,
       shredCap: 0.65,
       bonusShred: 0.14
     };
@@ -2855,7 +2856,7 @@ function getTowerLevelSpec(tower, rankOverride) {
   }
 
   if (tower.type === 'frost') {
-    var fBranchMult = activeBranch === 'a' ? 1.6 : (activeBranch === 'b' ? 0.85 : 1.0);
+    var fBranchMult = activeBranch === 'a' ? 2.65 : (activeBranch === 'b' ? 1.15 : 1.0);
     var fSlow = Math.min(CONFIG.ranking.frostSlowCap, baseLv1.slow + Math.floor(rank / 6) * 0.02);
     var fSlowDur = Math.min(5.0, baseLv1.slowDur + Math.floor(rank / 15) * 0.2);
     return {
@@ -2866,9 +2867,9 @@ function getTowerLevelSpec(tower, rankOverride) {
       cooldown: cd,
       slow: fSlow,
       slowDur: fSlowDur,
-      freezeDur: activeBranch === 'a' ? (rank >= 50 ? 1.35 : 1.0) : 0,
-      chillAuraRadius: activeBranch === 'b' ? (rank >= 50 ? 96 : 72) : 0,
-      chillVuln: activeBranch === 'b' ? (rank >= 50 ? 0.20 : 0.15) : 0
+      freezeDur: activeBranch === 'a' ? (rank >= 50 ? 1.4 : 1.1) : 0,
+      chillAuraRadius: activeBranch === 'b' ? (rank >= 50 ? 118 : 92) : 0,
+      chillVuln: activeBranch === 'b' ? (rank >= 50 ? 0.28 : 0.22) : 0
     };
   }
 
@@ -5547,7 +5548,7 @@ function damageEnemy(enemy, rawDmg, color, style, source, opts) {
   }
 
   // Seal Sentry T2 (Arctic Tailwind): Songbird or Quill Marksman hitting a chilled enemy kicks up a freezing windburst
-  if (!o.isCombo && isChilledOrFrozen && (source === 'arrow' || source === 'ballista') && !(enemy.chillWindCd > 0) && enemy.chillTailwind) {
+  if (!o.isCombo && isChilledOrFrozen && (source === 'arrow' || source === 'ballista' || source === 'main') && !(enemy.chillWindCd > 0) && enemy.chillTailwind) {
     var twSpec = enemy.chillTailwind;
     enemy.chillWindCd = twSpec.procCd || 0.55;
     var windDmg = Math.min(CONFIG.ranking.maxStatClamp, Math.max(1, cleanNum(Math.max(effectiveRaw * (twSpec.bonusMult || 0.25), twSpec.sealDmg || 1))));
@@ -7440,7 +7441,8 @@ function fireArcherTower(slotIdx, tower, target, fanCount, speedOverflowMult) {
     + (taxEff ? 0.12 : 0);
   var isCrit = critChance > 0 && Math.random() < critChance;
   var aCritMult = (tower.hasteTimer > 0 && tower.hasteCritMult) ? tower.hasteCritMult : 1.5;
-  var baseShotDmg = spec.damage * (speedOverflowMult || 1) * (cafEff ? cafEff.dmgMult : 1);
+  var baseShotDmg = spec.damage * (speedOverflowMult || 1) * (cafEff ? cafEff.dmgMult : 1)
+    * ((skyEff && target && (target.flying || (target.markedTimer || 0) > 0)) ? 1.30 : 1);
   var shotDmg = Math.min(CONFIG.ranking.maxStatClamp, Math.max(1, cleanNum(isCrit ? baseShotDmg * aCritMult : baseShotDmg)));
   var ricDmg = ricEff ? Math.min(CONFIG.ranking.maxStatClamp, Math.max(1, cleanNum(shotDmg * ricEff.dmgMult))) : 0;
   var birdSpawns = fanCount ? Math.min(3, count) : Math.min(2, count);
@@ -7628,14 +7630,15 @@ function fireTarBrazier(slotIdx, tower, target, speedOverflowMult) {
   for (var gi = 0; gi < globOffsets.length; gi++) {
     var gLandX = clamp(landX + globOffsets[gi], CONFIG.world.wallFrontX + 20, laneW - 24, landX);
     var ft = clamp(Math.abs(gLandX - startX) / 260, minFt, 0.85, 0.65);
-    var gRad = isMonsoon ? Math.max(24, Math.round(radVal * 0.78)) : radVal;
-    var gDur = isMonsoon ? Math.max(2.6, durVal * 0.85) : durVal;
+    var gRad = isMonsoon ? radVal : radVal;
+    var gDur = isMonsoon ? durVal : durVal;
+    var gPuddleDps = isMonsoon ? Math.min(CONFIG.ranking.maxStatClamp, Math.max(1, cleanNum(effDps * 1.30))) : effDps;
     pushCappedProjectile({
       x: startX, y: startY,
       vx: (gLandX - startX) / ft,
       vy: (CONFIG.world.groundY - startY - 0.5 * g * ft * ft) / ft,
       gravity: g,
-      damage: Math.max(1, cleanNum(effDps * (isMonsoon ? 0.55 : 0.8))),
+      damage: Math.max(1, cleanNum(effDps * (isMonsoon ? 1.65 : 0.8))),
       splashRadius: gRad,
       color: hasTreasury('gold-moat') ? '#f5c94c' : '#84cc16',
       style: 'tar',
@@ -7657,7 +7660,7 @@ function fireTarBrazier(slotIdx, tower, target, speedOverflowMult) {
       tarSpec: {
         slow: slowVal,
         slowCap: toadSlowCap,
-        dps: effDps,
+        dps: gPuddleDps,
         radius: gRad,
         duration: gDur,
         mutated50: (tower.rank || 1) >= 50,
@@ -7854,12 +7857,12 @@ function fireFrostObelisk(slotIdx, tower, target, speedOverflowMult) {
   var sealBaseRankDmg = CONFIG.towerTypes.frost.levels[1].damage * getRankPowerMult(Math.max(1, Math.floor(tower.rank || 1))) * getPrestigeDamageMult();
   var frostbiteDpsSnap = fbEff ? Math.min(CONFIG.ranking.maxStatClamp, Math.max(1, cleanNum(sealBaseRankDmg * (fbEff.dpsMult || 0.65)))) : 0;
   var tailwindSnap = twEff ? {
-    bonusMult: twEff.bonusMult || 0.25,
-    sealDmg: Math.min(CONFIG.ranking.maxStatClamp, Math.max(1, cleanNum(sealBaseRankDmg * (twEff.sealDmgMult || 0.45)))),
-    radius: twEff.radius || 56,
-    chillSlow: twEff.chillSlow || 0.24,
-    chillDur: twEff.chillDur || 2.5,
-    procCd: twEff.procCd || 0.55
+    bonusMult: twEff.bonusMult || 0.35,
+    sealDmg: Math.min(CONFIG.ranking.maxStatClamp, Math.max(1, cleanNum(baseDmg * (twEff.sealDmgMult || 0.65)))),
+    radius: twEff.radius || 68,
+    chillSlow: twEff.chillSlow || 0.28,
+    chillDur: twEff.chillDur || 3.0,
+    procCd: twEff.procCd || 0.40
   } : null;
   var shatterSnap = ssEff ? {
     shardCount: ssEff.shardCount || 5,
@@ -8102,9 +8105,10 @@ function fireAlchemistLab(slotIdx, tower, target, speedOverflowMult) {
     addFloatText(CONFIG.world.kingX + 6, CONFIG.world.kingY - 46, 'CAFFEINATED!', '#fde047', false);
   }
 
-  // Apply Haste Elixir buff to nearest tower(s)
-  var hasteVal = (spec.hasteBonus && spec.hasteBonus > 0) ? spec.hasteBonus : (isKegProc ? kegEff.fallbackHaste : 0);
-  var hasteDur = (spec.hasteBonus && spec.hasteBonus > 0) ? (spec.hasteDur || 3.0) : (kegEff ? kegEff.fallbackHasteDur : 3.0);
+  // Apply Haste Elixir buff to nearest tower(s) — also allow light side-shot haste on Path A when T2 buff talents are learned
+  var hasSideShotHaste = !(spec.hasteBonus && spec.hasteBonus > 0) && !isKegProc && (courageEff || splashEff) && (tower.shotCount % 2 === 0);
+  var hasteVal = (spec.hasteBonus && spec.hasteBonus > 0) ? spec.hasteBonus : (isKegProc ? kegEff.fallbackHaste : (hasSideShotHaste ? 0.14 : 0));
+  var hasteDur = (spec.hasteBonus && spec.hasteBonus > 0) ? (spec.hasteDur || 3.0) : (isKegProc && kegEff ? kegEff.fallbackHasteDur : 3.0);
   if (hasteVal > 0) {
     var cappedHaste = Math.min(CONFIG.ranking.alchemistHasteCap, hasteVal);
     var finalHasteDur = Math.min(18.0, hasteDur + durBonus);
@@ -8228,12 +8232,12 @@ function fireAlchemistLab(slotIdx, tower, target, speedOverflowMult) {
       + ((flaskTarget && (flaskTarget.markedTimer || 0) > 0) ? 0.25 : 0);
     var isCrit = alcCritChance > 0 && Math.random() < alcCritChance;
     var aCritMult = (tower.hasteTimer > 0 && tower.hasteCritMult) ? tower.hasteCritMult : 1.5;
-    var baseDmg = Math.max(4, (spec.damage || 8) * (speedOverflowMult || 1));
+    var baseDmg = Math.max(4, (spec.damage || 8) * (speedOverflowMult || 1) * (corrEff ? (corrEff.dmgMult || 1.25) : 1));
     var dmg = Math.min(CONFIG.ranking.maxStatClamp, Math.max(1, cleanNum(isCrit ? baseDmg * aCritMult : baseDmg)));
     var acidMaxStacks = spec.acidMaxStacks || ((spec.acidShred || corrEff || icedEff || isKegProc) ? 3 : 0);
     var rawAcidShred = (spec.acidShred || (isKegProc && kegEff ? kegEff.fallbackAcidShred : 0.12)) + (corrEff ? (corrEff.bonusShred / Math.max(1, acidMaxStacks)) : 0);
     var acidShred = acidMaxStacks > 0 ? Math.min(CONFIG.ranking.alchemistShredCap / acidMaxStacks, rawAcidShred) : 0;
-    var splashRad = Math.max(spec.splashRadius || 0, corrEff ? (corrEff.splashRadius || 46) : (isKegProc ? 36 : 0));
+    var splashRad = Math.max(spec.splashRadius || 0, corrEff ? (corrEff.splashRadius || 52) : (isKegProc ? 36 : 0));
     spawnParticles(startX, startY - 2, icedEff ? '#7dd3fc' : '#4ade80', 4, 'spark', 0.5);
     pushCappedProjectile({
       x: startX, y: startY,
@@ -8242,7 +8246,7 @@ function fireAlchemistLab(slotIdx, tower, target, speedOverflowMult) {
       gravity: g,
       damage: dmg,
       splashRadius: splashRad,
-      maxSplashTargets: corrEff ? (corrEff.maxSplashTargets || 4) : 0,
+      maxSplashTargets: 0,
       color: icedEff ? '#7dd3fc' : '#4ade80',
       style: 'acid',
       source: 'alchemist',
@@ -8382,7 +8386,7 @@ function fireBallistaTurret(slotIdx, tower, target, speedOverflowMult) {
       hitIds: [],
       knockback: knockback,
       armorPierce: 0,
-      heavyBonus: spec.heavyBonus || 1,
+      heavyBonus: (spec.heavyBonus || 1) * (hbEff ? 1.25 : 1),
       isCrit: isCrit,
       critMult: critMult,
       fromBaristaBuff: fromBuff,
@@ -8431,8 +8435,9 @@ function triggerBoilingOil(tower, oEffOverride) {
   var ownerRank = Math.max(1, Math.floor(owner.rank || 1));
   var ownerLvl = Math.min(4, Math.max(1, owner.level || getRankVisualLevel(ownerRank)));
   var tarMult = getRankPowerMult(ownerRank);
-  var wallHpBonus = getWallSpec().maxHp * (oEff.wallHpFrac || 0.06);
-  var oilDmg = Math.min(CONFIG.ranking.maxStatClamp, cleanNum((oSpec.baseDmg + state.wallLevel * oSpec.perWallLevel + ownerLvl * oSpec.perTarLevel) * tarMult * oEff.dmgMult + wallHpBonus));
+  var baseOilDmg = (oSpec.baseDmg + state.wallLevel * oSpec.perWallLevel + ownerLvl * oSpec.perTarLevel) * tarMult * oEff.dmgMult;
+  var wallHpBonus = Math.min(getWallSpec().maxHp * (oEff.wallHpFrac || 0.06), baseOilDmg * 2.0);
+  var oilDmg = Math.min(CONFIG.ranking.maxStatClamp, cleanNum(baseOilDmg + wallHpBonus));
   spawnParticles(CONFIG.world.wallFrontX + 28, CONFIG.world.groundY - 12, '#84cc16', 14, 'spark', 1.0);
   spawnParticles(CONFIG.world.wallFrontX + 24, CONFIG.world.groundY - 6, '#bef264', 10, 'smoke', 0.75);
   addFloatText(CONFIG.world.wallFrontX + 34, CONFIG.world.groundY - 44, 'SPLAT!', '#bef264', false);
@@ -11353,11 +11358,11 @@ function stepSim(dt) {
             }
 
             // Quill Marksman T2B (Ricochet Wall-Quills): rebound backward once when finishing pierce or striking a Heavy/Boss
-            if (proj.style === 'bolt' && (proj.reboundLeft || 0) > 0 && (candWasHeavyOrBoss || !(proj.pierceLeft && proj.pierceLeft > 0))) {
+            if (proj.style === 'bolt' && (proj.reboundLeft || 0) > 0 && !(proj.pierceLeft && proj.pierceLeft > 0)) {
               proj.reboundLeft = 0;
               proj.vx = -Math.abs(proj.vx) * 0.90;
               proj.vy = 0;
-              proj.pierceLeft = Math.max(proj.pierceLeft || 0, 2);
+              proj.pierceLeft = Math.max(proj.pierceLeft || 0, 4);
               proj.hitIds = [hitId];
               proj.life = Math.max(proj.life, 0.90);
               pushTalentFx({
