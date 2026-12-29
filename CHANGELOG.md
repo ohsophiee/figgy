@@ -1,6 +1,9 @@
 # Changelog
 ## 2026-12-26
 ## 2026-12-29
+- fix(protect-the-king): fix regressive badger and marksman talents and balance tower talent outliers (62ea2ef)
+
+## 2026-12-29
 - fix(protect-the-king): sharpen Acorn Panzer sprites and cache-bust iframe image loads (0b1cb45)
 - fix(protect-the-king): guard enemy animation sheets against oversized mismatched frames (20c5ec0)
 
