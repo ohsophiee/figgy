@@ -4263,7 +4263,7 @@ function syncTowerBadges(forceLayout) {
     var sx, sy;
     if (isTopRow) {
       // Tuck top-row badge cleanly above the tower's head in the open twilight sky (never blocking the road)
-      var headOffsetWorld = tower.type === 'archer' ? 68 : (tower.type === 'mortar' ? 60 : 56);
+      var headOffsetWorld = tower.type === 'mortar' ? 60 : 56;
       var topAnchor = worldToScreen(slot.x, slot.y - headOffsetWorld);
       sx = Math.round(topAnchor.x);
       sy = Math.round(topAnchor.y - topGapPx);

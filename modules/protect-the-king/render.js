@@ -240,10 +240,13 @@ function initTowerSprites() {
     var levels = TOWER_SPRITE_SOURCES[type];
     if (type === 'archer') {
       // Share a single loaded 4x4 songbird_all_tiers.png sheet across all 4 tiers so the PNG is fetched once
+      var sbSrc = (levels[1] && levels[1].indexOf('songbird_all_tiers') !== -1)
+        ? levels[1]
+        : './assets/towers/songbird_perch/songbird_all_tiers.png';
       var sbSheetEntry = loadSpriteEntry(
-        levels[1] || './assets/towers/songbird_perch/songbird_all_tiers.png',
-        SONGBIRD_SPRITE_META.cols,
-        SONGBIRD_SPRITE_META.rows
+        sbSrc,
+        SONGBIRD_SPRITE_META.cols || 4,
+        SONGBIRD_SPRITE_META.rows || 4
       );
       SONGBIRD_SPRITES.sheet = sbSheetEntry;
       Object.keys(levels).forEach(function (lvlKey) {
@@ -6127,7 +6130,7 @@ function drawAmbientSongbirds(c, rowFilter) {
     var silenced = (tower.silenceTimer || 0) > 0;
     var birdCount = lvl >= 3 ? 2 : 1;
     var basePxX = wxToPx(slot.x);
-    var perchTopY = wyToPx(slot.y) - 34 - lvl * 2;
+    var perchTopY = wyToPx(slot.y) - 24 - lvl * 2;
     var birdEntry = getLoadedSongbirdSpriteEntry('birdAmbient', lvl);
     var drawSize = lvl >= 3 ? 11 : 10;
     for (var bi = 0; bi < birdCount; bi++) {
