@@ -1,6 +1,9 @@
 # Changelog
 ## 2026-12-26
 ## 2026-12-29
+- balance(protect-the-king): tune royal rank, mortar, endless gold, and normalized bonus payouts (d715f1e)
+
+## 2026-12-29
 - fix(protect-the-king): remove stale rep reference in getShopRenderKey. (89fc0f5)
 
 ## 2026-12-29
