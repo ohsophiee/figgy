@@ -1,6 +1,9 @@
 # Changelog
 ## 2026-12-26
 ## 2026-12-29
+- fix(protect-the-king): remove stale rep reference in getShopRenderKey. (89fc0f5)
+
+## 2026-12-29
 - balance(protect-the-king): add knockback clamp and CC DR, trim frost/mortar CC and late King scaling (9b54656)
 
 ## 2026-12-29
