@@ -17,7 +17,6 @@
           <div class="ptk-hud-left" aria-label="Playback and wave actions">
             <button type="button" id="btn-play" class="ptk-hud-btn ptk-btn-play is-paused">Play</button>
             <button type="button" id="btn-speed" class="ptk-hud-btn" title="Toggle simulation speed (1x / 2x / 3x Dev)">1x</button>
-            <button type="button" id="btn-repair-hud" class="ptk-hud-btn ptk-btn-repair" hidden></button>
             <button type="button" id="btn-push" class="ptk-hud-btn ptk-btn-push" hidden></button>
             <button type="button" id="btn-prestige-hud" class="ptk-hud-btn ptk-btn-prestige" title="Open the Crown tab to claim your next Prestige!" hidden>
               <svg class="ptk-px-icon" viewBox="0 0 9 7" width="14" height="11" shape-rendering="crispEdges" aria-hidden="true">
@@ -364,7 +363,7 @@
       <div id="trophy-toast" class="ptk-trophy-toast" role="status" aria-live="polite" hidden>
         <div class="ptk-trophy-toast-badge" aria-hidden="true">&#9733;</div>
         <div class="ptk-trophy-toast-copy">
-          <span class="ptk-trophy-toast-eyebrow">Royal Trophy Unlocked · +5% Gold</span>
+          <span id="trophy-toast-eyebrow" class="ptk-trophy-toast-eyebrow">Royal Trophy Unlocked · +6% Global Gold</span>
           <span id="trophy-toast-title" class="ptk-trophy-toast-title"></span>
           <span id="trophy-toast-sub" class="ptk-trophy-toast-sub"></span>
         </div>
@@ -449,13 +448,14 @@
           </div>
           <div class="ptk-dev-row">
             <button type="button" id="btn-dev-trophy-next" class="ptk-dev-btn ptk-dev-btn-gold ptk-dev-btn-flex">Unlock Next Trophy</button>
+            <button type="button" id="btn-dev-honk" class="ptk-dev-btn ptk-dev-btn-gold ptk-dev-btn-flex">Trigger HONK</button>
+          </div>
+          <div class="ptk-dev-row">
+            <button type="button" id="btn-dev-sky-pinata" class="ptk-dev-btn ptk-dev-btn-flex">Spawn Sky Piñata</button>
             <button type="button" id="btn-dev-sky-egg" class="ptk-dev-btn ptk-dev-btn-flex">Spawn Rare Sky Egg</button>
           </div>
           <div class="ptk-dev-row">
             <button type="button" id="btn-dev-cameo" class="ptk-dev-btn ptk-dev-btn-flex">Spawn Cameo</button>
-            <button type="button" id="btn-dev-honk" class="ptk-dev-btn ptk-dev-btn-gold ptk-dev-btn-flex">Trigger HONK</button>
-          </div>
-          <div class="ptk-dev-row">
             <button type="button" id="btn-dev-victory-100" class="ptk-dev-btn ptk-dev-btn-gold ptk-dev-btn-flex">Preview W100 Victory</button>
           </div>
         </div>
@@ -522,9 +522,9 @@
     </main>
 
     <script src="../../shell/bridge.js"></script>
-    <script src="./config.js"></script>
-    <script src="./combat.js"></script>
-    <script src="./render.js"></script>
-    <script src="./ui.js"></script>
+    <script src="./config.js?v=pass-2"></script>
+    <script src="./combat.js?v=pass-2"></script>
+    <script src="./render.js?v=pass-2"></script>
+    <script src="./ui.js?v=pass-2"></script>
   </body>
 </html>

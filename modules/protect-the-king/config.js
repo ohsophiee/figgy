@@ -24,6 +24,7 @@
       maxActive: 1,
       firstDelaySec: 18,
       pinataWaveGoldMult: 10,
+      pinataRareWaveGoldMult: 18,
       pinataHasteBonus: 0.30,
       pinataHasteDurationSec: 10.0,
       pinataQuips: {
@@ -43,32 +44,59 @@
         teacup: 'Pinkies up! Free Earl Grey from low Earth orbit!'
       }
     },
-    trophyGoldBonusEach: 0.05,
+    trophyGoldBonusEach: 0.06,
+    trophyRewards: {
+      bronze: { waveMult: 20, minGold: 200 },
+      silver: { waveMult: 45, minGold: 400 },
+      gold:   { waveMult: 100, minGold: 750 },
+      secret: { waveMult: 35, minGold: 350 }
+    },
     trophies: [
-      { id: 'butter-knife-purist', name: 'Butter-Knife Purist', desc: 'Augment the Tactical Butter Knife and clear Wave 30 with it equipped.', secret: false, clue: '', progressKey: 'butterKnifePuristWave', target: 30, iconCode: 'knife' },
-      { id: 'honk-armada', name: 'Honk Armada', desc: 'Land 500 Yeet-a-Goose Cannon slaps on squirrels.', secret: false, clue: '', progressKey: 'gooseSlaps', target: 500, iconCode: 'goose' },
-      { id: 'glacial-quack-chef', name: 'Glacial Quack Chef', desc: 'Trigger 25 GLACIAL QUACK! elemental combos.', secret: false, clue: '', progressKey: 'glacialQuacks', target: 25, iconCode: 'ice' },
-      { id: 'toasted-perfection', name: 'Toasted to Perfection', desc: 'Trigger 25 TOASTED! elemental combos.', secret: false, clue: '', progressKey: 'toastedBursts', target: 25, iconCode: 'toast' },
-      { id: 'chain-reaction', name: 'Chain Reaction', desc: 'Chain a 2-enemy Overkill Spill from a single shot.', secret: false, clue: '', progressKey: 'maxOverkillChain', target: 2, iconCode: 'bolt' },
-      { id: 'barely-standing', name: 'Barely Standing', desc: 'Defeat a Boss while your Wall HP is under 5%.', secret: false, clue: '', progressKey: 'bossLowHpKills', target: 1, iconCode: 'shield' },
-      { id: 'first-abdication', name: 'First Abdication', desc: 'Abdicate and claim your first Prestige Crown (P1).', secret: false, clue: '', progressKey: 'prestigeLevel', target: 1, iconCode: 'crown' },
-      { id: 'dual-path-scholar', name: 'Dual-Path Scholar', desc: 'Learn 2+ talents in the same tier (P1+).', secret: false, clue: '', progressKey: 'dualPathCount', target: 1, iconCode: 'book' },
-      { id: 'hostile-takeover', name: 'Hostile Takeover', desc: 'Buy "Buy the Enemy Army" in the Royal Treasury.', secret: false, clue: '', progressKey: 'buyEnemyArmy', target: 1, iconCode: 'coin' },
-      { id: 'century-club', name: 'Century Club', desc: 'Reach Wave 100 in any run.', secret: false, clue: '', progressKey: 'bestWaveAllTime', target: 100, iconCode: 'banner' },
-      { id: 'royal-fashionista', name: 'Royal Fashionista', desc: 'Own a non-starter item in all 4 Wardrobe slots on Wall Lv0.', secret: false, clue: '', progressKey: 'fashionistaLv0', target: 4, iconCode: 'hat' },
-      { id: 'hoarders-anxiety', name: "Hoarder's Anxiety", desc: 'Hold 1,000,000+ Gold while still on Wall Lv0.', secret: false, clue: '', progressKey: 'hoarderGoldLv0', target: 1000000, iconCode: 'chest' },
-      { id: 'tactical-tea-break', name: 'Tactical Tea Break', desc: 'Spend 60 cumulative seconds paused while watching the Keep.', secret: false, clue: '', progressKey: 'pausedSec', target: 60, iconCode: 'tea' },
-      { id: 'roomba-victim', name: 'Roomba Victim', desc: 'Suffer a wall breach caused by the Roomba-Riding Overlord Squirrel.', secret: false, clue: '', progressKey: 'roombaDeaths', target: 1, iconCode: 'roomba' },
-      { id: 'pine-cone-surprise', name: 'Pine-Cone Surprise', desc: 'Suffer a wall breach caused by a Pine-Cone Sapper.', secret: false, clue: '', progressKey: 'sapperDeaths', target: 1, iconCode: 'bomb' },
-      { id: 'sourdough-moon', name: 'Sourdough Moon', desc: 'Poke the crescent moon 5 times until it confesses.', secret: true, clue: 'Poke the glowing crescent overhead until it confesses.', progressKey: 'moonClicks', target: 5, iconCode: 'moon' },
-      { id: 'lights-out', name: 'Lights Out', desc: 'Click the front gate torch 3 times fast to blow it out.', secret: true, clue: 'Someone left the front gate nightlight burning...', progressKey: 'torchClicks', target: 1, iconCode: 'torch' },
-      { id: 'dont-poke-goose', name: "Don't Poke the Goose", desc: 'Poke the Goose King 10 times in 3 seconds to trigger beak rage.', secret: true, clue: 'A calm monarch has limits if you poke fast enough.', progressKey: 'kingPokes', target: 10, iconCode: 'rage' },
-      { id: 'ufo-tax-auditor', name: 'UFO Tax Auditor', desc: 'Intercept 3 flying saucers drifting through royal airspace.', secret: true, clue: 'Three unregistered flying saucers owe royal airspace tax.', progressKey: 'ufoClicks', target: 3, iconCode: 'ufo' },
-      { id: 'space-goose-hunter', name: 'Space Goose Hunter', desc: 'Pop a helmeted Space Goose or Rainbow Goose in the sky.', secret: true, clue: 'Intercept a cosmic waterfowl drifting through the stars.', progressKey: 'spaceGooseClicks', target: 1, iconCode: 'spacegoose' },
-      { id: 'say-my-name', name: 'Say My Name', desc: 'Bestow a secret royal alias upon the Goose King.', secret: true, clue: 'Bestow a legendary alias upon the Goose King in Wardrobe.', progressKey: 'secretNames', target: 1, iconCode: 'tag' },
-      { id: 'honk-protocol', name: 'HONK Protocol', desc: 'Activate MAXIMUM HONK via a secret keyboard code.', secret: true, clue: 'Type the royal war cry (or a classic cheat code) on your keyboard.', progressKey: 'secretCodes', target: 1, iconCode: 'honk' },
-      { id: 'coin-security', name: 'Coin Security', desc: 'Scare away a sneaky coin-stealing raccoon cameo.', secret: true, clue: 'Catch a masked courtyard bandit before it flees with royal gold.', progressKey: 'critterSaves', target: 1, iconCode: 'raccoon' },
-      { id: 'midnight-monarch', name: 'Midnight Monarch', desc: 'Defend the kingdom between 12:00 AM and 4:00 AM local time.', secret: true, clue: 'Rule the plank fence during the witching hours (12–4 AM).', progressKey: 'midnightPlay', target: 1, iconCode: 'zzz' }
+      // King Weapons, Unified Royal Rank & Combos
+      { id: 'royal-rank-10', name: 'Bronze-Beak Sovereign', desc: 'Reach Royal Rank 10. Ten ranks in and the goose demands a velvet stool.', tier: 'bronze', secret: false, clue: '', progressKey: 'kingRank', target: 10, iconCode: 'crown' },
+      { id: 'royal-rank-25', name: 'Silver-Winged Menace', desc: 'Reach Royal Rank 25. Twenty-five ranks of uncertified waterfowl authority.', tier: 'silver', secret: false, clue: '', progressKey: 'kingRank', target: 25, iconCode: 'crown' },
+      { id: 'royal-rank-50', name: 'Golden Goose Overlord', desc: 'Reach Royal Rank 50. Squirrels now file restraining orders in advance.', tier: 'gold', secret: false, clue: '', progressKey: 'kingRank', target: 50, iconCode: 'crown' },
+      { id: 'royal-augment-first', name: 'Overclocked Cutlery', desc: 'Buy any weapon’s Royal Augment and void its warranty for maximum honkage.', tier: 'bronze', secret: false, clue: '', progressKey: 'augmentedWeapons', target: 1, iconCode: 'knife' },
+      { id: 'arsenal-collector', name: 'Absurd Armory', desc: 'Unlock 5 different weapons in the Royal Arsenal. Good foreign policy.', tier: 'silver', secret: false, clue: '', progressKey: 'unlockedWeapons', target: 5, iconCode: 'bolt' },
+      { id: 'butter-knife-purist', name: 'Butter-Knife Purist', desc: 'Augment the Tactical Butter Knife and clear Wave 30 with it equipped.', tier: 'gold', secret: false, clue: '', progressKey: 'butterKnifePuristWave', target: 30, iconCode: 'knife' },
+      { id: 'honk-armada', name: 'Honk Armada', desc: 'Land 500 Yeet-a-Goose Cannon slaps on squirrels.', tier: 'silver', secret: false, clue: '', progressKey: 'gooseSlaps', target: 500, iconCode: 'goose' },
+      { id: 'glacial-quack-chef', name: 'Glacial Quack Chef', desc: 'Trigger 25 GLACIAL QUACK! elemental combos.', tier: 'silver', secret: false, clue: '', progressKey: 'glacialQuacks', target: 25, iconCode: 'ice' },
+      { id: 'toasted-perfection', name: 'Toasted to Perfection', desc: 'Trigger 25 TOASTED! elemental combos.', tier: 'silver', secret: false, clue: '', progressKey: 'toastedBursts', target: 25, iconCode: 'toast' },
+      { id: 'chain-reaction', name: 'Chain Reaction', desc: 'Chain a 2-enemy Overkill Spill from a single shot.', tier: 'bronze', secret: false, clue: '', progressKey: 'maxOverkillChain', target: 2, iconCode: 'bolt' },
+
+      // Woodland Towers & Positioning
+      { id: 'woodland-union', name: 'Woodland Union Rep', desc: 'Place all 6 woodland tower types on the battlefield at the same time.', tier: 'bronze', secret: false, clue: '', progressKey: 'distinctTowersPlaced', target: 6, iconCode: 'banner' },
+      { id: 'tower-rank-25', name: 'Evolutionary Leap', desc: 'Rank any woodland tower to R25 and unlock its Path A/B evolution.', tier: 'bronze', secret: false, clue: '', progressKey: 'maxTowerRank', target: 25, iconCode: 'shield' },
+      { id: 'tower-rank-50', name: 'Tenured Critter', desc: 'Rank any woodland tower to R50+. Too powerful to fire, too grumpy to retire.', tier: 'silver', secret: false, clue: '', progressKey: 'maxTowerRank', target: 50, iconCode: 'shield' },
+      { id: 'support-mvp', name: 'Emotional Support Debuffs', desc: 'Apply 250 slows, chills, or armor shreds with woodland support towers.', tier: 'bronze', secret: false, clue: '', progressKey: 'supportDebuffs', target: 250, iconCode: 'ice' },
+
+      // Talents & Royal Pardon
+      { id: 'weapon-tree-master', name: 'Fully Licensed Menace', desc: 'Learn a full T1 + T2 + T3 Capstone path in any King weapon talent tree.', tier: 'silver', secret: false, clue: '', progressKey: 'completedWeaponTrees', target: 1, iconCode: 'book' },
+      { id: 'tower-tree-master', name: 'Critter Doctorate', desc: 'Learn a full T1 + T2 + T3 Capstone path on any woodland tower.', tier: 'silver', secret: false, clue: '', progressKey: 'completedTowerTrees', target: 1, iconCode: 'book' },
+      { id: 'dual-path-scholar', name: 'Dual-Path Scholar', desc: 'Learn 2+ talents in the same tier after Prestige (P1+).', tier: 'silver', secret: false, clue: '', progressKey: 'dualPathCount', target: 1, iconCode: 'book' },
+      { id: 'royal-pardon-user', name: 'Change of Heart', desc: 'Use Royal Pardon to respec a King weapon or tower’s talents.', tier: 'bronze', secret: false, clue: '', progressKey: 'royalPardons', target: 1, iconCode: 'tag' },
+
+      // Prestige, Bosses, Economy & Comedy Disasters
+      { id: 'barely-standing', name: 'Barely Standing', desc: 'Defeat a Boss while your Wall HP is under 5%.', tier: 'gold', secret: false, clue: '', progressKey: 'bossLowHpKills', target: 1, iconCode: 'shield' },
+      { id: 'first-abdication', name: 'First Abdication', desc: 'Abdicate and claim your first Prestige Crown (P1).', tier: 'gold', secret: false, clue: '', progressKey: 'prestigeLevel', target: 1, iconCode: 'crown' },
+      { id: 'hostile-takeover', name: 'Hostile Takeover', desc: 'Buy "Buy the Enemy Army" in the Royal Treasury.', tier: 'gold', secret: false, clue: '', progressKey: 'buyEnemyArmy', target: 1, iconCode: 'coin' },
+      { id: 'century-club', name: 'Century Club', desc: 'Reach Wave 100 in any run.', tier: 'gold', secret: false, clue: '', progressKey: 'bestWaveAllTime', target: 100, iconCode: 'banner' },
+      { id: 'royal-fashionista', name: 'Royal Fashionista', desc: 'Own a non-starter item in all 4 Wardrobe slots on Wall Lv0.', tier: 'silver', secret: false, clue: '', progressKey: 'fashionistaLv0', target: 4, iconCode: 'hat' },
+      { id: 'hoarders-anxiety', name: "Hoarder's Anxiety", desc: 'Hold 1,000,000+ Gold while still on Wall Lv0.', tier: 'gold', secret: false, clue: '', progressKey: 'hoarderGoldLv0', target: 1000000, iconCode: 'chest' },
+      { id: 'tactical-tea-break', name: 'Tactical Tea Break', desc: 'Spend 60 cumulative seconds paused while watching the Keep.', tier: 'bronze', secret: false, clue: '', progressKey: 'pausedSec', target: 60, iconCode: 'tea' },
+      { id: 'roomba-victim', name: 'Roomba Victim', desc: 'Suffer a wall breach caused by the Roomba-Riding Overlord Squirrel.', tier: 'bronze', secret: false, clue: '', progressKey: 'roombaDeaths', target: 1, iconCode: 'roomba' },
+      { id: 'pine-cone-surprise', name: 'Pine-Cone Surprise', desc: 'Suffer a wall breach caused by a Pine-Cone Sapper.', tier: 'bronze', secret: false, clue: '', progressKey: 'sapperDeaths', target: 1, iconCode: 'bomb' },
+
+      // Secret Easter Egg Trophies (cryptic 3-word clues until unlocked)
+      { id: 'sourdough-moon', name: 'Sourdough Moon', desc: 'Poke the crescent moon 5 times until it confesses.', tier: 'secret', secret: true, clue: 'Poke glowing crescent', progressKey: 'moonClicks', target: 5, iconCode: 'moon' },
+      { id: 'lights-out', name: 'Lights Out', desc: 'Click the front gate torch 3 times fast to blow it out.', tier: 'secret', secret: true, clue: 'Extinguish gate flame', progressKey: 'torchClicks', target: 1, iconCode: 'torch' },
+      { id: 'dont-poke-goose', name: "Don't Poke the Goose", desc: 'Poke the Goose King 10 times in 3 seconds to trigger beak rage.', tier: 'secret', secret: true, clue: 'Anger the monarch', progressKey: 'kingPokes', target: 10, iconCode: 'rage' },
+      { id: 'ufo-tax-auditor', name: 'UFO Tax Auditor', desc: 'Intercept 3 flying saucers drifting through royal airspace.', tier: 'secret', secret: true, clue: 'Tax three saucers', progressKey: 'ufoClicks', target: 3, iconCode: 'ufo' },
+      { id: 'space-goose-hunter', name: 'Space Goose Hunter', desc: 'Pop a helmeted Space Goose or Rainbow Goose in the sky.', tier: 'secret', secret: true, clue: 'Pop cosmic waterfowl', progressKey: 'spaceGooseClicks', target: 1, iconCode: 'spacegoose' },
+      { id: 'say-my-name', name: 'Say My Name', desc: 'Bestow a secret royal alias upon the Goose King.', tier: 'secret', secret: true, clue: 'Bestow secret alias', progressKey: 'secretNames', target: 1, iconCode: 'tag' },
+      { id: 'honk-protocol', name: 'HONK Protocol', desc: 'Activate MAXIMUM HONK via a secret keyboard code.', tier: 'secret', secret: true, clue: 'Type royal warcry', progressKey: 'secretCodes', target: 1, iconCode: 'honk' },
+      { id: 'coin-security', name: 'Coin Security', desc: 'Scare away a sneaky coin-stealing raccoon cameo.', tier: 'secret', secret: true, clue: 'Catch courtyard bandit', progressKey: 'critterSaves', target: 1, iconCode: 'raccoon' },
+      { id: 'midnight-monarch', name: 'Midnight Monarch', desc: 'Defend the kingdom between 12:00 AM and 4:00 AM local time.', tier: 'secret', secret: true, clue: 'Rule past midnight', progressKey: 'midnightPlay', target: 1, iconCode: 'zzz' }
     ],
     secretKingNames: {
       REGINALD: { flair: 'Classic Alias', color: '#f5c94c', line: 'Ah, my formal legal name! Fetch the velvet stationery.' },
@@ -164,8 +192,6 @@
       tarSlowCap: 0.45,
       tarSlowTalentCap: 0.60,
       farmRespawnSec: 4.0,
-      repairFraction: 0.35,
-      repairMinCost: 12,
       towerSellRefund: 0.75
     },
     prestige: {
@@ -288,7 +314,7 @@
         name: 'Tactical Butter Knife',
         animTag: 'Wing-Slash + Butter Pats',
         unlockCost: 0,
-        baseDamage: 6,
+        baseDamage: 7,
         baseCooldown: 1.02,
         projectileSpeed: 295,
         splashRadius: 0,
@@ -632,7 +658,7 @@
         wallRange: 480,
         levels: [
           null,
-          { name: 'Twig Perch', cost: 85, damage: 7, cooldown: 1.00, volleys: 1 },
+          { name: 'Twig Perch', cost: 85, damage: 8, cooldown: 0.92, volleys: 1 },
           { name: 'Birdhouse Coop', cost: 185, damage: 10, cooldown: 0.94, volleys: 1 },
           { name: 'Cottage Aviary', cost: 370, damage: 14, cooldown: 0.82, volleys: 2 },
           { name: 'Royal Songbird Spire', cost: 690, damage: 21, cooldown: 0.70, volleys: 2 }
@@ -666,10 +692,10 @@
         heavyBonus: 1.25,
         levels: [
           null,
-          { name: 'Fawn & Log', cost: 135, damage: 22, cooldown: 2.35, splashRadius: 34 },
-          { name: 'Basket Buck', cost: 290, damage: 36, cooldown: 2.15, splashRadius: 40 },
-          { name: 'Moss-Log Stag', cost: 530, damage: 58, cooldown: 1.95, splashRadius: 46 },
-          { name: 'Crowned Truffle Stag', cost: 920, damage: 90, cooldown: 1.75, splashRadius: 54 }
+          { name: 'Fawn & Log', cost: 135, damage: 18, cooldown: 2.35, splashRadius: 34 },
+          { name: 'Basket Buck', cost: 290, damage: 30, cooldown: 2.15, splashRadius: 40 },
+          { name: 'Moss-Log Stag', cost: 530, damage: 48, cooldown: 1.95, splashRadius: 46 },
+          { name: 'Crowned Truffle Stag', cost: 920, damage: 74, cooldown: 1.75, splashRadius: 54 }
         ]
       },
       frost: {
@@ -682,8 +708,8 @@
         wallRange: 420,
         levels: [
           null,
-          { name: 'Snow Pup', cost: 110, damage: 7, cooldown: 1.55, slow: 0.22, slowDur: 2.5 },
-          { name: 'Scarf Sentry', cost: 245, damage: 12, cooldown: 1.40, slow: 0.22, slowDur: 2.5 }
+          { name: 'Snow Pup', cost: 110, damage: 10, cooldown: 1.55, slow: 0.22, slowDur: 2.5 },
+          { name: 'Scarf Sentry', cost: 245, damage: 15, cooldown: 1.40, slow: 0.22, slowDur: 2.5 }
         ],
         branches: {
           a: {
@@ -754,12 +780,12 @@
         shortName: 'Marksman',
         role: 'Long-range piercing quills & boss-hunting crits',
         repeatBuildMult: 1.35,
-        range: 360,
-        wallRange: 500,
+        range: 414,
+        wallRange: 575,
         levels: [
           null,
-          { name: 'Quill Scout', cost: 100, damage: 11, cooldown: 1.45, pierce: 3, knockback: 0, critChance: 0, critMult: 1.8, heavyBonus: 1 },
-          { name: 'Quiver Quiller', cost: 225, damage: 17, cooldown: 1.30, pierce: 3, knockback: 0, critChance: 0, critMult: 1.8, heavyBonus: 1 }
+          { name: 'Quill Scout', cost: 100, damage: 12, cooldown: 1.45, pierce: 2, knockback: 0, critChance: 0, critMult: 1.8, heavyBonus: 1 },
+          { name: 'Quiver Quiller', cost: 225, damage: 18, cooldown: 1.30, pierce: 2, knockback: 0, critChance: 0, critMult: 1.8, heavyBonus: 1 }
         ],
         branches: {
           a: {
@@ -769,8 +795,8 @@
             shortTag: 'Skewer',
             summary: 'Pierce up to 6 enemies + light knockback',
             levels: {
-              3: { name: 'Lantern Skewer', cost: 410, damage: 24, cooldown: 1.22, pierce: 6, knockback: 8, critChance: 0, critMult: 1.8, heavyBonus: 1 },
-              4: { name: 'Crown Skewer', cost: 720, damage: 34, cooldown: 1.10, pierce: 7, knockback: 11, critChance: 0, critMult: 1.8, heavyBonus: 1 }
+              3: { name: 'Lantern Skewer', cost: 410, damage: 30, cooldown: 1.22, pierce: 6, knockback: 8, critChance: 0, critMult: 1.8, heavyBonus: 1 },
+              4: { name: 'Crown Skewer', cost: 720, damage: 43, cooldown: 1.10, pierce: 7, knockback: 11, critChance: 0, critMult: 1.8, heavyBonus: 1 }
             }
           },
           b: {
@@ -780,8 +806,8 @@
             shortTag: 'Hunter',
             summary: 'Pierce 1, 25% crit (1.8x), +30% vs heavy/boss',
             levels: {
-              3: { name: 'Lantern Ranger', cost: 420, damage: 30, cooldown: 1.25, pierce: 1, knockback: 0, critChance: 0.25, critMult: 1.8, heavyBonus: 1.30 },
-              4: { name: 'Crown Marksman', cost: 740, damage: 46, cooldown: 1.10, pierce: 1, knockback: 0, critChance: 0.30, critMult: 1.9, heavyBonus: 1.40 }
+              3: { name: 'Lantern Ranger', cost: 420, damage: 38, cooldown: 1.25, pierce: 1, knockback: 0, critChance: 0.25, critMult: 1.8, heavyBonus: 1.30 },
+              4: { name: 'Crown Marksman', cost: 740, damage: 58, cooldown: 1.10, pierce: 1, knockback: 0, critChance: 0.30, critMult: 1.9, heavyBonus: 1.40 }
             }
           }
         }
@@ -822,8 +848,8 @@
         name: 'Shielded March',
         bursts: [
           { gap: 0.35, interval: 1.25, items: ['shielder', 'footman', 'footman', 'shielder', 'footman', 'footman'] },
-          { gap: 2.8,  interval: 1.20, items: ['brute', 'shielder', 'footman', 'footman', 'brute', 'shielder', 'footman'] },
-          { gap: 3.0,  interval: 1.15, items: ['shielder', 'brute', 'footman', 'shielder', 'footman', 'brute', 'footman'] }
+          { gap: 2.38, interval: 1.20, items: ['brute', 'shielder', 'footman', 'footman', 'brute', 'shielder', 'footman'] },
+          { gap: 2.55, interval: 1.15, items: ['shielder', 'brute', 'footman', 'shielder', 'footman', 'brute', 'footman'] }
         ]
       },
       miniboss: {
@@ -842,9 +868,9 @@
         label: 'Rush',
         name: 'Tunnel Rush',
         bursts: [
-          { gap: 0.35, interval: 0.42, items: ['runner', 'hopper', 'burrower', 'runner', 'hopper', 'burrower', 'runner', 'hopper', 'runner'] },
-          { gap: 2.3,  interval: 0.36, items: ['burrower', 'runner', 'hopper', 'burrower', 'runner', 'hopper', 'burrower', 'runner', 'hopper', 'runner'] },
-          { gap: 2.5,  interval: 0.40, items: ['runner', 'burrower', 'hopper', 'runner', 'burrower', 'hopper', 'runner', 'burrower', 'runner'] }
+          { gap: 0.35, interval: 0.42, items: ['runner', 'hopper', 'burrower', 'runner', 'hopper', 'burrower', 'runner', 'hopper'] },
+          { gap: 2.3,  interval: 0.36, items: ['burrower', 'runner', 'hopper', 'burrower', 'runner', 'hopper', 'burrower', 'runner'] },
+          { gap: 2.5,  interval: 0.40, items: ['runner', 'burrower', 'hopper', 'runner', 'burrower', 'hopper', 'runner', 'burrower'] }
         ]
       },
       siege: {
@@ -853,8 +879,8 @@
         name: 'Flying Raid',
         bursts: [
           { gap: 0.35, interval: 1.15, items: ['shielder', 'ram', 'swooper', 'footman', 'swooper', 'shielder', 'ram'] },
-          { gap: 3.2,  interval: 1.10, items: ['brute', 'swooper', 'shielder', 'ram', 'swooper', 'brute', 'shielder'] },
-          { gap: 3.2,  interval: 1.05, items: ['ram', 'swooper', 'brute', 'swooper', 'shielder', 'ram', 'brute'] }
+          { gap: 2.72, interval: 1.10, items: ['brute', 'swooper', 'shielder', 'ram', 'swooper', 'brute', 'shielder'] },
+          { gap: 2.72, interval: 1.05, items: ['ram', 'swooper', 'brute', 'swooper', 'shielder', 'ram', 'brute'] }
         ]
       },
       megahorde: {
@@ -874,8 +900,8 @@
         name: 'Nutcase Assault',
         bursts: [
           { gap: 0.35, interval: 0.85, items: ['shielder', 'burrower', 'swooper', 'sapper', 'shielder', 'burrower', 'swooper', 'sapper'] },
-          { gap: 2.8,  interval: 0.80, items: ['ram', 'shielder', 'brute', 'swooper', 'ram', 'shielder', 'brute', 'swooper', 'sapper'] },
-          { gap: 3.0,  interval: 0.72, items: ['burrower', 'sapper', 'ram', 'brute', 'shielder', 'burrower', 'sapper', 'ram', 'brute', 'shielder'] }
+          { gap: 2.38, interval: 0.80, items: ['ram', 'shielder', 'brute', 'swooper', 'ram', 'shielder', 'brute', 'swooper', 'sapper'] },
+          { gap: 2.55, interval: 0.72, items: ['burrower', 'sapper', 'ram', 'brute', 'shielder', 'burrower', 'sapper', 'ram', 'brute', 'shielder'] }
         ]
       },
       boss: {
@@ -1179,7 +1205,7 @@
       },
       lowHp: {
         humble: ['It is basically a picket gate now.', 'A stiff breeze could reach my balcony.'],
-        smug: ['Getting a bit drafty in the keep.', 'Repair button is glowing in spirit.'],
+        smug: ['Getting a bit drafty in the keep.', 'Might be time to upgrade the stonework.'],
         royal: ['ALARM! My dramatic exit slippers are ready!', 'Reinforce the ramparts at once!']
       },
       waveClear: {
@@ -1267,7 +1293,7 @@
           tier: 1,
           code: 'SPR',
           name: 'Double-Sided Spread',
-          cost: 1500,
+          cost: 450,
           maxRank: 1,
           flavor: 'Why butter one side when you can menace both?',
           effect: 'Throws 2 butter knives in a tight V-fan (SPREAD!) at 70% shot DMG each (+1 extra knife at Royal Rank 50+).'
@@ -1279,7 +1305,7 @@
           tier: 1,
           code: 'CLD',
           name: 'Cold Fridge Butter',
-          cost: 1800,
+          cost: 550,
           maxRank: 1,
           flavor: 'Straight from the back shelf. Tears toast, shins, and dignity alike.',
           effect: 'Chunky chilled butter slab that shoves non-bosses back, slows 30% for 2.5s, and counts as Chilled for Seal Sentry / Toadstool shatter combos (SLIP!).'
@@ -1291,7 +1317,7 @@
           tier: 1,
           code: 'SKM',
           name: 'Ground-Skimming Butter',
-          cost: 2100,
+          cost: 650,
           maxRank: 1,
           flavor: 'Skipped across the cobblestones like a very angry brunch frisbee.',
           effect: 'Throws a flat spinning knife low along the road piercing up to 3 ground foes and uprooting burrowed Tunnel Squirrels immediately (SKIM!).'
@@ -2490,7 +2516,7 @@
         cost: 33000,
         maxRank: 1,
         flavor: 'If a plank wiggles, slap another glob of rubbery toad mortar on it.',
-        effect: 'Auto-heals 25% Wall HP on wave clear (scales up to 45% with highest Toad Rank) and grants a 25% chance to bounce off wall hits with a rubbery BOING!.'
+        effect: 'Grants a 25% chance to bounce off wall hits with a rubbery BOING! (scales up to 40% with highest Toad Rank).'
       },
       {
         id: 'synergy-toad-barista',
@@ -2552,7 +2578,7 @@
         cost: 2100,
         maxRank: 1,
         flavor: 'Foraged under a full moon. Practically made of oak—and oddly bouncy.',
-        effect: 'Heavy oak-hard truffles bounce twice forward along the lane, exploding on each bounce (100% \u2192 70% \u2192 45% tower DMG) and cracking armor by -15% (CLONK!).'
+        effect: 'Heavy oak-hard truffles bounce twice forward along the lane, exploding on each bounce (100% \u2192 70% \u2192 45% tower DMG) and cracking armor by -12% (CLONK!).'
       },
       {
         id: 'mortar-arc-barrage',

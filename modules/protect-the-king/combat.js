@@ -21,7 +21,6 @@ var el = {
   autoNextBtn: document.getElementById('btn-autonext'),
   autoFarmBtn: document.getElementById('btn-autofarm'),
   autoBuyBtn: document.getElementById('btn-autobuy'),
-  repairHudBtn: document.getElementById('btn-repair-hud'),
   pushBtn: document.getElementById('btn-push'),
   prestigeHudBtn: document.getElementById('btn-prestige-hud'),
   statWave: document.getElementById('stat-wave'),
@@ -54,6 +53,7 @@ var el = {
   devPrestigeAddBtn: document.getElementById('btn-dev-prestige-add'),
   devPrestigeResetBtn: document.getElementById('btn-dev-prestige-reset'),
   devTrophyNextBtn: document.getElementById('btn-dev-trophy-next'),
+  devSkyPinataBtn: document.getElementById('btn-dev-sky-pinata'),
   devSkyEggBtn: document.getElementById('btn-dev-sky-egg'),
   devCameoBtn: document.getElementById('btn-dev-cameo'),
   devHonkBtn: document.getElementById('btn-dev-honk'),
@@ -93,6 +93,7 @@ var el = {
   victoryCrownBtn: document.getElementById('btn-victory-crown'),
   victoryEndlessBtn: document.getElementById('btn-victory-endless'),
   trophyToast: document.getElementById('trophy-toast'),
+  trophyToastEyebrow: document.getElementById('trophy-toast-eyebrow'),
   trophyToastTitle: document.getElementById('trophy-toast-title'),
   trophyToastSub: document.getElementById('trophy-toast-sub'),
   defeatBackdrop: document.getElementById('defeat-backdrop'),
@@ -209,7 +210,6 @@ var uiSyncTimer = 0;
 var lastBadgeText = null;
 var shopPointerDown = false;
 var shopRebuildDeferred = false;
-var defensesRepairRefs = null;
 var _talentIconCache = Object.create(null);
 var _weaponIconCache = Object.create(null);
 var _trophyIconCache = Object.create(null);
@@ -256,7 +256,8 @@ var STAT_KEYS = [
   'gooseSlaps', 'skyClicks', 'ufoClicks', 'spaceGooseClicks', 'moonClicks',
   'torchClicks', 'kingPokes', 'glacialQuacks', 'toastedBursts', 'maxOverkillChain',
   'roombaDeaths', 'sapperDeaths', 'pausedSec', 'critterSaves', 'secretCodes',
-  'secretNames', 'bossLowHpKills', 'wallUpgrades', 'butterKnifePuristWave'
+  'secretNames', 'bossLowHpKills', 'wallUpgrades', 'butterKnifePuristWave',
+  'supportDebuffs', 'royalPardons'
 ];
 function defaultStats() {
   var s = {};
@@ -1681,16 +1682,6 @@ function getWallSpec() {
     trimColor: base.trimColor
   };
 }
-function getRepairInfo() {
-  var maxHp = getWallSpec().maxHp;
-  var missing = Math.max(0, maxHp - state.wallHp);
-  if (missing < 1) return { missing: 0, heal: 0, cost: 0 };
-  var heal = Math.min(missing, Math.max(1, cleanNum(maxHp * CONFIG.economy.repairFraction)));
-  var rankRefCost = getRankCost(getWallRankFirstCost(state.wallRank), CONFIG.ranking.wallCostGrowth, 1);
-  var rawCost = Math.max(CONFIG.economy.repairMinCost, rankRefCost * 0.55 * (heal / Math.max(1, maxHp)) / CONFIG.economy.repairFraction);
-  var cost = Math.min(CONFIG.ranking.maxStatClamp, Math.max(CONFIG.economy.repairMinCost, cleanNum(rawCost)));
-  return { missing: cleanNum(missing), heal: cleanNum(heal), cost: cost };
-}
 function getTalentMaxRank(talent) {
   if (!talent) return 1;
   return typeof talent.maxRank === 'number' ? talent.maxRank : 1;
@@ -1952,8 +1943,7 @@ function getTalentEffect(id, towerOrOpts) {
       detonateCd: 0.60
     };
     case 'duct-tape-masonry': return {
-      waveHealFrac: Math.min(0.45, 0.25 + Math.floor(tRank / 25) * 0.05),
-      blockChance: 0.25
+      blockChance: Math.min(0.40, 0.25 + Math.floor(tRank / 25) * 0.03)
     };
     case 'synergy-toad-barista': return {
       acidDurMult: 2.0,
@@ -1983,7 +1973,7 @@ function getTalentEffect(id, towerOrOpts) {
     case 'shrapnel-shells': return {
       bounces: 2,
       bounceDmgMults: [1.0, 0.70, 0.45],
-      armorCrack: 0.15,
+      armorCrack: 0.12,
       armorCrackDur: 4.0
     };
     case 'mortar-arc-barrage': return {
@@ -2190,7 +2180,7 @@ function getTalentStatSummary(tal, towerRankOverride) {
     case 'flaming-croutons':
       return 'Ember burn + 45% fiery splash (King/Toadstool)';
     case 'duct-tape-masonry':
-      return Math.round(eff.waveHealFrac * 100) + '% wave heal + 25% BOING! block';
+      return Math.round(eff.blockChance * 100) + '% BOING! wall-hit block';
     case 'synergy-toad-barista':
       return '2x Acid-Shred dur + Barista buff BURP!';
     case 'boiling-oil-surplus':
@@ -2200,7 +2190,7 @@ function getTalentStatSummary(tal, towerRankOverride) {
     case 'extra-gunpowder':
       return '3s Spore Cloud (+35% rad, -20% enemy atk spd)';
     case 'shrapnel-shells':
-      return '2 bounces (100%\u219270%\u219245%) + -15% armor';
+      return '2 bounces (100%\u219270%\u219245%) + -12% armor';
     case 'mortar-arc-barrage':
       return '3-shroom carpet spread (55% DMG each)';
     case 'concussive-blast':
@@ -2361,10 +2351,12 @@ function buyKingRank(mode, opts) {
   }
   if (o.silent) {
     spawnParticles(CONFIG.world.kingX, CONFIG.world.kingY - 18, '#ffe89a', 4, 'spark', 0.5);
+    checkTrophies();
   } else {
     sfxBuyWardrobe();
     spawnParticles(CONFIG.world.kingX, CONFIG.world.kingY - 18, '#f5c94c', plan.qty >= 10 ? 12 : 7, 'spark', 0.65);
     sayTrigger('upgrade', { sticky: isSimPaused() });
+    checkTrophies();
     saveState(); syncUI(); render(true);
   }
   return true;
@@ -2872,7 +2864,7 @@ function getTowerLevelSpec(tower, rankOverride) {
 
   // ballista
   var bBranchMult = activeBranch === 'b' ? 1.35 : 1.0;
-  var basePierce = activeBranch === 'a' ? (rank >= 50 ? 7 : 6) : (activeBranch === 'b' ? 1 : 3);
+  var basePierce = activeBranch === 'a' ? (rank >= 50 ? 7 : 6) : (activeBranch === 'b' ? 1 : (baseLv1.pierce || 2));
   var rawPierce = basePierce + Math.floor(rank / CONFIG.ranking.ballistaPierceEvery);
   var pierce = Math.min(CONFIG.ranking.ballistaPierceCap, rawPierce);
   var pierceOverflow = rawPierce > pierce ? (1 + (rawPierce - pierce) * CONFIG.ranking.ballistaExcessPierceDmg) : 1;
@@ -3108,6 +3100,7 @@ function ensureStats() {
   return state.stats;
 }
 function incStat(key, delta) {
+  if (devBenchmarkActive) return 0;
   var s = ensureStats();
   var d = typeof delta === 'number' && Number.isFinite(delta) ? delta : 1;
   s[key] = Math.min(1e12, Math.max(0, Math.floor((s[key] || 0) + d)));
@@ -3123,6 +3116,111 @@ function getUnlockedTrophyCount() {
 }
 function getTrophyGoldMult() {
   return 1 + getUnlockedTrophyCount() * CONFIG.trophyGoldBonusEach;
+}
+function computeUnreducedWaveEnemyGold(queue, waveNum) {
+  var w = Math.max(1, waveNum || 1);
+  var goldScale = Math.pow(CONFIG.economy.goldScalePerWave, w - 1);
+  var total = 0;
+  for (var i = 0; i < queue.length; i++) {
+    var spec = CONFIG.enemies[queue[i].type] || CONFIG.enemies.footman;
+    total += Math.max(1, cleanNum(spec.gold * goldScale));
+  }
+  return Math.min(CONFIG.ranking.maxStatClamp, Math.max(1, cleanNum(total)));
+}
+function getUnreducedScaledWaveBonusGold(waveMult) {
+  var w = Math.max(1, state.wave || 1);
+  var queue = (state.spawnQueue && state.spawnQueue.length > 0)
+    ? state.spawnQueue
+    : buildWaveQueue(w, getWaveArchetype(w).id);
+  // Use full wave roster when mid-wave so partial remaining spawnQueue never shrinks payouts
+  var fullQueue = buildWaveQueue(w, getWaveArchetype(w).id);
+  var baseWaveGold = computeUnreducedWaveEnemyGold(fullQueue.length >= queue.length ? fullQueue : queue, w);
+  var pMult = getPrestigeGoldMult();
+  var bfMult = getKingRankGoldMult();
+  var flatMult = 1;
+  if (hasTreasury('second-crown')) flatMult += TREASURY_BY_ID['second-crown'].goldBonus;
+  if (hasTreasury('buy-enemy-army')) flatMult += TREASURY_BY_ID['buy-enemy-army'].goldBonus;
+  return Math.min(
+    CONFIG.ranking.maxStatClamp,
+    Math.max(10, cleanNum(baseWaveGold * waveMult * pMult * bfMult * flatMult * getTrophyGoldMult()))
+  );
+}
+function getTrophyBountyGold(tr) {
+  if (!tr) return 200;
+  var rewards = CONFIG.trophyRewards || {};
+  var tierSpec = rewards[tr.tier || 'bronze'] || { waveMult: 20, minGold: 200 };
+  var waveMult = typeof tr.rewardWaveMult === 'number' ? tr.rewardWaveMult : tierSpec.waveMult;
+  var minGold = typeof tr.minGold === 'number' ? tr.minGold : tierSpec.minGold;
+  var scaled = getUnreducedScaledWaveBonusGold(waveMult);
+  return Math.min(CONFIG.ranking.maxStatClamp, Math.max(minGold, scaled));
+}
+function countUnlockedKingWeapons() {
+  var c = 0;
+  for (var i = 0; i < CONFIG.kingArsenal.length; i++) {
+    if (getKingWeaponRank(CONFIG.kingArsenal[i].id) >= 1) c++;
+  }
+  return c;
+}
+function countAugmentedKingWeapons() {
+  var c = 0;
+  for (var i = 0; i < CONFIG.kingArsenal.length; i++) {
+    if (getKingWeaponRank(CONFIG.kingArsenal[i].id) >= 2) c++;
+  }
+  return c;
+}
+function countDistinctPlacedTowerTypes() {
+  var seen = {};
+  var count = 0;
+  var slots = (state && state.towerSlots) || [];
+  for (var i = 0; i < CONFIG.towerSlots.length; i++) {
+    var tw = slots[i];
+    if (tw && tw.type && !seen[tw.type]) {
+      seen[tw.type] = true;
+      count++;
+    }
+  }
+  return count;
+}
+function getMaxPlacedTowerRank() {
+  var best = 0;
+  var slots = (state && state.towerSlots) || [];
+  for (var i = 0; i < CONFIG.towerSlots.length; i++) {
+    var tw = slots[i];
+    if (tw) {
+      var r = Math.max(1, Math.floor(tw.rank || 1));
+      if (r > best) best = r;
+    }
+  }
+  return best;
+}
+function countCompletedWeaponTrees() {
+  var done = 0;
+  for (var i = 0; i < CONFIG.kingArsenal.length; i++) {
+    var wid = CONFIG.kingArsenal[i].id;
+    var list = CONFIG.kingWeaponTalents[wid] || [];
+    var t1 = 0, t2 = 0, t3 = 0;
+    for (var j = 0; j < list.length; j++) {
+      if (hasKingTalent(list[j].id)) {
+        if (list[j].tier === 1) t1++;
+        else if (list[j].tier === 2) t2++;
+        else if (list[j].tier === 3) t3++;
+      }
+    }
+    if (t1 >= 1 && t2 >= 1 && t3 >= 1) done++;
+  }
+  return done;
+}
+function countCompletedTowerTrees() {
+  var done = 0;
+  var slots = (state && state.towerSlots) || [];
+  for (var i = 0; i < CONFIG.towerSlots.length; i++) {
+    var tw = slots[i];
+    if (!tw || !tw.talents) continue;
+    if (getTowerOwnedCountInTier(tw, 1) >= 1 && getTowerOwnedCountInTier(tw, 2) >= 1 && getTowerOwnedCountInTier(tw, 3) >= 1) {
+      done++;
+    }
+  }
+  return done;
 }
 function hasDualPathLearned() {
   var slots = (state && state.towerSlots) || [];
@@ -3155,6 +3253,13 @@ function getTrophyProgress(tr) {
   if (!tr) return 0;
   var s = ensureStats();
   var k = tr.progressKey;
+  if (k === 'kingRank') return Math.max(1, Math.floor(state.kingRank || 1));
+  if (k === 'augmentedWeapons') return countAugmentedKingWeapons();
+  if (k === 'unlockedWeapons') return countUnlockedKingWeapons();
+  if (k === 'distinctTowersPlaced') return countDistinctPlacedTowerTypes();
+  if (k === 'maxTowerRank') return getMaxPlacedTowerRank();
+  if (k === 'completedWeaponTrees') return countCompletedWeaponTrees();
+  if (k === 'completedTowerTrees') return countCompletedTowerTrees();
   if (k === 'butterKnifePuristWave') return Math.max(0, Math.floor(s.butterKnifePuristWave || 0));
   if (k === 'prestigeLevel') return getPrestigeLevel();
   if (k === 'dualPathCount') return hasDualPathLearned() ? 1 : 0;
@@ -3178,9 +3283,15 @@ function showNextTrophyToast() {
     trophyToastTimer = null;
     return;
   }
-  var tr = trophyToastQueue.shift();
-  if (el.trophyToastTitle) el.trophyToastTitle.textContent = tr.name;
-  if (el.trophyToastSub) el.trophyToastSub.textContent = tr.desc;
+  var item = trophyToastQueue.shift();
+  var bonusPct = Math.round(CONFIG.trophyGoldBonusEach * 100);
+  if (el.trophyToastEyebrow) {
+    el.trophyToastEyebrow.textContent = item.bounty > 0
+      ? ('Royal Trophy · +' + formatGold(item.bounty) + ' Gold · +' + bonusPct + '% Global Gold')
+      : ('Royal Trophy Unlocked · +' + bonusPct + '% Global Gold');
+  }
+  if (el.trophyToastTitle) el.trophyToastTitle.textContent = item.name;
+  if (el.trophyToastSub) el.trophyToastSub.textContent = item.desc;
   el.trophyToast.hidden = false;
   // Force reflow for crisp slide-in transition
   void el.trophyToast.offsetWidth;
@@ -3190,7 +3301,7 @@ function showNextTrophyToast() {
     trophyToastTimer = window.setTimeout(function () {
       showNextTrophyToast();
     }, 240);
-  }, 4000);
+  }, 4400);
 }
 function unlockTrophy(id, opts) {
   if (devBenchmarkActive) return false;
@@ -3198,14 +3309,22 @@ function unlockTrophy(id, opts) {
   if (!tr) return false;
   if (!state.trophies || typeof state.trophies !== 'object') state.trophies = {};
   if (state.trophies[id]) return false;
+  var bounty = getTrophyBountyGold(tr);
   state.trophies[id] = true;
+  state.gold = Math.min(CONFIG.ranking.maxStatClamp, (state.gold || 0) + bounty);
   var silent = opts && opts.silent;
   if (!silent) {
-    trophyToastQueue.push(tr);
+    trophyToastQueue.push({ name: tr.name, desc: tr.desc, bounty: bounty });
     if (!trophyToastTimer) showNextTrophyToast();
+    var kx = CONFIG.world.kingX;
+    var ky = CONFIG.world.kingY - 26;
+    spawnParticles(kx, ky, '#fde047', 10, 'firework', 0.95);
+    spawnParticles(kx, ky, '#f5c94c', 8, 'spark', 0.85);
+    addFloatText(kx, ky - 8, 'TROPHY! +' + formatGold(bounty), '#fde047', false);
     sfxTrophyUnlock();
   }
   saveState();
+  if (typeof syncUI === 'function') syncUI();
   if (typeof renderShop === 'function' && el.shopBackdrop && !el.shopBackdrop.hidden && activeShopTab === 'trophies') {
     renderShop(true);
   }
@@ -4249,6 +4368,8 @@ function computeWaveEnemyGold(queue, waveNum) {
 
 function beginWave() {
   if (state.waveInProgress || state.respawnTimer > 0) return;
+  state.wallHp = getWallSpec().maxHp;
+  lastLowHpWarned = false;
   var arch = getWaveArchetype(state.wave);
   state.waveArchetype = arch.id;
   state.spawnQueue = buildWaveQueue(state.wave, arch.id);
@@ -4750,6 +4871,9 @@ function damageEnemy(enemy, rawDmg, color, style, source, opts) {
     if (typeof devTelemetry !== 'undefined' && devTelemetry && typeof o.sourceSlotIdx === 'number') {
       devTelemetry.onDebuffApplied(enemy.id, 'frost', o.sourceSlotIdx);
     }
+    if (typeof o.sourceSlotIdx === 'number' || source === 'frost') {
+      incStat('supportDebuffs', 1);
+    }
     var effChill = o.chillSlow * (1 - (enemy.slowResist || 0));
     enemy.chillTimer = Math.max(enemy.chillTimer || 0, o.chillDur || 2.5);
     enemy.chillSlow = Math.max(enemy.chillSlow || 0, effChill);
@@ -4909,6 +5033,9 @@ function damageEnemy(enemy, rawDmg, color, style, source, opts) {
     if (typeof devTelemetry !== 'undefined' && devTelemetry && typeof o.sourceSlotIdx === 'number') {
       devTelemetry.onDebuffApplied(enemy.id, 'acid', o.sourceSlotIdx);
     }
+    if (typeof o.sourceSlotIdx === 'number' || source === 'alchemist') {
+      incStat('supportDebuffs', 1);
+    }
     var maxAcid = o.acidMaxStacks || 3;
     enemy.acidStacks = Math.min(maxAcid, (enemy.acidStacks || 0) + 1);
     enemy.acidShred = Math.max(enemy.acidShred || 0, o.acidShred);
@@ -4921,6 +5048,9 @@ function damageEnemy(enemy, rawDmg, color, style, source, opts) {
   if (o.truffleCrack && o.truffleCrack > 0) {
     if (typeof devTelemetry !== 'undefined' && devTelemetry && typeof o.sourceSlotIdx === 'number') {
       devTelemetry.onDebuffApplied(enemy.id, 'truffle', o.sourceSlotIdx);
+    }
+    if (typeof o.sourceSlotIdx === 'number' || source === 'mortar') {
+      incStat('supportDebuffs', 1);
     }
     enemy.truffleCrackAmt = Math.max(enemy.truffleCrackAmt || 0, o.truffleCrack);
     enemy.truffleCrackTimer = Math.max(enemy.truffleCrackTimer || 0, o.truffleCrackDur || 4.0);
@@ -8176,17 +8306,6 @@ function completeWave() {
   if (typeof devTelemetry !== 'undefined' && devTelemetry) {
     devTelemetry.onGoldEarned(bonus);
   }
-  var bestDtm = findBestTowerWithTalent('duct-tape-masonry');
-  var dtmEff = bestDtm ? getTowerTalentEffect(bestDtm.tower, 'duct-tape-masonry') : null;
-  if (dtmEff) {
-    var maxHp = getWallSpec().maxHp;
-    var mend = cleanNum(maxHp * dtmEff.waveHealFrac);
-    var actualHeal = Math.min(maxHp - state.wallHp, mend);
-    if (actualHeal > 0) {
-      state.wallHp += actualHeal;
-      addFloatText(CONFIG.world.wallX + 33, CONFIG.world.groundY - 52, 'Tape +' + formatNum(actualHeal) + ' HP', '#3fb950', false);
-    }
-  }
   if (devBenchmarkActive) {
     if (typeof devTelemetry !== 'undefined' && devTelemetry) {
       devTelemetry.onWaveEnd('clear');
@@ -8219,6 +8338,8 @@ function completeWave() {
   if (typeof devTelemetry !== 'undefined' && devTelemetry) {
     devTelemetry.onWaveEnd('clear');
   }
+  state.wallHp = getWallSpec().maxHp;
+  lastLowHpWarned = false;
   if (state.farmingMode) {
     // Stay on the safe farming wave while Auto-next runs
     state.waveArchetype = getWaveArchetype(state.wave).id;
@@ -9167,6 +9288,10 @@ function stepSim(dt) {
         en.inBogTar = false;
       }
       if (touchedTar) {
+        if (!en._tarDebuffCounted) {
+          en._tarDebuffCounted = true;
+          incStat('supportDebuffs', 1);
+        }
         en.inTar = true;
       }
       if (touchedCoffeeZone && !(en.coffeeAcidCd > 0)) {
@@ -11126,7 +11251,7 @@ function stepSim(dt) {
         } else {
           remove = true;
         }
-      } else if (!remove && proj.y >= CONFIG.world.groundY + 6) {
+      } else if (!remove && proj.vy >= 0 && proj.y >= CONFIG.world.groundY + 6) {
         if (proj.style === 'rubber-duck-trebuchet' && proj.splashRadius > 0) {
           var gdCols = proj.megaDuck ? ['#fde047', '#f472b6', '#38bdf8', '#4ade80', '#e879f9', '#fb923c'] : ['#fde047', '#f472b6', '#38bdf8', '#4ade80'];
           gdCols.forEach(function (cc) {

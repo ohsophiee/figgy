@@ -4971,6 +4971,30 @@ function drawTowerSlot(c, slotIdx) {
   pxRect(c, sx - 5, sy + 1, 10, 1, '#0e1712');
   c.restore();
 
+  // Badger Barista T3B (Rush-Hour Frenzy): compact per-tower golden pad glow flush under occupied slots only
+  if (combat.happyHourRemaining > 0) {
+    var hhPadPaused = isSimPaused();
+    var hhPadPulse = hhPadPaused ? 0 : (Math.floor(anim.time * 6 + slotIdx * 1.3) % 2);
+    c.save();
+    c.globalAlpha = hhPadPulse ? 0.26 : 0.19;
+    pxRect(c, sx - 6, sy - 2, 12, 1, '#fbbf24');
+    pxRect(c, sx - 8, sy - 1, 16, 1, '#f5c94c');
+    pxRect(c, sx - 9, sy, 18, 1, '#f5c94c');
+    pxRect(c, sx - 8, sy + 1, 16, 1, '#f5c94c');
+    pxRect(c, sx - 6, sy + 2, 12, 1, '#fbbf24');
+    // Crisp stepped golden bracket ring edges flush on the pad
+    c.globalAlpha = hhPadPulse ? 0.72 : 0.56;
+    pxRect(c, sx - 9, sy - 1, 2, 1, '#fbbf24');
+    pxRect(c, sx - 10, sy, 2, 1, '#fde047');
+    pxRect(c, sx - 9, sy + 1, 2, 1, '#fbbf24');
+    pxRect(c, sx + 7, sy - 1, 2, 1, '#fbbf24');
+    pxRect(c, sx + 8, sy, 2, 1, '#fde047');
+    pxRect(c, sx + 7, sy + 1, 2, 1, '#fbbf24');
+    pxRect(c, sx - 5, sy + 2, 10, 1, '#f5c94c');
+    pxRect(c, sx - 2 + hhPadPulse * 3, sy + 2, 2, 1, '#fde047');
+    c.restore();
+  }
+
   var lvl = Math.min(4, Math.max(1, tower.level || getRankVisualLevel(tower.rank || 1)));
   var rec = tower.recoil > 0.2 ? 1 : 0;
 
@@ -5397,6 +5421,38 @@ function drawTowerSlot(c, slotIdx) {
   // Visible on-tower talent props & mutations (1px #14161f outlined, pad-anchored, never obscuring faces/rank pips)
   drawTowerTalentProps(c, slot, tower, sx, sy, slotIdx);
 
+  // Badger Barista T3B (Rush-Hour Frenzy): ambient rising pixel sparkles & gentle cafe steam wisps on buffed towers
+  if (combat.happyHourRemaining > 0) {
+    var hhPaused = isSimPaused();
+    var hhStep = hhPaused ? 0 : Math.floor(anim.time * 7 + slotIdx * 2.3);
+    var hhSpark1 = hhStep % 6;
+    var hhSpark2 = (hhStep + 3) % 6;
+    var hhSteam = (hhPaused ? 0 : Math.floor(anim.time * 5 + slotIdx * 1.7)) % 5;
+    c.save();
+    // Crisp rising gold & cream sparkles flanking shoulders/crown (clear of faces & badges)
+    c.globalAlpha = hhSpark1 >= 4 ? 0.55 : 0.9;
+    pxRect(c, sx - 8 + (hhSpark1 % 2), sy - 15 - hhSpark1 * 2, 2, 1, '#fde047');
+    pxRect(c, sx - 8 + (hhSpark1 % 2), sy - 16 - hhSpark1 * 2, 1, 1, '#fef3c7');
+    c.globalAlpha = hhSpark2 >= 4 ? 0.5 : 0.85;
+    pxRect(c, sx + 7 - (hhSpark2 % 2), sy - 14 - hhSpark2 * 2, 1, 2, '#fde047');
+    // Gentle tiny cafe steam wisp rising above tower shoulder
+    c.globalAlpha = hhSteam >= 3 ? 0.38 : 0.62;
+    var stX = sx - 5 + ((hhSteam % 2 === 0) ? 0 : 1);
+    var stY = sy - 20 - hhSteam * 2;
+    pxRect(c, stX, stY, 1, 2, '#fef3c7');
+    pxRect(c, stX + 1, stY - 1, 1, 1, '#fef3c7');
+    // Extra espresso-rig steam curl & gold glint on the Badger Barista itself
+    if (tower.type === 'alchemist') {
+      var bSteam = (hhSteam + 2) % 5;
+      var bsX = sx + 4 - (bSteam % 2);
+      var bsY = sy - 22 - bSteam * 2;
+      c.globalAlpha = bSteam >= 3 ? 0.42 : 0.72;
+      pxRect(c, bsX, bsY, 1, 2, '#fef3c7');
+      pxRect(c, bsX - 1, bsY - 1, 1, 1, '#fde047');
+    }
+    c.restore();
+  }
+
   // Floating haste elixir / espresso-steam spark cue when buffed by Alchemist / Badger Barista
   if (tower.hasteTimer > 0) {
     var hPaused = isSimPaused();
@@ -5665,10 +5721,15 @@ function drawTowerTalentProps(c, slot, tower, sx, sy, slotIdx) {
     // T3B: warm golden cafe awning twinkle lights
     if (hasTowerTalent(tower, 'espresso-overdrive')) {
       var awY = sy - (isWall ? 20 : 27);
+      var hhActive = combat.happyHourRemaining > 0;
+      var twinklePh = paused ? 0 : Math.floor(t * (hhActive ? 10 : 6) + slotIdx * 1.7);
       pxRect(c, sx - 7, awY, 15, 1, PAL.ink);
       [-6, -2, 2, 6].forEach(function (lx, idx) {
-        var lit = ((ph2 + idx) % 2 === 0);
-        pxRect(c, sx + lx, awY + 1, 2, 2, lit ? '#fef08a' : '#f59e0b');
+        var lit = ((twinklePh + idx) % 2 === 0);
+        pxRect(c, sx + lx, awY + 1, 2, 2, lit ? '#fde047' : '#f59e0b');
+        if (hhActive && lit) {
+          pxRect(c, sx + lx, awY + 1, 1, 1, '#fef9c3');
+        }
       });
     }
   } else if (tower.type === 'ballista') {
@@ -6461,22 +6522,6 @@ function render() {
   drawTowerSlotsByRow(pxCtx, 'bottom');
   drawAmbientSongbirds(pxCtx, 'bottom');
 
-  // Badger Barista T3B (Rush-Hour Frenzy): warm golden cafe shimmer across both tower banks while Happy Hour is active
-  if (combat.happyHourRemaining > 0) {
-    var hhPh = Math.floor(anim.time * 12) % 6;
-    pxCtx.save();
-    pxCtx.globalAlpha = 0.22;
-    pxRect(pxCtx, wxToPx(200), UPPER_GRASS_Y - 26, wxToPx(595) - wxToPx(200), 66, '#f59e0b');
-    pxCtx.globalAlpha = 0.85;
-    for (var hhi = 0; hhi < CONFIG.towerSlots.length; hhi++) {
-      if (!state.towerSlots[hhi]) continue;
-      var hhsx = wxToPx(CONFIG.towerSlots[hhi].x);
-      var hhy = wyToPx(CONFIG.towerSlots[hhi].y) - 22 - ((hhPh + hhi) % 4) * 2;
-      pxRect(pxCtx, hhsx - 6 + ((hhPh + hhi * 2) % 12), hhy, 2, 2, '#fef08a');
-      pxRect(pxCtx, hhsx + 5 - ((hhPh + hhi) % 10), hhy + 5, 1, 1, '#fde047');
-    }
-    pxCtx.restore();
-  }
   drawSwoopingSongbirds(pxCtx);
 
   // Directional pixel projectiles & stepped trails
@@ -8128,7 +8173,7 @@ function render() {
 
   // Rounded Wall/Fence Health Bar above the active keep's gatehouse/parapet (hidden at full HP)
   var wallMaxHp = Math.max(1, getWallSpec().maxHp);
-  var showWallHpBar = state.wallHp < wallMaxHp || anim.hitFlash > 0.01;
+  var showWallHpBar = state.wallHp < wallMaxHp;
   if (showWallHpBar) {
     var gateHpPct = Math.max(0, Math.min(1, state.wallHp / wallMaxHp));
     var hpKeepLayout = getActiveKeepLayout();

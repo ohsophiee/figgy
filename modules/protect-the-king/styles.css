@@ -417,19 +417,6 @@
   color: #8cc4ff;
 }
 
-.ptk-hud-btn.ptk-btn-repair {
-  border-color: #46a85c;
-  border-bottom: 3px solid #1e5229;
-  background: linear-gradient(180deg, #215735 0%, #143620 100%);
-  color: #7ee787;
-}
-
-.ptk-hud-btn.ptk-btn-repair:hover:not(:disabled) {
-  background: linear-gradient(180deg, #2c7045 0%, #1b472b 100%);
-  border-color: #9be9a8;
-  border-bottom-color: #276634;
-}
-
 .ptk-hud-btn.ptk-btn-push {
   border-color: #f5c94c;
   border-bottom: 3px solid #966b1e;
@@ -4683,7 +4670,7 @@
   display: flex;
   align-items: center;
   gap: 9px;
-  max-width: min(310px, calc(100vw - 24px));
+  max-width: min(340px, calc(100vw - 24px));
   padding: 9px 12px;
   border-radius: 10px;
   border: 1.5px solid #f5c94c;
@@ -4864,6 +4851,14 @@
 .ptk-trophy-card.is-secret .ptk-trophy-desc {
   font-style: italic;
   color: #8b9bb4;
+}
+
+.ptk-trophy-reward {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  font-weight: 700;
+  color: #f5c94c;
+  margin-top: 1px;
 }
 
 .ptk-trophy-prog-wrap {
