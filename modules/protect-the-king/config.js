@@ -23,8 +23,9 @@
       maxDelaySec: 65,
       maxActive: 1,
       firstDelaySec: 18,
-      pinataWaveGoldMult: 10,
-      pinataRareWaveGoldMult: 18,
+      pinataWaveGoldMult: 1.5,
+      pinataRareWaveGoldMult: 3.0,
+      moonWaveGoldMult: 2.0,
       pinataHasteBonus: 0.30,
       pinataHasteDurationSec: 10.0,
       pinataQuips: {
@@ -44,12 +45,12 @@
         teacup: 'Pinkies up! Free Earl Grey from low Earth orbit!'
       }
     },
-    trophyGoldBonusEach: 0.06,
+    trophyGoldBonusEach: 0.03,
     trophyRewards: {
-      bronze: { waveMult: 20, minGold: 200 },
-      silver: { waveMult: 45, minGold: 400 },
-      gold:   { waveMult: 100, minGold: 750 },
-      secret: { waveMult: 35, minGold: 350 }
+      bronze: { waveMult: 3, minGold: 100 },
+      silver: { waveMult: 6, minGold: 225 },
+      gold:   { waveMult: 10, minGold: 400 },
+      secret: { waveMult: 5, minGold: 175 }
     },
     trophies: [
       // King Weapons, Unified Royal Rank & Combos
@@ -110,7 +111,7 @@
       minDelaySec: 120,
       maxDelaySec: 240,
       maxActive: 1,
-      raccoonWaveGoldMult: 5
+      raccoonWaveGoldMult: 1.0
     },
     palette: {
       ink: '#14161f',
@@ -185,6 +186,7 @@
     },
     economy: {
       goldScalePerWave: 1.100,
+      endlessGoldScalePerWave: 1.115,
       hpScalePerWave: 1.19,
       endlessHpScalePerWave: 1.22,
       dmgScalePerWave: 1.085,
@@ -1286,7 +1288,7 @@
       costGrowth: 1.17,
       powerGrowth: 1.075,
       milestoneEvery: 10,
-      milestoneMult: 1.45,
+      milestoneMult: 1.42,
       atkSpdPerRank: 0.015,
       critPerRank: 0.005,
       goldPerMilestone: 0.06
@@ -2585,7 +2587,7 @@
         cost: 2100,
         maxRank: 1,
         flavor: 'Foraged under a full moon. Practically made of oak—and oddly bouncy.',
-        effect: 'Heavy oak-hard truffles bounce twice forward along the lane, exploding on each bounce (100% \u2192 70% \u2192 45% tower DMG) and cracking armor by -12% (CLONK!).'
+        effect: 'Heavy oak-hard truffles bounce twice forward along the lane, exploding on each bounce (100% \u2192 70% \u2192 45% tower DMG) and cracking armor by -10% (CLONK!).'
       },
       {
         id: 'mortar-arc-barrage',
@@ -2643,7 +2645,7 @@
         cost: 550000,
         maxRank: 1,
         flavor: 'Because one giant exploding mushroom per log is frankly stingy.',
-        effect: 'Capstone: Main blasts burst into 4 bouncing mini-shrooms (+1 per 25 Ranks, cap 8) each dealing 45% tower DMG (SPORE!).',
+        effect: 'Capstone: Main blasts burst into 4 bouncing mini-shrooms (+1 per 25 Ranks, cap 8) each dealing 52% tower DMG (SPORE!).',
         bombletSplashMult: 0.55
       },
       {
@@ -2655,7 +2657,7 @@
         cost: 650000,
         maxRank: 1,
         flavor: 'Step inside the glowing toadstool circle at your own explosive peril.',
-        effect: 'Capstone: Every 5th lob plants a glowing pixel mushroom ring on the road for 5s (max 2 active); whenever any projectile from another tower passes over it, pops a bonus mini-spore shell (50% Toadstool DMG) at the closest squirrel (FAIRY RING!).'
+        effect: 'Capstone: Every 5th lob plants a glowing pixel mushroom ring on the road for 5s (max 2 active); whenever any projectile from another tower passes over it, pops a bonus mini-spore shell (40% Toadstool DMG) at the closest squirrel (FAIRY RING!).'
       },
       // Tree 5: Seal Sentry (3 x 3 x 2)
       {
