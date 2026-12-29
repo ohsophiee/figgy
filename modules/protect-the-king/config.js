@@ -863,8 +863,8 @@
       },
       miniboss: {
         id: 'miniboss',
-        label: 'Mini-Boss',
-        name: 'Giant Squirrel',
+        label: 'Chonk Alert',
+        name: 'Absolute Chonk',
         bossHpMult: 0.65,
         bursts: [
           { gap: 0.35, interval: 0.95, items: ['footman', 'hopper', 'footman', 'runner', 'hopper', 'footman', 'runner'] },
@@ -986,7 +986,23 @@
     bossIntros: {
       boss: {
         title: 'MEGA SQUIRREL',
-        minibossTitle: 'MINI-BOSS',
+        minibossTitle: 'ABSOLUTE CHONK',
+        minibossTitles: [
+          'ABSOLUTE CHONK',
+          'BIG CHONKUS',
+          'CHUNK-O-SAURUS',
+          'UNIT OF A SQUIRREL',
+          'SIR CHONKS-A-LOT',
+          'HEFTY RODENT'
+        ],
+        minibossSubtitles: [
+          'CERTIFIED HEFTY RODENT',
+          'MAXIMUM ACORN MASS',
+          'OH LAWD HE SCURRYIN\'',
+          'UNLICENSED CHONK',
+          'TOO BIG FOR THE OAK TREE',
+          'HEAVYWEIGHT FLUFF ALERT'
+        ],
         accent: '#df5555',
         nameColor: '#ff6b6b',
         grad: ['#3a0d16', '#1d1016', '#12090d'],
@@ -1041,6 +1057,75 @@
         grad: ['#453107', '#261a08', '#140e06'],
         stripe: 'rgba(253, 224, 71, 0.10)'
       }
+    },
+    bossHordes: {
+      95: {
+        bossType: 'boss',
+        count: 3,
+        title: 'HORDE OF MEGA SQUIRRELS',
+        subName: 'THE NUTTY TRIO',
+        waveLabel: 'Horde of Mega Squirrels',
+        defeatBanner: 'MEGA SQUIRREL HORDE TOPPLED!',
+        defeatPop: 'TRIPLE SPLAT!',
+        defeatQuips: [
+          'Three giant squirrels and still zero castle keys.',
+          'Bring a fourth next time. I need the cardio.',
+          'That was the warm-up?! Fetch my extra-sharp butter knife!'
+        ],
+        hpMult: 0.42,
+        dmgMult: 0.55,
+        goldMult: 0.60
+      },
+      endlessMiniboss: [
+        {
+          bossType: 'boss',
+          count: 3,
+          title: 'PACK OF CHONKUS',
+          subName: 'ENDLESS CHONK HORDE',
+          waveLabel: 'Pack of Chonkus',
+          defeatBanner: 'CHONK PACK FLATTENED!',
+          defeatPop: 'TRIPLE CHONK!',
+          hpMult: 0.42,
+          dmgMult: 0.55,
+          goldMult: 0.60
+        },
+        {
+          bossType: 'squirrelzilla',
+          count: 2,
+          title: 'TWIN SQUIRRELZILLAS',
+          subName: 'DOUBLE KAIJU STAMPEDE',
+          waveLabel: 'Twin Squirrelzillas',
+          defeatBanner: 'TWIN KAIJU TOPPLED!',
+          defeatPop: 'DOUBLE TIMBER!',
+          hpMult: 0.48,
+          dmgMult: 0.62,
+          goldMult: 0.70
+        },
+        {
+          bossType: 'birdfeeder-mech',
+          count: 2,
+          title: 'MECH SQUIRREL SQUAD',
+          subName: 'HEAVY SUET BATTALION',
+          waveLabel: 'Mech Squirrel Squad',
+          defeatBanner: 'MECH SQUAD SCRAPPED!',
+          defeatPop: 'DOUBLE JAM!',
+          hpMult: 0.48,
+          dmgMult: 0.62,
+          goldMult: 0.70
+        },
+        {
+          bossType: 'roomba-bear',
+          count: 2,
+          title: 'ROOMBA CLEANING CREW',
+          subName: 'DUAL VACUUM OVERLORDS',
+          waveLabel: 'Roomba Cleaning Crew',
+          defeatBanner: 'VACUUM CREW UNPLUGGED!',
+          defeatPop: 'DUAL UNPLUG!',
+          hpMult: 0.48,
+          dmgMult: 0.62,
+          goldMult: 0.70
+        }
+      ]
     },
     bossDefeatFanfare: {
       hitStopSec: 0.30,

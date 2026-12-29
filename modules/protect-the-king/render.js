@@ -8449,6 +8449,18 @@ function skipBossIntro() {
   render(true);
 }
 
+function fitBossIntroFontSize(ctx, text, baseSize, minSize, maxW, weight) {
+  var sz = Math.max(minSize, Math.round(baseSize));
+  var w = weight || '900';
+  while (sz > minSize) {
+    ctx.font = w + ' ' + sz + 'px ' + theme.fontUi;
+    if (ctx.measureText(text).width <= maxW) break;
+    sz -= 1;
+  }
+  ctx.font = w + ' ' + sz + 'px ' + theme.fontUi;
+  return sz;
+}
+
 function drawBossIntro(ctx, cw, ch) {
   var elapsed = clamp(bossIntro.duration - bossIntro.timer, 0, bossIntro.duration, 0);
   var dur = bossIntro.duration;
@@ -8458,9 +8470,44 @@ function drawBossIntro(ctx, cw, ch) {
   // Slide-in progress 0.0s - 0.45s (easeOutCubic)
   var slideRaw = clamp(elapsed / 0.45, 0, 1, 1);
   var slideT = 1 - Math.pow(1 - slideRaw, 3);
-  var slant = clamp(cw * 0.075, 22, 76, 48);
+  var slant = clamp(cw * 0.07, 16, 72, 44);
   var halfX = cw * 0.5;
   var slideOffset = (1 - slideT) * (halfX + slant + 40);
+
+  // Bottom-up vertical layout budget so sprites, nameplates, and pill never collide
+  var subBaseSize = Math.round(clamp(cw * 0.022, 10, 15, 13));
+  var subText = String(bossIntro.sub || '');
+  var subSize = fitBossIntroFontSize(ctx, subText, subBaseSize, 9, Math.max(80, cw - 52), '800');
+  var subW = ctx.measureText(subText).width;
+  var pillW = Math.min(cw - 20, Math.round(subW + 32));
+  var pillH = subSize + 14;
+  var pillX = Math.round(halfX - pillW * 0.5);
+  var pillY = Math.round(ch - pillH - 22);
+
+  var baseNameSize = Math.round(clamp(Math.min(cw * 0.032, ch * 0.066), 12, 26, 20));
+  var nameY = Math.max(44, Math.round(pillY - Math.max(15, baseNameSize * 0.85) - 6));
+  var spriteTop = Math.max(10, Math.round(ch * 0.055));
+  var spriteBottom = Math.max(spriteTop + 36, nameY - Math.round(baseNameSize * 0.72) - 10);
+  var spriteZoneH = Math.max(36, spriteBottom - spriteTop);
+  var spriteCY = Math.round(spriteTop + spriteZoneH * 0.5);
+
+  function dividerXAt(y) {
+    return halfX + slant * (1 - 2 * (y / Math.max(1, ch)));
+  }
+
+  var seamPad = Math.max(18, Math.round(cw * 0.036));
+  var edgePad = Math.max(10, Math.round(cw * 0.02));
+  var spriteDivX = dividerXAt(spriteCY);
+  var leftSpriteMaxW = Math.max(44, Math.floor(spriteDivX - seamPad - edgePad));
+  var leftSpriteCX = Math.round(edgePad + leftSpriteMaxW * 0.5);
+  var rightSpriteMaxW = Math.max(44, Math.floor(cw - spriteDivX - seamPad - edgePad));
+  var rightSpriteCX = Math.round(spriteDivX + seamPad + rightSpriteMaxW * 0.5);
+
+  var nameDivX = dividerXAt(nameY);
+  var leftNameMaxW = Math.max(54, Math.floor(nameDivX - edgePad - 12));
+  var leftNameCX = Math.round(edgePad + leftNameMaxW * 0.5);
+  var rightNameMaxW = Math.max(54, Math.floor(cw - nameDivX - edgePad - 12));
+  var rightNameCX = Math.round(nameDivX + 12 + rightNameMaxW * 0.5);
 
   ctx.save();
   ctx.globalAlpha = fadeAlpha;
@@ -8507,8 +8554,19 @@ function drawBossIntro(ctx, cw, ch) {
   ctx.lineTo(halfX - slant, ch);
   ctx.stroke();
 
-  // Render live Goose King into crisp 48x48 offscreen pixel buffer
-  bossIntroKingCtx.clearRect(0, 0, 48, 48);
+  // Render live Goose King into dynamically sized offscreen pixel buffer (never clips tall crowns or orbiters)
+  var pLvl = getPrestigeLevel();
+  var crownH = getPrestigeCrownPixelHeight(pLvl);
+  var hasHat = Boolean(state.equipped.head && state.equipped.head !== 'none');
+  var hasSecond = hasTreasury('second-crown');
+  var kingBufW = pLvl >= 6 ? 60 : 44;
+  var kingTopMargin = Math.max(8, crownH + (hasHat ? 6 : 3) + (hasSecond ? 6 : 0) + 6);
+  var kingBufH = Math.max(44, kingTopMargin + 32);
+  if (bossIntroKingCanvas.width !== kingBufW || bossIntroKingCanvas.height !== kingBufH) {
+    bossIntroKingCanvas.width = kingBufW;
+    bossIntroKingCanvas.height = kingBufH;
+  }
+  bossIntroKingCtx.clearRect(0, 0, kingBufW, kingBufH);
   bossIntroKingCtx.imageSmoothingEnabled = false;
   drawKingPixel(
     bossIntroKingCtx,
@@ -8516,11 +8574,11 @@ function drawBossIntro(ctx, cw, ch) {
     state.equipped.face,
     state.equipped.head,
     state.equipped.prop,
-    10,
-    14,
+    Math.floor((kingBufW - 24) * 0.5),
+    kingTopMargin,
     {
-      prestigeLevel: getPrestigeLevel(),
-      secondCrown: hasTreasury('second-crown'),
+      prestigeLevel: pLvl,
+      secondCrown: hasSecond,
       equippedWeapon: state.equippedKingWeapon,
       paused: false,
       mood: getAutoPersonality(),
@@ -8529,38 +8587,36 @@ function drawBossIntro(ctx, cw, ch) {
     }
   );
 
-  var kingScale = Math.max(2, Math.floor(clamp(Math.min(ch * 0.0155, cw * 0.0085), 3, 6, 4)));
-  var kingDrawW = 48 * kingScale;
-  var kingDrawH = 48 * kingScale;
-  var kingCX = halfX * 0.46;
-  var kingCY = ch * 0.46;
+  var kingScale = Math.max(1, Math.min(6, Math.floor(Math.min(spriteZoneH / kingBufH, leftSpriteMaxW / kingBufW))));
+  var kingDrawW = kingBufW * kingScale;
+  var kingDrawH = kingBufH * kingScale;
   ctx.imageSmoothingEnabled = false;
   ctx.drawImage(
     bossIntroKingCanvas,
-    Math.round(kingCX - kingDrawW * 0.5),
-    Math.round(kingCY - kingDrawH * 0.52),
+    Math.round(leftSpriteCX - kingDrawW * 0.5),
+    Math.round(spriteBottom - kingDrawH),
     kingDrawW,
     kingDrawH
   );
 
-  // Left nameplate: kingName
-  var nameSize = Math.round(clamp(Math.min(cw * 0.032, ch * 0.068), 14, 28, 22));
-  var nameY = Math.min(ch - 62, Math.round(kingCY + kingDrawH * 0.42));
-  ctx.font = '900 ' + nameSize + 'px ' + theme.fontUi;
+  // Left nameplate: kingName (auto-fitted inside left trapezoid at nameY)
+  var kingLabel = String(state.kingName || 'THE KING').toUpperCase();
+  fitBossIntroFontSize(ctx, kingLabel, baseNameSize, 10, leftNameMaxW, '900');
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
   ctx.lineJoin = 'round';
   ctx.lineWidth = 5;
   ctx.strokeStyle = PAL.ink;
-  var kingLabel = String(state.kingName || 'GOOSE KING').toUpperCase();
-  ctx.strokeText(kingLabel, kingCX, nameY);
+  ctx.strokeText(kingLabel, leftNameCX, nameY, leftNameMaxW);
   ctx.fillStyle = '#f5c94c';
-  ctx.fillText(kingLabel, kingCX, nameY);
+  ctx.fillText(kingLabel, leftNameCX, nameY, leftNameMaxW);
   ctx.restore();
 
-  // Right panel (Boss — dynamic palette by bossType)
+  // Right panel (Boss or Multi-Boss Horde — dynamic palette by bossType)
   var bType = bossIntro.bossType && CONFIG.enemies[bossIntro.bossType] ? bossIntro.bossType : 'boss';
+  var bSpec = CONFIG.enemies[bType] || CONFIG.enemies.boss;
   var bTheme = (CONFIG.bossIntros && CONFIG.bossIntros[bType]) || CONFIG.bossIntros.boss;
+  var bossCount = Math.max(1, Math.floor(bossIntro.bossCount || 1));
   ctx.save();
   ctx.translate(slideOffset, 0);
   ctx.beginPath();
@@ -8598,27 +8654,14 @@ function drawBossIntro(ctx, cw, ch) {
   ctx.lineTo(halfX - slant, ch);
   ctx.stroke();
 
-  // Render left-facing boss PNG (fallback to procedural ENEMY_SPRITES[bType] + animated extras)
+  // Prepare left-facing boss frame-0 idle PNG (procedural fallback only if unloaded)
   var bossEntry = getLoadedSpriteEntry('enemyIdle', bType);
   var bossRows = ENEMY_SPRITES[bType] || ENEMY_SPRITES.boss;
   var padExtra = bType === 'biblically-accurate-squirrel' ? 10 : 2;
   var bossSpW = bossEntry ? bossEntry.img.naturalWidth : (bossRows[0].length + padExtra * 2);
   var bossSpH = bossEntry ? bossEntry.img.naturalHeight : (bossRows.length + padExtra * 2);
-  var bossScale = Math.max(2, Math.floor(clamp(Math.min((ch * 0.52) / bossSpH, (halfX * 0.72) / bossSpW), 3, 8, 5)));
-  var bossDrawW = bossSpW * bossScale;
-  var bossDrawH = bossSpH * bossScale;
-  var bossCX = cw - halfX * 0.46;
-  var bossCY = ch * 0.46;
-  ctx.imageSmoothingEnabled = false;
-  if (bossEntry) {
-    ctx.drawImage(
-      bossEntry.img,
-      Math.round(bossCX - bossDrawW * 0.5),
-      Math.round(bossCY - bossDrawH * 0.52),
-      bossDrawW,
-      bossDrawH
-    );
-  } else {
+  var bossSourceImg = bossEntry ? bossEntry.img : bossIntroEnemyCanvas;
+  if (!bossEntry) {
     if (bossIntroEnemyCanvas.width !== bossSpW || bossIntroEnemyCanvas.height !== bossSpH) {
       bossIntroEnemyCanvas.width = bossSpW;
       bossIntroEnemyCanvas.height = bossSpH;
@@ -8634,26 +8677,69 @@ function drawBossIntro(ctx, cw, ch) {
       false
     );
     drawEnemyExtras(bossIntroEnemyCtx, bType, padExtra, padExtra, bossRows[0].length, bossRows.length, null, anim.time);
-    ctx.drawImage(
-      bossIntroEnemyCanvas,
-      Math.round(bossCX - bossDrawW * 0.5),
-      Math.round(bossCY - bossDrawH * 0.52),
-      bossDrawW,
-      bossDrawH
-    );
   }
 
-  // Right nameplate: boss title (scales down slightly for longer names)
-  var bossTitleSize = bossIntro.title.length > 20 ? Math.max(12, Math.round(nameSize * 0.78)) : nameSize;
-  ctx.font = '900 ' + bossTitleSize + 'px ' + theme.fontUi;
+  ctx.imageSmoothingEnabled = false;
+  if (bossCount >= 2) {
+    // Multi-boss horde formation (back flankers first, front leader last)
+    var formation = bossCount >= 3
+      ? [
+          { fx: -0.44, fy: -0.22 },
+          { fx: 0.44,  fy: -0.14 },
+          { fx: 0.0,   fy: 0.14 }
+        ]
+      : [
+          { fx: 0.28,  fy: -0.14 },
+          { fx: -0.26, fy: 0.12 }
+        ];
+    var formWUnits = bossCount >= 3 ? (bossSpW * 1.88) : (bossSpW * 1.54);
+    var formHUnits = bossCount >= 3 ? (bossSpH * 1.36) : (bossSpH * 1.26);
+    var hordeScale = Math.max(1, Math.min(6, Math.floor(Math.min(spriteZoneH / formHUnits, rightSpriteMaxW / formWUnits))));
+    var hDrawW = bossSpW * hordeScale;
+    var hDrawH = bossSpH * hordeScale;
+    var formCenterY = Math.round(spriteCY);
+    for (var fi = 0; fi < formation.length; fi++) {
+      var off = formation[fi];
+      var bx = Math.round(rightSpriteCX + off.fx * hDrawW - hDrawW * 0.5);
+      var by = Math.round(formCenterY + off.fy * hDrawH - hDrawH * 0.5);
+      ctx.drawImage(bossSourceImg, bx, by, hDrawW, hDrawH);
+    }
+    // Crisp horde count badge (e.g. x3) tucked cleanly above the squad
+    var badgeText = '\u00d7' + bossCount;
+    var badgeSize = Math.round(clamp(cw * 0.028, 12, 22, 16));
+    ctx.font = '900 ' + badgeSize + 'px ' + theme.fontUi;
+    var badgeX = Math.min(cw - edgePad - 18, Math.round(rightSpriteCX + formWUnits * hordeScale * 0.42));
+    var badgeY = Math.max(spriteTop + 12, Math.round(formCenterY - formHUnits * hordeScale * 0.42));
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.lineJoin = 'round';
+    ctx.lineWidth = 4;
+    ctx.strokeStyle = PAL.ink;
+    ctx.strokeText(badgeText, badgeX, badgeY);
+    ctx.fillStyle = '#fde047';
+    ctx.fillText(badgeText, badgeX, badgeY);
+  } else {
+    var bossScale = Math.max(1, Math.min(7, Math.floor(Math.min(spriteZoneH / bossSpH, rightSpriteMaxW / bossSpW))));
+    var bossDrawW = bossSpW * bossScale;
+    var bossDrawH = bossSpH * bossScale;
+    var bossDrawX = Math.round(rightSpriteCX - bossDrawW * 0.5);
+    var bossDrawY = bSpec.flying
+      ? Math.round(spriteCY - bossDrawH * 0.5)
+      : Math.round(spriteBottom - bossDrawH);
+    ctx.drawImage(bossSourceImg, bossDrawX, bossDrawY, bossDrawW, bossDrawH);
+  }
+
+  // Right nameplate: boss title (auto-fitted inside right trapezoid at nameY)
+  var bossTitleText = String(bossIntro.title || '');
+  fitBossIntroFontSize(ctx, bossTitleText, baseNameSize, 10, rightNameMaxW, '900');
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
   ctx.lineJoin = 'round';
   ctx.lineWidth = 5;
   ctx.strokeStyle = PAL.ink;
-  ctx.strokeText(bossIntro.title, bossCX, nameY);
-  ctx.fillStyle = bossIntro.archId === 'boss' ? bTheme.nameColor : '#f5c94c';
-  ctx.fillText(bossIntro.title, bossCX, nameY);
+  ctx.strokeText(bossTitleText, rightNameCX, nameY, rightNameMaxW);
+  ctx.fillStyle = (bossIntro.archId === 'boss' || bossIntro.archId === 'horde') ? bTheme.nameColor : '#f5c94c';
+  ctx.fillText(bossTitleText, rightNameCX, nameY, rightNameMaxW);
   ctx.restore();
 
   // Center "VS" slam emblem (0.40s - 0.55s)
@@ -8688,10 +8774,10 @@ function drawBossIntro(ctx, cw, ch) {
     var vsScale = slamT < 1
       ? (2.4 - 1.4 * slamT)
       : (1 + Math.sin(clamp((elapsed - 0.55) / 0.16, 0, 1, 1) * Math.PI) * 0.14);
-    var vsSize = Math.round(clamp(Math.min(cw * 0.11, ch * 0.22), 38, 86, 62));
+    var vsSize = Math.round(clamp(Math.min(cw * 0.105, ch * 0.20), 30, 82, 58));
 
     ctx.save();
-    ctx.translate(halfX, ch * 0.46);
+    ctx.translate(halfX, spriteCY);
     ctx.rotate(-0.14);
     ctx.scale(vsScale, vsScale);
     ctx.font = '900 italic ' + vsSize + 'px ' + theme.fontUi;
@@ -8714,14 +8800,6 @@ function drawBossIntro(ctx, cw, ch) {
   }
 
   // Footer wave pill + skip hint
-  var subSize = Math.round(clamp(cw * 0.022, 11, 15, 13));
-  ctx.font = '800 ' + subSize + 'px ' + theme.fontUi;
-  var subW = ctx.measureText(bossIntro.sub).width;
-  var pillW = Math.min(cw - 24, subW + 34);
-  var pillH = subSize + 14;
-  var pillX = Math.round(halfX - pillW * 0.5);
-  var pillY = Math.round(ch - pillH - 22);
-
   ctx.fillStyle = 'rgba(11, 17, 34, 0.92)';
   ctx.strokeStyle = '#f5c94c';
   ctx.lineWidth = 2;
@@ -8729,10 +8807,11 @@ function drawBossIntro(ctx, cw, ch) {
   ctx.fill();
   ctx.stroke();
 
+  ctx.font = '800 ' + subSize + 'px ' + theme.fontUi;
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
   ctx.fillStyle = '#f5c94c';
-  ctx.fillText(bossIntro.sub, halfX, pillY + pillH * 0.5);
+  ctx.fillText(subText, halfX, pillY + pillH * 0.5, pillW - 18);
 
   ctx.font = '600 ' + Math.round(clamp(cw * 0.016, 10, 12, 11)) + 'px ' + theme.fontUi;
   ctx.fillStyle = 'rgba(230, 237, 243, 0.72)';
