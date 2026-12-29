@@ -5250,7 +5250,7 @@ function damageEnemy(enemy, rawDmg, color, style, source, opts) {
   }
   // Royal Rake T2C (Compost Synergy): primes enemies with Spore-Primed & triggers nearby Toadstool Bombardier mini-shroom (1.5s CD)
   if (o.rrCompost && !o.isCombo) {
-    var compDmg = Math.min(CONFIG.ranking.maxStatClamp, Math.max(1, cleanNum((o.kingShotDmg || effectiveRaw) * 0.65)));
+    var compDmg = Math.min(CONFIG.ranking.maxStatClamp, Math.max(1, cleanNum((o.kingShotDmg || effectiveRaw) * 0.55)));
     enemy.sporePrimedTimer = Math.max(enemy.sporePrimedTimer || 0, 4.0);
     enemy.sporePrimedDmg = Math.max(enemy.sporePrimedDmg || 0, compDmg);
     spawnParticles(enemy.x, enemy.y - enemy.radius, '#84cc16', 5, 'spark', 0.75);
@@ -10121,7 +10121,7 @@ function stepSim(dt) {
                   x: clamp(proj.x, CONFIG.world.wallFrontX + 20, laneW - 24, proj.x),
                   radius: 44,
                   slow: 0.30,
-                  dps: Math.max(1, cleanNum(proj.damage * 0.28)),
+                  dps: Math.max(1, cleanNum(proj.damage * 0.24)),
                   remaining: 3.5,
                   soapZone: true
                 });
@@ -10564,7 +10564,7 @@ function stepSim(dt) {
                   vx: (rdx / rdist) * rspd,
                   vy: (rdy / rdist) * rspd - 24,
                   gravity: 70,
-                  damage: Math.min(CONFIG.ranking.maxStatClamp, Math.max(1, cleanNum(proj.damage * 0.82))),
+                  damage: Math.min(CONFIG.ranking.maxStatClamp, Math.max(1, cleanNum(proj.damage * 0.70))),
                   splashRadius: proj.splashRadius,
                   color: proj.color,
                   style: 'royal-rake',
@@ -11265,7 +11265,7 @@ function stepSim(dt) {
               x: clamp(proj.x, CONFIG.world.wallFrontX + 20, laneW - 24, proj.x),
               radius: 44,
               slow: 0.30,
-              dps: Math.max(1, cleanNum(proj.damage * 0.28)),
+              dps: Math.max(1, cleanNum(proj.damage * 0.24)),
               remaining: 3.5,
               soapZone: true
             });

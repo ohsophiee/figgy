@@ -184,7 +184,7 @@
       parapetY: 162
     },
     economy: {
-      goldScalePerWave: 1.095,
+      goldScalePerWave: 1.100,
       hpScalePerWave: 1.19,
       endlessHpScalePerWave: 1.22,
       dmgScalePerWave: 1.085,
@@ -486,7 +486,7 @@
         name: 'Explosive Rubber Duck Trebuchet',
         animTag: 'SQUEAK! Confetti Bomb',
         unlockCost: 6000000,
-        baseDamage: 420,
+        baseDamage: 357,
         baseCooldown: 1.32,
         projectileSpeed: 300,
         splashRadius: 58,
@@ -515,7 +515,7 @@
         name: 'The Royal Rake',
         animTag: 'Bouncing Chaos Rake',
         unlockCost: 45000000,
-        baseDamage: 950,
+        baseDamage: 760,
         baseCooldown: 0.96,
         projectileSpeed: 390,
         splashRadius: 20,
@@ -889,9 +889,9 @@
         name: 'Sapper Swarm',
         bursts: [
           { gap: 0.35, interval: 0.40, items: ['footman', 'runner', 'hopper', 'burrower', 'footman', 'runner', 'hopper', 'burrower', 'footman'] },
-          { gap: 2.2,  interval: 0.35, items: ['runner', 'sapper', 'hopper', 'footman', 'burrower', 'runner', 'sapper', 'hopper', 'footman', 'burrower'] },
-          { gap: 2.3,  interval: 0.34, items: ['footman', 'burrower', 'runner', 'sapper', 'hopper', 'footman', 'burrower', 'runner', 'sapper', 'hopper'] },
-          { gap: 2.1,  interval: 0.32, items: ['sapper', 'footman', 'runner', 'hopper', 'sapper', 'footman', 'runner'] }
+          { gap: 1.87, interval: 0.35, items: ['runner', 'sapper', 'hopper', 'footman', 'burrower', 'runner', 'sapper', 'hopper', 'footman', 'burrower'] },
+          { gap: 1.96, interval: 0.34, items: ['footman', 'burrower', 'runner', 'sapper', 'hopper', 'footman', 'burrower', 'runner', 'sapper', 'hopper'] },
+          { gap: 1.79, interval: 0.32, items: ['sapper', 'footman', 'runner', 'hopper', 'sapper', 'footman', 'runner'] }
         ]
       },
       combined: {
@@ -900,8 +900,8 @@
         name: 'Nutcase Assault',
         bursts: [
           { gap: 0.35, interval: 0.85, items: ['shielder', 'burrower', 'swooper', 'sapper', 'shielder', 'burrower', 'swooper', 'sapper'] },
-          { gap: 2.38, interval: 0.80, items: ['ram', 'shielder', 'brute', 'swooper', 'ram', 'shielder', 'brute', 'swooper', 'sapper'] },
-          { gap: 2.55, interval: 0.72, items: ['burrower', 'sapper', 'ram', 'brute', 'shielder', 'burrower', 'sapper', 'ram', 'brute', 'shielder'] }
+          { gap: 2.02, interval: 0.80, items: ['ram', 'shielder', 'brute', 'swooper', 'ram', 'shielder', 'brute', 'swooper', 'sapper'] },
+          { gap: 2.17, interval: 0.72, items: ['burrower', 'sapper', 'ram', 'brute', 'shielder', 'burrower', 'sapper', 'ram', 'brute', 'shielder'] }
         ]
       },
       boss: {
@@ -1277,7 +1277,7 @@
     kingRanking: {
       baseCost: 160,
       costGrowth: 1.17,
-      powerGrowth: 1.09,
+      powerGrowth: 1.075,
       milestoneEvery: 10,
       milestoneMult: 1.60,
       atkSpdPerRank: 0.015,
