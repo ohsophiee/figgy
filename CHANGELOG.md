@@ -1,5 +1,20 @@
 # Changelog
 ## 2026-12-26
+## 2026-12-29
+- balance(protect-the-king): pass-3 late-game king scaling, gold curve, and wave pacing (b499344)
+- feat(protect-the-king): remove paid wall repair and restore full wall HP every wave (6c469b1)
+- art(protect-the-king): unify Quill Marksman and quill sprites onto native 1:1 pixel grid (e4372ca)
+- feat(protect-the-king): add dev-only multi-run balance telemetry recorder and JSON/CSV exporters (0180e6f)
+- A Fast-Forward A/B Benchmark Runner that runs stepSim() without rendering to test every weapon and sibling talent path under identical conditions in seconds—so you don't have to manually play 40+ runs to find weak nodes. (de5902d)
+- feat(protect-the-king): normalize 10 core enemy strips, sync 25 idle PNGs, and wire tunnel_mound.png (403e0a9)
+- feat(protect-the-king): normalize and wire remaining 8 squirrel enemy and boss sprites (91365f7)
+- feat(protect-the-king): normalize and wire scooter-squad, baron-nutcracker, and squirrelzilla boss sprites (18a5b40)
+- fix(protect-the-king): anchor Seal Sentry Path B blizzard over enemies on road (2746ea5)
+- feat(protect-the-king): normalize and wire Acorn Panzer, Goose-Suit, and Biplane Squirrel sprites (ab1f6c1)
+- fix(protect-the-king): replace Seal Path B dot rows with animated pixel blizzard gust (2c68b20)
+- feat(protect-the-king): convert enemy army to 32 all-squirrel roster with 10 new archetypes (c5e7cdf)
+- fix(protect-the-king): restyle spite-spikes brambles clear of front gate torch (710b1ea)
+
 ## 2026-12-28
 - feat(protect-the-king): flip towers horizontally to face targets behind them (fbd5cce)
 
