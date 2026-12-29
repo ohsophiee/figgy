@@ -6119,6 +6119,178 @@ function drawSwoopingSongbirds(c) {
   }
 }
 
+function drawMiniToadstoolCap(c, x, y, capCol) {
+  var mx = Math.round(x);
+  var my = Math.round(y);
+  // Crisp 1px #14161f-outlined mini pixel mushroom (4x4 total, flush cap + cream stem)
+  pxRect(c, mx - 1, my, 5, 2, PAL.ink);
+  pxRect(c, mx, my - 1, 3, 1, PAL.ink);
+  pxRect(c, mx, my, 3, 1, capCol);
+  pxRect(c, mx + 1, my, 1, 1, '#fef3c7');
+  pxRect(c, mx, my + 2, 3, 2, PAL.ink);
+  pxRect(c, mx + 1, my + 2, 1, 1, '#fef3c7');
+}
+
+function drawSteppedSporeOval(c, cx, cy, halfW, halfH, outerCol, midCol, innerCol, alphaScale, seed) {
+  var minY = ROAD_TOP_Y + 1;
+  var maxY = ROAD_BOT_Y - 1;
+  var ix = Math.round(cx);
+  var iy = Math.round(cy);
+  var hw = Math.max(6, Math.round(halfW));
+  var hh = Math.max(4, Math.round(halfH));
+
+  c.save();
+  for (var dy = -hh; dy <= hh; dy++) {
+    var py = iy + dy;
+    if (py < minY || py > maxY) continue;
+    var norm = Math.abs(dy) / (hh + 0.6);
+    var span = Math.round(hw * Math.sqrt(Math.max(0.06, 1 - norm * norm * 0.94)));
+    // Subtle deterministic stepped pixel puff notches so the silhouette feels organic
+    var notchL = ((seed + Math.abs(dy * 3)) % 4 === 0 && Math.abs(dy) >= 2) ? 1 : 0;
+    var notchR = ((seed + Math.abs(dy * 2) + 1) % 4 === 0 && Math.abs(dy) >= 2) ? 1 : 0;
+    var rowW = Math.max(4, span * 2 - notchL - notchR);
+    var x0 = ix - span + notchL;
+
+    // Outer muted plum mist layer
+    c.globalAlpha = alphaScale * 0.22;
+    pxRect(c, x0, py, rowW, 1, outerCol);
+
+    // Mid muted violet mist band
+    if (Math.abs(dy) <= hh - 1 && rowW > 6) {
+      var mInset = Math.max(2, Math.round(rowW * 0.16));
+      c.globalAlpha = alphaScale * 0.18;
+      pxRect(c, x0 + mInset, py, Math.max(2, rowW - mInset * 2), 1, midCol);
+    }
+
+    // Soft pale-lavender inner core tint
+    if (Math.abs(dy) <= Math.max(1, hh - 3) && rowW > 12) {
+      var iInset = Math.max(4, Math.round(rowW * 0.32));
+      c.globalAlpha = alphaScale * 0.13;
+      pxRect(c, x0 + iInset, py, Math.max(2, rowW - iInset * 2), 1, innerCol);
+    }
+  }
+  c.restore();
+}
+
+function drawSporeMotes(c, cx, baseY, halfW, timeVal, count, alphaScale, seed) {
+  var ix = Math.round(cx);
+  var iy = Math.round(baseY);
+  var hw = Math.max(6, Math.round(halfW));
+  var colors = ['#fde047', '#e9d5ff', '#fef3c7'];
+  var alphaSteps = [0.82, 0.52, 0.26];
+
+  c.save();
+  for (var i = 0; i < count; i++) {
+    var cycle = (timeVal * (0.48 + (i % 3) * 0.14) + i * 0.31 + seed * 0.17) % 1;
+    var step = cycle < 0.38 ? 0 : (cycle < 0.72 ? 1 : 2);
+    var fracX = ((seed * 13 + i * 29) % 17) / 16; // 0..1 deterministic spread
+    var drift = Math.round(Math.sin(cycle * Math.PI * 2 + i + seed) * 1.4);
+    var mx = Math.round(ix + (fracX * 2 - 1) * (hw - 2) + drift);
+    var my = Math.round(iy + 2 - cycle * 14);
+    var sz = (i % 3 === 0 && step === 0) ? 2 : 1;
+    c.globalAlpha = alphaSteps[step] * alphaScale;
+    pxRect(c, mx, my, sz, sz, colors[(i + seed) % colors.length]);
+  }
+  c.restore();
+}
+
+function drawFairyRings(c) {
+  if (!combat.fairyRings || combat.fairyRings.length === 0) return;
+  var roadCy = BUF_GY + 1;
+
+  for (var fri = 0; fri < combat.fairyRings.length; fri++) {
+    var fr = combat.fairyRings[fri];
+    var frx = wxToPx(fr.x);
+    var frr = Math.max(10, Math.round(fr.radius * WORLD_TO_PX));
+    var frFade = clamp((fr.remaining / Math.max(0.1, fr.maxLife)) * 2.2, 0, 1, 0);
+    var frPulse = Math.floor(anim.time * 4 + fri) % 2;
+    var seed = Math.abs(Math.round(fr.x * 3 + fri * 7)) % 11;
+
+    // 1) Low-opacity rounded stepped 3/4 oval mist flush inside the road lane
+    drawSteppedSporeOval(c, frx, roadCy, frr, 7, '#5b21b6', '#7c3aed', '#c4b5fd', frFade, seed);
+
+    // 2) Crisp stepped dotted oval perimeter arc (replaces the old rectangular box)
+    c.save();
+    c.globalAlpha = frFade * (frPulse ? 0.62 : 0.48);
+    var arcPts = Math.max(10, Math.min(20, Math.round(frr * 0.85)));
+    for (var ai = 0; ai < arcPts; ai++) {
+      var ang = (ai / arcPts) * Math.PI * 2;
+      var ax = Math.round(frx + Math.cos(ang) * frr);
+      var ay = Math.round(roadCy + Math.sin(ang) * 6.5);
+      if (ay < ROAD_TOP_Y + 1 || ay > ROAD_BOT_Y - 1) continue;
+      pxRect(c, ax, ay, 2, 1, (ai + frPulse) % 2 === 0 ? '#c4b5fd' : '#e9d5ff');
+    }
+    c.restore();
+
+    // 3) Tiny 1px #14161f-outlined pixel toadstool caps ringing the oval edge
+    c.save();
+    c.globalAlpha = Math.min(0.95, frFade * 1.15);
+    var capOffsets = [
+      { dx: -Math.max(6, frr - 2), dy: -1, col: '#ef4444' },
+      { dx: -Math.round(frr * 0.48), dy: -7, col: '#e9d5ff' },
+      { dx: Math.round(frr * 0.46), dy: -6, col: '#ef4444' },
+      { dx: Math.max(5, frr - 4), dy: 0, col: '#e9d5ff' },
+      { dx: -Math.round(frr * 0.36), dy: 5, col: frPulse ? '#e9d5ff' : '#ef4444' },
+      { dx: Math.round(frr * 0.38), dy: 5, col: '#ef4444' }
+    ];
+    for (var ci = 0; ci < capOffsets.length; ci++) {
+      var cp = capOffsets[ci];
+      var my = Math.max(ROAD_TOP_Y, Math.min(ROAD_BOT_Y - 4, roadCy + cp.dy));
+      drawMiniToadstoolCap(c, frx + cp.dx, my, cp.col);
+    }
+    c.restore();
+
+    // 4) Sparse rising pixel spore motes
+    drawSporeMotes(c, frx, roadCy - 2, Math.max(8, frr - 2), anim.time, 5, frFade, seed + 3);
+  }
+}
+
+function drawSporeCloudsGround(c) {
+  if (!combat.sporeClouds || combat.sporeClouds.length === 0) return;
+  var roadCy = BUF_GY + 1;
+
+  for (var sci = 0; sci < combat.sporeClouds.length; sci++) {
+    var sc = combat.sporeClouds[sci];
+    var scx = wxToPx(sc.x);
+    var scr = Math.max(9, Math.round(sc.radius * WORLD_TO_PX));
+    var scRatio = clamp(sc.remaining / Math.max(0.1, sc.maxLife), 0, 1, 0);
+    var scFade = Math.min(1, scRatio * 1.6);
+    var seed = Math.abs(Math.round(sc.x * 5 + sci * 11)) % 13;
+
+    // 1) Compact, tapered 3/4 perspective spore mist flush inside the road lane
+    drawSteppedSporeOval(c, scx, roadCy, scr, 6, '#5b21b6', '#7c3aed', '#c4b5fd', scFade, seed);
+
+    // 2) Subtle tiny 1px #14161f-outlined mushroom dots around the mist edges
+    c.save();
+    c.globalAlpha = Math.min(0.85, scFade * 0.95);
+    var leftX = scx - Math.max(5, Math.round(scr * 0.72));
+    var rightX = scx + Math.max(4, Math.round(scr * 0.62));
+    drawMiniToadstoolCap(c, leftX, Math.max(ROAD_TOP_Y, roadCy - 5), '#e9d5ff');
+    drawMiniToadstoolCap(c, rightX, Math.min(ROAD_BOT_Y - 4, roadCy + 3), '#ef4444');
+    if (scr >= 16) {
+      drawMiniToadstoolCap(c, scx - 1, Math.min(ROAD_BOT_Y - 4, roadCy + 4), '#e9d5ff');
+    }
+    c.restore();
+  }
+}
+
+function drawSporeCloudMotes(c) {
+  if (!combat.sporeClouds || combat.sporeClouds.length === 0) return;
+  var roadCy = BUF_GY + 1;
+
+  for (var sci = 0; sci < combat.sporeClouds.length; sci++) {
+    var sc = combat.sporeClouds[sci];
+    var scx = wxToPx(sc.x);
+    var scr = Math.max(9, Math.round(sc.radius * WORLD_TO_PX));
+    var scRatio = clamp(sc.remaining / Math.max(0.1, sc.maxLife), 0, 1, 0);
+    var scFade = Math.min(1, scRatio * 1.4);
+    var seed = Math.abs(Math.round(sc.x * 5 + sci * 11)) % 13;
+
+    // Sparse crisp 1x1–2x2 rising spores drifting above the mist without obscuring enemies/float text
+    drawSporeMotes(c, scx, roadCy - 3, Math.max(7, scr - 2), anim.time, 4, scFade, seed);
+  }
+}
+
 function drawTarZones(c) {
   if (!state.tarZones || state.tarZones.length === 0) return;
   var goldMoat = hasTreasury('gold-moat');
@@ -6369,30 +6541,9 @@ function render() {
   var goldMoat = hasTreasury('gold-moat');
   drawTarZones(pxCtx);
 
-  // Toadstool T3 (The Fairy Ring): glowing pixel mushroom rings spanning the 3/4 road
-  if (combat.fairyRings && combat.fairyRings.length > 0) {
-    for (var fri = 0; fri < combat.fairyRings.length; fri++) {
-      var fr = combat.fairyRings[fri];
-      var frx = wxToPx(fr.x);
-      var frr = Math.max(10, Math.round(fr.radius * WORLD_TO_PX));
-      var frPulse = Math.floor(anim.time * 8 + fri) % 2;
-      pxCtx.save();
-      pxCtx.globalAlpha = Math.min(0.95, (fr.remaining / Math.max(0.1, fr.maxLife)) * 2.0);
-      pxRect(pxCtx, frx - frr, BUF_GY - 6, frr * 2, 2, frPulse ? '#e879f9' : '#c084fc');
-      pxRect(pxCtx, frx - frr, BUF_GY + 6, frr * 2, 2, frPulse ? '#e879f9' : '#c084fc');
-      pxRect(pxCtx, frx - frr, BUF_GY - 5, 2, 12, '#c084fc');
-      pxRect(pxCtx, frx + frr - 2, BUF_GY - 5, 2, 12, '#c084fc');
-      pxRect(pxCtx, frx - frr + 2, BUF_GY + 7, frr * 2 - 4, 1, '#fae8ff');
-      // Tiny glowing toadstools ringing top & bottom perimeter
-      [-frr + 1, -Math.floor(frr * 0.45), Math.floor(frr * 0.45), frr - 3].forEach(function (ox, oIdx) {
-        var mshY = oIdx % 2 === 0 ? (BUF_GY - 8) : (BUF_GY + 4);
-        pxRect(pxCtx, frx + ox, mshY, 3, 2, PAL.ink);
-        pxRect(pxCtx, frx + ox + 1, mshY, 1, 1, frPulse ? '#f0abfc' : '#fde047');
-        pxRect(pxCtx, frx + ox + 1, mshY + 2, 1, 1, '#fef3c7');
-      });
-      pxCtx.restore();
-    }
-  }
+  // Toadstool T3 (The Fairy Ring) & T1 (Overripe Puffballs) ground-layer mist beneath enemies
+  drawFairyRings(pxCtx);
+  drawSporeCloudsGround(pxCtx);
 
   // Seal Sentry T3 (Emergency Igloo Wall): crisp pixel Igloo Blocks stalling mid-lane
   if (combat.iglooBlocks && combat.iglooBlocks.length > 0) {
@@ -7467,26 +7618,8 @@ function render() {
     }
   }
 
-  // Toadstool T1 (Overripe Puffballs): drifting purple-green pixel Spore Clouds
-  if (combat.sporeClouds && combat.sporeClouds.length > 0) {
-    for (var sci = 0; sci < combat.sporeClouds.length; sci++) {
-      var sc = combat.sporeClouds[sci];
-      var scx = wxToPx(sc.x);
-      var scr = Math.max(8, Math.round(sc.radius * WORLD_TO_PX));
-      var scRatio = clamp(sc.remaining / Math.max(0.1, sc.maxLife), 0, 1, 0);
-      var spPh = Math.floor(anim.time * 6 + sci * 5);
-      pxCtx.save();
-      pxCtx.globalAlpha = Math.min(0.55, scRatio * 0.9);
-      pxRect(pxCtx, scx - scr, BUF_GY - 11, scr * 2, 10, '#6b21a8');
-      pxRect(pxCtx, scx - Math.floor(scr * 0.75), BUF_GY - 14, Math.floor(scr * 1.5), 6, '#9333ea');
-      pxCtx.globalAlpha = Math.min(0.85, scRatio * 1.2);
-      for (var spx = -scr + 3; spx <= scr - 3; spx += 6) {
-        var bob = ((spPh + spx) % 3) - 1;
-        pxRect(pxCtx, scx + spx, BUF_GY - 8 + bob * 2, 2, 2, ((spPh + spx) % 2 === 0) ? '#a3e635' : '#e879f9');
-      }
-      pxCtx.restore();
-    }
-  }
+  // Toadstool T1 (Overripe Puffballs): sparse rising pixel spore motes (ground mist draws beneath enemies)
+  drawSporeCloudMotes(pxCtx);
 
   // Caustic Toad T1 (Sticky Tongue Lash): elastic pink pixel tongue snap
   if (combat.tongueLashes && combat.tongueLashes.length > 0) {
