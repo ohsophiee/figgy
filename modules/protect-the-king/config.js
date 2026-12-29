@@ -3119,6 +3119,10 @@
     },
     keep: {
       sheet: './assets/keep/keep.png'
+    },
+    weapons: {
+      icons: './assets/weapons/weapons_all_tiers.png',
+      projectiles: './assets/weapons/projectile_all_tiers.png'
     }
   };
   var KEEP_SPRITE_META = {
@@ -3413,6 +3417,27 @@
     projectileFlightFrames: 3,
     projectileImpactFrame: 3
   };
+  var WEAPON_SPRITE_META = {
+    iconCols: 4,
+    iconRows: 3,
+    projCols: 4,
+    projRows: 11,
+    projFlightFrames: 3,
+    projImpactCol: 3,
+    rowById: {
+      'butter-knife': 0,
+      'honk-megaphone': 1,
+      'bread-slingshot': 2,
+      'chaos-bell': 3,
+      'baguette-launcher': 4,
+      'plunger-crossbow': 5,
+      'rubber-duck-trebuchet': 6,
+      'royal-rake': 7,
+      'yeet-a-goose': 8,
+      'orbital-toast': 9,
+      'destiny-cart': 10
+    }
+  };
 
   var LEGACY_KING_TALENTS_META = {
     'fast-flapping': { cost: 80, costGrowth: 1.18 },
@@ -3493,6 +3518,7 @@
     SEAL_SENTRY_SPRITE_META: SEAL_SENTRY_SPRITE_META,
     BADGER_BARISTA_SPRITE_META: BADGER_BARISTA_SPRITE_META,
     QUILL_MARKSMAN_SPRITE_META: QUILL_MARKSMAN_SPRITE_META,
+    WEAPON_SPRITE_META: WEAPON_SPRITE_META,
     LEGACY_KING_TALENTS_META: LEGACY_KING_TALENTS_META,
     LEGACY_TOWER_TALENTS_META: LEGACY_TOWER_TALENTS_META,
     LEGACY_KING_MASTERY_META: LEGACY_KING_MASTERY_META

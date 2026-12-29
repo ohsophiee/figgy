@@ -454,6 +454,19 @@ function pushTalentFx(fx) {
   combat.talentFx.push(fx);
 }
 
+function spawnWeaponImpactFx(weaponId, x, y, size) {
+  if (!weaponId || !KING_WEAPON_BY_ID[weaponId]) return;
+  pushTalentFx({
+    kind: 'weapon-impact',
+    weaponId: weaponId,
+    x: x,
+    y: y,
+    size: size || 16,
+    life: 0.15,
+    maxLife: 0.15
+  });
+}
+
 // Static viewport transform (no zoom or pan)
 var cachedStageW = 0;
 var cachedStageH = 0;
@@ -6001,6 +6014,7 @@ function fireMainWeapon(target, speedOverflowMult) {
     var strikeOrbitalBeamAt = function (bx, bRad, bDmg, popLabel, popCol, allowCrit) {
       if (prestigeFx.toastBeams.length >= 6) prestigeFx.toastBeams.shift();
       prestigeFx.toastBeams.push({ x: bx, radius: bRad, life: isAug ? 0.52 : 0.42, maxLife: isAug ? 0.52 : 0.42, isEcho: false, narrow: otTwin });
+      spawnWeaponImpactFx('orbital-toast', bx, CONFIG.world.groundY - 10, isAug || otSettingTen ? 22 : 18);
       if (prestigeFx.toastPatches.length >= 8) prestigeFx.toastPatches.shift();
       var patchLife = otSettingTen ? 4.0 : (isAug ? 4.2 : 3.2);
       prestigeFx.toastPatches.push({
@@ -6171,6 +6185,7 @@ function fireMainWeapon(target, speedOverflowMult) {
       var echoBeamRad = Math.max(24, Math.round(beamSplash * 0.65));
       if (prestigeFx.toastBeams.length >= 6) prestigeFx.toastBeams.shift();
       prestigeFx.toastBeams.push({ x: echoBeamX, radius: echoBeamRad, life: 0.30, maxLife: 0.30, isEcho: true });
+      spawnWeaponImpactFx('orbital-toast', echoBeamX, CONFIG.world.groundY - 10, 14);
       for (var ebi = state.enemies.length - 1; ebi >= 0; ebi--) {
         if (ebi >= state.enemies.length) ebi = state.enemies.length - 1;
         if (ebi < 0) break;
@@ -9299,6 +9314,7 @@ function stepSim(dt) {
         addShake(4.2);
         if (prestigeFx.toastBeams.length >= 6) prestigeFx.toastBeams.shift();
         prestigeFx.toastBeams.push({ x: pod.x, radius: 92, life: 0.48, maxLife: 0.48, isEcho: false, narrow: false });
+        spawnWeaponImpactFx('orbital-toast', pod.x, CONFIG.world.groundY - 12, 24);
         for (var tsi = 0; tsi < CONFIG.towerSlots.length; tsi++) {
           var tsTw = state.towerSlots[tsi];
           if (tsTw) {
@@ -10179,6 +10195,10 @@ function stepSim(dt) {
         }
         if (hitMatched) {
           if (proj.splashRadius > 0) {
+            if (KING_WEAPON_BY_ID[proj.style]) {
+              var spImpSz = (proj.megaDuck || proj.giantChallah || proj.giantPlunger) ? 20 : (proj.isDuckling || proj.isCrumbPellet ? 10 : 16);
+              spawnWeaponImpactFx(proj.style, proj.x, proj.y, spImpSz);
+            }
             if (proj.style === 'bread-slingshot') {
               spawnParticles(proj.x, proj.y, proj.augmented ? '#bef264' : '#d99b52', proj.augmented ? 11 : 9, 'splinter', 0.9);
               spawnParticles(proj.x, proj.y, '#fde68a', 5, 'dust', 0.7);
@@ -10789,6 +10809,10 @@ function stepSim(dt) {
             var hitY = cand.y - cand.radius;
             var hitId = cand.id;
             var hitDmg = proj.damage * (1 + ((proj.perPierceBonus || 0) * (proj.piercedCount || 0)));
+            if (KING_WEAPON_BY_ID[proj.style]) {
+              var dirImpSz = (proj.bkCarving || proj.giantPlunger || proj.heavyGander || proj.hmSonicBoom) ? 20 : (proj.smallGoose || proj.isMiniCart ? 11 : 15);
+              spawnWeaponImpactFx(proj.style, hitX, hitY, dirImpSz);
+            }
             if (proj.style === 'butter-knife') {
               spawnParticles(hitX, hitY, proj.augmented ? '#f97316' : '#fde047', proj.augmented ? 8 : 6, proj.augmented ? 'spark' : 'splinter', 0.85);
               if (proj.bkSkim && cand.burrowed) {
@@ -11456,6 +11480,7 @@ function stepSim(dt) {
         }
       } else if (!remove && proj.vy >= 0 && proj.y >= CONFIG.world.groundY + 6) {
         if (proj.style === 'rubber-duck-trebuchet' && proj.splashRadius > 0) {
+          spawnWeaponImpactFx('rubber-duck-trebuchet', proj.x, CONFIG.world.groundY - 6, proj.megaDuck ? 20 : (proj.isDuckling ? 10 : 16));
           var gdCols = proj.megaDuck ? ['#fde047', '#f472b6', '#38bdf8', '#4ade80', '#e879f9', '#fb923c'] : ['#fde047', '#f472b6', '#38bdf8', '#4ade80'];
           gdCols.forEach(function (cc) {
             spawnParticles(proj.x, CONFIG.world.groundY - 4, cc, proj.isDuckling ? 2 : (proj.megaDuck ? 5 : 3), 'firework', 0.95);
@@ -11543,6 +11568,7 @@ function stepSim(dt) {
             continue;
           }
         } else if (proj.style === 'baguette-launcher' && proj.splashRadius > 0) {
+          spawnWeaponImpactFx('baguette-launcher', proj.x, CONFIG.world.groundY - 6, proj.blLance ? 18 : 16);
           spawnParticles(proj.x, CONFIG.world.groundY - 4, '#f5c94c', 10, 'splinter', 1.0);
           spawnParticles(proj.x, CONFIG.world.groundY - 4, '#cfd6df', 5, 'smoke', 0.75);
           addShake(2.6);

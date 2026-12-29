@@ -1449,9 +1449,24 @@ function makeTalentIcon(talentId) {
   return cloneIconCanvas(cv);
 }
 
-function makeKingWeaponIcon(weaponId) {
-  var cached = _weaponIconCache[weaponId];
+function makeKingWeaponIcon(weaponId, sizePx) {
+  var isSpriteTarget = weaponId && weaponId !== 'secret-locked' && typeof drawWeaponIconFitted === 'function';
+  var sz = isSpriteTarget ? Math.max(24, Math.round(sizePx || 36)) : 24;
+  var cacheKey = weaponId + ':' + sz;
+  var cached = _weaponIconCache[cacheKey];
   if (cached) return cloneIconCanvas(cached);
+  if (isSpriteTarget) {
+    var scv = document.createElement('canvas');
+    scv.width = sz;
+    scv.height = sz;
+    var stc = scv.getContext('2d');
+    stc.imageSmoothingEnabled = false;
+    var pad = sz >= 48 ? 2 : 1;
+    if (drawWeaponIconFitted(stc, weaponId, pad, pad, sz - pad * 2, sz - pad * 2, false)) {
+      _weaponIconCache[cacheKey] = scv;
+      return cloneIconCanvas(scv);
+    }
+  }
   var cv = document.createElement('canvas');
   cv.width = 24;
   cv.height = 24;
@@ -1535,7 +1550,7 @@ function makeKingWeaponIcon(weaponId) {
       p(6, 6, 12, 12, PAL.goldMid);
       break;
   }
-  _weaponIconCache[weaponId] = cv;
+  _weaponIconCache[cacheKey] = cv;
   return cloneIconCanvas(cv);
 }
 
@@ -1718,7 +1733,7 @@ function renderArsenalTab() {
         qGlyph.textContent = '?';
         iconWrap.appendChild(qGlyph);
       } else {
-        iconWrap.appendChild(makeKingWeaponIcon(weapon.id));
+        iconWrap.appendChild(makeKingWeaponIcon(weapon.id, 36));
       }
       card.appendChild(iconWrap);
 
@@ -1814,7 +1829,7 @@ function renderArsenalTab() {
 
     var scPedestal = document.createElement('div');
     scPedestal.className = 'ptk-showcase-pedestal';
-    scPedestal.appendChild(makeKingWeaponIcon(selPrestigeUnlocked ? selWeapon.id : 'secret-locked'));
+    scPedestal.appendChild(makeKingWeaponIcon(selPrestigeUnlocked ? selWeapon.id : 'secret-locked', 48));
     showcase.appendChild(scPedestal);
 
     if (selPrestigeUnlocked && selWeapon.flavor) {

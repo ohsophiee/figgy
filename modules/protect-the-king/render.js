@@ -19,8 +19,13 @@ var TOADSTOOL_SPRITE_META = PTK_STATIC.TOADSTOOL_SPRITE_META;
 var SEAL_SENTRY_SPRITE_META = PTK_STATIC.SEAL_SENTRY_SPRITE_META;
 var BADGER_BARISTA_SPRITE_META = PTK_STATIC.BADGER_BARISTA_SPRITE_META;
 var QUILL_MARKSMAN_SPRITE_META = PTK_STATIC.QUILL_MARKSMAN_SPRITE_META;
+var WEAPON_SPRITE_META = PTK_STATIC.WEAPON_SPRITE_META;
 var TOWER_SPRITES = {};
 var WORLD_SPRITES = {};
+var WEAPON_SPRITES = {
+  icons: null,
+  projectiles: null
+};
 var SONGBIRD_SPRITES = {
   sheet: null,
   birdAmbient: {},
@@ -173,6 +178,7 @@ function computeGridSpriteBounds(img, cols, rows, alphaMin) {
 var spriteRefreshScheduled = false;
 function refreshAfterSpriteLoad() {
   if (typeof _talentIconCache !== 'undefined') _talentIconCache = Object.create(null);
+  if (typeof _weaponIconCache !== 'undefined') _weaponIconCache = Object.create(null);
   _badgerOutlinedCache = Object.create(null);
   _badgerThumbCache = Object.create(null);
   _porcupineOutlinedCache = Object.create(null);
@@ -278,6 +284,12 @@ function initTowerSprites() {
     Object.keys(group).forEach(function (key) {
       if (cat === 'keep' && key === 'sheet' && KEEP_SPRITE_META) {
         WORLD_SPRITES[cat][key] = loadSpriteEntry(group[key], KEEP_SPRITE_META.cols, KEEP_SPRITE_META.rows, true, 20);
+      } else if (cat === 'weapons' && key === 'icons' && WEAPON_SPRITE_META) {
+        WORLD_SPRITES[cat][key] = loadSpriteEntry(group[key], WEAPON_SPRITE_META.iconCols, WEAPON_SPRITE_META.iconRows, true);
+        WEAPON_SPRITES.icons = WORLD_SPRITES[cat][key];
+      } else if (cat === 'weapons' && key === 'projectiles' && WEAPON_SPRITE_META) {
+        WORLD_SPRITES[cat][key] = loadSpriteEntry(group[key], WEAPON_SPRITE_META.projCols, WEAPON_SPRITE_META.projRows, true);
+        WEAPON_SPRITES.projectiles = WORLD_SPRITES[cat][key];
       } else {
         WORLD_SPRITES[cat][key] = loadSpriteEntry(group[key]);
       }
@@ -614,6 +626,81 @@ function drawSpriteFitted(ctx, entry, boxX, boxY, boxW, boxH) {
   var dy = boxY + Math.floor((boxH - dh) / 2);
   ctx.imageSmoothingEnabled = false;
   ctx.drawImage(entry.img, b.x, b.y, b.w, b.h, dx, dy, dw, dh);
+  return true;
+}
+
+function getLoadedWeaponSpriteEntry(kind) {
+  var entry = WEAPON_SPRITES[kind] || (WORLD_SPRITES.weapons && WORLD_SPRITES.weapons[kind]);
+  if (entry && entry.loaded && entry.img && entry.img.naturalWidth > 0) return entry;
+  return null;
+}
+
+function getWeaponSpriteIndex(weaponId) {
+  if (!WEAPON_SPRITE_META || !WEAPON_SPRITE_META.rowById) return -1;
+  var idx = WEAPON_SPRITE_META.rowById[weaponId];
+  return typeof idx === 'number' ? idx : -1;
+}
+
+function drawWeaponIconFitted(ctx, weaponId, boxX, boxY, boxW, boxH, flipX) {
+  var entry = getLoadedWeaponSpriteEntry('icons');
+  if (!entry) return false;
+  var idx = getWeaponSpriteIndex(weaponId);
+  if (idx < 0) return false;
+  var cols = Math.max(1, Math.floor(entry.frameCount || WEAPON_SPRITE_META.iconCols || 4));
+  var rows = Math.max(1, Math.floor(entry.rowCount || WEAPON_SPRITE_META.iconRows || 3));
+  var col = idx % cols;
+  var row = Math.floor(idx / cols);
+  if (row >= rows) return false;
+  var fw = Math.max(1, Math.floor(entry.img.naturalWidth / cols));
+  var fh = Math.max(1, Math.floor(entry.img.naturalHeight / rows));
+  var b = (entry.gridBounds && entry.gridBounds[row] && entry.gridBounds[row][col]) || { x: 0, y: 0, w: fw, h: fh };
+  if (b.w <= 0 || b.h <= 0) return false;
+  var scale = Math.min(boxW / b.w, boxH / b.h);
+  var dw = Math.max(1, Math.round(b.w * scale));
+  var dh = Math.max(1, Math.round(b.h * scale));
+  var dx = Math.round(boxX + (boxW - dw) * 0.5);
+  var dy = Math.round(boxY + (boxH - dh) * 0.5);
+  ctx.imageSmoothingEnabled = false;
+  if (flipX) {
+    ctx.save();
+    ctx.translate(dx + dw, dy);
+    ctx.scale(-1, 1);
+    ctx.drawImage(entry.img, col * fw + b.x, row * fh + b.y, b.w, b.h, 0, 0, dw, dh);
+    ctx.restore();
+  } else {
+    ctx.drawImage(entry.img, col * fw + b.x, row * fh + b.y, b.w, b.h, dx, dy, dw, dh);
+  }
+  return true;
+}
+
+function drawWeaponProjectileFrame(ctx, weaponId, colIdx, cx, cy, targetSize, flipX) {
+  var entry = getLoadedWeaponSpriteEntry('projectiles');
+  if (!entry) return false;
+  var row = getWeaponSpriteIndex(weaponId);
+  if (row < 0) return false;
+  var cols = Math.max(1, Math.floor(entry.frameCount || WEAPON_SPRITE_META.projCols || 4));
+  var rows = Math.max(1, Math.floor(entry.rowCount || WEAPON_SPRITE_META.projRows || 11));
+  if (row >= rows) return false;
+  var col = Math.max(0, Math.min(cols - 1, Math.floor(colIdx || 0)));
+  var fw = Math.max(1, Math.floor(entry.img.naturalWidth / cols));
+  var fh = Math.max(1, Math.floor(entry.img.naturalHeight / rows));
+  var b = (entry.gridBounds && entry.gridBounds[row] && entry.gridBounds[row][col]) || { x: 0, y: 0, w: fw, h: fh };
+  if (b.w <= 0 || b.h <= 0) return false;
+  var scale = Math.min(targetSize / b.w, targetSize / b.h);
+  var dw = Math.max(2, Math.round(b.w * scale));
+  var dh = Math.max(2, Math.round(b.h * scale));
+  var dx = Math.round(cx - dw * 0.5);
+  var dy = Math.round(cy - dh * 0.5);
+  ctx.imageSmoothingEnabled = false;
+  if (flipX) {
+    ctx.save();
+    ctx.translate(dx + dw, dy);
+    ctx.scale(-1, 1);
+    ctx.drawImage(entry.img, col * fw + b.x, row * fh + b.y, b.w, b.h, 0, 0, dw, dh);
+    ctx.restore();
+  } else {
+    ctx.drawImage(entry.img, col * fw + b.x, row * fh + b.y, b.w, b.h, dx, dy, dw, dh);
+  }
   return true;
 }
 
@@ -2391,8 +2478,88 @@ function drawKingPixel(c, outfit, faceId, headId, propId, x, y, opts) {
     var swing = atkActive ? (phase === 0 ? -2 : 2) : 0;
     var wx = cx + 19;
     var wy = cy + 12;
+    var wIdleBob = (!paused && Math.sin(t * 3.8 + 0.7) > 0.45) ? -1 : 0;
+    var heldBox = 14;
+    var heldX = cx + 15;
+    var heldY = cy + 7 + wIdleBob;
+    if (wType === 'honk-megaphone') {
+      heldBox = 13;
+      heldX = cx + 17;
+      heldY = cy + (atkActive ? 1 : 3) + wIdleBob;
+    } else if (wType === 'chaos-bell') {
+      heldBox = 13;
+      heldX = cx + 13 + (atkActive ? swing : 0);
+      heldY = cy - (atkActive ? 4 : 1) + wIdleBob;
+    } else if (wType === 'baguette-launcher' || wType === 'plunger-crossbow') {
+      heldBox = 16;
+      heldX = cx + 14 - (atkActive ? 2 : 0);
+      heldY = cy + 6 + wIdleBob;
+    } else if (wType === 'rubber-duck-trebuchet') {
+      heldBox = 15;
+      heldX = cx + 14;
+      heldY = cy + (atkActive ? 4 : 7) + wIdleBob;
+    } else if (wType === 'royal-rake') {
+      heldBox = 15;
+      heldX = cx + 15;
+      heldY = cy + 5 + (atkActive ? (phase === 0 ? -3 : 1) : wIdleBob);
+    } else if (wType === 'yeet-a-goose') {
+      heldBox = 16;
+      heldX = cx + 14 - (atkActive ? 2 : 0);
+      heldY = cy + 6 + wIdleBob;
+    } else if (wType === 'orbital-toast') {
+      heldBox = 14;
+      heldX = cx + 15;
+      heldY = cy + (atkActive ? 3 : 6) + wIdleBob;
+    } else if (wType === 'destiny-cart') {
+      heldBox = 16;
+      heldX = cx + 14 + (atkActive ? 2 : 0);
+      heldY = cy + 6 + wIdleBob;
+    } else if (wType === 'butter-knife') {
+      heldBox = 14;
+      heldX = cx + 15;
+      heldY = cy + 6 + (atkActive ? (phase === 0 ? -3 : 1) : wIdleBob);
+    } else if (wType === 'bread-slingshot') {
+      heldBox = 13;
+      heldX = cx + 16;
+      heldY = cy + 6 + (atkActive ? -1 : wIdleBob);
+    }
 
-    if (wType === 'butter-knife') {
+    var drewWeaponSprite = drawWeaponIconFitted(c, wType, Math.round(heldX), Math.round(heldY), heldBox, heldBox, false);
+    if (drewWeaponSprite) {
+      if (atkActive) {
+        if (wType === 'honk-megaphone') {
+          pxRect(c, Math.round(heldX) + heldBox, Math.round(heldY) + 2, 1, 7, PAL.goldLit);
+          pxRect(c, Math.round(heldX) + heldBox + 2, Math.round(heldY) + 1 + phase, 1, 9, '#f5c94c');
+        } else if (wType === 'baguette-launcher' || wType === 'yeet-a-goose') {
+          pxRect(c, Math.round(heldX) + heldBox - 1, Math.round(heldY) + 4, 3, 5, PAL.flame);
+          pxRect(c, Math.round(heldX) + heldBox, Math.round(heldY) + 5, 2, 3, PAL.goldLit);
+        } else if (wType === 'chaos-bell') {
+          pxRect(c, Math.round(heldX) - 2, Math.round(heldY) + 4, 2, 1, '#fde047');
+          pxRect(c, Math.round(heldX) + heldBox, Math.round(heldY) + 4, 2, 1, '#fde047');
+        } else if (wType === 'butter-knife') {
+          pxRect(c, Math.round(heldX) + heldBox - 1, Math.round(heldY) + 2 + phase, 2, 2, '#fde047');
+        } else if (wType === 'royal-rake') {
+          pxRect(c, Math.round(heldX) + heldBox - 1, Math.round(heldY) + 2 + phase, 2, 2, '#4ade80');
+        } else if (wType === 'orbital-toast' || wType === 'destiny-cart') {
+          pxRect(c, Math.round(heldX) + heldBox - 1, Math.round(heldY) + 1 + phase, 2, 2, '#fde047');
+        }
+      }
+      var isHeldAug = opts.augmented !== undefined
+        ? Boolean(opts.augmented)
+        : (typeof isKingWeaponAugmented === 'function' && isKingWeaponAugmented(wType));
+      if (isHeldAug) {
+        var spTick = paused ? 0 : Math.floor(t * 7);
+        var sp1x = Math.round(heldX) + (spTick % 2 === 0 ? 1 : heldBox - 2);
+        var sp1y = Math.round(heldY) + (spTick % 3 === 0 ? 0 : 2);
+        var sp2x = Math.round(heldX) + (spTick % 2 === 0 ? heldBox - 2 : 2);
+        var sp2y = Math.round(heldY) + heldBox - 2;
+        pxRect(c, sp1x, sp1y, 1, 1, '#fef9c3');
+        pxRect(c, sp2x, sp2y, 1, 1, '#f5c94c');
+        if (!paused && spTick % 3 === 1) {
+          pxRect(c, Math.round(heldX) + Math.floor(heldBox * 0.5), Math.round(heldY) - 1, 1, 1, '#fde047');
+        }
+      }
+    } else if (wType === 'butter-knife') {
       // Goose frantically waves a silver butter knife + yellow butter pat
       var ky = wy + (atkActive ? (phase === 0 ? -4 : 1) : 1);
       pxRect(c, wx - 1, ky, 3, 2, PAL.ink);
@@ -6784,7 +6951,65 @@ function render() {
       }
     }
 
-    if (proj.style === 'butter-knife') {
+    var drewKingWeaponProj = false;
+    if (getWeaponSpriteIndex(proj.style) >= 0) {
+      var wpFlightCount = (WEAPON_SPRITE_META && WEAPON_SPRITE_META.projFlightFrames) || 3;
+      var wpSpeed = (proj.style === 'yeet-a-goose' || proj.style === 'destiny-cart')
+        ? 14
+        : (proj.style === 'butter-knife' || proj.style === 'royal-rake' ? 0.65 : 0.55);
+      var wpFrame = (proj.style === 'yeet-a-goose' || proj.style === 'destiny-cart')
+        ? (Math.floor(anim.time * wpSpeed + (proj.spin || 0)) % wpFlightCount)
+        : (Math.floor(((proj.spin || (anim.time * 10)) * wpSpeed)) % wpFlightCount);
+      if (wpFrame < 0) wpFrame = (wpFrame + wpFlightCount) % wpFlightCount;
+      var wpSize = 13;
+      if (proj.style === 'butter-knife') wpSize = proj.bkCarving ? 18 : (proj.bkSkim ? 13 : 12);
+      else if (proj.style === 'honk-megaphone') wpSize = proj.hmSonicBoom ? 22 : (proj.hmWide ? 16 : 13);
+      else if (proj.style === 'bread-slingshot') wpSize = proj.giantChallah ? 18 : (proj.isCrumbPellet ? 7 : 12);
+      else if (proj.style === 'chaos-bell') wpSize = proj.augmented ? 15 : 13;
+      else if (proj.style === 'baguette-launcher') wpSize = proj.blLance ? 18 : 15;
+      else if (proj.style === 'plunger-crossbow') wpSize = proj.giantPlunger ? 18 : 14;
+      else if (proj.style === 'rubber-duck-trebuchet') wpSize = proj.megaDuck ? 19 : (proj.isDuckling ? 9 : 13);
+      else if (proj.style === 'royal-rake') wpSize = 15;
+      else if (proj.style === 'yeet-a-goose') wpSize = proj.heavyGander ? 19 : (proj.smallGoose ? 11 : 15);
+      else if (proj.style === 'destiny-cart') wpSize = proj.isMiniCart ? 11 : (proj.dcBulk ? 19 : 16);
+      var wpFlipX = (proj.vx || 0) < 0;
+      drewKingWeaponProj = drawWeaponProjectileFrame(pxCtx, proj.style, wpFrame, px, py, wpSize, wpFlipX);
+      if (drewKingWeaponProj) {
+        if (proj.style === 'butter-knife' && (proj.augmented || proj.bkSkim)) {
+          pxRect(pxCtx, px - dirX * 5, py + 1, 2, 1, proj.augmented ? '#f97316' : '#fde047');
+        } else if (proj.style === 'honk-megaphone' && (proj.hmSonicBoom || proj.hmWide || proj.augmented)) {
+          var rH = (proj.hmSonicBoom ? 15 : (proj.hmWide ? 7 : 5)) + Math.min(3, Math.floor((proj.spin || 0) * 0.4));
+          pxRect(pxCtx, px + Math.round(wpSize * 0.45), py - rH, proj.hmSonicBoom ? 2 : 1, rH * 2 + 1, proj.hmSonicBoom ? '#fef08a' : PAL.goldLit);
+        } else if (proj.style === 'rubber-duck-trebuchet' && proj.megaDuck) {
+          // Tiny royal crown above Bathzilla Duck
+          pxRect(pxCtx, px - 3, py - 11, 7, 3, PAL.ink);
+          pxRect(pxCtx, px - 2, py - 10, 5, 2, PAL.goldMid);
+          pxRect(pxCtx, px - 2, py - 11, 1, 1, PAL.goldLit);
+          pxRect(pxCtx, px, py - 11, 1, 1, PAL.goldLit);
+          pxRect(pxCtx, px + 2, py - 11, 1, 1, PAL.goldLit);
+        } else if (proj.style === 'royal-rake' && proj.augmented) {
+          pxRect(pxCtx, px + 5, py - 4, 1, 1, '#fef08a');
+          pxRect(pxCtx, px - 5, py + 4, 1, 1, PAL.goldLit);
+        } else if (proj.style === 'yeet-a-goose' && proj.ygHiss) {
+          pxRect(pxCtx, px + 8, py - 3, 2, 1, '#fb923c');
+          pxRect(pxCtx, px + 9, py - 1, 2, 1, '#fde047');
+        } else if (proj.style === 'destiny-cart') {
+          if (proj.dcExpress) {
+            var spDirSp = proj.vx < 0 ? 1 : -1;
+            pxRect(pxCtx, px + spDirSp * 9, py - 2, 4, 1, '#38bdf8');
+            pxRect(pxCtx, px + spDirSp * 10, py + 1, 5, 1, '#e2e8f0');
+          }
+          if (proj.augmented) {
+            pxRect(pxCtx, px - 9, py + 5, 4, 1, '#f97316');
+            pxRect(pxCtx, px - 11, py + 6, 5, 1, '#fef08a');
+          }
+        }
+      }
+    }
+
+    if (drewKingWeaponProj) {
+      // Rendered via projectile_all_tiers.png
+    } else if (proj.style === 'butter-knife') {
       if (proj.bkCarving) {
         // Oversized gleaming royal carving blade (Sunday Roast Carving)
         pxRect(pxCtx, px - 6, py - 2, 13, 5, PAL.ink);
@@ -7806,6 +8031,9 @@ function render() {
       }
       // Ground scorch flare ring
       pxRect(pxCtx, tbx - tbHalf - 4, BUF_GY - 2, (tbHalf + 4) * 2, 4, '#fbbf24');
+      // Animated Orbital Toast sprite from Row 9 of projectile_all_tiers.png
+      var otFrame = tbRatio > 0.66 ? 0 : (tbRatio > 0.33 ? 1 : 2);
+      drawWeaponProjectileFrame(pxCtx, 'orbital-toast', otFrame, tbx, BUF_GY - 18, tb.isEcho ? 14 : 18, false);
       pxCtx.restore();
     }
   }
@@ -8209,6 +8437,9 @@ function render() {
           ctx.imageSmoothingEnabled = false;
           ctx.drawImage(qiEntry.img, qiCol * qiFw + qib.x, qiRow * qiFh + qib.y, qib.w, qib.h, qiX, qiY, qiDw, qiDh);
         }
+      } else if (fx.kind === 'weapon-impact') {
+        var wiCol = (WEAPON_SPRITE_META && WEAPON_SPRITE_META.projImpactCol) || 3;
+        drawWeaponProjectileFrame(ctx, fx.weaponId, wiCol, wxToPx(fx.x), wyToPx(fx.y), fx.size || 16, false);
       } else if (fx.kind === 'iceSplash') {
         var isx = Math.round(wxToPx(fx.x));
         var isy = Math.round(wyToPx(fx.y)) - Math.round(fxProg * 6);

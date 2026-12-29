@@ -2474,8 +2474,8 @@
 .ptk-showcase-pedestal canvas {
   position: relative;
   z-index: 1;
-  width: 52px;
-  height: 52px;
+  width: 48px;
+  height: 48px;
   image-rendering: pixelated;
   image-rendering: crisp-edges;
 }
