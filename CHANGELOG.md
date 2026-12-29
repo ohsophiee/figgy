@@ -1,6 +1,10 @@
 # Changelog
 ## 2026-12-26
 ## 2026-12-29
+- feat(protect-the-king): polish VS intros, rename minibosses, and add Wave 95 boss horde (ffb1b7a)
+- feat(protect-the-king): normalize and wire 7 enemy sprite strips and 4x4 porcupine/quill sheets (b974f03)
+
+## 2026-12-29
 - balance(protect-the-king): tune royal rank, mortar, endless gold, and normalized bonus payouts (d715f1e)
 
 ## 2026-12-29
