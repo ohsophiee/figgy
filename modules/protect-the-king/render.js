@@ -4817,16 +4817,23 @@ function drawEnemies(c) {
 
     if (useAnimSheet && animEntry) {
       var aImg = animEntry.img;
-      var frameW = idleEntry ? idleEntry.img.naturalWidth : Math.floor(aImg.naturalWidth / ENEMY_ANIM_FRAMES);
-      if (frameW > 0 && aImg.naturalWidth >= frameW) {
-        var frameCount = Math.max(1, Math.floor(aImg.naturalWidth / frameW));
-        var frameIdx = Math.abs(Math.floor(mob.bobPhase * 2)) % frameCount;
-        chosenImg = aImg;
-        srcX = frameIdx * frameW;
-        drawW = frameW;
-        drawH = aImg.naturalHeight;
-        if (animEntry.gridBounds && animEntry.gridBounds[0] && animEntry.gridBounds[0][frameIdx]) {
-          chosenBounds = animEntry.gridBounds[0][frameIdx];
+      var idleW = idleEntry ? idleEntry.img.naturalWidth : 0;
+      var idleH = idleEntry ? idleEntry.img.naturalHeight : 0;
+      var animValid = idleEntry
+        ? (aImg.naturalHeight === idleH && idleW > 0 && aImg.naturalWidth >= idleW && (aImg.naturalWidth % idleW === 0))
+        : (aImg.naturalHeight > 0 && aImg.naturalHeight <= 64);
+      if (animValid) {
+        var frameW = idleEntry ? idleW : Math.floor(aImg.naturalWidth / ENEMY_ANIM_FRAMES);
+        if (frameW > 0 && aImg.naturalWidth >= frameW) {
+          var frameCount = Math.max(1, Math.floor(aImg.naturalWidth / frameW));
+          var frameIdx = Math.abs(Math.floor(mob.bobPhase * 2)) % frameCount;
+          chosenImg = aImg;
+          srcX = frameIdx * frameW;
+          drawW = frameW;
+          drawH = aImg.naturalHeight;
+          if (animEntry.gridBounds && animEntry.gridBounds[0] && animEntry.gridBounds[0][frameIdx]) {
+            chosenBounds = animEntry.gridBounds[0][frameIdx];
+          }
         }
       }
     }
