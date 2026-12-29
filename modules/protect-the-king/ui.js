@@ -6188,6 +6188,7 @@ var devBenchmark = (function () {
         var isAug = modes[mi];
         for (var wi = 0; wi < CONFIG.kingArsenal.length; wi++) {
           var wSpec = CONFIG.kingArsenal[wi];
+          if ((wSpec.requiresPrestige || 0) > cfg.prestigeLevel) continue;
           scenarios.push({
             suite: 'weapons',
             group: isAug ? 'Aug' : 'Base',
@@ -6198,9 +6199,8 @@ var devBenchmark = (function () {
             kingRank: stdRank,
             kingDisabled: false,
             waves: gauntletWaves.slice(),
-            setup: (function (wid, aug, kRank, useSupport, pRank, minP) {
+            setup: (function (wid, aug, kRank, useSupport, pRank) {
               return function () {
-                if (minP > (state.prestigeLevel || 0)) state.prestigeLevel = minP;
                 state.kingWeapons = {};
                 state.kingWeapons[wid] = aug ? 2 : 1;
                 state.equippedKingWeapon = wid;
@@ -6211,7 +6211,7 @@ var devBenchmark = (function () {
                   state.towerSlots[1] = makeBenchTower('tar', pRank, null, 'a');
                 }
               };
-            })(wSpec.id, isAug, stdRank, cfg.synergy, partnerRank, wSpec.minPrestige || 0)
+            })(wSpec.id, isAug, stdRank, cfg.synergy, partnerRank)
           });
         }
       }
@@ -6227,7 +6227,9 @@ var devBenchmark = (function () {
       } else if (target.indexOf('tower:') === 0) {
         towerTrees = [target.slice(6)];
       } else if (target === 'all-weapons') {
-        weaponTrees = CONFIG.kingArsenal.map(function (w) { return w.id; });
+        weaponTrees = CONFIG.kingArsenal
+          .filter(function (w) { return (w.requiresPrestige || 0) <= cfg.prestigeLevel; })
+          .map(function (w) { return w.id; });
       } else if (target.indexOf('weapon:') === 0) {
         weaponTrees = [target.slice(7)];
       }
@@ -6313,7 +6315,7 @@ var devBenchmark = (function () {
           };
         };
         var shortW = wInfo.name.split(' ')[0];
-        var wMinP = wInfo.minPrestige || 0;
+        var wMinP = wInfo.requiresPrestige || 0;
         scenarios.push({
           suite: 'talents',
           treeId: wid,
