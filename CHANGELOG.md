@@ -1,6 +1,10 @@
 # Changelog
 ## 2026-12-26
 ## 2026-12-29
+- fix(protect-the-king): sharpen Acorn Panzer sprites and cache-bust iframe image loads (0b1cb45)
+- fix(protect-the-king): guard enemy animation sheets against oversized mismatched frames (20c5ec0)
+
+## 2026-12-29
 - feat(protect-the-king): wire weapon icon and projectile sprite sheets (cadddec)
 - fix(protect-the-king): fix boomerang/lance weapon talents and tune W50 weapon and seal sentry balance (86a7be5)
 - fix(protect-the-king): fix boomerang/lance weapon talents and tune W50 weapon and seal sentry balance (ee9c157)
