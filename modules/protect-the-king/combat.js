@@ -517,6 +517,7 @@ var bossIntro = {
   wave: 1,
   archId: 'boss',
   bossType: 'boss',
+  bossCount: 1,
   title: '',
   sub: '',
   slammed: false
@@ -4258,8 +4259,40 @@ function spawnParticles(x, y, color, count, kind, speedScale) {
   if (particles.length > 160) particles.splice(0, particles.length - 160);
 }
 
+function getBossHordeForWave(waveNum, archId) {
+  var w = Math.max(1, Math.floor(waveNum || 1));
+  var hordes = CONFIG.bossHordes;
+  if (!hordes) return null;
+  if (hordes[w]) return hordes[w];
+  var resolvedArch = archId || getWaveArchetype(w).id;
+  if (w > CONFIG.campaignWaves && resolvedArch === 'miniboss' && Array.isArray(hordes.endlessMiniboss) && hordes.endlessMiniboss.length) {
+    var idx = Math.floor((w - CONFIG.campaignWaves - 5) / 10);
+    if (idx < 0) idx = 0;
+    return hordes.endlessMiniboss[idx % hordes.endlessMiniboss.length];
+  }
+  return null;
+}
+
+function getMinibossCopyForWave(waveNum) {
+  var w = Math.max(1, Math.floor(waveNum || 1));
+  var bossCfg = (CONFIG.bossIntros && CONFIG.bossIntros.boss) || {};
+  var titles = Array.isArray(bossCfg.minibossTitles) && bossCfg.minibossTitles.length
+    ? bossCfg.minibossTitles
+    : [bossCfg.minibossTitle || 'ABSOLUTE CHONK'];
+  var subs = Array.isArray(bossCfg.minibossSubtitles) && bossCfg.minibossSubtitles.length
+    ? bossCfg.minibossSubtitles
+    : ['CERTIFIED HEFTY RODENT'];
+  var slot = Math.max(0, Math.floor((w - 5) / 10));
+  return {
+    title: titles[slot % titles.length],
+    sub: subs[slot % subs.length]
+  };
+}
+
 function getBossTypeForWave(waveNum) {
   var w = Math.max(1, Math.floor(waveNum || 1));
+  var horde = getBossHordeForWave(w);
+  if (horde && horde.bossType && CONFIG.enemies[horde.bossType]) return horde.bossType;
   if (w <= 10) return 'boss';
   if (w === 20) return 'birdfeeder-mech';
   if (w === 30) return 'squirrelzilla';
@@ -4285,6 +4318,20 @@ function getBossTypeForWave(waveNum) {
     return endlessBosses[slot];
   }
   return 'boss';
+}
+
+function countRemainingBosses(excludeEnemyId) {
+  var count = 0;
+  for (var i = 0; i < state.enemies.length; i++) {
+    var en = state.enemies[i];
+    if (!en || en.id === excludeEnemyId || en.hp <= 0) continue;
+    if (isBossEnemy(en)) count += 1;
+  }
+  for (var q = 0; q < state.spawnQueue.length; q++) {
+    var qt = state.spawnQueue[q] && state.spawnQueue[q].type;
+    if (qt && CONFIG.enemies[qt] && CONFIG.enemies[qt].boss) count += 1;
+  }
+  return count;
 }
 
 function getWaveArchetype(waveNum) {
@@ -4324,7 +4371,10 @@ function buildWaveQueue(waveNum, archetypeId) {
   var intervalScale = Math.max(0.45, 1 - Math.floor((w - 1) / 10) * 0.06);
   var maxSpawnsPerWave = 110;
   var bursts = arch.bursts || [{ gap: 0.35, interval: 1.1, items: ['footman', 'footman', 'footman'] }];
-  var bossType = arch.id === 'boss' ? getBossTypeForWave(w) : 'boss';
+  var horde = getBossHordeForWave(w, arch.id);
+  var bossType = horde ? horde.bossType : (arch.id === 'boss' ? getBossTypeForWave(w) : 'boss');
+  var hordeCount = horde ? Math.max(1, horde.count || 1) : 1;
+  var hordePlaced = 0;
   var comedyPool = w >= 12 ? getComedyPoolForWave(w) : [];
   var comedyIdx = (w * 3) % Math.max(1, comedyPool.length);
 
@@ -4332,10 +4382,21 @@ function buildWaveQueue(waveNum, archetypeId) {
     if (queue.length >= maxSpawnsPerWave) break;
     var burst = bursts[b];
     var baseItems = burst.items.slice();
-    // Swap milestone boss on W20+ boss waves (W1-W10 untouched)
-    if (w > 10 && arch.id === 'boss') {
+    // Swap milestone/horde boss on W20+ boss waves or multi-boss horde waves (W1-W10 untouched)
+    if ((w > 10 && arch.id === 'boss') || horde) {
       for (var bi = 0; bi < baseItems.length; bi++) {
-        if (baseItems[bi] === 'boss') baseItems[bi] = bossType;
+        if (baseItems[bi] === 'boss') {
+          baseItems[bi] = bossType;
+          if (horde) hordePlaced += 1;
+        }
+      }
+      // Stagger extra horde bosses cleanly across bursts so they never overlap on the same pixel
+      if (horde && hordePlaced < hordeCount) {
+        if ((b === 0 && hordeCount >= 3) || (b === bursts.length - 1 && hordePlaced < hordeCount)) {
+          var insertAt = Math.min(2, baseItems.length);
+          baseItems.splice(insertAt, 0, bossType);
+          hordePlaced += 1;
+        }
       }
     }
     // Scale burst headcount continuously with densityMult without duplicating bosses
@@ -4377,6 +4438,11 @@ function buildWaveQueue(waveNum, archetypeId) {
       });
     }
   }
+  // Guarantee any remaining horde bosses are staggered cleanly near the end of the wave
+  while (horde && hordePlaced < hordeCount && queue.length < maxSpawnsPerWave) {
+    queue.push({ type: bossType, delay: 2.2 });
+    hordePlaced += 1;
+  }
   // For Royal Boss Siege in cycle 2+ (W20+) add an extra heavy escort if below cap
   if (arch.id === 'boss' && cycle >= 1 && queue.length < maxSpawnsPerWave) {
     queue.push({ type: w >= 28 ? 'raccoon-tank' : 'brute', delay: 1.5 });
@@ -4389,10 +4455,12 @@ function computeWaveEnemyGold(queue, waveNum) {
   var goldScale = getWaveGoldScale(w);
   var densityMult = 1 + Math.floor((w - 1) / 3) * 0.24;
   var densityDiv = Math.pow(densityMult, 0.72);
+  var horde = getBossHordeForWave(w);
   var total = 0;
   for (var i = 0; i < queue.length; i++) {
     var spec = CONFIG.enemies[queue[i].type] || CONFIG.enemies.footman;
-    total += Math.max(1, cleanNum((spec.gold * goldScale) / densityDiv));
+    var bossGoldMult = (spec.boss && horde && typeof horde.goldMult === 'number') ? horde.goldMult : 1;
+    total += Math.max(1, cleanNum((spec.gold * goldScale * bossGoldMult) / densityDiv));
   }
   return Math.min(CONFIG.ranking.maxStatClamp, Math.max(1, cleanNum(total)));
 }
@@ -4410,18 +4478,25 @@ function beginWave() {
   if (typeof devTelemetry !== 'undefined' && devTelemetry) {
     devTelemetry.onWaveStart();
   }
-  var isBossWave = arch.id === 'boss' || arch.id === 'miniboss';
-  var waveBossType = arch.id === 'boss' ? getBossTypeForWave(state.wave) : 'boss';
+  var horde = getBossHordeForWave(state.wave, arch.id);
+  var isBossWave = arch.id === 'boss' || arch.id === 'miniboss' || Boolean(horde);
+  var waveBossType = horde ? horde.bossType : (arch.id === 'boss' ? getBossTypeForWave(state.wave) : 'boss');
   var waveBossSpec = CONFIG.enemies[waveBossType] || CONFIG.enemies.boss;
   var waveBossIntro = (CONFIG.bossIntros && CONFIG.bossIntros[waveBossType]) || CONFIG.bossIntros.boss;
+  var miniCopy = arch.id === 'miniboss' ? getMinibossCopyForWave(state.wave) : null;
   if (isBossWave && !state.farmingMode && !devBenchmarkActive) {
     bossIntro.active = true;
     bossIntro.timer = bossIntro.duration;
     bossIntro.wave = state.wave;
-    bossIntro.archId = arch.id;
+    bossIntro.archId = horde ? 'horde' : arch.id;
     bossIntro.bossType = waveBossType;
-    bossIntro.title = arch.id === 'boss' ? waveBossIntro.title : (waveBossIntro.minibossTitle || 'MINI-BOSS');
-    var bossSubName = arch.id === 'boss' ? waveBossSpec.name.toUpperCase() : arch.name.toUpperCase();
+    bossIntro.bossCount = horde ? Math.max(1, horde.count || 1) : 1;
+    bossIntro.title = horde
+      ? horde.title
+      : (arch.id === 'boss' ? waveBossIntro.title : (miniCopy ? miniCopy.title : (waveBossIntro.minibossTitle || 'ABSOLUTE CHONK')));
+    var bossSubName = horde
+      ? (horde.subName || horde.title)
+      : (arch.id === 'boss' ? waveBossSpec.name.toUpperCase() : (miniCopy ? miniCopy.sub : arch.name.toUpperCase()));
     bossIntro.sub = 'WAVE ' + state.wave + ' \u00b7 ' + bossSubName;
     bossIntro.slammed = false;
     anim.bannerIsBoss = false;
@@ -4438,7 +4513,10 @@ function beginWave() {
       anim.bossBannerWave = 0;
       var prefix = state.wave > CONFIG.campaignWaves ? 'ENDLESS WAVE ' + state.wave : 'WAVE ' + state.wave;
       anim.bannerText = prefix + (isBossWave ? '!' : '');
-      anim.bannerSub = (arch.id === 'boss' ? waveBossSpec.name : arch.name) + (state.farmingMode ? ' \u00b7 Farming' : '');
+      var fallbackSub = horde
+        ? (horde.waveLabel || horde.title)
+        : (arch.id === 'boss' ? waveBossSpec.name : (miniCopy ? miniCopy.title : arch.name));
+      anim.bannerSub = fallbackSub + (state.farmingMode ? ' \u00b7 Farming' : '');
       anim.bannerTimer = 2.4;
       sayTrigger(isBossWave ? 'boss' : 'start', { sticky: false });
     }
@@ -4453,12 +4531,20 @@ function spawnEnemy(type, opts) {
   var spec = CONFIG.enemies[safeType];
   var arch = CONFIG.waveArchetypes[state.waveArchetype] || getWaveArchetype(state.wave);
   var w = Math.max(1, state.wave);
+  var horde = getBossHordeForWave(w, arch.id);
   var hpScale = Math.pow(CONFIG.economy.hpScalePerWave, Math.min(w, CONFIG.campaignWaves) - 1)
     * Math.pow(CONFIG.economy.endlessHpScalePerWave, Math.max(0, w - CONFIG.campaignWaves));
-  if (spec.boss && typeof arch.bossHpMult === 'number') {
-    hpScale *= arch.bossHpMult;
-  }
   var dmgScale = Math.pow(CONFIG.economy.dmgScalePerWave, w - 1);
+  var bossGoldMult = 1;
+  if (spec.boss) {
+    if (horde) {
+      if (typeof horde.hpMult === 'number') hpScale *= horde.hpMult;
+      if (typeof horde.dmgMult === 'number') dmgScale *= horde.dmgMult;
+      if (typeof horde.goldMult === 'number') bossGoldMult = horde.goldMult;
+    } else if (typeof arch.bossHpMult === 'number') {
+      hpScale *= arch.bossHpMult;
+    }
+  }
   var goldScale = getWaveGoldScale(w);
   var densityMult = 1 + Math.floor((w - 1) / 3) * 0.24;
   var densityDiv = Math.pow(densityMult, 0.72);
@@ -4471,9 +4557,19 @@ function spawnEnemy(type, opts) {
     ? clamp(o.x, CONFIG.world.wallFrontX + 16, getSpawnX(), getSpawnX())
     : getSpawnX();
   recordBestiarySeen(safeType);
-  var laneSpread = spec.boss
-    ? Math.round((Math.random() * 2 - 1) * 3)
-    : Math.round(-11 + Math.random() * 24);
+  var laneSpread;
+  if (spec.boss && horde && horde.count > 1) {
+    var existingBosses = 0;
+    for (var bi = 0; bi < state.enemies.length; bi++) {
+      if (isBossEnemy(state.enemies[bi])) existingBosses += 1;
+    }
+    var hordeLanes = horde.count >= 3 ? [-7, 1, 8] : [-6, 6];
+    laneSpread = hordeLanes[existingBosses % hordeLanes.length];
+  } else {
+    laneSpread = spec.boss
+      ? Math.round((Math.random() * 2 - 1) * 3)
+      : Math.round(-11 + Math.random() * 24);
+  }
   var spawned = {
     id: state.nextEntityId++,
     type: safeType,
@@ -4486,7 +4582,7 @@ function spawnEnemy(type, opts) {
     damage: Math.min(maxClamp, Math.max(1, cleanNum(spec.damage * dmgScale))),
     attackCd: spec.attackCd,
     attackTimer: 0.35,
-    gold: Math.min(maxClamp, Math.max(1, cleanNum(((spec.gold * goldScale) / densityDiv) * (o.splitChild ? 0.25 : 1)))),
+    gold: Math.min(maxClamp, Math.max(1, cleanNum(((spec.gold * goldScale * bossGoldMult) / densityDiv) * (o.splitChild ? 0.25 : 1)))),
     armor: spec.armor,
     slowResist: spec.slowResist || 0,
     radius: spec.radius,
@@ -4623,36 +4719,59 @@ function awardEnemyKill(enemy, source) {
       incStat('bossLowHpKills', 1);
     }
     if (!state.farmingMode) {
+      var remainingBosses = countRemainingBosses(enemy.id);
       var bFan = CONFIG.bossDefeatFanfare || {};
       var bMap = bFan.byType || {};
       var bEntry = bMap[enemy.type] || bMap.boss;
-      anim.bossHitStopTimer = bFan.hitStopSec || 0.30;
-      anim.bossFlashDur = bFan.flashSec || 0.34;
-      anim.bossFlashTimer = anim.bossFlashDur;
-      addShake(bFan.shakeMag || 6.5);
-      var confCols = ['#f5c94c', '#fef08a', '#ffffff', '#f472b6', '#38bdf8', '#4ade80'];
-      for (var bci = 0; bci < confCols.length; bci++) {
-        spawnParticles(enemy.x, enemy.y - enemy.radius, confCols[bci], 4, bci < 3 ? 'spark' : 'firework', 1.05);
-      }
-      addFloatText(
-        enemy.x,
-        enemy.y - enemy.radius * 2 - (spec.splitInto ? 34 : 22),
-        (bEntry && bEntry.pop) || 'DEFEATED!',
-        (bEntry && bEntry.popColor) || '#fde047',
-        false
-      );
-      sfxBossDefeat();
-      var isMiniBossWave = state.waveArchetype === 'miniboss' && enemy.type === 'boss';
-      anim.bannerText = isMiniBossWave
-        ? 'MINI-BOSS DEFEATED!'
-        : ((bEntry && bEntry.title) || 'BOSS DEFEATED!');
-      anim.bannerSub = '+' + formatGold(earned) + ' Bounty';
-      anim.bannerTimer = bFan.bannerSec || 2.8;
-      anim.bannerIsBoss = true;
-      anim.bossBannerWave = state.wave;
-      if (bEntry && bEntry.quips && bEntry.quips.length) {
-        var bQuip = bEntry.quips[Math.floor(Math.random() * bEntry.quips.length)];
-        say(bQuip, { sticky: false });
+      var activeHorde = getBossHordeForWave(state.wave, state.waveArchetype);
+      if (remainingBosses > 0) {
+        // Multi-boss wave: punchy mini-pop until the final boss falls
+        addShake(3.4);
+        spawnParticles(enemy.x, enemy.y - enemy.radius, '#f5c94c', 8, 'spark', 0.95);
+        spawnParticles(enemy.x, enemy.y - enemy.radius, '#fef08a', 6, 'firework', 0.9);
+        addFloatText(
+          enemy.x,
+          enemy.y - enemy.radius * 2 - (spec.splitInto ? 34 : 22),
+          remainingBosses + ' LEFT!',
+          '#fef08a',
+          false
+        );
+      } else {
+        anim.bossHitStopTimer = bFan.hitStopSec || 0.30;
+        anim.bossFlashDur = bFan.flashSec || 0.34;
+        anim.bossFlashTimer = anim.bossFlashDur;
+        addShake(bFan.shakeMag || 6.5);
+        var confCols = ['#f5c94c', '#fef08a', '#ffffff', '#f472b6', '#38bdf8', '#4ade80'];
+        for (var bci = 0; bci < confCols.length; bci++) {
+          spawnParticles(enemy.x, enemy.y - enemy.radius, confCols[bci], 4, bci < 3 ? 'spark' : 'firework', 1.05);
+        }
+        var popLabel = (activeHorde && activeHorde.defeatPop)
+          ? activeHorde.defeatPop
+          : ((bEntry && bEntry.pop) || 'DEFEATED!');
+        addFloatText(
+          enemy.x,
+          enemy.y - enemy.radius * 2 - (spec.splitInto ? 34 : 22),
+          popLabel,
+          (bEntry && bEntry.popColor) || '#fde047',
+          false
+        );
+        sfxBossDefeat();
+        var isMiniBossWave = state.waveArchetype === 'miniboss' && enemy.type === 'boss' && !activeHorde;
+        var miniBannerTitle = isMiniBossWave ? (getMinibossCopyForWave(state.wave).title + ' TOPPLED!') : '';
+        anim.bannerText = (activeHorde && activeHorde.defeatBanner)
+          ? activeHorde.defeatBanner
+          : (isMiniBossWave ? miniBannerTitle : ((bEntry && bEntry.title) || 'BOSS DEFEATED!'));
+        anim.bannerSub = '+' + formatGold(earned) + ' Bounty';
+        anim.bannerTimer = bFan.bannerSec || 2.8;
+        anim.bannerIsBoss = true;
+        anim.bossBannerWave = state.wave;
+        var quipPool = (activeHorde && activeHorde.defeatQuips && activeHorde.defeatQuips.length)
+          ? activeHorde.defeatQuips
+          : (bEntry && bEntry.quips);
+        if (quipPool && quipPool.length) {
+          var bQuip = quipPool[Math.floor(Math.random() * quipPool.length)];
+          say(bQuip, { sticky: false });
+        }
       }
     } else {
       addShake(5.5);

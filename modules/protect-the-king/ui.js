@@ -4281,9 +4281,11 @@ function syncUI() {
   syncShopControls();
 
   var arch = CONFIG.waveArchetypes[state.waveArchetype] || getWaveArchetype(state.wave);
-  var waveLabel = 'Wave ' + state.wave + ' \u2014 ' + arch.name + (state.wave > CONFIG.campaignWaves ? ' \u221e' : '');
+  var activeHorde = typeof getBossHordeForWave === 'function' ? getBossHordeForWave(state.wave, arch.id) : null;
+  var waveDisplayName = activeHorde ? (activeHorde.waveLabel || activeHorde.title) : arch.name;
+  var waveLabel = 'Wave ' + state.wave + ' \u2014 ' + waveDisplayName + (state.wave > CONFIG.campaignWaves ? ' \u221e' : '');
   el.statWave.textContent = waveLabel;
-  el.statWave.title = arch.name + (state.farmingMode ? ' (Farming)' : '') + (state.wave > CONFIG.campaignWaves ? ' \u00b7 Endless Mode' : ' \u00b7 Campaign');
+  el.statWave.title = waveDisplayName + (state.farmingMode ? ' (Farming)' : '') + (state.wave > CONFIG.campaignWaves ? ' \u00b7 Endless Mode' : ' \u00b7 Campaign');
   syncFarmingOverlay();
   el.statGold.textContent = formatGold(state.gold);
   el.shopGold.textContent = formatGold(state.gold);
@@ -5542,6 +5544,7 @@ function devSpawnSelectedEnemy() {
     bossIntro.wave = state.wave;
     bossIntro.archId = 'boss';
     bossIntro.bossType = key;
+    bossIntro.bossCount = 1;
     bossIntro.title = bIntro.title;
     bossIntro.sub = 'DEV SPAWN \u00b7 ' + spec.name.toUpperCase();
     bossIntro.slammed = false;
