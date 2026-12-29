@@ -299,8 +299,9 @@ function initTowerSprites() {
   WORLD_SPRITES.enemyAnim = {};
   Object.keys(ENEMY_SPRITE_SOURCES).forEach(function (enemyKey) {
     var fileName = ENEMY_SPRITE_SOURCES[enemyKey];
-    WORLD_SPRITES.enemyIdle[enemyKey] = loadSpriteEntry('./assets/enemies/idle/' + fileName);
-    WORLD_SPRITES.enemyAnim[enemyKey] = loadSpriteEntry('./assets/enemies/animations/' + fileName, ENEMY_ANIM_FRAMES, 1, true);
+    var cacheQ = enemyKey === 'raccoon-tank' ? '?v=panzer-tank-2' : '';
+    WORLD_SPRITES.enemyIdle[enemyKey] = loadSpriteEntry('./assets/enemies/idle/' + fileName + cacheQ);
+    WORLD_SPRITES.enemyAnim[enemyKey] = loadSpriteEntry('./assets/enemies/animations/' + fileName + cacheQ, ENEMY_ANIM_FRAMES, 1, true);
   });
   if (!SONGBIRD_SPRITES.sheet) {
     SONGBIRD_SPRITES.sheet = loadSpriteEntry(
@@ -8859,20 +8860,21 @@ function drawBossIntro(ctx, cw, ch) {
   var hasSecond = hasTreasury('second-crown');
   var kingBufW = pLvl >= 6 ? 60 : 44;
   var kingTopMargin = Math.max(8, crownH + (hasHat ? 6 : 3) + (hasSecond ? 6 : 0) + 6);
-  var kingBufH = Math.max(44, kingTopMargin + 32);
+  var kingBufH = Math.max(50, kingTopMargin + 36);
   if (bossIntroKingCanvas.width !== kingBufW || bossIntroKingCanvas.height !== kingBufH) {
     bossIntroKingCanvas.width = kingBufW;
     bossIntroKingCanvas.height = kingBufH;
   }
   bossIntroKingCtx.clearRect(0, 0, kingBufW, kingBufH);
   bossIntroKingCtx.imageSmoothingEnabled = false;
+  var kingPxX = Math.floor((kingBufW - 24) * 0.5);
   drawKingPixel(
     bossIntroKingCtx,
     getEquippedItem('outfit'),
     state.equipped.face,
     state.equipped.head,
     state.equipped.prop,
-    Math.floor((kingBufW - 24) * 0.5),
+    kingPxX,
     kingTopMargin,
     {
       prestigeLevel: pLvl,
@@ -8884,6 +8886,32 @@ function drawBossIntro(ctx, cw, ch) {
       blinkOpen: anim.blinkOpen
     }
   );
+  // Crisp pixel-art royal balcony ledge/parapet rail seated over The King's lower feet
+  var balW = 34;
+  var balX = Math.floor((kingBufW - balW) * 0.5);
+  var balY = kingTopMargin + 23;
+  var wLvl = clamp(state.wallLevel || 0, 0, 4, 0);
+  var balDark = wLvl >= 2 ? PAL.stoneDark : PAL.woodDark;
+  var balMid = wLvl >= 2 ? PAL.stoneMid : PAL.woodMid;
+  var balLit = wLvl >= 3 ? PAL.goldMid : (wLvl === 2 ? PAL.stoneLit : PAL.woodLit);
+  // Outer ink silhouette of balcony rail + corbel base
+  pxRect(bossIntroKingCtx, balX, balY, balW, 10, PAL.ink);
+  pxRect(bossIntroKingCtx, balX + 2, balY + 10, balW - 4, 2, PAL.ink);
+  // Top rail cap & crenellated stones/planks
+  pxRect(bossIntroKingCtx, balX + 1, balY + 1, balW - 2, 2, balLit);
+  pxRect(bossIntroKingCtx, balX + 1, balY + 3, balW - 2, 5, balMid);
+  pxRect(bossIntroKingCtx, balX + 1, balY + 8, balW - 2, 1, balDark);
+  pxRect(bossIntroKingCtx, balX + 3, balY + 10, balW - 6, 1, balDark);
+  // Balustrade vertical slots / trim
+  for (var bxSlot = balX + 4; bxSlot <= balX + balW - 6; bxSlot += 5) {
+    pxRect(bossIntroKingCtx, bxSlot, balY + 4, 2, 3, balDark);
+  }
+  // P2+ royal crimson velvet valance drape & gold tassels on the balcony front
+  if (hasPrestigePerk(2)) {
+    pxRect(bossIntroKingCtx, balX + 3, balY + 3, balW - 6, 3, '#991b1b');
+    pxRect(bossIntroKingCtx, balX + 4, balY + 3, balW - 8, 1, '#dc2626');
+    pxRect(bossIntroKingCtx, balX + 3, balY + 6, balW - 6, 1, PAL.goldMid);
+  }
 
   var kingScale = Math.max(1, Math.min(8, Math.floor(Math.min(spriteZoneH / kingBufH, leftSpriteMaxW / kingBufW))));
   var kingDrawW = kingBufW * kingScale;
@@ -9083,9 +9111,13 @@ function drawBossIntro(ctx, cw, ch) {
     ctx.lineJoin = 'round';
     ctx.lineWidth = Math.max(6, Math.round(vsSize * 0.14));
     ctx.strokeStyle = PAL.ink;
-    ctx.strokeText('VS', 0, 0);
+    // Hard outer pixel drop-shadow behind the angled "VS." seal
+    ctx.fillStyle = PAL.ink;
+    ctx.strokeText('VS.', 4, 5);
+    ctx.fillText('VS.', 4, 5);
+    ctx.strokeText('VS.', 0, 0);
     ctx.fillStyle = '#f5c94c';
-    ctx.fillText('VS', 0, 0);
+    ctx.fillText('VS.', 0, 0);
     ctx.restore();
   }
 
