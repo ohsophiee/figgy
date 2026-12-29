@@ -22,7 +22,7 @@ var QUILL_MARKSMAN_SPRITE_META = PTK_STATIC.QUILL_MARKSMAN_SPRITE_META;
 var TOWER_SPRITES = {};
 var WORLD_SPRITES = {};
 var SONGBIRD_SPRITES = {
-  perchIdle: {},
+  sheet: null,
   birdAmbient: {},
   birdAttack: {},
   projectile: {}
@@ -238,6 +238,19 @@ function initTowerSprites() {
   Object.keys(TOWER_SPRITE_SOURCES).forEach(function (type) {
     TOWER_SPRITES[type] = {};
     var levels = TOWER_SPRITE_SOURCES[type];
+    if (type === 'archer') {
+      // Share a single loaded 4x4 songbird_all_tiers.png sheet across all 4 tiers so the PNG is fetched once
+      var sbSheetEntry = loadSpriteEntry(
+        levels[1] || './assets/towers/songbird_perch/songbird_all_tiers.png',
+        SONGBIRD_SPRITE_META.cols,
+        SONGBIRD_SPRITE_META.rows
+      );
+      SONGBIRD_SPRITES.sheet = sbSheetEntry;
+      Object.keys(levels).forEach(function (lvlKey) {
+        TOWER_SPRITES[type][lvlKey] = sbSheetEntry;
+      });
+      return;
+    }
     if (type === 'ballista') {
       // Share a single loaded 4x4 porcupine_all_tiers.png sheet across all 4 tiers so the PNG is fetched once
       var qmSheetEntry = loadSpriteEntry(
@@ -274,12 +287,17 @@ function initTowerSprites() {
     WORLD_SPRITES.enemyIdle[enemyKey] = loadSpriteEntry('./assets/enemies/idle/' + fileName);
     WORLD_SPRITES.enemyAnim[enemyKey] = loadSpriteEntry('./assets/enemies/animations/' + fileName, ENEMY_ANIM_FRAMES, 1, true);
   });
-  SONGBIRD_SPRITES.perchIdle = {};
+  if (!SONGBIRD_SPRITES.sheet) {
+    SONGBIRD_SPRITES.sheet = loadSpriteEntry(
+      './assets/towers/songbird_perch/songbird_all_tiers.png',
+      SONGBIRD_SPRITE_META.cols,
+      SONGBIRD_SPRITE_META.rows
+    );
+  }
   SONGBIRD_SPRITES.birdAmbient = {};
   SONGBIRD_SPRITES.birdAttack = {};
   SONGBIRD_SPRITES.projectile = {};
   for (var sbLvl = 1; sbLvl <= 4; sbLvl++) {
-    SONGBIRD_SPRITES.perchIdle[sbLvl] = loadSpriteEntry('./assets/towers/songbird_perch/idle/songbird_perch_lv' + sbLvl + '_idle_4f.png');
     SONGBIRD_SPRITES.birdAmbient[sbLvl] = loadSpriteEntry('./assets/towers/songbird_perch/animations/songbird_lv' + sbLvl + '_bird_anim_6f.png');
     SONGBIRD_SPRITES.birdAttack[sbLvl] = loadSpriteEntry('./assets/towers/songbird_perch/animations/attack/songbird_lv' + sbLvl + '_attack_6f.png');
     SONGBIRD_SPRITES.projectile[sbLvl] = loadSpriteEntry('./assets/towers/songbird_perch/animations/attack/songbird_lv' + sbLvl + '_projectile_4f.png');
@@ -360,6 +378,9 @@ function getLoadedTowerSpriteEntry(type, level) {
 function getLoadedSongbirdSpriteEntry(category, level) {
   var byCat = SONGBIRD_SPRITES[category];
   if (!byCat) return null;
+  if (category === 'sheet') {
+    return isSpriteEntryReady(byCat) ? byCat : null;
+  }
   var lvl = Math.min(4, Math.max(1, Math.floor(level || 1)));
   var entry = byCat[lvl];
   return isSpriteEntryReady(entry) ? entry : null;
@@ -534,6 +555,26 @@ function getPorcupineOutlinedFrameCanvas(entry, tier, colIdx, targetSize) {
   var baked = bakeCrispOutlinedCanvas(entry.img, col * fw, row * fh, fw, fh, size, size);
   if (baked) _porcupineOutlinedCache[key] = baked;
   return baked;
+}
+
+function drawSongbirdSheetFitted(ctx, entry, tier, boxX, boxY, boxW, boxH) {
+  if (!entry || !entry.img || !entry.loaded) return false;
+  var cols = Math.max(1, Math.floor(entry.frameCount || SONGBIRD_SPRITE_META.cols || 4));
+  var rows = Math.max(1, Math.floor(entry.rowCount || SONGBIRD_SPRITE_META.rows || 4));
+  var row = Math.max(0, Math.min(rows - 1, Math.floor(tier || 1) - 1));
+  var fw = Math.max(1, Math.floor(entry.img.naturalWidth / cols));
+  var fh = Math.max(1, Math.floor(entry.img.naturalHeight / rows));
+  var b = (entry.gridBounds && entry.gridBounds[row] && entry.gridBounds[row][0]) || { x: 0, y: 0, w: fw, h: fh };
+  if (b.w <= 0 || b.h <= 0) return false;
+  // Native 30x30 cells already carry baked-in 1px #14161f outlines — draw col 0, row tier-1 cleanly without double-outlining
+  var scale = Math.min(boxW / b.w, boxH / b.h);
+  var dw = Math.max(1, Math.round(b.w * scale));
+  var dh = Math.max(1, Math.round(b.h * scale));
+  var dx = boxX + Math.floor((boxW - dw) / 2);
+  var dy = boxY + Math.floor((boxH - dh) / 2);
+  ctx.imageSmoothingEnabled = false;
+  ctx.drawImage(entry.img, b.x, row * fh + b.y, b.w, b.h, dx, dy, dw, dh);
+  return true;
 }
 
 function drawPorcupineOutlinedFitted(ctx, entry, tier, boxX, boxY, boxW, boxH) {
@@ -5028,16 +5069,32 @@ function drawTowerSlot(c, slotIdx) {
   var flipTower = tower.facing === -1 && tower.type !== 'archer';
   var drawCx = Math.round(sx);
 
-  if (tower.type === 'archer' && towerSprite) {
-    // Static grounded wooden perch: exact 1:1 integer pixels, baked 1px #14161f outline
-    var pfw = towerSprite.naturalWidth;
-    var pfh = towerSprite.naturalHeight;
-    var pb = (towerSpriteEntry && towerSpriteEntry.bounds) ? towerSpriteEntry.bounds : { x: 0, y: 0, w: pfw, h: pfh };
-    var pBottom = Math.max(1, pb.y + pb.h);
-    var pdx = Math.round(sx - Math.floor(pfw / 2));
-    var pdy = Math.round(sy - pBottom) + 1;
-    c.imageSmoothingEnabled = false;
-    c.drawImage(towerSprite, 0, 0, pfw, pfh, pdx, pdy, pfw, pfh);
+  if (tower.type === 'archer' && (towerSprite || getLoadedSongbirdSpriteEntry('sheet'))) {
+    // Grounded Songbird Perch: native 1:1 4x4 songbird_all_tiers.png (120x120 = 30x30 cells, baked 1px #14161f outlines, zero double-outline, zero bounce/hop, flush to BUF_GY)
+    var sbLvl = Math.min(4, Math.max(1, getRankVisualLevel(tower.rank || 1)));
+    var sbRow = Math.max(0, Math.min(3, sbLvl - 1));
+    var sbSilenced = (tower.silenceTimer || 0) > 0;
+    var sbPaused = isSimPaused() || document.hidden;
+    var sbDrawEntry = getLoadedSongbirdSpriteEntry('sheet') || getLoadedTowerSpriteEntry('archer', sbLvl) || towerSpriteEntry;
+    var sbCols = SONGBIRD_SPRITE_META.cols || 4;
+    var sbRows = SONGBIRD_SPRITE_META.rows || 4;
+    var sbCol = (!sbSilenced && !sbPaused)
+      ? (Math.floor(anim.time * 4.0 + slotIdx * 1.7) % sbCols)
+      : 0;
+
+    if (sbDrawEntry && sbDrawEntry.img) {
+      var sbfW = Math.max(1, Math.floor(sbDrawEntry.img.naturalWidth / sbCols));
+      var sbfH = Math.max(1, Math.floor(sbDrawEntry.img.naturalHeight / sbRows));
+      var sbSize = 30;
+      var sbBounds = (sbDrawEntry.gridBounds && sbDrawEntry.gridBounds[sbRow] && (sbDrawEntry.gridBounds[sbRow][sbCol] || sbDrawEntry.gridBounds[sbRow][0]))
+        || sbDrawEntry.bounds || { x: 0, y: 0, w: sbfW, h: sbfH };
+      var sbBottomRatio = Math.min(1, Math.max(0.5, (sbBounds.y + sbBounds.h) / sbfH));
+      var sbBottomPx = Math.round(sbSize * sbBottomRatio);
+      var sbdx = Math.round(sx - sbSize * 0.5);
+      var sbdy = Math.round(sy - sbBottomPx) + 1;
+      c.imageSmoothingEnabled = false;
+      c.drawImage(sbDrawEntry.img, sbCol * sbfW, sbRow * sbfH, sbfW, sbfH, sbdx, sbdy, sbSize, sbSize);
+    }
   } else if (tower.type === 'tar' && (towerSprite || getLoadedCausticToadSpriteEntry('idle', getRankVisualLevel(tower.rank || 1)) || getLoadedCausticToadSpriteEntry('attack', getRankVisualLevel(tower.rank || 1)))) {
     // Grounded Caustic Toad: zero vertical bounce or recoil wobble, flush to BUF_GY with 1px #14161f outline
     var toadLvl = Math.min(4, Math.max(1, getRankVisualLevel(tower.rank || 1)));

@@ -138,6 +138,7 @@ var el = {
   shopkeeperQuip: document.getElementById('shopkeeper-quip'),
   shopClose: document.getElementById('btn-shop-close'),
   shopQtyBar: document.getElementById('shop-qty-bar'),
+  hudQtyBar: document.getElementById('hud-qty-bar'),
   shopAutoBuyBtn: document.getElementById('btn-shop-autobuy'),
   tabArsenal: document.getElementById('tab-arsenal'),
   tabDefenses: document.getElementById('tab-defenses'),
@@ -6212,7 +6213,7 @@ function fireMainWeapon(target, speedOverflowMult) {
   var hmEarRing = wid === 'honk-megaphone' && hasEquippedKingTalent('hm-ear-ringing');
   var hmRally = wid === 'honk-megaphone' && hasEquippedKingTalent('hm-rally-honk') && (combat.mainShotCount % 3 === 0);
   var hmSonicBoom = wid === 'honk-megaphone' && hasEquippedKingTalent('hm-feedback-loop') && (combat.mainShotCount % 6 === 0);
-  var hmHighC = wid === 'honk-megaphone' && hasEquippedKingTalent('hm-acoustic-shatter') && (combat.mainShotCount % 5 === 0);
+  var hmHighC = wid === 'honk-megaphone' && hasEquippedKingTalent('hm-acoustic-shatter') && (combat.mainShotCount % 4 === 0);
 
   var bsStale = wid === 'bread-slingshot' && hasEquippedKingTalent('bs-stale-sourdough');
   var bsSesame = wid === 'bread-slingshot' && hasEquippedKingTalent('bs-sesame-scatter');
@@ -6293,21 +6294,21 @@ function fireMainWeapon(target, speedOverflowMult) {
       vx: typeof ov.vx === 'number' ? ov.vx : projVx,
       vy: typeof ov.vy === 'number' ? ov.vy : projVy,
       gravity: typeof ov.gravity === 'number' ? ov.gravity : gravity,
-      damage: typeof ov.damage === 'number' ? ov.damage : baseDmg,
+      damage: typeof ov.damage === 'number' ? ov.damage : (bsStale ? Math.max(1, cleanNum(baseDmg * 1.30)) : baseDmg),
       splashRadius: typeof ov.splashRadius === 'number' ? ov.splashRadius : stats.splashRadius,
       color: ov.color || projColor,
       style: ov.style || spec.animStyle,
       weaponId: spec.id,
       augmented: isAug,
       source: 'main',
-      pierceLeft: typeof ov.pierceLeft === 'number' ? ov.pierceLeft : (stats.pierce || 0),
+      pierceLeft: typeof ov.pierceLeft === 'number' ? ov.pierceLeft : ((bkBoomerang && !ov.noBoomerang) ? Math.max(2, stats.pierce || 0) : (pcDrain ? Math.max(1, stats.pierce || 0) : (stats.pierce || 0))),
       piercedCount: 0,
       bounceLeft: typeof ov.bounceLeft === 'number' ? ov.bounceLeft : (stats.bounceCount || 0),
       hitIds: [],
       knockback: typeof ov.knockback === 'number' ? ov.knockback : (stats.knockback || 0),
       armorPierce: typeof ov.armorPierce === 'number' ? ov.armorPierce : (bsStale ? 0.55 : (pcDrain ? 0.65 : 0)),
       heavyBonus: typeof ov.heavyBonus === 'number' ? ov.heavyBonus : 1,
-      armoredOrBossBonus: 1,
+      armoredOrBossBonus: (bsStale || pcDrain) ? 1.35 : 1,
       kingShotDmg: baseDmg,
       isCrit: ov.isCrit !== undefined ? ov.isCrit : isCrit,
       isSuperCrit: ov.isSuperCrit !== undefined ? ov.isSuperCrit : isSuperCrit,
@@ -6325,7 +6326,7 @@ function fireMainWeapon(target, speedOverflowMult) {
       bkCarving: Boolean(ov.bkCarving),
       bkBoomerang: bkBoomerang && !ov.noBoomerang,
       boomerangPhase: 0,
-      boomerangTimer: 0.42,
+      boomerangTimer: clamp((dist / Math.max(120, speed)) + 0.14, 0.38, 1.15, 0.55),
       bkRicochetLeft: (bkRicochet && !ov.noRicochet) ? (kingRank >= 50 ? 3 : 2) : 0,
       hmWide: hmWide,
       hmSub: hmSub,
@@ -6542,7 +6543,7 @@ function fireMainWeapon(target, speedOverflowMult) {
     if (floatTexts.length < 22) addFloatText(startX + 18, startY - 16, 'FLUSHED!', '#fde047', true);
     spawnParticles(startX + 8, startY, '#fde047', 10, 'spark', 0.9);
     pushCappedProjectile(makeKingProj({
-      damage: Math.max(1, cleanNum(baseDmg * 1.40)),
+      damage: Math.max(1, cleanNum(baseDmg * 2.20)),
       stunDur: 1.8,
       bossStunDur: 0.60,
       color: '#f5c94c',
@@ -6583,6 +6584,7 @@ function fireMainWeapon(target, speedOverflowMult) {
       vx: speed * 1.25,
       vy: (dy / dist) * speed * 0.45,
       gravity: 16,
+      damage: Math.max(1, cleanNum(baseDmg * 1.25)),
       splashRadius: 0,
       pierceLeft: 4,
       blLance: true
@@ -6601,17 +6603,17 @@ function fireMainWeapon(target, speedOverflowMult) {
       }
     }
     var crDx = Math.max(80, rearTarget.x - projStartX);
-    var crFlight = clamp(crDx / (speed * 1.05), 0.34, 0.78, 0.48);
-    var crVy = ((rearTarget.y - rearTarget.radius - 16) - projStartY) / crFlight - 0.5 * 220 * crFlight;
+    var crFlight = clamp(crDx / (speed * 1.05), 0.34, 0.85, 0.50);
+    var crVy = ((rearTarget.y - rearTarget.radius) - projStartY) / crFlight - 0.5 * 190 * crFlight;
     pushCappedProjectile(makeKingProj({
       vx: crDx / crFlight,
-      vy: Math.min(-75, crVy),
-      gravity: 220,
+      vy: crVy,
+      gravity: 190,
       splashRadius: 0,
       pierceLeft: 6,
       blCroissant: true,
-      croissantTimer: crFlight + 0.08,
-      life: 2.2
+      croissantTimer: crFlight + 0.06,
+      life: 2.5
     }));
   } else if (rdMegaDuck) {
     if (floatTexts.length < 22) addFloatText(startX + 20, startY - 18, 'QUACKZILLA!', '#fde047', true);
@@ -6830,14 +6832,15 @@ function fireMainWeapon(target, speedOverflowMult) {
     }
   }
 
-  // Honk Megaphone T3B (Glass-Shattering High C): every 5th honk emits a piercing pitch wave shattering Chilled/Frozen/Spore-Primed foes
+  // Honk Megaphone T3B (Glass-Shattering High C): every 4th honk emits a piercing pitch wave sweeping all foes & shattering Chilled/Frozen/Spore-Primed foes
   if (hmHighC) {
     if (!combat.highCWaves) combat.highCWaves = [];
     if (combat.highCWaves.length >= 3) combat.highCWaves.shift();
     combat.highCWaves.push({
       x: startX + 12,
       vx: 440,
-      damage: Math.min(CONFIG.ranking.maxStatClamp, Math.max(1, cleanNum(baseDmg * 1.60))),
+      baseDamage: Math.min(CONFIG.ranking.maxStatClamp, Math.max(1, cleanNum(baseDmg * 1.10))),
+      damage: Math.min(CONFIG.ranking.maxStatClamp, Math.max(1, cleanNum(baseDmg * 2.40))),
       hitIds: [],
       life: Math.max(1.6, (getActiveRightWorldX() - startX + 60) / 440)
     });
@@ -8957,18 +8960,18 @@ function stepSim(dt) {
         if (!hcen || hcen.hp <= 0) continue;
         if (hc.hitIds.indexOf(hcen.id) !== -1) continue;
         if (Math.abs(hcen.x - hc.x) <= hcen.radius + 16) {
+          hc.hitIds.push(hcen.id);
           var isChilledOrFrozenHc = (hcen.chillTimer || 0) > 0 || (hcen.freezeTimer || 0) > 0;
           var isSporePrimedHc = (hcen.sporePrimedTimer || 0) > 0;
-          if (isChilledOrFrozenHc || isSporePrimedHc) {
-            hc.hitIds.push(hcen.id);
-            var shatCol = isChilledOrFrozenHc ? '#67e8f9' : '#e879f9';
-            spawnParticles(hcen.x, hcen.y - hcen.radius, shatCol, 8, 'firework', 0.95);
-            if (floatTexts.length < 22) {
-              addFloatText(hcen.x, hcen.y - hcen.radius * 2 - 18, 'HIGH C!', shatCol, false);
-            }
-            if (damageEnemy(hcen, hc.damage, shatCol, 'honk-megaphone', 'main', { isCombo: true })) {
-              removeEnemy(hcen);
-            }
+          var hcShatter = isChilledOrFrozenHc || isSporePrimedHc;
+          var shatCol = isChilledOrFrozenHc ? '#67e8f9' : (isSporePrimedHc ? '#e879f9' : '#fef08a');
+          var hcDmg = hcShatter ? hc.damage : (hc.baseDamage || Math.max(1, cleanNum(hc.damage * 0.45)));
+          spawnParticles(hcen.x, hcen.y - hcen.radius, shatCol, hcShatter ? 8 : 4, hcShatter ? 'firework' : 'spark', 0.9);
+          if (hcShatter && floatTexts.length < 22) {
+            addFloatText(hcen.x, hcen.y - hcen.radius * 2 - 18, 'HIGH C!', shatCol, false);
+          }
+          if (damageEnemy(hcen, hcDmg, shatCol, 'honk-megaphone', 'main', { isCombo: true })) {
+            removeEnemy(hcen);
           }
         }
       }
@@ -9951,9 +9954,10 @@ function stepSim(dt) {
         proj.boomerangPhase = 2;
         proj.vx = -Math.max(240, Math.abs(proj.origVx || 280));
         proj.vy = 0;
+        proj.y = Math.min(CONFIG.world.groundY - 12, Math.max(proj.y, CONFIG.world.groundY - 26));
         proj.hitIds = [];
-        proj.damage = Math.max(1, cleanNum(proj.damage * 0.80));
-        proj.pierceLeft = Math.max(proj.pierceLeft || 0, 2);
+        proj.damage = Math.max(1, cleanNum(proj.damage * 0.85));
+        proj.pierceLeft = Math.max(proj.pierceLeft || 0, 3);
       } else if (proj.boomerangPhase === 2 && proj.x <= CONFIG.world.kingX + 12) {
         proj.life = 0;
       }
@@ -9965,9 +9969,10 @@ function stepSim(dt) {
       proj.spin = (proj.spin || 0) + dt * 18;
       if (proj.croissantPhase === 0 && proj.croissantTimer <= 0) {
         proj.croissantPhase = 1;
-        proj.vx = -Math.max(220, Math.abs(proj.vx || 250) * 0.85);
-        proj.vy = 20;
-        proj.gravity = 45;
+        proj.vx = -Math.max(240, Math.abs(proj.vx || 260) * 0.90);
+        proj.vy = 0;
+        proj.gravity = 0;
+        proj.y = CONFIG.world.groundY - 14;
         proj.hitIds = [];
         proj.damage = Math.max(1, cleanNum(proj.damage * 0.85));
         if (floatTexts.length < 22) addFloatText(proj.x, proj.y - 12, 'CROISSANT!', '#fde047', false);
@@ -10157,8 +10162,14 @@ function stepSim(dt) {
           hitMatched = Math.abs(proj.x - cand.x) <= hitRad + 10 && Math.abs(proj.y - hitCenterY) <= (hitRad + 22) * 1.30;
         } else if (proj.bkSkim || proj.ygHiss) {
           hitMatched = !cand.flying && Math.abs(proj.x - cand.x) <= hitRad + 10;
-        } else if (proj.blCroissant && proj.croissantPhase === 0 && (cand.type === 'shielder' || cand.type === 'raccoon-tank')) {
-          hitMatched = false;
+        } else if (proj.bkBoomerang && proj.boomerangPhase === 2) {
+          hitMatched = Math.abs(proj.x - cand.x) <= hitRad + 12 && Math.abs(proj.y - hitCenterY) <= hitRad + 28;
+        } else if (proj.blCroissant) {
+          if (proj.croissantPhase === 0 && (cand.type === 'shielder' || cand.type === 'raccoon-tank')) {
+            hitMatched = false;
+          } else {
+            hitMatched = Math.abs(proj.x - cand.x) <= hitRad + 14 && Math.abs(proj.y - hitCenterY) <= hitRad + 26;
+          }
         } else if (proj.style === 'royal-rake' && proj.rrHedge) {
           hitMatched = Math.abs(proj.x - cand.x) <= hitRad + 16 && Math.abs(proj.y - hitCenterY) <= hitRad + 28;
         } else if (proj.style === 'destiny-cart' && proj.dcDrift) {
@@ -10809,6 +10820,18 @@ function stepSim(dt) {
               if (proj.hmEarRing && Math.random() < 0.45 && floatTexts.length < 22) addFloatText(hitX, hitY - 14, 'WHAT?!', '#fef08a', false);
             } else if (proj.style === 'baguette-launcher' && (proj.blLance || proj.blCroissant)) {
               spawnParticles(hitX, hitY, '#fde68a', 6, 'splinter', 0.8);
+              var blCrustBurstDmg = Math.max(1, cleanNum(hitDmg * 0.55));
+              for (var blsi = state.enemies.length - 1; blsi >= 0; blsi--) {
+                if (blsi >= state.enemies.length) blsi = state.enemies.length - 1;
+                if (blsi < 0) break;
+                var blsEn = state.enemies[blsi];
+                if (!blsEn || blsEn.hp <= 0 || blsEn.id === hitId) continue;
+                if (Math.abs(blsEn.x - hitX) <= 28) {
+                  if (damageEnemy(blsEn, blCrustBurstDmg, '#fde68a', 'baguette-launcher', 'main', { isSplash: true })) {
+                    removeEnemy(blsEn);
+                  }
+                }
+              }
               if (proj.blGarlic) {
                 pushCappedTarZone({
                   x: clamp(hitX, CONFIG.world.wallFrontX + 20, laneW - 24, hitX),
@@ -10850,10 +10873,19 @@ function stepSim(dt) {
               }
               if (proj.giantPlunger) {
                 if (floatTexts.length < 22) addFloatText(hitX, hitY - 16, 'FLUSHED!', '#fde047', true);
-                for (var gpi = 0; gpi < state.enemies.length; gpi++) {
+                var gpSplashDmg = Math.max(1, cleanNum((proj.kingShotDmg || hitDmg) * 1.15));
+                for (var gpi = state.enemies.length - 1; gpi >= 0; gpi--) {
+                  if (gpi >= state.enemies.length) gpi = state.enemies.length - 1;
+                  if (gpi < 0) break;
                   var gpen = state.enemies[gpi];
-                  if (gpen.id !== hitId && !isBossEnemy(gpen) && Math.abs(gpen.x - hitX) <= 58) {
-                    applyEnemyKnockback(gpen, 22, { ignoreResist: true });
+                  if (!gpen || gpen.hp <= 0 || gpen.id === hitId) continue;
+                  if (Math.abs(gpen.x - hitX) <= 58) {
+                    if (!isBossEnemy(gpen)) {
+                      applyEnemyKnockback(gpen, 22, { ignoreResist: true });
+                    }
+                    if (damageEnemy(gpen, gpSplashDmg, '#fde047', 'plunger-crossbow', 'main', { isSplash: true })) {
+                      removeEnemy(gpen);
+                    }
                   }
                 }
               } else if (proj.pcDrain && (proj.isCrit || isHeavyEnemy(cand) || isBossEnemy(cand) || (cand.armor || 0) > 0)) {

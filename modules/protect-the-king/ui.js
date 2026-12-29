@@ -129,6 +129,8 @@ function makeTowerThumb(type, level) {
       drawBadgerOutlinedFitted(tc, spriteEntry, lvl, 0, 0, cv.width, cv.height);
     } else if (type === 'ballista' && typeof drawPorcupineOutlinedFitted === 'function') {
       drawPorcupineOutlinedFitted(tc, spriteEntry, lvl, 0, 0, cv.width, cv.height);
+    } else if (type === 'archer' && typeof drawSongbirdSheetFitted === 'function') {
+      drawSongbirdSheetFitted(tc, spriteEntry, lvl, 0, 0, cv.width, cv.height);
     } else {
       drawSpriteFitted(tc, spriteEntry, 0, 0, cv.width, cv.height);
     }
@@ -3073,7 +3075,44 @@ function renderDefensesTab() {
   el.shopBody.appendChild(wallCard);
 }
 
+var lastHudQtyBarHidden = null;
+var lastHudQtyActive = '';
+
+function isBattlefieldHudHidden() {
+  return Boolean(
+    !state ||
+    state.gameOver ||
+    defeatModalOpen ||
+    autofarmTipOpen ||
+    offlineModalOpen ||
+    (victoryCelebration && victoryCelebration.active) ||
+    (bossIntro && bossIntro.active) ||
+    (el.shopBackdrop && !el.shopBackdrop.hidden) ||
+    (el.optionsBackdrop && !el.optionsBackdrop.hidden) ||
+    (el.bestiaryBackdrop && !el.bestiaryBackdrop.hidden)
+  );
+}
+
+function syncHudQtyBar() {
+  if (!el.hudQtyBar) return;
+  var hideBar = isBattlefieldHudHidden();
+  if (lastHudQtyBarHidden !== hideBar) {
+    lastHudQtyBarHidden = hideBar;
+    el.hudQtyBar.hidden = hideBar;
+  }
+  var activeVal = String(buyQty);
+  if (lastHudQtyActive !== activeVal) {
+    lastHudQtyActive = activeVal;
+    el.hudQtyBar.querySelectorAll('[data-buy-qty]').forEach(function (btn) {
+      var isAct = btn.getAttribute('data-buy-qty') === activeVal;
+      btn.classList.toggle('is-active', isAct);
+      btn.setAttribute('aria-pressed', isAct ? 'true' : 'false');
+    });
+  }
+}
+
 function syncShopControls() {
+  syncHudQtyBar();
   if (!el.shopBackdrop || el.shopBackdrop.hidden) return;
   if (el.shopQtyBar) {
     el.shopQtyBar.querySelectorAll('[data-buy-qty]').forEach(function (btn) {
@@ -3958,7 +3997,38 @@ var towerBadgeWidgets = [];
 var lastBadgeCamKey = '';
 var lastBadgeLayerHidden = null;
 var lastBadgeCompact = null;
+var lastBadgeNarrow = null;
+var lastBadgeUltraNarrow = null;
+var lastBadgeBuyMode = '';
 var lastBadgeMaxW = 0;
+
+function formatCompactRankChip(rank) {
+  var r = Math.max(1, Math.floor(rank || 1));
+  return r >= 1000 ? ('R' + formatNum(r)) : ('R' + r);
+}
+
+function updateTowerBadgeRankChip(w) {
+  var showPreview = Boolean(w.isHovered && w.isAffordable && !w.isCapped && w.buyDelta >= 1);
+  var nextText;
+  if (showPreview) {
+    if (w.curRank >= 1000) {
+      var deltaStr = w.buyDelta >= 1000 ? formatNum(w.buyDelta) : String(w.buyDelta);
+      nextText = formatCompactRankChip(w.curRank) + ' (+' + deltaStr + ')';
+    } else {
+      nextText = 'R' + w.curRank + '\u2192' + (w.curRank + w.buyDelta);
+    }
+  } else {
+    nextText = formatCompactRankChip(w.curRank);
+  }
+  if (w.rankChipText !== nextText) {
+    w.rankChipText = nextText;
+    w.rankChipEl.textContent = nextText;
+  }
+  if (w.rankChipPreview !== showPreview) {
+    w.rankChipPreview = showPreview;
+    w.rankChipEl.classList.toggle('is-preview', showPreview);
+  }
+}
 
 function handleUnderTowerRankClick(slotIdx) {
   if (!state || state.gameOver) return;
@@ -3973,7 +4043,7 @@ function handleUnderTowerRankClick(slotIdx) {
   var newRank = Math.max(1, Math.floor(tower.rank || 1));
   var delta = newRank - curRank;
   if (delta > 0) {
-    addFloatText(slot.x, slot.y - 26, '+' + delta, '#4ade80', false);
+    addFloatText(slot.x, slot.y - 26, delta > 1 ? ('+' + delta + '!') : ('+' + delta), '#4ade80', false);
     render(true);
   }
 }
@@ -4013,6 +4083,16 @@ function initTowerBadges() {
         handleUnderTowerRankClick(slotIdx);
       });
 
+      var rankChipEl = document.createElement('span');
+      rankChipEl.className = 'ptk-tb-rank-chip';
+      rankChipEl.setAttribute('aria-hidden', 'true');
+      rankChipEl.textContent = 'R1';
+
+      var qtyChipEl = document.createElement('span');
+      qtyChipEl.className = 'ptk-tb-qty-chip is-unaffordable';
+      qtyChipEl.setAttribute('aria-hidden', 'true');
+      qtyChipEl.hidden = true;
+
       var nameEl = document.createElement('span');
       nameEl.className = 'ptk-tb-name';
       nameEl.textContent = 'Tower';
@@ -4021,6 +4101,8 @@ function initTowerBadges() {
       costEl.className = 'ptk-tb-cost';
       costEl.textContent = '0g';
 
+      rankBtn.appendChild(rankChipEl);
+      rankBtn.appendChild(qtyChipEl);
       rankBtn.appendChild(nameEl);
       rankBtn.appendChild(costEl);
 
@@ -4040,10 +4122,12 @@ function initTowerBadges() {
       group.appendChild(talentBtn);
       el.towerBadgesLayer.appendChild(group);
 
-      towerBadgeWidgets.push({
+      var widget = {
         slotIdx: slotIdx,
         group: group,
         rankBtn: rankBtn,
+        rankChipEl: rankChipEl,
+        qtyChipEl: qtyChipEl,
         nameEl: nameEl,
         costEl: costEl,
         talentBtn: talentBtn,
@@ -4056,32 +4140,57 @@ function initTowerBadges() {
         showTalent: false,
         talentText: 'Talent Available',
         isTopRow: false,
-        title: ''
+        title: '',
+        isHovered: false,
+        curRank: 1,
+        isAffordable: false,
+        isCapped: false,
+        buyDelta: 0,
+        tierName: '',
+        rankChipText: 'R1',
+        rankChipPreview: false,
+        qtyChipHidden: true,
+        qtyChipText: '',
+        qtyChipClass: ''
+      };
+
+      rankBtn.addEventListener('mouseenter', function () {
+        widget.isHovered = true;
+        updateTowerBadgeRankChip(widget);
       });
+      rankBtn.addEventListener('mouseleave', function () {
+        widget.isHovered = false;
+        updateTowerBadgeRankChip(widget);
+      });
+      rankBtn.addEventListener('focusin', function () {
+        widget.isHovered = true;
+        updateTowerBadgeRankChip(widget);
+      });
+      rankBtn.addEventListener('focusout', function () {
+        widget.isHovered = false;
+        updateTowerBadgeRankChip(widget);
+      });
+
+      towerBadgeWidgets.push(widget);
     })(i);
   }
 }
 
 function syncTowerBadges(forceLayout) {
+  syncHudQtyBar();
   if (!el.towerBadgesLayer || towerBadgeWidgets.length === 0) return;
-  var hideLayer = Boolean(
-    !state ||
-    state.gameOver ||
-    defeatModalOpen ||
-    autofarmTipOpen ||
-    offlineModalOpen ||
-    (victoryCelebration && victoryCelebration.active) ||
-    (bossIntro && bossIntro.active) ||
-    (el.shopBackdrop && !el.shopBackdrop.hidden) ||
-    (el.optionsBackdrop && !el.optionsBackdrop.hidden) ||
-    (el.bestiaryBackdrop && !el.bestiaryBackdrop.hidden) ||
-    !cam.cw || !cam.ch
-  );
+  var hideLayer = isBattlefieldHudHidden() || !cam.cw || !cam.ch;
   if (lastBadgeLayerHidden !== hideLayer) {
     lastBadgeLayerHidden = hideLayer;
     el.towerBadgesLayer.hidden = hideLayer;
   }
   if (hideLayer) return;
+
+  var buyModeStr = String(buyQty);
+  if (lastBadgeBuyMode !== buyModeStr) {
+    lastBadgeBuyMode = buyModeStr;
+    el.towerBadgesLayer.setAttribute('data-buy-mode', buyModeStr);
+  }
 
   var isCompact = cam.scale < 1.75;
   if (lastBadgeCompact !== isCompact) {
@@ -4095,10 +4204,21 @@ function syncTowerBadges(forceLayout) {
     lastBadgeMaxW = maxBadgeW;
     el.towerBadgesLayer.style.setProperty('--ptk-badge-max-w', maxBadgeW + 'px');
   }
+  var isNarrow = maxBadgeW < 68;
+  if (lastBadgeNarrow !== isNarrow) {
+    lastBadgeNarrow = isNarrow;
+    el.towerBadgesLayer.classList.toggle('is-narrow', isNarrow);
+  }
+  var isUltraNarrow = maxBadgeW < 52;
+  if (lastBadgeUltraNarrow !== isUltraNarrow) {
+    lastBadgeUltraNarrow = isUltraNarrow;
+    el.towerBadgesLayer.classList.toggle('is-ultra-narrow', isUltraNarrow);
+  }
   var talentPillLabel = maxBadgeW < 76 ? 'Talent!' : 'Talent Available';
 
   var badgeDropPx = Math.round(clamp(cam.scale * 3.5, 5, 11, 8));
   var topGapPx = Math.round(clamp(cam.scale * 2.5, 3, 7, 5));
+  var bottomHudClearance = cam.cw <= 360 ? 40 : (cam.cw <= 720 ? 42 : 46);
   var slots = state.towerSlots || [];
 
   for (var i = 0; i < towerBadgeWidgets.length; i++) {
@@ -4107,6 +4227,7 @@ function syncTowerBadges(forceLayout) {
     if (!tower) {
       if (w.visible) {
         w.visible = false;
+        w.isHovered = false;
         w.group.hidden = true;
       }
       continue;
@@ -4125,18 +4246,19 @@ function syncTowerBadges(forceLayout) {
       ? { qty: 0, cost: 0, affordable: false, isMax: false }
       : getBuyPlan(state.gold, getTowerRankFirstCost(tower.type, curRank), CONFIG.ranking.costGrowth, buyQty);
     var isAffordable = Boolean(!isCapped && plan.affordable && plan.qty >= 1 && state.gold >= plan.cost);
+    var clampedDelta = isCapped ? 0 : Math.min(plan.qty || 0, CONFIG.ranking.maxRank - curRank);
     var showTalent = canAffordAnyTalentForTower(tower);
 
     var costText = isCapped ? 'MAX' : formatGold(plan.cost);
     var stateClass = isCapped ? 'is-capped' : (isAffordable ? 'is-affordable' : 'is-unaffordable');
     var nextTitle = isCapped
       ? (fullName + ' \u2014 ' + rankedName + ' \u00b7 Rank ' + curRank + ' (MAX)')
-      : (fullName + ' \u2014 ' + rankedName + ' \u00b7 Rank ' + curRank + (plan.qty > 1 ? ' (+' + plan.qty + ')' : '') + ' (' + costText + (isAffordable ? '' : ', not enough gold') + ')');
+      : (fullName + ' \u2014 ' + rankedName + ' \u00b7 Rank ' + curRank + (clampedDelta > 1 ? ' (+' + clampedDelta + ')' : '') + ' (' + costText + (isAffordable ? '' : ', not enough gold') + ')');
 
     var estHalfW = Math.min(isCompact ? 42 : 52, Math.floor(maxBadgeW / 2));
     var estH = showTalent
-      ? (isCompact ? 42 : 50)
-      : (isCompact ? 26 : 31);
+      ? (isCompact ? 48 : 56)
+      : (isCompact ? 29 : 34);
 
     var sx, sy;
     if (isTopRow) {
@@ -4148,12 +4270,12 @@ function syncTowerBadges(forceLayout) {
       var minTopY = estH + 46;
       if (sy < minTopY) sy = minTopY;
     } else {
-      // Seat bottom-row badge comfortably inside the deep earth skirt below the lower grass bank
+      // Seat bottom-row badge comfortably inside the deep earth skirt above the bottom HUD strip
       var botAnchor = worldToScreen(slot.x, slot.y + 1);
       sx = Math.round(botAnchor.x);
       sy = Math.round(botAnchor.y + badgeDropPx);
-      if (sy + estH > cam.ch - 4) {
-        sy = Math.max(4, cam.ch - estH - 4);
+      if (sy + estH > cam.ch - bottomHudClearance) {
+        sy = Math.max(4, cam.ch - estH - bottomHudClearance);
       }
     }
 
@@ -4193,6 +4315,43 @@ function syncTowerBadges(forceLayout) {
       w.title = nextTitle;
       w.rankBtn.title = nextTitle;
     }
+
+    // Update top-left [R#] tier-colored rank chip & hover preview in place
+    var tier = getRankBadgeTier(curRank);
+    if (w.tierName !== tier.name) {
+      w.tierName = tier.name;
+      w.rankChipEl.style.backgroundColor = tier.bg;
+      w.rankChipEl.style.borderColor = tier.border;
+      w.rankChipEl.style.color = tier.text;
+    }
+    w.curRank = curRank;
+    w.isAffordable = isAffordable;
+    w.isCapped = isCapped;
+    w.buyDelta = isAffordable ? clampedDelta : 0;
+    updateTowerBadgeRankChip(w);
+
+    // Update top-right [+N] bundle chip (hidden on x1 or capped)
+    var hideQtyChip = Boolean(isCapped || buyQty === 1);
+    if (w.qtyChipHidden !== hideQtyChip) {
+      w.qtyChipHidden = hideQtyChip;
+      w.qtyChipEl.hidden = hideQtyChip;
+    }
+    if (!hideQtyChip) {
+      var shownQty = buyQty === 'max'
+        ? (clampedDelta >= 1 ? clampedDelta : 1)
+        : Math.max(1, Math.min(plan.qty || Number(buyQty) || 1, CONFIG.ranking.maxRank - curRank));
+      var qtyText = '+' + (shownQty >= 1000 ? formatNum(shownQty) : String(shownQty));
+      var qtyClass = isAffordable ? 'ptk-tb-qty-chip is-affordable' : 'ptk-tb-qty-chip is-unaffordable';
+      if (w.qtyChipText !== qtyText) {
+        w.qtyChipText = qtyText;
+        w.qtyChipEl.textContent = qtyText;
+      }
+      if (w.qtyChipClass !== qtyClass) {
+        w.qtyChipClass = qtyClass;
+        w.qtyChipEl.className = qtyClass;
+      }
+    }
+
     if (w.showTalent !== showTalent) {
       w.showTalent = showTalent;
       w.talentBtn.hidden = !showTalent;
@@ -4397,6 +4556,7 @@ function setBuyQty(nextQty) {
   sfxClick();
   syncShopControls();
   renderShop(true);
+  syncTowerBadges(false);
   var shopCanAfford = canAffordAnythingNew();
   el.shopDot.hidden = !shopCanAfford;
   if (el.shopBtn) el.shopBtn.classList.toggle('has-afford', shopCanAfford);
@@ -5259,6 +5419,16 @@ if (el.shopQtyBar) {
     });
   });
 }
+if (el.hudQtyBar) {
+  el.hudQtyBar.addEventListener('pointerdown', function (event) { event.stopPropagation(); });
+  el.hudQtyBar.querySelectorAll('[data-buy-qty]').forEach(function (btn) {
+    btn.addEventListener('click', function (event) {
+      event.stopPropagation();
+      var v = btn.getAttribute('data-buy-qty');
+      setBuyQty(v === 'max' ? 'max' : Number(v));
+    });
+  });
+}
 if (el.offlineCollectBtn) el.offlineCollectBtn.addEventListener('click', closeOfflineModal);
 if (el.offlineBackdrop) {
   el.offlineBackdrop.addEventListener('click', function (event) {
@@ -6013,8 +6183,9 @@ var devBenchmark = (function () {
             kingRank: stdRank,
             kingDisabled: false,
             waves: gauntletWaves.slice(),
-            setup: (function (wid, aug, kRank, useSupport, pRank) {
+            setup: (function (wid, aug, kRank, useSupport, pRank, minP) {
               return function () {
+                if (minP > (state.prestigeLevel || 0)) state.prestigeLevel = minP;
                 state.kingWeapons = {};
                 state.kingWeapons[wid] = aug ? 2 : 1;
                 state.equippedKingWeapon = wid;
@@ -6025,7 +6196,7 @@ var devBenchmark = (function () {
                   state.towerSlots[1] = makeBenchTower('tar', pRank, null, 'a');
                 }
               };
-            })(wSpec.id, isAug, stdRank, cfg.synergy, partnerRank)
+            })(wSpec.id, isAug, stdRank, cfg.synergy, partnerRank, wSpec.minPrestige || 0)
           });
         }
       }
@@ -6109,8 +6280,9 @@ var devBenchmark = (function () {
         var wNodes = (CONFIG.kingWeaponTalents[wid] || []).slice().sort(function (a, b) {
           return (a.tier - b.tier) || a.id.localeCompare(b.id);
         });
-        var makeWeaponSetup = function (wId, nodeId, useSyn) {
+        var makeWeaponSetup = function (wId, nodeId, useSyn, minP) {
           return function () {
+            if (minP > (state.prestigeLevel || 0)) state.prestigeLevel = minP;
             state.kingWeapons = {};
             state.kingWeapons[wId] = 1;
             state.equippedKingWeapon = wId;
@@ -6126,6 +6298,7 @@ var devBenchmark = (function () {
           };
         };
         var shortW = wInfo.name.split(' ')[0];
+        var wMinP = wInfo.minPrestige || 0;
         scenarios.push({
           suite: 'talents',
           treeId: wid,
@@ -6139,7 +6312,7 @@ var devBenchmark = (function () {
           label: wInfo.name + ' · Baseline',
           kingDisabled: false,
           waves: gauntletWaves.slice(),
-          setup: makeWeaponSetup(wid, null, cfg.synergy)
+          setup: makeWeaponSetup(wid, null, cfg.synergy, wMinP)
         });
         for (var wni = 0; wni < wNodes.length; wni++) {
           var wn = wNodes[wni];
@@ -6156,7 +6329,7 @@ var devBenchmark = (function () {
             label: wInfo.name + ' · ' + wn.name,
             kingDisabled: false,
             waves: gauntletWaves.slice(),
-            setup: makeWeaponSetup(wid, wn.id, cfg.synergy)
+            setup: makeWeaponSetup(wid, wn.id, cfg.synergy, wMinP)
           });
         }
       }

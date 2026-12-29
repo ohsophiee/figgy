@@ -376,10 +376,10 @@
         name: 'Bread Slingshot',
         animTag: 'Tumbling Loaf + Crumbs',
         unlockCost: 4500,
-        baseDamage: 22,
+        baseDamage: 32,
         baseCooldown: 0.72,
         projectileSpeed: 355,
-        splashRadius: 16,
+        splashRadius: 22,
         gravity: 160,
         pierce: 0,
         bounceCount: 0,
@@ -392,7 +392,7 @@
           cost: 22000,
           dmgMult: 1.65,
           popText: 'CRUNCH!',
-          bonusSplash: 14,
+          bonusSplash: 8,
           slowFactor: 0.20,
           slowSec: 2.0,
           flavor: 'Vampires and squirrels alike fear the herb butter.',
@@ -404,7 +404,7 @@
         name: 'Brass Chaos Bell',
         animTag: 'CLANG! AoE Notes',
         unlockCost: 25000,
-        baseDamage: 34,
+        baseDamage: 28,
         baseCooldown: 1.12,
         projectileSpeed: 270,
         splashRadius: 29,
@@ -434,7 +434,7 @@
         name: 'Baguette Launcher',
         animTag: 'Heavy Crust Artillery',
         unlockCost: 150000,
-        baseDamage: 90,
+        baseDamage: 108,
         baseCooldown: 1.18,
         projectileSpeed: 335,
         splashRadius: 42,
@@ -463,8 +463,8 @@
         name: 'Plunger Crossbow',
         animTag: 'Sticky Head Plunger',
         unlockCost: 900000,
-        baseDamage: 195,
-        baseCooldown: 0.92,
+        baseDamage: 310,
+        baseCooldown: 0.82,
         projectileSpeed: 430,
         splashRadius: 0,
         gravity: 25,
@@ -717,8 +717,8 @@
         wallRange: 420,
         levels: [
           null,
-          { name: 'Snow Pup', cost: 110, damage: 10, cooldown: 1.55, slow: 0.22, slowDur: 2.5 },
-          { name: 'Scarf Sentry', cost: 245, damage: 15, cooldown: 1.40, slow: 0.22, slowDur: 2.5 }
+          { name: 'Snow Pup', cost: 110, damage: 12, cooldown: 1.35, slow: 0.26, slowDur: 3.2 },
+          { name: 'Scarf Sentry', cost: 245, damage: 19, cooldown: 1.22, slow: 0.28, slowDur: 3.4 }
         ],
         branches: {
           a: {
@@ -726,10 +726,10 @@
             label: 'Path A',
             name: 'Glacial Spike',
             shortTag: 'Spike',
-            summary: 'Heavy single-target shard; freezes non-bosses 1.0s',
+            summary: 'Heavy single-target shard; freezes non-bosses 1.1-1.4s',
             levels: {
-              3: { name: 'Beanie Spike', cost: 430, damage: 24, cooldown: 1.50, slow: 0.22, slowDur: 2.5, freezeDur: 1.0 },
-              4: { name: 'Royal Ice Seal', cost: 760, damage: 40, cooldown: 1.30, slow: 0.28, slowDur: 3.0, freezeDur: 1.35 }
+              3: { name: 'Beanie Spike', cost: 430, damage: 48, cooldown: 1.20, slow: 0.30, slowDur: 3.5, freezeDur: 1.1 },
+              4: { name: 'Royal Ice Seal', cost: 760, damage: 85, cooldown: 1.05, slow: 0.34, slowDur: 4.0, freezeDur: 1.4 }
             }
           },
           b: {
@@ -737,10 +737,10 @@
             label: 'Path B',
             name: 'Blizzard Totem',
             shortTag: 'Blizzard',
-            summary: 'Wide AoE chill aura; +15% projectile DMG on chilled foes',
+            summary: 'Wide AoE chill aura; +22-28% projectile DMG on chilled foes',
             levels: {
-              3: { name: 'Beanie Blizzard', cost: 440, damage: 10, cooldown: 1.50, slow: 0.24, slowDur: 2.8, chillAuraRadius: 72, chillVuln: 0.15 },
-              4: { name: 'Royal Ice Seal', cost: 780, damage: 16, cooldown: 1.30, slow: 0.30, slowDur: 3.2, chillAuraRadius: 96, chillVuln: 0.20 }
+              3: { name: 'Beanie Blizzard', cost: 440, damage: 18, cooldown: 1.25, slow: 0.30, slowDur: 3.5, chillAuraRadius: 92, chillVuln: 0.22 },
+              4: { name: 'Royal Ice Seal', cost: 780, damage: 30, cooldown: 1.10, slow: 0.35, slowDur: 4.2, chillAuraRadius: 118, chillVuln: 0.28 }
             }
           }
         }
@@ -3081,10 +3081,10 @@
       4: './assets/towers/badger_barista/badger-tier-4.png'
     },
     archer: {
-      1: './assets/towers/songbird_perch/idle/songbird_perch_lv1.png',
-      2: './assets/towers/songbird_perch/idle/songbird_perch_lv2.png',
-      3: './assets/towers/songbird_perch/idle/songbird_perch_lv3.png',
-      4: './assets/towers/songbird_perch/idle/songbird_perch_lv4.png'
+      1: './assets/towers/songbird_perch/songbird_all_tiers.png',
+      2: './assets/towers/songbird_perch/songbird_all_tiers.png',
+      3: './assets/towers/songbird_perch/songbird_all_tiers.png',
+      4: './assets/towers/songbird_perch/songbird_all_tiers.png'
     },
     ballista: {
       1: './assets/towers/porcupine/porcupine_all_tiers.png',
@@ -3377,6 +3377,8 @@
   };
   var ENEMY_ANIM_FRAMES = 4;
   var SONGBIRD_SPRITE_META = {
+    cols: 4,
+    rows: 4,
     perchIdleFrames: 4,
     birdAmbientFrames: 6,
     birdAttackFrames: 6,
