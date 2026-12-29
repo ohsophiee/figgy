@@ -1,6 +1,9 @@
 # Changelog
 ## 2026-12-26
 ## 2026-12-29
+- fix(protect-the-king): bust iframe script cache for Wave 95 horde and center VS fighters (2055675)
+
+## 2026-12-29
 - feat(protect-the-king): polish VS intros, rename minibosses, and add Wave 95 boss horde (ffb1b7a)
 - feat(protect-the-king): normalize and wire 7 enemy sprite strips and 4x4 porcupine/quill sheets (b974f03)
 
