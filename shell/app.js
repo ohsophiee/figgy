@@ -153,6 +153,11 @@
     return raw;
   }
 
+  function normalizeAuthor(value) {
+    if (typeof value !== "string") return "";
+    return value.replace(/\s+/g, " ").trim().slice(0, 40);
+  }
+
   function validateManifest(id, raw) {
     if (!raw || typeof raw !== "object") {
       return null;
@@ -174,6 +179,7 @@
           : id,
       description:
         typeof raw.description === "string" ? raw.description.trim() : "",
+      author: normalizeAuthor(raw.author),
       stack: typeof raw.stack === "string" ? raw.stack : "vanilla",
       entry: normalizeEntryPath(raw.entry),
       status: status,
@@ -446,6 +452,7 @@
         typeof raw.description === "string"
           ? raw.description.trim().slice(0, 200)
           : "",
+      author: normalizeAuthor(raw.author),
       html: raw.html,
       defaultSize: { w: defW, h: defH },
       minSize: { w: minW, h: minH },
@@ -468,6 +475,7 @@
       slug: record.slug,
       title: record.title,
       description: record.description,
+      author: normalizeAuthor(record.author) || "You",
       stack: "custom",
       entry: "",
       status: "active",
@@ -707,6 +715,7 @@
       typeof meta.description === "string"
         ? meta.description.trim().slice(0, 200)
         : "";
+    var author = normalizeAuthor(meta.author);
 
     var rawMin =
       meta.minSize && typeof meta.minSize === "object" ? meta.minSize : {};
@@ -737,6 +746,7 @@
         slug: slug,
         title: title,
         description: description,
+        author: author,
         html: cleaned,
         defaultSize: { w: defW, h: defH },
         minSize: { w: minW, h: minH },
@@ -838,7 +848,7 @@
       "Strict requirements:",
       "1. Output ONLY a single-file HTML/CSS/JS document from <!doctype html> through </html>. No external CDNs, no external fonts/images/scripts, no React, no TypeScript, no build step.",
       "2. Include this exact metadata comment inside <head> (update values to match your widget):",
-      '   <!-- FIGGY_CUSTOM: {"title":"Short Title","description":"One-line description.","defaultSize":{"w":4,"h":4},"minSize":{"w":3,"h":3},"audio":false,"pauseWhenHidden":true} -->',
+      '   <!-- FIGGY_CUSTOM: {"title":"Short Title","description":"One-line description.","author":"Your Name","defaultSize":{"w":4,"h":4},"minSize":{"w":3,"h":3},"audio":false,"pauseWhenHidden":true} -->',
       "3. Layout: fill 100vw × 100vh with overflow: hidden on html, body (scroll only inside inner panels if needed). Must stay clean and usable down to ~260×240px.",
       "4. Visual style: calm low-glare dark palette using #0b1122 (bg), #14192b (surface), #263047 (border), #e6edf7 (text), #6ea8fe (accent), and #f5c94c (highlight).",
       "5. Security: use textContent (never raw innerHTML with dynamic/user text). Any external links must be http:// or https:// only with target=\"_blank\" rel=\"noopener noreferrer\".",
@@ -2125,6 +2135,13 @@
         desc.className = "module-card-desc";
         desc.textContent = manifest.description;
         card.appendChild(desc);
+      }
+
+      if (manifest.author) {
+        var authorEl = document.createElement("p");
+        authorEl.className = "module-card-author";
+        authorEl.textContent = "Created by " + manifest.author;
+        card.appendChild(authorEl);
       }
 
       var meta = document.createElement("div");
