@@ -154,6 +154,11 @@
     return raw;
   }
 
+  function normalizeAuthor(value) {
+    if (typeof value !== "string") return "";
+    return value.replace(/\s+/g, " ").trim().slice(0, 40);
+  }
+
   function validateManifest(id, raw) {
     if (!raw || typeof raw !== "object") {
       return null;
@@ -175,6 +180,7 @@
           : id,
       description:
         typeof raw.description === "string" ? raw.description.trim() : "",
+      author: normalizeAuthor(raw.author),
       stack: typeof raw.stack === "string" ? raw.stack : "vanilla",
       entry: normalizeEntryPath(raw.entry),
       status: status,
@@ -449,8 +455,7 @@
         typeof raw.description === "string"
           ? raw.description.trim().slice(0, 200)
           : "",
-      author:
-        typeof raw.author === "string" ? raw.author.trim().slice(0, 60) : "",
+      author: normalizeAuthor(raw.author),
       html: raw.html,
       defaultSize: { w: defW, h: defH },
       minSize: { w: minW, h: minH },
@@ -473,6 +478,7 @@
       slug: record.slug,
       title: record.title,
       description: record.description,
+      author: normalizeAuthor(record.author) || "You",
       stack: "custom",
       entry: "",
       status: "active",
@@ -653,6 +659,22 @@
     });
   }
 
+  function extractAuthorFromHtml(rawInput) {
+    var cleaned = stripMarkdownFences(rawInput);
+    if (!cleaned) return "";
+    var metaMatch = cleaned.match(/<!--\s*FIGGY_CUSTOM:\s*(\{[\s\S]*?\})\s*-->/i);
+    if (!metaMatch) return "";
+    try {
+      var parsedMeta = JSON.parse(metaMatch[1]);
+      if (parsedMeta && typeof parsedMeta === "object") {
+        return normalizeAuthor(parsedMeta.author);
+      }
+    } catch (_err) {
+      // Ignore malformed metadata
+    }
+    return "";
+  }
+
   function parseCustomHtml(rawInput, opts) {
     var options = opts || {};
     var cleaned = stripMarkdownFences(rawInput);
@@ -741,6 +763,12 @@
     var existing = options.existingId
       ? customModules.get(options.existingId)
       : null;
+    var inputAuthor = normalizeAuthor(options.author);
+    var metaAuthor = normalizeAuthor(meta.author);
+    var author =
+      inputAuthor ||
+      metaAuthor ||
+      (existing ? normalizeAuthor(existing.author) : "");
     var slug = existing ? existing.slug : slugifyTitle(title);
     var id = existing ? existing.id : makeUniqueCustomId(slug, null);
     if (!existing && id !== "custom-" + slug) {
@@ -860,7 +888,7 @@
       "Strict requirements:",
       "1. Output ONLY a single-file HTML/CSS/JS document from <!doctype html> through </html>. No external CDNs, no external fonts/images/scripts, no React, no TypeScript, no build step.",
       "2. Include this exact metadata comment inside <head> (update values to match your widget):",
-      '   <!-- FIGGY_CUSTOM: {"title":"Short Title","description":"One-line description.","defaultSize":{"w":4,"h":4},"minSize":{"w":3,"h":3},"audio":false,"pauseWhenHidden":true} -->',
+      '   <!-- FIGGY_CUSTOM: {"title":"Short Title","description":"One-line description.","author":"Your Name","defaultSize":{"w":4,"h":4},"minSize":{"w":3,"h":3},"audio":false,"pauseWhenHidden":true} -->',
       "3. Layout: fill 100vw × 100vh with overflow: hidden on html, body (scroll only inside inner panels if needed). Must stay clean and usable down to ~260×240px.",
       "4. Visual style: calm low-glare dark palette using #0b1122 (bg), #14192b (surface), #263047 (border), #e6edf7 (text), #6ea8fe (accent), and #f5c94c (highlight).",
       '5. Security: use textContent (never raw innerHTML with dynamic/user text). Any external links must be http:// or https:// only with target="_blank" rel="noopener noreferrer".',
@@ -1786,6 +1814,9 @@
   function setCustomPanelOpen(open) {
     if (!dom.customPanel || !dom.customToggleBtn) return;
     var shouldOpen = Boolean(open);
+    if (shouldOpen && !editingCustomId && dom.customAuthorInput) {
+      dom.customAuthorInput.value = "";
+    }
     dom.customPanel.hidden = !shouldOpen;
     dom.customToggleBtn.setAttribute(
       "aria-expanded",
@@ -1822,8 +1853,8 @@
     if (dom.customImportBtn) {
       dom.customImportBtn.textContent = "Import & Add";
     }
-    if (dom.customAuthorSelect) {
-      dom.customAuthorSelect.value = "";
+    if (dom.customAuthorInput) {
+      dom.customAuthorInput.value = "";
     }
   }
 
@@ -1841,8 +1872,8 @@
     if (dom.customImportBtn) {
       dom.customImportBtn.textContent = "Save Changes";
     }
-    if (dom.customAuthorSelect) {
-      dom.customAuthorSelect.value = record.author || "";
+    if (dom.customAuthorInput) {
+      dom.customAuthorInput.value = record.author || "";
     }
     if (dom.customCodeInput) {
       dom.customCodeInput.value = record.html;
@@ -1943,6 +1974,19 @@
     codeInput.spellcheck = false;
     codeInput.placeholder = "Paste single-file <!doctype html> code here...";
 
+    var authorLabel = document.createElement("label");
+    authorLabel.className = "custom-step-label";
+    authorLabel.setAttribute("for", "custom-author-input");
+    authorLabel.textContent = "Created by (optional)";
+
+    var authorInput = document.createElement("input");
+    authorInput.type = "text";
+    authorInput.id = "custom-author-input";
+    authorInput.className = "custom-input";
+    authorInput.maxLength = 40;
+    authorInput.placeholder = "Your name or handle";
+    authorInput.autocomplete = "off";
+
     var fileInput = document.createElement("input");
     fileInput.type = "file";
     fileInput.accept = ".html,.htm,text/html";
@@ -1997,7 +2041,8 @@
     step2Row.appendChild(importBtn);
     step2.appendChild(step2Head);
     step2.appendChild(codeInput);
-    step2.appendChild(authorRow);
+    step2.appendChild(authorLabel);
+    step2.appendChild(authorInput);
     step2.appendChild(fileInput);
     step2.appendChild(step2Row);
     step2.appendChild(importStatus);
@@ -2022,7 +2067,7 @@
     dom.customStep2Label = step2Label;
     dom.customCancelEditBtn = cancelEditBtn;
     dom.customCodeInput = codeInput;
-    dom.customAuthorSelect = authorSelect;
+    dom.customAuthorInput = authorInput;
     dom.customFileInput = fileInput;
     dom.customImportBtn = importBtn;
     dom.customImportStatus = importStatus;
@@ -2059,6 +2104,16 @@
       fileInput.click();
     });
 
+    function autoFillAuthorFromCode() {
+      if (normalizeAuthor(authorInput.value)) return;
+      var detected = extractAuthorFromHtml(codeInput.value);
+      if (detected) {
+        authorInput.value = detected;
+      }
+    }
+
+    codeInput.addEventListener("input", autoFillAuthorFromCode);
+
     fileInput.addEventListener("change", function () {
       var file = fileInput.files && fileInput.files[0];
       if (!file) return;
@@ -2070,6 +2125,7 @@
       reader.onload = function () {
         uploadedFilename = file.name || "";
         codeInput.value = typeof reader.result === "string" ? reader.result : "";
+        autoFillAuthorFromCode();
         setCustomImportStatus("Loaded " + file.name + ". Ready to import.", "ok");
       };
       reader.onerror = function () {
@@ -2083,7 +2139,7 @@
       var result = parseCustomHtml(codeInput.value, {
         existingId: editingCustomId,
         fileName: uploadedFilename,
-        author: authorSelect ? authorSelect.value : "",
+        author: authorInput.value,
       });
       if (!result.ok) {
         setCustomImportStatus(result.error, "error");
@@ -2199,6 +2255,13 @@
         desc.className = "module-card-desc";
         desc.textContent = manifest.description;
         card.appendChild(desc);
+      }
+
+      if (manifest.author) {
+        var authorEl = document.createElement("p");
+        authorEl.className = "module-card-author";
+        authorEl.textContent = "Created by " + manifest.author;
+        card.appendChild(authorEl);
       }
 
       var meta = document.createElement("div");
