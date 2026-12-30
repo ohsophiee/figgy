@@ -2,6 +2,7 @@
   "schemaVersion": 1,
   "id": "pomodoro",
   "title": "Pomodoro",
+  "author": "sophie",
   "status": "live",
   "stack": "vanilla",
   "entry": "index.html",

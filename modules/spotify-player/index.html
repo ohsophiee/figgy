@@ -162,6 +162,106 @@
         display: none;
       }
 
+      .hint-bar {
+        flex: 0 0 auto;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 4px 8px;
+        flex-wrap: wrap;
+        min-width: 0;
+        padding: 4px 8px;
+        border-radius: 8px;
+        border: 1px solid var(--border);
+        background: var(--surface);
+        color: var(--text-muted);
+        font-size: 11px;
+        line-height: 1.3;
+      }
+
+      .hint-bar[hidden] {
+        display: none;
+      }
+
+      .hint-text-group {
+        display: flex;
+        align-items: center;
+        gap: 4px 6px;
+        flex-wrap: wrap;
+        min-width: 0;
+      }
+
+      .hint-link {
+        color: var(--accent);
+        text-decoration: none;
+        font-weight: 500;
+        white-space: nowrap;
+      }
+
+      .hint-link:hover {
+        text-decoration: underline;
+      }
+
+      .hint-link:focus-visible {
+        outline: 2px solid var(--accent);
+        outline-offset: 1px;
+        border-radius: 3px;
+      }
+
+      .hint-actions {
+        display: flex;
+        align-items: center;
+        gap: 4px;
+        flex-shrink: 0;
+        margin-left: auto;
+      }
+
+      .hint-btn {
+        appearance: none;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        height: 22px;
+        padding: 0 7px;
+        border-radius: 6px;
+        border: 1px solid var(--border);
+        background: var(--surface-elevated);
+        color: var(--text);
+        font-family: var(--font-ui);
+        font-size: 10.5px;
+        font-weight: 500;
+        line-height: 1;
+        cursor: pointer;
+        white-space: nowrap;
+        transition: background-color 140ms ease, border-color 140ms ease, color 140ms ease;
+      }
+
+      .hint-btn:hover {
+        background: var(--accent-soft);
+        border-color: rgba(88, 166, 255, 0.35);
+        color: var(--accent);
+      }
+
+      .hint-btn:focus-visible {
+        outline: 2px solid var(--accent);
+        outline-offset: 1px;
+      }
+
+      .hint-dismiss {
+        width: 22px;
+        padding: 0;
+        border-color: transparent;
+        background: transparent;
+        color: var(--text-muted);
+        font-size: 13px;
+      }
+
+      .hint-dismiss:hover {
+        background: rgba(230, 237, 243, 0.08);
+        border-color: transparent;
+        color: var(--text);
+      }
+
       .embed-shell {
         position: relative;
         flex: 1 1 auto;
@@ -282,6 +382,11 @@
         .empty-note {
           display: none;
         }
+
+        .hint-bar {
+          padding: 3px 6px;
+          font-size: 10.5px;
+        }
       }
     </style>
   </head>
@@ -316,6 +421,23 @@
         <p id="status-msg" class="status-msg" role="status" aria-live="polite"></p>
       </section>
 
+      <div
+        id="login-hint-bar"
+        class="hint-bar"
+        role="note"
+        title="Still previews after signing in? Browsers like Safari, Brave, or Incognito may block cross-site cookies inside embeds."
+        hidden
+      >
+        <div class="hint-text-group">
+          <span id="login-hint-text"></span>
+          <a id="login-hint-link" class="hint-link"></a>
+        </div>
+        <div class="hint-actions">
+          <button id="reload-embed-btn" class="hint-btn" type="button"></button>
+          <button id="dismiss-hint-btn" class="hint-btn hint-dismiss" type="button"></button>
+        </div>
+      </div>
+
       <section class="embed-shell" aria-label="Spotify embedded player">
         <div id="empty-state" class="empty-state">
           <div class="empty-icon" aria-hidden="true">♪</div>
@@ -324,7 +446,7 @@
             Paste any Spotify playlist, album, artist, track, episode, or show link above to load it here.
           </p>
           <p class="empty-note">
-            Sign in to Spotify in this browser for full tracks; otherwise plays 30s previews.
+            Sign in at open.spotify.com in this browser for full tracks; otherwise Spotify usually plays 30s previews.
           </p>
         </div>
 
@@ -369,6 +491,7 @@
           type: null,
           id: null,
           barCollapsed: false,
+          loginHintDismissed: false,
           muted: true,
           sleeping: false
         };
@@ -379,9 +502,26 @@
         var toggleBarBtn = document.getElementById('toggle-bar-btn');
         var toggleBarLabel = document.getElementById('toggle-bar-label');
         var statusMsgEl = document.getElementById('status-msg');
+        var loginHintBarEl = document.getElementById('login-hint-bar');
+        var loginHintTextEl = document.getElementById('login-hint-text');
+        var loginHintLinkEl = document.getElementById('login-hint-link');
+        var reloadEmbedBtn = document.getElementById('reload-embed-btn');
+        var dismissHintBtn = document.getElementById('dismiss-hint-btn');
         var emptyStateEl = document.getElementById('empty-state');
         var frameEl = document.getElementById('spotify-frame');
         var sleepOverlayEl = document.getElementById('sleep-overlay');
+
+        // Populate hint bar using textContent and safe DOM attributes
+        loginHintTextEl.textContent = 'Only hearing 30s previews?';
+        loginHintLinkEl.textContent = 'Sign in to Spotify';
+        loginHintLinkEl.setAttribute('href', 'https://open.spotify.com/');
+        loginHintLinkEl.setAttribute('target', '_blank');
+        loginHintLinkEl.setAttribute('rel', 'noopener noreferrer');
+        reloadEmbedBtn.textContent = '↻ Reload';
+        reloadEmbedBtn.setAttribute('title', 'Reload Spotify player');
+        dismissHintBtn.textContent = '×';
+        dismissHintBtn.setAttribute('aria-label', 'Dismiss Spotify login hint');
+        dismissHintBtn.setAttribute('title', 'Dismiss hint');
 
         var currentEmbedSrc = '';
 
@@ -487,7 +627,8 @@
           window.FiggyBridge.saveState(CONFIG.storageKey, {
             type: state.type,
             id: state.id,
-            barCollapsed: Boolean(state.barCollapsed)
+            barCollapsed: Boolean(state.barCollapsed),
+            loginHintDismissed: Boolean(state.loginHintDismissed)
           });
         }
 
@@ -503,6 +644,13 @@
           if (typeof saved.barCollapsed === 'boolean') {
             state.barCollapsed = saved.barCollapsed;
           }
+          state.loginHintDismissed = saved.loginHintDismissed === true;
+        }
+
+        function renderHintBar() {
+          var hasValidItem = isValidEntry(state.type, state.id);
+          var shouldShow = hasValidItem && !state.loginHintDismissed && !state.barCollapsed;
+          loginHintBarEl.hidden = !shouldShow;
         }
 
         function renderBar() {
@@ -546,6 +694,7 @@
 
         function renderAll() {
           renderBar();
+          renderHintBar();
           renderEmbed();
           renderSleep();
         }
@@ -567,6 +716,7 @@
           state.id = result.id;
           persistState();
           renderEmbed();
+          renderHintBar();
           setStatus('Loaded ' + result.type + '.', 'ok');
         });
 
@@ -574,6 +724,23 @@
           state.barCollapsed = !state.barCollapsed;
           persistState();
           renderBar();
+          renderHintBar();
+        });
+
+        reloadEmbedBtn.addEventListener('click', function () {
+          if (!isValidEntry(state.type, state.id)) {
+            return;
+          }
+          var reloadSrc = buildEmbedUrl(state.type, state.id);
+          currentEmbedSrc = reloadSrc;
+          frameEl.src = reloadSrc;
+          setStatus('Reloaded Spotify player.', 'ok');
+        });
+
+        dismissHintBtn.addEventListener('click', function () {
+          state.loginHintDismissed = true;
+          persistState();
+          renderHintBar();
         });
 
         window.FiggyBridge.init({
