@@ -1,5 +1,8 @@
 # Changelog
 ## 2026-12-26
+## 2026-12-30
+- feat(spotify-player): add embedded Spotify miniplayer module (46316bb)
+
 ## 2026-12-29
 - fix(protect-the-king): fix regressive badger and marksman talents and balance tower talent outliers (62ea2ef)
 
