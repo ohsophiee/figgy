@@ -131,7 +131,7 @@ function makeGoosePreviewCanvas(prestigeOverride) {
   var pLvl = typeof prestigeOverride === 'number' ? prestigeOverride : getPrestigeLevel();
   var crownH = getPrestigeCrownPixelHeight(pLvl);
   var hatOverhang = getHeadwearTopOverhang(state.equipped.head);
-  var hasSecond = hasTreasury('second-crown');
+  var hasSecond = isTreasuryActive('second-crown');
   var leftPad = pLvl >= 6 ? 18 : 10;
   var rightPad = pLvl >= 6 ? 18 : 14;
   var topMargin = Math.max(10, crownH + hatOverhang + (hasSecond ? 10 : 0) + 5);
@@ -350,7 +350,7 @@ function makeTowerThumb(type, level) {
     pxRect(tc, 13, 12, 2, 2, PAL.white);
     pxRect(tc, 15, 11, 2, 5, PAL.woodLit);
   } else if (type === 'tar') {
-    var gm = hasTreasury('gold-moat');
+    var gm = isTreasuryActive('gold-moat');
     pxRect(tc, 7, 15, 3, 6, PAL.ink);
     pxRect(tc, 14, 15, 3, 6, PAL.ink);
     pxRect(tc, 9, 15, 6, 5, PAL.stoneDark);
@@ -487,9 +487,11 @@ function getShopRenderKey() {
       ? ('(' + krPlan.qty + ')')
       : (krPlan.affordable ? 'A' : 'U'));
   var trBits = '';
+  var trDisBits = '';
   for (var tri = 0; tri < CONFIG.treasury.length; tri++) {
     var tr = CONFIG.treasury[tri];
     trBits += (!hasTreasury(tr.id) && state.gold >= tr.cost) ? '1' : '0';
+    trDisBits += (hasTreasury(tr.id) && !isTreasuryActive(tr.id)) ? '1' : '0';
   }
   var wardBits = '';
   for (var si = 0; si < SLOT_ORDER.length; si++) {
@@ -546,7 +548,7 @@ function getShopRenderKey() {
     isPrestigeReady() ? 1 : 0, activeShopTab === 'crown' ? Math.max(0, (state.bestWave || 1) - 1) : 0, crownConfirmOpen ? 1 : 0,
     trophyBits, trophyProgKey, activeShopTab === 'trophies' ? state.wave : 0, activeShopTab === 'trophies' ? trophyFilter : '',
     kingTalentKey, kingTalBits, anyOwnedKingTalAff, ownedKingTalAffBits, curKingRank, kingRankBit,
-    treasuryKey, upgBits, selSlotTalBits, trBits, wardBits
+    treasuryKey, trDisBits, upgBits, selSlotTalBits, trBits, wardBits
   ].join('|');
 }
 
@@ -2776,15 +2778,52 @@ function renderTowerTreePanel(treeId, opts) {
 }
 
 function renderTreasuryTab() {
+  var ownedCount = 0;
+  var activeCount = 0;
+  for (var ci = 0; ci < CONFIG.treasury.length; ci++) {
+    if (hasTreasury(CONFIG.treasury[ci].id)) {
+      ownedCount++;
+      if (isTreasuryActive(CONFIG.treasury[ci].id)) activeCount++;
+    }
+  }
+
   var note = document.createElement('div');
   note.className = 'ptk-treasury-note';
+  var noteLeft = document.createElement('div');
+  noteLeft.className = 'ptk-treasury-note-text';
   var vBadge = document.createElement('span');
   vBadge.className = 'ptk-tag ptk-tag-vanity';
   vBadge.textContent = 'Visual Only';
   var nText = document.createElement('span');
   nText.textContent = ' Pure vanity royal flexes — zero stat bonuses, 100% drama. Kept forever across Run Resets & Prestige.';
-  note.appendChild(vBadge);
-  note.appendChild(nText);
+  noteLeft.appendChild(vBadge);
+  noteLeft.appendChild(nText);
+  note.appendChild(noteLeft);
+
+  if (ownedCount >= 2) {
+    var bulk = document.createElement('div');
+    bulk.className = 'ptk-treasury-bulk-actions';
+
+    var btnAllOn = document.createElement('button');
+    btnAllOn.type = 'button';
+    btnAllOn.className = 'ptk-btn ptk-btn-treasury-bulk';
+    btnAllOn.textContent = 'All ON';
+    btnAllOn.disabled = (activeCount === ownedCount);
+    btnAllOn.title = 'Show all owned visual flexes';
+    btnAllOn.addEventListener('click', function () { setAllTreasuryActive(true); });
+
+    var btnAllOff = document.createElement('button');
+    btnAllOff.type = 'button';
+    btnAllOff.className = 'ptk-btn ptk-btn-treasury-bulk';
+    btnAllOff.textContent = 'All OFF';
+    btnAllOff.disabled = (activeCount === 0);
+    btnAllOff.title = 'Hide all owned visual flexes';
+    btnAllOff.addEventListener('click', function () { setAllTreasuryActive(false); });
+
+    bulk.appendChild(btnAllOn);
+    bulk.appendChild(btnAllOff);
+    note.appendChild(bulk);
+  }
   el.shopBody.appendChild(note);
 
   var grid = document.createElement('div');
@@ -2792,12 +2831,13 @@ function renderTreasuryTab() {
 
   CONFIG.treasury.forEach(function (item) {
     var owned = hasTreasury(item.id);
+    var active = owned && isTreasuryActive(item.id);
     var canBuy = !owned && state.gold >= item.cost && !state.gameOver;
     var isMonument = Boolean(item.monument) && !owned;
 
     var card = document.createElement('div');
     card.className = 'ptk-shop-card ptk-shop-card-wrap'
-      + (owned ? ' is-equipped' : (canBuy ? ' is-affordable' : ''))
+      + (owned ? (active ? ' is-equipped' : ' is-treasury-off') : (canBuy ? ' is-affordable' : ''))
       + (isMonument ? ' is-monument' : '');
 
     var top = document.createElement('div');
@@ -2813,7 +2853,7 @@ function renderTreasuryTab() {
     n.className = 'ptk-shop-name';
     n.textContent = item.name;
     var tg = document.createElement('span');
-    tg.className = 'ptk-tag ' + (owned ? 'ptk-tag-equipped' : (isMonument ? 'ptk-tag-vanity' : 'ptk-tag-gold'));
+    tg.className = 'ptk-tag ' + (owned ? (active ? 'ptk-tag-equipped' : 'ptk-tag-owned-off') : (isMonument ? 'ptk-tag-vanity' : 'ptk-tag-gold'));
     tg.textContent = owned ? 'Owned' : (isMonument ? 'Monument' : 'Permanent');
     trow.appendChild(n);
     trow.appendChild(tg);
@@ -2833,10 +2873,18 @@ function renderTreasuryTab() {
 
     var btn = document.createElement('button');
     btn.type = 'button';
-    btn.className = 'ptk-btn' + (canBuy ? ' ptk-btn-buy' : '');
-    btn.textContent = owned ? 'Owned' : 'Buy ' + formatGold(item.cost);
-    btn.disabled = !canBuy;
-    if (canBuy) btn.addEventListener('click', function () { buyTreasuryItem(item.id); });
+    if (owned) {
+      btn.className = 'ptk-btn ' + (active ? 'ptk-btn-treasury-on' : 'ptk-btn-treasury-off');
+      btn.textContent = active ? 'ON' : 'OFF';
+      btn.setAttribute('aria-pressed', active ? 'true' : 'false');
+      btn.title = active ? 'Click to hide this visual flex' : 'Click to show this visual flex';
+      btn.addEventListener('click', function () { toggleTreasuryItem(item.id); });
+    } else {
+      btn.className = 'ptk-btn' + (canBuy ? ' ptk-btn-buy' : '');
+      btn.textContent = 'Buy ' + formatGold(item.cost);
+      btn.disabled = !canBuy;
+      if (canBuy) btn.addEventListener('click', function () { buyTreasuryItem(item.id); });
+    }
 
     card.appendChild(top);
     card.appendChild(btn);
@@ -3497,6 +3545,7 @@ var lastHudQtyActive = '';
 function isBattlefieldHudHidden() {
   return Boolean(
     !state ||
+    welcomeScreenOpen ||
     state.gameOver ||
     defeatModalOpen ||
     autofarmTipOpen ||
@@ -3596,6 +3645,7 @@ function abdicate() {
     nameUnlocked: state.nameUnlocked,
     kingName: state.kingName,
     treasury: state.treasury,
+    treasuryDisabled: state.treasuryDisabled,
     bestiary: state.bestiary,
     trophies: state.trophies,
     stats: state.stats
@@ -4470,6 +4520,7 @@ function renderBestiary() {
 function syncFarmingOverlay() {
   if (el.farmingOverlay) {
     var modalOpen = Boolean(
+      welcomeScreenOpen ||
       defeatModalOpen ||
       offlineModalOpen ||
       (el.shopBackdrop && !el.shopBackdrop.hidden) ||
@@ -5012,7 +5063,7 @@ function syncUI() {
     refreshDevTelemetryUI();
   }
 
-  if (state.respawnTimer > 0 || defeatModalOpen || offlineModalOpen) el.pauseBadge.hidden = true;
+  if (welcomeScreenOpen || state.respawnTimer > 0 || defeatModalOpen || offlineModalOpen) el.pauseBadge.hidden = true;
   else if (state.userPaused && !state.waveInProgress && state.wave === 1 && !state.towerSlots.some(Boolean)) {
     el.pauseBadge.textContent = 'Paused \u2014 ' + formatGold(state.gold) + ' ready! Open Shop to place your first tower, or press Play';
     el.pauseBadge.hidden = false;
@@ -5421,11 +5472,76 @@ function respecAllTowerTalents() {
 function respecTalents() {
   respecAllTowerTalents();
 }
+function clearTransientTreasuryFx(id) {
+  if (id === 'tiny-pigeons') {
+    combat.pigeonFlashTimer = 0;
+    for (var fi = floatTexts.length - 1; fi >= 0; fi--) {
+      if (floatTexts[fi] && floatTexts[fi].text === 'CLICK!') floatTexts.splice(fi, 1);
+    }
+  } else if (id === 'hired-hypeman') {
+    combat.hypemanNoteTimer = 0;
+    for (var hi = floatTexts.length - 1; hi >= 0; hi--) {
+      if (floatTexts[hi] && floatTexts[hi].text === 'TOOT!') floatTexts.splice(hi, 1);
+    }
+  } else if (id === 'diamond-pebbles') {
+    if (Array.isArray(state.projectiles)) {
+      for (var pi = 0; pi < state.projectiles.length; pi++) {
+        if (state.projectiles[pi]) state.projectiles[pi].isDiamond = false;
+      }
+    }
+    for (var di = particles.length - 1; di >= 0; di--) {
+      if (particles[di] && particles[di].kind === 'diamond') particles.splice(di, 1);
+    }
+  } else if (id === 'gold-moat') {
+    if (Array.isArray(state.projectiles)) {
+      for (var gi = 0; gi < state.projectiles.length; gi++) {
+        if (state.projectiles[gi] && state.projectiles[gi].style === 'tar') {
+          state.projectiles[gi].color = '#84cc16';
+        }
+      }
+    }
+  }
+}
+function toggleTreasuryItem(id) {
+  if (!TREASURY_BY_ID[id] || !hasTreasury(id)) return;
+  if (!Array.isArray(state.treasuryDisabled)) state.treasuryDisabled = [];
+  var idx = state.treasuryDisabled.indexOf(id);
+  if (idx === -1) {
+    state.treasuryDisabled.push(id);
+    clearTransientTreasuryFx(id);
+  } else {
+    state.treasuryDisabled.splice(idx, 1);
+  }
+  sfxClick();
+  saveState(); syncUI(); render(true);
+}
+function setAllTreasuryActive(turnOn) {
+  if (!Array.isArray(state.treasuryDisabled)) state.treasuryDisabled = [];
+  if (turnOn) {
+    state.treasuryDisabled = [];
+  } else {
+    var nextDisabled = [];
+    for (var i = 0; i < CONFIG.treasury.length; i++) {
+      var tid = CONFIG.treasury[i].id;
+      if (hasTreasury(tid)) {
+        nextDisabled.push(tid);
+        clearTransientTreasuryFx(tid);
+      }
+    }
+    state.treasuryDisabled = nextDisabled;
+  }
+  sfxClick();
+  saveState(); syncUI(); render(true);
+}
 function buyTreasuryItem(id) {
   var item = TREASURY_BY_ID[id];
   if (!item || hasTreasury(id) || state.gold < item.cost || state.gameOver) return;
   state.gold -= item.cost;
   state.treasury[id] = true;
+  if (Array.isArray(state.treasuryDisabled)) {
+    var dIdx = state.treasuryDisabled.indexOf(id);
+    if (dIdx !== -1) state.treasuryDisabled.splice(dIdx, 1);
+  }
   sfxBuyWardrobe();
   spawnParticles(CONFIG.world.kingX, CONFIG.world.kingY - 18, '#f5c94c', 18, 'firework', 0.9);
   var popWord = id === 'buy-enemy-army' ? 'TAXED!' : (id === 'tiny-pigeons' ? 'CLICK!' : 'BLING!');
@@ -5551,7 +5667,7 @@ function resetRunKeepWardrobe() {
     campaignCleared: state.campaignCleared,
     ownedItems: state.ownedItems, equipped: state.equipped,
     nameUnlocked: state.nameUnlocked, kingName: state.kingName,
-    treasury: state.treasury, bestiary: state.bestiary,
+    treasury: state.treasury, treasuryDisabled: state.treasuryDisabled, bestiary: state.bestiary,
     trophies: state.trophies, stats: state.stats
   });
   combat = createCombatCounters();
@@ -5563,7 +5679,8 @@ function resetRunKeepWardrobe() {
   sayTrigger('paused', { sticky: true });
   saveState(); syncUI(); syncLoop();
 }
-function wipeAll() {
+function wipeAll(opts) {
+  var o = opts || {};
   defeatModalOpen = false;
   autofarmTipOpen = false;
   if (typeof closeUiTour === 'function') closeUiTour(false);
@@ -5574,10 +5691,16 @@ function wipeAll() {
   combat = createCombatCounters();
   resetPrestigeFx();
   particles = []; floatTexts = []; enemyProjectiles = []; songbirds = []; lastLowHpWarned = false; anim.shakeMag = 0;
-  sayTrigger('paused', { sticky: true });
+  sayTrigger('paused', { sticky: true, sound: false });
   saveState(); syncUI(); syncLoop();
-  showNotice('Wiped all progress, wardrobe, and treasury.', true);
-  window.requestAnimationFrame(maybeStartUiTour);
+  if (!o.silentNotice) {
+    showNotice('Wiped all progress, wardrobe, and treasury.', true);
+  } else {
+    showNotice('', true);
+  }
+  if (!o.skipAutoTour) {
+    window.requestAnimationFrame(maybeStartUiTour);
+  }
 }
 
 function exportSave() {
@@ -5632,6 +5755,14 @@ function importSave(file) {
 
 // Direct click/tap hit testing mapped to the static world transform (strict priority order)
 el.canvas.addEventListener('click', function (event) {
+  if (welcomeScreenOpen) {
+    if (welcomeNewGameConfirmOpen || creditsModalOpen) return;
+    var wPt = screenToWorld(event.clientX, event.clientY);
+    if (isPointOnWelcomeKing(wPt.x, wPt.y)) {
+      triggerWelcomeKingEasterEgg();
+    }
+    return;
+  }
   if (bossIntro.active) {
     event.preventDefault();
     skipBossIntro();
@@ -5901,6 +6032,7 @@ function closeOfflineModal() {
   spawnParticles(CONFIG.world.kingX, CONFIG.world.kingY - 18, '#f5c94c', 12, 'firework', 0.75);
   syncUI();
   syncLoop();
+  window.requestAnimationFrame(maybeStartUiTour);
 }
 
 el.playBtn.addEventListener('click', togglePlayPause);
@@ -7649,6 +7781,7 @@ function closeUiTour(markSeen) {
 }
 
 function canAutoStartUiTour() {
+  if (welcomeScreenOpen) return false;
   if (state.uiTourSeen || uiTourOpen) return false;
   if (defeatModalOpen || offlineModalOpen || autofarmTipOpen) return false;
   if (victoryCelebration && victoryCelebration.active) return false;
@@ -7695,6 +7828,18 @@ window.addEventListener('keydown', function (event) {
   var target = event.target;
   var tag = target && target.tagName ? target.tagName.toUpperCase() : '';
   var isTextField = tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || (target && target.isContentEditable);
+  if (welcomeScreenOpen) {
+    if (event.key === 'Escape') {
+      if (creditsModalOpen) { event.preventDefault(); setCreditsModalOpen(false); return; }
+      if (welcomeNewGameConfirmOpen) { event.preventDefault(); setWelcomeNewGameConfirmOpen(false); return; }
+      return;
+    }
+    if (!welcomeNewGameConfirmOpen && !creditsModalOpen && !isTextField && (event.key === 'h' || event.key === 'H')) {
+      event.preventDefault();
+      triggerWelcomeKingEasterEgg();
+    }
+    return;
+  }
   if (victoryCelebration.active && (event.key === 'Escape' || (!isTextField && (event.code === 'Space' || event.key === 'Enter')))) {
     event.preventDefault();
     closeVictoryCelebration(false);
@@ -7741,7 +7886,7 @@ window.addEventListener('keydown', function (event) {
 
 // Lightweight 1s paused-time tracker (Tactical Tea Break) & 12-4 AM late-night micro-egg (strictly idle when hidden/sleeping)
 window.setInterval(function () {
-  if (devBenchmarkActive || document.hidden || shellSleeping || state.gameOver) return;
+  if (welcomeScreenOpen || devBenchmarkActive || document.hidden || shellSleeping || state.gameOver) return;
   var hr = new Date().getHours();
   if (hr >= 0 && hr < 4) {
     checkLateNightEgg();
@@ -7804,6 +7949,430 @@ if (typeof window.ResizeObserver === 'function') {
 }
 window.addEventListener('resize', function () { stageSizeDirty = true; render(); if (uiTourOpen) positionUiTour(); });
 
+// =========================================================================
+// Welcome / Title Screen, Wipe Confirmation, Credits & Info & King Easter Egg
+// =========================================================================
+
+function prefersReducedMotion() {
+  return Boolean(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+}
+
+function isSafeExternalUrl(rawUrl) {
+  if (typeof rawUrl !== 'string') return false;
+  var trimmed = rawUrl.trim();
+  if (!trimmed) return false;
+  try {
+    var parsed = new URL(trimmed);
+    return parsed.protocol === 'http:' || parsed.protocol === 'https:';
+  } catch (_err) {
+    return false;
+  }
+}
+
+function hasExistingSaveProgress(rawLoaded, s) {
+  if (!rawLoaded || typeof rawLoaded !== 'object' || !s) return false;
+  if (s.wave > 1 || s.bestWave > 1 || s.prestigeLevel > 0 || s.prestigeBestWave > 1 || s.totalAbdications > 0) return true;
+  if (s.towerSlots && s.towerSlots.some(Boolean)) return true;
+  if (s.wallRank > 1 || s.wallLevel > 0 || s.kingRank > 1 || s.weaponLevel > 0) return true;
+  if (s.waveInProgress || s.farmingMode || s.farmLoops > 0 || s.campaignCleared || s.endlessMode) return true;
+  if (s.gold !== getPrestigeStartGold(s.prestigeLevel)) return true;
+  if (s.uiTourSeen || s.nameUnlocked) return true;
+  if (s.kingWeapons && Object.keys(s.kingWeapons).some(function (k) { return k === 'butter-knife' ? s.kingWeapons[k] > 1 : s.kingWeapons[k] > 0; })) return true;
+  if (s.kingTalents && Object.keys(s.kingTalents).length > 0) return true;
+  if (s.treasury && Object.keys(s.treasury).length > 0) return true;
+  if (s.trophies && Object.keys(s.trophies).length > 0) return true;
+  if (s.bestiary && Object.keys(s.bestiary).length > 0) return true;
+  if (Array.isArray(s.ownedItems) && s.ownedItems.length > defaultOwnedItems().length) return true;
+  return false;
+}
+
+function isPointOnWelcomeKing(wx, wy) {
+  var kAnchor = (typeof getKingAnchorWorld === 'function') ? getKingAnchorWorld() : { x: CONFIG.world.kingX, y: CONFIG.world.kingY };
+  return wx >= kAnchor.x - 28 && wx <= kAnchor.x + 28 && wy >= kAnchor.y - 54 && wy <= kAnchor.y + 14;
+}
+
+function triggerWelcomeKingEasterEgg() {
+  if (!welcomeScreenOpen || welcomeNewGameConfirmOpen || creditsModalOpen) return;
+  var quips = (CONFIG.welcomeQuips && CONFIG.welcomeQuips.length > 0)
+    ? CONFIG.welcomeQuips
+    : ['Good time to buy a better rock.'];
+  var line = quips[welcomeQuipCursor % quips.length];
+  welcomeQuipCursor = (welcomeQuipCursor + 1) % quips.length;
+
+  anim.bounce = 1;
+  anim.kingAnimTimer = 0.35;
+  anim.bubblePop = 1;
+  welcomeBubble = { text: line, remaining: 3.4, sticky: false };
+
+  var kAnchor = (typeof getKingAnchorWorld === 'function') ? getKingAnchorWorld() : { x: CONFIG.world.kingX, y: CONFIG.world.kingY };
+  var reduced = prefersReducedMotion();
+  spawnParticles(kAnchor.x + 2, kAnchor.y - 24, '#ffffff', reduced ? 2 : 5, 'firework', reduced ? 0.45 : 0.72);
+  spawnParticles(kAnchor.x + 4, kAnchor.y - 26, '#f5c94c', reduced ? 1 : 4, 'firework', reduced ? 0.45 : 0.78);
+  sfxWelcomeHonk();
+  if (rafId === null) render(true);
+}
+
+function syncWelcomeButtons() {
+  if (!el.welcomeContinueBtn || !el.welcomeNewGameBtn) return;
+  if (welcomeHasSave) {
+    el.welcomeContinueBtn.disabled = false;
+    el.welcomeContinueBtn.classList.add('ptk-welcome-btn-primary');
+    el.welcomeContinueBtn.classList.remove('ptk-welcome-btn-secondary');
+    if (el.welcomeContinueMeta) {
+      var pPrefix = state.prestigeLevel > 0 ? ('P' + state.prestigeLevel + ' \u00b7 ') : '';
+      el.welcomeContinueMeta.textContent = pPrefix + 'Wave ' + state.wave + ' \u00b7 ' + formatGold(state.gold);
+    }
+    el.welcomeNewGameBtn.classList.remove('ptk-welcome-btn-primary');
+    el.welcomeNewGameBtn.classList.add('ptk-welcome-btn-secondary');
+  } else {
+    el.welcomeContinueBtn.disabled = true;
+    el.welcomeContinueBtn.classList.remove('ptk-welcome-btn-primary');
+    el.welcomeContinueBtn.classList.add('ptk-welcome-btn-secondary');
+    if (el.welcomeContinueMeta) {
+      el.welcomeContinueMeta.textContent = 'No save yet';
+    }
+    el.welcomeNewGameBtn.classList.add('ptk-welcome-btn-primary');
+    el.welcomeNewGameBtn.classList.remove('ptk-welcome-btn-secondary');
+  }
+}
+
+function buildCreditsModalContent() {
+  if (!el.creditsBody) return;
+  var info = window.HONK_HOLD_INFO || {};
+  el.creditsBody.textContent = '';
+
+  if (el.creditsVersion) {
+    var ver = typeof info.version === 'string' ? info.version.trim() : '';
+    el.creditsVersion.textContent = ver;
+    el.creditsVersion.hidden = !ver;
+  }
+
+  function makeSection(headingText) {
+    var sec = document.createElement('section');
+    sec.className = 'ptk-credits-section';
+    var h = document.createElement('h3');
+    h.className = 'ptk-credits-section-title';
+    h.textContent = headingText;
+    sec.appendChild(h);
+    return sec;
+  }
+
+  // About paragraphs
+  var aboutList = Array.isArray(info.about)
+    ? info.about.filter(function (p) { return typeof p === 'string' && p.trim().length > 0; })
+    : (typeof info.about === 'string' && info.about.trim() ? [info.about.trim()] : []);
+  var devNote = typeof info.devNote === 'string' ? info.devNote.trim() : '';
+  if (aboutList.length > 0 || devNote) {
+    var aboutSec = makeSection('About');
+    for (var ai = 0; ai < aboutList.length; ai++) {
+      var p = document.createElement('p');
+      p.className = 'ptk-credits-p';
+      p.textContent = aboutList[ai].trim();
+      aboutSec.appendChild(p);
+    }
+    if (devNote) {
+      var noteEl = document.createElement('p');
+      noteEl.className = 'ptk-credits-devnote';
+      noteEl.textContent = devNote;
+      aboutSec.appendChild(noteEl);
+    }
+    el.creditsBody.appendChild(aboutSec);
+  }
+
+  // Links (only http:// and https:// allowed)
+  var links = Array.isArray(info.links)
+    ? info.links.filter(function (item) {
+      return item && typeof item.label === 'string' && item.label.trim() && isSafeExternalUrl(item.url);
+    })
+    : [];
+  if (links.length > 0) {
+    var linksSec = makeSection('Links');
+    var linksWrap = document.createElement('div');
+    linksWrap.className = 'ptk-credits-links';
+    for (var li = 0; li < links.length; li++) {
+      var lk = links[li];
+      var a = document.createElement('a');
+      a.className = 'ptk-credits-link';
+      a.href = lk.url.trim();
+      a.target = '_blank';
+      a.rel = 'noopener noreferrer';
+      var lbl = document.createElement('span');
+      lbl.className = 'ptk-credits-link-label';
+      lbl.textContent = lk.label.trim() + ' \u2197';
+      a.appendChild(lbl);
+      if (typeof lk.description === 'string' && lk.description.trim()) {
+        var desc = document.createElement('span');
+        desc.className = 'ptk-credits-link-desc';
+        desc.textContent = lk.description.trim();
+        a.appendChild(desc);
+      }
+      linksWrap.appendChild(a);
+    }
+    linksSec.appendChild(linksWrap);
+    el.creditsBody.appendChild(linksSec);
+  }
+
+  // Credits
+  var credits = Array.isArray(info.credits)
+    ? info.credits.filter(function (c) { return c && typeof c.name === 'string' && c.name.trim(); })
+    : [];
+  if (credits.length > 0) {
+    var creditsSec = makeSection('Credits');
+    var list = document.createElement('div');
+    list.className = 'ptk-credits-list';
+    for (var ci = 0; ci < credits.length; ci++) {
+      var cr = credits[ci];
+      var row = document.createElement('div');
+      row.className = 'ptk-credits-row';
+      var role = document.createElement('span');
+      role.className = 'ptk-credits-role';
+      role.textContent = typeof cr.role === 'string' ? cr.role.trim() : '';
+      row.appendChild(role);
+      if (isSafeExternalUrl(cr.url)) {
+        var crLink = document.createElement('a');
+        crLink.className = 'ptk-credits-credit-link';
+        crLink.href = cr.url.trim();
+        crLink.target = '_blank';
+        crLink.rel = 'noopener noreferrer';
+        crLink.textContent = cr.name.trim();
+        row.appendChild(crLink);
+      } else {
+        var crName = document.createElement('span');
+        crName.className = 'ptk-credits-name';
+        crName.textContent = cr.name.trim();
+        row.appendChild(crName);
+      }
+      list.appendChild(row);
+    }
+    creditsSec.appendChild(list);
+    el.creditsBody.appendChild(creditsSec);
+  }
+
+  // Changelog (rendered newest-first as listed in HONK_HOLD_INFO.changelog)
+  var releases = Array.isArray(info.changelog)
+    ? info.changelog.filter(function (rel) {
+      return rel && ((typeof rel.version === 'string' && rel.version.trim()) || (Array.isArray(rel.notes) && rel.notes.length > 0));
+    })
+    : [];
+  if (releases.length > 0) {
+    var logSec = makeSection('Changelog');
+    var logWrap = document.createElement('div');
+    logWrap.className = 'ptk-credits-changelog';
+    for (var ri = 0; ri < releases.length; ri++) {
+      var rel = releases[ri];
+      var card = document.createElement('div');
+      card.className = 'ptk-credits-release';
+      var head = document.createElement('div');
+      head.className = 'ptk-credits-release-head';
+      var rVer = document.createElement('span');
+      rVer.className = 'ptk-credits-release-ver';
+      rVer.textContent = typeof rel.version === 'string' ? rel.version.trim() : '';
+      head.appendChild(rVer);
+      if (typeof rel.date === 'string' && rel.date.trim()) {
+        var rDate = document.createElement('span');
+        rDate.className = 'ptk-credits-release-date';
+        rDate.textContent = rel.date.trim();
+        head.appendChild(rDate);
+      }
+      card.appendChild(head);
+      var notes = Array.isArray(rel.notes)
+        ? rel.notes.filter(function (n) { return typeof n === 'string' && n.trim().length > 0; })
+        : [];
+      if (notes.length > 0) {
+        var ul = document.createElement('ul');
+        ul.className = 'ptk-credits-release-notes';
+        for (var ni = 0; ni < notes.length; ni++) {
+          var liEl = document.createElement('li');
+          liEl.textContent = notes[ni].trim();
+          ul.appendChild(liEl);
+        }
+        card.appendChild(ul);
+      }
+      logWrap.appendChild(card);
+    }
+    logSec.appendChild(logWrap);
+    el.creditsBody.appendChild(logSec);
+  }
+}
+
+function setWelcomeNewGameConfirmOpen(open) {
+  welcomeNewGameConfirmOpen = Boolean(open);
+  if (el.welcomeNewGameBackdrop) {
+    el.welcomeNewGameBackdrop.hidden = !welcomeNewGameConfirmOpen;
+  }
+  if (welcomeNewGameConfirmOpen && el.welcomeNewGameCancel) {
+    el.welcomeNewGameCancel.focus();
+  } else if (!welcomeNewGameConfirmOpen && welcomeScreenOpen && el.welcomeNewGameBtn) {
+    el.welcomeNewGameBtn.focus();
+  }
+}
+
+function setCreditsModalOpen(open) {
+  creditsModalOpen = Boolean(open);
+  if (el.creditsBackdrop) {
+    el.creditsBackdrop.hidden = !creditsModalOpen;
+  }
+  if (creditsModalOpen) {
+    if (el.creditsBody) el.creditsBody.scrollTop = 0;
+    if (el.creditsClose) el.creditsClose.focus();
+  } else if (welcomeScreenOpen && el.welcomeCreditsBtn) {
+    el.welcomeCreditsBtn.focus();
+  }
+}
+
+function leaveWelcomeScreen(opts) {
+  if (!welcomeScreenOpen) return;
+  var o = opts || {};
+  setWelcomeNewGameConfirmOpen(false);
+  setCreditsModalOpen(false);
+  welcomeScreenOpen = false;
+  welcomeBubble = null;
+  if (el.stage) el.stage.classList.remove('is-welcome-king-hover');
+  showNotice('', true);
+
+  if (o.isFresh) {
+    state.userPaused = true;
+    sayTrigger('paused', { sticky: true, sound: false });
+    saveState();
+  }
+
+  syncUI();
+  syncLoop();
+
+  var reduced = prefersReducedMotion();
+  if (el.stage) el.stage.classList.remove('is-welcome-screen');
+
+  function finishTransition() {
+    if (el.welcomeOverlay) {
+      el.welcomeOverlay.hidden = true;
+      el.welcomeOverlay.classList.remove('is-leaving');
+    }
+    if (o.checkOffline && pendingOfflineCheck) {
+      pendingOfflineCheck = false;
+      processOfflineProgress();
+      syncUI();
+      syncLoop();
+    }
+    window.requestAnimationFrame(maybeStartUiTour);
+  }
+
+  if (reduced || !el.welcomeOverlay) {
+    finishTransition();
+  } else {
+    el.welcomeOverlay.classList.add('is-leaving');
+    window.setTimeout(finishTransition, 300);
+  }
+}
+
+function initWelcomeScreen() {
+  var info = window.HONK_HOLD_INFO || {};
+  if (el.welcomeVersion) {
+    var ver = typeof info.version === 'string' ? info.version.trim() : '';
+    el.welcomeVersion.textContent = ver;
+    el.welcomeVersion.hidden = !ver;
+  }
+  if (el.welcomeTagline) {
+    var tag = typeof info.tagline === 'string' ? info.tagline.trim() : '';
+    el.welcomeTagline.textContent = tag;
+    el.welcomeTagline.hidden = !tag;
+  }
+  syncWelcomeButtons();
+  buildCreditsModalContent();
+}
+
+if (el.canvas) {
+  el.canvas.addEventListener('mousemove', function (event) {
+    if (!welcomeScreenOpen || welcomeNewGameConfirmOpen || creditsModalOpen) {
+      if (el.stage) el.stage.classList.remove('is-welcome-king-hover');
+      return;
+    }
+    var pt = screenToWorld(event.clientX, event.clientY);
+    if (el.stage) el.stage.classList.toggle('is-welcome-king-hover', isPointOnWelcomeKing(pt.x, pt.y));
+  });
+  el.canvas.addEventListener('mouseleave', function () {
+    if (el.stage) el.stage.classList.remove('is-welcome-king-hover');
+  });
+}
+
+if (el.welcomeContinueBtn) {
+  el.welcomeContinueBtn.addEventListener('click', function () {
+    if (!welcomeHasSave || !welcomeScreenOpen) return;
+    sfxClick();
+    leaveWelcomeScreen({ checkOffline: true, isFresh: false });
+  });
+}
+
+if (el.welcomeNewGameBtn) {
+  el.welcomeNewGameBtn.addEventListener('click', function () {
+    if (!welcomeScreenOpen) return;
+    sfxClick();
+    if (welcomeHasSave) {
+      setWelcomeNewGameConfirmOpen(true);
+    } else {
+      leaveWelcomeScreen({ checkOffline: false, isFresh: true });
+    }
+  });
+}
+
+if (el.welcomeNewGameCancel) {
+  el.welcomeNewGameCancel.addEventListener('click', function () {
+    sfxClick();
+    setWelcomeNewGameConfirmOpen(false);
+  });
+}
+
+if (el.welcomeNewGameConfirm) {
+  el.welcomeNewGameConfirm.addEventListener('click', function () {
+    sfxClick();
+    pendingOfflineCheck = false;
+    welcomeHasSave = false;
+    setWelcomeNewGameConfirmOpen(false);
+    welcomeScreenOpen = false;
+    wipeAll({ silentNotice: true, skipAutoTour: true });
+    welcomeScreenOpen = true;
+    leaveWelcomeScreen({ checkOffline: false, isFresh: true });
+  });
+}
+
+if (el.welcomeNewGameBackdrop) {
+  el.welcomeNewGameBackdrop.addEventListener('click', function (event) {
+    if (event.target === el.welcomeNewGameBackdrop) {
+      sfxClick();
+      setWelcomeNewGameConfirmOpen(false);
+    }
+  });
+}
+
+if (el.welcomeCreditsBtn) {
+  el.welcomeCreditsBtn.addEventListener('click', function () {
+    sfxClick();
+    setCreditsModalOpen(true);
+  });
+}
+
+if (el.creditsClose) {
+  el.creditsClose.addEventListener('click', function () {
+    sfxClick();
+    setCreditsModalOpen(false);
+  });
+}
+
+if (el.creditsFooterClose) {
+  el.creditsFooterClose.addEventListener('click', function () {
+    sfxClick();
+    setCreditsModalOpen(false);
+  });
+}
+
+if (el.creditsBackdrop) {
+  el.creditsBackdrop.addEventListener('click', function (event) {
+    if (event.target === el.creditsBackdrop) {
+      sfxClick();
+      setCreditsModalOpen(false);
+    }
+  });
+}
+
 bridge = window.FiggyBridge.init({
   id: CONFIG.moduleId,
   onInit: function (msg) {
@@ -7824,18 +8393,18 @@ bridge = window.FiggyBridge.init({
 var loaded = window.FiggyBridge.loadState(CONFIG.storageKey, null);
 if (loaded) {
   state = sanitizeState(loaded);
-  processOfflineProgress();
 } else {
   state = createDefaultState();
-  sayTrigger('paused', { sticky: true, sound: false });
 }
+welcomeHasSave = hasExistingSaveProgress(loaded, state);
+pendingOfflineCheck = welcomeHasSave;
 
 if (typeof devTelemetry !== 'undefined' && devTelemetry) {
   devTelemetry.init();
 }
 
+initWelcomeScreen();
 initTowerSprites();
 initTowerBadges();
 syncUI();
 syncLoop();
-window.requestAnimationFrame(maybeStartUiTour);

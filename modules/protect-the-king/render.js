@@ -11,6 +11,8 @@ var KEEP_BALCONY_ANCHORS = PTK_STATIC.KEEP_BALCONY_ANCHORS;
 var KEEP_FLAME_ANCHORS = PTK_STATIC.KEEP_FLAME_ANCHORS;
 var KEEP_BANNER_ANCHORS = PTK_STATIC.KEEP_BANNER_ANCHORS;
 var KEEP_TROPHY_ANCHORS = PTK_STATIC.KEEP_TROPHY_ANCHORS;
+var KEEP_LED_RIG = PTK_STATIC.KEEP_LED_RIG;
+var KEEP_GILD_ANCHORS = PTK_STATIC.KEEP_GILD_ANCHORS;
 var ENEMY_SPRITE_SOURCES = PTK_STATIC.ENEMY_SPRITE_SOURCES;
 var ENEMY_ANIM_FRAMES = PTK_STATIC.ENEMY_ANIM_FRAMES;
 var SONGBIRD_SPRITE_META = PTK_STATIC.SONGBIRD_SPRITE_META;
@@ -1719,7 +1721,7 @@ function drawSparkleStar(c, x, y, tw, color, dimColor) {
 // so drawAtmosphere(), viewport-top cable extension, and click hit-testing stay locked together.
 function getMoonBufPos(bufW) {
   var visW = typeof getVisibleRightPx === 'function' ? getVisibleRightPx() : (typeof bufW === 'number' && bufW > 0 ? bufW : BUF_W);
-  if (hasTreasury('disco-moon')) {
+  if (isTreasuryActive('disco-moon')) {
     // Shift cleanly into the upper-right sky, clear of the centered "Farming Mode" banner
     // and safely clear of the top-right Shop/Gold HUD across narrow and ultrawide tiles.
     var dcx = Math.round(clamp(visW * 0.77, 298, Math.max(298, visW - 44), 344));
@@ -2248,11 +2250,11 @@ function drawAtmosphere(c) {
     }
   }
 
-  var atmPaused = isSimPaused();
+  var atmPaused = isAmbiancePaused();
 
   // Treasury: Gilded Constellation — breathtaking 10Tg goose-in-profile & crown constellation
   // drawn across the left/center-left sky strictly behind clouds, yacht, disco-moon, and HUD.
-  if (hasTreasury('solid-gold-sky')) {
+  if (isTreasuryActive('solid-gold-sky')) {
     drawGildedConstellation(c, t, atmPaused);
   }
 
@@ -2277,7 +2279,7 @@ function drawAtmosphere(c) {
   drawTwilightClouds(c);
 
   // Treasury: Sky Yacht Parked Overhead — luxurious golden royal zeppelin/yacht gliding cleanly in the sky
-  if (hasTreasury('floating-yacht')) {
+  if (isTreasuryActive('floating-yacht')) {
     drawFloatingYacht(c, bufW, t, atmPaused);
   }
 
@@ -2297,7 +2299,7 @@ function drawAtmosphere(c) {
   }
 
   // Treasury: Golden Confetti Weather — fluttering pixel ribbons, squares & slivers across the twilight sky
-  if (hasTreasury('golden-rain')) {
+  if (isTreasuryActive('golden-rain')) {
     drawGoldenConfettiWeather(c, bufW, t, atmPaused);
   }
 
@@ -2359,7 +2361,7 @@ function drawAtmosphere(c) {
 
   // Treasury: Red Carpet Road — rich twilight-harmonized royal velvet crimson runner with woven diamond motif,
   // double-stitched gold borders, hanging bottom tassels, entrance flap & brass carpet-rod pins.
-  if (hasTreasury('velvet-carpet')) {
+  if (isTreasuryActive('velvet-carpet')) {
     var rcStart = 66;
     var rcTop = ROAD_TOP_Y + 4; // 160
     var rcH = 14;               // 160..173 cleanly centered inside road 156..178
@@ -3949,6 +3951,101 @@ function drawWavingPennant(c, fx, fy, poleH, colMain, colShade, colTrim, paused)
   pxRect(c, fx + 9, fy + 2 + wave, 3, 1, colMain);
 }
 
+// Treasury: Buy the Enemy Army — tall gold-capped flagpole with 3-slice waving swallowtail crimson-and-gold pennant
+function drawRoyalSwallowtailPennant(c, fx, fy, poleH, phase, paused) {
+  var ix = Math.round(fx);
+  var iy = Math.round(fy);
+  var t = paused ? 0 : anim.time;
+  var s1 = paused ? 0 : Math.round(Math.sin(t * 2.9 + phase));
+  var s2 = paused ? 0 : Math.round(Math.sin(t * 2.9 + phase - 1.1));
+
+  // Gold-capped flagpole (#14161f outline + antique gold shaft + 3x3 brass finial orb)
+  pxRect(c, ix - 1, iy + 2, 3, Math.max(6, poleH - 1), PAL.ink);
+  pxRect(c, ix, iy + 2, 1, Math.max(5, poleH - 2), '#f5c94c');
+  pxRect(c, ix, iy + Math.max(5, Math.floor(poleH * 0.55)), 1, Math.max(2, Math.floor(poleH * 0.4)), '#b87f16');
+  // Brass orb finial atop pole
+  pxRect(c, ix - 1, iy - 1, 3, 3, PAL.ink);
+  pxRect(c, ix - 1, iy, 3, 1, '#f5c94c');
+  pxRect(c, ix, iy - 1, 1, 3, '#f5c94c');
+  pxRect(c, ix, iy, 1, 1, '#fff2b2');
+
+  // Slice 0 (hoist, x = ix+1..ix+4, fixed)
+  var p0y = iy + 2;
+  pxRect(c, ix + 1, p0y, 4, 7, PAL.ink);
+  pxRect(c, ix + 1, p0y + 1, 4, 1, '#f5c94c'); // gold top border
+  pxRect(c, ix + 1, p0y + 2, 4, 2, '#b82236'); // crimson body
+  pxRect(c, ix + 1, p0y + 4, 4, 1, '#8f1829'); // deep crimson shade
+  pxRect(c, ix + 1, p0y + 5, 4, 1, '#f5c94c'); // gold bottom border
+  pxRect(c, ix + 2, p0y + 3, 2, 1, '#fff2b2'); // royal gold chevron accent
+
+  // Slice 1 (mid-pennant, x = ix+5..ix+8, shifts +/-1px with s1)
+  var p1y = p0y + s1;
+  pxRect(c, ix + 5, p1y, 4, 7, PAL.ink);
+  pxRect(c, ix + 5, p1y + 1, 4, 1, '#f5c94c');
+  pxRect(c, ix + 5, p1y + 2, 4, 2, '#b82236');
+  pxRect(c, ix + 5, p1y + 4, 4, 1, '#8f1829');
+  pxRect(c, ix + 5, p1y + 5, 4, 1, '#f5c94c');
+
+  // Slice 2 (tapered swallowtail tips, x = ix+9..ix+13, shifts +/-1px with s2)
+  var p2y = p0y + s2;
+  // Upper swallowtail fork
+  pxRect(c, ix + 9, p2y, 4, 3, PAL.ink);
+  pxRect(c, ix + 12, p2y + 1, 2, 2, PAL.ink);
+  pxRect(c, ix + 9, p2y + 1, 3, 1, '#f5c94c');
+  pxRect(c, ix + 9, p2y + 2, 2, 1, '#b82236');
+  pxRect(c, ix + 12, p2y + 1, 1, 1, '#fff2b2');
+  // Center V-notch bridge
+  pxRect(c, ix + 9, p2y + 3, 2, 1, PAL.ink);
+  pxRect(c, ix + 9, p2y + 3, 1, 1, '#8f1829');
+  // Lower swallowtail fork
+  pxRect(c, ix + 9, p2y + 4, 4, 3, PAL.ink);
+  pxRect(c, ix + 12, p2y + 4, 2, 2, PAL.ink);
+  pxRect(c, ix + 9, p2y + 4, 2, 1, '#8f1829');
+  pxRect(c, ix + 9, p2y + 5, 3, 1, '#f5c94c');
+  pxRect(c, ix + 12, p2y + 5, 1, 1, '#f5c94c');
+}
+
+// Treasury: Buy the Enemy Army — unmistakable 11x12 regal heraldic heater shield (crimson & navy quartered field + golden 3-point crown)
+function drawRoyalCrestShield(c, sx, sy) {
+  var ix = Math.round(sx);
+  var iy = Math.round(sy);
+  // Crisp 1px #14161f outer heater-shield silhouette (11x12)
+  pxRect(c, ix, iy, 11, 7, PAL.ink);
+  pxRect(c, ix + 1, iy + 7, 9, 1, PAL.ink);
+  pxRect(c, ix + 2, iy + 8, 7, 1, PAL.ink);
+  pxRect(c, ix + 3, iy + 9, 5, 1, PAL.ink);
+  pxRect(c, ix + 4, iy + 10, 3, 1, PAL.ink);
+  pxRect(c, ix + 5, iy + 11, 1, 1, PAL.ink);
+
+  // Beveled antique-gold border frame
+  pxRect(c, ix + 1, iy + 1, 9, 6, '#f5c94c');
+  pxRect(c, ix + 1, iy + 1, 9, 1, '#fff2b2'); // upper highlight bevel
+  pxRect(c, ix + 1, iy + 1, 1, 6, '#fff2b2'); // left highlight bevel
+  pxRect(c, ix + 2, iy + 7, 7, 1, '#d9a838');
+  pxRect(c, ix + 3, iy + 8, 5, 1, '#c48a1a');
+  pxRect(c, ix + 4, iy + 9, 3, 1, '#9c6b12');
+  pxRect(c, ix + 5, iy + 10, 1, 1, '#9c6b12');
+
+  // Quartered crimson (#8f1829) & deep royal navy (#1d2240) interior field (7x8 tapered)
+  pxRect(c, ix + 2, iy + 2, 4, 3, '#8f1829'); // top-left crimson
+  pxRect(c, ix + 6, iy + 2, 3, 3, '#1d2240'); // top-right navy
+  pxRect(c, ix + 2, iy + 5, 4, 2, '#1d2240'); // bottom-left navy
+  pxRect(c, ix + 6, iy + 5, 3, 2, '#8f1829'); // bottom-right crimson
+  pxRect(c, ix + 3, iy + 7, 3, 1, '#1d2240');
+  pxRect(c, ix + 6, iy + 7, 2, 1, '#8f1829');
+  pxRect(c, ix + 4, iy + 8, 3, 1, '#8f1829');
+  pxRect(c, ix + 5, iy + 9, 1, 1, '#1d2240');
+
+  // Bold centered golden 3-point crown emblem (5x4, unmistakably regal)
+  pxRect(c, ix + 3, iy + 3, 1, 2, '#fff2b2'); // left crown point
+  pxRect(c, ix + 5, iy + 2, 1, 3, '#fff2b2'); // tall center crown point
+  pxRect(c, ix + 7, iy + 3, 1, 2, '#fff2b2'); // right crown point
+  pxRect(c, ix + 3, iy + 5, 5, 2, '#f5c94c'); // solid gold crown base band
+  pxRect(c, ix + 5, iy + 5, 1, 1, '#b82236'); // crimson royal center gem
+  pxRect(c, ix + 4, iy + 4, 1, 1, '#f5c94c');
+  pxRect(c, ix + 6, iy + 4, 1, 1, '#f5c94c');
+}
+
 function drawGatehouseArchway(c, gx, gy, archW, archH, lvl, flash) {
   var ay = gy - archH;
   // Crisp 1px arch outline + deep interior recess
@@ -4188,58 +4285,131 @@ function getBalconyFloorY() {
   return getKingAnchorBuf().y;
 }
 
-// Treasury: Solid Gold Moat — permanent gleaming molten-gold royal moat channel tucked cleanly
-// into the grass borders right at the Keep base (visible even with zero Caustic Toads placed).
+// Treasury: Solid Gold Moat — one cohesive recessed 3/4-perspective molten-gold trench dug cleanly
+// into the lower grass bank (separated by green grass from the Keep wall, laser-lawn, and bot-left-0),
+// fed by a tiny stone/brass Keep-base trickle spout, with drifting diagonal ripples & popping bubbles.
 function drawGoldMoatBase(c) {
-  if (!hasTreasury('gold-moat')) return;
+  if (!isTreasuryActive('gold-moat')) return;
   var paused = isSimPaused();
   var t = paused ? 0 : anim.time;
   var drift = Math.floor(t * 7);
 
-  var drawChannel = function (x0, y0, w, h, seed) {
-    // Stone & #14161f recessed curb rim framing the molten gold channel
-    pxRect(c, x0 - 1, y0 - 1, w + 2, h + 2, PAL.ink);
-    pxRect(c, x0, y0, w, 1, '#4b5563'); // recessed upper stone lip
-    pxRect(c, x0, y0 + h - 1, w, 1, '#353e4c'); // lower curb bevel
-    pxRect(c, x0, y0 + 1, w, 1, '#7a4f0a'); // dark amber recessed rim shadow
-    // Molten amber-gold liquid body (#c98f1d -> #f5c94c -> #fff2b2)
-    if (h > 3) {
-      pxRect(c, x0 + 1, y0 + 2, Math.max(2, w - 2), h - 3, '#c98f1d');
-      pxRect(c, x0 + 2, y0 + 2, Math.max(2, w - 4), Math.max(1, h - 4), '#f5c94c');
-    }
-    // Animated horizontal molten ripple crests
-    var midY = y0 + Math.min(h - 2, 3);
-    for (var rx = x0 + 2; rx < x0 + w - 4; rx += 9) {
-      var rPos = x0 + 2 + ((rx - x0 + drift + seed * 3) % Math.max(4, w - 6));
-      var rLen = Math.min(4, x0 + w - 2 - rPos);
-      if (rLen > 0) {
-        pxRect(c, rPos, midY, rLen, 1, '#fff2b2');
-        if (rLen >= 2 && midY - 1 > y0) {
-          pxRect(c, rPos + 1, midY - 1, Math.min(2, rLen - 1), 1, '#ffe89a');
-        }
-      }
-    }
-    // Slow-rising 1x1 gleaming gold sparkle pixels above the molten channel
-    var spCount = Math.max(2, Math.floor(w / 18));
-    for (var si = 0; si < spCount; si++) {
-      var sCycle = (t * (0.85 + (si % 3) * 0.2) + si * 0.43 + seed * 0.29) % 1;
-      var sx2 = x0 + 4 + ((si * 17 + seed * 11) % Math.max(4, w - 8));
-      var sy2 = Math.round(y0 + 1 - sCycle * 5);
-      pxRect(c, sx2, sy2, 1, 1, sCycle < 0.45 ? '#ffffff' : (sCycle < 0.78 ? '#fff2b2' : '#f5c94c'));
-    }
-  };
+  // Recessed 3/4 polygonal trench rows (x0, w) at y = 186..195 (5px green grass below Keep base, ends at x=105 clear of bot-left-0 at x=126)
+  var trenchY = LOWER_GRASS_Y + 7; // 186
+  var rows = [
+    { dy: 0, x: 14, w: 88 }, // y=186: beveled stone north curb
+    { dy: 1, x: 13, w: 91 }, // y=187: dark recessed inner north trench wall
+    { dy: 2, x: 12, w: 93 }, // y=188: deep amber shadow under north wall
+    { dy: 3, x: 12, w: 94 }, // y=189: amber-gold transition
+    { dy: 4, x: 12, w: 94 }, // y=190: flowing molten gold
+    { dy: 5, x: 12, w: 93 }, // y=191: flowing molten gold
+    { dy: 6, x: 13, w: 91 }, // y=192: flowing molten gold
+    { dy: 7, x: 14, w: 89 }, // y=193: warm lower gold
+    { dy: 8, x: 15, w: 86 }, // y=194: south rim shadow
+    { dy: 9, x: 16, w: 84 }  // y=195: south beveled stone curb
+  ];
 
-  // 1) Upper-right grass moat channel beside the Keep's upper corner (clears wall-1 at x=122)
-  drawChannel(78, UPPER_GRASS_Y + 2, 34, 7, 1);
-  // Subtle stone bridge lip where the road crosses over the upper moat
-  pxRect(c, 80, ROAD_TOP_Y - 1, 22, 1, '#606d7d');
-  pxRect(c, 80, ROAD_TOP_Y, 22, 1, PAL.ink);
+  // 1) Crisp 1px #14161f outer curb framing the entire tapered 3/4 trench
+  for (var oi = 0; oi < rows.length; oi++) {
+    var rO = rows[oi];
+    var ryO = trenchY + rO.dy;
+    pxRect(c, rO.x - 1, ryO, rO.w + 2, 1, PAL.ink);
+    if (oi === 0) pxRect(c, rO.x, ryO - 1, rO.w, 1, PAL.ink);
+    if (oi === rows.length - 1) pxRect(c, rO.x, ryO + 1, rO.w, 1, PAL.ink);
+  }
 
-  // 2) Lower royal moat channel hugging the Keep's front foundation & corner (clears bot-left-0 at x=111)
-  drawChannel(0, LOWER_GRASS_Y + 2, 95, 7, 2);
-  // Subtle stone bridge lip along the bottom edge of the road
-  pxRect(c, 74, ROAD_BOT_Y, 21, 1, PAL.ink);
-  pxRect(c, 74, ROAD_BOT_Y + 1, 21, 1, '#606d7d');
+  // 2) Recessed stone curb & inner trench wall (makes the gold sit sunken into the ground)
+  var rTop = rows[0];
+  pxRect(c, rTop.x, trenchY, rTop.w, 1, '#606d7d');
+  for (var mbx = rTop.x + 3; mbx < rTop.x + rTop.w - 4; mbx += 9) {
+    pxRect(c, mbx, trenchY, 4, 1, '#93a2b3');
+  }
+  var rWall = rows[1];
+  pxRect(c, rWall.x, trenchY + 1, rWall.w, 1, '#353e4c');
+  for (var mwx = rWall.x + 6; mwx < rWall.x + rWall.w - 4; mwx += 11) {
+    pxRect(c, mwx, trenchY + 1, 1, 1, '#242b38'); // masonry joint
+  }
+  var rBot = rows[rows.length - 1];
+  pxRect(c, rBot.x, trenchY + rBot.dy, rBot.w, 1, '#353e4c');
+  for (var sbx = rBot.x + 5; sbx < rBot.x + rBot.w - 4; sbx += 12) {
+    pxRect(c, sbx, trenchY + rBot.dy, 3, 1, '#606d7d');
+  }
+
+  // 3) Living molten-gold liquid fill (deep amber north shadow -> rich #e5a928 / #f5c94c body)
+  var liquidCols = ['#8f590e', '#b87f16', '#e5a928', '#f5c94c', '#e5a928', '#f5c94c', '#b87f16'];
+  for (var li = 2; li <= 8; li++) {
+    var rL = rows[li];
+    var ly = trenchY + rL.dy;
+    pxRect(c, rL.x, ly, rL.w, 1, liquidCols[li - 2]);
+    // Recessed stone side-edge pixels at tapered 3/4 endcaps
+    pxRect(c, rL.x, ly, 1, 1, '#353e4c');
+    pxRect(c, rL.x + rL.w - 1, ly, 1, 1, '#353e4c');
+    pxRect(c, rL.x + 1, ly, 1, 1, '#7a4f0a');
+    pxRect(c, rL.x + rL.w - 2, ly, 1, 1, '#7a4f0a');
+  }
+
+  // 4) Animated drifting diagonal specular ripples (#fff2b2 / #ffe89a)
+  var spanX = 82;
+  for (var rx = 0; rx < spanX; rx += 13) {
+    var rPos = 16 + ((rx + drift) % spanX);
+    var rLen = Math.min(4, 101 - rPos);
+    if (rLen > 1) {
+      pxRect(c, rPos, trenchY + 4, rLen, 1, '#fff2b2');
+      pxRect(c, Math.min(101, rPos + 2), trenchY + 5, Math.max(1, rLen - 1), 1, '#ffe89a');
+    }
+  }
+  for (var rx2 = 6; rx2 < spanX; rx2 += 17) {
+    var rPos2 = 16 + ((rx2 + Math.floor(drift * 0.7)) % spanX);
+    var rLen2 = Math.min(3, 100 - rPos2);
+    if (rLen2 > 0) {
+      pxRect(c, rPos2, trenchY + 6, rLen2, 1, '#fff2b2');
+    }
+  }
+
+  // 5) Tiny popping circular pixel bubbles (2x2 -> 3x3 open ring)
+  var bubbles = [
+    { x: 26, y: trenchY + 4, phase: 0.0 },
+    { x: 58, y: trenchY + 5, phase: 0.37 },
+    { x: 84, y: trenchY + 4, phase: 0.71 }
+  ];
+  for (var bi = 0; bi < bubbles.length; bi++) {
+    var b = bubbles[bi];
+    var bCycle = (t * 0.9 + b.phase) % 1;
+    if (bCycle < 0.25) {
+      // Emerging 2x2 golden bubble dome
+      pxRect(c, b.x, b.y, 2, 2, '#fff2b2');
+      pxRect(c, b.x, b.y, 1, 1, '#ffffff');
+    } else if (bCycle < 0.50) {
+      // Popping 3x3 open pixel ring
+      pxRect(c, b.x - 1, b.y - 1, 3, 1, '#fff2b2');
+      pxRect(c, b.x - 1, b.y + 1, 3, 1, '#8f590e');
+      pxRect(c, b.x - 1, b.y, 1, 1, '#fff2b2');
+      pxRect(c, b.x + 1, b.y, 1, 1, '#f5c94c');
+      pxRect(c, b.x, b.y, 1, 1, '#e5a928');
+    }
+  }
+
+  // 6) Tiny integrated stone & brass molten-gold trickle spout draining from Keep base into north curb
+  var spX = 43;
+  pxRect(c, spX - 1, trenchY - 6, 7, 7, PAL.ink);
+  pxRect(c, spX, trenchY - 5, 5, 2, '#606d7d'); // stone culvert collar
+  pxRect(c, spX + 1, trenchY - 5, 3, 1, '#93a2b3');
+  pxRect(c, spX, trenchY - 3, 5, 2, '#b87f16'); // brass spout rim
+  pxRect(c, spX + 1, trenchY - 3, 3, 1, '#f5c94c');
+  // Animated molten-gold trickle pouring into trench
+  var trkPhase = Math.floor(t * 8) % 2;
+  pxRect(c, spX + 1, trenchY - 2, 3, 4, '#e5a928');
+  pxRect(c, spX + 2, trenchY - 2 + trkPhase, 1, 3, '#fff2b2');
+  // Splash highlight where trickle meets molten pool
+  pxRect(c, spX + (trkPhase ? 0 : 1), trenchY + 2, 4, 1, '#fff2b2');
+
+  // 7) Sparse slow-rising 1x1 shimmer sparks above the molten trench
+  for (var si = 0; si < 3; si++) {
+    var sCycle = (t * (0.65 + si * 0.14) + si * 0.34) % 1;
+    var sx2 = 22 + si * 28 + ((si * 7) % 9);
+    var sy2 = Math.round(trenchY + 1 - sCycle * 5);
+    pxRect(c, sx2, sy2, 1, 1, sCycle < 0.4 ? '#ffffff' : (sCycle < 0.75 ? '#fff2b2' : '#f5c94c'));
+  }
 }
 
 function getKeepRightParapetY(layout) {
@@ -4269,7 +4439,7 @@ function drawKeepBack(c) {
 
   // Ground contact shadow anchored cleanly to the 3/4 road & lower grass edge
   // (softened when Solid Gold Moat is owned so molten gold gleams flush against the Keep base)
-  if (!hasTreasury('gold-moat')) {
+  if (!isTreasuryActive('gold-moat')) {
     c.save();
     c.globalAlpha = 0.34;
     pxRect(c, 0, gy - 1, Math.max(42, Math.round(endcapEndX * 0.62)), 2, PAL.ink);
@@ -4676,71 +4846,100 @@ function drawKeepBack(c) {
     });
   }
 
-  // Treasury: Buy the Enemy Army — unmistakably rich golden Keep trim, brass corner rivets,
-  // golden crown-crest shield plaque (clear of Trophy plaques), and 2 fluttering crimson-and-gold royal pennants
-  // (layered cleanly behind The King and away from the LED Gaming Fence).
-  if (hasTreasury('buy-enemy-army')) {
-    var rpY = getKeepRightParapetY(layout);
-    if (layout && layout.usingSprite) {
-      // 1) Gilded parapet top-cap coping along the real right gatehouse parapet (sx = 56..83)
-      pxRect(c, 55, rpY - 2, 30, 1, PAL.ink);
-      pxRect(c, 56, rpY - 1, 28, 2, '#d9a838');
-      pxRect(c, 56, rpY - 1, 28, 1, '#f5c94c');
-      for (var gx3 = 57; gx3 < 83; gx3 += 6) {
-        pxRect(c, gx3, rpY - 1, 3, 1, '#fff2b2');
+  // Treasury: Buy the Enemy Army — per-column architectural royal gilding (antique gold parapet caps,
+  // 2x2 brass corner rivets & L-gusset brackets, slanted doorframe gold trim, 11x12 crimson-and-navy royal
+  // crown crest shield, two tall gold-capped swallowtail pennants, and sparse slow-cycling white-gold glints).
+  if (isTreasuryActive('buy-enemy-army')) {
+    var gild = (layout && layout.usingSprite && KEEP_GILD_ANCHORS) ? KEEP_GILD_ANCHORS[layout.col] : null;
+    if (gild) {
+      // 1) Multi-tone antique gold parapet caps (#9c6b12 shadow / #f5c94c gold / #fff2b2 bevel)
+      for (var gci = 0; gci < gild.parapetCaps.length; gci++) {
+        var cap = gild.parapetCaps[gci];
+        pxRect(c, cap.x - 1, cap.y - 1, cap.w + 2, 4, PAL.ink);
+        pxRect(c, cap.x, cap.y, cap.w, 1, '#f5c94c');
+        pxRect(c, cap.x, cap.y + 1, cap.w, 1, '#9c6b12');
+        for (var gcx = cap.x + 1; gcx < cap.x + cap.w - 2; gcx += 5) {
+          pxRect(c, gcx, cap.y, 2, 1, '#fff2b2');
+        }
       }
 
-      // 2) Brass/gold corner brackets & rivets along the Keep architectural corners
-      pxRect(c, 40, rpY + 14, 3, 44, PAL.ink);
-      pxRect(c, 41, rpY + 15, 1, 42, '#c48a1a');
-      for (var rvY = rpY + 17; rvY <= 174; rvY += 7) {
-        pxRect(c, 41, rvY, 1, 2, '#f5c94c');
-        pxRect(c, 41, rvY, 1, 1, '#fff2b2');
+      // 2) Vertical corner brass pillar with 2x2 rivets
+      if (gild.pillar) {
+        var pil = gild.pillar;
+        var pilH = Math.max(4, pil.yBot - pil.yTop);
+        pxRect(c, pil.x - 1, pil.yTop, 4, pilH, PAL.ink);
+        pxRect(c, pil.x, pil.yTop + 1, 2, pilH - 2, '#9c6b12');
+        pxRect(c, pil.x, pil.yTop + 1, 1, pilH - 2, '#d9a838');
+        for (var rvY = pil.yTop + 2; rvY <= pil.yBot - 4; rvY += 6) {
+          pxRect(c, pil.x, rvY, 2, 2, '#f5c94c');
+          pxRect(c, pil.x, rvY, 1, 1, '#fff2b2');
+        }
       }
-      // Corner L-brackets on front-left & front-right lower facade corners
-      pxRect(c, 1, 174, 5, 4, PAL.ink);
-      pxRect(c, 2, 175, 3, 2, '#f5c94c');
-      pxRect(c, 2, 175, 2, 1, '#fff2b2');
-      pxRect(c, 37, 174, 5, 4, PAL.ink);
-      pxRect(c, 38, 175, 3, 2, '#f5c94c');
-      pxRect(c, 38, 175, 2, 1, '#fff2b2');
 
-      // 3) Crisp 9x9 golden crown-crest shield plaque on unobstructed front Keep facade
-      var shieldYByCol = [136, 154, 148, 154];
-      var shX = 15;
-      var shY = shieldYByCol[layout.col] || 148;
-      pxRect(c, shX, shY, 9, 7, PAL.ink);
-      pxRect(c, shX + 1, shY + 7, 7, 1, PAL.ink);
-      pxRect(c, shX + 2, shY + 8, 5, 1, PAL.ink);
-      pxRect(c, shX + 3, shY + 9, 3, 1, PAL.ink);
-      // Gold shield rim + rich royal crimson field
-      pxRect(c, shX + 1, shY + 1, 7, 6, '#f5c94c');
-      pxRect(c, shX + 2, shY + 7, 5, 1, '#d9a838');
-      pxRect(c, shX + 3, shY + 8, 3, 1, '#c48a1a');
-      pxRect(c, shX + 2, shY + 2, 5, 4, '#8f1829');
-      pxRect(c, shX + 3, shY + 6, 3, 1, '#8f1829');
-      // Miniature 3-point golden crown emblem inside shield
-      pxRect(c, shX + 2, shY + 3, 1, 1, '#fff2b2');
-      pxRect(c, shX + 4, shY + 2, 1, 2, '#fff2b2');
-      pxRect(c, shX + 6, shY + 3, 1, 1, '#fff2b2');
-      pxRect(c, shX + 2, shY + 4, 5, 1, '#f5c94c');
-      pxRect(c, shX + 4, shY + 4, 1, 1, '#fff2b2');
+      // 3) Small L-shaped gold gusset brackets at visible front wall corners
+      for (var gsi = 0; gsi < gild.gussets.length; gsi++) {
+        var gus = gild.gussets[gsi];
+        pxRect(c, gus.x - 1, gus.y - 1, 6, 5, PAL.ink);
+        pxRect(c, gus.x, gus.y, 4, 3, '#9c6b12');
+        if (gus.dir > 0) {
+          pxRect(c, gus.x, gus.y, 2, 3, '#f5c94c');
+          pxRect(c, gus.x, gus.y + 1, 4, 2, '#f5c94c');
+          pxRect(c, gus.x, gus.y, 1, 2, '#fff2b2');
+        } else {
+          pxRect(c, gus.x + 2, gus.y, 2, 3, '#f5c94c');
+          pxRect(c, gus.x, gus.y + 1, 4, 2, '#f5c94c');
+          pxRect(c, gus.x + 3, gus.y, 1, 2, '#fff2b2');
+        }
+      }
 
-      // 4) Two fluttering crimson-and-gold royal pennants on Keep posts (behind King, clear of LED fence)
-      drawWavingPennant(c, 48, Math.max(50, layout.turretTopY - 12), 13, '#b82236', '#8f1829', '#f5c94c', paused);
-      drawWavingPennant(c, 83, Math.max(76, rpY - 13), 13, '#b82236', '#8f1829', '#f5c94c', paused);
+      // 4) Subtle gilded vertical doorframe trim accent facing the Red Carpet
+      if (gild.doorTrim) {
+        var dt2 = gild.doorTrim;
+        pxRect(c, dt2.x - 1, dt2.yTop, 3, dt2.h, PAL.ink);
+        pxRect(c, dt2.x, dt2.yTop + 1, 1, dt2.h - 2, '#b87f16');
+        for (var dty = dt2.yTop + 2; dty < dt2.yTop + dt2.h - 2; dty += 4) {
+          pxRect(c, dt2.x, dty, 1, 2, '#f5c94c');
+        }
+        pxRect(c, dt2.x, dt2.yTop + 1, 1, 1, '#fff2b2');
+      }
+
+      // 5) Crisp 11x12 royal heraldic heater shield (crimson & navy quartered field + golden crown)
+      if (gild.shield) {
+        drawRoyalCrestShield(c, gild.shield.x, gild.shield.y);
+      }
+
+      // 6) Two tall gold-capped flagpoles with waving swallowtail crimson-and-gold royal pennants
+      for (var pni = 0; pni < gild.pennants.length; pni++) {
+        var pn = gild.pennants[pni];
+        drawRoyalSwallowtailPennant(c, pn.x, pn.y, pn.poleH, pni * 1.9, paused);
+      }
+
+      // 7) Sparse slow-cycling 3x3 white-gold glint pixels sweeping across shield & parapet corner every ~5s
+      if (gild.glints && !paused) {
+        for (var gli = 0; gli < gild.glints.length; gli++) {
+          var gl = gild.glints[gli];
+          var glCycle = (anim.time + gli * 2.5) % 5.0;
+          if (glCycle < 0.42) {
+            var glBright = glCycle > 0.12 && glCycle < 0.30;
+            pxRect(c, gl.x, gl.y, 1, 1, '#ffffff');
+            if (glBright) {
+              pxRect(c, gl.x - 1, gl.y, 1, 1, '#fff2b2');
+              pxRect(c, gl.x + 1, gl.y, 1, 1, '#fff2b2');
+              pxRect(c, gl.x, gl.y - 1, 1, 1, '#fff2b2');
+              pxRect(c, gl.x, gl.y + 1, 1, 1, '#fff2b2');
+            }
+          }
+        }
+      }
     } else {
-      // Procedural fallback gilded trim, shield & royal pennants
+      // Procedural fallback gilded trim, royal crest shield & swallowtail pennants
       pxRect(c, 0, balY + 1, keepEndX - 1, 2, '#f5c94c');
       pxRect(c, 0, balY + 1, keepEndX - 1, 1, '#fff2b2');
       pxRect(c, 72, gy - 20, 2, 19, '#f5c94c');
       pxRect(c, 91, gy - 20, 2, 19, '#f5c94c');
-      pxRect(c, 22, balY + 8, 9, 8, PAL.ink);
-      pxRect(c, 23, balY + 9, 7, 6, '#f5c94c');
-      pxRect(c, 24, balY + 10, 5, 4, '#8f1829');
-      pxRect(c, 24, balY + 11, 5, 2, '#fff2b2');
-      drawWavingPennant(c, 48, turTop - 13, 13, '#b82236', '#8f1829', '#f5c94c', paused);
-      drawWavingPennant(c, 93, gateTopY - 14, 14, '#b82236', '#8f1829', '#f5c94c', paused);
+      drawRoyalCrestShield(c, 21, balY + 7);
+      drawRoyalSwallowtailPennant(c, 48, turTop - 15, 15, 0.0, paused);
+      drawRoyalSwallowtailPennant(c, 93, gateTopY - 16, 16, 1.9, paused);
     }
   }
 
@@ -4916,11 +5115,11 @@ function getHypemanWorldPos() {
 }
 
 function drawHypeman(c) {
-  if (!hasTreasury('hired-hypeman')) return;
+  if (!isTreasuryActive('hired-hypeman')) return;
   var pos = getHypemanBufPos();
   var cx = Math.round(pos.x);
   var footY = Math.round(pos.footY);
-  var paused = isSimPaused();
+  var paused = isAmbiancePaused();
   var t = paused ? 0 : anim.time;
   var playing = combat.hypemanNoteTimer > 0;
   var idleBob = (!paused && !playing && Math.sin(t * 4.2) > 0.35) ? 1 : 0;
@@ -5021,7 +5220,7 @@ function drawHypeman(c) {
 // Strictly clear of all 11 tower pads, tower badges, Keep King, and marching enemies.
 function getPaparazziPigeonSpots() {
   var keepLayout = getActiveKeepLayout();
-  var rpY = getKeepRightParapetY(keepLayout) - (hasTreasury('buy-enemy-army') ? 1 : 0);
+  var rpY = getKeepRightParapetY(keepLayout) - (isTreasuryActive('buy-enemy-army') ? 1 : 0);
   var visW = typeof getVisibleRightPx === 'function' ? getVisibleRightPx() : BUF_W;
   var spots = [
     // 0: Upper Keep right parapet rail edge (wearing tiny press hat!)
@@ -5045,9 +5244,9 @@ function getPaparazziPigeonSpots() {
 }
 
 function drawPaparazziPigeons(c) {
-  if (!hasTreasury('tiny-pigeons')) return;
+  if (!isTreasuryActive('tiny-pigeons')) return;
   var spots = getPaparazziPigeonSpots();
-  var paused = isSimPaused();
+  var paused = isAmbiancePaused();
   var t = paused ? 0 : anim.time;
 
   for (var pi = 0; pi < spots.length; pi++) {
@@ -5137,7 +5336,7 @@ function drawPaparazziPigeons(c) {
 function drawKingInKeep(c) {
   var outfit = getEquippedItem('outfit');
   var mood = getAutoPersonality();
-  var paused = isSimPaused() && !state.gameOver;
+  var paused = isAmbiancePaused() && !state.gameOver;
   var hpRatio = state.wallHp / Math.max(1, getWallSpec().maxHp);
   var panicked = hpRatio <= 0.3 && !state.gameOver;
   // Stand the strictly symmetrical 24x28 King solidly inside the elevated royal balcony
@@ -5178,7 +5377,7 @@ function drawKingInKeep(c) {
     jump: anim.bounce > 0.25,
     mood: mood,
     prestigeLevel: getPrestigeLevel(),
-    secondCrown: hasTreasury('second-crown'),
+    secondCrown: isTreasuryActive('second-crown'),
     equippedWeapon: state.equippedKingWeapon,
     kingAnimTimer: anim.kingAnimTimer,
     kingAnimType: anim.kingAnimType,
@@ -5325,59 +5524,90 @@ function sampleLaserLawnColor(phase) {
   return 'rgb(' + r + ',' + g + ',' + b + ')';
 }
 
-function drawPixelLedStripH(c, x0, y0, len, waveBase, rimAbove, rimBelow) {
-  if (len <= 2) return;
+function drawPixelLedStripH(c, x0, y0, len, waveBase, rimAbove, rimBelow, bracketed) {
+  if (len <= 4) return;
   var ix = Math.round(x0);
   var iy = Math.round(y0);
-  // 1px #14161f dark wire housing framing the LED strip
+  // 1px #14161f dark housing channel framing the RGB LED tube
   pxRect(c, ix, iy - 1, len, 3, PAL.ink);
-  // Continuous smooth-flowing RGB wave (zero choppy dashed gaps)
+  // Continuous smooth-flowing twilight RGB wave (#5b9ef0 -> #b68df5 -> #5de4c7 -> #f5c94c)
   var cols = [];
   for (var dx = 0; dx < len; dx++) {
-    var col = sampleLaserLawnColor(waveBase + dx * 0.055);
+    var col = sampleLaserLawnColor(waveBase + dx * 0.065);
     cols.push(col);
     c.fillStyle = col;
     c.fillRect(ix + dx, iy, 1, 1);
   }
-  // Crisp 1px-2px pixel-snapped tinted rim light onto immediately adjacent wood/grass pixels (single save/restore, zero blur!)
+  // Crisp 1px pixel-snapped colored rim tint kissing only immediately adjacent wall/grass pixels (zero blur)
   if (rimAbove || rimBelow) {
     c.save();
     if (rimAbove) {
-      c.globalAlpha = 0.24;
-      for (var ra = 0; ra < len; ra++) {
+      c.globalAlpha = 0.25;
+      for (var ra = 1; ra < len - 1; ra++) {
         c.fillStyle = cols[ra];
         c.fillRect(ix + ra, iy - 2, 1, 1);
       }
     }
     if (rimBelow) {
-      c.globalAlpha = 0.22;
-      for (var rb = 0; rb < len; rb++) {
+      c.globalAlpha = 0.24;
+      for (var rb = 1; rb < len - 1; rb++) {
         c.fillStyle = cols[rb];
         c.fillRect(ix + rb, iy + 2, 1, 1);
       }
     }
     c.restore();
   }
-  // Bright 2x1 diode bulb specular pixels every 8px (+ subtle extra rim glint directly above diode)
+  // Bright 1x1 / 2x1 diode specular pixels spaced evenly inside the casing
   c.fillStyle = '#ffffff';
-  for (var bx = 3; bx < len - 2; bx += 8) {
-    c.fillRect(ix + bx, iy, 2, 1);
+  for (var bx = 3; bx < len - 3; bx += 6) {
+    c.fillRect(ix + bx, iy, (bx % 12 === 3 && bx + 1 < len - 2) ? 2 : 1, 1);
   }
-  if (rimAbove) {
-    c.save();
-    c.globalAlpha = 0.34;
-    for (var bx2 = 3; bx2 < len - 2; bx2 += 8) {
-      c.fillStyle = cols[bx2];
-      c.fillRect(ix + bx2, iy - 2, 2, 1);
+  // Matte-slate bolted mounting brackets / end-caps so strip reads as mounted gamer hardware
+  if (bracketed) {
+    // Left end-cap bracket
+    pxRect(c, ix - 1, iy - 1, 2, 3, PAL.ink);
+    pxRect(c, ix, iy - 1, 1, 3, '#475569');
+    pxRect(c, ix, iy - 1, 1, 1, '#94a3b8');
+    // Right end-cap bracket
+    pxRect(c, ix + len - 1, iy - 1, 2, 3, PAL.ink);
+    pxRect(c, ix + len - 1, iy - 1, 1, 3, '#475569');
+    pxRect(c, ix + len - 1, iy - 1, 1, 1, '#94a3b8');
+    // Center mounting clasp on longer strips
+    if (len >= 26) {
+      var midX = ix + Math.floor(len / 2);
+      pxRect(c, midX, iy - 1, 2, 3, PAL.ink);
+      pxRect(c, midX, iy - 1, 1, 3, '#475569');
+      pxRect(c, midX, iy - 1, 1, 1, '#94a3b8');
     }
-    c.restore();
+  }
+}
+
+function drawKeepLedFlankFence(c, baseY, waveBase) {
+  // Short 3-stanchion low RGB perimeter fence tucked beside the Keep's upper-right flank
+  // (clears hired-hypeman stoop at x=90..104 when active, and stops strictly before wall-1 pad at x=137)
+  var posts = isTreasuryActive('hired-hypeman') ? [106, 114, 122] : [88, 99, 110];
+  var railY = Math.round(baseY - 4);
+  var firstX = posts[0];
+  var lastX = posts[posts.length - 1];
+
+  // Low encased RGB LED rail connecting the stanchion posts
+  drawPixelLedStripH(c, firstX + 1, railY, Math.max(4, lastX - firstX - 1), waveBase + 1.8, false, true, false);
+
+  // Dark pixel stanchion bollard posts with tiny glowing RGB tip diodes
+  for (var pi = 0; pi < posts.length; pi++) {
+    var px0 = posts[pi];
+    pxRect(c, px0 - 1, baseY - 6, 3, 7, PAL.ink);
+    pxRect(c, px0, baseY - 5, 1, 5, '#475569');
+    pxRect(c, px0, baseY - 2, 1, 2, '#353e4c');
+    // Glowing RGB cap pixel on top of each stanchion
+    c.fillStyle = sampleLaserLawnColor(waveBase + 1.8 + (px0 - firstX) * 0.08);
+    c.fillRect(px0, baseY - 6, 1, 1);
   }
 }
 
 // Front gatehouse interactive props & Caustic Toad wall talent overlays
 function drawFrontWall(c) {
   var keepLayout = getActiveKeepLayout();
-  var bufW = c.canvas ? c.canvas.width : BUF_W;
   var x = wxToPx(CONFIG.world.wallX); // 66
   var w = Math.round(CONFIG.world.wallW * WORLD_TO_PX); // 37
   var frontX = keepLayout ? (keepLayout.dx + keepLayout.dw - 11) : (x + w - 10);
@@ -5385,20 +5615,21 @@ function drawFrontWall(c) {
   var topY = keepLayout ? keepLayout.gateTopY : wyToPx(CONFIG.world.parapetY);
   var gy = keepLayout ? keepLayout.groundBottomY : BUF_GY;
 
-  // Treasury: LED Gaming Fence — real pixel RGB LED strips routed along actual architectural edges
-  // (Keep front foundation curb, upper grass road-border curb rail, & slim right parapet lip; never slicing mid-wall!)
-  if (hasTreasury('laser-lawn')) {
+  // Treasury: LED Gaming Fence — cohesive, architecturally mounted RGB Gaming Rig per Keep tier
+  // (bracketed parapet/ledge LED bezels + short 3-stanchion right-flank fence, zero overlap with moat or tower '+' pads)
+  if (isTreasuryActive('laser-lawn')) {
     var ledWave = isSimPaused() ? 0 : (anim.time * 1.15);
-    // 1) Keep front foundation curb lip (flush along base of Keep above grass/moat)
-    drawPixelLedStripH(c, 0, 179, 43, ledWave, true, true);
-    // 2) Slim trim tucked cleanly along the Keep's real top right-gatehouse parapet lip
-    var ledParapetY = getKeepRightParapetY(keepLayout) + 1;
-    drawPixelLedStripH(c, 56, ledParapetY, 28, ledWave + 1.1, true, false);
-    // 3) Low perimeter curb rail along the upper grass border right beside the road (clears Keep, Hypeman stoop & towers)
-    var curbStart = hasTreasury('hired-hypeman') ? 105 : 92;
-    var curbEnd = Math.min(bufW - 4, 344);
-    if (curbEnd > curbStart + 8) {
-      drawPixelLedStripH(c, curbStart, ROAD_TOP_Y - 1, curbEnd - curbStart, ledWave + 2.0, true, true);
+    var ledRig = (keepLayout && keepLayout.usingSprite && KEEP_LED_RIG) ? KEEP_LED_RIG[keepLayout.col] : null;
+    if (ledRig && Array.isArray(ledRig.strips)) {
+      for (var lsi = 0; lsi < ledRig.strips.length; lsi++) {
+        var st = ledRig.strips[lsi];
+        drawPixelLedStripH(c, st.x, st.y, st.len, ledWave + (st.phase || 0), st.rimAbove, st.rimBelow, true);
+      }
+      drawKeepLedFlankFence(c, ledRig.flankFenceY || 151, ledWave);
+    } else {
+      // Procedural fallback bracketed bezel + flank stanchions
+      drawPixelLedStripH(c, 4, topY + 2, 36, ledWave, false, true, true);
+      drawKeepLedFlankFence(c, 151, ledWave);
     }
   }
 
@@ -6680,7 +6911,7 @@ function drawEnemies(c) {
     }
 
     // Treasury: Buy the Enemy Army — crisp 7x5 golden royal crown/seal badge flush-left of each enemy's HP bar
-    if (!isBurrowed && hasTreasury('buy-enemy-army')) {
+    if (!isBurrowed && isTreasuryActive('buy-enemy-army')) {
       var crX = bx - ((mob.truffleCrackTimer || 0) > 0 ? 13 : 8);
       var crY = Math.max(1, by - 1);
       // 1px #14161f outline silhouette
@@ -6713,11 +6944,12 @@ function drawEnemies(c) {
 
 // Screen-space speech bubble so text stays crisp at every tile size!
 function drawSpeechBubbleScreen(c) {
-  if (!state.bubble || !state.bubble.text) return;
-  var alpha = (!state.bubble.sticky && state.bubble.remaining < 0.8) ? Math.max(0, state.bubble.remaining / 0.8) : 1;
+  var activeBubble = welcomeScreenOpen ? welcomeBubble : state.bubble;
+  if (!activeBubble || !activeBubble.text) return;
+  var alpha = (!activeBubble.sticky && activeBubble.remaining < 0.8) ? Math.max(0, activeBubble.remaining / 0.8) : 1;
   var pop = 1 + Math.sin(anim.bubblePop * Math.PI) * 0.1;
   var hatPxH = getHeadwearTopOverhang(state.equipped.head);
-  var crownPxH = hatPxH + getPrestigeCrownPixelHeight(getPrestigeLevel()) + (hasTreasury('second-crown') ? 9 : 0);
+  var crownPxH = hatPxH + getPrestigeCrownPixelHeight(getPrestigeLevel()) + (isTreasuryActive('second-crown') ? 9 : 0);
   var choirPadPx = hasPrestigePerk(3) ? 8 : 0;
   var crownWorldH = (crownPxH + choirPadPx) / WORLD_TO_PX;
   var kWorld = getKingAnchorWorld();
@@ -6728,7 +6960,7 @@ function drawSpeechBubbleScreen(c) {
   c.globalAlpha = alpha;
   c.font = '600 12px ' + theme.fontUi;
   var maxW = Math.min(240, Math.max(140, cam.cw * 0.42));
-  var lines = wrapText(c, state.bubble.text, maxW).slice(0, 3);
+  var lines = wrapText(c, activeBubble.text, maxW).slice(0, 3);
   var textW = 0;
   lines.forEach(function (l) { textW = Math.max(textW, c.measureText(l).width); });
   var padX = 11, padY = 7, lineH = 15.5;
@@ -6754,7 +6986,7 @@ function drawSpeechBubbleScreen(c) {
   c.translate(-(bx + bw / 2), -(by + bh));
 
   c.fillStyle = 'rgba(20, 24, 32, 0.96)';
-  c.strokeStyle = state.bubble.sticky ? '#f5c94c' : 'rgba(255,255,255,0.28)';
+  c.strokeStyle = (welcomeScreenOpen || activeBubble.sticky) ? '#f5c94c' : 'rgba(255,255,255,0.28)';
   c.lineWidth = 1.6;
   roundRectPath(c, bx, by, bw, bh, 11); c.fill(); c.stroke();
 
@@ -7180,7 +7412,7 @@ function drawTowerSlot(c, slotIdx) {
     pxRect(c, tx + tw - 4, ty + 2, 2, 2, PAL.white);
     pxRect(c, tx + tw - 2 - rec, ty + 2, 1, 4, PAL.woodLit);
   } else if (tower.type === 'tar') {
-    var goldMoat = hasTreasury('gold-moat');
+    var goldMoat = isTreasuryActive('gold-moat');
     var pedH = 7;
     var bw = lvl >= 3 ? 10 : 8;
     var bx = sx - Math.floor(bw / 2);
@@ -8169,7 +8401,7 @@ function drawSporeCloudMotes(c) {
 
 function drawTarZones(c) {
   if (!state.tarZones || state.tarZones.length === 0) return;
-  var goldMoat = hasTreasury('gold-moat');
+  var goldMoat = isTreasuryActive('gold-moat');
   // Vertically center puddles squarely inside the 3/4 dirt road band (ROAD_TOP_Y .. ROAD_BOT_Y)
   var roadCy = BUF_GY + 1;
   var minY = ROAD_TOP_Y + 2;
@@ -8250,7 +8482,7 @@ function drawTarZones(c) {
       specCol = goldMoat ? PAL.white : '#fde047';
     } else if (goldMoat) {
       rimCol = '#7a4f0a';
-      midCol = '#c98f1d';
+      midCol = '#e5a928';
       litCol = '#f5c94c';
       specCol = '#fff2b2';
     }
@@ -8430,7 +8662,7 @@ function render() {
   drawPaparazziPigeons(pxCtx);
 
   // 2) Ground/road layer: organic stepped pixel tar/acid/coffee/soap puddles strictly underneath towers & enemies
-  var goldMoat = hasTreasury('gold-moat');
+  var goldMoat = isTreasuryActive('gold-moat');
   drawTarZones(pxCtx);
 
   // Toadstool T3 (The Fairy Ring) & T1 (Overripe Puffballs) ground-layer mist beneath enemies
@@ -9874,7 +10106,7 @@ function render() {
     drawSkyEvents('upper', sy);
 
     // Treasury: Disco Ball Moon — extend segmented metallic rigging cable straight up to viewport y = 0
-    if (hasTreasury('disco-moon')) {
+    if (isTreasuryActive('disco-moon')) {
       var dMoonPos = getMoonBufPos(pxBufW);
       var dWobX = easterFx.moonWobbleTimer > 0 ? Math.round(Math.sin(easterFx.moonWobbleTimer * 44) * 2) : 0;
       var cableX = Math.round(sx + (dMoonPos.cx + dWobX) * cam.scale);
@@ -10579,7 +10811,7 @@ function drawBossIntro(ctx, cw, ch) {
   var pLvl = getPrestigeLevel();
   var crownH = getPrestigeCrownPixelHeight(pLvl);
   var hatOverhang = getHeadwearTopOverhang(state.equipped.head);
-  var hasSecond = hasTreasury('second-crown');
+  var hasSecond = isTreasuryActive('second-crown');
   var kingBufW = pLvl >= 6 ? 64 : 48;
   var kingTopMargin = Math.max(10, crownH + hatOverhang + (hasSecond ? 10 : 0) + 6);
   var kingBufH = Math.max(52, kingTopMargin + 36);
@@ -10874,7 +11106,7 @@ function makeVictoryKingCanvas() {
   var pLvl = getPrestigeLevel();
   var crownH = getPrestigeCrownPixelHeight(pLvl);
   var hatOverhang = getHeadwearTopOverhang(state.equipped.head);
-  var hasSecond = hasTreasury('second-crown');
+  var hasSecond = isTreasuryActive('second-crown');
   var bufW = pLvl >= 6 ? 56 : 44;
   var topMargin = Math.max(8, crownH + hatOverhang + (hasSecond ? 10 : 0) + 4);
   var bufH = Math.max(40, topMargin + 30);
@@ -11109,8 +11341,44 @@ function closeVictoryCelebration(openCrownTab) {
 function shouldRunLoop() {
   if (devBenchmarkActive) return false;
   if (shellSleeping || document.hidden || state.gameOver) return false;
+  if (welcomeScreenOpen) return true;
   if (victoryCelebration.active) return true;
   return !isSimPaused();
+}
+function stepWelcomeAmbiance(dt) {
+  anim.time += dt;
+  if (anim.bounce > 0) anim.bounce = Math.max(0, anim.bounce - dt * 2.8);
+  if (anim.kingAnimTimer > 0) anim.kingAnimTimer = Math.max(0, anim.kingAnimTimer - dt);
+  if (anim.bubblePop > 0) anim.bubblePop = Math.max(0, anim.bubblePop - dt * 5.0);
+  anim.blinkTimer -= dt;
+  if (anim.blinkTimer <= 0) {
+    anim.blinkOpen = 0;
+    if (anim.blinkTimer <= -0.14) {
+      anim.blinkOpen = 1;
+      anim.blinkTimer = 2.6 + Math.random() * 2.8;
+    }
+  }
+  var visRightPx = typeof getVisibleRightPx === 'function' ? getVisibleRightPx() : BUF_W;
+  for (var ci = 0; ci < CLOUDS.length; ci++) {
+    var cl = CLOUDS[ci];
+    cl.x += cl.speed * dt;
+    if (cl.x > visRightPx + 24) cl.x = -cl.w - 20;
+  }
+  if (welcomeBubble) {
+    welcomeBubble.remaining -= dt;
+    if (welcomeBubble.remaining <= 0) welcomeBubble = null;
+  }
+  for (var p = particles.length - 1; p >= 0; p--) {
+    var pt = particles[p];
+    pt.x += pt.vx * dt;
+    pt.y += pt.vy * dt;
+    pt.rot += pt.vrot * dt;
+    if (pt.kind === 'smoke') { pt.size += dt * 12; pt.vy -= 12 * dt; }
+    else if (pt.kind === 'firework') { pt.vy += 65 * dt; pt.vx *= 0.98; }
+    else { pt.vy += 175 * dt; }
+    pt.life -= dt;
+    if (pt.life <= 0) particles.splice(p, 1);
+  }
 }
 function stopLoop() {
   if (rafId !== null) { window.cancelAnimationFrame(rafId); rafId = null; }
@@ -11121,6 +11389,13 @@ function tick(nowMs) {
   if (lastFrameMs === null) lastFrameMs = nowMs;
   var rawDt = Math.min(CONFIG.maxDtSec, Math.max(0, (nowMs - lastFrameMs) / 1000));
   lastFrameMs = nowMs;
+  if (welcomeScreenOpen) {
+    stepWelcomeAmbiance(rawDt);
+    render(false);
+    if (shouldRunLoop()) rafId = window.requestAnimationFrame(tick);
+    else stopLoop();
+    return;
+  }
   if (anim.bossFlashTimer > 0) {
     anim.bossFlashTimer = Math.max(0, anim.bossFlashTimer - rawDt);
   }
