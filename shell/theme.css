@@ -939,6 +939,29 @@ body.is-grid-interacting .tile-frame {
   flex-wrap: wrap;
 }
 
+.custom-author-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.custom-select {
+  height: 28px;
+  padding: 0 8px;
+  border-radius: 6px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--text);
+  font-family: var(--font-ui);
+  font-size: 12px;
+}
+
+.custom-select:focus {
+  outline: none;
+  border-color: rgba(88, 166, 255, 0.65);
+}
+
 .custom-file-input {
   display: none;
 }

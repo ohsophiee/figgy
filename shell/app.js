@@ -13,6 +13,7 @@
     customMaxHtmlBytes: 512 * 1024,
     customMaxStateBytes: 256 * 1024,
     customMaxErrorReports: 20,
+    customAuthors: ["Sophie", "Sean"],
     submitIssueBaseUrl: "https://github.com/ohsophiee/figgy/issues/new",
     submitIssueTemplate: "submit-module.yml",
     gridColumns: 12,
@@ -740,6 +741,13 @@
         ? meta.description.trim().slice(0, 200)
         : "";
 
+    var author = "";
+    if (typeof options.author === "string" && options.author.trim()) {
+      author = options.author.trim().slice(0, 60);
+    } else if (typeof meta.author === "string" && meta.author.trim()) {
+      author = meta.author.trim().slice(0, 60);
+    }
+
     var rawMin =
       meta.minSize && typeof meta.minSize === "object" ? meta.minSize : {};
     var rawDef =
@@ -923,6 +931,9 @@
       "description",
       record.description || record.title + " custom widget for Figgy."
     );
+    if (record.author) {
+      url.searchParams.set("author", record.author);
+    }
     return url.toString();
   }
 
@@ -1984,6 +1995,33 @@
     var step2Row = document.createElement("div");
     step2Row.className = "custom-row";
 
+    var authorRow = document.createElement("div");
+    authorRow.className = "custom-author-row";
+
+    var authorLabel = document.createElement("label");
+    authorLabel.className = "custom-step-label";
+    authorLabel.setAttribute("for", "custom-author-select");
+    authorLabel.textContent = "Created by";
+
+    var authorSelect = document.createElement("select");
+    authorSelect.id = "custom-author-select";
+    authorSelect.className = "custom-select";
+
+    var authorPlaceholder = document.createElement("option");
+    authorPlaceholder.value = "";
+    authorPlaceholder.textContent = "Select\u2026";
+    authorSelect.appendChild(authorPlaceholder);
+
+    CONFIG.customAuthors.forEach(function (name) {
+      var opt = document.createElement("option");
+      opt.value = name;
+      opt.textContent = name;
+      authorSelect.appendChild(opt);
+    });
+
+    authorRow.appendChild(authorLabel);
+    authorRow.appendChild(authorSelect);
+
     var uploadBtn = document.createElement("button");
     uploadBtn.type = "button";
     uploadBtn.className = "dock-btn module-card-btn";
@@ -2291,25 +2329,25 @@
         submitBtn.textContent = "Submit";
         submitBtn.addEventListener("click", function () {
           if (!customRec) return;
-          copyTextToClipboard(customRec.html).then(function (ok) {
-            cardFeedback.textContent = ok
-              ? "HTML copied \u2014 paste it into the GitHub form!"
-              : "Could not copy HTML automatically \u2014 use Export to attach it.";
-            cardFeedback.hidden = false;
-            var issueUrl = buildSubmitIssueUrl(customRec);
-            if (issueUrl) {
-              var link = document.createElement("a");
-              link.href = issueUrl;
-              link.target = "_blank";
-              link.rel = "noopener noreferrer";
-              document.body.appendChild(link);
-              link.click();
-              document.body.removeChild(link);
-            }
-            setTimeout(function () {
-              cardFeedback.hidden = true;
-            }, 5000);
-          });
+          exportCustomModule(customRec);
+          cardFeedback.textContent =
+            "Downloaded " +
+            customRec.slug +
+            ".html \u2014 drag & drop it into the GitHub form!";
+          cardFeedback.hidden = false;
+          var issueUrl = buildSubmitIssueUrl(customRec);
+          if (issueUrl) {
+            var link = document.createElement("a");
+            link.href = issueUrl;
+            link.target = "_blank";
+            link.rel = "noopener noreferrer";
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+          }
+          setTimeout(function () {
+            cardFeedback.hidden = true;
+          }, 5000);
         });
 
         var deleteBtn = document.createElement("button");

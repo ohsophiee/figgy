@@ -6,7 +6,7 @@ body:
   - type: markdown
     attributes:
       value: |
-        Thanks for sharing a module! Your title and details should already be filled in—just paste your exported HTML (or attach the `.html` file) below.
+        Thanks for sharing a module! Your title and details should already be filled in—just drag and drop your exported `.html` file below.
 
   - type: input
     id: module-id
@@ -24,6 +24,14 @@ body:
     validations:
       required: true
 
+  - type: input
+    id: author
+    attributes:
+      label: Created by
+      description: Who created this module? (Pre-filled from Figgy if selected.)
+    validations:
+      required: false
+
   - type: dropdown
     id: flags
     attributes:
@@ -34,11 +42,11 @@ body:
         - Pause when hidden / Sleepable
         - Saves local state
 
-  - type: textarea
-    id: code
+  - type: upload
+    id: module_file
     attributes:
-      label: Module HTML
-      description: Paste your single-file HTML here (or drag and drop the downloaded `.html` file).
-      render: html
+      label: Module HTML File
+      description: "Drag and drop your exported `.html` file here (or click to browse)."
     validations:
       required: true
+      accept: ".html,.htm"
