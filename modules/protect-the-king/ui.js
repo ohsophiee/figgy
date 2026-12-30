@@ -47,7 +47,7 @@ function makeGoosePreviewCanvas(prestigeOverride) {
   var hasHat = state.equipped.head && state.equipped.head !== 'none';
   var hasSecond = hasTreasury('second-crown');
   var bufW = pLvl >= 6 ? 48 : 28;
-  var topMargin = Math.max(4, crownH + (hasHat ? 5 : 2) + (hasSecond ? 5 : 0) + 4);
+  var topMargin = Math.max(4, crownH + (hasHat ? 5 : 2) + (hasSecond ? 8 : 0) + 4);
   var bufH = Math.max(36, topMargin + 28);
   var buf = document.createElement('canvas');
   buf.width = bufW;
@@ -82,109 +82,138 @@ function makeTreasuryThumb(itemId) {
   var tc = cv.getContext('2d');
   tc.imageSmoothingEnabled = false;
   if (itemId === 'velvet-carpet') {
-    pxRect(tc, 2, 7, 20, 10, PAL.ink);
-    pxRect(tc, 3, 8, 18, 1, PAL.goldMid);
-    pxRect(tc, 3, 9, 18, 6, '#b91c1c');
-    pxRect(tc, 3, 11, 18, 2, '#dc2626');
-    pxRect(tc, 3, 15, 18, 1, PAL.goldMid);
-    pxRect(tc, 5, 6, 2, 1, PAL.goldLit);
-    pxRect(tc, 11, 6, 2, 1, PAL.goldLit);
-    pxRect(tc, 17, 6, 2, 1, PAL.goldLit);
-    pxRect(tc, 5, 17, 2, 1, PAL.goldLit);
-    pxRect(tc, 11, 17, 2, 1, PAL.goldLit);
-    pxRect(tc, 17, 17, 2, 1, PAL.goldLit);
+    pxRect(tc, 2, 6, 20, 12, PAL.ink);
+    pxRect(tc, 3, 7, 18, 1, '#d9a838');
+    pxRect(tc, 3, 8, 18, 8, '#b82236');
+    pxRect(tc, 3, 14, 18, 2, '#8f1829');
+    pxRect(tc, 3, 11, 18, 2, '#cf3345');
+    // Subtle woven diamond + gold stitches + bottom tassels
+    pxRect(tc, 7, 10, 2, 4, '#9e1b2d');
+    pxRect(tc, 15, 10, 2, 4, '#9e1b2d');
+    pxRect(tc, 7, 11, 2, 2, '#d9a838');
+    pxRect(tc, 15, 11, 2, 2, '#d9a838');
+    pxRect(tc, 3, 16, 18, 1, '#f5c94c');
+    pxRect(tc, 5, 18, 2, 2, '#f5c94c');
+    pxRect(tc, 11, 18, 2, 2, '#f5c94c');
+    pxRect(tc, 17, 18, 2, 2, '#f5c94c');
   } else if (itemId === 'gold-moat') {
-    pxRect(tc, 2, 13, 20, 6, PAL.ink);
-    pxRect(tc, 3, 14, 18, 4, PAL.goldMid);
-    pxRect(tc, 5, 14, 14, 1, PAL.goldLit);
-    pxRect(tc, 8, 10, 2, 2, PAL.goldLit);
-    pxRect(tc, 14, 8, 2, 2, PAL.goldMid);
+    pxRect(tc, 2, 12, 20, 8, PAL.ink);
+    pxRect(tc, 3, 13, 18, 1, '#606d7d');
+    pxRect(tc, 3, 14, 18, 1, '#7a4f0a');
+    pxRect(tc, 3, 15, 18, 4, '#c98f1d');
+    pxRect(tc, 4, 15, 16, 2, '#f5c94c');
+    pxRect(tc, 6, 16, 6, 1, '#fff2b2');
+    pxRect(tc, 14, 15, 4, 1, '#fff2b2');
+    pxRect(tc, 8, 9, 1, 1, '#ffffff');
+    pxRect(tc, 15, 7, 2, 2, '#fff2b2');
   } else if (itemId === 'tiny-pigeons') {
-    pxRect(tc, 5, 11, 9, 6, PAL.ink);
-    pxRect(tc, 6, 12, 7, 4, '#94a3b8');
-    pxRect(tc, 10, 12, 3, 2, '#34d399');
-    pxRect(tc, 10, 8, 4, 4, '#cbd5e1');
-    pxRect(tc, 8, 17, 1, 3, '#f97316');
-    pxRect(tc, 11, 17, 1, 3, '#f97316');
+    pxRect(tc, 4, 11, 10, 6, PAL.ink);
+    pxRect(tc, 5, 12, 8, 4, '#94a3b8');
+    pxRect(tc, 6, 13, 4, 2, '#334155');
+    pxRect(tc, 10, 12, 3, 2, '#2dd4bf');
+    pxRect(tc, 9, 7, 5, 5, PAL.ink);
+    pxRect(tc, 10, 8, 3, 3, '#cbd5e1');
+    pxRect(tc, 12, 9, 1, 1, '#ffffff');
+    pxRect(tc, 10, 6, 4, 2, '#334155');
+    pxRect(tc, 11, 6, 2, 1, '#ffffff');
+    pxRect(tc, 7, 17, 1, 3, '#ea580c');
+    pxRect(tc, 11, 17, 1, 3, '#ea580c');
     pxRect(tc, 14, 10, 4, 3, PAL.ink);
-    pxRect(tc, 15, 11, 2, 1, '#cbd5e1');
-    pxRect(tc, 18, 6, 4, 4, '#f8fafc');
-    pxRect(tc, 19, 4, 2, 8, '#fef9c3');
-    pxRect(tc, 16, 7, 8, 2, '#fef9c3');
+    pxRect(tc, 16, 11, 1, 1, '#7dd3fc');
+    pxRect(tc, 18, 7, 3, 3, '#ffffff');
+    pxRect(tc, 19, 5, 1, 7, '#fff6d6');
+    pxRect(tc, 16, 8, 7, 1, '#fff6d6');
   } else if (itemId === 'hired-hypeman') {
-    pxRect(tc, 6, 7, 6, 5, PAL.skin);
-    pxRect(tc, 6, 5, 6, 2, PAL.red);
-    pxRect(tc, 6, 12, 6, 6, PAL.blue);
-    pxRect(tc, 12, 9, 6, 2, PAL.goldMid);
-    pxRect(tc, 17, 7, 2, 6, PAL.goldLit);
-    pxRect(tc, 19, 4, 2, 2, '#7dd3fc');
+    pxRect(tc, 5, 4, 7, 3, PAL.ink);
+    pxRect(tc, 6, 5, 5, 1, '#b82236');
+    pxRect(tc, 4, 3, 2, 2, '#fff2b2');
+    pxRect(tc, 5, 7, 6, 5, PAL.ink);
+    pxRect(tc, 6, 8, 4, 3, PAL.skin);
+    pxRect(tc, 5, 12, 7, 7, PAL.ink);
+    pxRect(tc, 6, 13, 5, 5, '#b82236');
+    pxRect(tc, 8, 13, 2, 5, '#f5c94c');
+    pxRect(tc, 12, 9, 4, 2, '#f5c94c');
+    pxRect(tc, 15, 7, 3, 4, '#fff2b2');
+    pxRect(tc, 19, 3, 2, 2, '#f5c94c');
+    pxRect(tc, 20, 1, 1, 3, '#fff2b2');
   } else if (itemId === 'diamond-pebbles') {
-    pxRect(tc, 10, 4, 4, 2, PAL.white);
-    pxRect(tc, 8, 6, 8, 4, '#7dd3fc');
-    pxRect(tc, 6, 10, 12, 4, '#38bdf8');
-    pxRect(tc, 8, 14, 8, 4, '#7dd3fc');
-    pxRect(tc, 10, 18, 4, 2, PAL.goldLit);
+    pxRect(tc, 10, 3, 4, 18, PAL.ink);
+    pxRect(tc, 5, 8, 14, 8, PAL.ink);
+    pxRect(tc, 10, 4, 4, 2, '#ffffff');
+    pxRect(tc, 8, 6, 8, 4, '#a5f3fc');
+    pxRect(tc, 6, 10, 12, 4, '#5eead4');
+    pxRect(tc, 8, 14, 8, 4, '#a5f3fc');
+    pxRect(tc, 10, 18, 4, 2, '#f5c94c');
   } else if (itemId === 'disco-moon') {
-    pxRect(tc, 11, 1, 2, 4, '#64748b');
+    pxRect(tc, 11, 0, 2, 5, '#94a3b8');
     pxRect(tc, 7, 5, 10, 14, PAL.ink);
     pxRect(tc, 5, 7, 14, 10, PAL.ink);
     pxRect(tc, 7, 7, 10, 10, '#cbd5e1');
-    pxRect(tc, 7, 7, 3, 3, '#7dd3fc');
-    pxRect(tc, 14, 7, 3, 3, '#fde047');
-    pxRect(tc, 10, 10, 4, 4, '#f8fafc');
+    pxRect(tc, 7, 7, 3, 3, '#ffffff');
+    pxRect(tc, 14, 7, 3, 3, '#f5c94c');
+    pxRect(tc, 10, 10, 4, 4, '#7dd3fc');
     pxRect(tc, 7, 14, 3, 3, '#c4b5fd');
-    pxRect(tc, 14, 14, 3, 3, '#7dd3fc');
-    pxRect(tc, 2, 4, 2, 2, '#fde047');
+    pxRect(tc, 14, 14, 3, 3, '#64748b');
+    pxRect(tc, 2, 4, 2, 2, '#fff2b2');
     pxRect(tc, 20, 18, 2, 2, '#7dd3fc');
   } else if (itemId === 'second-crown') {
-    pxRect(tc, 5, 13, 14, 6, PAL.goldMid);
-    pxRect(tc, 5, 11, 3, 2, PAL.goldLit);
-    pxRect(tc, 10, 10, 4, 3, PAL.goldLit);
-    pxRect(tc, 16, 11, 3, 2, PAL.goldLit);
-    pxRect(tc, 8, 6, 8, 4, PAL.goldLit);
-    pxRect(tc, 8, 4, 2, 2, PAL.white);
-    pxRect(tc, 14, 4, 2, 2, PAL.white);
+    pxRect(tc, 4, 7, 16, 12, PAL.ink);
+    pxRect(tc, 5, 6, 2, 2, '#ffffff');
+    pxRect(tc, 11, 5, 2, 2, '#ffffff');
+    pxRect(tc, 17, 6, 2, 2, '#ffffff');
+    pxRect(tc, 5, 8, 14, 8, '#f5c94c');
+    pxRect(tc, 5, 8, 14, 2, '#fff2b2');
+    pxRect(tc, 5, 15, 14, 2, '#c48a1a');
+    pxRect(tc, 6, 12, 2, 2, '#e11d48');
+    pxRect(tc, 11, 12, 2, 2, '#38bdf8');
+    pxRect(tc, 16, 12, 2, 2, '#34d399');
   } else if (itemId === 'golden-rain') {
-    pxRect(tc, 4, 4, 3, 2, '#fde047');
-    pxRect(tc, 14, 3, 2, 2, '#f9a8d4');
-    pxRect(tc, 9, 9, 3, 2, '#7dd3fc');
-    pxRect(tc, 18, 10, 2, 2, '#f5c94c');
+    pxRect(tc, 3, 4, 3, 1, '#f5c94c');
+    pxRect(tc, 14, 3, 2, 2, '#f4a3b5');
+    pxRect(tc, 9, 9, 3, 1, '#7dd3fc');
+    pxRect(tc, 18, 10, 2, 2, '#fff2b2');
     pxRect(tc, 5, 15, 2, 2, '#c4b5fd');
-    pxRect(tc, 12, 16, 3, 2, '#fde047');
-    pxRect(tc, 18, 18, 2, 2, '#f9a8d4');
+    pxRect(tc, 12, 16, 3, 1, '#f5c94c');
+    pxRect(tc, 18, 18, 2, 2, '#f4a3b5');
   } else if (itemId === 'laser-lawn') {
-    pxRect(tc, 4, 5, 16, 14, PAL.ink);
-    pxRect(tc, 5, 6, 14, 12, '#1e293b');
-    pxRect(tc, 5, 6, 5, 2, '#5b9ef0');
-    pxRect(tc, 10, 6, 5, 2, '#b68df5');
-    pxRect(tc, 15, 6, 4, 2, '#f5c94c');
-    pxRect(tc, 17, 8, 2, 4, '#5b9ef0');
-    pxRect(tc, 17, 12, 2, 4, '#b68df5');
-    pxRect(tc, 17, 16, 2, 2, '#f5c94c');
+    pxRect(tc, 2, 9, 20, 6, PAL.ink);
+    pxRect(tc, 3, 11, 5, 2, '#5b9ef0');
+    pxRect(tc, 8, 11, 5, 2, '#b68df5');
+    pxRect(tc, 13, 11, 5, 2, '#5de4c7');
+    pxRect(tc, 18, 11, 3, 2, '#f5c94c');
+    pxRect(tc, 5, 11, 2, 1, '#ffffff');
+    pxRect(tc, 14, 11, 2, 1, '#ffffff');
   } else if (itemId === 'floating-yacht') {
-    pxRect(tc, 3, 7, 18, 7, PAL.ink);
-    pxRect(tc, 4, 8, 16, 5, PAL.goldMid);
-    pxRect(tc, 6, 8, 12, 2, PAL.goldLit);
-    pxRect(tc, 2, 8, 3, 5, PAL.red);
-    pxRect(tc, 6, 10, 12, 1, PAL.red);
-    pxRect(tc, 8, 14, 8, 4, PAL.ink);
-    pxRect(tc, 9, 15, 6, 2, '#f8fafc');
-    pxRect(tc, 10, 15, 2, 1, '#38bdf8');
-    pxRect(tc, 13, 15, 2, 1, '#fde047');
+    pxRect(tc, 11, 3, 1, 3, '#d9a838');
+    pxRect(tc, 8, 3, 3, 2, '#b82236');
+    pxRect(tc, 3, 6, 18, 8, PAL.ink);
+    pxRect(tc, 4, 7, 16, 6, '#f5c94c');
+    pxRect(tc, 6, 7, 12, 2, '#fff2b2');
+    pxRect(tc, 4, 10, 16, 1, '#b82236');
+    pxRect(tc, 4, 11, 16, 2, '#b87f16');
+    pxRect(tc, 1, 7, 3, 6, '#b82236');
+    pxRect(tc, 7, 15, 10, 5, PAL.ink);
+    pxRect(tc, 8, 16, 8, 3, '#2a2238');
+    pxRect(tc, 9, 17, 2, 1, '#ffe89a');
+    pxRect(tc, 13, 17, 2, 1, '#ffe89a');
   } else if (itemId === 'solid-gold-sky') {
-    pxRect(tc, 5, 13, 10, 5, '#4c1d95');
-    pxRect(tc, 14, 7, 3, 7, '#4c1d95');
-    pxRect(tc, 4, 14, 2, 2, '#fef08a');
-    pxRect(tc, 10, 11, 2, 2, '#fef08a');
-    pxRect(tc, 14, 14, 2, 2, '#f5c94c');
-    pxRect(tc, 15, 6, 2, 2, '#fef08a');
-    pxRect(tc, 19, 7, 2, 2, '#f5c94c');
-    pxRect(tc, 8, 18, 2, 2, '#f5c94c');
+    pxRect(tc, 4, 12, 11, 1, '#d9a838');
+    pxRect(tc, 14, 6, 1, 7, '#d9a838');
+    pxRect(tc, 14, 6, 5, 1, '#d9a838');
+    pxRect(tc, 4, 11, 2, 2, '#fff2b2');
+    pxRect(tc, 9, 9, 2, 2, '#ffffff');
+    pxRect(tc, 14, 12, 2, 2, '#f5c94c');
+    pxRect(tc, 14, 5, 2, 2, '#ffffff');
+    pxRect(tc, 19, 6, 2, 2, '#fff2b2');
+    pxRect(tc, 14, 2, 3, 1, '#f5c94c');
   } else {
-    pxRect(tc, 5, 5, 14, 14, PAL.red);
-    pxRect(tc, 7, 7, 10, 10, PAL.goldMid);
-    pxRect(tc, 9, 9, 6, 6, PAL.goldLit);
-    pxRect(tc, 11, 11, 2, 2, PAL.ink);
+    pxRect(tc, 5, 5, 14, 14, PAL.ink);
+    pxRect(tc, 6, 6, 12, 12, '#f5c94c');
+    pxRect(tc, 8, 8, 8, 8, '#8f1829');
+    pxRect(tc, 9, 10, 6, 3, '#f5c94c');
+    pxRect(tc, 9, 9, 1, 1, '#fff2b2');
+    pxRect(tc, 11, 8, 2, 2, '#fff2b2');
+    pxRect(tc, 14, 9, 1, 1, '#fff2b2');
   }
   return cv;
 }
@@ -5588,13 +5617,16 @@ el.canvas.addEventListener('click', function (event) {
     }
   }
 
-  // 3) Crescent Moon (pixel box around x: 274..300, y: 30..58 on 360x220 buffer)
-  if (bufX >= 272 && bufX <= 302 && bufY >= 28 && bufY <= 60) {
+  // 3) Crescent Moon / Disco Ball Moon (uses shared getMoonBufPos() so Disco Moon click hitbox tracks its off-center spot)
+  var moonHit = (typeof getMoonBufPos === 'function')
+    ? getMoonBufPos(typeof getVisibleRightPx === 'function' ? getVisibleRightPx() : BUF_W)
+    : { x: 274, y: 30, cx: 287, cy: 44 };
+  if (bufX >= moonHit.x - 2 && bufX <= moonHit.x + 28 && bufY >= moonHit.y - 2 && bufY <= moonHit.y + 30) {
     easterFx.moonWobbleTimer = 0.45;
     easterFx.moonClicksSession += 1;
     incStat('moonClicks', 1);
-    var moonWx = 287 / WORLD_TO_PX;
-    var moonWy = 44 / WORLD_TO_PX;
+    var moonWx = moonHit.cx / WORLD_TO_PX;
+    var moonWy = CONFIG.world.groundY + (moonHit.cy - BUF_GY) / WORLD_TO_PX;
     spawnParticles(moonWx, moonWy, '#fff6d6', 6, 'spark', 0.7);
     if (easterFx.moonClicksSession >= 5) {
       easterFx.moonClicksSession = 0;
