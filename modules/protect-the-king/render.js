@@ -6021,7 +6021,7 @@ function drawTowerTalentProps(c, slot, tower, sx, sy, slotIdx) {
   }
 }
 
-// Layered native-grid pixel blizzard gust for Seal Sentry Path B (Blizzard Totem / Beanie Blizzard).
+// Layered native-grid pixel blizzard gust for Seal Sentry Path B (Blizzard Totem / Flurry Beanie / Whiteout Seal).
 // Anchors smoothly over the active/chilled enemy cluster on the 3/4 dirt road and fades out when idle.
 // Drawn on the ground-zone layer so enemies, HP bars, splashes, and projectiles stay crisp on top.
 var blizzardVisState = [];
@@ -6895,7 +6895,7 @@ function render() {
     }
   }
 
-  // 2.5) Seal Sentry Path B (Blizzard Totem / Beanie Blizzard) layered pixel wind aura along the road
+  // 2.5) Seal Sentry Path B (Blizzard Totem / Flurry Beanie / Whiteout Seal) layered pixel wind aura along the road
   drawBlizzardAuras(pxCtx);
 
   // 3) Top-row 5 towers on the upper grass bank (behind the road & enemies)
