@@ -1,6 +1,9 @@
 # Changelog
 ## 2026-12-26
 ## 2026-12-30
+- feat(shell): switch module submit to file download and add author selector (33b8d3f)
+
+## 2026-12-30
 - feat(spotify-player): add embedded Spotify miniplayer module (46316bb)
 
 ## 2026-12-29
