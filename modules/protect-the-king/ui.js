@@ -7582,7 +7582,7 @@ var UI_TOUR_STEPS = [
   {
     id: 'options',
     title: 'Options & Auto-Stuff',
-    body: 'Tweak auto-wave, auto-buy, saves, or replay this tour anytime in here. Now defend the wall!',
+    body: 'Tweak auto-wave, auto-buy, saves, or replay this tour anytime in here. Feel free to refresh or close the game whenever you need (refreshing is recommended to grab the newest updates)\u2014your progress is saved automatically! Now defend the wall!',
     prefer: 'above'
   }
 ];
