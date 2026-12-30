@@ -5,6 +5,11 @@
     schemaVersion: 1,
     storageLayoutKey: "fidget.shell.v1.layout",
     storageSettingsKey: "fidget.shell.v1.settings",
+    customDbName: "figgy_custom_modules_v1",
+    customDbStore: "modules",
+    customFallbackStorageKey: "fidget.shell.v1.custom_modules",
+    maxCustomHtmlBytes: 512 * 1024,
+    maxCustomStateBytes: 256 * 1024,
     modulesIndexUrl: "./modules/index.json",
     gridColumns: 12,
     cellHeight: 70,
@@ -21,6 +26,10 @@
     SLEEP: "fidget:sleep",
     THEME: "fidget:theme",
     BADGE: "fidget:badge",
+    CUSTOM_SAVE: "fidget:custom:save",
+    CUSTOM_LOAD: "fidget:custom:load",
+    CUSTOM_STATE: "fidget:custom:state",
+    CUSTOM_ERROR: "fidget:custom:error",
   });
 
   var grid = null;
@@ -31,6 +40,10 @@
   var focusedId = null;
   var globalMuted = true; // Always starts muted on load
   var isRestoring = false;
+  var editingCustomId = null;
+  var pendingDeleteId = null;
+  var pendingDeleteTimer = null;
+  var customDbPromise = null;
 
   var dom = {};
 
@@ -78,6 +91,514 @@
     try {
       window.localStorage.setItem(key, JSON.stringify(envelope));
       return true;
+    } catch (_err) {
+      return false;
+    }
+  }
+
+  function getByteSize(str) {
+    if (typeof Blob !== "undefined") {
+      return new Blob([str]).size;
+    }
+    return str.length * 2;
+  }
+
+  function getCustomStateKey(id) {
+    return "fidget.custom." + id + ".v1.state";
+  }
+
+  function loadCustomState(id) {
+    try {
+      var raw = window.localStorage.getItem(getCustomStateKey(id));
+      if (raw === null) {
+        return { hasValue: false, data: undefined };
+      }
+      var parsed = JSON.parse(raw);
+      if (
+        !parsed ||
+        typeof parsed !== "object" ||
+        parsed.schemaVersion !== CONFIG.schemaVersion ||
+        !Object.prototype.hasOwnProperty.call(parsed, "data")
+      ) {
+        return { hasValue: false, data: undefined };
+      }
+      return { hasValue: true, data: parsed.data };
+    } catch (_err) {
+      return { hasValue: false, data: undefined };
+    }
+  }
+
+  function saveCustomState(id, data) {
+    var serializedData;
+    try {
+      serializedData = JSON.stringify(data === undefined ? null : data);
+    } catch (_err) {
+      return false;
+    }
+    if (
+      typeof serializedData !== "string" ||
+      getByteSize(serializedData) > CONFIG.maxCustomStateBytes
+    ) {
+      return false;
+    }
+    var envelope = {
+      moduleId: id,
+      schemaVersion: CONFIG.schemaVersion,
+      exportedAt: new Date().toISOString(),
+      data: data === undefined ? null : data,
+    };
+    try {
+      window.localStorage.setItem(
+        getCustomStateKey(id),
+        JSON.stringify(envelope)
+      );
+      return true;
+    } catch (_err) {
+      return false;
+    }
+  }
+
+  function deleteCustomState(id) {
+    try {
+      window.localStorage.removeItem(getCustomStateKey(id));
+    } catch (_err) {
+      // Ignore storage errors
+    }
+  }
+
+  function openCustomDb() {
+    if (customDbPromise) {
+      return customDbPromise;
+    }
+    if (typeof window.indexedDB === "undefined") {
+      customDbPromise = Promise.resolve(null);
+      return customDbPromise;
+    }
+    customDbPromise = new Promise(function (resolve) {
+      try {
+        var req = window.indexedDB.open(CONFIG.customDbName, 1);
+        req.onupgradeneeded = function (event) {
+          var db = event.target.result;
+          if (!db.objectStoreNames.contains(CONFIG.customDbStore)) {
+            db.createObjectStore(CONFIG.customDbStore, { keyPath: "id" });
+          }
+        };
+        req.onsuccess = function (event) {
+          resolve(event.target.result);
+        };
+        req.onerror = function () {
+          resolve(null);
+        };
+      } catch (_err) {
+        resolve(null);
+      }
+    });
+    return customDbPromise;
+  }
+
+  function loadFallbackCustomRecords() {
+    var list = loadEnvelope(CONFIG.customFallbackStorageKey, []);
+    return Array.isArray(list) ? list : [];
+  }
+
+  function saveFallbackCustomRecords(records) {
+    return saveEnvelope(CONFIG.customFallbackStorageKey, records);
+  }
+
+  function loadAllCustomRecords() {
+    return openCustomDb().then(function (db) {
+      if (!db) {
+        return loadFallbackCustomRecords();
+      }
+      return new Promise(function (resolve) {
+        try {
+          var tx = db.transaction(CONFIG.customDbStore, "readonly");
+          var store = tx.objectStore(CONFIG.customDbStore);
+          var req = store.getAll();
+          req.onsuccess = function () {
+            resolve(Array.isArray(req.result) ? req.result : []);
+          };
+          req.onerror = function () {
+            resolve(loadFallbackCustomRecords());
+          };
+        } catch (_err) {
+          resolve(loadFallbackCustomRecords());
+        }
+      });
+    });
+  }
+
+  function saveCustomRecord(record) {
+    return openCustomDb().then(function (db) {
+      if (!db) {
+        var existing = loadFallbackCustomRecords().filter(function (item) {
+          return item && item.id !== record.id;
+        });
+        existing.push(record);
+        return saveFallbackCustomRecords(existing);
+      }
+      return new Promise(function (resolve) {
+        try {
+          var tx = db.transaction(CONFIG.customDbStore, "readwrite");
+          var store = tx.objectStore(CONFIG.customDbStore);
+          store.put(record);
+          tx.oncomplete = function () {
+            resolve(true);
+          };
+          tx.onerror = function () {
+            resolve(false);
+          };
+        } catch (_err) {
+          resolve(false);
+        }
+      });
+    });
+  }
+
+  function deleteCustomRecord(id) {
+    return openCustomDb().then(function (db) {
+      if (!db) {
+        var existing = loadFallbackCustomRecords().filter(function (item) {
+          return item && item.id !== id;
+        });
+        return saveFallbackCustomRecords(existing);
+      }
+      return new Promise(function (resolve) {
+        try {
+          var tx = db.transaction(CONFIG.customDbStore, "readwrite");
+          var store = tx.objectStore(CONFIG.customDbStore);
+          store.delete(id);
+          tx.oncomplete = function () {
+            resolve(true);
+          };
+          tx.onerror = function () {
+            resolve(false);
+          };
+        } catch (_err) {
+          resolve(false);
+        }
+      });
+    });
+  }
+
+  function clampInt(val, min, max, fallback) {
+    var n = Math.round(Number(val));
+    if (!Number.isFinite(n)) return fallback;
+    return Math.max(min, Math.min(max, n));
+  }
+
+  function validateCustomManifest(record) {
+    if (!record || typeof record !== "object") return null;
+    if (typeof record.id !== "string" || record.id.indexOf("custom-") !== 0) {
+      return null;
+    }
+    if (typeof record.html !== "string" || !record.html.trim()) {
+      return null;
+    }
+    var minW = clampInt(
+      record.minSize && record.minSize.w,
+      2,
+      CONFIG.gridColumns,
+      3
+    );
+    var minH = clampInt(record.minSize && record.minSize.h, 2, 12, 3);
+    var defW = Math.max(
+      minW,
+      clampInt(
+        record.defaultSize && record.defaultSize.w,
+        2,
+        CONFIG.gridColumns,
+        4
+      )
+    );
+    var defH = Math.max(
+      minH,
+      clampInt(record.defaultSize && record.defaultSize.h, 2, 12, 4)
+    );
+
+    return {
+      id: record.id,
+      title:
+        typeof record.title === "string" && record.title.trim()
+          ? record.title.trim().slice(0, 60)
+          : "Custom Widget",
+      description:
+        typeof record.description === "string"
+          ? record.description.trim().slice(0, 180)
+          : "",
+      stack: "custom",
+      entry: "srcdoc",
+      status: "active",
+      isCustom: true,
+      audio: Boolean(record.audio),
+      pauseWhenHidden: record.pauseWhenHidden !== false,
+      storagePrefix: "fidget.custom." + record.id + ".v1.",
+      defaultSize: { w: defW, h: defH },
+      minSize: { w: minW, h: minH },
+      html: record.html,
+      createdAt: record.createdAt || new Date().toISOString(),
+      updatedAt: record.updatedAt || new Date().toISOString(),
+    };
+  }
+
+  function stripMarkdownFences(raw) {
+    var text = String(raw || "").trim();
+    var fenceMatch = text.match(/^```(?:html|htm)?\s*\r?\n([\s\S]*?)\r?\n?```$/i);
+    if (fenceMatch) {
+      return fenceMatch[1].trim();
+    }
+    return text;
+  }
+
+  function slugifyCustomId(title, existingId) {
+    if (existingId && existingId.indexOf("custom-") === 0) {
+      return existingId;
+    }
+    var baseSlug = String(title || "")
+      .toLowerCase()
+      .replace(/[^a-z0-9]+/g, "-")
+      .replace(/^-+|-+$/g, "")
+      .slice(0, 36);
+    if (!baseSlug) {
+      baseSlug = "widget";
+    }
+    var baseId = "custom-" + baseSlug;
+    if (!registry.has(baseId)) {
+      return baseId;
+    }
+    var suffix = 2;
+    while (registry.has(baseId + "-" + suffix)) {
+      suffix += 1;
+    }
+    return baseId + "-" + suffix;
+  }
+
+  function parseCustomHtmlInput(rawInput, existingId) {
+    var html = stripMarkdownFences(rawInput);
+    if (!html) {
+      return { error: "Paste single-file HTML or upload an .html file first." };
+    }
+    if (getByteSize(html) > CONFIG.maxCustomHtmlBytes) {
+      return {
+        error: "HTML exceeds the 512 KB limit. Keep assets lightweight and inline.",
+      };
+    }
+    if (!/<[a-z][\s\S]*>/i.test(html)) {
+      return {
+        error: "Input does not look like valid HTML. Paste the full HTML document.",
+      };
+    }
+
+    var meta = {};
+    var metaMatch = html.match(
+      /<!--\s*FIGGY_CUSTOM\s*:\s*(\{[\s\S]*?\})\s*-->/i
+    );
+    if (metaMatch) {
+      try {
+        var parsedMeta = JSON.parse(metaMatch[1]);
+        if (parsedMeta && typeof parsedMeta === "object") {
+          meta = parsedMeta;
+        }
+      } catch (_err) {
+        // Ignore malformed metadata comment and fall back to defaults
+      }
+    }
+
+    var fallbackTitle = "";
+    var titleMatch = html.match(/<title[^>]*>([\s\S]*?)<\/title>/i);
+    if (titleMatch) {
+      fallbackTitle = titleMatch[1].replace(/<[^>]*>/g, "").trim();
+    }
+
+    var title =
+      typeof meta.title === "string" && meta.title.trim()
+        ? meta.title.trim().slice(0, 60)
+        : fallbackTitle
+        ? fallbackTitle.slice(0, 60)
+        : "Custom Widget";
+
+    var minW = clampInt(
+      meta.minSize && meta.minSize.w,
+      2,
+      CONFIG.gridColumns,
+      3
+    );
+    var minH = clampInt(meta.minSize && meta.minSize.h, 2, 12, 3);
+    var defW = Math.max(
+      minW,
+      clampInt(meta.defaultSize && meta.defaultSize.w, 2, CONFIG.gridColumns, 4)
+    );
+    var defH = Math.max(
+      minH,
+      clampInt(meta.defaultSize && meta.defaultSize.h, 2, 12, 4)
+    );
+
+    var id = slugifyCustomId(title, existingId);
+    var now = new Date().toISOString();
+    var prev = existingId ? registry.get(existingId) : null;
+
+    var record = {
+      id: id,
+      title: title,
+      description:
+        typeof meta.description === "string"
+          ? meta.description.trim().slice(0, 180)
+          : "",
+      defaultSize: { w: defW, h: defH },
+      minSize: { w: minW, h: minH },
+      audio: Boolean(meta.audio),
+      pauseWhenHidden: meta.pauseWhenHidden !== false,
+      html: html,
+      createdAt: prev && prev.createdAt ? prev.createdAt : now,
+      updatedAt: now,
+    };
+
+    return { record: record };
+  }
+
+  function safeJsonForInlineScript(value) {
+    return JSON.stringify(value)
+      .replace(/</g, "\\u003c")
+      .replace(/>/g, "\\u003e")
+      .replace(/&/g, "\\u0026")
+      .replace(/\u2028/g, "\\u2028")
+      .replace(/\u2029/g, "\\u2029");
+  }
+
+  function injectFiggyShim(customHtml, manifest) {
+    var initialState = loadCustomState(manifest.id);
+    var bootData = safeJsonForInlineScript({
+      id: manifest.id,
+      hasState: Boolean(initialState.hasValue),
+      state: initialState.hasValue ? initialState.data : null,
+    });
+
+    // Single-line shim so runtime error line numbers in user HTML remain accurate.
+    var shimCode =
+      "(function(){'use strict';" +
+      "var B=" +
+      bootData +
+      ";" +
+      "var S={muted:true,sleeping:false,theme:'dark',inited:false,initMsg:null,hasState:B.hasState,state:B.state};" +
+      "var L={init:[],mute:[],sleep:[],theme:[]};" +
+      "function post(t,p){try{window.parent.postMessage(Object.assign({type:t,moduleId:B.id},p||{}),'*');}catch(_e){}}" +
+      "function emit(k,a,b){var list=L[k];for(var i=0;i<list.length;i++){try{list[i](a,b);}catch(_e){}}}" +
+      "window.addEventListener('message',function(e){" +
+      "if(e.source!==window.parent)return;" +
+      "var m=e.data;if(!m||typeof m!=='object'||typeof m.type!=='string')return;" +
+      "if(m.type==='fidget:init'){" +
+      "S.muted=Boolean(m.muted);S.sleeping=Boolean(m.sleeping);if(m.theme)S.theme=m.theme;" +
+      "if(m.hasState){S.hasState=true;S.state=m.state;}" +
+      "S.inited=true;S.initMsg=m;emit('init',m);" +
+      "}else if(m.type==='fidget:mute'){S.muted=Boolean(m.muted);emit('mute',S.muted,m);}" +
+      "else if(m.type==='fidget:sleep'){S.sleeping=Boolean(m.sleeping);emit('sleep',S.sleeping,m);}" +
+      "else if(m.type==='fidget:theme'){if(m.theme)S.theme=m.theme;emit('theme',S.theme,m);}" +
+      "else if(m.type==='fidget:custom:state'){if(m.hasState){S.hasState=true;S.state=m.data;}}" +
+      "});" +
+      "window.addEventListener('error',function(e){" +
+      "post('fidget:custom:error',{message:String((e&&e.message)||'Runtime error').slice(0,300),lineno:Number(e&&e.lineno)||0,colno:Number(e&&e.colno)||0});" +
+      "});" +
+      "window.addEventListener('unhandledrejection',function(e){" +
+      "var r=e&&e.reason;var msg=r&&r.message?r.message:String(r||'Unhandled promise rejection');" +
+      "post('fidget:custom:error',{message:String(msg).slice(0,300),lineno:0,colno:0});" +
+      "});" +
+      "window.Figgy=Object.freeze({" +
+      "loadState:function(fb){post('fidget:custom:load');return S.hasState?S.state:fb;}," +
+      "saveState:function(d){S.hasState=true;S.state=d;post('fidget:custom:save',{data:d});return true;}," +
+      "setBadge:function(t){post('fidget:badge',{text:t===null||t===undefined?'':String(t)});}," +
+      "isMuted:function(){return S.muted;}," +
+      "isSleeping:function(){return S.sleeping;}," +
+      "onInit:function(fn){if(typeof fn==='function'){L.init.push(fn);if(S.inited){try{fn(S.initMsg);}catch(_e){}}}}," +
+      "onMute:function(fn){if(typeof fn==='function'){L.mute.push(fn);}}," +
+      "onSleep:function(fn){if(typeof fn==='function'){L.sleep.push(fn);}}," +
+      "onTheme:function(fn){if(typeof fn==='function'){L.theme.push(fn);}}" +
+      "});" +
+      "post('fidget:ready');" +
+      "})();";
+
+    var scriptTag = "<script>" + shimCode + "<" + "/script>";
+    var headMatch = customHtml.match(/<head\b[^>]*>/i);
+    if (headMatch) {
+      var insertPos = headMatch.index + headMatch[0].length;
+      return (
+        customHtml.slice(0, insertPos) +
+        scriptTag +
+        customHtml.slice(insertPos)
+      );
+    }
+    return scriptTag + customHtml;
+  }
+
+  function buildAiPrompt(ideaText) {
+    var idea = String(ideaText || "").trim() || "a compact side-monitor utility widget";
+    return [
+      "Create a single-file HTML widget for my Figgy side-monitor dashboard.",
+      "",
+      "Widget idea: " + idea,
+      "",
+      "Requirements:",
+      "1. Output ONLY one complete, self-contained HTML file (inline CSS and JS, zero external CDNs, zero external fonts/images/network calls).",
+      "2. Include this metadata comment inside <head> (adjust values to fit the widget):",
+      '   <!-- FIGGY_CUSTOM: {"title":"Widget Title","description":"Short 1-line description","defaultSize":{"w":4,"h":4},"minSize":{"w":3,"h":3},"audio":false,"pauseWhenHidden":true} -->',
+      "3. Visual style: calm, low-glare dark theme matching Figgy (#0e1116 background, #161b22 surface, #2a313c border, #e6edf3 text, #8b949e muted text, #58a6ff accent). Fill 100vw x 100vh cleanly with no outer scrollbars and stay usable at narrow side-monitor widths.",
+      "4. Persistence & lifecycle: This widget runs inside a sandboxed srcdoc iframe where localStorage is blocked. Use the injected window.Figgy API instead:",
+      "   - window.Figgy.loadState(fallback) -> returns saved state or fallback",
+      "   - window.Figgy.saveState(data) -> persists JSON-serializable state (<256 KB)",
+      "   - window.Figgy.setBadge(text) -> optional short status badge in tile header",
+      "   - window.Figgy.isMuted() / window.Figgy.onMute(fn) -> start silent by default; only play Web Audio when not muted and after a user click",
+      "   - window.Figgy.isSleeping() / window.Figgy.onSleep(fn) -> pause animations/timers while sleeping or document.hidden",
+      "   - window.Figgy.onInit(fn) -> receives { muted, sleeping, theme }",
+      "5. Use textContent (not innerHTML) for any user-entered text.",
+    ].join("\n");
+  }
+
+  function buildErrorFixPrompt(tile) {
+    var err = tile.lastError || { message: "Unknown runtime error", lineno: 0, colno: 0 };
+    var loc =
+      err.lineno > 0
+        ? "Line " + err.lineno + (err.colno > 0 ? ", column " + err.colno : "")
+        : "Line unknown";
+    return [
+      'My Figgy custom widget "' + tile.manifest.title + '" threw a runtime error inside its sandboxed iframe:',
+      "",
+      "Error: " + err.message,
+      "Location: " + loc,
+      "",
+      "Please fix this error and return the complete, updated single-file HTML document.",
+      "Keep the <!-- FIGGY_CUSTOM: {...} --> comment in <head>, keep zero external dependencies, and continue using window.Figgy (loadState/saveState/onMute/onSleep/setBadge) instead of localStorage.",
+    ].join("\n");
+  }
+
+  function copyTextToClipboard(text) {
+    if (
+      navigator.clipboard &&
+      typeof navigator.clipboard.writeText === "function"
+    ) {
+      return navigator.clipboard.writeText(text).then(
+        function () {
+          return true;
+        },
+        function () {
+          return fallbackCopyText(text);
+        }
+      );
+    }
+    return Promise.resolve(fallbackCopyText(text));
+  }
+
+  function fallbackCopyText(text) {
+    try {
+      var ta = document.createElement("textarea");
+      ta.value = text;
+      ta.setAttribute("readonly", "");
+      ta.style.position = "fixed";
+      ta.style.opacity = "0";
+      ta.style.pointerEvents = "none";
+      document.body.appendChild(ta);
+      ta.select();
+      var ok = document.execCommand("copy");
+      document.body.removeChild(ta);
+      return Boolean(ok);
     } catch (_err) {
       return false;
     }
@@ -178,7 +699,7 @@
   }
 
   function fetchRegistry() {
-    return fetch(CONFIG.modulesIndexUrl, { cache: "no-store" })
+    var builtInPromise = fetch(CONFIG.modulesIndexUrl, { cache: "no-store" })
       .then(function (res) {
         if (!res.ok) {
           throw new Error(
@@ -214,20 +735,38 @@
               });
           });
 
-        return Promise.all(fetches).then(function (manifests) {
-          registry.clear();
-          manifests.forEach(function (manifest) {
-            if (manifest) {
-              registry.set(manifest.id, manifest);
-            }
-          });
-        });
+        return Promise.all(fetches);
       });
+
+    return Promise.all([builtInPromise, loadAllCustomRecords()]).then(function (
+      results
+    ) {
+      var builtInManifests = results[0];
+      var customRecords = results[1];
+      registry.clear();
+      builtInManifests.forEach(function (manifest) {
+        if (manifest) {
+          registry.set(manifest.id, manifest);
+        }
+      });
+      if (Array.isArray(customRecords)) {
+        customRecords.forEach(function (record) {
+          var customManifest = validateCustomManifest(record);
+          if (customManifest && !registry.has(customManifest.id)) {
+            registry.set(customManifest.id, customManifest);
+          }
+        });
+      }
+    });
   }
 
   function postToTile(tile, type, payload) {
-    var targetOrigin = getSameOrigin();
-    if (!targetOrigin || !tile || !tile.iframe || !tile.iframe.contentWindow) {
+    if (!tile || !tile.iframe || !tile.iframe.contentWindow) {
+      return;
+    }
+    var targetOrigin =
+      tile.manifest && tile.manifest.isCustom ? "*" : getSameOrigin();
+    if (!targetOrigin) {
       return;
     }
     var msg = Object.assign(
@@ -638,9 +1177,12 @@
       id: manifest.id,
       manifest: manifest,
       el: itemEl,
+      titleEl: titleEl,
       iframe: null,
       badgeEl: badgeEl,
       badgeText: "",
+      errorBtn: null,
+      lastError: null,
       muteBtn: null,
       sleepBtn: null,
       focusBtn: null,
@@ -649,6 +1191,29 @@
       autoSlept: false,
       lastSentSleeping: null,
     };
+
+    if (manifest.isCustom) {
+      var errorBtn = document.createElement("button");
+      errorBtn.type = "button";
+      errorBtn.className = "tile-btn tile-btn-error";
+      errorBtn.textContent = "! Error";
+      errorBtn.hidden = true;
+      errorBtn.title = "Widget error — click to copy fix prompt for your AI";
+      errorBtn.addEventListener("click", function (event) {
+        event.stopPropagation();
+        var prompt = buildErrorFixPrompt(tile);
+        copyTextToClipboard(prompt).then(function (ok) {
+          errorBtn.textContent = ok ? "Copied!" : "Copy failed";
+          window.setTimeout(function () {
+            if (tile.lastError) {
+              errorBtn.textContent = "! Error";
+            }
+          }, 1800);
+        });
+      });
+      tile.errorBtn = errorBtn;
+      controlsEl.appendChild(errorBtn);
+    }
 
     if (manifest.audio) {
       var muteBtn = document.createElement("button");
@@ -732,8 +1297,13 @@
     var iframe = document.createElement("iframe");
     iframe.className = "tile-frame";
     iframe.title = manifest.title;
-    iframe.src =
-      "./modules/" + encodeURIComponent(manifest.id) + "/" + manifest.entry;
+    if (manifest.isCustom) {
+      iframe.setAttribute("sandbox", "allow-scripts");
+      iframe.srcdoc = injectFiggyShim(manifest.html, manifest);
+    } else {
+      iframe.src =
+        "./modules/" + encodeURIComponent(manifest.id) + "/" + manifest.entry;
+    }
     iframe.setAttribute("loading", "eager");
     tile.iframe = iframe;
 
@@ -969,15 +1539,363 @@
     }
   }
 
+  function setCustomStatus(message, kind) {
+    if (!dom.customStatus) return;
+    dom.customStatus.textContent = message || "";
+    dom.customStatus.classList.toggle("is-error", kind === "error");
+    dom.customStatus.classList.toggle("is-ok", kind === "ok");
+  }
+
+  function setCustomPanelOpen(open, editId) {
+    var shouldOpen = Boolean(open);
+    if (!shouldOpen) {
+      editingCustomId = null;
+    } else if (typeof editId === "string" && registry.has(editId)) {
+      editingCustomId = editId;
+    } else if (editId === null) {
+      editingCustomId = null;
+    }
+
+    if (dom.customPanel) {
+      dom.customPanel.hidden = !shouldOpen;
+    }
+    if (dom.customToggleBtn) {
+      dom.customToggleBtn.setAttribute(
+        "aria-expanded",
+        shouldOpen ? "true" : "false"
+      );
+      dom.customToggleBtn.textContent = shouldOpen
+        ? "Close Custom Module"
+        : "+ Custom Module";
+    }
+
+    if (editingCustomId && registry.has(editingCustomId)) {
+      var target = registry.get(editingCustomId);
+      if (dom.customPanelHeading) {
+        dom.customPanelHeading.textContent = "Edit: " + target.title;
+      }
+      if (dom.customHtmlInput) {
+        dom.customHtmlInput.value = target.html || "";
+      }
+      if (dom.customImportBtn) {
+        dom.customImportBtn.textContent = "Save Changes";
+      }
+      if (dom.customCancelEditBtn) {
+        dom.customCancelEditBtn.hidden = false;
+      }
+      setCustomStatus("", "");
+    } else {
+      if (dom.customPanelHeading) {
+        dom.customPanelHeading.textContent = "Create or Import Custom Module";
+      }
+      if (dom.customImportBtn) {
+        dom.customImportBtn.textContent = "Import & Add";
+      }
+      if (dom.customCancelEditBtn) {
+        dom.customCancelEditBtn.hidden = true;
+      }
+      if (shouldOpen) {
+        setCustomStatus("", "");
+      }
+    }
+  }
+
+  function exportCustomModule(manifest) {
+    if (!manifest || !manifest.isCustom) return;
+    var blob = new Blob([manifest.html || ""], {
+      type: "text/html;charset=utf-8",
+    });
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement("a");
+    a.href = url;
+    a.download = manifest.id + ".html";
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    window.setTimeout(function () {
+      URL.revokeObjectURL(url);
+    }, 500);
+  }
+
+  function deleteCustomModule(id) {
+    if (!registry.has(id)) return;
+    var manifest = registry.get(id);
+    if (!manifest || !manifest.isCustom) return;
+
+    if (editingCustomId === id) {
+      if (dom.customHtmlInput) dom.customHtmlInput.value = "";
+      setCustomPanelOpen(false, null);
+    }
+
+    if (mountedTiles.has(id)) {
+      unmountModule(id);
+    }
+    registry.delete(id);
+    deleteCustomState(id);
+    deleteCustomRecord(id).then(function () {
+      renderDrawer();
+    });
+  }
+
+  function handleCustomImport() {
+    if (!dom.customHtmlInput) return;
+    var rawHtml = dom.customHtmlInput.value;
+    var parsed = parseCustomHtmlInput(rawHtml, editingCustomId);
+    if (parsed.error) {
+      setCustomStatus(parsed.error, "error");
+      return;
+    }
+
+    var record = parsed.record;
+    var manifest = validateCustomManifest(record);
+    if (!manifest) {
+      setCustomStatus("Could not build custom module manifest.", "error");
+      return;
+    }
+
+    var wasEditing = Boolean(editingCustomId);
+    saveCustomRecord(record).then(function (ok) {
+      if (!ok) {
+        setCustomStatus(
+          "Could not save custom module (browser storage unavailable or full).",
+          "error"
+        );
+        return;
+      }
+
+      registry.set(manifest.id, manifest);
+
+      if (wasEditing && mountedTiles.has(manifest.id)) {
+        var existingTile = mountedTiles.get(manifest.id);
+        var node = existingTile.el.gridstackNode;
+        var placement = node
+          ? { x: node.x, y: node.y, w: node.w, h: node.h }
+          : null;
+        var wasFocused = focusedId === manifest.id;
+        var wasMin = minimizedIds.has(manifest.id);
+        var wasSlept = existingTile.userSlept;
+
+        unmountModule(manifest.id);
+        mountModule(manifest.id, placement, {
+          sleeping: wasSlept,
+          openFull: wasFocused,
+        });
+        if (wasMin && !wasFocused) {
+          minimizeModule(manifest.id);
+        }
+      } else if (!mountedTiles.has(manifest.id)) {
+        mountModule(manifest.id, null);
+      }
+
+      dom.customHtmlInput.value = "";
+      editingCustomId = null;
+      setCustomPanelOpen(false, null);
+      setCustomStatus(
+        wasEditing
+          ? 'Updated "' + manifest.title + '".'
+          : 'Imported "' + manifest.title + '" and added to board.',
+        "ok"
+      );
+      renderDrawer();
+    });
+  }
+
+  function buildCustomDrawerSection() {
+    var section = document.createElement("section");
+    section.className = "custom-drawer-section";
+    section.setAttribute("aria-label", "Custom Module Builder");
+
+    var toggleBtn = document.createElement("button");
+    toggleBtn.type = "button";
+    toggleBtn.className = "dock-btn dock-btn-accent custom-toggle-btn";
+    toggleBtn.textContent = "+ Custom Module";
+    toggleBtn.setAttribute("aria-expanded", "false");
+    toggleBtn.addEventListener("click", function () {
+      var isOpen = !dom.customPanel.hidden;
+      setCustomPanelOpen(!isOpen, null);
+      if (!isOpen && dom.customIdeaInput) {
+        dom.customIdeaInput.focus();
+      }
+    });
+    dom.customToggleBtn = toggleBtn;
+    section.appendChild(toggleBtn);
+
+    var panel = document.createElement("div");
+    panel.className = "custom-panel";
+    panel.hidden = true;
+    dom.customPanel = panel;
+
+    var head = document.createElement("div");
+    head.className = "custom-panel-head";
+
+    var heading = document.createElement("h3");
+    heading.className = "custom-panel-heading";
+    heading.textContent = "Create or Import Custom Module";
+    dom.customPanelHeading = heading;
+    head.appendChild(heading);
+
+    var cancelEditBtn = document.createElement("button");
+    cancelEditBtn.type = "button";
+    cancelEditBtn.className = "module-card-mini-btn";
+    cancelEditBtn.textContent = "Cancel Edit";
+    cancelEditBtn.hidden = true;
+    cancelEditBtn.addEventListener("click", function () {
+      dom.customHtmlInput.value = "";
+      setCustomPanelOpen(false, null);
+    });
+    dom.customCancelEditBtn = cancelEditBtn;
+    head.appendChild(cancelEditBtn);
+    panel.appendChild(head);
+
+    // Step 1: Generate Prompt
+    var step1 = document.createElement("div");
+    step1.className = "custom-step";
+
+    var step1Label = document.createElement("label");
+    step1Label.className = "custom-step-label";
+    step1Label.setAttribute("for", "custom-idea-input");
+    step1Label.textContent = "Step 1 — Generate Prompt";
+    step1.appendChild(step1Label);
+
+    var ideaInput = document.createElement("textarea");
+    ideaInput.id = "custom-idea-input";
+    ideaInput.className = "custom-textarea";
+    ideaInput.rows = 2;
+    ideaInput.placeholder =
+      "e.g., a minimal Pomodoro timer with break chime";
+    dom.customIdeaInput = ideaInput;
+    step1.appendChild(ideaInput);
+
+    var step1Row = document.createElement("div");
+    step1Row.className = "custom-row";
+
+    var copyPromptBtn = document.createElement("button");
+    copyPromptBtn.type = "button";
+    copyPromptBtn.className = "dock-btn custom-btn-sm";
+    copyPromptBtn.textContent = "Copy AI Prompt";
+
+    var copyFeedback = document.createElement("span");
+    copyFeedback.className = "custom-feedback";
+    copyFeedback.setAttribute("role", "status");
+
+    var copyTimer = null;
+    copyPromptBtn.addEventListener("click", function () {
+      var prompt = buildAiPrompt(ideaInput.value);
+      copyTextToClipboard(prompt).then(function (ok) {
+        copyFeedback.textContent = ok ? "Copied!" : "Could not copy";
+        if (copyTimer) window.clearTimeout(copyTimer);
+        copyTimer = window.setTimeout(function () {
+          copyFeedback.textContent = "";
+        }, 2000);
+      });
+    });
+
+    step1Row.appendChild(copyPromptBtn);
+    step1Row.appendChild(copyFeedback);
+    step1.appendChild(step1Row);
+    panel.appendChild(step1);
+
+    // Step 2: Import Code
+    var step2 = document.createElement("div");
+    step2.className = "custom-step";
+
+    var step2Label = document.createElement("label");
+    step2Label.className = "custom-step-label";
+    step2Label.setAttribute("for", "custom-html-input");
+    step2Label.textContent = "Step 2 — Import Code";
+    step2.appendChild(step2Label);
+
+    var htmlInput = document.createElement("textarea");
+    htmlInput.id = "custom-html-input";
+    htmlInput.className = "custom-textarea custom-textarea-code";
+    htmlInput.rows = 5;
+    htmlInput.placeholder =
+      "Paste the single-file HTML returned by your AI (```html fences are stripped automatically)...";
+    dom.customHtmlInput = htmlInput;
+    step2.appendChild(htmlInput);
+
+    var fileInput = document.createElement("input");
+    fileInput.type = "file";
+    fileInput.accept = ".html,.htm,text/html";
+    fileInput.hidden = true;
+    fileInput.addEventListener("change", function () {
+      var file = fileInput.files && fileInput.files[0];
+      fileInput.value = "";
+      if (!file) return;
+      if (file.size > CONFIG.maxCustomHtmlBytes) {
+        setCustomStatus(
+          "Selected file exceeds the 512 KB limit.",
+          "error"
+        );
+        return;
+      }
+      var reader = new FileReader();
+      reader.onload = function () {
+        htmlInput.value = typeof reader.result === "string" ? reader.result : "";
+        setCustomStatus('Loaded "' + file.name + '". Click Import & Add.', "ok");
+      };
+      reader.onerror = function () {
+        setCustomStatus("Failed to read selected file.", "error");
+      };
+      reader.readAsText(file);
+    });
+    step2.appendChild(fileInput);
+
+    var step2Row = document.createElement("div");
+    step2Row.className = "custom-row";
+
+    var uploadBtn = document.createElement("button");
+    uploadBtn.type = "button";
+    uploadBtn.className = "dock-btn custom-btn-sm";
+    uploadBtn.textContent = "Upload .html File";
+    uploadBtn.addEventListener("click", function () {
+      fileInput.click();
+    });
+
+    var importBtn = document.createElement("button");
+    importBtn.type = "button";
+    importBtn.className = "dock-btn dock-btn-accent custom-btn-sm";
+    importBtn.textContent = "Import & Add";
+    importBtn.addEventListener("click", handleCustomImport);
+    dom.customImportBtn = importBtn;
+
+    step2Row.appendChild(uploadBtn);
+    step2Row.appendChild(importBtn);
+    step2.appendChild(step2Row);
+
+    var statusEl = document.createElement("p");
+    statusEl.className = "custom-status";
+    statusEl.setAttribute("role", "status");
+    dom.customStatus = statusEl;
+    step2.appendChild(statusEl);
+
+    panel.appendChild(step2);
+    section.appendChild(panel);
+    return section;
+  }
+
+  function ensureDrawerStructure() {
+    if (!dom.drawerList) return;
+    if (!dom.customSection) {
+      dom.customSection = buildCustomDrawerSection();
+      dom.drawerCards = document.createElement("div");
+      dom.drawerCards.className = "drawer-cards";
+      dom.drawerList.textContent = "";
+      dom.drawerList.appendChild(dom.customSection);
+      dom.drawerList.appendChild(dom.drawerCards);
+    }
+  }
+
   function renderDrawer() {
     if (!dom.drawerList) return;
-    dom.drawerList.textContent = "";
+    ensureDrawerStructure();
+    dom.drawerCards.textContent = "";
 
     if (registry.size === 0) {
       var empty = document.createElement("p");
       empty.className = "drawer-empty";
       empty.textContent = "No active modules found in modules/index.json.";
-      dom.drawerList.appendChild(empty);
+      dom.drawerCards.appendChild(empty);
       return;
     }
 
@@ -1055,8 +1973,9 @@
       tags.className = "module-tags";
 
       var stackTag = document.createElement("span");
-      stackTag.className = "module-tag";
-      stackTag.textContent = manifest.stack;
+      stackTag.className =
+        "module-tag" + (manifest.isCustom ? " module-tag-custom" : "");
+      stackTag.textContent = manifest.isCustom ? "custom" : manifest.stack;
       tags.appendChild(stackTag);
 
       if (manifest.audio) {
@@ -1074,8 +1993,70 @@
       }
 
       meta.appendChild(tags);
+
+      if (manifest.isCustom) {
+        var customActions = document.createElement("div");
+        customActions.className = "module-card-custom-actions";
+
+        var editBtn = document.createElement("button");
+        editBtn.type = "button";
+        editBtn.className = "module-card-mini-btn";
+        editBtn.textContent = "Edit";
+        editBtn.addEventListener("click", function () {
+          setCustomPanelOpen(true, manifest.id);
+          if (dom.drawerList) {
+            dom.drawerList.scrollTop = 0;
+          }
+          if (dom.customHtmlInput) {
+            dom.customHtmlInput.focus();
+          }
+        });
+        customActions.appendChild(editBtn);
+
+        var exportBtn = document.createElement("button");
+        exportBtn.type = "button";
+        exportBtn.className = "module-card-mini-btn";
+        exportBtn.textContent = "Export";
+        exportBtn.addEventListener("click", function () {
+          exportCustomModule(manifest);
+        });
+        customActions.appendChild(exportBtn);
+
+        var delBtn = document.createElement("button");
+        delBtn.type = "button";
+        var isConfirming = pendingDeleteId === manifest.id;
+        delBtn.className =
+          "module-card-mini-btn is-danger" +
+          (isConfirming ? " is-confirm" : "");
+        delBtn.textContent = isConfirming ? "Confirm?" : "Delete";
+        delBtn.addEventListener("click", function () {
+          if (pendingDeleteId === manifest.id) {
+            pendingDeleteId = null;
+            if (pendingDeleteTimer) {
+              window.clearTimeout(pendingDeleteTimer);
+              pendingDeleteTimer = null;
+            }
+            deleteCustomModule(manifest.id);
+          } else {
+            pendingDeleteId = manifest.id;
+            if (pendingDeleteTimer) {
+              window.clearTimeout(pendingDeleteTimer);
+            }
+            pendingDeleteTimer = window.setTimeout(function () {
+              pendingDeleteId = null;
+              pendingDeleteTimer = null;
+              renderDrawer();
+            }, 4000);
+            renderDrawer();
+          }
+        });
+        customActions.appendChild(delBtn);
+
+        meta.appendChild(customActions);
+      }
+
       card.appendChild(meta);
-      dom.drawerList.appendChild(card);
+      dom.drawerCards.appendChild(card);
     });
   }
 
@@ -1089,17 +2070,98 @@
     return found;
   }
 
-  function handleMessage(event) {
-    var expectedOrigin = getSameOrigin();
-    if (!expectedOrigin || event.origin !== expectedOrigin) {
+  function handleCustomTileMessage(tile, msg) {
+    if (msg.type === MSG.READY) {
+      var effectiveSleeping = getEffectiveSleeping(tile);
+      tile.lastSentSleeping = effectiveSleeping;
+      var savedState = loadCustomState(tile.id);
+      postToTile(tile, MSG.INIT, {
+        muted: tile.manifest.audio ? tile.muted : true,
+        sleeping: effectiveSleeping,
+        theme: CONFIG.defaultTheme,
+        hasState: savedState.hasValue,
+        state: savedState.hasValue ? savedState.data : null,
+        settings: {
+          title: tile.manifest.title,
+          audio: tile.manifest.audio,
+          pauseWhenHidden: tile.manifest.pauseWhenHidden,
+        },
+      });
       return;
     }
+
+    if (msg.type === MSG.BADGE) {
+      var text =
+        msg.text === null || msg.text === undefined
+          ? ""
+          : String(msg.text).trim().slice(0, 24);
+      tile.badgeText = text;
+      tile.badgeEl.textContent = text;
+      renderDockTabs();
+      return;
+    }
+
+    if (msg.type === MSG.CUSTOM_LOAD) {
+      var loaded = loadCustomState(tile.id);
+      postToTile(tile, MSG.CUSTOM_STATE, {
+        hasState: loaded.hasValue,
+        data: loaded.hasValue ? loaded.data : null,
+      });
+      return;
+    }
+
+    if (msg.type === MSG.CUSTOM_SAVE) {
+      saveCustomState(tile.id, msg.data);
+      return;
+    }
+
+    if (msg.type === MSG.CUSTOM_ERROR) {
+      var errMsg =
+        typeof msg.message === "string" && msg.message.trim()
+          ? msg.message.trim().slice(0, 300)
+          : "Runtime error";
+      var lineno = Math.max(0, Math.round(Number(msg.lineno) || 0));
+      var colno = Math.max(0, Math.round(Number(msg.colno) || 0));
+      tile.lastError = {
+        message: errMsg,
+        lineno: lineno,
+        colno: colno,
+      };
+      if (tile.errorBtn) {
+        tile.errorBtn.hidden = false;
+        tile.errorBtn.textContent = "! Error";
+        tile.errorBtn.title =
+          "Runtime error: " +
+          errMsg +
+          (lineno > 0 ? " (line " + lineno + ")" : "") +
+          " — click to copy fix prompt";
+      }
+    }
+  }
+
+  function handleMessage(event) {
     var msg = event.data;
     if (!msg || typeof msg !== "object" || typeof msg.type !== "string") {
       return;
     }
     var tile = findTileBySource(event.source);
     if (!tile) {
+      return;
+    }
+
+    if (tile.manifest.isCustom) {
+      if (
+        event.origin !== "null" ||
+        event.source !== tile.iframe.contentWindow
+      ) {
+        return;
+      }
+      handleCustomTileMessage(tile, msg);
+      return;
+    }
+
+    var expectedOrigin = getSameOrigin();
+    if (!expectedOrigin || event.origin !== expectedOrigin) {
       return;
     }
 
