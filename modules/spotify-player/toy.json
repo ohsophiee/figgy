@@ -1,0 +1,13 @@
+{
+  "id": "spotify-player",
+  "title": "Spotify Player",
+  "description": "Embedded Spotify playlist, album, or track miniplayer.",
+  "stack": "vanilla",
+  "entry": "index.html",
+  "status": "live",
+  "audio": true,
+  "pauseWhenHidden": true,
+  "storagePrefix": "fidget.spotify-player.v1.",
+  "defaultSize": { "w": 4, "h": 4 },
+  "minSize": { "w": 3, "h": 2 }
+}
