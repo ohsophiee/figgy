@@ -4,6 +4,8 @@ if (!window.PTK_CONFIG || !window.PTK_STATIC) {
   throw new Error('[protect-the-king] Missing ./config.js');
 }
 
+var trophyFilter = 'all';
+
 function makeWardrobeThumb(slot, item) {
   var cv = document.createElement('canvas');
   cv.width = 24;
@@ -34,7 +36,7 @@ function makeWardrobeThumb(slot, item) {
     return cv;
   }
   if (slot === 'outfit') drawKingPixel(tc, item, 'none', 'none', 'none', 0, 0, { time: 0, blinkOpen: 1, mood: 'smug', paused: true });
-  else if (slot === 'head') drawKingPixel(tc, CONFIG.WARDROBE_CATALOG.outfit[0], 'none', item.id, 'none', 0, 4, { time: 0, blinkOpen: 1, mood: 'smug', paused: true });
+  else if (slot === 'head') drawKingPixel(tc, CONFIG.WARDROBE_CATALOG.outfit[0], 'none', item.id, 'none', 0, 6, { time: 0, blinkOpen: 1, mood: 'smug', paused: true });
   else if (slot === 'face') drawKingPixel(tc, CONFIG.WARDROBE_CATALOG.outfit[0], item.id, 'none', 'none', 0, 0, { time: 0, blinkOpen: 1, mood: 'smug', paused: true });
   return cv;
 }
@@ -79,12 +81,36 @@ function makeTreasuryThumb(itemId) {
   cv.className = 'ptk-thumb';
   var tc = cv.getContext('2d');
   tc.imageSmoothingEnabled = false;
-  if (itemId === 'gold-moat') {
+  if (itemId === 'velvet-carpet') {
+    pxRect(tc, 2, 7, 20, 10, PAL.ink);
+    pxRect(tc, 3, 8, 18, 1, PAL.goldMid);
+    pxRect(tc, 3, 9, 18, 6, '#b91c1c');
+    pxRect(tc, 3, 11, 18, 2, '#dc2626');
+    pxRect(tc, 3, 15, 18, 1, PAL.goldMid);
+    pxRect(tc, 5, 6, 2, 1, PAL.goldLit);
+    pxRect(tc, 11, 6, 2, 1, PAL.goldLit);
+    pxRect(tc, 17, 6, 2, 1, PAL.goldLit);
+    pxRect(tc, 5, 17, 2, 1, PAL.goldLit);
+    pxRect(tc, 11, 17, 2, 1, PAL.goldLit);
+    pxRect(tc, 17, 17, 2, 1, PAL.goldLit);
+  } else if (itemId === 'gold-moat') {
     pxRect(tc, 2, 13, 20, 6, PAL.ink);
     pxRect(tc, 3, 14, 18, 4, PAL.goldMid);
     pxRect(tc, 5, 14, 14, 1, PAL.goldLit);
     pxRect(tc, 8, 10, 2, 2, PAL.goldLit);
     pxRect(tc, 14, 8, 2, 2, PAL.goldMid);
+  } else if (itemId === 'tiny-pigeons') {
+    pxRect(tc, 5, 11, 9, 6, PAL.ink);
+    pxRect(tc, 6, 12, 7, 4, '#94a3b8');
+    pxRect(tc, 10, 12, 3, 2, '#34d399');
+    pxRect(tc, 10, 8, 4, 4, '#cbd5e1');
+    pxRect(tc, 8, 17, 1, 3, '#f97316');
+    pxRect(tc, 11, 17, 1, 3, '#f97316');
+    pxRect(tc, 14, 10, 4, 3, PAL.ink);
+    pxRect(tc, 15, 11, 2, 1, '#cbd5e1');
+    pxRect(tc, 18, 6, 4, 4, '#f8fafc');
+    pxRect(tc, 19, 4, 2, 8, '#fef9c3');
+    pxRect(tc, 16, 7, 8, 2, '#fef9c3');
   } else if (itemId === 'hired-hypeman') {
     pxRect(tc, 6, 7, 6, 5, PAL.skin);
     pxRect(tc, 6, 5, 6, 2, PAL.red);
@@ -98,6 +124,18 @@ function makeTreasuryThumb(itemId) {
     pxRect(tc, 6, 10, 12, 4, '#38bdf8');
     pxRect(tc, 8, 14, 8, 4, '#7dd3fc');
     pxRect(tc, 10, 18, 4, 2, PAL.goldLit);
+  } else if (itemId === 'disco-moon') {
+    pxRect(tc, 11, 1, 2, 4, '#64748b');
+    pxRect(tc, 7, 5, 10, 14, PAL.ink);
+    pxRect(tc, 5, 7, 14, 10, PAL.ink);
+    pxRect(tc, 7, 7, 10, 10, '#cbd5e1');
+    pxRect(tc, 7, 7, 3, 3, '#7dd3fc');
+    pxRect(tc, 14, 7, 3, 3, '#fde047');
+    pxRect(tc, 10, 10, 4, 4, '#f8fafc');
+    pxRect(tc, 7, 14, 3, 3, '#c4b5fd');
+    pxRect(tc, 14, 14, 3, 3, '#7dd3fc');
+    pxRect(tc, 2, 4, 2, 2, '#fde047');
+    pxRect(tc, 20, 18, 2, 2, '#7dd3fc');
   } else if (itemId === 'second-crown') {
     pxRect(tc, 5, 13, 14, 6, PAL.goldMid);
     pxRect(tc, 5, 11, 3, 2, PAL.goldLit);
@@ -106,6 +144,42 @@ function makeTreasuryThumb(itemId) {
     pxRect(tc, 8, 6, 8, 4, PAL.goldLit);
     pxRect(tc, 8, 4, 2, 2, PAL.white);
     pxRect(tc, 14, 4, 2, 2, PAL.white);
+  } else if (itemId === 'golden-rain') {
+    pxRect(tc, 4, 4, 3, 2, '#fde047');
+    pxRect(tc, 14, 3, 2, 2, '#f9a8d4');
+    pxRect(tc, 9, 9, 3, 2, '#7dd3fc');
+    pxRect(tc, 18, 10, 2, 2, '#f5c94c');
+    pxRect(tc, 5, 15, 2, 2, '#c4b5fd');
+    pxRect(tc, 12, 16, 3, 2, '#fde047');
+    pxRect(tc, 18, 18, 2, 2, '#f9a8d4');
+  } else if (itemId === 'laser-lawn') {
+    pxRect(tc, 4, 5, 16, 14, PAL.ink);
+    pxRect(tc, 5, 6, 14, 12, '#1e293b');
+    pxRect(tc, 5, 6, 5, 2, '#5b9ef0');
+    pxRect(tc, 10, 6, 5, 2, '#b68df5');
+    pxRect(tc, 15, 6, 4, 2, '#f5c94c');
+    pxRect(tc, 17, 8, 2, 4, '#5b9ef0');
+    pxRect(tc, 17, 12, 2, 4, '#b68df5');
+    pxRect(tc, 17, 16, 2, 2, '#f5c94c');
+  } else if (itemId === 'floating-yacht') {
+    pxRect(tc, 3, 7, 18, 7, PAL.ink);
+    pxRect(tc, 4, 8, 16, 5, PAL.goldMid);
+    pxRect(tc, 6, 8, 12, 2, PAL.goldLit);
+    pxRect(tc, 2, 8, 3, 5, PAL.red);
+    pxRect(tc, 6, 10, 12, 1, PAL.red);
+    pxRect(tc, 8, 14, 8, 4, PAL.ink);
+    pxRect(tc, 9, 15, 6, 2, '#f8fafc');
+    pxRect(tc, 10, 15, 2, 1, '#38bdf8');
+    pxRect(tc, 13, 15, 2, 1, '#fde047');
+  } else if (itemId === 'solid-gold-sky') {
+    pxRect(tc, 5, 13, 10, 5, '#4c1d95');
+    pxRect(tc, 14, 7, 3, 7, '#4c1d95');
+    pxRect(tc, 4, 14, 2, 2, '#fef08a');
+    pxRect(tc, 10, 11, 2, 2, '#fef08a');
+    pxRect(tc, 14, 14, 2, 2, '#f5c94c');
+    pxRect(tc, 15, 6, 2, 2, '#fef08a');
+    pxRect(tc, 19, 7, 2, 2, '#f5c94c');
+    pxRect(tc, 8, 18, 2, 2, '#f5c94c');
   } else {
     pxRect(tc, 5, 5, 14, 14, PAL.red);
     pxRect(tc, 7, 7, 10, 10, PAL.goldMid);
@@ -335,14 +409,14 @@ function getShopRenderKey() {
     state.equippedKingWeapon, kingWeaponSnap.join(','), kingWeaponBits,
     state.wallLevel, state.wallRank,
     slotSnap.join(','), towerBuildBits, towerUpgBits, towerTalAffBits,
-    activeShopTab === 'defenses' ? 0 : 0,
+    activeShopTab === 'defenses' ? Math.round((state.wallHp / Math.max(1, getWallSpec().maxHp)) * 20) : 0,
     state.nameUnlocked ? 1 : 0, state.kingName || '', nameTagAffBit, state.gameOver ? 1 : 0,
     state.ownedItems.head.length, state.ownedItems.outfit.length,
     state.ownedItems.face.length, state.ownedItems.prop.length,
     state.equipped.head, state.equipped.outfit, state.equipped.face, state.equipped.prop,
     getPrestigeLevel(), getMaxPicksForTier(1) + ',' + getMaxPicksForTier(2) + ',' + getMaxPicksForTier(3), state.prestigeBestWave || 1, state.totalAbdications || 0,
     isPrestigeReady() ? 1 : 0, activeShopTab === 'crown' ? Math.max(0, (state.bestWave || 1) - 1) : 0, crownConfirmOpen ? 1 : 0,
-    trophyBits, trophyProgKey, activeShopTab === 'trophies' ? state.wave : 0,
+    trophyBits, trophyProgKey, activeShopTab === 'trophies' ? state.wave : 0, activeShopTab === 'trophies' ? trophyFilter : '',
     kingTalentKey, kingTalBits, anyOwnedKingTalAff, ownedKingTalAffBits, curKingRank, kingRankBit,
     treasuryKey, upgBits, selSlotTalBits, trBits, wardBits
   ].join('|');
@@ -1790,7 +1864,10 @@ function renderArsenalTab() {
       card.appendChild(meta);
 
       card.addEventListener('click', function () {
-        selectedKingWeapon = weapon.id;
+        if (selectedKingWeapon !== weapon.id) {
+          selectedKingWeapon = weapon.id;
+          selectedTalentId = '';
+        }
         renderShop(true);
       });
       grid.appendChild(card);
@@ -1878,23 +1955,20 @@ function renderArsenalTab() {
       var augKicker = document.createElement('div');
       augKicker.className = 'ptk-augment-kicker';
       augKicker.textContent = selAugmented ? '\u2605 Royal Augment Active' : '\u2605 Royal Augment (One-Time Evolution)';
+      augBox.appendChild(augKicker);
 
-      var augName = document.createElement('div');
-      augName.className = 'ptk-augment-name';
-      augName.textContent = selWeapon.augment.name;
-
-      var augFlav = document.createElement('div');
-      augFlav.className = 'ptk-augment-flavor';
-      augFlav.textContent = '"' + selWeapon.augment.flavor + '"';
+      if (!selAugmented) {
+        var augName = document.createElement('div');
+        augName.className = 'ptk-augment-name';
+        augName.textContent = selWeapon.augment.name;
+        augBox.appendChild(augName);
+      }
 
       var augDesc = document.createElement('div');
       augDesc.className = 'ptk-augment-desc';
       augDesc.textContent = selWeapon.augment.desc;
-
-      augBox.appendChild(augKicker);
-      augBox.appendChild(augName);
-      augBox.appendChild(augFlav);
       augBox.appendChild(augDesc);
+
       showcase.appendChild(augBox);
     }
 
@@ -2011,6 +2085,7 @@ function renderArsenalTab() {
       if (switchableWeapons.length <= 1) return;
       var nextIdx = curSwIdx <= 0 ? (switchableWeapons.length - 1) : (curSwIdx - 1);
       selectedKingWeapon = switchableWeapons[nextIdx].id;
+      selectedTalentId = '';
       renderShop(true);
     });
     switcher.appendChild(prevBtn);
@@ -2018,7 +2093,9 @@ function renderArsenalTab() {
     var pillsWrap = document.createElement('div');
     pillsWrap.className = 'ptk-arsenal-wpills';
     switchableWeapons.forEach(function (w) {
-      var wOwned = getKingWeaponRank(w.id) >= 1;
+      var wTier = getKingWeaponRank(w.id);
+      var wOwned = wTier >= 1;
+      var wAug = wTier >= 2 && Boolean(w.augment);
       var wActive = w.id === selWeapon.id;
       var wAff = wOwned && weaponHasAffordableTalent(w.id);
       var pill = document.createElement('button');
@@ -2026,8 +2103,9 @@ function renderArsenalTab() {
       pill.className = 'ptk-arsenal-wpill'
         + (wActive ? ' is-active' : '')
         + (!wOwned ? ' is-preview' : '');
+      pill.title = wAug ? (w.augment.name + ' (' + w.name + ')') : w.name;
       var pText = document.createElement('span');
-      pText.textContent = (wOwned ? '' : '\uD83D\uDD12 ') + getKingWeaponShortName(w.id);
+      pText.textContent = (!wOwned ? '\uD83D\uDD12 ' : (wAug ? '\u2605 ' : '')) + getKingWeaponShortName(w.id);
       pill.appendChild(pText);
       if (wAff) {
         var pDot = document.createElement('span');
@@ -2036,7 +2114,10 @@ function renderArsenalTab() {
         pill.appendChild(pDot);
       }
       pill.addEventListener('click', function () {
-        selectedKingWeapon = w.id;
+        if (selectedKingWeapon !== w.id) {
+          selectedKingWeapon = w.id;
+          selectedTalentId = '';
+        }
         renderShop(true);
       });
       pillsWrap.appendChild(pill);
@@ -2053,6 +2134,7 @@ function renderArsenalTab() {
       if (switchableWeapons.length <= 1) return;
       var nextIdx = (curSwIdx < 0 || curSwIdx >= switchableWeapons.length - 1) ? 0 : (curSwIdx + 1);
       selectedKingWeapon = switchableWeapons[nextIdx].id;
+      selectedTalentId = '';
       renderShop(true);
     });
     switcher.appendChild(nextBtn);
@@ -2170,35 +2252,45 @@ function buildRoyalRankBarElement() {
 function syncSelectedTalentForTree(treeId, eqWeaponId, towerObj) {
   var isKing = treeId === 'arsenal';
   var selTal = TALENT_BY_ID[selectedTalentId];
+  var wid = isKing ? (eqWeaponId || state.equippedKingWeapon || 'butter-knife') : null;
   if (isKing) {
-    var wid = eqWeaponId || state.equippedKingWeapon || 'butter-knife';
-    var wList = getWeaponTalentsList(wid);
-    if (!selTal || selTal.tree !== 'arsenal' || selTal.weaponId !== wid) {
-      selTal = wList.length > 0 ? wList[0] : null;
-      selectedTalentId = selTal ? selTal.id : '';
+    if (selTal && selTal.tree === 'arsenal' && selTal.weaponId === wid) {
+      return selTal;
     }
+  } else if (selTal && selTal.tree === treeId) {
     return selTal;
   }
-  if (selTal && selTal.tree === treeId) {
-    return selTal;
-  }
-  var treeNodes = CONFIG.talents.filter(function (t) { return t.tree === treeId; });
+
+  var treeNodes = isKing
+    ? getWeaponTalentsList(wid)
+    : CONFIG.talents.filter(function (t) { return t.tree === treeId; });
+
   var firstTier1 = null;
   var firstAvail = null;
   var firstAff = null;
+  var highestLearned = null;
+
   for (var i = 0; i < treeNodes.length; i++) {
     var node = treeNodes[i];
     if (!firstTier1 && node.tier === 1) firstTier1 = node;
-    var owned = towerObj ? hasTowerTalent(towerObj, node.id) : false;
-    var unlocked = towerObj ? isTowerTalentUnlocked(towerObj, node) : false;
-    if (unlocked && !owned) {
+    var owned = isKing ? hasKingTalent(node.id) : (towerObj ? hasTowerTalent(towerObj, node.id) : false);
+    if (owned) {
+      if (!highestLearned || node.tier >= highestLearned.tier) {
+        highestLearned = node;
+      }
+      continue;
+    }
+    var excluded = isKing ? isTalentExcludedByTier(node) : (towerObj ? isTowerTalentExcluded(towerObj, node) : false);
+    var unlocked = isKing ? isTalentUnlocked(node) : (towerObj ? isTowerTalentUnlocked(towerObj, node) : false);
+    if (unlocked && !excluded) {
       if (!firstAvail) firstAvail = node;
       if (!firstAff && state.gold >= node.cost) {
         firstAff = node;
       }
     }
   }
-  selTal = firstAff || firstAvail || firstTier1 || (treeNodes.length > 0 ? treeNodes[0] : null);
+
+  selTal = firstAff || firstAvail || highestLearned || firstTier1 || (treeNodes.length > 0 ? treeNodes[0] : null);
   selectedTalentId = selTal ? selTal.id : '';
   return selTal;
 }
@@ -2255,8 +2347,11 @@ function renderTowerTreePanel(treeId, opts) {
   var stageTitle = document.createElement('div');
   stageTitle.className = 'ptk-talent-stage-title';
   var stName = document.createElement('span');
+  var isEqWeaponAug = isKingTree && getKingWeaponRank(eqWeaponId) >= 2 && Boolean(eqWeaponSpec.augment);
   stName.textContent = isKingTree
-    ? (eqWeaponSpec.name + ' Talents')
+    ? (isEqWeaponAug
+      ? (eqWeaponSpec.augment.name + ' (' + getKingWeaponShortName(eqWeaponId) + ') Talents')
+      : (eqWeaponSpec.name + ' Talents'))
     : (slotMeta && targetTower
       ? (tree.title + ' \u2014 ' + slotMeta.label + ' \u00b7 R' + towerRankNum)
       : (tree.title + ' Talents'));
@@ -2544,7 +2639,13 @@ function renderTowerTreePanel(treeId, opts) {
 function renderTreasuryTab() {
   var note = document.createElement('div');
   note.className = 'ptk-treasury-note';
-  note.textContent = 'Absurdly expensive permanent royal flexes. Kept forever across Run Resets.';
+  var vBadge = document.createElement('span');
+  vBadge.className = 'ptk-tag ptk-tag-vanity';
+  vBadge.textContent = 'Visual Only';
+  var nText = document.createElement('span');
+  nText.textContent = ' Pure vanity royal flexes — zero stat bonuses, 100% drama. Kept forever across Run Resets & Prestige.';
+  note.appendChild(vBadge);
+  note.appendChild(nText);
   el.shopBody.appendChild(note);
 
   var grid = document.createElement('div');
@@ -2553,9 +2654,12 @@ function renderTreasuryTab() {
   CONFIG.treasury.forEach(function (item) {
     var owned = hasTreasury(item.id);
     var canBuy = !owned && state.gold >= item.cost && !state.gameOver;
+    var isMonument = Boolean(item.monument) && !owned;
 
     var card = document.createElement('div');
-    card.className = 'ptk-shop-card ptk-shop-card-wrap' + (owned ? ' is-equipped' : (canBuy ? ' is-affordable' : ''));
+    card.className = 'ptk-shop-card ptk-shop-card-wrap'
+      + (owned ? ' is-equipped' : (canBuy ? ' is-affordable' : ''))
+      + (isMonument ? ' is-monument' : '');
 
     var top = document.createElement('div');
     top.className = 'ptk-treasury-card-top';
@@ -2570,8 +2674,8 @@ function renderTreasuryTab() {
     n.className = 'ptk-shop-name';
     n.textContent = item.name;
     var tg = document.createElement('span');
-    tg.className = 'ptk-tag ' + (owned ? 'ptk-tag-equipped' : 'ptk-tag-gold');
-    tg.textContent = owned ? 'Owned' : 'Permanent';
+    tg.className = 'ptk-tag ' + (owned ? 'ptk-tag-equipped' : (isMonument ? 'ptk-tag-vanity' : 'ptk-tag-gold'));
+    tg.textContent = owned ? 'Owned' : (isMonument ? 'Monument' : 'Permanent');
     trow.appendChild(n);
     trow.appendChild(tg);
 
@@ -2709,7 +2813,7 @@ function renderTowersTab() {
     var grid = document.createElement('div');
     grid.className = 'ptk-slot-grid ' + rowClass;
 
-    idxs.forEach(function (idx) {
+    idxs.forEach(function (idx, posIdx) {
       var slot = CONFIG.towerSlots[idx];
       var placed = slots[idx];
       var isSel = selectedTowerSlot === idx;
@@ -2745,7 +2849,7 @@ function renderTowersTab() {
 
       var lbl = document.createElement('span');
       lbl.className = 'ptk-slot-btn-label';
-      lbl.textContent = slot.label + (placed && placed.autoBuy ? ' \u2605' : '');
+      lbl.textContent = 'Slot ' + (posIdx + 1) + (placed && placed.autoBuy ? ' \u2605' : '');
 
       var st = document.createElement('span');
       st.className = 'ptk-slot-btn-status';
@@ -3024,70 +3128,228 @@ function renderTowersTab() {
   el.shopBody.appendChild(towerTalentsWrap);
 }
 
+function makeKeepPreviewCanvas(wallLvl, sizePx) {
+  var sz = Math.max(24, Math.floor(sizePx || 88));
+  var lvl = clamp(wallLvl, 0, CONFIG.walls.length - 1, 0);
+  var col = getKeepColumnForWallLevel(lvl);
+  var cv = document.createElement('canvas');
+  cv.width = sz;
+  cv.height = sz;
+  cv.className = 'ptk-keep-preview-canvas';
+  var c = cv.getContext('2d');
+  c.imageSmoothingEnabled = false;
+
+  var keepEntry = WORLD_SPRITES && WORLD_SPRITES.keep && WORLD_SPRITES.keep.sheet;
+  var usingSprite = Boolean(keepEntry && keepEntry.loaded && !keepEntry.failed && keepEntry.img && keepEntry.img.naturalWidth > 0);
+  if (usingSprite) {
+    var img = keepEntry.img;
+    var fw = Math.max(1, Math.floor(img.naturalWidth / 4));
+    var bounds = (keepEntry.gridBounds && keepEntry.gridBounds[0] && keepEntry.gridBounds[0][col])
+      || (KEEP_SPRITE_META && KEEP_SPRITE_META.fallbackBounds && KEEP_SPRITE_META.fallbackBounds[col])
+      || { x: 0, y: 0, w: fw, h: img.naturalHeight };
+    var sx = Math.round(col * fw + bounds.x);
+    var sy = Math.round(bounds.y);
+    var sw = Math.max(1, Math.round(bounds.w));
+    var sh = Math.max(1, Math.round(bounds.h));
+    var pad = Math.max(2, Math.floor(sz * 0.06));
+    var avail = sz - pad * 2;
+    var scale = Math.min(avail / sw, avail / sh);
+    var dw = Math.max(1, Math.round(sw * scale));
+    var dh = Math.max(1, Math.round(sh * scale));
+    var dx = Math.round((sz - dw) / 2);
+    var dy = Math.round(sz - pad - dh);
+    c.drawImage(img, sx, sy, sw, sh, dx, dy, dw, dh);
+    return cv;
+  }
+
+  // Crisp pixel-art Keep fallback when sprite sheet is still loading
+  var spec = CONFIG.walls[lvl] || CONFIG.walls[0];
+  var baseCol = spec.wallColor || '#606d7d';
+  var trimCol = lvl >= 4 ? '#f5c94c' : (lvl >= 2 ? '#93a2b3' : '#a67f5a');
+  var u = Math.max(1, Math.floor(sz / 24));
+  var ox = Math.floor((sz - 24 * u) / 2);
+  var oy = Math.floor((sz - 24 * u) / 2);
+  function r(x, y, w, h, fill) {
+    c.fillStyle = fill;
+    c.fillRect(ox + x * u, oy + y * u, w * u, h * u);
+  }
+  r(3, 7, 18, 15, '#14161f');
+  r(4, 8, 16, 13, baseCol);
+  r(4, 8, 3, 13, trimCol);
+  r(3, 4, 4, 4, '#14161f'); r(4, 5, 2, 2, trimCol);
+  r(10, 4, 4, 4, '#14161f'); r(11, 5, 2, 2, trimCol);
+  r(17, 4, 4, 4, '#14161f'); r(18, 5, 2, 2, trimCol);
+  r(9, 13, 6, 8, '#14161f');
+  r(10, 14, 4, 7, '#0b1122');
+  if (lvl >= 3) {
+    r(11, 1, 2, 3, '#f5c94c');
+  }
+  return cv;
+}
+
 function renderDefensesTab() {
   var wallSpec = getWallSpec();
   var curRank = Math.max(1, Math.floor(state.wallRank || 1));
+  var curLevel = clamp(state.wallLevel || 0, 0, CONFIG.walls.length - 1, 0);
   var plan = getBuyPlan(state.gold, getWallRankFirstCost(curRank), CONFIG.ranking.wallCostGrowth, buyQty);
   var previewQty = plan.qty > 0 ? plan.qty : 1;
   var previewHp = getWallMaxHpForRank(curRank + previewQty);
   var canUpgrade = Boolean(!state.gameOver && plan.affordable && plan.qty >= 1);
-  var nextVisRank = null;
-  for (var wi = 0; wi < CONFIG.ranking.wallVisualRanks.length; wi++) {
-    if (CONFIG.ranking.wallVisualRanks[wi] > curRank) {
-      nextVisRank = CONFIG.ranking.wallVisualRanks[wi];
-      break;
-    }
-  }
+  var nextSpikeRank = Math.floor(curRank / 10) * 10 + 10;
+  var curHp = Math.max(0, Math.min(wallSpec.maxHp, Math.ceil(state.wallHp || 0)));
+  var hpPct = wallSpec.maxHp > 0 ? Math.max(0, Math.min(100, Math.round((curHp / wallSpec.maxHp) * 100))) : 0;
+  var isDamaged = curHp < wallSpec.maxHp;
 
-  var wallCard = document.createElement('div');
-  wallCard.className = 'ptk-shop-card ptk-shop-card-wrap' + (canUpgrade ? ' is-affordable' : '');
+  // 1) Keep & Citadel Hero Showcase Card
+  var hero = document.createElement('div');
+  hero.className = 'ptk-keep-hero' + (canUpgrade ? ' is-affordable' : '');
 
-  var wInfo = document.createElement('div');
-  wInfo.className = 'ptk-shop-info';
-  var wRow = document.createElement('div');
-  wRow.className = 'ptk-shop-title-row';
+  var pedestal = document.createElement('div');
+  pedestal.className = 'ptk-keep-pedestal';
+  pedestal.appendChild(makeKeepPreviewCanvas(curLevel, 92));
+  hero.appendChild(pedestal);
+
+  var meta = document.createElement('div');
+  meta.className = 'ptk-keep-meta';
+
+  var titleRow = document.createElement('div');
+  titleRow.className = 'ptk-keep-title-row';
   var wName = document.createElement('span');
-  wName.className = 'ptk-shop-name';
+  wName.className = 'ptk-keep-title';
   wName.textContent = wallSpec.name;
   var wTierTag = document.createElement('span');
   wTierTag.className = 'ptk-tag ptk-tag-owned';
-  wTierTag.textContent = 'T' + state.wallLevel + '/4 \u00b7 ' + Math.round(wallSpec.armor * 100) + '% ARM';
-  wRow.appendChild(wName);
-  wRow.appendChild(makeRankPillEl(curRank));
-  wRow.appendChild(wTierTag);
+  wTierTag.textContent = 'T' + curLevel + '/4';
+  titleRow.appendChild(wName);
+  titleRow.appendChild(makeRankPillEl(curRank));
+  titleRow.appendChild(wTierTag);
+  meta.appendChild(titleRow);
 
-  var wSub = document.createElement('span');
-  wSub.className = 'ptk-shop-sub ptk-shop-sub-wrap';
-  wSub.textContent = 'Max HP ' + formatNum(wallSpec.maxHp) + ' \u2192 ' + formatNum(previewHp)
-    + (nextVisRank ? (' \u00b7 Next Tier @ R' + nextVisRank) : ' \u00b7 Max Visual Tier')
-    + ' \u00b7 1.6x Spike every 10 Ranks';
+  var pills = document.createElement('div');
+  pills.className = 'ptk-keep-pills';
 
-  wInfo.appendChild(wRow);
-  wInfo.appendChild(wSub);
+  var pHp = document.createElement('span');
+  pHp.className = 'ptk-keep-pill';
+  pHp.textContent = 'Max HP ' + formatNum(wallSpec.maxHp) + ' \u2192 ' + formatNum(previewHp);
+  pills.appendChild(pHp);
 
+  var pArm = document.createElement('span');
+  pArm.className = 'ptk-keep-pill';
+  pArm.textContent = 'Armor ' + Math.round(wallSpec.armor * 100) + '%';
+  pills.appendChild(pArm);
+
+  var pSpike = document.createElement('span');
+  pSpike.className = 'ptk-keep-pill is-gold';
+  pSpike.textContent = 'Next 1.6x Spike @ R' + nextSpikeRank;
+  pills.appendChild(pSpike);
+
+  meta.appendChild(pills);
+
+  // Live Wall HP Bar
+  var hpWrap = document.createElement('div');
+  hpWrap.className = 'ptk-keep-hp-wrap';
+  var hpHead = document.createElement('div');
+  hpHead.className = 'ptk-keep-hp-head';
+  var hpLbl = document.createElement('span');
+  hpLbl.textContent = 'Wall Integrity: ' + formatNum(curHp) + ' / ' + formatNum(wallSpec.maxHp) + ' (' + hpPct + '%)';
+  var hpNote = document.createElement('span');
+  hpNote.className = 'ptk-keep-hp-note' + (isDamaged ? ' is-damaged' : '');
+  hpNote.textContent = isDamaged ? 'Auto-restores on wave clear or rank-up' : 'Full HP';
+  hpHead.appendChild(hpLbl);
+  hpHead.appendChild(hpNote);
+  hpWrap.appendChild(hpHead);
+
+  var hpTrack = document.createElement('div');
+  hpTrack.className = 'ptk-keep-hp-track';
+  var hpFill = document.createElement('div');
+  hpFill.className = 'ptk-keep-hp-fill' + (hpPct <= 30 ? ' is-low' : (hpPct <= 65 ? ' is-mid' : ''));
+  hpFill.style.width = hpPct + '%';
+  hpTrack.appendChild(hpFill);
+  hpWrap.appendChild(hpTrack);
+  meta.appendChild(hpWrap);
+
+  // Actions Row
   var wActions = document.createElement('div');
-  wActions.className = 'ptk-card-actions';
+  wActions.className = 'ptk-keep-actions';
 
   var wPin = document.createElement('button');
   wPin.type = 'button';
   wPin.className = 'ptk-pin-btn' + (state.autoBuyWall ? ' is-pinned' : '');
   wPin.textContent = '\u2605 Auto';
-  wPin.title = 'Pin Wall for AFK Auto-Buy';
+  wPin.title = 'Pin Keep Wall for AFK Auto-Buy';
   wPin.setAttribute('aria-pressed', state.autoBuyWall ? 'true' : 'false');
   wPin.addEventListener('click', toggleWallAutoBuy);
 
   var wBtn = document.createElement('button');
   wBtn.type = 'button';
-  wBtn.className = 'ptk-btn' + (canUpgrade ? ' ptk-btn-buy' : '');
+  wBtn.className = 'ptk-btn ptk-keep-rank-btn' + (canUpgrade ? ' ptk-btn-buy' : '');
   wBtn.textContent = formatRankBuyLabel(plan);
   wBtn.disabled = !canUpgrade;
   if (canUpgrade) wBtn.addEventListener('click', function () { upgradeWall(); });
 
   wActions.appendChild(wPin);
   wActions.appendChild(wBtn);
-  wallCard.appendChild(wInfo);
-  wallCard.appendChild(wActions);
-  el.shopBody.appendChild(wallCard);
+  meta.appendChild(wActions);
+
+  hero.appendChild(meta);
+  el.shopBody.appendChild(hero);
+
+  // 2) Keep Evolution Strip (T0 -> T4)
+  var evoHead = document.createElement('div');
+  evoHead.className = 'ptk-section-head';
+  var evoTitle = document.createElement('span');
+  evoTitle.textContent = 'Keep Evolution';
+  var evoSub = document.createElement('span');
+  evoSub.textContent = 'Visual & Armor Tiers (T0 \u2192 T4)';
+  evoHead.appendChild(evoTitle);
+  evoHead.appendChild(evoSub);
+  el.shopBody.appendChild(evoHead);
+
+  var evoStrip = document.createElement('div');
+  evoStrip.className = 'ptk-keep-evo-strip';
+
+  var visRanks = CONFIG.ranking.wallVisualRanks || [1, 10, 20, 35, 50];
+  for (var ti = 0; ti < CONFIG.walls.length; ti++) {
+    var tierDef = CONFIG.walls[ti];
+    var reqRank = visRanks[ti] || 1;
+    var isCurrent = ti === curLevel;
+    var isDone = ti < curLevel;
+
+    var tCard = document.createElement('div');
+    tCard.className = 'ptk-keep-evo-card'
+      + (isCurrent ? ' is-current' : (isDone ? ' is-done' : ' is-upcoming'));
+
+    var tTop = document.createElement('div');
+    tTop.className = 'ptk-keep-evo-top';
+    var tCode = document.createElement('span');
+    tCode.className = 'ptk-keep-evo-code';
+    tCode.textContent = 'T' + ti;
+    var tState = document.createElement('span');
+    tState.className = 'ptk-keep-evo-state';
+    tState.textContent = isCurrent ? 'Current' : (isDone ? '\u2713' : ('R' + reqRank));
+    tTop.appendChild(tCode);
+    tTop.appendChild(tState);
+    tCard.appendChild(tTop);
+
+    var tArt = document.createElement('div');
+    tArt.className = 'ptk-keep-evo-art';
+    tArt.appendChild(makeKeepPreviewCanvas(ti, 44));
+    tCard.appendChild(tArt);
+
+    var tName = document.createElement('div');
+    tName.className = 'ptk-keep-evo-name';
+    tName.textContent = tierDef.name;
+    tCard.appendChild(tName);
+
+    var tMeta = document.createElement('div');
+    tMeta.className = 'ptk-keep-evo-meta';
+    tMeta.textContent = Math.round(tierDef.armor * 100) + '% ARM \u00b7 R' + reqRank + (ti === CONFIG.walls.length - 1 ? '+' : '');
+    tCard.appendChild(tMeta);
+
+    evoStrip.appendChild(tCard);
+  }
+
+  el.shopBody.appendChild(evoStrip);
 }
 
 var lastHudQtyBarHidden = null;
@@ -3175,6 +3437,7 @@ function abdicate() {
   if (el.defeatRestartConfirm) el.defeatRestartConfirm.hidden = true;
   setOptionsOpen(false);
   setShopOpen(false);
+  if (typeof closeUiTour === 'function') closeUiTour(false);
 
   if (typeof devTelemetry !== 'undefined' && devTelemetry) {
     devTelemetry.onPrestige();
@@ -3187,6 +3450,7 @@ function abdicate() {
     totalAbdications: nextAbd,
     seenFarmTutorial: state.seenFarmTutorial,
     seenAutoFarmTip: state.seenAutoFarmTip,
+    uiTourSeen: state.uiTourSeen,
     campaignCleared: state.campaignCleared,
     ownedItems: state.ownedItems,
     equipped: state.equipped,
@@ -3619,6 +3883,7 @@ function makeTrophyIconCanvas(iconCode, unlocked, isSecretLocked) {
 function renderTrophiesTab() {
   var total = CONFIG.trophies.length;
   var unlockedCount = getUnlockedTrophyCount();
+  var inProgressCount = Math.max(0, total - unlockedCount);
   var eachPct = Math.round(CONFIG.trophyGoldBonusEach * 100);
   var bonusPct = Math.round(unlockedCount * CONFIG.trophyGoldBonusEach * 100);
 
@@ -3635,17 +3900,76 @@ function renderTrophiesTab() {
   sLeft.appendChild(sTitle);
   sLeft.appendChild(sSub);
 
+  var sRight = document.createElement('div');
+  sRight.className = 'ptk-trophy-summary-right';
+
+  var filterBar = document.createElement('div');
+  filterBar.className = 'ptk-trophy-filters';
+  filterBar.setAttribute('role', 'group');
+  filterBar.setAttribute('aria-label', 'Filter trophies');
+  [
+    { id: 'all', label: 'All (' + total + ')' },
+    { id: 'in_progress', label: 'In Progress (' + inProgressCount + ')' },
+    { id: 'earned', label: 'Earned (' + unlockedCount + ')' }
+  ].forEach(function (f) {
+    var fBtn = document.createElement('button');
+    fBtn.type = 'button';
+    fBtn.className = 'ptk-trophy-filter-pill' + (trophyFilter === f.id ? ' is-active' : '');
+    fBtn.setAttribute('aria-pressed', trophyFilter === f.id ? 'true' : 'false');
+    fBtn.textContent = f.label;
+    fBtn.addEventListener('click', function () {
+      if (trophyFilter !== f.id) {
+        trophyFilter = f.id;
+        renderShop(true);
+      }
+    });
+    filterBar.appendChild(fBtn);
+  });
+
   var sBonus = document.createElement('div');
   sBonus.className = 'ptk-trophy-bonus-pill';
   sBonus.textContent = '+' + bonusPct + '% Gold';
+
+  sRight.appendChild(sBonus);
+  sRight.appendChild(filterBar);
   summary.appendChild(sLeft);
-  summary.appendChild(sBonus);
+  summary.appendChild(sRight);
   el.shopBody.appendChild(summary);
+
+  var filtered = [];
+  for (var fi = 0; fi < CONFIG.trophies.length; fi++) {
+    var ftr = CONFIG.trophies[fi];
+    var fUnlocked = Boolean(state.trophies && state.trophies[ftr.id]);
+    if (trophyFilter === 'earned' && !fUnlocked) continue;
+    if (trophyFilter === 'in_progress' && fUnlocked) continue;
+    filtered.push(ftr);
+  }
+
+  if (trophyFilter === 'in_progress') {
+    filtered.sort(function (a, b) {
+      var aSec = a.secret ? 1 : 0;
+      var bSec = b.secret ? 1 : 0;
+      if (aSec !== bSec) return aSec - bSec;
+      var aPct = a.target > 0 ? Math.min(1, getTrophyProgress(a) / a.target) : 0;
+      var bPct = b.target > 0 ? Math.min(1, getTrophyProgress(b) / b.target) : 0;
+      return bPct - aPct;
+    });
+  }
+
+  if (filtered.length === 0) {
+    var emptyEl = document.createElement('div');
+    emptyEl.className = 'ptk-trophy-empty';
+    emptyEl.textContent = trophyFilter === 'earned'
+      ? 'No trophies earned yet — defend the Keep to start your collection!'
+      : 'Every single Royal Trophy has been earned!';
+    el.shopBody.appendChild(emptyEl);
+    return;
+  }
 
   var grid = document.createElement('div');
   grid.className = 'ptk-trophy-grid';
-  for (var i = 0; i < CONFIG.trophies.length; i++) {
-    var tr = CONFIG.trophies[i];
+  for (var i = 0; i < filtered.length; i++) {
+    var tr = filtered[i];
     var isUnlocked = Boolean(state.trophies && state.trophies[tr.id]);
     var isSecretLocked = Boolean(tr.secret && !isUnlocked);
 
@@ -3777,7 +4101,13 @@ function renderShop(force) {
     pTitle.textContent = state.nameUnlocked ? state.kingName : 'Goose King';
     var pSub = document.createElement('div');
     pSub.className = 'ptk-goose-preview-sub';
-    pSub.textContent = 'Customize your Royal Waterfowl';
+    var wVanity = document.createElement('span');
+    wVanity.className = 'ptk-tag ptk-tag-vanity';
+    wVanity.textContent = 'Visual Only';
+    var wSubTxt = document.createElement('span');
+    wSubTxt.textContent = ' Pure royal drip — zero stat bonuses, kept across Resets & Prestige.';
+    pSub.appendChild(wVanity);
+    pSub.appendChild(wSubTxt);
     pMeta.appendChild(pTitle);
     pMeta.appendChild(pSub);
     var secretAlias = state.nameUnlocked ? getSecretKingNameInfo(state.kingName) : null;
@@ -3872,6 +4202,10 @@ function renderShop(force) {
           makeWardrobeThumb(slot, item),
           function () { if (isOwned) equipWardrobeItem(slot, item.id); else buyWardrobeItem(slot, item.id); }
         );
+        if (isEq) {
+          var dupEqBtn = card.querySelector('.ptk-btn');
+          if (dupEqBtn) dupEqBtn.remove();
+        }
         var topWrap = document.createElement('div');
         topWrap.className = 'ptk-wardrobe-card-top';
         var thumbNode = card.querySelector('.ptk-thumb');
@@ -4394,6 +4728,7 @@ function syncTowerBadgesLayout() {
 function setBestiaryOpen(open) {
   if (!el.bestiaryBackdrop || !el.bestiaryBtn) return;
   if (open) {
+    if (uiTourOpen) closeUiTour(true);
     if (!el.optionsBackdrop.hidden) setOptionsOpen(false);
     if (!el.shopBackdrop.hidden) setShopOpen(false);
     renderBestiary();
@@ -4405,6 +4740,7 @@ function setBestiaryOpen(open) {
 }
 
 function setOptionsOpen(open) {
+  if (open && uiTourOpen) closeUiTour(true);
   el.optionsBackdrop.hidden = !open;
   el.optionsBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
   el.optionsBtn.classList.toggle('is-on', open);
@@ -4418,6 +4754,7 @@ function setOptionsOpen(open) {
 
 function setShopOpen(open) {
   if (open) {
+    if (uiTourOpen) closeUiTour(true);
     if (!el.optionsBackdrop.hidden) setOptionsOpen(false);
     if (el.bestiaryBackdrop && !el.bestiaryBackdrop.hidden) setBestiaryOpen(false);
     if (activeShopTab === 'talents') activeShopTab = 'arsenal';
@@ -4508,9 +4845,6 @@ function syncUI() {
   var buffParts = [];
   if (state.activeBuff && state.activeBuff.remaining > 0) {
     buffParts.push(state.activeBuff.label + ' ' + Math.ceil(state.activeBuff.remaining) + 's');
-  }
-  if (combat.hypemanBuffRemaining > 0) {
-    buffParts.push('Hype ' + Math.ceil(combat.hypemanBuffRemaining) + 's');
   }
   if (buffParts.length > 0) {
     el.statBuff.textContent = buffParts.join(' \u00b7 ');
@@ -4955,6 +5289,8 @@ function buyTreasuryItem(id) {
   state.treasury[id] = true;
   sfxBuyWardrobe();
   spawnParticles(CONFIG.world.kingX, CONFIG.world.kingY - 18, '#f5c94c', 18, 'firework', 0.9);
+  var popWord = id === 'buy-enemy-army' ? 'TAXED!' : (id === 'tiny-pigeons' ? 'CLICK!' : 'BLING!');
+  addFloatText(CONFIG.world.kingX, CONFIG.world.kingY - 38, popWord, '#f5c94c', true);
   var line = id === 'buy-enemy-army'
     ? 'Remember, you are all on my payroll!'
     : ('Acquired ' + item.name + '! ' + item.flavor);
@@ -4968,6 +5304,7 @@ function buyWardrobeItem(slot, id) {
   state.gold -= item.cost; state.ownedItems[slot].push(id); state.equipped[slot] = id;
   sfxBuyWardrobe();
   spawnParticles(CONFIG.world.kingX, CONFIG.world.kingY - 14, '#f5c94c', 12, 'firework', 0.65);
+  addFloatText(CONFIG.world.kingX, CONFIG.world.kingY - 34, item.tier >= 7 ? 'STYLISH!' : 'HONK!', '#fde047', false);
   sayTrigger(item.tier >= 4 ? 'buyFancyItem' : 'buyCheapItem', { sticky: isSimPaused(), sound: false });
   checkTrophies();
   saveState(); syncUI(); render(true);
@@ -5059,6 +5396,7 @@ function resetRunKeepWardrobe() {
   if (el.defeatRestartConfirm) el.defeatRestartConfirm.hidden = true;
   el.confirmBar.hidden = true;
   setOptionsOpen(false);
+  if (typeof closeUiTour === 'function') closeUiTour(false);
   syncPrestigeBestWave();
   if (typeof devTelemetry !== 'undefined' && devTelemetry) {
     devTelemetry.onRunReset();
@@ -5070,6 +5408,7 @@ function resetRunKeepWardrobe() {
     totalAbdications: state.totalAbdications,
     seenFarmTutorial: state.seenFarmTutorial,
     seenAutoFarmTip: state.seenAutoFarmTip,
+    uiTourSeen: state.uiTourSeen,
     campaignCleared: state.campaignCleared,
     ownedItems: state.ownedItems, equipped: state.equipped,
     nameUnlocked: state.nameUnlocked, kingName: state.kingName,
@@ -5088,6 +5427,7 @@ function resetRunKeepWardrobe() {
 function wipeAll() {
   defeatModalOpen = false;
   autofarmTipOpen = false;
+  if (typeof closeUiTour === 'function') closeUiTour(false);
   if (el.defeatRestartConfirm) el.defeatRestartConfirm.hidden = true;
   el.confirmBar.hidden = true;
   setOptionsOpen(false);
@@ -5098,6 +5438,7 @@ function wipeAll() {
   sayTrigger('paused', { sticky: true });
   saveState(); syncUI(); syncLoop();
   showNotice('Wiped all progress, wardrobe, and treasury.', true);
+  window.requestAnimationFrame(maybeStartUiTour);
 }
 
 function exportSave() {
@@ -5126,6 +5467,7 @@ function importSave(file) {
     autofarmTipOpen = false;
     offlineModalOpen = false;
     crownConfirmOpen = false;
+    if (typeof closeUiTour === 'function') closeUiTour(false);
     if (el.defeatRestartConfirm) el.defeatRestartConfirm.hidden = true;
     if (el.confirmBar) el.confirmBar.hidden = true;
     if (el.offlineBackdrop) el.offlineBackdrop.hidden = true;
@@ -5144,6 +5486,7 @@ function importSave(file) {
     particles = []; floatTexts = []; enemyProjectiles = []; songbirds = []; lastLowHpWarned = false; anim.shakeMag = 0; anim.bannerTimer = 0; anim.bossFlashTimer = 0; anim.bossHitStopTimer = 0;
     saveState(); syncUI(); syncLoop();
     showNotice('Imported save at Wave ' + state.wave + '.', true);
+    window.requestAnimationFrame(maybeStartUiTour);
   };
   reader.readAsText(file);
 }
@@ -5383,10 +5726,7 @@ function processOfflineProgress() {
   var pGoldMult = getPrestigeGoldMult();
   var clearBonus = Math.max(1, cleanNum(enemyGold * CONFIG.economy.waveBonusRatio * pGoldMult));
   var goldMult = pGoldMult * getKingRankGoldMult();
-  var flatOffBonus = 1;
-  if (hasTreasury('second-crown')) flatOffBonus += TREASURY_BY_ID['second-crown'].goldBonus;
-  if (hasTreasury('buy-enemy-army')) flatOffBonus += TREASURY_BY_ID['buy-enemy-army'].goldBonus;
-  var goldPerWave = (enemyGold * goldMult * flatOffBonus * getTrophyGoldMult()) + (clearBonus * getTrophyGoldMult());
+  var goldPerWave = (enemyGold * goldMult * getTrophyGoldMult()) + (clearBonus * getTrophyGoldMult());
   var estWaves = cappedSec / CONFIG.ranking.offlineWaveSec;
   var earned = Math.min(
     CONFIG.ranking.maxStatClamp,
@@ -6945,6 +7285,269 @@ if (el.victoryEndlessBtn) {
   });
 }
 
+// First-Launch 4-Step UI Spotlight Tour
+var UI_TOUR_STEPS = [
+  {
+    id: 'gold-shop',
+    title: 'Spend Your Gold',
+    body: 'Gold is the only currency here. Open the Shop to build towers, unlock King weapons, pick talents, and grab shiny hats.',
+    prefer: 'below'
+  },
+  {
+    id: 'play-speed',
+    title: 'Start the Chaos',
+    body: 'Hit Play to send in the squirrels\u2014or toggle speed when you want to blaze through farming waves.',
+    prefer: 'below'
+  },
+  {
+    id: 'battlefield-towers',
+    title: 'Click Towers to Upgrade!',
+    body: 'Don\u2019t want to dig through the Shop? Once a tower is placed, click its badge right on the battlefield to rank it up instantly. When a yellow "Talent Available" pill glows, click it to jump straight to that tower\u2019s tree.',
+    prefer: 'above'
+  },
+  {
+    id: 'options',
+    title: 'Options & Auto-Stuff',
+    body: 'Tweak auto-wave, auto-buy, saves, or replay this tour anytime in here. Now defend the wall!',
+    prefer: 'above'
+  }
+];
+var uiTourStepIndex = 0;
+
+function getTourUnionRect(nodes, stageRect, pad) {
+  var p = typeof pad === 'number' ? pad : 5;
+  var minX = Infinity;
+  var minY = Infinity;
+  var maxX = -Infinity;
+  var maxY = -Infinity;
+  var found = false;
+  for (var i = 0; i < nodes.length; i++) {
+    var node = nodes[i];
+    if (!node || node.hidden) continue;
+    var r = node.getBoundingClientRect();
+    if (!r || r.width <= 0 || r.height <= 0) continue;
+    var l = r.left - stageRect.left;
+    var t = r.top - stageRect.top;
+    var ri = r.right - stageRect.left;
+    var b = r.bottom - stageRect.top;
+    if (ri <= 0 || b <= 0 || l >= stageRect.width || t >= stageRect.height) continue;
+    if (l < minX) minX = l;
+    if (t < minY) minY = t;
+    if (ri > maxX) maxX = ri;
+    if (b > maxY) maxY = b;
+    found = true;
+  }
+  if (!found) return null;
+  var cl = Math.max(3, Math.floor(minX - p));
+  var ct = Math.max(3, Math.floor(minY - p));
+  var cr = Math.min(Math.floor(stageRect.width - 3), Math.ceil(maxX + p));
+  var cb = Math.min(Math.floor(stageRect.height - 3), Math.ceil(maxY + p));
+  var w = cr - cl;
+  var h = cb - ct;
+  if (w < 12 || h < 12) return null;
+  return { left: cl, top: ct, width: w, height: h };
+}
+
+function getTourBattlefieldRect(stageRect) {
+  var visibleBadges = [];
+  if (el.towerBadgesLayer && !el.towerBadgesLayer.hidden) {
+    for (var bi = 0; bi < towerBadgeWidgets.length; bi++) {
+      var w = towerBadgeWidgets[bi];
+      if (w && w.visible && w.group && !w.group.hidden) {
+        visibleBadges.push(w.group);
+      }
+    }
+  }
+  if (visibleBadges.length > 0) {
+    var badgeRect = getTourUnionRect(visibleBadges, stageRect, 8);
+    if (badgeRect) return badgeRect;
+  }
+  var slots = CONFIG.towerSlots || [];
+  if (!slots.length || !cam || cam.cw <= 0 || cam.ch <= 0) return null;
+  var minX = Infinity;
+  var minY = Infinity;
+  var maxX = -Infinity;
+  var maxY = -Infinity;
+  for (var si = 0; si < slots.length; si++) {
+    var pt = worldToScreen(slots[si].x, slots[si].y);
+    if (pt.x < minX) minX = pt.x;
+    if (pt.x > maxX) maxX = pt.x;
+    if (pt.y < minY) minY = pt.y;
+    if (pt.y > maxY) maxY = pt.y;
+  }
+  var padX = Math.round(clamp(22 * WORLD_TO_PX * cam.scale, 12, 34, 20));
+  var padTop = Math.round(clamp(24 * WORLD_TO_PX * cam.scale, 14, 38, 22));
+  var padBot = Math.round(clamp(20 * WORLD_TO_PX * cam.scale, 12, 34, 18));
+  var cl = Math.max(4, Math.floor(minX - padX));
+  var ct = Math.max(44, Math.floor(minY - padTop));
+  var cr = Math.min(Math.floor(stageRect.width - 4), Math.ceil(maxX + padX));
+  var cb = Math.min(Math.floor(stageRect.height - 42), Math.ceil(maxY + padBot));
+  var rw = cr - cl;
+  var rh = cb - ct;
+  if (rw < 36 || rh < 24) return null;
+  return { left: cl, top: ct, width: rw, height: rh };
+}
+
+function getTourStepTargetRect(stepId, stageRect) {
+  if (stepId === 'gold-shop') {
+    return getTourUnionRect([el.hudGold, el.shopBtn], stageRect, 5);
+  }
+  if (stepId === 'play-speed') {
+    return getTourUnionRect([el.playBtn, el.speedBtn], stageRect, 5);
+  }
+  if (stepId === 'battlefield-towers') {
+    return getTourBattlefieldRect(stageRect);
+  }
+  if (stepId === 'options') {
+    return getTourUnionRect([el.optionsBtn], stageRect, 5);
+  }
+  return null;
+}
+
+function positionUiTour() {
+  if (!uiTourOpen || !el.tourOverlay || !el.tourCard || !el.stage) return;
+  var stageRect = el.stage.getBoundingClientRect();
+  if (!stageRect || stageRect.width <= 0 || stageRect.height <= 0) return;
+  var step = UI_TOUR_STEPS[uiTourStepIndex] || UI_TOUR_STEPS[0];
+  var targetRect = getTourStepTargetRect(step.id, stageRect);
+  var margin = 8;
+  var gap = 12;
+  var cardW = Math.min(el.tourCard.offsetWidth || 300, Math.max(160, Math.floor(stageRect.width - margin * 2)));
+  var cardH = el.tourCard.offsetHeight || 132;
+
+  if (!targetRect) {
+    el.tourOverlay.classList.add('is-centered');
+    if (el.tourSpot) el.tourSpot.hidden = true;
+    var cx = Math.max(margin, Math.round((stageRect.width - cardW) / 2));
+    var cy = Math.max(margin, Math.round((stageRect.height - cardH) / 2));
+    el.tourCard.style.left = cx + 'px';
+    el.tourCard.style.top = cy + 'px';
+    return;
+  }
+
+  el.tourOverlay.classList.remove('is-centered');
+  if (el.tourSpot) {
+    el.tourSpot.hidden = false;
+    el.tourSpot.style.left = targetRect.left + 'px';
+    el.tourSpot.style.top = targetRect.top + 'px';
+    el.tourSpot.style.width = targetRect.width + 'px';
+    el.tourSpot.style.height = targetRect.height + 'px';
+  }
+
+  var spaceBelow = stageRect.height - (targetRect.top + targetRect.height) - margin - gap;
+  var spaceAbove = targetRect.top - margin - gap;
+  var top;
+  if (step.prefer === 'above') {
+    if (spaceAbove >= cardH) {
+      top = targetRect.top - gap - cardH;
+    } else if (spaceBelow >= cardH) {
+      top = targetRect.top + targetRect.height + gap;
+    } else {
+      top = Math.round((stageRect.height - cardH) / 2);
+    }
+  } else {
+    if (spaceBelow >= cardH) {
+      top = targetRect.top + targetRect.height + gap;
+    } else if (spaceAbove >= cardH) {
+      top = targetRect.top - gap - cardH;
+    } else {
+      top = Math.round((stageRect.height - cardH) / 2);
+    }
+  }
+
+  var targetCenterX = targetRect.left + targetRect.width / 2;
+  var left = Math.round(targetCenterX - cardW / 2);
+  var maxLeft = Math.max(margin, Math.floor(stageRect.width - cardW - margin));
+  var maxTop = Math.max(margin, Math.floor(stageRect.height - cardH - margin));
+  left = Math.max(margin, Math.min(maxLeft, left));
+  top = Math.max(margin, Math.min(maxTop, Math.round(top)));
+
+  el.tourCard.style.left = left + 'px';
+  el.tourCard.style.top = top + 'px';
+}
+
+function renderUiTourStep() {
+  if (!uiTourOpen || !el.tourOverlay) return;
+  var total = UI_TOUR_STEPS.length;
+  var step = UI_TOUR_STEPS[uiTourStepIndex] || UI_TOUR_STEPS[0];
+  if (el.tourStep) el.tourStep.textContent = 'Step ' + (uiTourStepIndex + 1) + '/' + total;
+  if (el.tourTitle) el.tourTitle.textContent = step.title;
+  if (el.tourBody) el.tourBody.textContent = step.body;
+  if (el.tourNextBtn) {
+    el.tourNextBtn.textContent = uiTourStepIndex >= total - 1 ? 'HONK, GOT IT!' : 'Next';
+  }
+  positionUiTour();
+}
+
+function startUiTour(stepIdx) {
+  if (!el.tourOverlay || !el.tourCard) return;
+  uiTourStepIndex = Math.max(0, Math.min(UI_TOUR_STEPS.length - 1, Number(stepIdx) || 0));
+  uiTourOpen = true;
+  el.tourOverlay.hidden = false;
+  syncLoop();
+  renderUiTourStep();
+}
+
+function closeUiTour(markSeen) {
+  var wasOpen = uiTourOpen;
+  uiTourOpen = false;
+  if (el.tourOverlay) {
+    el.tourOverlay.hidden = true;
+    el.tourOverlay.classList.remove('is-centered');
+  }
+  if (el.tourSpot) el.tourSpot.hidden = true;
+  if (markSeen && !state.uiTourSeen) {
+    state.uiTourSeen = true;
+    saveState();
+  }
+  if (wasOpen) {
+    syncUI();
+    syncLoop();
+  }
+}
+
+function canAutoStartUiTour() {
+  if (state.uiTourSeen || uiTourOpen) return false;
+  if (defeatModalOpen || offlineModalOpen || autofarmTipOpen) return false;
+  if (victoryCelebration && victoryCelebration.active) return false;
+  if (bossIntro && bossIntro.active) return false;
+  if (el.shopBackdrop && !el.shopBackdrop.hidden) return false;
+  if (el.optionsBackdrop && !el.optionsBackdrop.hidden) return false;
+  if (el.bestiaryBackdrop && !el.bestiaryBackdrop.hidden) return false;
+  return true;
+}
+
+function maybeStartUiTour() {
+  if (canAutoStartUiTour()) {
+    startUiTour(0);
+  }
+}
+
+if (el.tourSkipBtn) {
+  el.tourSkipBtn.addEventListener('click', function () {
+    sfxClick();
+    closeUiTour(true);
+  });
+}
+if (el.tourNextBtn) {
+  el.tourNextBtn.addEventListener('click', function () {
+    sfxClick();
+    if (uiTourStepIndex >= UI_TOUR_STEPS.length - 1) {
+      closeUiTour(true);
+    } else {
+      uiTourStepIndex += 1;
+      renderUiTourStep();
+    }
+  });
+}
+if (el.replayTourBtn) {
+  el.replayTourBtn.addEventListener('click', function () {
+    sfxClick();
+    setOptionsOpen(false);
+    startUiTour(0);
+  });
+}
+
 window.addEventListener('keydown', function (event) {
   if (event.repeat) return;
   var target = event.target;
@@ -6961,6 +7564,7 @@ window.addEventListener('keydown', function (event) {
     return;
   }
   if (event.key === 'Escape') {
+    if (uiTourOpen) { event.preventDefault(); closeUiTour(true); return; }
     if (offlineModalOpen) { event.preventDefault(); closeOfflineModal(); return; }
     // TODO (DEV ONLY): Close Dev Console on Escape
     if (el.devConsole && !el.devConsole.hidden) { event.preventDefault(); setDevConsoleOpen(false); return; }
@@ -6987,7 +7591,7 @@ window.addEventListener('keydown', function (event) {
       triggerMaximumHonk(false);
     }
   }
-  if (isTextField || tag === 'BUTTON') return;
+  if (isTextField || tag === 'BUTTON' || uiTourOpen) return;
   if (event.code === 'Space' || event.key === 'p' || event.key === 'P') {
     event.preventDefault(); togglePlayPause();
   }
@@ -7054,9 +7658,9 @@ function releaseShopPointer() {
 window.addEventListener('pointerup', releaseShopPointer);
 window.addEventListener('pointercancel', releaseShopPointer);
 if (typeof window.ResizeObserver === 'function') {
-  new window.ResizeObserver(function () { stageSizeDirty = true; render(); }).observe(el.stage);
+  new window.ResizeObserver(function () { stageSizeDirty = true; render(); if (uiTourOpen) positionUiTour(); }).observe(el.stage);
 }
-window.addEventListener('resize', function () { stageSizeDirty = true; render(); });
+window.addEventListener('resize', function () { stageSizeDirty = true; render(); if (uiTourOpen) positionUiTour(); });
 
 bridge = window.FiggyBridge.init({
   id: CONFIG.moduleId,
@@ -7092,3 +7696,4 @@ initTowerSprites();
 initTowerBadges();
 syncUI();
 syncLoop();
+window.requestAnimationFrame(maybeStartUiTour);

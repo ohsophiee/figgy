@@ -130,6 +130,16 @@ var el = {
   stage: document.getElementById('stage'),
   canvas: document.getElementById('game-canvas'),
   towerBadgesLayer: document.getElementById('tower-badges-layer'),
+  hudGold: document.getElementById('hud-gold'),
+  replayTourBtn: document.getElementById('btn-replay-tour'),
+  tourOverlay: document.getElementById('ui-tour-overlay'),
+  tourSpot: document.getElementById('ui-tour-spot'),
+  tourCard: document.getElementById('ui-tour-card'),
+  tourStep: document.getElementById('ui-tour-step'),
+  tourTitle: document.getElementById('ui-tour-title'),
+  tourBody: document.getElementById('ui-tour-body'),
+  tourSkipBtn: document.getElementById('btn-tour-skip'),
+  tourNextBtn: document.getElementById('btn-tour-next'),
   pauseBadge: document.getElementById('pause-badge'),
   shopBackdrop: document.getElementById('shop-backdrop'),
   shopDrawer: document.getElementById('shop-drawer'),
@@ -197,6 +207,7 @@ var audioCtx = null;
 var defeatModalOpen = false;
 var autofarmTipOpen = false;
 var offlineModalOpen = false;
+var uiTourOpen = false;
 var activeShopTab = 'towers';
 var crownConfirmOpen = false;
 var buyQty = 1;
@@ -292,8 +303,10 @@ function createCombatCounters() {
     boilingOilCd: 4.0,
     boilingOilFx: 0,
     hypemanCd: 10.0,
-    hypemanBuffRemaining: 0,
     hypemanNoteTimer: 0,
+    pigeonFlashCd: 4.5,
+    pigeonFlashTimer: 0,
+    pigeonFlashIdx: 0,
     honkChoirCd: CONFIG.prestigeRewards.honkChoirIntervalSec,
     honkChoirBuffRemaining: 0,
     honkChoirFlapTimer: 0,
@@ -417,8 +430,10 @@ function resetPrestigeFx() {
     combat.boilingOilCd = 4.0;
     combat.boilingOilFx = 0;
     combat.hypemanCd = 10.0;
-    combat.hypemanBuffRemaining = 0;
     combat.hypemanNoteTimer = 0;
+    combat.pigeonFlashCd = 4.5;
+    combat.pigeonFlashTimer = 0;
+    combat.pigeonFlashIdx = 0;
     combat.honkChoirCd = CONFIG.prestigeRewards.honkChoirIntervalSec;
     combat.honkChoirBuffRemaining = 0;
     combat.honkChoirFlapTimer = 0;
@@ -654,6 +669,7 @@ function createDefaultState(keepMeta) {
     autoFarmOnDefeat: false,
     seenFarmTutorial: Boolean(meta.seenFarmTutorial),
     seenAutoFarmTip: Boolean(meta.seenAutoFarmTip),
+    uiTourSeen: Boolean(meta.uiTourSeen),
     autoBuyEnabled: false,
     autoBuyKing: false,
     autoBuyWall: false,
@@ -1640,6 +1656,8 @@ function sanitizeState(raw) {
     : 0;
   var baseGold = cleanNum(clamp(raw.gold, 0, maxClamp, getPrestigeStartGold(prestigeLevel)));
   var finalGold = migratedRefund > 0 ? Math.min(maxClamp, cleanNum(baseGold + migratedRefund)) : baseGold;
+  var hasExistingProgress = wave > 1 || bestWave > 1 || towerSlots.some(Boolean);
+  var uiTourSeen = typeof raw.uiTourSeen === 'boolean' ? raw.uiTourSeen : hasExistingProgress;
 
   var clean = {
     wave: wave,
@@ -1665,6 +1683,7 @@ function sanitizeState(raw) {
     autoFarmOnDefeat: Boolean(raw.autoFarmOnDefeat),
     seenFarmTutorial: Boolean(raw.seenFarmTutorial),
     seenAutoFarmTip: Boolean(raw.seenAutoFarmTip),
+    uiTourSeen: uiTourSeen,
     autoBuyEnabled: Boolean(raw.autoBuyEnabled),
     autoBuyKing: Boolean(raw.autoBuyKing),
     autoBuyWall: Boolean(raw.autoBuyWall),
@@ -1720,7 +1739,7 @@ function sanitizeState(raw) {
 }
 
 function isSimPaused() {
-  return state.userPaused || shellSleeping || document.hidden || defeatModalOpen || offlineModalOpen || autofarmTipOpen;
+  return state.userPaused || shellSleeping || document.hidden || defeatModalOpen || offlineModalOpen || autofarmTipOpen || uiTourOpen;
 }
 function getWallSpec() {
   var base = CONFIG.walls[state.wallLevel] || CONFIG.walls[0];
@@ -2715,7 +2734,6 @@ function countOwnedTalents(treeId, towerOrSlotIdx) {
 }
 function getFireRateMult() {
   var mult = state.activeBuff && state.activeBuff.remaining > 0 ? state.activeBuff.mult : 1;
-  if (combat.hypemanBuffRemaining > 0) mult *= TREASURY_BY_ID['hired-hypeman'].fireRateMult;
   if (combat.skyPinataHasteRemaining > 0) mult *= (1 + CONFIG.skyEvents.pinataHasteBonus);
   if (combat.honkProtocolHasteRemaining > 0) mult *= 1.35;
   if (combat.happyHourRemaining > 0) mult *= 1.30;
@@ -3184,12 +3202,9 @@ function getScaledWaveBonusGold(waveMult) {
   var baseWaveGold = computeWaveEnemyGold(fullQueue, w);
   var pMult = getPrestigeGoldMult();
   var bfMult = getKingRankGoldMult();
-  var flatMult = 1;
-  if (hasTreasury('second-crown')) flatMult += TREASURY_BY_ID['second-crown'].goldBonus;
-  if (hasTreasury('buy-enemy-army')) flatMult += TREASURY_BY_ID['buy-enemy-army'].goldBonus;
   return Math.min(
     CONFIG.ranking.maxStatClamp,
-    Math.max(10, cleanNum(baseWaveGold * waveMult * pMult * bfMult * flatMult * getTrophyGoldMult()))
+    Math.max(10, cleanNum(baseWaveGold * waveMult * pMult * bfMult * getTrophyGoldMult()))
   );
 }
 function getTrophyBountyGold(tr) {
@@ -4677,13 +4692,7 @@ function pickTargetEnemy() {
 function computeKillGold(enemy, source) {
   var base = Math.max(1, enemy.gold);
   var mult = getPrestigeGoldMult() * getKingRankGoldMult();
-  var flatBonus = 1;
-  if (hasTreasury('second-crown')) flatBonus += TREASURY_BY_ID['second-crown'].goldBonus;
-  if (hasTreasury('buy-enemy-army')) flatBonus += TREASURY_BY_ID['buy-enemy-army'].goldBonus;
-  if (hasTreasury('gold-moat') && enemy.x <= CONFIG.world.wallFrontX + TREASURY_BY_ID['gold-moat'].nearDist) {
-    flatBonus += TREASURY_BY_ID['gold-moat'].goldBonus;
-  }
-  var total = Math.max(1, cleanNum(base * mult * flatBonus * getTrophyGoldMult()));
+  var total = Math.max(1, cleanNum(base * mult * getTrophyGoldMult()));
   if (enemy.rakeSabotaged) {
     total = Math.max(1, cleanNum(total * 1.35));
   }
@@ -4936,9 +4945,6 @@ function damageEnemy(enemy, rawDmg, color, style, source, opts) {
   if (!o.isCombo && enemy.inTar && (style === 'baguette-launcher' || style === 'orbital-toast')) {
     effectiveRaw *= 1.40;
     triggeredToasted = true;
-  }
-  if (source === 'main' && hasTreasury('diamond-pebbles') && heavyFlag) {
-    effectiveRaw *= TREASURY_BY_ID['diamond-pebbles'].heavyDmgMult;
   }
   if (o.heavyBonus && o.heavyBonus > 1 && heavyFlag) {
     effectiveRaw *= o.heavyBonus;
@@ -8458,13 +8464,11 @@ function triggerBoilingOil(tower, oEffOverride) {
 
 function triggerHypeman() {
   var hSpec = TREASURY_BY_ID['hired-hypeman'];
-  combat.hypemanCd = hSpec.cooldown;
-  combat.hypemanBuffRemaining = hSpec.duration;
-  combat.hypemanNoteTimer = hSpec.duration;
+  combat.hypemanCd = hSpec ? (hSpec.cooldown || 18.0) : 18.0;
+  combat.hypemanNoteTimer = hSpec ? (hSpec.duration || 5.0) : 5.0;
   var hx = CONFIG.world.keepX + CONFIG.world.keepW - 14;
-  addFloatText(hx, CONFIG.world.groundY - 96, 'HYPE +25%!', '#7dd3fc', false);
+  addFloatText(hx, CONFIG.world.groundY - 96, 'TOOT!', '#f5c94c', false);
   spawnParticles(hx + 6, CONFIG.world.groundY - 82, '#f5c94c', 6, 'spark', 0.6);
-  playTone(523, 784, 0.11, 'triangle', 0.036);
 }
 
 function completeWave() {
@@ -8650,8 +8654,8 @@ function stepSim(dt) {
   if (anim.bubblePop > 0) anim.bubblePop = Math.max(0, anim.bubblePop - dt * 5.0);
   if (wallHitLineCooldown > 0) wallHitLineCooldown -= dt;
   if (combat.boilingOilFx > 0) combat.boilingOilFx = Math.max(0, combat.boilingOilFx - dt);
-  if (combat.hypemanBuffRemaining > 0) combat.hypemanBuffRemaining = Math.max(0, combat.hypemanBuffRemaining - dt);
   if (combat.hypemanNoteTimer > 0) combat.hypemanNoteTimer = Math.max(0, combat.hypemanNoteTimer - dt);
+  if (combat.pigeonFlashTimer > 0) combat.pigeonFlashTimer = Math.max(0, combat.pigeonFlashTimer - dt);
   if (combat.honkChoirBuffRemaining > 0) combat.honkChoirBuffRemaining = Math.max(0, combat.honkChoirBuffRemaining - dt);
   if (combat.honkChoirFlapTimer > 0) combat.honkChoirFlapTimer = Math.max(0, combat.honkChoirFlapTimer - dt);
   if (combat.skyPinataHasteRemaining > 0) combat.skyPinataHasteRemaining = Math.max(0, combat.skyPinataHasteRemaining - dt);
@@ -9536,6 +9540,24 @@ function stepSim(dt) {
   if (hasTreasury('hired-hypeman') && state.enemies.length > 0) {
     combat.hypemanCd -= dt;
     if (combat.hypemanCd <= 0) triggerHypeman();
+  }
+  if (hasTreasury('tiny-pigeons')) {
+    combat.pigeonFlashCd -= dt;
+    if (combat.pigeonFlashCd <= 0) {
+      var pSpec = TREASURY_BY_ID['tiny-pigeons'];
+      combat.pigeonFlashCd = (pSpec && pSpec.flashCd) ? pSpec.flashCd : 7.5;
+      combat.pigeonFlashTimer = 0.28;
+      combat.pigeonFlashIdx = (combat.pigeonFlashIdx + 1) % 3;
+      var pigWorldSpots = [
+        { x: CONFIG.world.keepX + CONFIG.world.keepW - 22, y: CONFIG.world.groundY - 88 },
+        { x: 268, y: CONFIG.world.groundY - 26 },
+        { x: 472, y: CONFIG.world.groundY + 28 }
+      ];
+      var pSpot = pigWorldSpots[combat.pigeonFlashIdx];
+      if (pSpot && floatTexts.length < 24) {
+        addFloatText(pSpot.x, pSpot.y - 12, 'CLICK!', '#f8fafc', false);
+      }
+    }
   }
 
   // P3: Parapet Honk Choir bursts HONK! every 10s during combat (+20% global tower haste for 3s)

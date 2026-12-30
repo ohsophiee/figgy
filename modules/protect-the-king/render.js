@@ -1807,13 +1807,85 @@ function drawAtmosphere(c) {
     }
   }
 
-  // Shaded 26x28 crescent moon with very faint stepped octagonal halo (interactive Sourdough Moon egg!)
+  // Treasury: Gilded Constellation — connects twilight stars into a giant faintly glowing goose outline
+  if (hasTreasury('solid-gold-sky')) {
+    var goosePts = [
+      [118, 42], [134, 34], [154, 34], [166, 44], [164, 56],
+      [148, 62], [130, 60], [118, 52], [118, 42],
+      [164, 42], [174, 24], [180, 14], [190, 14], [198, 18], [188, 22], [178, 30], [166, 46]
+    ];
+    var cPaused = isSimPaused();
+    var cGlow = cPaused ? 0.42 : (0.34 + 0.14 * Math.sin(t * 1.4));
+    c.save();
+    c.fillStyle = '#f5c94c';
+    c.globalAlpha = cGlow * 0.65;
+    for (var gci = 0; gci < goosePts.length - 1; gci++) {
+      var p1 = goosePts[gci];
+      var p2 = goosePts[gci + 1];
+      var steps = Math.max(Math.abs(p2[0] - p1[0]), Math.abs(p2[1] - p1[1]));
+      for (var gs = 0; gs <= steps; gs += 2) {
+        var u = steps > 0 ? (gs / steps) : 0;
+        c.fillRect(Math.round(p1[0] + (p2[0] - p1[0]) * u), Math.round(p1[1] + (p2[1] - p1[1]) * u), 1, 1);
+      }
+    }
+    for (var gsn = 0; gsn < goosePts.length; gsn++) {
+      var sp = goosePts[gsn];
+      c.globalAlpha = Math.min(0.95, cGlow + 0.35);
+      c.fillStyle = '#fef08a';
+      c.fillRect(sp[0], sp[1], 2, 2);
+      c.globalAlpha = cGlow * 0.7;
+      c.fillStyle = '#f5c94c';
+      c.fillRect(sp[0] - 1, sp[1], 1, 1);
+      c.fillRect(sp[0] + 2, sp[1], 1, 1);
+      c.fillRect(sp[0], sp[1] - 1, 1, 1);
+      c.fillRect(sp[0], sp[1] + 2, 1, 1);
+    }
+    c.restore();
+  }
+
+  // Shaded 26x28 crescent moon (or Treasury: Disco Ball Moon!) with stepped octagonal halo
   var moonWobX = easterFx.moonWobbleTimer > 0 ? Math.round(Math.sin(easterFx.moonWobbleTimer * 44) * 2) : 0;
   var moonWobY = easterFx.moonWobbleTimer > 0 ? Math.round(Math.cos(easterFx.moonWobbleTimer * 36) * 1) : 0;
   var moonX = 274 + moonWobX;
   var moonY = 30 + moonWobY;
   drawMoonHalo(c, moonX, moonY, 26, 28);
-  drawSprite(c, MOON_SPRITE, { h: PAL.moonHi, m: PAL.moonMid, s: PAL.moonSh }, moonX, moonY, false);
+  if (hasTreasury('disco-moon')) {
+    var dcx = moonX + 13;
+    var dcy = moonY + 14;
+    var dShift = isSimPaused() ? 0 : Math.floor(t * 4);
+    var dCols = ['#e2e8f0', '#7dd3fc', '#fde047', '#c4b5fd', '#f8fafc', '#94a3b8'];
+    // String & 1px outline circle
+    pxRect(c, dcx, 0, 1, moonY + 2, '#64748b');
+    for (var dy2 = -11; dy2 <= 11; dy2++) {
+      for (var dx2 = -11; dx2 <= 11; dx2++) {
+        var dist2 = dx2 * dx2 + dy2 * dy2;
+        if (dist2 <= 128 && dist2 > 100) {
+          pxRect(c, dcx + dx2, dcy + dy2, 1, 1, PAL.ink);
+        } else if (dist2 <= 100) {
+          var tx2 = Math.floor((dx2 + 12 + dShift) / 3);
+          var ty2 = Math.floor((dy2 + 12) / 3);
+          var col = dCols[(tx2 + ty2 * 2) % dCols.length];
+          pxRect(c, dcx + dx2, dcy + dy2, 1, 1, col);
+        }
+      }
+    }
+    // Faint twinkling disco dots cast into surrounding sky
+    c.save();
+    for (var ddi = 0; ddi < 10; ddi++) {
+      var dAng = ddi * 0.628 + (isSimPaused() ? 0 : t * 0.7);
+      var dRad = 18 + (ddi % 3) * 11;
+      var dpx = Math.round(dcx + Math.cos(dAng) * dRad);
+      var dpy = Math.round(dcy + Math.sin(dAng) * (dRad * 0.65));
+      if (dpx >= 0 && dpx < bufW && dpy >= 2 && dpy < 92) {
+        c.globalAlpha = 0.45 + 0.35 * Math.abs(Math.sin(t * 3 + ddi));
+        c.fillStyle = dCols[(ddi + dShift) % dCols.length];
+        c.fillRect(dpx, dpy, 2, 1);
+      }
+    }
+    c.restore();
+  } else {
+    drawSprite(c, MOON_SPRITE, { h: PAL.moonHi, m: PAL.moonMid, s: PAL.moonSh }, moonX, moonY, false);
+  }
   if (easterFx.moonWobbleTimer > 0) {
     pxRect(c, moonX + 6, moonY + 4, 2, 2, PAL.white);
     pxRect(c, moonX + 5, moonY + 5, 4, 1, '#fef08a');
@@ -1823,6 +1895,48 @@ function drawAtmosphere(c) {
     pxRect(c, moonX + 7, moonY + 11, 3, 1, PAL.ink);
     pxRect(c, moonX + 6, moonY + 15, 4, 1, PAL.ink);
     pxRect(c, moonX + 10, moonY + 14, 1, 1, PAL.ink);
+  }
+
+  // Treasury: Sky Yacht Parked Overhead — tiny golden luxury blimp/yacht hovering slowly behind clouds
+  if (hasTreasury('floating-yacht')) {
+    var yPaused = isSimPaused();
+    var yx = Math.round(182 + (yPaused ? 0 : Math.sin(t * 0.35) * 10));
+    var yy = Math.round(28 + (yPaused ? 0 : Math.sin(t * 1.1) * 2));
+    // Upper golden blimp envelope with 1px outline
+    pxRect(c, yx + 3, yy, 18, 1, PAL.ink);
+    pxRect(c, yx + 1, yy + 1, 22, 6, PAL.ink);
+    pxRect(c, yx + 3, yy + 7, 18, 1, PAL.ink);
+    pxRect(c, yx + 2, yy + 2, 20, 4, PAL.goldMid);
+    pxRect(c, yx + 4, yy + 1, 16, 2, PAL.goldLit);
+    pxRect(c, yx + 3, yy + 5, 18, 1, PAL.goldDark);
+    // Crimson royal tailfin & stripe
+    pxRect(c, yx - 1, yy + 1, 3, 5, PAL.ink);
+    pxRect(c, yx, yy + 2, 2, 3, PAL.red);
+    pxRect(c, yx + 5, yy + 3, 14, 1, PAL.red);
+    // Hanging luxury yacht gondola with lit windows
+    pxRect(c, yx + 8, yy + 8, 1, 2, PAL.ink);
+    pxRect(c, yx + 15, yy + 8, 1, 2, PAL.ink);
+    pxRect(c, yx + 6, yy + 9, 12, 4, PAL.ink);
+    pxRect(c, yx + 7, yy + 10, 10, 2, '#f8fafc');
+    pxRect(c, yx + 8, yy + 10, 2, 1, '#38bdf8');
+    pxRect(c, yx + 11, yy + 10, 2, 1, '#38bdf8');
+    pxRect(c, yx + 14, yy + 10, 2, 1, '#fde047');
+  }
+
+  // Treasury: Golden Confetti Weather — lightweight capped drifting gold & pastel confetti across the sky
+  if (hasTreasury('golden-rain')) {
+    var cfCols = ['#fde047', '#f5c94c', '#f9a8d4', '#7dd3fc', '#c4b5fd'];
+    var cfTime = isSimPaused() ? 0 : t;
+    c.save();
+    for (var cfi = 0; cfi < 24; cfi++) {
+      var cfSeed = (cfi * 53 + 17) % 100;
+      var cfx = Math.round(((cfi * 23 + cfTime * (6 + (cfi % 4) * 2) + Math.sin(cfTime * 2 + cfi) * 4) % bufW + bufW) % bufW);
+      var cfy = Math.round(((cfSeed * 1.3 + cfTime * (9 + (cfi % 5) * 2.5)) % (GY - 12)));
+      c.globalAlpha = 0.65 + 0.25 * Math.sin(cfTime * 4 + cfi);
+      c.fillStyle = cfCols[cfi % cfCols.length];
+      c.fillRect(cfx, cfy, (cfi % 3 === 0) ? 2 : 1, 1);
+    }
+    c.restore();
   }
 
   // Soft, whimsical layered clouds drifting slowly behind the hills
@@ -1883,6 +1997,27 @@ function drawAtmosphere(c) {
   }
   pxRect(c, 0, ROAD_BOT_Y - 1, bufW, 1, '#3b2c20');
   pxRect(c, 0, ROAD_BOT_Y, bufW, 1, '#2f2219');
+
+  // Treasury: Red Carpet Road — plush crimson runner with gold trim & tiny gold tassels down the dirt lane
+  if (hasTreasury('velvet-carpet')) {
+    var rcStart = 64;
+    var rcTop = ROAD_TOP_Y + 5;
+    var rcH = Math.max(9, ROAD_BOT_Y - ROAD_TOP_Y - 9);
+    pxRect(c, rcStart, rcTop - 1, bufW - rcStart, 1, PAL.ink);
+    pxRect(c, rcStart, rcTop, bufW - rcStart, 1, PAL.goldMid);
+    pxRect(c, rcStart, rcTop + 1, bufW - rcStart, rcH - 2, '#9e2236');
+    pxRect(c, rcStart, rcTop + 2, bufW - rcStart, Math.max(3, rcH - 4), '#b91c1c');
+    pxRect(c, rcStart, rcTop + Math.floor(rcH / 2), bufW - rcStart, 2, '#dc2626');
+    pxRect(c, rcStart, rcTop + rcH - 1, bufW - rcStart, 1, PAL.goldMid);
+    pxRect(c, rcStart, rcTop + rcH, bufW - rcStart, 1, PAL.ink);
+    // Tiny gold tassels spaced along the carpet edges
+    for (var tx3 = rcStart + 4; tx3 < bufW; tx3 += 12) {
+      pxRect(c, tx3, rcTop, 2, 1, PAL.goldLit);
+      pxRect(c, tx3, rcTop + rcH - 1, 2, 1, PAL.goldLit);
+      pxRect(c, tx3 + 5, rcTop - 2, 1, 1, PAL.goldMid);
+      pxRect(c, tx3 + 5, rcTop + rcH + 1, 1, 1, PAL.goldMid);
+    }
+  }
 
   // ---- Band 3: Lower Grass Bank & Twilight Grass Skirt (LOWER_GRASS_Y .. BUF_H) ----
   pxRect(c, 0, LOWER_GRASS_Y, bufW, EARTH_START_Y - LOWER_GRASS_Y, '#2c3b2e');
@@ -2009,6 +2144,80 @@ var KING_HEAD_SPRITES = {
       'oooooo'
     ],
     pal: { o: PAL.ink, g: PAL.goldLit, G: PAL.goldMid, R: PAL.red }
+  },
+  'traffic-cone': {
+    ox: 12, oy: -6,
+    rows: [
+      '...oo...',
+      '..oOOo..',
+      '..oWWo..',
+      '.oOOOOo.',
+      '.oWWWWo.',
+      'oOOOOOOo',
+      'oooooooo'
+    ],
+    pal: { o: PAL.ink, O: '#f97316', W: '#f8fafc' }
+  },
+  'foil-hat': {
+    ox: 12, oy: -6,
+    rows: [
+      '...oo...',
+      '...os...',
+      '..oWSo..',
+      '.oSWSso.',
+      'oSWsSSWo',
+      'oooooooo'
+    ],
+    pal: { o: PAL.ink, W: '#f8fafc', S: '#cbd5e1', s: '#94a3b8' }
+  },
+  'nest-hat': {
+    ox: 11, oy: -4,
+    rows: [
+      '...ooo...',
+      '..oCECo..',
+      '.oTbtbTo.',
+      'oTbTbtbTo',
+      '.ooooooo.'
+    ],
+    pal: { o: PAL.ink, T: '#92400e', t: '#b45309', b: '#78350f', C: '#bae6fd', E: '#fef3c7' }
+  },
+  'aquarium-bowl': {
+    ox: 10, oy: -3,
+    rows: [
+      '..oooooo..',
+      '.oCCCCCCo.',
+      'oCWWWWCCC.',
+      'oC......Co',
+      'oC......Co',
+      'oC..cc..Co',
+      '.oCCCCCCo.',
+      '..oooooo..'
+    ],
+    pal: { o: PAL.ink, C: '#7dd3fc', W: '#e0f2fe', c: '#38bdf8' }
+  },
+  'burning-chandelier': {
+    ox: 9, oy: -6,
+    rows: [
+      '.o...o...o.',
+      'oFo.oFo.oFo',
+      'oYo.oYo.oYo',
+      '.oGooGooGo.',
+      '..oGGGGGo..',
+      '....ooo....'
+    ],
+    pal: { o: PAL.ink, F: '#f97316', Y: '#fde047', G: PAL.goldMid }
+  },
+  'black-hole-halo': {
+    ox: 10, oy: -6,
+    rows: [
+      '..oooooo..',
+      '.oPPppPPo.',
+      'oPpVVVVpPo',
+      'oPpVVVVpPo',
+      '.oPPppPPo.',
+      '..oooooo..'
+    ],
+    pal: { o: PAL.ink, P: '#e879f9', p: '#a855f7', V: '#090714' }
   }
 };
 
@@ -2058,6 +2267,80 @@ var KING_OUTFIT_SPRITES = {
       '...ooooooo......'
     ],
     pal: { o: PAL.ink, R: '#9e2236', r: '#d13a52', W: '#f8fafc', G: PAL.goldLit }
+  },
+  'duck-floatie': {
+    ox: 4, oy: 13,
+    rows: [
+      '.............ooo.',
+      '............oYYOo',
+      '.oooooooooooYYYo.',
+      'oYYYYYYYYYYYYYYo.',
+      'oYYyyyyyyyyyyYYo.',
+      '.oooooooooooooo..'
+    ],
+    pal: { o: PAL.ink, Y: '#facc15', y: '#eab308', O: '#f97316' }
+  },
+  'tuxedo-bib': {
+    ox: 11, oy: 9,
+    rows: [
+      '.ooWWoo.',
+      'oBBWWRBo',
+      'oBBWWBBo',
+      'oBBWWBBo',
+      '.oBWWBo.',
+      '..oooo..'
+    ],
+    pal: { o: PAL.ink, B: '#1e293b', W: '#f8fafc', R: '#ef4444' }
+  },
+  'bubble-wrap': {
+    ox: 6, oy: 11,
+    rows: [
+      '.oooooooooooo.',
+      'oCWcCWcCWcCWco',
+      'oCcWCcWCcWCcWo',
+      'oCWcCWcCWcCWco',
+      '.oooooooooooo.'
+    ],
+    pal: { o: PAL.ink, C: '#bae6fd', W: '#f8fafc', c: '#7dd3fc' }
+  },
+  'cardboard-mech': {
+    ox: 5, oy: 10,
+    rows: [
+      'oooooooooooooo',
+      'oBBBBBBBBBBBBo',
+      'oBRRBBSSBBBRBo',
+      'oBbbbbbbbbbbBo',
+      'oBRRBBBBBBBRBo',
+      'oBBBBBBBBBBBBo',
+      'oooooooooooooo'
+    ],
+    pal: { o: PAL.ink, B: '#b45309', b: '#d97706', R: '#ef4444', S: '#cbd5e1' }
+  },
+  'hawaiian-shirt': {
+    ox: 6, oy: 10,
+    rows: [
+      '.oooooooooooo.',
+      'oTTPPTTTTYYTTo',
+      'oTTTTTttTTTTTo',
+      'oTYYTTTTTTPPTo',
+      'oTTTTPPTTTTTTo',
+      '.oooooooooooo.'
+    ],
+    pal: { o: PAL.ink, T: '#0d9488', t: '#14b8a6', P: '#f472b6', Y: '#fde047' }
+  },
+  'rgb-cape': {
+    ox: 4, oy: 10,
+    rows: [
+      '........ooNNNNNo',
+      '......ooDDDDNNNo',
+      '...oooDDDDDDoo..',
+      '..oDDDDDDDDDDo..',
+      '.oNDDDDDDDDDo...',
+      '.oNDDDDDDDDDo...',
+      '..oNNDDDDNNo....',
+      '...ooooooo......'
+    ],
+    pal: { o: PAL.ink, D: '#1e1b4b', N: '#5b9ef0' }
   }
 };
 
@@ -2096,6 +2379,64 @@ var KING_FACE_SPRITES = {
       'g....'
     ],
     pal: { g: PAL.goldLit, G: PAL.goldMid, C: '#a5f3fc' }
+  },
+  'groucho-stache': {
+    ox: 15, oy: 5,
+    rows: [
+      '.oooooo.',
+      'ooSSSooo',
+      'oo....oo'
+    ],
+    pal: { o: PAL.ink, S: '#334155' }
+  },
+  'deal-with-it': {
+    ox: 13, oy: 2,
+    rows: [
+      'ooooooooo',
+      'oWooooWoo',
+      '.ooo.ooo.'
+    ],
+    pal: { o: PAL.ink, W: '#f8fafc' }
+  },
+  'clown-beak': {
+    ox: 19, oy: 3,
+    rows: [
+      '.oo.',
+      'oRPo',
+      'oRRo',
+      '.oo.'
+    ],
+    pal: { o: PAL.ink, R: '#ef4444', P: '#fca5a5' }
+  },
+  'pacifier': {
+    ox: 18, oy: 4,
+    rows: [
+      '.ggg.',
+      'gGGgg',
+      'gG.Gg',
+      '.ggg.'
+    ],
+    pal: { g: PAL.goldLit, G: PAL.goldMid }
+  },
+  'vr-headset': {
+    ox: 13, oy: 1,
+    rows: [
+      '.ooooooo.',
+      'oBBBBBBBo',
+      'oBCCCCBBo',
+      'oBBBBBBBo',
+      '.ooooooo.'
+    ],
+    pal: { o: PAL.ink, B: '#92400e', C: '#38bdf8' }
+  },
+  'laser-shades': {
+    ox: 13, oy: 2,
+    rows: [
+      'ooooooooo',
+      'oMMCCWMMo',
+      'ooooooooo'
+    ],
+    pal: { o: PAL.ink, M: '#e879f9', C: '#38bdf8', W: '#f8fafc' }
   }
 };
 
@@ -2141,6 +2482,84 @@ var KING_PROP_SPRITES = {
       '.oo.'
     ],
     pal: { o: PAL.ink, p: PAL.purple, P: '#e8d6ff', G: PAL.goldMid }
+  },
+  'plunger-staff': {
+    ox: 18, oy: 8,
+    rows: [
+      '..oo..',
+      '.oRRo.',
+      'oRRRRo',
+      'oooooo',
+      '..oG..',
+      '..oG..',
+      '..oG..',
+      '..oG..',
+      '..oo..'
+    ],
+    pal: { o: PAL.ink, R: '#dc2626', G: PAL.goldMid }
+  },
+  'tiny-coffee': {
+    ox: 17, oy: 10,
+    rows: [
+      '...og.',
+      '..og..',
+      'oooooo',
+      'oWWWWo',
+      'oCCCCo',
+      'oCBBCo',
+      '.oCCo.',
+      '.oooo.'
+    ],
+    pal: { o: PAL.ink, g: '#22c55e', W: '#f8fafc', C: '#d97706', B: '#fde68a' }
+  },
+  'foam-finger': {
+    ox: 17, oy: 9,
+    rows: [
+      '..oo..',
+      '..oBo.',
+      '..oBo.',
+      '.oBBBo',
+      'oBWBBo',
+      'oBRBBo',
+      '.oooo.'
+    ],
+    pal: { o: PAL.ink, B: '#2563eb', W: '#f8fafc', R: '#ef4444' }
+  },
+  'rubber-chicken': {
+    ox: 17, oy: 11,
+    rows: [
+      '.oRo..',
+      'oYYYo.',
+      '.oYo..',
+      '.oYYo.',
+      'oYYYYo',
+      '.oYYo.',
+      '..oo..'
+    ],
+    pal: { o: PAL.ink, Y: '#facc15', R: '#ef4444' }
+  },
+  'accordion': {
+    ox: 16, oy: 12,
+    rows: [
+      'oooooooo',
+      'oRWWRWRo',
+      'oRWWWRRo',
+      'oRWWRWRo',
+      'oooooooo'
+    ],
+    pal: { o: PAL.ink, R: '#dc2626', W: '#f8fafc' }
+  },
+  'tiny-planet': {
+    ox: 17, oy: 10,
+    rows: [
+      '..oooo..',
+      '.oBSSBBo',
+      'oBSooBBo',
+      'oBBooSBo',
+      '.oBBBBo.',
+      '..oooo..'
+    ],
+    pal: { o: PAL.ink, B: '#d97706', S: '#fef9c3' }
   }
 };
 
@@ -2432,11 +2851,25 @@ function drawKingPixel(c, outfit, faceId, headId, propId, x, y, opts) {
 
   // Layered goose neck & outfit overlay
   var outfitSp = KING_OUTFIT_SPRITES[outfitId];
-  if (outfitSp) drawSprite(c, outfitSp.rows, outfitSp.pal, cx + outfitSp.ox, cy + outfitSp.oy, false);
+  if (outfitSp) {
+    if (outfitId === 'rgb-cape') {
+      var rgbPalette = ['#5b9ef0', '#b68df5', '#f5c94c', '#38bdf8'];
+      var rgbIdx = paused ? 0 : Math.floor(t * 2.5) % rgbPalette.length;
+      drawSprite(c, outfitSp.rows, { o: PAL.ink, D: '#1e1b4b', N: rgbPalette[rgbIdx] }, cx + outfitSp.ox, cy + outfitSp.oy, false);
+    } else {
+      drawSprite(c, outfitSp.rows, outfitSp.pal, cx + outfitSp.ox, cy + outfitSp.oy, false);
+    }
+  }
 
   // Layered goose beak & face overlay
   var faceSp = KING_FACE_SPRITES[faceId];
-  if (faceSp) drawSprite(c, faceSp.rows, faceSp.pal, cx + faceSp.ox, cy + faceSp.oy, false);
+  if (faceSp) {
+    drawSprite(c, faceSp.rows, faceSp.pal, cx + faceSp.ox, cy + faceSp.oy, false);
+    if (faceId === 'laser-shades' && !paused) {
+      var scanX = Math.floor(t * 8) % 6;
+      pxRect(c, cx + faceSp.ox + 1 + scanX, cy + faceSp.oy + 1, 2, 1, '#f8fafc');
+    }
+  }
 
   // Rapid-poke rage: flash beak bright red!
   if (opts.rageBeak && Math.floor(t * 16) % 2 === 0) {
@@ -2446,7 +2879,23 @@ function drawKingPixel(c, outfit, faceId, headId, propId, x, y, opts) {
 
   // Layered goose headwear
   var headSp = KING_HEAD_SPRITES[headId];
-  if (headSp) drawSprite(c, headSp.rows, headSp.pal, cx + headSp.ox, cy + headSp.oy, false);
+  if (headSp) {
+    drawSprite(c, headSp.rows, headSp.pal, cx + headSp.ox, cy + headSp.oy, false);
+    if (headId === 'aquarium-bowl') {
+      var fishX = paused ? 4 : (3 + Math.round((Math.sin(t * 2.4) + 1) * 1.5));
+      pxRect(c, cx + headSp.ox + fishX, cy + headSp.oy + 3, 2, 1, '#f97316');
+      pxRect(c, cx + headSp.ox + fishX + 1, cy + headSp.oy + 3, 1, 1, '#fde047');
+    } else if (headId === 'burning-chandelier' && !paused && Math.floor(t * 10) % 2 === 0) {
+      pxRect(c, cx + headSp.ox + 1, cy + headSp.oy, 1, 1, '#fde047');
+      pxRect(c, cx + headSp.ox + 5, cy + headSp.oy - 1, 1, 1, '#fde047');
+      pxRect(c, cx + headSp.ox + 9, cy + headSp.oy, 1, 1, '#fde047');
+    } else if (headId === 'black-hole-halo' && !paused) {
+      var bhOrb = Math.floor(t * 6) % 4;
+      var bhDx = bhOrb === 0 ? 0 : (bhOrb === 1 ? 9 : (bhOrb === 2 ? 8 : 1));
+      var bhDy = bhOrb < 2 ? 0 : 4;
+      pxRect(c, cx + headSp.ox + bhDx, cy + headSp.oy + bhDy, 1, 1, '#fde047');
+    }
+  }
 
   // Escalating Prestige Crown Stack cleanly atop current headwear
   var pLevel = typeof opts.prestigeLevel === 'number' ? opts.prestigeLevel : 0;
@@ -3592,6 +4041,42 @@ function drawHypeman(c) {
   }
 }
 
+function drawPaparazziPigeons(c) {
+  if (!hasTreasury('tiny-pigeons')) return;
+  var keepLayout = getActiveKeepLayout();
+  var spots = [
+    { x: keepLayout ? Math.round(keepLayout.gateX - 16) : 62, y: keepLayout ? (keepLayout.gateTopY - 3) : (getBalconyFloorY() - 14), dir: 1 },
+    { x: 150, y: UPPER_GRASS_Y + 6, dir: -1 },
+    { x: 266, y: LOWER_GRASS_Y + 5, dir: -1 }
+  ];
+  var paused = isSimPaused();
+  for (var pi = 0; pi < spots.length; pi++) {
+    var sp = spots[pi];
+    var px = Math.round(sp.x);
+    var py = Math.round(sp.y);
+    var bob = (!paused && Math.floor(anim.time * 3 + pi) % 3 === 0) ? -1 : 0;
+    // Tiny 1px-outlined pixel pigeon + black camera
+    pxRect(c, px, py - 5 + bob, 6, 4, PAL.ink);
+    pxRect(c, px + 1, py - 4 + bob, 4, 2, '#94a3b8');
+    pxRect(c, px + (sp.dir > 0 ? 3 : 1), py - 4 + bob, 2, 1, '#34d399');
+    pxRect(c, px + (sp.dir > 0 ? 4 : 1), py - 6 + bob, 2, 2, '#cbd5e1');
+    pxRect(c, px + 2, py - 1, 1, 1, '#f97316');
+    pxRect(c, px + 4, py - 1, 1, 1, '#f97316');
+    // Tiny camera
+    var camX = sp.dir > 0 ? (px + 6) : (px - 3);
+    pxRect(c, camX, py - 5 + bob, 3, 2, PAL.ink);
+    pxRect(c, camX + 1, py - 5 + bob, 1, 1, '#cbd5e1');
+    // Periodic white camera flash burst
+    if (combat.pigeonFlashTimer > 0 && combat.pigeonFlashIdx === pi) {
+      var fx = sp.dir > 0 ? (camX + 2) : (camX - 2);
+      var fy = py - 5 + bob;
+      pxRect(c, fx - 2, fy - 2, 5, 5, '#f8fafc');
+      pxRect(c, fx - 4, fy, 9, 1, '#fef9c3');
+      pxRect(c, fx, fy - 4, 1, 9, '#fef9c3');
+    }
+  }
+}
+
 function drawKingInKeep(c) {
   var outfit = getEquippedItem('outfit');
   var mood = getAutoPersonality();
@@ -3774,6 +4259,25 @@ function drawFrontWall(c) {
   var frontW = 11;
   var topY = keepLayout ? keepLayout.gateTopY : wyToPx(CONFIG.world.parapetY);
   var gy = keepLayout ? keepLayout.groundBottomY : BUF_GY;
+
+  // Treasury: LED Gaming Fence — slow-cycling twilight RGB pixel strip tracing the Keep & front wall
+  if (hasTreasury('laser-lawn')) {
+    var rgbStrip = ['#5b9ef0', '#b68df5', '#f5c94c', '#38bdf8'];
+    var rgbPhase = isSimPaused() ? 0 : Math.floor(anim.time * 3);
+    var stripTop = topY + 2;
+    var stripBot = gy - 2;
+    var stripX = frontX + frontW - 1;
+    for (var ry = stripTop; ry <= stripBot; ry += 2) {
+      var rCol = rgbStrip[(rgbPhase + Math.floor(ry / 4)) % rgbStrip.length];
+      pxRect(c, stripX, ry, 2, 2, rCol);
+    }
+    var keepStripEnd = keepLayout ? (keepLayout.dx + keepLayout.dw - 2) : (x + w);
+    var keepStripY = keepLayout ? (keepLayout.leftWallTopY + 1) : (topY + 1);
+    for (var rx = 2; rx < keepStripEnd; rx += 3) {
+      var hCol = rgbStrip[(rgbPhase + Math.floor(rx / 6)) % rgbStrip.length];
+      pxRect(c, rx, keepStripY, 2, 1, hCol);
+    }
+  }
 
   // Front flickering pixel torch (can be blown out for 4s by clicking 3x within 2s)
   var torchDrawX = keepLayout ? Math.round(keepLayout.dx + keepLayout.dw + 3) : (x + w + 5);
@@ -6773,6 +7277,7 @@ function render() {
   drawKeepFrontArch(pxCtx);
   drawFrontWall(pxCtx);
   drawHypeman(pxCtx);
+  drawPaparazziPigeons(pxCtx);
 
   // 2) Ground/road layer: organic stepped pixel tar/acid/coffee/soap puddles strictly underneath towers & enemies
   var goldMoat = hasTreasury('gold-moat');
