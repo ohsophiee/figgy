@@ -6,7 +6,7 @@ A calm, low-glare dark, modular dashboard built to sit quietly on a second monit
 **[Play / Open Live Demo →](#your-cloudflare-url-here)**
 
 <!-- Drop a wide screenshot or short GIF of Figgy running Honk & Hold into docs/assets/ -->
-![Figgy dashboard running Honk & Hold](./docs/assets/figgy-hero.png)
+![Figgy dashboard running Honk & Hold](./docs/assets/figgy_v1.png)
 
 ## What's Inside Right Now
 Right now, *Figgy* is the dashboard shell—and **Honk & Hold** is the flagship module carrying the whole party while I build out more widgets and mini-toys to fill up the grid.
@@ -19,9 +19,6 @@ Right now, *Figgy* is the dashboard shell—and **Honk & Hold** is the flagship 
 
 ## Flagship Module: Honk & Hold
 An idle tower defense game starring an unnamed Goose King, woodland allies, and increasingly questionable squirrel threats.
-
-<!-- Optional: swap in a 5-10 second gameplay GIF -->
-![Honk & Hold gameplay](./docs/assets/honk-and-hold.gif)
 
 * **100-wave campaign + Prestige** with Farming Mode, steep Arsenal unlocks, and Gold as the only spendable currency.
 * **Branching talent trees** scoped per tower instance (so two towers of the same type can run completely different builds side by side).
