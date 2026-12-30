@@ -5491,6 +5491,12 @@ function damageEnemy(enemy, rawDmg, color, style, source, opts) {
   }
   enemy.hitFlash = 0.14;
   spawnParticles(enemy.x, enemy.y - enemy.radius, o.isSuperCrit ? '#f472b6' : (color || '#f5d08a'), o.isSuperCrit ? 10 : (o.isCrit ? 7 : 4), o.isSuperCrit || style === 'arcane' || style === 'frost' || style === 'shard' || o.isDiamond ? 'spark' : 'dust');
+  // Treasury: Diamond Pebbles — crisp capped 3-spark diamond-shard twinkle burst on enemy impact
+  if (o.isDiamond && particles.length < 154) {
+    var dCols = ['#ffffff', '#a5f3fc', '#5eead4', '#f5c94c'];
+    var dCol = dCols[Math.floor(Math.random() * dCols.length)];
+    spawnParticles(enemy.x, enemy.y - enemy.radius, dCol, 3, 'diamond', 0.72);
+  }
 
   if (triggeredToasted) {
     incStat('toastedBursts', 1);
@@ -5997,7 +6003,7 @@ function fireMainWeapon(target, speedOverflowMult) {
     addShake(isAug ? 2.8 : 2.0);
   }
   if (hasDiamond) {
-    spawnParticles(startX + 4, startY, '#7dd3fc', 3, 'spark', 0.6);
+    spawnParticles(startX + 4, startY, '#a5f3fc', 3, 'diamond', 0.65);
   }
 
   // Secret P4 Weapon: Orbital Toast Satellite calls down a thick golden sky toaster beam onto the target cluster
@@ -8466,9 +8472,13 @@ function triggerHypeman() {
   var hSpec = TREASURY_BY_ID['hired-hypeman'];
   combat.hypemanCd = hSpec ? (hSpec.cooldown || 18.0) : 18.0;
   combat.hypemanNoteTimer = hSpec ? (hSpec.duration || 5.0) : 5.0;
-  var hx = CONFIG.world.keepX + CONFIG.world.keepW - 14;
-  addFloatText(hx, CONFIG.world.groundY - 96, 'TOOT!', '#f5c94c', false);
-  spawnParticles(hx + 6, CONFIG.world.groundY - 82, '#f5c94c', 6, 'spark', 0.6);
+  var hPos = (typeof getHypemanWorldPos === 'function')
+    ? getHypemanWorldPos()
+    : { x: CONFIG.world.keepX + CONFIG.world.keepW + 58, y: CONFIG.world.groundY - 26 };
+  if (floatTexts.length < 22) {
+    addFloatText(hPos.x + 12, hPos.y - 42, 'TOOT!', '#f5c94c', false);
+  }
+  spawnParticles(hPos.x + 14, hPos.y - 30, '#f5c94c', 5, 'spark', 0.55);
 }
 
 function completeWave() {
@@ -9546,16 +9556,15 @@ function stepSim(dt) {
     if (combat.pigeonFlashCd <= 0) {
       var pSpec = TREASURY_BY_ID['tiny-pigeons'];
       combat.pigeonFlashCd = (pSpec && pSpec.flashCd) ? pSpec.flashCd : 7.5;
-      combat.pigeonFlashTimer = 0.28;
-      combat.pigeonFlashIdx = (combat.pigeonFlashIdx + 1) % 3;
-      var pigWorldSpots = [
-        { x: CONFIG.world.keepX + CONFIG.world.keepW - 22, y: CONFIG.world.groundY - 88 },
-        { x: 268, y: CONFIG.world.groundY - 26 },
-        { x: 472, y: CONFIG.world.groundY + 28 }
-      ];
-      var pSpot = pigWorldSpots[combat.pigeonFlashIdx];
-      if (pSpot && floatTexts.length < 24) {
-        addFloatText(pSpot.x, pSpot.y - 12, 'CLICK!', '#f8fafc', false);
+      combat.pigeonFlashTimer = 0.18;
+      var pSpots = (typeof getPaparazziPigeonSpots === 'function') ? getPaparazziPigeonSpots() : [];
+      var pCount = pSpots.length || 3;
+      combat.pigeonFlashIdx = (combat.pigeonFlashIdx + 1) % pCount;
+      var pSpot = pSpots[combat.pigeonFlashIdx];
+      var pWx = pSpot ? (pSpot.x / WORLD_TO_PX) : (CONFIG.world.keepX + CONFIG.world.keepW - 22);
+      var pWy = pSpot ? (CONFIG.world.groundY + (pSpot.y - BUF_GY) / WORLD_TO_PX) : (CONFIG.world.groundY - 88);
+      if (floatTexts.length < 18) {
+        addFloatText(pWx, pWy - 22, 'CLICK!', '#f8fafc', false);
       }
     }
   }

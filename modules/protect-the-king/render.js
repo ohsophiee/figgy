@@ -1715,6 +1715,447 @@ function drawSparkleStar(c, x, y, tw, color, dimColor) {
   c.restore();
 }
 
+// Shared buffer position for the Crescent Moon / Treasury Disco Ball Moon
+// so drawAtmosphere(), viewport-top cable extension, and click hit-testing stay locked together.
+function getMoonBufPos(bufW) {
+  var visW = typeof getVisibleRightPx === 'function' ? getVisibleRightPx() : (typeof bufW === 'number' && bufW > 0 ? bufW : BUF_W);
+  if (hasTreasury('disco-moon')) {
+    // Shift cleanly into the upper-right sky, clear of the centered "Farming Mode" banner
+    // and safely clear of the top-right Shop/Gold HUD across narrow and ultrawide tiles.
+    var dcx = Math.round(clamp(visW * 0.77, 298, Math.max(298, visW - 44), 344));
+    var sy = cam && typeof cam.offsetY === 'number' ? cam.offsetY : 0;
+    var sc = cam && cam.scale ? cam.scale : 1;
+    var minDcy = sy < 54 ? Math.min(52, Math.max(40, Math.ceil((56 - sy) / Math.max(0.5, sc)) + 14)) : 40;
+    var dcy = Math.round(minDcy);
+    return { x: dcx - 13, y: dcy - 14, cx: dcx, cy: dcy, isDisco: true };
+  }
+  return { x: 274, y: 30, cx: 287, cy: 44, isDisco: false };
+}
+
+function drawPixelLine(c, x0, y0, x1, y1, color, stepEvery) {
+  var ix0 = Math.round(x0), iy0 = Math.round(y0);
+  var ix1 = Math.round(x1), iy1 = Math.round(y1);
+  var dx = Math.abs(ix1 - ix0);
+  var dy = Math.abs(iy1 - iy0);
+  var sx = ix0 < ix1 ? 1 : -1;
+  var sy = iy0 < iy1 ? 1 : -1;
+  var err = dx - dy;
+  var step = 0;
+  var every = stepEvery || 1;
+  c.fillStyle = color;
+  while (true) {
+    if (step % every === 0) c.fillRect(ix0, iy0, 1, 1);
+    if (ix0 === ix1 && iy0 === iy1) break;
+    var e2 = err * 2;
+    if (e2 > -dy) { err -= dy; ix0 += sx; }
+    if (e2 < dx) { err += dx; iy0 += sy; }
+    step++;
+  }
+}
+
+function drawCrossStar(c, x, y, size, coreCol, armCol, outerCol, alpha) {
+  var ix = Math.round(x);
+  var iy = Math.round(y);
+  c.save();
+  if (size >= 5) {
+    c.globalAlpha = alpha * 0.55;
+    c.fillStyle = outerCol;
+    c.fillRect(ix - 2, iy, 5, 1);
+    c.fillRect(ix, iy - 2, 1, 5);
+    c.globalAlpha = alpha * 0.85;
+    c.fillStyle = armCol;
+    c.fillRect(ix - 1, iy, 3, 1);
+    c.fillRect(ix, iy - 1, 1, 3);
+    c.globalAlpha = Math.min(1, alpha);
+    c.fillStyle = coreCol;
+    c.fillRect(ix, iy, 1, 1);
+  } else if (size >= 3) {
+    c.globalAlpha = alpha * 0.72;
+    c.fillStyle = armCol;
+    c.fillRect(ix - 1, iy, 3, 1);
+    c.fillRect(ix, iy - 1, 1, 3);
+    c.globalAlpha = Math.min(1, alpha);
+    c.fillStyle = coreCol;
+    c.fillRect(ix, iy, 1, 1);
+  } else {
+    c.globalAlpha = alpha * 0.88;
+    c.fillStyle = armCol;
+    c.fillRect(ix, iy, 1, 1);
+  }
+  c.restore();
+}
+
+function drawGildedConstellation(c, t, paused) {
+  // Iconic majestic goose-in-profile + hovering golden crown constellation across the left/center-left sky
+  // Strictly behind clouds, floating-yacht, disco-moon, and HUD.
+  var nodes = [
+    // Body & tail (0..9)
+    { x: 56,  y: 49, sz: 5 }, // 0: tail tip
+    { x: 66,  y: 42, sz: 3 }, // 1: upper tail
+    { x: 76,  y: 39, sz: 3 }, // 2: rump
+    { x: 94,  y: 36, sz: 3 }, // 3: mid back
+    { x: 114, y: 37, sz: 3 }, // 4: shoulder
+    { x: 126, y: 42, sz: 3 }, // 5: neck base back
+    { x: 136, y: 45, sz: 5 }, // 6: proud chest
+    { x: 122, y: 56, sz: 3 }, // 7: lower chest
+    { x: 98,  y: 60, sz: 3 }, // 8: belly
+    { x: 72,  y: 57, sz: 3 }, // 9: rear belly
+    // Raised royal wing arch (10..12)
+    { x: 86,  y: 26, sz: 5 }, // 10: swept wingtip
+    { x: 103, y: 24, sz: 3 }, // 11: wing crest
+    { x: 113, y: 31, sz: 2 }, // 12: wing fold
+    // Tucked webbed feet (13..16)
+    { x: 90,  y: 68, sz: 3 }, // 13: back foot
+    { x: 97,  y: 69, sz: 2 }, // 14: back toe
+    { x: 109, y: 68, sz: 3 }, // 15: front foot
+    { x: 117, y: 69, sz: 2 }, // 16: front toe
+    // Gracefully arched S-neck, crisp round head, gleaming eye & pointed beak (17..24)
+    { x: 137, y: 31, sz: 3 }, // 17: mid neck back
+    { x: 145, y: 21, sz: 3 }, // 18: upper neck back
+    { x: 154, y: 15, sz: 5 }, // 19: head crest
+    { x: 164, y: 17, sz: 3 }, // 20: brow
+    { x: 179, y: 20, sz: 5 }, // 21: sharp beak tip
+    { x: 164, y: 23, sz: 3 }, // 22: chin
+    { x: 153, y: 26, sz: 3 }, // 23: throat
+    { x: 147, y: 36, sz: 3 }, // 24: lower neck front
+    { x: 159, y: 19, sz: 5 }, // 25: gleaming eye star
+    // Hovering miniature golden crown constellation above head (26..32)
+    { x: 148, y: 12, sz: 2 }, // 26: crown base left
+    { x: 147, y: 6,  sz: 3 }, // 27: crown left point
+    { x: 153, y: 9,  sz: 2 }, // 28: crown dip left
+    { x: 157, y: 4,  sz: 5 }, // 29: crown center spire
+    { x: 161, y: 9,  sz: 2 }, // 30: crown dip right
+    { x: 167, y: 6,  sz: 3 }, // 31: crown right point
+    { x: 166, y: 12, sz: 2 }  // 32: crown base right
+  ];
+  var edges = [
+    // Goose silhouette
+    [0, 1], [1, 2], [2, 3], [3, 4], [4, 5],
+    [5, 17], [17, 18], [18, 19], [19, 20], [20, 21],
+    [21, 22], [22, 23], [23, 24], [24, 6], [6, 7],
+    [7, 8], [8, 9], [9, 0],
+    // Swept wing
+    [2, 10], [10, 11], [11, 12], [12, 4],
+    // Webbed feet
+    [8, 13], [13, 14], [7, 15], [15, 16],
+    // Hovering crown
+    [26, 27], [27, 28], [28, 29], [29, 30], [30, 31], [31, 32], [32, 26]
+  ];
+  // Travelling glint path from beak tip -> head -> neck -> chest -> wing -> tail
+  var shimmerChain = [21, 20, 19, 18, 17, 5, 4, 11, 10, 2, 1, 0];
+
+  var cTime = paused ? 0 : t;
+  var breathe = 0.44 + 0.12 * Math.sin(cTime * 1.25);
+
+  c.save();
+  // Crisp golden constellation connecting lines
+  for (var ei = 0; ei < edges.length; ei++) {
+    var e = edges[ei];
+    var a = nodes[e[0]];
+    var b = nodes[e[1]];
+    var isCrown = e[0] >= 26;
+    c.globalAlpha = isCrown ? (breathe + 0.14) : breathe;
+    drawPixelLine(c, a.x, a.y, b.x, b.y, isCrown ? '#ffe89a' : '#d9a838', 1);
+  }
+
+  // Gentle travelling glint shimmer running beak -> tail every ~4.6s
+  if (!paused) {
+    var prog = ((cTime * 0.22) % 1.35);
+    if (prog < 1.0) {
+      var segTotal = shimmerChain.length - 1;
+      var segPos = prog * segTotal;
+      var segIdx = Math.min(segTotal - 1, Math.floor(segPos));
+      var segFrac = segPos - segIdx;
+      var na = nodes[shimmerChain[segIdx]];
+      var nb = nodes[shimmerChain[segIdx + 1]];
+      var gx = Math.round(na.x + (nb.x - na.x) * segFrac);
+      var gy = Math.round(na.y + (nb.y - na.y) * segFrac);
+      drawCrossStar(c, gx, gy, 5, '#ffffff', '#fff2b2', '#f5c94c', 0.92);
+    }
+  }
+
+  // Gleaming cross-shaped star nodes at every vertex
+  for (var ni = 0; ni < nodes.length; ni++) {
+    var nd = nodes[ni];
+    var tw = paused ? 0.5 : (0.5 + 0.5 * Math.sin(cTime * (1.8 + (ni % 4) * 0.45) + ni * 1.3));
+    var nAlpha = 0.58 + tw * 0.42;
+    drawCrossStar(c, nd.x, nd.y, nd.sz, '#ffffff', '#fff2b2', '#f5c94c', nAlpha);
+  }
+  c.restore();
+}
+
+function drawDiscoMoonBeams(c, dcx, dcy, bufW, t, paused) {
+  // 4 super-subtle, thin pixel-dithered rotating angled light shafts strictly behind clouds & HUD
+  var bTime = paused ? 0.4 : t;
+  var beamCols = ['#f5c94c', '#7dd3fc', '#c4b5fd', '#fff2b2'];
+  c.save();
+  for (var bi = 0; bi < 4; bi++) {
+    var ang = 0.35 + bi * 0.72 + Math.sin(bTime * 0.42 + bi * 1.4) * 0.32;
+    var dx = Math.cos(ang);
+    var dy = Math.sin(ang);
+    var len = 34 + (bi % 2) * 14;
+    c.fillStyle = beamCols[bi];
+    for (var step = 14; step <= len; step++) {
+      var bx = Math.round(dcx + dx * step);
+      var by = Math.round(dcy + dy * step);
+      if (bx < 0 || bx >= bufW || by < 2 || by > 112) break;
+      // Sparse pixel-dithered beam falloff (zero soft blur or giant alpha squares)
+      var fade = 1 - (step - 14) / Math.max(1, len - 14);
+      if ((bx + by) % 2 === 0) {
+        c.globalAlpha = 0.055 + fade * 0.085;
+        c.fillRect(bx, by, 1, 1);
+      }
+      if (step > 20 && (bx + by) % 3 === 0) {
+        c.globalAlpha = 0.035 + fade * 0.05;
+        c.fillRect(bx + 1, by, 1, 1);
+      }
+    }
+  }
+  c.restore();
+}
+
+function drawDiscoMoon(c, dcx, dcy, bufW, t, paused) {
+  var dShift = paused ? 0 : Math.floor(t * 3.2);
+  var dColsBright = ['#f1f5f9', '#7dd3fc', '#f5c94c', '#c4b5fd', '#fff2b2', '#bae6fd'];
+  var dColsShade  = ['#64748b', '#3b7496', '#9e7520', '#6d5d96', '#b89438', '#4c7b96'];
+
+  // Segmented metallic rigging cable extending straight up to y = 0 of pxCanvas
+  // (extended seamlessly to viewport y = 0 in render() whenever cam.offsetY > 0)
+  for (var cy0 = 0; cy0 < dcy - 12; cy0++) {
+    var linkCol = (cy0 % 3 === 0) ? '#cbd5e1' : ((cy0 % 3 === 1) ? '#64748b' : '#334155');
+    pxRect(c, dcx, cy0, 1, 1, linkCol);
+  }
+  // Brass mounting clasp / eyelet atop the disco ball
+  pxRect(c, dcx - 2, dcy - 13, 5, 2, PAL.ink);
+  pxRect(c, dcx - 1, dcy - 13, 3, 1, '#f5c94c');
+  pxRect(c, dcx, dcy - 13, 1, 1, '#fff2b2');
+
+  // Rich spherical pixel disco ball (radius 11, crisp 1px #14161f outline, 3D curvature & shading)
+  for (var dy2 = -11; dy2 <= 11; dy2++) {
+    for (var dx2 = -11; dx2 <= 11; dx2++) {
+      var dist2 = dx2 * dx2 + dy2 * dy2;
+      if (dist2 <= 130 && dist2 > 102) {
+        pxRect(c, dcx + dx2, dcy + dy2, 1, 1, PAL.ink);
+      } else if (dist2 <= 102) {
+        // Subtle spherical longitude pinch near top/bottom poles
+        var latScale = Math.max(0.55, Math.sqrt(Math.max(0.1, 1 - (dy2 * dy2) / 132)));
+        var uLon = Math.round(dx2 / latScale) + 14 + dShift;
+        var vLat = dy2 + 12;
+        var tileX = Math.floor(uLon / 3);
+        var tileY = Math.floor(vLat / 3);
+        var isSeam = (uLon % 3 === 0 && vLat % 3 === 0);
+        var idx = Math.abs(tileX + tileY * 2) % dColsBright.length;
+        // Curved 3D spherical lighting: bright specular upper-left, deeper shadow lower-right
+        var lightScore = -dx2 * 0.7 - dy2 * 0.7;
+        var col;
+        if (isSeam) {
+          col = '#22283d';
+        } else if (dx2 >= -6 && dx2 <= -2 && dy2 >= -6 && dy2 <= -2 && ((tileX + tileY) % 2 === 0)) {
+          col = '#ffffff';
+        } else if (lightScore > 5) {
+          col = (idx % 2 === 0) ? '#fff6d6' : dColsBright[idx];
+        } else if (lightScore < -4.5) {
+          col = dColsShade[idx];
+        } else {
+          col = dColsBright[idx];
+        }
+        pxRect(c, dcx + dx2, dcy + dy2, 1, 1, col);
+      }
+    }
+  }
+
+  // Tiny twinkling pastel-gold / cyan / lilac pixel dots drifting softly across the upper sky near the ball
+  var dotCols = ['#fff2b2', '#7dd3fc', '#c4b5fd', '#f5c94c', '#e0f2fe'];
+  c.save();
+  for (var ddi = 0; ddi < 14; ddi++) {
+    var dAng = ddi * 0.45 + (paused ? 0 : t * 0.38) + (ddi % 2 === 0 ? 0.2 : -0.15);
+    var dRad = 18 + (ddi % 4) * 11;
+    var dpx = Math.round(dcx + Math.cos(dAng) * dRad);
+    var dpy = Math.round(dcy + Math.sin(dAng) * (dRad * 0.58));
+    if (dpx < 4 || dpx >= bufW - 4 || dpy < 4 || dpy > 96) continue;
+    var tw = paused ? 0.7 : (0.35 + 0.65 * Math.abs(Math.sin(t * 2.6 + ddi * 1.37)));
+    if (ddi % 4 === 0 && tw > 0.72) {
+      drawCrossStar(c, dpx, dpy, 3, '#ffffff', dotCols[ddi % dotCols.length], '#f5c94c', tw * 0.85);
+    } else {
+      c.globalAlpha = tw * 0.72;
+      c.fillStyle = dotCols[(ddi + dShift) % dotCols.length];
+      c.fillRect(dpx, dpy, 1, 1);
+    }
+  }
+  c.restore();
+}
+
+function drawFloatingYacht(c, bufW, t, paused) {
+  // Absurdly luxurious 44x22 golden royal zeppelin / sky yacht cruising clear of constellation,
+  // "Farming Mode.." banner, and Disco Ball Moon.
+  var yTime = paused ? 0 : t;
+  var baseX = Math.round(clamp(bufW * 0.54, 198, Math.max(198, bufW - 148), 226));
+  var yx = Math.round(baseX + Math.sin(yTime * 0.32) * 13);
+  var yy = Math.round(50 + Math.sin(yTime * 1.15) * 2);
+
+  // Subtle diagonal pixel-dithered twilight searchlight beam sweeping slowly below the bow
+  c.save();
+  var beamTilt = Math.sin(yTime * 0.65) * 0.22;
+  var bStartX = yx + 31;
+  var bStartY = yy + 14;
+  for (var bRow = 0; bRow < 22; bRow++) {
+    var bSpread = 1 + Math.floor(bRow * 0.28);
+    var bCenter = Math.round(bStartX + (0.45 + beamTilt) * bRow);
+    var bAlpha = (1 - bRow / 23) * 0.10;
+    c.globalAlpha = bAlpha;
+    c.fillStyle = (bRow < 10) ? '#fff2b2' : '#f5c94c';
+    for (var bx2 = bCenter - bSpread; bx2 <= bCenter + bSpread; bx2++) {
+      if ((bx2 + bRow) % 2 === 0) {
+        c.fillRect(bx2, bStartY + bRow, 1, 1);
+      }
+    }
+  }
+  c.restore();
+
+  // Fluttering crimson royal pennant flag on miniature mast atop the spine
+  var flagWave = paused ? 0 : (Math.floor(yTime * 5) % 2);
+  pxRect(c, yx + 22, yy - 5, 1, 5, '#d9a838');
+  pxRect(c, yx + 16, yy - 5, 6, 3, PAL.ink);
+  pxRect(c, yx + 17, yy - 4, 5, 1, '#b82236');
+  pxRect(c, yx + 15, yy - 4 + flagWave, 2, 1, '#f5c94c');
+
+  // Swept crimson-and-gold upper & lower tail fins (left stern)
+  pxRect(c, yx + 3, yy - 2, 8, 4, PAL.ink);
+  pxRect(c, yx + 4, yy - 1, 6, 2, '#b82236');
+  pxRect(c, yx + 5, yy - 1, 5, 1, '#f5c94c');
+  pxRect(c, yx + 3, yy + 9, 8, 4, PAL.ink);
+  pxRect(c, yx + 4, yy + 10, 6, 2, '#8f1829');
+  pxRect(c, yx + 5, yy + 10, 4, 1, '#d9a838');
+
+  // Animated spinning brass rear propeller at the stern
+  var propFrame = paused ? 0 : (Math.floor(yTime * 16) % 3);
+  pxRect(c, yx + 1, yy + 4, 2, 3, PAL.ink);
+  pxRect(c, yx + 2, yy + 5, 1, 1, '#d9a838');
+  if (propFrame === 0) {
+    pxRect(c, yx, yy + 2, 1, 7, '#fff2b2');
+    pxRect(c, yx, yy + 4, 1, 3, '#f5c94c');
+  } else if (propFrame === 1) {
+    pxRect(c, yx, yy + 3, 1, 5, '#f5c94c');
+    pxRect(c, yx + 1, yy + 5, 1, 1, '#fff2b2');
+  } else {
+    pxRect(c, yx, yy + 4, 1, 3, '#d9a838');
+    pxRect(c, yx, yy + 2, 1, 1, '#fff2b2');
+    pxRect(c, yx, yy + 8, 1, 1, '#fff2b2');
+  }
+
+  // Streamlined golden zeppelin hull (36x11 envelope with crisp 1px #14161f outline)
+  pxRect(c, yx + 9, yy, 22, 1, PAL.ink);
+  pxRect(c, yx + 6, yy + 1, 28, 1, PAL.ink);
+  pxRect(c, yx + 4, yy + 2, 32, 1, PAL.ink);
+  pxRect(c, yx + 3, yy + 3, 35, 5, PAL.ink);
+  pxRect(c, yx + 4, yy + 8, 32, 1, PAL.ink);
+  pxRect(c, yx + 6, yy + 9, 28, 1, PAL.ink);
+  pxRect(c, yx + 9, yy + 10, 22, 1, PAL.ink);
+  // Pointed nose cone finial
+  pxRect(c, yx + 38, yy + 5, 2, 1, PAL.ink);
+  pxRect(c, yx + 38, yy + 5, 1, 1, '#fff2b2');
+
+  // Layered gold hull shading (specular crest -> mid-gold -> crimson stripe -> bronze belly)
+  pxRect(c, yx + 9, yy + 1, 22, 1, '#fff2b2');
+  pxRect(c, yx + 6, yy + 2, 28, 1, '#ffe89a');
+  pxRect(c, yx + 5, yy + 3, 31, 2, '#f5c94c');
+  pxRect(c, yx + 4, yy + 5, 33, 1, '#b82236'); // royal crimson racing stripe
+  pxRect(c, yx + 5, yy + 6, 31, 1, '#d9a838');
+  pxRect(c, yx + 6, yy + 7, 28, 1, '#b87f16');
+  pxRect(c, yx + 9, yy + 8, 22, 1, '#8a5b0c');
+  pxRect(c, yx + 12, yy + 9, 16, 1, '#754b09');
+  // Subtle hull rib/panel seams
+  [12, 19, 26, 32].forEach(function (sxOff) {
+    pxRect(c, yx + sxOff, yy + 2, 1, 3, '#d9a838');
+    pxRect(c, yx + sxOff, yy + 6, 1, 2, '#8a5b0c');
+  });
+  // Crisp upper-left highlight sparkle
+  pxRect(c, yx + 13, yy + 1, 6, 1, '#ffffff');
+
+  // Suspension struts & ornate hanging luxury gondola / deck underneath
+  pxRect(c, yx + 13, yy + 10, 1, 3, PAL.ink);
+  pxRect(c, yx + 21, yy + 10, 1, 3, PAL.ink);
+  pxRect(c, yx + 29, yy + 10, 1, 3, PAL.ink);
+  // Gondola body & deck railing
+  pxRect(c, yx + 11, yy + 12, 21, 6, PAL.ink);
+  pxRect(c, yx + 12, yy + 12, 19, 1, '#d9a838'); // miniature gold deck railing
+  for (var railX = yx + 13; railX <= yx + 29; railX += 4) {
+    pxRect(c, railX, yy + 12, 1, 1, '#fff2b2');
+  }
+  pxRect(c, yx + 12, yy + 13, 19, 4, '#2a2238'); // dark cabin wall
+  pxRect(c, yx + 12, yy + 16, 19, 1, '#b87f16'); // gilded gondola keel
+  pxRect(c, yx + 14, yy + 17, 15, 1, PAL.ink);
+  // Glowing warm cabin porthole windows
+  [14, 18, 22, 26].forEach(function (wxOff, wi) {
+    var winCol = (wi === 3) ? '#7dd3fc' : '#ffe89a';
+    pxRect(c, yx + wxOff, yy + 14, 2, 2, winCol);
+    pxRect(c, yx + wxOff, yy + 14, 1, 1, '#ffffff');
+  });
+  // Tiny dangling golden anchor charm off the bow
+  var ancSway = paused ? 0 : (Math.sin(yTime * 2.2) > 0.3 ? 1 : 0);
+  pxRect(c, yx + 30, yy + 17, 1, 3, '#d9a838');
+  pxRect(c, yx + 29 + ancSway, yy + 20, 3, 1, '#f5c94c');
+  pxRect(c, yx + 30 + ancSway, yy + 19, 1, 2, '#fff2b2');
+}
+
+function drawGoldenConfettiWeather(c, bufW, t, paused) {
+  // 36 crisp fluttering confetti pieces (2x1 slivers, 2x2 tumbling squares, 3x1 ribbons)
+  // in twilight-harmonized celebratory colors with flip-backside shading and horizon fade.
+  var frontCols = ['#f5c94c', '#fff2b2', '#f4a3b5', '#7dd3fc', '#c4b5fd'];
+  var backCols  = ['#b87f16', '#d9a838', '#b55d75', '#3b82b6', '#7c6bb8'];
+  var cfTime = paused ? 0 : t;
+  var maxY = UPPER_GRASS_Y - 2; // Fade cleanly before grass/road/enemies
+  c.save();
+  for (var cfi = 0; cfi < 36; cfi++) {
+    var seedA = (cfi * 73 + 19) % 101;
+    var seedB = (cfi * 41 + 11) % 89;
+    var fallSpeed = 7.5 + (cfi % 5) * 2.1;
+    var driftSpeed = 3.5 + (cfi % 4) * 1.6;
+    var swayFreq = 1.8 + (cfi % 3) * 0.65;
+    var swayAmp = 4 + (cfi % 3) * 2.2;
+    var cfx = Math.round((((seedA / 101) * bufW + cfTime * driftSpeed + Math.sin(cfTime * swayFreq + cfi * 1.7) * swayAmp) % bufW + bufW) % bufW);
+    var cfy = Math.round((((seedB / 89) * maxY + cfTime * fallSpeed) % maxY + maxY) % maxY);
+    if (cfx < 1 || cfx >= bufW - 3 || cfy < 2) continue;
+
+    // Clean fade-out near the horizon grass so confetti never competes with towers/enemies
+    var edgeFade = cfy > maxY - 20 ? Math.max(0.08, (maxY - cfy) / 20) : 1;
+    var flipVal = Math.sin(cfTime * (3.6 + (cfi % 4) * 0.7) + cfi * 2.1);
+    var isBack = flipVal < 0;
+    var glint = !paused && Math.abs(flipVal) > 0.96 && ((Math.floor(cfTime * 12) + cfi) % 5 === 0);
+    var colIdx = cfi % frontCols.length;
+    c.globalAlpha = (glint ? 0.98 : (0.72 + Math.abs(flipVal) * 0.22)) * edgeFade;
+    c.fillStyle = glint ? '#ffffff' : (isBack ? backCols[colIdx] : frontCols[colIdx]);
+
+    var shapeKind = cfi % 5;
+    if (shapeKind === 0) {
+      // 3x1 tiny celebration ribbon (twists to 2x1 on flip edge)
+      var rw = Math.abs(flipVal) < 0.32 ? 2 : 3;
+      c.fillRect(cfx, cfy, rw, 1);
+      if (!isBack && rw === 3) {
+        c.fillStyle = '#fff2b2';
+        c.fillRect(cfx + 1, cfy, 1, 1);
+      }
+    } else if (shapeKind === 1 || shapeKind === 3) {
+      // 2x2 tumbling square (narrows to 1x2 on edge-on flip)
+      var sqW = Math.abs(flipVal) < 0.38 ? 1 : 2;
+      c.fillRect(cfx, cfy, sqW, 2);
+      if (glint) {
+        c.fillStyle = '#fff2b2';
+        c.fillRect(cfx - 1, cfy, 1, 1);
+        c.fillRect(cfx + sqW, cfy, 1, 1);
+      }
+    } else {
+      // 2x1 spinning confetti sliver
+      if (Math.abs(flipVal) < 0.35) {
+        c.fillRect(cfx, cfy, 1, 2);
+      } else {
+        c.fillRect(cfx, cfy, 2, 1);
+      }
+    }
+  }
+  c.restore();
+}
+
 function drawAtmosphere(c) {
   var t = anim.time;
   var GY = BUF_GY;
@@ -1807,140 +2248,58 @@ function drawAtmosphere(c) {
     }
   }
 
-  // Treasury: Gilded Constellation — connects twilight stars into a giant faintly glowing goose outline
+  var atmPaused = isSimPaused();
+
+  // Treasury: Gilded Constellation — breathtaking 10Tg goose-in-profile & crown constellation
+  // drawn across the left/center-left sky strictly behind clouds, yacht, disco-moon, and HUD.
   if (hasTreasury('solid-gold-sky')) {
-    var goosePts = [
-      [118, 42], [134, 34], [154, 34], [166, 44], [164, 56],
-      [148, 62], [130, 60], [118, 52], [118, 42],
-      [164, 42], [174, 24], [180, 14], [190, 14], [198, 18], [188, 22], [178, 30], [166, 46]
-    ];
-    var cPaused = isSimPaused();
-    var cGlow = cPaused ? 0.42 : (0.34 + 0.14 * Math.sin(t * 1.4));
-    c.save();
-    c.fillStyle = '#f5c94c';
-    c.globalAlpha = cGlow * 0.65;
-    for (var gci = 0; gci < goosePts.length - 1; gci++) {
-      var p1 = goosePts[gci];
-      var p2 = goosePts[gci + 1];
-      var steps = Math.max(Math.abs(p2[0] - p1[0]), Math.abs(p2[1] - p1[1]));
-      for (var gs = 0; gs <= steps; gs += 2) {
-        var u = steps > 0 ? (gs / steps) : 0;
-        c.fillRect(Math.round(p1[0] + (p2[0] - p1[0]) * u), Math.round(p1[1] + (p2[1] - p1[1]) * u), 1, 1);
-      }
-    }
-    for (var gsn = 0; gsn < goosePts.length; gsn++) {
-      var sp = goosePts[gsn];
-      c.globalAlpha = Math.min(0.95, cGlow + 0.35);
-      c.fillStyle = '#fef08a';
-      c.fillRect(sp[0], sp[1], 2, 2);
-      c.globalAlpha = cGlow * 0.7;
-      c.fillStyle = '#f5c94c';
-      c.fillRect(sp[0] - 1, sp[1], 1, 1);
-      c.fillRect(sp[0] + 2, sp[1], 1, 1);
-      c.fillRect(sp[0], sp[1] - 1, 1, 1);
-      c.fillRect(sp[0], sp[1] + 2, 1, 1);
-    }
-    c.restore();
+    drawGildedConstellation(c, t, atmPaused);
   }
 
-  // Shaded 26x28 crescent moon (or Treasury: Disco Ball Moon!) with stepped octagonal halo
+  // Shaded 26x28 crescent moon (or Treasury: Disco Ball Moon off-center in upper-right sky)
   var moonWobX = easterFx.moonWobbleTimer > 0 ? Math.round(Math.sin(easterFx.moonWobbleTimer * 44) * 2) : 0;
   var moonWobY = easterFx.moonWobbleTimer > 0 ? Math.round(Math.cos(easterFx.moonWobbleTimer * 36) * 1) : 0;
-  var moonX = 274 + moonWobX;
-  var moonY = 30 + moonWobY;
-  drawMoonHalo(c, moonX, moonY, 26, 28);
-  if (hasTreasury('disco-moon')) {
-    var dcx = moonX + 13;
-    var dcy = moonY + 14;
-    var dShift = isSimPaused() ? 0 : Math.floor(t * 4);
-    var dCols = ['#e2e8f0', '#7dd3fc', '#fde047', '#c4b5fd', '#f8fafc', '#94a3b8'];
-    // String & 1px outline circle
-    pxRect(c, dcx, 0, 1, moonY + 2, '#64748b');
-    for (var dy2 = -11; dy2 <= 11; dy2++) {
-      for (var dx2 = -11; dx2 <= 11; dx2++) {
-        var dist2 = dx2 * dx2 + dy2 * dy2;
-        if (dist2 <= 128 && dist2 > 100) {
-          pxRect(c, dcx + dx2, dcy + dy2, 1, 1, PAL.ink);
-        } else if (dist2 <= 100) {
-          var tx2 = Math.floor((dx2 + 12 + dShift) / 3);
-          var ty2 = Math.floor((dy2 + 12) / 3);
-          var col = dCols[(tx2 + ty2 * 2) % dCols.length];
-          pxRect(c, dcx + dx2, dcy + dy2, 1, 1, col);
-        }
-      }
-    }
-    // Faint twinkling disco dots cast into surrounding sky
-    c.save();
-    for (var ddi = 0; ddi < 10; ddi++) {
-      var dAng = ddi * 0.628 + (isSimPaused() ? 0 : t * 0.7);
-      var dRad = 18 + (ddi % 3) * 11;
-      var dpx = Math.round(dcx + Math.cos(dAng) * dRad);
-      var dpy = Math.round(dcy + Math.sin(dAng) * (dRad * 0.65));
-      if (dpx >= 0 && dpx < bufW && dpy >= 2 && dpy < 92) {
-        c.globalAlpha = 0.45 + 0.35 * Math.abs(Math.sin(t * 3 + ddi));
-        c.fillStyle = dCols[(ddi + dShift) % dCols.length];
-        c.fillRect(dpx, dpy, 2, 1);
-      }
-    }
-    c.restore();
+  var moonPos = getMoonBufPos(bufW);
+  var moonX = moonPos.x + moonWobX;
+  var moonY = moonPos.y + moonWobY;
+  var dcx = moonPos.cx + moonWobX;
+  var dcy = moonPos.cy + moonWobY;
+
+  if (moonPos.isDisco) {
+    // Subtle rotating pixel-dithered light shafts drawn strictly behind clouds & HUD (zero square halo boxes!)
+    drawDiscoMoonBeams(c, dcx, dcy, bufW, t, atmPaused);
   } else {
+    drawMoonHalo(c, moonX, moonY, 26, 28);
     drawSprite(c, MOON_SPRITE, { h: PAL.moonHi, m: PAL.moonMid, s: PAL.moonSh }, moonX, moonY, false);
+  }
+
+  // Soft, whimsical layered clouds drifting slowly behind the hills
+  drawTwilightClouds(c);
+
+  // Treasury: Sky Yacht Parked Overhead — luxurious golden royal zeppelin/yacht gliding cleanly in the sky
+  if (hasTreasury('floating-yacht')) {
+    drawFloatingYacht(c, bufW, t, atmPaused);
+  }
+
+  // Treasury: Disco Ball Moon rendered cleanly above distant clouds with rigging cable to y=0
+  if (moonPos.isDisco) {
+    drawDiscoMoon(c, dcx, dcy, bufW, t, atmPaused);
   }
   if (easterFx.moonWobbleTimer > 0) {
     pxRect(c, moonX + 6, moonY + 4, 2, 2, PAL.white);
     pxRect(c, moonX + 5, moonY + 5, 4, 1, '#fef08a');
   }
   if (easterFx.moonWinkTimer > 0) {
-    // Playful pixel wink & smirk on the crescent moon
+    // Playful pixel wink & smirk on the moon / disco ball
     pxRect(c, moonX + 7, moonY + 11, 3, 1, PAL.ink);
     pxRect(c, moonX + 6, moonY + 15, 4, 1, PAL.ink);
     pxRect(c, moonX + 10, moonY + 14, 1, 1, PAL.ink);
   }
 
-  // Treasury: Sky Yacht Parked Overhead — tiny golden luxury blimp/yacht hovering slowly behind clouds
-  if (hasTreasury('floating-yacht')) {
-    var yPaused = isSimPaused();
-    var yx = Math.round(182 + (yPaused ? 0 : Math.sin(t * 0.35) * 10));
-    var yy = Math.round(28 + (yPaused ? 0 : Math.sin(t * 1.1) * 2));
-    // Upper golden blimp envelope with 1px outline
-    pxRect(c, yx + 3, yy, 18, 1, PAL.ink);
-    pxRect(c, yx + 1, yy + 1, 22, 6, PAL.ink);
-    pxRect(c, yx + 3, yy + 7, 18, 1, PAL.ink);
-    pxRect(c, yx + 2, yy + 2, 20, 4, PAL.goldMid);
-    pxRect(c, yx + 4, yy + 1, 16, 2, PAL.goldLit);
-    pxRect(c, yx + 3, yy + 5, 18, 1, PAL.goldDark);
-    // Crimson royal tailfin & stripe
-    pxRect(c, yx - 1, yy + 1, 3, 5, PAL.ink);
-    pxRect(c, yx, yy + 2, 2, 3, PAL.red);
-    pxRect(c, yx + 5, yy + 3, 14, 1, PAL.red);
-    // Hanging luxury yacht gondola with lit windows
-    pxRect(c, yx + 8, yy + 8, 1, 2, PAL.ink);
-    pxRect(c, yx + 15, yy + 8, 1, 2, PAL.ink);
-    pxRect(c, yx + 6, yy + 9, 12, 4, PAL.ink);
-    pxRect(c, yx + 7, yy + 10, 10, 2, '#f8fafc');
-    pxRect(c, yx + 8, yy + 10, 2, 1, '#38bdf8');
-    pxRect(c, yx + 11, yy + 10, 2, 1, '#38bdf8');
-    pxRect(c, yx + 14, yy + 10, 2, 1, '#fde047');
-  }
-
-  // Treasury: Golden Confetti Weather — lightweight capped drifting gold & pastel confetti across the sky
+  // Treasury: Golden Confetti Weather — fluttering pixel ribbons, squares & slivers across the twilight sky
   if (hasTreasury('golden-rain')) {
-    var cfCols = ['#fde047', '#f5c94c', '#f9a8d4', '#7dd3fc', '#c4b5fd'];
-    var cfTime = isSimPaused() ? 0 : t;
-    c.save();
-    for (var cfi = 0; cfi < 24; cfi++) {
-      var cfSeed = (cfi * 53 + 17) % 100;
-      var cfx = Math.round(((cfi * 23 + cfTime * (6 + (cfi % 4) * 2) + Math.sin(cfTime * 2 + cfi) * 4) % bufW + bufW) % bufW);
-      var cfy = Math.round(((cfSeed * 1.3 + cfTime * (9 + (cfi % 5) * 2.5)) % (GY - 12)));
-      c.globalAlpha = 0.65 + 0.25 * Math.sin(cfTime * 4 + cfi);
-      c.fillStyle = cfCols[cfi % cfCols.length];
-      c.fillRect(cfx, cfy, (cfi % 3 === 0) ? 2 : 1, 1);
-    }
-    c.restore();
+    drawGoldenConfettiWeather(c, bufW, t, atmPaused);
   }
-
-  // Soft, whimsical layered clouds drifting slowly behind the hills
-  drawTwilightClouds(c);
 
   // 3 gentle rolling misty hill silhouettes (no castles, no floating islands)
   var farHillFn = function (x) {
@@ -1998,25 +2357,78 @@ function drawAtmosphere(c) {
   pxRect(c, 0, ROAD_BOT_Y - 1, bufW, 1, '#3b2c20');
   pxRect(c, 0, ROAD_BOT_Y, bufW, 1, '#2f2219');
 
-  // Treasury: Red Carpet Road — plush crimson runner with gold trim & tiny gold tassels down the dirt lane
+  // Treasury: Red Carpet Road — rich twilight-harmonized royal velvet crimson runner with woven diamond motif,
+  // double-stitched gold borders, hanging bottom tassels, entrance flap & brass carpet-rod pins.
   if (hasTreasury('velvet-carpet')) {
-    var rcStart = 64;
-    var rcTop = ROAD_TOP_Y + 5;
-    var rcH = Math.max(9, ROAD_BOT_Y - ROAD_TOP_Y - 9);
-    pxRect(c, rcStart, rcTop - 1, bufW - rcStart, 1, PAL.ink);
-    pxRect(c, rcStart, rcTop, bufW - rcStart, 1, PAL.goldMid);
-    pxRect(c, rcStart, rcTop + 1, bufW - rcStart, rcH - 2, '#9e2236');
-    pxRect(c, rcStart, rcTop + 2, bufW - rcStart, Math.max(3, rcH - 4), '#b91c1c');
-    pxRect(c, rcStart, rcTop + Math.floor(rcH / 2), bufW - rcStart, 2, '#dc2626');
-    pxRect(c, rcStart, rcTop + rcH - 1, bufW - rcStart, 1, PAL.goldMid);
-    pxRect(c, rcStart, rcTop + rcH, bufW - rcStart, 1, PAL.ink);
-    // Tiny gold tassels spaced along the carpet edges
-    for (var tx3 = rcStart + 4; tx3 < bufW; tx3 += 12) {
-      pxRect(c, tx3, rcTop, 2, 1, PAL.goldLit);
-      pxRect(c, tx3, rcTop + rcH - 1, 2, 1, PAL.goldLit);
-      pxRect(c, tx3 + 5, rcTop - 2, 1, 1, PAL.goldMid);
-      pxRect(c, tx3 + 5, rcTop + rcH + 1, 1, 1, PAL.goldMid);
+    var rcStart = 66;
+    var rcTop = ROAD_TOP_Y + 4; // 160
+    var rcH = 14;               // 160..173 cleanly centered inside road 156..178
+    var rcW = Math.max(8, bufW - rcStart);
+
+    // Curled/tapered crimson-and-gold entrance flap flush to the Keep gatehouse step
+    pxRect(c, rcStart - 4, rcTop + 1, 5, rcH - 2, PAL.ink);
+    pxRect(c, rcStart - 3, rcTop + 2, 4, rcH - 4, '#8f1829');
+    pxRect(c, rcStart - 2, rcTop + 3, 3, rcH - 6, '#b82236');
+    pxRect(c, rcStart - 3, rcTop + 2, 3, 1, '#d9a838');
+    pxRect(c, rcStart - 3, rcTop + rcH - 3, 3, 1, '#d9a838');
+
+    // 1px #14161f outer framing so carpet sits plushly inside the dirt lane
+    pxRect(c, rcStart, rcTop - 1, rcW, 1, PAL.ink);
+    pxRect(c, rcStart, rcTop + rcH, rcW, 1, PAL.ink);
+
+    // Rich royal velvet crimson pile (deep shaded bottom, mid pile, subtle center sheen)
+    pxRect(c, rcStart, rcTop + 1, rcW, rcH - 2, '#b82236');
+    pxRect(c, rcStart, rcTop + 1, rcW, 2, '#9e1b2d');
+    pxRect(c, rcStart, rcTop + rcH - 3, rcW, 2, '#8f1829');
+    pxRect(c, rcStart, rcTop + 6, rcW, 2, '#cf3345');
+
+    // Subtle repeating pixel woven diamond / runner motif along the velvet pile
+    for (var dxw = rcStart + 6; dxw < bufW - 4; dxw += 10) {
+      pxRect(c, dxw + 2, rcTop + 4, 2, 1, '#9e1b2d');
+      pxRect(c, dxw + 1, rcTop + 5, 1, 1, '#9e1b2d');
+      pxRect(c, dxw + 4, rcTop + 5, 1, 1, '#9e1b2d');
+      pxRect(c, dxw,     rcTop + 6, 1, 2, '#9e1b2d');
+      pxRect(c, dxw + 5, rcTop + 6, 1, 2, '#9e1b2d');
+      pxRect(c, dxw + 1, rcTop + 8, 1, 1, '#9e1b2d');
+      pxRect(c, dxw + 4, rcTop + 8, 1, 1, '#9e1b2d');
+      pxRect(c, dxw + 2, rcTop + 9, 2, 1, '#9e1b2d');
+      // Tiny muted gold weave thread knot inside each diamond
+      pxRect(c, dxw + 2, rcTop + 6, 2, 1, '#d9a838');
+      pxRect(c, dxw + 2, rcTop + 7, 1, 1, '#cf3345');
     }
+
+    // Crisp double-stitched gold border trim along top and bottom edges
+    pxRect(c, rcStart, rcTop, rcW, 1, '#d9a838');
+    pxRect(c, rcStart, rcTop + rcH - 1, rcW, 1, '#d9a838');
+    for (var stx = rcStart + 1; stx < bufW; stx += 4) {
+      pxRect(c, stx, rcTop, 2, 1, '#f5c94c');
+      pxRect(c, stx, rcTop + rcH - 1, 2, 1, '#f5c94c');
+      // Inner gold stitch dashed line
+      pxRect(c, stx + 1, rcTop + 2, 2, 1, '#d9a838');
+      pxRect(c, stx + 1, rcTop + rcH - 3, 2, 1, '#d9a838');
+    }
+
+    // Visible hanging gold tassels evenly spaced along the bottom hem (+ subtle top edge pins)
+    for (var tsx = rcStart + 5; tsx < bufW - 2; tsx += 10) {
+      // Bottom hanging fringe tassel (2px drop with dark ink shadow)
+      pxRect(c, tsx - 1, rcTop + rcH + 1, 4, 2, PAL.ink);
+      pxRect(c, tsx, rcTop + rcH + 1, 2, 1, '#f5c94c');
+      pxRect(c, tsx, rcTop + rcH + 2, 2, 1, '#d9a838');
+      pxRect(c, tsx, rcTop + rcH - 1, 2, 1, '#fff2b2');
+      // Crisp top-hem gold stitch bead
+      pxRect(c, tsx, rcTop - 2, 2, 1, '#d9a838');
+      pxRect(c, tsx, rcTop, 2, 1, '#fff2b2');
+    }
+
+    // Subtle brass carpet-rod pins anchoring the carpet near the left Keep entrance
+    [rcStart + 2, rcStart + 14].forEach(function (rodX) {
+      pxRect(c, rodX - 1, rcTop - 2, 3, 2, PAL.ink);
+      pxRect(c, rodX, rcTop - 1, 1, 1, '#fff2b2');
+      pxRect(c, rodX, rcTop, 1, rcH, '#d9a838');
+      pxRect(c, rodX, rcTop + 2, 1, 3, '#fff2b2');
+      pxRect(c, rodX - 1, rcTop + rcH, 3, 2, PAL.ink);
+      pxRect(c, rodX, rcTop + rcH + 1, 1, 1, '#f5c94c');
+    });
   }
 
   // ---- Band 3: Lower Grass Bank & Twilight Grass Skirt (LOWER_GRASS_Y .. BUF_H) ----
@@ -2101,465 +2513,671 @@ var KING_BASE_ROWS = [
 ];
 
 // Goose King headwear anchored to assets/king/base.png (24x28, right-facing: crown y:0..1, eye x:15..16 y:2..3)
+// Each entry defines crownY (where Prestige crowns / second-crown anchor relative to cy) and topOverhang (px above y=0).
 var KING_HEAD_SPRITES = {
   'chef-toque': {
-    ox: 11, oy: -4,
+    ox: 10, oy: -8, crownY: -7, topOverhang: 8,
     rows: [
-      '.oo.oo.o.',
-      'oWWoWWoWo',
-      'oWWWWWWWo',
-      '.oWWWWWo.',
-      '.oSSSSSo.',
-      '.ooooooo.'
+      '..oo.oo.oo..',
+      '.oHhoHhoHho.',
+      'oHWWsWWsWWWo',
+      'oWWWsWWsWWSo',
+      '.oWWsWWsWSo.',
+      '..oWWWWSSo..',
+      '..oSSSSSSo..',
+      '..oWWWWSSo..',
+      '..oooooooo..'
     ],
-    pal: { o: PAL.ink, W: '#f8fafc', S: '#cbd5e1' }
+    pal: { o: PAL.ink, H: '#ffffff', h: '#f8fafc', W: '#f1f5f9', s: '#cbd5e1', S: '#94a3b8' }
   },
   'deerstalker': {
-    ox: 11, oy: -2,
+    ox: 9, oy: -5, crownY: -4, topOverhang: 5,
     rows: [
-      '..ooooo..',
-      '.oTbtTbO.',
-      'ooTTTTToo',
-      '.ooooooo.'
+      '.....oooo.....',
+      '...ooBTTBoo...',
+      '..oTtdTTdtTo..',
+      '.oTdTtBTtTdTo.',
+      'ooBTttTTttTBoo',
+      'oBBooooooooBBo',
+      '.oo........oo.'
     ],
-    pal: { o: PAL.ink, T: '#8c6642', t: '#b0895c', b: '#5c3f26', O: '#5c3f26' }
+    pal: { o: PAL.ink, T: '#8c6642', t: '#b68d5c', d: '#6b472b', B: '#4e331e' }
   },
   'aviator-cap': {
-    ox: 11, oy: -2,
+    ox: 10, oy: -4, crownY: -4, topOverhang: 4,
     rows: [
-      '..ooooo..',
-      '.oLLLLLo.',
-      'oLgCCgCLo',
-      'oLooooLLo',
-      '.oo..ooo.'
+      '...oooooo...',
+      '..oLLllLLo..',
+      '.oLggogggoo.',
+      '.oLgWCggWCo.',
+      'oLLgCcgCCcgo',
+      'oLdgoooogoo.',
+      'oLdo........',
+      'oLdo........',
+      'oLdo........',
+      '.oBo........',
+      '..oo........'
     ],
-    pal: { o: PAL.ink, L: '#6b4226', g: PAL.goldMid, C: '#7dd3fc' }
+    pal: { o: PAL.ink, L: '#7c4a26', l: '#a46a3e', d: '#4e2d18', g: '#f5c94c', B: '#b87f16', W: '#ffffff', C: '#bae6fd', c: '#38bdf8' }
   },
   'tiny-crown': {
-    ox: 13, oy: -3,
-    rows: [
-      'o.oo.o',
-      'oggggo',
-      'ogGRgo',
-      'oooooo'
-    ],
-    pal: { o: PAL.ink, g: PAL.goldLit, G: PAL.goldMid, R: PAL.red }
-  },
-  'traffic-cone': {
-    ox: 12, oy: -6,
-    rows: [
-      '...oo...',
-      '..oOOo..',
-      '..oWWo..',
-      '.oOOOOo.',
-      '.oWWWWo.',
-      'oOOOOOOo',
-      'oooooooo'
-    ],
-    pal: { o: PAL.ink, O: '#f97316', W: '#f8fafc' }
-  },
-  'foil-hat': {
-    ox: 12, oy: -6,
-    rows: [
-      '...oo...',
-      '...os...',
-      '..oWSo..',
-      '.oSWSso.',
-      'oSWsSSWo',
-      'oooooooo'
-    ],
-    pal: { o: PAL.ink, W: '#f8fafc', S: '#cbd5e1', s: '#94a3b8' }
-  },
-  'nest-hat': {
-    ox: 11, oy: -4,
-    rows: [
-      '...ooo...',
-      '..oCECo..',
-      '.oTbtbTo.',
-      'oTbTbtbTo',
-      '.ooooooo.'
-    ],
-    pal: { o: PAL.ink, T: '#92400e', t: '#b45309', b: '#78350f', C: '#bae6fd', E: '#fef3c7' }
-  },
-  'aquarium-bowl': {
-    ox: 10, oy: -3,
-    rows: [
-      '..oooooo..',
-      '.oCCCCCCo.',
-      'oCWWWWCCC.',
-      'oC......Co',
-      'oC......Co',
-      'oC..cc..Co',
-      '.oCCCCCCo.',
-      '..oooooo..'
-    ],
-    pal: { o: PAL.ink, C: '#7dd3fc', W: '#e0f2fe', c: '#38bdf8' }
-  },
-  'burning-chandelier': {
-    ox: 9, oy: -6,
+    ox: 10, oy: -6, crownY: -5, topOverhang: 6,
     rows: [
       '.o...o...o.',
-      'oFo.oFo.oFo',
-      'oYo.oYo.oYo',
-      '.oGooGooGo.',
-      '..oGGGGGo..',
-      '....ooo....'
+      'oPo.oPo.oPo',
+      'oGoooGoooGo',
+      'oGgGGgGGgGo',
+      'oGRGGEGGSGo',
+      'oDDDDDDDDDo',
+      '.ooooooooo.'
     ],
-    pal: { o: PAL.ink, F: '#f97316', Y: '#fde047', G: PAL.goldMid }
+    pal: { o: PAL.ink, P: '#ffffff', g: '#fff2b2', G: '#f5c94c', D: '#b87f16', R: '#ef4444', E: '#10b981', S: '#3b82f6' }
+  },
+  'traffic-cone': {
+    ox: 9, oy: -9, crownY: -8, topOverhang: 9,
+    rows: [
+      '....ooo......',
+      '...oOho......',
+      '...oOOdo.....',
+      '..oOhOOdo....',
+      '..oHWWWSdo...',
+      '.oHWWWWSSo...',
+      '.oOhOOOOddo..',
+      '.oOOOOOOddoo.',
+      'ooOOOOOOOOdoo',
+      'oOddddddddddo',
+      '.ooooooooooo.'
+    ],
+    pal: { o: PAL.ink, h: '#fb923c', O: '#f97316', d: '#c2410c', H: '#ffffff', W: '#f8fafc', S: '#cbd5e1' }
+  },
+  'foil-hat': {
+    ox: 10, oy: -10, crownY: -7, topOverhang: 10,
+    rows: [
+      '......oo....',
+      '.....oHo....',
+      '....oo......',
+      '.....oo.....',
+      '....oHSo....',
+      '...oSHsSo...',
+      '..oHsSSdso..',
+      '.oHSShSsSdo.',
+      'oSHssHSsSddo',
+      'oSSHSdSSHSSo',
+      '.oooooooooo.'
+    ],
+    pal: { o: PAL.ink, H: '#ffffff', S: '#cbd5e1', s: '#94a3b8', d: '#64748b' }
+  },
+  'nest-hat': {
+    ox: 9, oy: -6, crownY: -5, topOverhang: 6,
+    rows: [
+      '....oo..oo.oo.',
+      '...oECooEBoGgo',
+      '.o.oCCooCCooGo',
+      'oToTTtbbTtTTto',
+      '.oTbtTttbTbtTo',
+      '..oTbbTTbbTbo.',
+      '...ooooooooo..'
+    ],
+    pal: { o: PAL.ink, T: '#7b5b3e', t: '#a67f5a', b: '#4e3929', C: '#7dd3fc', E: '#e0f2fe', B: '#38bdf8', G: '#22c55e', g: '#4ade80' }
+  },
+  'aquarium-bowl': {
+    ox: 9, oy: -7, crownY: -7, topOverhang: 7,
+    rows: [
+      '...ooooooo...',
+      '.ooCCHHCCCoo.',
+      'oCHWWcccccCCo',
+      'oCWHc.....cCo',
+      'oCW.......cCo',
+      'oCc.......cCo',
+      '.oCcccccccCo.',
+      '.ooGGGGGGGoo.',
+      '..ooooooooo..'
+    ],
+    pal: { o: PAL.ink, C: '#67e8f9', c: '#38bdf8', W: '#e0f2fe', H: '#ffffff', G: '#475569' }
+  },
+  'burning-chandelier': {
+    ox: 7, oy: -9, crownY: -9, topOverhang: 10,
+    rows: [
+      '........o........',
+      '..o....oYo....o..',
+      '.oYo...oFo...oYo.',
+      '.oFo...oWo...oFo.',
+      '.oWo...oSo...oWo.',
+      'oGGGo.oGGGo.oGGGo',
+      '.oGGooGGgGGooGGo.',
+      '.oCo.oGDgDGo.oCo.',
+      '..o...oDDDo...o..',
+      '......ooooo......'
+    ],
+    pal: { o: PAL.ink, H: '#fff2b2', Y: '#fde047', F: '#f97316', W: '#f8fafc', S: '#cbd5e1', g: '#fff2b2', G: '#f5c94c', D: '#a86f14', C: '#bae6fd' }
   },
   'black-hole-halo': {
-    ox: 10, oy: -6,
+    ox: 8, oy: -11, crownY: -10, topOverhang: 11,
     rows: [
-      '..oooooo..',
-      '.oPPppPPo.',
-      'oPpVVVVpPo',
-      'oPpVVVVpPo',
-      '.oPPppPPo.',
-      '..oooooo..'
+      '....ooooooo....',
+      '...oPPpPpPPo...',
+      '..oPppVVVppPo..',
+      '.oApVVVVVVVpAo.',
+      'oAApVVVVVVVpAAo',
+      'oPPpVVVVVVVpPPo',
+      '.oPpVVVVVVVpPo.',
+      '..oPppVVVppPo..',
+      '...oPPpApPPo...',
+      '....ooooooo....'
     ],
-    pal: { o: PAL.ink, P: '#e879f9', p: '#a855f7', V: '#090714' }
+    pal: { o: PAL.ink, V: '#05060b', p: '#7c3aed', P: '#c084fc', A: '#f5c94c' }
   }
 };
 
-// Goose King neck & outfit overlays anchored to neck (x:13..16 y:7..10) & chest/back (x:4..19 y:11..19)
+function getHeadwearTopOverhang(headId) {
+  var sp = headId && KING_HEAD_SPRITES[headId];
+  return sp ? (sp.topOverhang || Math.max(0, -sp.oy)) : 0;
+}
+
+// Goose King neck & outfit overlays anchored to neck (x:13..16 y:7..10) & chest/back (x:1..19 y:11..21)
+// Optional backRows/backOx/backOy render behind base.png for authentic cape/tail/booster/floatie wrap.
 var KING_OUTFIT_SPRITES = {
   'knit-scarf': {
+    backOx: 6, backOy: 7,
+    backRows: [
+      '....oooo',
+      '..ooRrWo',
+      '.oRrWrRo',
+      'oWRrWoo.',
+      'oRrWo...',
+      'oWoo....',
+      '.o......'
+    ],
     ox: 11, oy: 7,
     rows: [
-      '.orwrwr.',
-      '.oRwRwR.',
-      '.orwrwo.',
-      'oRo.oo..',
-      'oro.....'
+      '.ooooooo.',
+      'oRWrWRWro',
+      'oDrWDWrDo',
+      '.oRWrWRo.',
+      '.ooWrooo.',
+      '..oRDo...',
+      '..oWo....',
+      '..ooo....'
     ],
-    pal: { o: PAL.ink, r: '#dc3f3f', R: '#9e2626', w: '#f1f5f9' }
+    pal: { o: PAL.ink, R: '#df3b4f', r: '#b82236', D: '#881327', W: '#f4e7d3' }
   },
   'sailor-collar': {
-    ox: 10, oy: 9,
+    ox: 7, oy: 8,
     rows: [
-      '..oBBBBB.',
-      '.oBWWWWW.',
-      'oBBBBBBB.',
-      '.oBBBRRo.',
-      '..oo..o..'
+      '.....oooooo..',
+      '..oooBBBBBBoo',
+      '.oBWWBBBBBBBo',
+      'oBWBBWBBBRRRo',
+      'oBWWBWBBBrRro',
+      '.obbbboooRro.',
+      '..oooo..orRo.',
+      '........oooo.'
     ],
-    pal: { o: PAL.ink, B: '#1e3a8a', W: '#f8fafc', R: '#ef4444' }
+    pal: { o: PAL.ink, B: '#1e3a8a', b: '#172554', W: '#f8fafc', R: '#ef4444', r: '#b91c1c' }
   },
   'red-bowtie': {
-    ox: 14, oy: 8,
+    ox: 12, oy: 8,
     rows: [
-      'o.oo.o',
-      'orRRro',
-      'o.oo.o'
+      '.oo.oo.oo.',
+      'oRroHhoRro',
+      'oRDorHoDRo',
+      '.ooWoooWo.',
+      '..oo...oo.'
     ],
-    pal: { o: PAL.ink, r: '#ef4444', R: '#991b1b' }
+    pal: { o: PAL.ink, H: '#ff6b78', h: '#ff8fa3', R: '#df3b4f', r: '#b82236', D: '#881327', W: '#f8fafc' }
   },
   'crimson-mantle': {
-    ox: 4, oy: 10,
-    rows: [
-      '........ooWWWWGo',
-      '......ooRRWWWWo.',
-      '...oooRRRRRRoo..',
-      '..oRRRRRRRRRRo..',
-      '.oRRrRRRRRRRo...',
-      '.oRRRRRRRRRo....',
-      '..oRRrRRRRo.....',
-      '...ooooooo......'
+    backOx: -4, backOy: 10,
+    backRows: [
+      '...........ooooooo',
+      '........oooRRRrrRo',
+      '.....oooRRRrrrrRRo',
+      '...ooRRrRRRRRRDdro',
+      '..oRrRRRRRRRDDDdro',
+      '.oRrRRRRRRDDDDddro',
+      'oRrRRRRRRDDDDddro.',
+      'oRRRRRRRDDDDddro..',
+      'oRRDDDDDDDDddro...',
+      '.oDDDDDDDDddro....',
+      '..ooooooooooo.....'
     ],
-    pal: { o: PAL.ink, R: '#9e2236', r: '#d13a52', W: '#f8fafc', G: PAL.goldLit }
+    ox: 7, oy: 9,
+    rows: [
+      '....oooooooo.',
+      '..ooWWoWWWGgo',
+      '.oWWWWWooGDGo',
+      'oWWoWWWWWGGGo',
+      'oRrooooooooo.',
+      'oRRro........',
+      '.oRDo........',
+      '..ooo........'
+    ],
+    pal: { o: PAL.ink, r: '#df3b4f', R: '#b82236', D: '#7d1424', d: '#5c0d19', W: '#f8fafc', g: '#fff2b2', G: '#f5c94c' }
   },
   'duck-floatie': {
-    ox: 4, oy: 13,
-    rows: [
-      '.............ooo.',
-      '............oYYOo',
-      '.oooooooooooYYYo.',
-      'oYYYYYYYYYYYYYYo.',
-      'oYYyyyyyyyyyyYYo.',
-      '.oooooooooooooo..'
+    backOx: 0, backOy: 13,
+    backRows: [
+      '..ooooooooooo..',
+      '.oHHYYYYYYYYYo.',
+      'oHYYYYYYYYYYyo.',
+      'oYYyyyyyyyyyyo.',
+      '.oooooooooooo..'
     ],
-    pal: { o: PAL.ink, Y: '#facc15', y: '#eab308', O: '#f97316' }
+    ox: 3, oy: 10,
+    rows: [
+      '.................oooo..',
+      '................oHYYYo.',
+      '................oYYoYo.',
+      '................oYYYOoo',
+      '.oooooooooooooooYYYOOOo',
+      'oHHYYYYHHYYYYYYYYYYooo.',
+      'oHYYYYYYYYYYYYYYYYYYYo.',
+      'oYYYYyyyyyyyyyyyyYYYYo.',
+      '.oYYyddddddddddddyYYo..',
+      '..oooooooooooooooooo...'
+    ],
+    pal: { o: PAL.ink, H: '#fff2b2', Y: '#f5c94c', y: '#eab308', d: '#c98f1d', O: '#f97316' }
   },
   'tuxedo-bib': {
-    ox: 11, oy: 9,
+    ox: 10, oy: 8,
     rows: [
-      '.ooWWoo.',
-      'oBBWWRBo',
-      'oBBWWBBo',
-      'oBBWWBBo',
-      '.oBWWBo.',
-      '..oooo..'
+      '..oo..oo...',
+      '.oBoWWoBo..',
+      'oBBboobBBo.',
+      'oBBbWWbBBo.',
+      'oBRbWGbBBBo',
+      'oBBbWsWWBBo',
+      'oBBbWGbBBo.',
+      '.oBBWWBBo..',
+      '..oBWWBo...',
+      '...oooo....'
     ],
-    pal: { o: PAL.ink, B: '#1e293b', W: '#f8fafc', R: '#ef4444' }
+    pal: { o: PAL.ink, B: '#1e293b', b: '#334155', W: '#f8fafc', s: '#cbd5e1', G: '#f5c94c', R: '#ef4444' }
   },
   'bubble-wrap': {
-    ox: 6, oy: 11,
-    rows: [
-      '.oooooooooooo.',
-      'oCWcCWcCWcCWco',
-      'oCcWCcWCcWCcWo',
-      'oCWcCWcCWcCWco',
-      '.oooooooooooo.'
-    ],
-    pal: { o: PAL.ink, C: '#bae6fd', W: '#f8fafc', c: '#7dd3fc' }
-  },
-  'cardboard-mech': {
     ox: 5, oy: 10,
     rows: [
-      'oooooooooooooo',
-      'oBBBBBBBBBBBBo',
-      'oBRRBBSSBBBRBo',
-      'oBbbbbbbbbbbBo',
-      'oBRRBBBBBBBRBo',
-      'oBBBBBBBBBBBBo',
-      'oooooooooooooo'
+      '.....oooooooo...',
+      '..oooSHbSHbSHoo.',
+      '.oSHbBBsBBsBBbSo',
+      'oSHbSHbSHbSHbBSo',
+      'oBBsBBsBBsBBsBSo',
+      'oSbSHbSHbSHbSHbo',
+      'oSsBBsBBsBBsBBbo',
+      '.oSHbSHbSHbSHbo.',
+      '..oBBsBBsBBsBo..',
+      '...oooooooooo...'
     ],
-    pal: { o: PAL.ink, B: '#b45309', b: '#d97706', R: '#ef4444', S: '#cbd5e1' }
+    pal: { o: PAL.ink, H: '#ffffff', S: '#dbeafe', B: '#93c5fd', b: '#60a5fa', s: '#3b5b7c' }
+  },
+  'cardboard-mech': {
+    backOx: -3, backOy: 11,
+    backRows: [
+      '....ooooo',
+      '..ooFrrBo',
+      '.oOFrrBBo',
+      '..ooBBBBo',
+      '..ooFrrBo',
+      '.oOFrrBBo',
+      '..ooooooo'
+    ],
+    ox: 4, oy: 9,
+    rows: [
+      '....oooooooooo...',
+      'ooooBTTBBBBTTBooo',
+      'oBBBTTBBBBTTBBBBo',
+      'oBbbBTTBBTTBoGobo',
+      'oBbbBBTTTTBBoRboo',
+      'oBooBBBTTBBBooooo',
+      'oB.oBBTTBBTTBbbBo',
+      'oBooBTTBBBBTTbbBo',
+      'oBddTTBBBBBBTTddo',
+      'oBddddddddddddddo',
+      'ooooooooooooooooo'
+    ],
+    pal: { o: PAL.ink, B: '#9d6f45', b: '#c29568', d: '#6f4c2f', T: '#e2c499', R: '#ef4444', G: '#4ade80', r: '#dc2626', F: '#f97316', O: '#fde047' }
   },
   'hawaiian-shirt': {
-    ox: 6, oy: 10,
+    ox: 5, oy: 9,
     rows: [
-      '.oooooooooooo.',
-      'oTTPPTTTTYYTTo',
-      'oTTTTTttTTTTTo',
-      'oTYYTTTTTTPPTo',
-      'oTTTTPPTTTTTTo',
-      '.oooooooooooo.'
+      '......oo..oo....',
+      '...oooTTooTToo..',
+      '.ooTTTtTTtTTtTo.',
+      'oTTPPtTTTTYYoTTo',
+      'oTPWPPtTTTYWTtTo',
+      'oTTPPtTTTTYYoTTo',
+      'oTTTtTTPPtTTtTTo',
+      '.oTYYtTPWPtToTo.',
+      '..oYWddPPddTTdo.',
+      '...ooooooooooo..'
     ],
-    pal: { o: PAL.ink, T: '#0d9488', t: '#14b8a6', P: '#f472b6', Y: '#fde047' }
+    pal: { o: PAL.ink, T: '#0d9488', t: '#2dd4bf', d: '#0f766e', P: '#fb7185', Y: '#fde047', W: '#ffffff' }
   },
   'rgb-cape': {
-    ox: 4, oy: 10,
-    rows: [
-      '........ooNNNNNo',
-      '......ooDDDDNNNo',
-      '...oooDDDDDDoo..',
-      '..oDDDDDDDDDDo..',
-      '.oNDDDDDDDDDo...',
-      '.oNDDDDDDDDDo...',
-      '..oNNDDDDNNo....',
-      '...ooooooo......'
+    backOx: -4, backOy: 10,
+    backRows: [
+      '...........ooooooo',
+      '........ooo111DDDo',
+      '.....ooo111DDDDDDo',
+      '...oo222DDdDDDDDDo',
+      '..o22DDDDd3dDDDDDo',
+      '.o33DDDDd3d3DDDDDo',
+      'o33DDDDDdDDd3DDDDo',
+      'o44DDDDDDDDdDDDDDo',
+      'o44DDDDDDDDDDDDdo.',
+      '.o1144332211DDdo..',
+      '..oo2211443322o...',
+      '....oooooooooo....'
     ],
-    pal: { o: PAL.ink, D: '#1e1b4b', N: '#5b9ef0' }
+    ox: 8, oy: 9,
+    rows: [
+      '...oooooooo.',
+      '.ooDD1122DDo',
+      'oDDdDDDD343o',
+      'oD12DDDDDDDo',
+      '.o23ooooooo.',
+      '..oo........'
+    ],
+    pal: { o: PAL.ink, D: '#121526', d: '#1f2540', '1': '#5b9ef0', '2': '#b68df5', '3': '#5de4c7', '4': '#f5c94c' }
   }
 };
 
 // Goose King beak & face overlays anchored to eye (x:15..16 y:2..3), beak (x:17..21 y:3..5), neck (x:13..16 y:7..10)
 var KING_FACE_SPRITES = {
   'bread-collar': {
-    ox: 11, oy: 6,
-    rows: [
-      '.ooooooo.',
-      'oBBBBBBBo',
-      'oBC...CBo',
-      'oBCCCCCB.',
-      '.ooooooo.'
+    backOx: 9, backOy: -3,
+    backRows: [
+      '..oooooooooo..',
+      '.oBBbbbbbbBBo.',
+      'oBBCCCCCCCCBBo',
+      'oBbCCCCCCCCbBo',
+      'oBbCccccccCbBo',
+      'oBbC......CbBo',
+      'oBbC......CbBo',
+      'oBbC......CbBo',
+      'oBbC......CbBo',
+      'oBbCCCCCCCCbBo',
+      '.oBBBBBBBBBBo.'
     ],
-    pal: { o: PAL.ink, B: '#b87a3d', C: '#f2d398' }
+    ox: 9, oy: 5,
+    rows: [
+      'oB..........Bo',
+      'oBbCc....cCbBo',
+      'oBbCCCCCCCCbBo',
+      '.oBBBBBBBBBBo.',
+      '..oooooooooo..'
+    ],
+    pal: { o: PAL.ink, B: '#925824', b: '#b97735', C: '#fff6df', c: '#f4e7c5' }
   },
   'pirate-eyepatch': {
-    ox: 12, oy: 1,
+    ox: 11, oy: 0,
     rows: [
-      'o..o..o',
-      '.o.ooo.',
-      '..oooo.',
-      '...oo..'
+      '..oo....',
+      '...oooo.',
+      '.ooSdoo.',
+      'o..oddo.',
+      '....oo..'
     ],
-    pal: { o: PAL.ink }
+    pal: { o: PAL.ink, d: '#1e2436', S: '#64748b' }
   },
   'royal-monocle': {
-    ox: 14, oy: 1,
+    ox: 13, oy: 0,
     rows: [
-      '.ggg.',
-      'g.C.g',
-      'g...g',
-      'gGGG.',
-      'G....',
-      'G....',
-      'g....'
+      '..ooo..',
+      '.oHGGo.',
+      'oGW.CGo',
+      'oGC..Go',
+      '.oGDDo.',
+      '.oGo...',
+      'oGo....',
+      'oDo....',
+      '.oGo...',
+      '.oDo...',
+      '..o....'
     ],
-    pal: { g: PAL.goldLit, G: PAL.goldMid, C: '#a5f3fc' }
+    pal: { o: PAL.ink, H: '#fff2b2', G: '#f5c94c', D: '#b87f16', C: '#a5f3fc', W: '#ffffff' }
   },
   'groucho-stache': {
-    ox: 15, oy: 5,
+    ox: 14, oy: 0,
     rows: [
-      '.oooooo.',
-      'ooSSSooo',
-      'oo....oo'
+      '.oooo.....',
+      'oSSSo.....',
+      '..........',
+      '..........',
+      '..oooooo.o',
+      'ooSSooSSoo',
+      'oooooooooo',
+      '.ooo..ooo.'
     ],
     pal: { o: PAL.ink, S: '#334155' }
   },
   'deal-with-it': {
-    ox: 13, oy: 2,
+    ox: 12, oy: 1,
     rows: [
-      'ooooooooo',
-      'oWooooWoo',
-      '.ooo.ooo.'
+      'ooooooooooo',
+      'oWCooodWCoo',
+      '.oCWoo.oCWo',
+      '..ooo...oo.'
     ],
-    pal: { o: PAL.ink, W: '#f8fafc' }
+    pal: { o: PAL.ink, d: '#1e2436', W: '#ffffff', C: '#bae6fd' }
   },
   'clown-beak': {
-    ox: 19, oy: 3,
+    ox: 19, oy: 2,
     rows: [
-      '.oo.',
-      'oRPo',
-      'oRRo',
-      '.oo.'
+      '.oooo.',
+      'oHRRRo',
+      'oPRRDo',
+      'oRRDDo',
+      'oRddDo',
+      '.oooo.'
     ],
-    pal: { o: PAL.ink, R: '#ef4444', P: '#fca5a5' }
+    pal: { o: PAL.ink, H: '#ffffff', P: '#fca5a5', R: '#ef4444', D: '#c81e3a', d: '#9f1239' }
   },
   'pacifier': {
-    ox: 18, oy: 4,
+    ox: 19, oy: 3,
     rows: [
-      '.ggg.',
-      'gGGgg',
-      'gG.Gg',
-      '.ggg.'
+      '.oooo...',
+      'oHGGo...',
+      'oGRGoooo',
+      'oGDDooHo',
+      '.oooo.Go',
+      '...oGDo.',
+      '....oo..'
     ],
-    pal: { g: PAL.goldLit, G: PAL.goldMid }
+    pal: { o: PAL.ink, H: '#fff2b2', G: '#f5c94c', D: '#b87f16', R: '#e11d48' }
   },
   'vr-headset': {
-    ox: 13, oy: 1,
+    ox: 11, oy: 0,
     rows: [
-      '.ooooooo.',
-      'oBBBBBBBo',
-      'oBCCCCBBo',
-      'oBBBBBBBo',
-      '.ooooooo.'
+      '...oooooooo.',
+      '..oTttTTTTTo',
+      'oooTCBBBBBTo',
+      'oooTCBddBBTo',
+      '..oTTBBBBBTo',
+      '..oTddoooddo',
+      '...ooo...oo.'
     ],
-    pal: { o: PAL.ink, B: '#92400e', C: '#38bdf8' }
+    pal: { o: PAL.ink, t: '#d6b286', T: '#b58d5e', B: '#946b40', d: '#6f4c2f', C: '#38bdf8' }
   },
   'laser-shades': {
-    ox: 13, oy: 2,
+    ox: 12, oy: 1,
     rows: [
-      'ooooooooo',
-      'oMMCCWMMo',
-      'ooooooooo'
+      '.ooooooooo.',
+      'oVVVvvVVVVo',
+      'oCCCMMMCCCo',
+      '.oVVvvvvVo.',
+      '..ooooooo..'
     ],
-    pal: { o: PAL.ink, M: '#e879f9', C: '#38bdf8', W: '#f8fafc' }
+    pal: { o: PAL.ink, V: '#2e1065', v: '#4c1d95', C: '#67e8f9', M: '#f472b6' }
   }
 };
 
-// Goose King wing props positioned beside the chest/wing (x:17..23 y:9..20)
+// Goose King wing props positioned beside the chest/wing (x:16..29 y:7..21)
 var KING_PROP_SPRITES = {
   'butter-knife': {
-    ox: 17, oy: 9,
+    ox: 17, oy: 8,
     rows: [
-      '...oo',
-      '..oSo',
-      '..oWo',
-      '.oWo.',
-      '.oHo.',
-      'oHo..',
-      '.o...'
+      '......oooo.',
+      '.....oHWWSo',
+      '....oHWWSSo',
+      '...oHWWSSo.',
+      '..oHWWSSo..',
+      '..oWWSSo...',
+      '..ooGGo....',
+      '.oBBbo.....',
+      'oBoBo......',
+      'oBbo.......',
+      '.oo........'
     ],
-    pal: { o: PAL.ink, S: '#e2e8f0', W: '#94a3b8', H: '#7c4d25' }
+    pal: { o: PAL.ink, H: '#ffffff', W: '#e2e8f0', S: '#94a3b8', G: '#f5c94c', B: '#7b5b3e', b: '#523823' }
   },
   'chaos-bell': {
-    ox: 17, oy: 12,
-    rows: [
-      '..oo..',
-      '.oggo.',
-      '.oGgo.',
-      'oGGGG.',
-      'oGGGG.',
-      'oooooo',
-      '..oo..'
-    ],
-    pal: { o: PAL.ink, g: PAL.goldLit, G: PAL.goldMid }
-  },
-  'jeweled-scepter': {
-    ox: 18, oy: 9,
-    rows: [
-      '.oo.',
-      'oPPo',
-      'opPo',
-      '.GG.',
-      '.oG.',
-      '.oG.',
-      '.oG.',
-      '.oG.',
-      '.oo.'
-    ],
-    pal: { o: PAL.ink, p: PAL.purple, P: '#e8d6ff', G: PAL.goldMid }
-  },
-  'plunger-staff': {
-    ox: 18, oy: 8,
-    rows: [
-      '..oo..',
-      '.oRRo.',
-      'oRRRRo',
-      'oooooo',
-      '..oG..',
-      '..oG..',
-      '..oG..',
-      '..oG..',
-      '..oo..'
-    ],
-    pal: { o: PAL.ink, R: '#dc2626', G: PAL.goldMid }
-  },
-  'tiny-coffee': {
-    ox: 17, oy: 10,
-    rows: [
-      '...og.',
-      '..og..',
-      'oooooo',
-      'oWWWWo',
-      'oCCCCo',
-      'oCBBCo',
-      '.oCCo.',
-      '.oooo.'
-    ],
-    pal: { o: PAL.ink, g: '#22c55e', W: '#f8fafc', C: '#d97706', B: '#fde68a' }
-  },
-  'foam-finger': {
     ox: 17, oy: 9,
     rows: [
-      '..oo..',
-      '..oBo.',
-      '..oBo.',
-      '.oBBBo',
-      'oBWBBo',
-      'oBRBBo',
-      '.oooo.'
+      '....ooo....',
+      '....oBo....',
+      '....obo....',
+      '...ooGoo...',
+      'm.oHHGGGo.m',
+      '..oHGGGGDo.',
+      '.oHGGGGGDo.',
+      '.oGGGGGGDDo',
+      'oHHGGGGGGDo',
+      'oDDDDDDDDDo',
+      '.oooPGPooo.',
+      '....ooo....'
     ],
-    pal: { o: PAL.ink, B: '#2563eb', W: '#f8fafc', R: '#ef4444' }
+    pal: { o: PAL.ink, B: '#7b5b3e', b: '#4e331e', H: '#fff2b2', G: '#f5c94c', D: '#b87f16', P: '#fde047', m: '#ffe89a' }
+  },
+  'jeweled-scepter': {
+    ox: 17, oy: 7,
+    rows: [
+      '.....o.....',
+      '...ooHoo...',
+      '....oGo....',
+      '..ooHGHoo..',
+      '.oHGRGGBGo.',
+      '.oGGEGGDGo.',
+      '..ooGGDoo..',
+      '...oHGDo...',
+      '....oGo....',
+      '....oDo....',
+      '....oGo....',
+      '....oDo....',
+      '...oHGDo...',
+      '....ooo....'
+    ],
+    pal: { o: PAL.ink, H: '#fff2b2', G: '#f5c94c', D: '#b87f16', R: '#ef4444', B: '#3b82f6', E: '#10b981' }
+  },
+  'plunger-staff': {
+    ox: 17, oy: 8,
+    rows: [
+      '.....oooo...',
+      '....oPRRRo..',
+      '...oHPRRRDo.',
+      '..oPRRRRRRDo',
+      '..oRRRRRRRDo',
+      '..oDDDDDDDDo',
+      '..oooooooooo',
+      '.....oGdo...',
+      '....ogGo....',
+      '...oGdo.....',
+      '..ogGo......',
+      '.oGdo.......',
+      '..oo........'
+    ],
+    pal: { o: PAL.ink, H: '#ffffff', P: '#fca5a5', R: '#dc2626', D: '#8f1829', g: '#fff2b2', G: '#f5c94c', d: '#b87f16' }
+  },
+  'tiny-coffee': {
+    ox: 17, oy: 7,
+    rows: [
+      '......oooo.',
+      '.....oSssoo',
+      '.....oSo...',
+      '..ooooSooo.',
+      '.oHWWWSWWWo',
+      'ooooooooooo',
+      '.oIWIcIWIo.',
+      '.oCcCCcCCo.',
+      '.oCCmCCmCo.',
+      '..oCmCCmo..',
+      '..oEEmmEo..',
+      '..oEEEEEo..',
+      '...oEEEo...',
+      '...ooooo...'
+    ],
+    pal: { o: PAL.ink, S: '#4ade80', s: '#16a34a', H: '#ffffff', W: '#f8fafc', I: '#bae6fd', c: '#e8d5b7', C: '#9c6638', m: '#784821', E: '#5c3518' }
+  },
+  'foam-finger': {
+    ox: 17, oy: 7,
+    rows: [
+      '...ooo.....',
+      '...oLBo....',
+      '...oLBo....',
+      '...oLBo....',
+      '...oLBoooo.',
+      '.oooLBBBoBo',
+      'oLBBLBBBDBo',
+      'oLBBBWBBDBo',
+      '.oBWWWBBDbo',
+      '.oBBBWBBDbo',
+      '.oBBWWWBDbo',
+      '..oBBBBDBo.',
+      '..oDDDDDDo.',
+      '..oooooooo.'
+    ],
+    pal: { o: PAL.ink, L: '#60a5fa', B: '#3b82f6', D: '#1d4ed8', b: '#1e3a8a', W: '#ffffff' }
   },
   'rubber-chicken': {
-    ox: 17, oy: 11,
+    ox: 17, oy: 8,
     rows: [
-      '.oRo..',
-      'oYYYo.',
-      '.oYo..',
-      '.oYYo.',
-      'oYYYYo',
-      '.oYYo.',
-      '..oo..'
+      '...oo.......',
+      '..oRRo......',
+      '..oYYooo....',
+      '.oYYWoWOOo..',
+      '.oYYYooRMOo.',
+      '..oYYoROoo..',
+      '...oYYyo....',
+      '...oYYyo....',
+      '..oHYYyyoo..',
+      '.oHYYYYoYyo.',
+      '.oYYYYyooYo.',
+      '..oYyyyyo.o.',
+      '...oO.oOo...',
+      '...oo..oo...'
     ],
-    pal: { o: PAL.ink, Y: '#facc15', R: '#ef4444' }
+    pal: { o: PAL.ink, R: '#ef4444', W: '#ffffff', H: '#fef08a', Y: '#facc15', y: '#ca8a04', O: '#f97316', M: '#7f1d1d' }
   },
   'accordion': {
-    ox: 16, oy: 12,
+    ox: 16, oy: 10,
     rows: [
-      'oooooooo',
-      'oRWWRWRo',
-      'oRWWWRRo',
-      'oRWWRWRo',
-      'oooooooo'
+      '..oo.....oo..',
+      '..o.......o..',
+      'ooooooooooooo',
+      'oPRoWBoBWoRPo',
+      'oRWoWBoBWoWRo',
+      'oRRoWBoBWoRRo',
+      'oRWoWBoBWoWRo',
+      'oRDoWBoBWoDRo',
+      'oDDoWBoBWoDDo',
+      'ooooooooooooo'
     ],
-    pal: { o: PAL.ink, R: '#dc2626', W: '#f8fafc' }
+    pal: { o: PAL.ink, P: '#fca5a5', R: '#ef4444', D: '#991b1b', W: '#f8fafc', B: '#475569' }
   },
   'tiny-planet': {
-    ox: 17, oy: 10,
+    ox: 16, oy: 9,
     rows: [
-      '..oooo..',
-      '.oBSSBBo',
-      'oBSooBBo',
-      'oBBooSBo',
-      '.oBBBBo.',
-      '..oooo..'
+      '....oooooo.oo.',
+      '..ooHBSSBBooGo',
+      '.oHBBWBBBBBoLo',
+      '.oBBBoobBBBoo.',
+      '.oBSBo.oBBDo..',
+      'ooBBooooGBDo..',
+      'oLGBBGLGBDDo..',
+      'oGLLGDDDDDo...',
+      '.ooo.ooooo....'
     ],
-    pal: { o: PAL.ink, B: '#d97706', S: '#fef9c3' }
+    pal: { o: PAL.ink, H: '#f6c978', B: '#d98a36', D: '#9a551c', S: '#fffbeb', W: '#f8fafc', L: '#c084fc', G: '#f5c94c' }
   }
 };
 
@@ -2615,6 +3233,7 @@ function drawPrestigeCrownStack(c, headCX, baseY, p, t, paused) {
   if (p === 1) {
     // P1: Slightly-Too-Big crooked oversized gold crown (+1 wobble pixel)
     var wob = paused ? 0 : (Math.sin(animT * 3.4) > 0.3 ? 1 : 0);
+    _lastPrestigeCrownTopX = bx + wob;
     var x1 = bx - 5 + wob;
     var y1 = by - 5;
     pxRect(c, x1, y1 + 2, 10, 4, PAL.ink);
@@ -2800,6 +3419,7 @@ function drawPrestigeCrownStack(c, headCX, baseY, p, t, paused) {
     pxRect(c, topCenterX - 3, curY + 1, 1, 1, '#fef08a');
     pxRect(c, topCenterX + 2, curY + 1, 1, 1, '#38bdf8');
   }
+  _lastPrestigeCrownTopX = topCenterX;
 
   // Draw front-half orbiters in front of the spire
   for (var fi = 0; fi < orbiters.length; fi++) {
@@ -2812,6 +3432,8 @@ function drawPrestigeCrownStack(c, headCX, baseY, p, t, paused) {
 
   return curY;
 }
+
+var _lastPrestigeCrownTopX = null;
 
 function drawKingPixel(c, outfit, faceId, headId, propId, x, y, opts) {
   var t = opts.time || 0;
@@ -2832,6 +3454,58 @@ function drawKingPixel(c, outfit, faceId, headId, propId, x, y, opts) {
   var cx = Math.round(x + recoilX);
 
   var outfitId = outfit && outfit.id ? outfit.id : 'none';
+  var outfitSp = KING_OUTFIT_SPRITES[outfitId];
+  var faceSp = KING_FACE_SPRITES[faceId];
+  var rgbWavePal = null;
+  if (outfitId === 'rgb-cape' && outfitSp) {
+    var rgbCycle = ['#5b9ef0', '#b68df5', '#5de4c7', '#f5c94c'];
+    var rgbStep = paused ? 0 : Math.floor(t * 3.2) % rgbCycle.length;
+    rgbWavePal = {
+      o: PAL.ink,
+      D: '#121526',
+      d: '#1f2540',
+      '1': rgbCycle[rgbStep],
+      '2': rgbCycle[(rgbStep + 1) % 4],
+      '3': rgbCycle[(rgbStep + 2) % 4],
+      '4': rgbCycle[(rgbStep + 3) % 4]
+    };
+  }
+
+  // Z-Order 1: Back-layer flowing capes, boosters, floatie back & bread-collar back crest
+  if (outfitSp && outfitSp.backRows) {
+    var backFlutY = 0;
+    if (!paused && (outfitId === 'knit-scarf' || outfitId === 'crimson-mantle' || outfitId === 'rgb-cape')) {
+      backFlutY = Math.sin(t * 4.2 + 0.4) > 0.5 ? -1 : 0;
+    }
+    drawSprite(c, outfitSp.backRows, rgbWavePal || outfitSp.pal, cx + outfitSp.backOx, cy + outfitSp.backOy + backFlutY, false);
+    if (outfitId === 'cardboard-mech' && !paused) {
+      // Occasional comedic tiny "pttt" smoke puff off the Sharpie cardboard boosters
+      var puffCycle = t % 2.4;
+      if (puffCycle < 0.75) {
+        var puffStep = Math.floor(puffCycle * 5);
+        var px1 = cx + outfitSp.backOx - 1 - puffStep;
+        var py1 = cy + outfitSp.backOy + 2 - (puffStep >= 2 ? 1 : 0);
+        pxRect(c, px1, py1, 2, 2, puffStep < 2 ? '#e2e8f0' : '#94a3b8');
+        if (puffStep >= 1 && puffStep <= 2) {
+          pxRect(c, px1 - 1, py1 + 3, 1, 1, '#cbd5e1');
+        }
+      }
+    } else if (outfitId === 'rgb-cape' && !paused && rgbWavePal) {
+      // 1-2 slow trailing pixel sparks off the RGB cape hem
+      var sparkStep = Math.floor(t * 5) % 6;
+      if (sparkStep < 4) {
+        pxRect(c, cx + outfitSp.backOx - 1 - (sparkStep % 2), cy + outfitSp.backOy + 8 + (sparkStep >> 1), 1, 1, rgbWavePal['1']);
+      }
+      if (sparkStep >= 2) {
+        pxRect(c, cx + outfitSp.backOx + 1, cy + outfitSp.backOy + 11 + (sparkStep % 2), 1, 1, rgbWavePal['3']);
+      }
+    }
+  }
+  if (faceSp && faceSp.backRows) {
+    drawSprite(c, faceSp.backRows, faceSp.pal, cx + faceSp.backOx, cy + faceSp.backOy, false);
+  }
+
+  // Z-Order 2: Goose base (assets/king/base.png, right-facing uncrowned)
   var kingBaseSprite = getLoadedSprite('king', 'base');
   if (kingBaseSprite) {
     c.imageSmoothingEnabled = false;
@@ -2849,25 +3523,31 @@ function drawKingPixel(c, outfit, faceId, headId, propId, x, y, opts) {
     }, cx, cy, false);
   }
 
-  // Layered goose neck & outfit overlay
-  var outfitSp = KING_OUTFIT_SPRITES[outfitId];
+  // Z-Order 3: Front-layer neck & chest outfits
   if (outfitSp) {
-    if (outfitId === 'rgb-cape') {
-      var rgbPalette = ['#5b9ef0', '#b68df5', '#f5c94c', '#38bdf8'];
-      var rgbIdx = paused ? 0 : Math.floor(t * 2.5) % rgbPalette.length;
-      drawSprite(c, outfitSp.rows, { o: PAL.ink, D: '#1e1b4b', N: rgbPalette[rgbIdx] }, cx + outfitSp.ox, cy + outfitSp.oy, false);
-    } else {
-      drawSprite(c, outfitSp.rows, outfitSp.pal, cx + outfitSp.ox, cy + outfitSp.oy, false);
-    }
+    drawSprite(c, outfitSp.rows, rgbWavePal || outfitSp.pal, cx + outfitSp.ox, cy + outfitSp.oy, false);
   }
 
-  // Layered goose beak & face overlay
-  var faceSp = KING_FACE_SPRITES[faceId];
+  // Z-Order 4: Front-layer beak & face accessories
   if (faceSp) {
     drawSprite(c, faceSp.rows, faceSp.pal, cx + faceSp.ox, cy + faceSp.oy, false);
-    if (faceId === 'laser-shades' && !paused) {
-      var scanX = Math.floor(t * 8) % 6;
-      pxRect(c, cx + faceSp.ox + 1 + scanX, cy + faceSp.oy + 1, 2, 1, '#f8fafc');
+    if (faceId === 'vr-headset' && !paused) {
+      var vrPulse = Math.floor(t * 4) % 2 === 0;
+      pxRect(c, cx + faceSp.ox + 4, cy + faceSp.oy + 2, 1, 2, vrPulse ? '#a5f3fc' : '#38bdf8');
+    } else if (faceId === 'laser-shades') {
+      // Crisp horizontal animated cyan-to-magenta scanning line sliding back & forth
+      var scanPos = paused ? 4 : Math.round((Math.sin(t * 4.4) + 1) * 3.5) + 1;
+      pxRect(c, cx + faceSp.ox + 1, cy + faceSp.oy + 2, 9, 1, '#4c1d95');
+      for (var sx = 1; sx <= 9; sx++) {
+        var dist = Math.abs(sx - scanPos);
+        if (dist === 0) {
+          pxRect(c, cx + faceSp.ox + sx, cy + faceSp.oy + 2, 1, 1, (!paused && Math.floor(t * 8) % 3 === 0) ? '#ffffff' : '#67e8f9');
+        } else if (dist === 1) {
+          pxRect(c, cx + faceSp.ox + sx, cy + faceSp.oy + 2, 1, 1, sx < scanPos ? '#67e8f9' : '#f472b6');
+        } else if (dist === 2) {
+          pxRect(c, cx + faceSp.ox + sx, cy + faceSp.oy + 2, 1, 1, sx < scanPos ? '#38bdf8' : '#e879f9');
+        }
+      }
     }
   }
 
@@ -2877,48 +3557,135 @@ function drawKingPixel(c, outfit, faceId, headId, propId, x, y, opts) {
     pxRect(c, cx + 19, cy + 5, 3, 1, '#fca5a5');
   }
 
-  // Layered goose headwear
+  // Z-Order 5: Headwear + Prestige / second-crown stack
   var headSp = KING_HEAD_SPRITES[headId];
   if (headSp) {
     drawSprite(c, headSp.rows, headSp.pal, cx + headSp.ox, cy + headSp.oy, false);
     if (headId === 'aquarium-bowl') {
-      var fishX = paused ? 4 : (3 + Math.round((Math.sin(t * 2.4) + 1) * 1.5));
-      pxRect(c, cx + headSp.ox + fishX, cy + headSp.oy + 3, 2, 1, '#f97316');
-      pxRect(c, cx + headSp.ox + fishX + 1, cy + headSp.oy + 3, 1, 1, '#fde047');
-    } else if (headId === 'burning-chandelier' && !paused && Math.floor(t * 10) % 2 === 0) {
-      pxRect(c, cx + headSp.ox + 1, cy + headSp.oy, 1, 1, '#fde047');
-      pxRect(c, cx + headSp.ox + 5, cy + headSp.oy - 1, 1, 1, '#fde047');
-      pxRect(c, cx + headSp.ox + 9, cy + headSp.oy, 1, 1, '#fde047');
-    } else if (headId === 'black-hole-halo' && !paused) {
-      var bhOrb = Math.floor(t * 6) % 4;
-      var bhDx = bhOrb === 0 ? 0 : (bhOrb === 1 ? 9 : (bhOrb === 2 ? 8 : 1));
-      var bhDy = bhOrb < 2 ? 0 : 4;
-      pxRect(c, cx + headSp.ox + bhDx, cy + headSp.oy + bhDy, 1, 1, '#fde047');
+      // Animated orange goldfish swimming slowly back and forth inside the dome
+      var swimWave = paused ? 0 : Math.sin(t * 2.1);
+      var swimDir = paused ? 1 : (Math.cos(t * 2.1) >= 0 ? 1 : -1);
+      var fishX = Math.round(5.5 + swimWave * 2.0);
+      var fishY = 4 + (paused ? 0 : (Math.sin(t * 4.2) > 0.5 ? -1 : 0));
+      pxRect(c, cx + headSp.ox + fishX, cy + headSp.oy + fishY, 2, 1, '#f97316');
+      pxRect(c, cx + headSp.ox + fishX + (swimDir > 0 ? 1 : 0), cy + headSp.oy + fishY, 1, 1, '#fde047');
+      pxRect(c, cx + headSp.ox + fishX + (swimDir > 0 ? -1 : 2), cy + headSp.oy + fishY, 1, 1, '#fb923c');
+      if (!paused && Math.floor(t * 3) % 2 === 0) {
+        pxRect(c, cx + headSp.ox + fishX + (swimDir > 0 ? 2 : -1), cy + headSp.oy + fishY - 1, 1, 1, '#e0f2fe');
+      }
+    } else if (headId === 'burning-chandelier' && !paused) {
+      var fTick = Math.floor(t * 10) % 4;
+      pxRect(c, cx + headSp.ox + 2, cy + headSp.oy + 1, 1, 1, fTick % 2 === 0 ? '#fff2b2' : '#fde047');
+      pxRect(c, cx + headSp.ox + 8, cy + headSp.oy, 1, 1, fTick === 1 || fTick === 3 ? '#fff2b2' : '#fde047');
+      pxRect(c, cx + headSp.ox + 14, cy + headSp.oy + 1, 1, 1, fTick % 2 === 1 ? '#fff2b2' : '#fde047');
+      if (fTick === 0 || fTick === 2) {
+        pxRect(c, cx + headSp.ox + (fTick === 0 ? 2 : 14), cy + headSp.oy, 1, 1, '#f97316');
+      }
+    } else if (headId === 'black-hole-halo') {
+      // Swirling violet/magenta/amber accretion disk sparkles orbiting the singularity
+      var bhAngle = paused ? 0.4 : (t * 3.4);
+      var bhCX = cx + headSp.ox + 7;
+      var bhCY = cy + headSp.oy + 4;
+      var bhX1 = Math.round(bhCX + Math.cos(bhAngle) * 6.2);
+      var bhY1 = Math.round(bhCY + Math.sin(bhAngle) * 2.4);
+      var bhX2 = Math.round(bhCX + Math.cos(bhAngle + Math.PI) * 6.2);
+      var bhY2 = Math.round(bhCY + Math.sin(bhAngle + Math.PI) * 2.4);
+      pxRect(c, bhX1, bhY1, 1, 1, '#fff2b2');
+      pxRect(c, bhX2, bhY2, 1, 1, '#e879f9');
+      if (!paused && Math.floor(t * 6) % 2 === 0) {
+        var bhX3 = Math.round(bhCX + Math.cos(bhAngle + 1.57) * 5.2);
+        var bhY3 = Math.round(bhCY + Math.sin(bhAngle + 1.57) * 3.6);
+        pxRect(c, bhX3, bhY3, 1, 1, '#f5c94c');
+      }
     }
   }
 
   // Escalating Prestige Crown Stack cleanly atop current headwear
   var pLevel = typeof opts.prestigeLevel === 'number' ? opts.prestigeLevel : 0;
-  var crownBaseY = cy + (headSp ? Math.min(headSp.oy, -2) : 0);
+  var headCrownAnchorY = headSp ? (typeof headSp.crownY === 'number' ? headSp.crownY : Math.min(headSp.oy, -2)) : 0;
+  var crownBaseY = cy + headCrownAnchorY;
+  _lastPrestigeCrownTopX = cx + 15;
   var crownTopY = drawPrestigeCrownStack(c, cx + 15, crownBaseY, pLevel, t, paused);
 
-  // Treasury: The Second Crown stacked cleanly atop the goose's head/headwear/prestige stack
+  // Treasury: The Second Crown — bold, chunky 12x8 jeweled golden crown with 1px #14161f outline,
+  // beveled multi-tone gold bands, pearl-tipped 5-point crest, and ruby/sapphire/emerald gems,
+  // snugly anchored to The King's active crown / headwear / black-hole-halo stack.
   if (opts.secondCrown) {
     var scRows = [
-      'o..oo..o',
-      'og.gg.go',
-      'oGGggGGo',
-      'oooooooo'
+      '.o..oooo..o.',
+      'opo.oPPo.opo',
+      'oPoopPPpooPo',
+      'oGGgGGGGgGGo',
+      'oGrGGssGGeGo',
+      'oGGGgGGgGGGo',
+      'oDDDDDDDDDDo',
+      '.oooooooooo.'
     ];
-    var scTopY = Math.min(crownTopY - 4, headSp ? (cy + Math.min(headSp.oy - 4, -4)) : (cy - 4));
-    drawSprite(c, scRows, { o: PAL.ink, g: PAL.goldLit, G: PAL.goldMid }, cx + 12, scTopY, false);
+    var scPal = {
+      o: PAL.ink,
+      p: '#ffffff',
+      P: '#fff2b2',
+      g: '#fff2b2',
+      G: '#f5c94c',
+      D: '#c48a1a',
+      r: '#e11d48',
+      s: '#38bdf8',
+      e: '#34d399'
+    };
+    var scCenterX = pLevel >= 1 ? (_lastPrestigeCrownTopX !== null ? _lastPrestigeCrownTopX : (cx + 15)) : (cx + 15);
+    var scTiltX = (pLevel === 0 && !paused && Math.sin(t * 2.8 + 0.6) > 0.55) ? 1 : 0;
+    var scTopY;
+    if (pLevel >= 1) {
+      // Snugly stacked directly atop the active Prestige crown or spire finial
+      scTopY = crownTopY - 7;
+    } else if (headId === 'black-hole-halo' && headSp) {
+      // Balanced intentionally right atop the black-hole-halo's upper violet/gold rim with zero floating gap
+      scTopY = cy + headCrownAnchorY - 7;
+    } else if (headSp) {
+      // Seated cleanly atop the active Wardrobe headwear crest
+      scTopY = cy + headCrownAnchorY - 7;
+    } else {
+      // Perched solidly on the goose's head
+      scTopY = cy - 6;
+    }
+    var scDrawX = Math.round(scCenterX - 6 + scTiltX);
+    var scDrawY = Math.round(scTopY);
+    drawSprite(c, scRows, scPal, scDrawX, scDrawY, false);
+    // Periodic crisp golden shimmer spark off the upper pearl crest every ~2.4s
+    if (!paused && ((t % 2.4) < 0.34)) {
+      var spkX = scDrawX + 5;
+      var spkY = scDrawY - 1;
+      pxRect(c, spkX, spkY, 1, 1, '#ffffff');
+      pxRect(c, spkX - 1, spkY, 1, 1, '#fff2b2');
+      pxRect(c, spkX + 1, spkY, 1, 1, '#fff2b2');
+      pxRect(c, spkX, spkY - 1, 1, 1, '#fff2b2');
+      pxRect(c, spkX, spkY + 1, 1, 1, '#f5c94c');
+    }
   }
 
-  // Wing prop beside the goose with subtle idle sway
+  // Z-Order 6: Wing prop beside the goose with crisp separation & subtle idle motion
   var propSp = KING_PROP_SPRITES[propId];
   if (propSp) {
-    var pyOff = (!paused && Math.sin(t * 3.4) > 0.5) ? -1 : 0;
-    drawSprite(c, propSp.rows, propSp.pal, cx + propSp.ox, cy + propSp.oy + pyOff, false);
+    var pyOff = 0;
+    if (!paused) {
+      if (propId === 'tiny-planet') {
+        pyOff = Math.round(Math.sin(t * 2.4) * 1.4);
+      } else if (Math.sin(t * 3.4) > 0.5) {
+        pyOff = -1;
+      }
+    }
+    var propDrawX = cx + propSp.ox;
+    var propDrawY = cy + propSp.oy + pyOff;
+    drawSprite(c, propSp.rows, propSp.pal, propDrawX, propDrawY, false);
+    if (!paused && propId === 'jeweled-scepter' && ((t % 2.2) < 0.35)) {
+      pxRect(c, propDrawX + 5, propDrawY + 1, 1, 1, '#ffffff');
+      pxRect(c, propDrawX + 4, propDrawY + 3, 1, 1, '#fff2b2');
+    } else if (!paused && propId === 'tiny-planet') {
+      var tpTick = Math.floor(t * 4) % 4;
+      if (tpTick === 0 || tpTick === 2) {
+        pxRect(c, propDrawX + (tpTick === 0 ? 12 : 1), propDrawY + (tpTick === 0 ? 1 : 7), 1, 1, '#fff2b2');
+      }
+    }
   }
 
   // Goofy pixel-art weapon attack animations on the Goose King
@@ -3421,6 +4188,66 @@ function getBalconyFloorY() {
   return getKingAnchorBuf().y;
 }
 
+// Treasury: Solid Gold Moat — permanent gleaming molten-gold royal moat channel tucked cleanly
+// into the grass borders right at the Keep base (visible even with zero Caustic Toads placed).
+function drawGoldMoatBase(c) {
+  if (!hasTreasury('gold-moat')) return;
+  var paused = isSimPaused();
+  var t = paused ? 0 : anim.time;
+  var drift = Math.floor(t * 7);
+
+  var drawChannel = function (x0, y0, w, h, seed) {
+    // Stone & #14161f recessed curb rim framing the molten gold channel
+    pxRect(c, x0 - 1, y0 - 1, w + 2, h + 2, PAL.ink);
+    pxRect(c, x0, y0, w, 1, '#4b5563'); // recessed upper stone lip
+    pxRect(c, x0, y0 + h - 1, w, 1, '#353e4c'); // lower curb bevel
+    pxRect(c, x0, y0 + 1, w, 1, '#7a4f0a'); // dark amber recessed rim shadow
+    // Molten amber-gold liquid body (#c98f1d -> #f5c94c -> #fff2b2)
+    if (h > 3) {
+      pxRect(c, x0 + 1, y0 + 2, Math.max(2, w - 2), h - 3, '#c98f1d');
+      pxRect(c, x0 + 2, y0 + 2, Math.max(2, w - 4), Math.max(1, h - 4), '#f5c94c');
+    }
+    // Animated horizontal molten ripple crests
+    var midY = y0 + Math.min(h - 2, 3);
+    for (var rx = x0 + 2; rx < x0 + w - 4; rx += 9) {
+      var rPos = x0 + 2 + ((rx - x0 + drift + seed * 3) % Math.max(4, w - 6));
+      var rLen = Math.min(4, x0 + w - 2 - rPos);
+      if (rLen > 0) {
+        pxRect(c, rPos, midY, rLen, 1, '#fff2b2');
+        if (rLen >= 2 && midY - 1 > y0) {
+          pxRect(c, rPos + 1, midY - 1, Math.min(2, rLen - 1), 1, '#ffe89a');
+        }
+      }
+    }
+    // Slow-rising 1x1 gleaming gold sparkle pixels above the molten channel
+    var spCount = Math.max(2, Math.floor(w / 18));
+    for (var si = 0; si < spCount; si++) {
+      var sCycle = (t * (0.85 + (si % 3) * 0.2) + si * 0.43 + seed * 0.29) % 1;
+      var sx2 = x0 + 4 + ((si * 17 + seed * 11) % Math.max(4, w - 8));
+      var sy2 = Math.round(y0 + 1 - sCycle * 5);
+      pxRect(c, sx2, sy2, 1, 1, sCycle < 0.45 ? '#ffffff' : (sCycle < 0.78 ? '#fff2b2' : '#f5c94c'));
+    }
+  };
+
+  // 1) Upper-right grass moat channel beside the Keep's upper corner (clears wall-1 at x=122)
+  drawChannel(78, UPPER_GRASS_Y + 2, 34, 7, 1);
+  // Subtle stone bridge lip where the road crosses over the upper moat
+  pxRect(c, 80, ROAD_TOP_Y - 1, 22, 1, '#606d7d');
+  pxRect(c, 80, ROAD_TOP_Y, 22, 1, PAL.ink);
+
+  // 2) Lower royal moat channel hugging the Keep's front foundation & corner (clears bot-left-0 at x=111)
+  drawChannel(0, LOWER_GRASS_Y + 2, 95, 7, 2);
+  // Subtle stone bridge lip along the bottom edge of the road
+  pxRect(c, 74, ROAD_BOT_Y, 21, 1, PAL.ink);
+  pxRect(c, 74, ROAD_BOT_Y + 1, 21, 1, '#606d7d');
+}
+
+function getKeepRightParapetY(layout) {
+  if (!layout || !layout.usingSprite) return layout ? layout.gateTopY : 126;
+  var map = [106, 103, 99, 98];
+  return map[layout.col] || 103;
+}
+
 // Live left-side Stronghold: renders the active column of ./assets/keep/keep.png (4x1 sheet,
 // baked-in crisp outlines, zero runtime double-outline) shifted left off-screen (dx = -18) so
 // no left outer wall border shows while its 3/4 slanted doorway aligns to the dirt road,
@@ -3441,11 +4268,14 @@ function drawKeepBack(c) {
   var flash = anim.hitFlash > 0.15;
 
   // Ground contact shadow anchored cleanly to the 3/4 road & lower grass edge
-  c.save();
-  c.globalAlpha = 0.34;
-  pxRect(c, 0, gy - 1, Math.max(42, Math.round(endcapEndX * 0.62)), 2, PAL.ink);
-  pxRect(c, Math.round(endcapEndX * 0.58), gy - 5, Math.round(endcapEndX * 0.42), 2, PAL.ink);
-  c.restore();
+  // (softened when Solid Gold Moat is owned so molten gold gleams flush against the Keep base)
+  if (!hasTreasury('gold-moat')) {
+    c.save();
+    c.globalAlpha = 0.34;
+    pxRect(c, 0, gy - 1, Math.max(42, Math.round(endcapEndX * 0.62)), 2, PAL.ink);
+    pxRect(c, Math.round(endcapEndX * 0.58), gy - 5, Math.round(endcapEndX * 0.42), 2, PAL.ink);
+    c.restore();
+  }
 
   // P10+: Floating golden toast circling behind the Keep (back-half of orbit)
   if (hasPrestigePerk(10)) {
@@ -3846,14 +4676,71 @@ function drawKeepBack(c) {
     });
   }
 
-  // Treasury: Buy the Enemy Army subtle golden trim on the Keep
+  // Treasury: Buy the Enemy Army — unmistakably rich golden Keep trim, brass corner rivets,
+  // golden crown-crest shield plaque (clear of Trophy plaques), and 2 fluttering crimson-and-gold royal pennants
+  // (layered cleanly behind The King and away from the LED Gaming Fence).
   if (hasTreasury('buy-enemy-army')) {
+    var rpY = getKeepRightParapetY(layout);
     if (layout && layout.usingSprite) {
-      pxRect(c, 0, layout.leftWallTopY + 1, Math.max(12, keepEndX - 4), 1, PAL.goldMid);
+      // 1) Gilded parapet top-cap coping along the real right gatehouse parapet (sx = 56..83)
+      pxRect(c, 55, rpY - 2, 30, 1, PAL.ink);
+      pxRect(c, 56, rpY - 1, 28, 2, '#d9a838');
+      pxRect(c, 56, rpY - 1, 28, 1, '#f5c94c');
+      for (var gx3 = 57; gx3 < 83; gx3 += 6) {
+        pxRect(c, gx3, rpY - 1, 3, 1, '#fff2b2');
+      }
+
+      // 2) Brass/gold corner brackets & rivets along the Keep architectural corners
+      pxRect(c, 40, rpY + 14, 3, 44, PAL.ink);
+      pxRect(c, 41, rpY + 15, 1, 42, '#c48a1a');
+      for (var rvY = rpY + 17; rvY <= 174; rvY += 7) {
+        pxRect(c, 41, rvY, 1, 2, '#f5c94c');
+        pxRect(c, 41, rvY, 1, 1, '#fff2b2');
+      }
+      // Corner L-brackets on front-left & front-right lower facade corners
+      pxRect(c, 1, 174, 5, 4, PAL.ink);
+      pxRect(c, 2, 175, 3, 2, '#f5c94c');
+      pxRect(c, 2, 175, 2, 1, '#fff2b2');
+      pxRect(c, 37, 174, 5, 4, PAL.ink);
+      pxRect(c, 38, 175, 3, 2, '#f5c94c');
+      pxRect(c, 38, 175, 2, 1, '#fff2b2');
+
+      // 3) Crisp 9x9 golden crown-crest shield plaque on unobstructed front Keep facade
+      var shieldYByCol = [136, 154, 148, 154];
+      var shX = 15;
+      var shY = shieldYByCol[layout.col] || 148;
+      pxRect(c, shX, shY, 9, 7, PAL.ink);
+      pxRect(c, shX + 1, shY + 7, 7, 1, PAL.ink);
+      pxRect(c, shX + 2, shY + 8, 5, 1, PAL.ink);
+      pxRect(c, shX + 3, shY + 9, 3, 1, PAL.ink);
+      // Gold shield rim + rich royal crimson field
+      pxRect(c, shX + 1, shY + 1, 7, 6, '#f5c94c');
+      pxRect(c, shX + 2, shY + 7, 5, 1, '#d9a838');
+      pxRect(c, shX + 3, shY + 8, 3, 1, '#c48a1a');
+      pxRect(c, shX + 2, shY + 2, 5, 4, '#8f1829');
+      pxRect(c, shX + 3, shY + 6, 3, 1, '#8f1829');
+      // Miniature 3-point golden crown emblem inside shield
+      pxRect(c, shX + 2, shY + 3, 1, 1, '#fff2b2');
+      pxRect(c, shX + 4, shY + 2, 1, 2, '#fff2b2');
+      pxRect(c, shX + 6, shY + 3, 1, 1, '#fff2b2');
+      pxRect(c, shX + 2, shY + 4, 5, 1, '#f5c94c');
+      pxRect(c, shX + 4, shY + 4, 1, 1, '#fff2b2');
+
+      // 4) Two fluttering crimson-and-gold royal pennants on Keep posts (behind King, clear of LED fence)
+      drawWavingPennant(c, 48, Math.max(50, layout.turretTopY - 12), 13, '#b82236', '#8f1829', '#f5c94c', paused);
+      drawWavingPennant(c, 83, Math.max(76, rpY - 13), 13, '#b82236', '#8f1829', '#f5c94c', paused);
     } else {
-      pxRect(c, 0, balY + 1, keepEndX - 1, 1, PAL.goldMid);
-      pxRect(c, 72, gy - 20, 1, 19, PAL.goldMid);
-      pxRect(c, 92, gy - 20, 1, 19, PAL.goldMid);
+      // Procedural fallback gilded trim, shield & royal pennants
+      pxRect(c, 0, balY + 1, keepEndX - 1, 2, '#f5c94c');
+      pxRect(c, 0, balY + 1, keepEndX - 1, 1, '#fff2b2');
+      pxRect(c, 72, gy - 20, 2, 19, '#f5c94c');
+      pxRect(c, 91, gy - 20, 2, 19, '#f5c94c');
+      pxRect(c, 22, balY + 8, 9, 8, PAL.ink);
+      pxRect(c, 23, balY + 9, 7, 6, '#f5c94c');
+      pxRect(c, 24, balY + 10, 5, 4, '#8f1829');
+      pxRect(c, 24, balY + 11, 5, 2, '#fff2b2');
+      drawWavingPennant(c, 48, turTop - 13, 13, '#b82236', '#8f1829', '#f5c94c', paused);
+      drawWavingPennant(c, 93, gateTopY - 14, 14, '#b82236', '#8f1829', '#f5c94c', paused);
     }
   }
 
@@ -4013,66 +4900,236 @@ function drawHonkChoirGeese(c) {
   }
 }
 
+// Shared dedicated Keep-stoop coordinates for Treasury: Hired Hypeman
+// Strictly clear of all 11 tower pads (wall-1 starts at x=122, bot-left-0 at x=111),
+// the front gate torch (x=89, y=168..180), and marching enemies (y=156..178).
+function getHypemanBufPos() {
+  return { x: 97, footY: 152 };
+}
+
+function getHypemanWorldPos() {
+  var bp = getHypemanBufPos();
+  return {
+    x: bp.x / WORLD_TO_PX,
+    y: CONFIG.world.groundY + (bp.footY - BUF_GY) / WORLD_TO_PX
+  };
+}
+
 function drawHypeman(c) {
   if (!hasTreasury('hired-hypeman')) return;
-  var keepLayout = getActiveKeepLayout();
-  var footY = keepLayout ? (keepLayout.gateTopY - 3) : (getBalconyFloorY() - 14);
-  var hx = keepLayout ? Math.round(keepLayout.gateX - 3) : 80;
-  var hy = footY - 11;
+  var pos = getHypemanBufPos();
+  var cx = Math.round(pos.x);
+  var footY = Math.round(pos.footY);
+  var paused = isSimPaused();
+  var t = paused ? 0 : anim.time;
   var playing = combat.hypemanNoteTimer > 0;
-  var bob = playing ? (Math.floor(anim.time * 8) % 2 === 0 ? -1 : 0) : 0;
-  // Tiny pixel trumpeter perched atop the right Keep turret
-  pxRect(c, hx + 1, footY, 5, 1, PAL.ink);
-  pxRect(c, hx + 1, hy + bob, 5, 4, PAL.ink);
-  pxRect(c, hx + 2, hy + 1 + bob, 3, 2, PAL.skin);
-  pxRect(c, hx + 2, hy - 1 + bob, 3, 1, PAL.red);
-  pxRect(c, hx + 1, hy + 4 + bob, 5, 5, PAL.ink);
-  pxRect(c, hx + 2, hy + 5 + bob, 3, 3, PAL.blue);
-  pxRect(c, hx + 2, hy + 9, 1, 2, PAL.ink);
-  pxRect(c, hx + 4, hy + 9, 1, 2, PAL.ink);
-  // Brass trumpet
-  pxRect(c, hx + 5, hy + 2 + bob, 4, 1, PAL.goldMid);
-  pxRect(c, hx + 8, hy + 1 + bob, 1, 3, PAL.goldLit);
+  var idleBob = (!paused && !playing && Math.sin(t * 4.2) > 0.35) ? 1 : 0;
+  var playBob = (!paused && playing && Math.floor(t * 9) % 2 === 0) ? -1 : 0;
+  var bob = idleBob + playBob;
+
+  // Dedicated carved stone royal herald stoop/terrace right beside the Keep gatehouse corner
+  pxRect(c, cx - 7, footY - 1, 14, 4, PAL.ink);
+  pxRect(c, cx - 6, footY, 12, 2, '#606d7d');
+  pxRect(c, cx - 6, footY, 12, 1, '#93a2b3');
+  pxRect(c, cx - 5, footY + 1, 10, 1, '#353e4c');
+
+  // Unmistakable ~14x18 pixel royal trumpeter (1px #14161f outline)
+  var hy = footY - 16 + bob;
+
+  // Flowing crimson royal cape behind him
+  var capeFlutter = (!paused && Math.floor(t * (playing ? 10 : 4)) % 2 === 0) ? 1 : 0;
+  pxRect(c, cx - 6 - capeFlutter, hy + 6, 4, 8, PAL.ink);
+  pxRect(c, cx - 5 - capeFlutter, hy + 7, 3, 6, '#8f1829');
+  pxRect(c, cx - 5 - capeFlutter, hy + 7, 2, 5, '#b82236');
+  pxRect(c, cx - 5 - capeFlutter, hy + 12, 3, 1, '#f5c94c');
+
+  // Boots & legs (planted solidly on the stone stoop)
+  pxRect(c, cx - 3, footY - 4, 3, 4, PAL.ink);
+  pxRect(c, cx + 1, footY - 4, 3, 4, PAL.ink);
+  pxRect(c, cx - 2, footY - 3, 1, 2, '#334155');
+  pxRect(c, cx + 2, footY - 3, 1, 2, '#334155');
+  pxRect(c, cx - 2, footY - 1, 2, 1, '#1e293b');
+  pxRect(c, cx + 2, footY - 1, 2, 1, '#1e293b');
+
+  // Crimson-and-gold royal herald tabard torso
+  pxRect(c, cx - 4, hy + 6, 8, 7, PAL.ink);
+  pxRect(c, cx - 3, hy + 7, 6, 5, '#b82236');
+  pxRect(c, cx - 1, hy + 7, 2, 5, '#f5c94c'); // central gold heraldic stripe
+  pxRect(c, cx - 3, hy + 10, 6, 1, '#8f1829'); // belt shadow
+  pxRect(c, cx - 1, hy + 10, 2, 1, '#fff2b2'); // brass buckle
+  // Raised arm holding trumpet
+  pxRect(c, cx + 2, hy + 7 - (playing ? 1 : 0), 3, 3, PAL.ink);
+  pxRect(c, cx + 2, hy + 8 - (playing ? 1 : 0), 2, 1, '#b82236');
+  pxRect(c, cx + 4, hy + 8 - (playing ? 1 : 0), 1, 1, PAL.skin);
+
+  // Expressive head + puffed rosy cheeks during active fanfare
+  pxRect(c, cx - 3, hy + 1, 7, 6, PAL.ink);
+  pxRect(c, cx - 2, hy + 2, 5, 4, PAL.skin);
+  pxRect(c, cx - 2, hy + 2, 2, 1, PAL.skinSh);
+  pxRect(c, cx + 1, hy + 3, 1, 1, PAL.ink); // bright readable eye
   if (playing) {
-    var nf = Math.floor(anim.time * 6) % 3;
-    pxRect(c, hx + 10, hy - 2 - nf, 2, 2, PAL.goldLit);
-    pxRect(c, hx + 11, hy - 4 - nf, 1, 2, '#7dd3fc');
-    pxRect(c, hx + 13, hy - 5 - ((nf + 1) % 3), 2, 2, '#7dd3fc');
+    // Puffed-cheek fanfare expression
+    pxRect(c, cx + 2, hy + 4, 2, 2, '#f4a3b5');
+    pxRect(c, cx + 3, hy + 4, 1, 1, PAL.ink);
   }
+
+  // Plumed crimson-and-gold herald cap
+  pxRect(c, cx - 4, hy - 2, 8, 4, PAL.ink);
+  pxRect(c, cx - 3, hy - 1, 6, 2, '#b82236');
+  pxRect(c, cx - 3, hy + 1, 6, 1, '#f5c94c'); // gold cap band
+  // Fluttering white-gold cap feather plume
+  var plumeTip = (!paused && Math.floor(t * 6) % 2 === 0) ? -1 : 0;
+  pxRect(c, cx - 5, hy - 4 + plumeTip, 3, 3, PAL.ink);
+  pxRect(c, cx - 4, hy - 3 + plumeTip, 2, 2, '#fff2b2');
+  pxRect(c, cx - 4, hy - 3 + plumeTip, 1, 1, '#ffffff');
+
+  // Bright brass flared herald trumpet angled upward toward the sky
+  var hornLift = playing ? -2 : 0;
+  var tx0 = cx + 4;
+  var ty0 = hy + 5 + hornLift;
+  // Stepped angled brass tube with 1px dark outline
+  pxRect(c, tx0, ty0, 3, 3, PAL.ink);
+  pxRect(c, tx0 + 2, ty0 - 1, 3, 3, PAL.ink);
+  pxRect(c, tx0 + 4, ty0 - 3, 4, 5, PAL.ink); // flared bell silhouette
+  pxRect(c, tx0 + 1, ty0 + 1, 2, 1, '#c98f1d');
+  pxRect(c, tx0 + 2, ty0, 3, 1, '#f5c94c');
+  pxRect(c, tx0 + 5, ty0 - 2, 2, 3, '#f5c94c');
+  pxRect(c, tx0 + 6, ty0 - 2, 1, 3, '#fff2b2');
+  // Miniature crimson-and-gold royal banner hanging beneath the trumpet
+  pxRect(c, tx0 + 2, ty0 + 2, 4, 4, PAL.ink);
+  pxRect(c, tx0 + 3, ty0 + 2, 2, 3, '#b82236');
+  pxRect(c, tx0 + 3, ty0 + 4, 2, 1, '#f5c94c');
+
+  // Active fanfare: 4 crisp rising golden eighth-note pixels arcing into the sky
+  if (playing) {
+    for (var ni = 0; ni < 4; ni++) {
+      var nCycle = (t * 1.45 + ni * 0.25) % 1;
+      var nx = Math.round(tx0 + 8 + nCycle * 13 + (ni % 2) * 2);
+      var ny = Math.round(ty0 - 3 - nCycle * 14 - Math.sin(nCycle * Math.PI) * 3);
+      var nCol = (ni % 2 === 0) ? '#f5c94c' : '#fff2b2';
+      // Crisp 1px-outlined eighth-note pixel glyph
+      pxRect(c, nx - 1, ny, 4, 3, PAL.ink);
+      pxRect(c, nx + 1, ny - 4, 3, 5, PAL.ink);
+      pxRect(c, nx, ny + 1, 2, 1, nCol);
+      pxRect(c, nx + 2, ny - 3, 1, 4, nCol);
+      pxRect(c, nx + 3, ny - 3, 1, 1, '#ffffff');
+    }
+  }
+}
+
+// Shared unobstructed perches for Treasury: Paid Paparazzi Pigeons
+// Strictly clear of all 11 tower pads, tower badges, Keep King, and marching enemies.
+function getPaparazziPigeonSpots() {
+  var keepLayout = getActiveKeepLayout();
+  var rpY = getKeepRightParapetY(keepLayout) - (hasTreasury('buy-enemy-army') ? 1 : 0);
+  var visW = typeof getVisibleRightPx === 'function' ? getVisibleRightPx() : BUF_W;
+  var spots = [
+    // 0: Upper Keep right parapet rail edge (wearing tiny press hat!)
+    { x: 68, y: rpY, dir: 1, pressHat: true, lanyard: false },
+    // 1: Far-right upper grass bank safely past lane-3 (ends at x=310)
+    { x: 328, y: UPPER_GRASS_Y + 6, dir: -1, pressHat: false, lanyard: false },
+    // 2: Far-right lower grass corner safely past lane-4 (ends at x=338)
+    { x: 348, y: LOWER_GRASS_Y + 8, dir: -1, pressHat: false, lanyard: true }
+  ];
+  if (visW >= 395) {
+    // 3: Extra far-right upper grass vantage point on standard/wide viewports
+    spots.push({
+      x: Math.min(visW - 18, 402),
+      y: UPPER_GRASS_Y + 7,
+      dir: -1,
+      pressHat: false,
+      lanyard: false
+    });
+  }
+  return spots;
 }
 
 function drawPaparazziPigeons(c) {
   if (!hasTreasury('tiny-pigeons')) return;
-  var keepLayout = getActiveKeepLayout();
-  var spots = [
-    { x: keepLayout ? Math.round(keepLayout.gateX - 16) : 62, y: keepLayout ? (keepLayout.gateTopY - 3) : (getBalconyFloorY() - 14), dir: 1 },
-    { x: 150, y: UPPER_GRASS_Y + 6, dir: -1 },
-    { x: 266, y: LOWER_GRASS_Y + 5, dir: -1 }
-  ];
+  var spots = getPaparazziPigeonSpots();
   var paused = isSimPaused();
+  var t = paused ? 0 : anim.time;
+
   for (var pi = 0; pi < spots.length; pi++) {
     var sp = spots[pi];
-    var px = Math.round(sp.x);
+    var cx = Math.round(sp.x);
     var py = Math.round(sp.y);
-    var bob = (!paused && Math.floor(anim.time * 3 + pi) % 3 === 0) ? -1 : 0;
-    // Tiny 1px-outlined pixel pigeon + black camera
-    pxRect(c, px, py - 5 + bob, 6, 4, PAL.ink);
-    pxRect(c, px + 1, py - 4 + bob, 4, 2, '#94a3b8');
-    pxRect(c, px + (sp.dir > 0 ? 3 : 1), py - 4 + bob, 2, 1, '#34d399');
-    pxRect(c, px + (sp.dir > 0 ? 4 : 1), py - 6 + bob, 2, 2, '#cbd5e1');
-    pxRect(c, px + 2, py - 1, 1, 1, '#f97316');
-    pxRect(c, px + 4, py - 1, 1, 1, '#f97316');
-    // Tiny camera
-    var camX = sp.dir > 0 ? (px + 6) : (px - 3);
-    pxRect(c, camX, py - 5 + bob, 3, 2, PAL.ink);
-    pxRect(c, camX + 1, py - 5 + bob, 1, 1, '#cbd5e1');
-    // Periodic white camera flash burst
-    if (combat.pigeonFlashTimer > 0 && combat.pigeonFlashIdx === pi) {
-      var fx = sp.dir > 0 ? (camX + 2) : (camX - 2);
+    var dir = sp.dir < 0 ? -1 : 1;
+    var bob = (!paused && Math.sin(t * 3.8 + pi * 2.1) > 0.45) ? -1 : 0;
+    var headShift = (!paused && Math.sin(t * 1.9 + pi * 1.7) > 0.65) ? 1 : 0;
+
+    // Mirrored pixel helper around pigeon center (cx, py) so left/right silhouettes match cleanly
+    var pg = function (ox, oy, w, h, col) {
+      var rx = dir > 0 ? (cx + ox) : (cx - ox - w);
+      pxRect(c, rx, py + oy, w, h, col);
+    };
+
+    // Tiny orange webbed feet planted solidly on the perch
+    pg(-2, -2, 1, 2, '#ea580c');
+    pg(1, -2, 1, 2, '#ea580c');
+    pg(-1, -1, 1, 1, '#f97316');
+    pg(2, -1, 1, 1, '#f97316');
+
+    // Rounded slate-grey pigeon body (~11x9 logical px, crisp 1px #14161f outline)
+    pg(-5, -6 + bob, 9, 5, PAL.ink);
+    pg(-6, -5 + bob, 2, 2, PAL.ink); // tail tip silhouette
+    pg(-5, -5 + bob, 1, 1, '#475569'); // tail feather
+    pg(-4, -5 + bob, 7, 3, '#94a3b8'); // main slate body
+    pg(-4, -3 + bob, 6, 1, '#64748b'); // lower body shade
+    // Darker wingbar stripes across folded wing
+    pg(-3, -5 + bob, 4, 2, '#64748b');
+    pg(-3, -4 + bob, 3, 1, '#334155');
+    pg(-2, -5 + bob, 2, 1, '#cbd5e1');
+    // Subtle iridescent teal & purple neck sheen pixels
+    pg(1, -6 + bob, 2, 2, '#2dd4bf');
+    pg(2, -5 + bob, 1, 1, '#a78bfa');
+
+    // Optional tiny press lanyard badge pixel on breast
+    if (sp.lanyard) {
+      pg(2, -4 + bob, 2, 2, '#f5c94c');
+      pg(2, -4 + bob, 1, 1, '#ffffff');
+    }
+
+    // Crisp rounded pigeon head, bright white eye & tiny orange beak
+    pg(0 + headShift, -9 + bob, 5, 4, PAL.ink);
+    pg(1 + headShift, -8 + bob, 3, 3, '#cbd5e1');
+    pg(2 + headShift, -8 + bob, 2, 1, '#e2e8f0');
+    pg(3 + headShift, -7 + bob, 1, 1, '#ffffff'); // bright white eye
+    pg(5 + headShift, -7 + bob, 2, 1, '#f97316'); // orange beak
+
+    // Optional tiny dark press fedora + white "PRESS" card pixel on Pigeon 0
+    if (sp.pressHat) {
+      pg(0 + headShift, -11 + bob, 5, 2, PAL.ink);
+      pg(1 + headShift, -11 + bob, 3, 1, '#334155');
+      pg(2 + headShift, -10 + bob, 2, 1, '#ffffff'); // tiny white press card tucked in band!
+    }
+
+    // Miniature black press camera & glass lens tilted toward the action
+    pg(3, -6 + bob, 5, 4, PAL.ink);
+    pg(4, -5 + bob, 3, 2, '#1e293b');
+    pg(4, -5 + bob, 2, 1, '#475569');
+    pg(6, -5 + bob, 1, 2, '#7dd3fc'); // camera lens glint
+    pg(5, -7 + bob, 2, 1, '#cbd5e1'); // tiny top flashbulb shoe
+
+    // Gentle, strictly local white 4-point starburst camera flash (~0.18s decay, never full-screen)
+    if (combat.pigeonFlashTimer > 0 && (combat.pigeonFlashIdx % spots.length) === pi) {
+      var flFrac = clamp(combat.pigeonFlashTimer / 0.18, 0, 1, 0);
+      var flArm = flFrac > 0.55 ? 4 : (flFrac > 0.25 ? 3 : 2);
+      var fx = cx + dir * 7;
       var fy = py - 5 + bob;
-      pxRect(c, fx - 2, fy - 2, 5, 5, '#f8fafc');
-      pxRect(c, fx - 4, fy, 9, 1, '#fef9c3');
-      pxRect(c, fx, fy - 4, 1, 9, '#fef9c3');
+      c.save();
+      c.globalAlpha = Math.min(0.95, 0.45 + flFrac * 0.55);
+      // Tapered 4-point pixel starburst centered right on the lens
+      pxRect(c, fx - flArm, fy, flArm * 2 + 1, 1, '#fff6d6');
+      pxRect(c, fx, fy - flArm, 1, flArm * 2 + 1, '#fff6d6');
+      pxRect(c, fx - 1, fy - 1, 3, 3, '#ffffff');
+      if (flArm >= 3) {
+        pxRect(c, fx - 2, fy - 2, 1, 1, '#fef08a');
+        pxRect(c, fx + 2, fy - 2, 1, 1, '#fef08a');
+        pxRect(c, fx - 2, fy + 2, 1, 1, '#fef08a');
+        pxRect(c, fx + 2, fy + 2, 1, 1, '#fef08a');
+      }
+      c.restore();
     }
   }
 }
@@ -4250,9 +5307,77 @@ function drawKeepFrontArch(c) {
   }
 }
 
+// Smooth twilight RGB LED wave sampler for Treasury: LED Gaming Fence (#5b9ef0 -> #b68df5 -> #5de4c7 -> #f5c94c)
+function sampleLaserLawnColor(phase) {
+  var stops = [
+    [91, 158, 240],  // #5b9ef0 twilight royal blue
+    [182, 141, 245], // #b68df5 twilight violet
+    [93, 228, 199],  // #5de4c7 twilight mint-cyan
+    [245, 201, 76]   // #f5c94c royal gold
+  ];
+  var wrapped = ((phase % stops.length) + stops.length) % stops.length;
+  var i0 = Math.floor(wrapped);
+  var i1 = (i0 + 1) % stops.length;
+  var f = wrapped - i0;
+  var r = Math.round(stops[i0][0] + (stops[i1][0] - stops[i0][0]) * f);
+  var g = Math.round(stops[i0][1] + (stops[i1][1] - stops[i0][1]) * f);
+  var b = Math.round(stops[i0][2] + (stops[i1][2] - stops[i0][2]) * f);
+  return 'rgb(' + r + ',' + g + ',' + b + ')';
+}
+
+function drawPixelLedStripH(c, x0, y0, len, waveBase, rimAbove, rimBelow) {
+  if (len <= 2) return;
+  var ix = Math.round(x0);
+  var iy = Math.round(y0);
+  // 1px #14161f dark wire housing framing the LED strip
+  pxRect(c, ix, iy - 1, len, 3, PAL.ink);
+  // Continuous smooth-flowing RGB wave (zero choppy dashed gaps)
+  var cols = [];
+  for (var dx = 0; dx < len; dx++) {
+    var col = sampleLaserLawnColor(waveBase + dx * 0.055);
+    cols.push(col);
+    c.fillStyle = col;
+    c.fillRect(ix + dx, iy, 1, 1);
+  }
+  // Crisp 1px-2px pixel-snapped tinted rim light onto immediately adjacent wood/grass pixels (single save/restore, zero blur!)
+  if (rimAbove || rimBelow) {
+    c.save();
+    if (rimAbove) {
+      c.globalAlpha = 0.24;
+      for (var ra = 0; ra < len; ra++) {
+        c.fillStyle = cols[ra];
+        c.fillRect(ix + ra, iy - 2, 1, 1);
+      }
+    }
+    if (rimBelow) {
+      c.globalAlpha = 0.22;
+      for (var rb = 0; rb < len; rb++) {
+        c.fillStyle = cols[rb];
+        c.fillRect(ix + rb, iy + 2, 1, 1);
+      }
+    }
+    c.restore();
+  }
+  // Bright 2x1 diode bulb specular pixels every 8px (+ subtle extra rim glint directly above diode)
+  c.fillStyle = '#ffffff';
+  for (var bx = 3; bx < len - 2; bx += 8) {
+    c.fillRect(ix + bx, iy, 2, 1);
+  }
+  if (rimAbove) {
+    c.save();
+    c.globalAlpha = 0.34;
+    for (var bx2 = 3; bx2 < len - 2; bx2 += 8) {
+      c.fillStyle = cols[bx2];
+      c.fillRect(ix + bx2, iy - 2, 2, 1);
+    }
+    c.restore();
+  }
+}
+
 // Front gatehouse interactive props & Caustic Toad wall talent overlays
 function drawFrontWall(c) {
   var keepLayout = getActiveKeepLayout();
+  var bufW = c.canvas ? c.canvas.width : BUF_W;
   var x = wxToPx(CONFIG.world.wallX); // 66
   var w = Math.round(CONFIG.world.wallW * WORLD_TO_PX); // 37
   var frontX = keepLayout ? (keepLayout.dx + keepLayout.dw - 11) : (x + w - 10);
@@ -4260,22 +5385,20 @@ function drawFrontWall(c) {
   var topY = keepLayout ? keepLayout.gateTopY : wyToPx(CONFIG.world.parapetY);
   var gy = keepLayout ? keepLayout.groundBottomY : BUF_GY;
 
-  // Treasury: LED Gaming Fence — slow-cycling twilight RGB pixel strip tracing the Keep & front wall
+  // Treasury: LED Gaming Fence — real pixel RGB LED strips routed along actual architectural edges
+  // (Keep front foundation curb, upper grass road-border curb rail, & slim right parapet lip; never slicing mid-wall!)
   if (hasTreasury('laser-lawn')) {
-    var rgbStrip = ['#5b9ef0', '#b68df5', '#f5c94c', '#38bdf8'];
-    var rgbPhase = isSimPaused() ? 0 : Math.floor(anim.time * 3);
-    var stripTop = topY + 2;
-    var stripBot = gy - 2;
-    var stripX = frontX + frontW - 1;
-    for (var ry = stripTop; ry <= stripBot; ry += 2) {
-      var rCol = rgbStrip[(rgbPhase + Math.floor(ry / 4)) % rgbStrip.length];
-      pxRect(c, stripX, ry, 2, 2, rCol);
-    }
-    var keepStripEnd = keepLayout ? (keepLayout.dx + keepLayout.dw - 2) : (x + w);
-    var keepStripY = keepLayout ? (keepLayout.leftWallTopY + 1) : (topY + 1);
-    for (var rx = 2; rx < keepStripEnd; rx += 3) {
-      var hCol = rgbStrip[(rgbPhase + Math.floor(rx / 6)) % rgbStrip.length];
-      pxRect(c, rx, keepStripY, 2, 1, hCol);
+    var ledWave = isSimPaused() ? 0 : (anim.time * 1.15);
+    // 1) Keep front foundation curb lip (flush along base of Keep above grass/moat)
+    drawPixelLedStripH(c, 0, 179, 43, ledWave, true, true);
+    // 2) Slim trim tucked cleanly along the Keep's real top right-gatehouse parapet lip
+    var ledParapetY = getKeepRightParapetY(keepLayout) + 1;
+    drawPixelLedStripH(c, 56, ledParapetY, 28, ledWave + 1.1, true, false);
+    // 3) Low perimeter curb rail along the upper grass border right beside the road (clears Keep, Hypeman stoop & towers)
+    var curbStart = hasTreasury('hired-hypeman') ? 105 : 92;
+    var curbEnd = Math.min(bufW - 4, 344);
+    if (curbEnd > curbStart + 8) {
+      drawPixelLedStripH(c, curbStart, ROAD_TOP_Y - 1, curbEnd - curbStart, ledWave + 2.0, true, true);
     }
   }
 
@@ -5498,14 +6621,6 @@ function drawEnemies(c) {
       pxRect(c, spX + 3, spY + 3, 1, 1, '#fef3c7');
     }
 
-    // Treasury: Buy the Enemy Army tiny 2x2 gold royal badge on every enemy
-    if (!isBurrowed && hasTreasury('buy-enemy-army')) {
-      var badgeX = ex + Math.floor(drawW * 0.5);
-      var badgeY = ey + Math.max(2, Math.floor(drawH * 0.45));
-      pxRect(c, badgeX, badgeY, 2, 2, PAL.goldMid);
-      pxRect(c, badgeX, badgeY, 1, 1, PAL.goldLit);
-    }
-
     // Plunger debuff cue: red rubber plunger stuck visibly on enemy's head (oversized if augmented)
     if (mob.plungerTimer > 0) {
       var headMidX = ex + Math.floor(drawW * 0.35);
@@ -5564,6 +6679,25 @@ function drawEnemies(c) {
       pxRect(c, shX + 2, shY + 1, 1, 2, '#ef4444');
     }
 
+    // Treasury: Buy the Enemy Army — crisp 7x5 golden royal crown/seal badge flush-left of each enemy's HP bar
+    if (!isBurrowed && hasTreasury('buy-enemy-army')) {
+      var crX = bx - ((mob.truffleCrackTimer || 0) > 0 ? 13 : 8);
+      var crY = Math.max(1, by - 1);
+      // 1px #14161f outline silhouette
+      pxRect(c, crX + 1, crY, 1, 1, PAL.ink);
+      pxRect(c, crX + 3, crY, 1, 1, PAL.ink);
+      pxRect(c, crX + 5, crY, 1, 1, PAL.ink);
+      pxRect(c, crX, crY + 1, 7, 3, PAL.ink);
+      pxRect(c, crX + 1, crY + 4, 5, 1, PAL.ink);
+      // 3-point bright gold crown tips + gold band + single ruby center pixel
+      pxRect(c, crX + 1, crY + 1, 1, 1, '#fff2b2');
+      pxRect(c, crX + 3, crY + 1, 1, 1, '#fff2b2');
+      pxRect(c, crX + 5, crY + 1, 1, 1, '#fff2b2');
+      pxRect(c, crX + 1, crY + 2, 5, 2, '#f5c94c');
+      pxRect(c, crX + 3, crY + 2, 1, 1, '#d92d4a');
+      pxRect(c, crX + 1, crY + 3, 5, 1, '#d9a838');
+    }
+
     // Sky-Watchers / Red Rubber Bullseye: pulsing gold/red pixel target crosshair floating above HP bar
     if ((mob.markedTimer || 0) > 0) {
       var mkPh = Math.floor(anim.time * 10 + mob.id) % 2;
@@ -5582,7 +6716,8 @@ function drawSpeechBubbleScreen(c) {
   if (!state.bubble || !state.bubble.text) return;
   var alpha = (!state.bubble.sticky && state.bubble.remaining < 0.8) ? Math.max(0, state.bubble.remaining / 0.8) : 1;
   var pop = 1 + Math.sin(anim.bubblePop * Math.PI) * 0.1;
-  var crownPxH = getPrestigeCrownPixelHeight(getPrestigeLevel()) + (hasTreasury('second-crown') ? 4 : 0);
+  var hatPxH = getHeadwearTopOverhang(state.equipped.head);
+  var crownPxH = hatPxH + getPrestigeCrownPixelHeight(getPrestigeLevel()) + (hasTreasury('second-crown') ? 9 : 0);
   var choirPadPx = hasPrestigePerk(3) ? 8 : 0;
   var crownWorldH = (crownPxH + choirPadPx) / WORLD_TO_PX;
   var kWorld = getKingAnchorWorld();
@@ -7114,10 +8249,10 @@ function drawTarZones(c) {
       litCol = goldMoat ? '#fef08a' : '#f97316';
       specCol = goldMoat ? PAL.white : '#fde047';
     } else if (goldMoat) {
-      rimCol = PAL.goldDark;
-      midCol = PAL.goldMid;
-      litCol = PAL.goldLit;
-      specCol = '#fef9c3';
+      rimCol = '#7a4f0a';
+      midCol = '#c98f1d';
+      litCol = '#f5c94c';
+      specCol = '#fff2b2';
     }
 
     // 1) Crisp 1px #14161f outer pixel outline around every step of the organic silhouette
@@ -7207,13 +8342,27 @@ function drawTarZones(c) {
       for (var acx = -innerSpan; acx <= innerSpan; acx += 6) {
         var acCycle = (acidPhase + Math.abs(acx)) % 4;
         var bubY = roadCy - 2 + (Math.abs(acx) % 3) * 2 - (acCycle === 0 ? 1 : 0);
-        if (acCycle === 0) {
-          pxRect(c, zx + acx, bubY, 2, 1, goldMoat ? '#fef9c3' : '#bef264');
-        } else if (acCycle === 1) {
-          pxRect(c, zx + acx, bubY, 1, 1, goldMoat ? PAL.goldLit : '#a3e635');
-        } else if (acCycle === 2 && (Math.abs(acx) % 12 === 0)) {
-          // Occasional rising bubble speck above puddle surface
-          pxRect(c, zx + acx, topY - 2, 1, 1, goldMoat ? '#fef08a' : '#d9f99d');
+        if (goldMoat) {
+          if (acCycle === 0) {
+            // Crisp tiny popping molten-gold bubble ring (3x2 hollow pixel ring)
+            pxRect(c, zx + acx - 1, bubY, 3, 2, '#7a4f0a');
+            pxRect(c, zx + acx - 1, bubY, 3, 1, '#fff2b2');
+            pxRect(c, zx + acx, bubY + 1, 1, 1, '#c98f1d');
+          } else if (acCycle === 1) {
+            pxRect(c, zx + acx, bubY, 2, 1, '#fff2b2');
+            pxRect(c, zx + acx, bubY, 1, 1, '#ffffff');
+          } else if (acCycle === 2 && (Math.abs(acx) % 12 === 0)) {
+            pxRect(c, zx + acx, topY - 2, 1, 1, '#fff2b2');
+          }
+        } else {
+          if (acCycle === 0) {
+            pxRect(c, zx + acx, bubY, 2, 1, '#bef264');
+          } else if (acCycle === 1) {
+            pxRect(c, zx + acx, bubY, 1, 1, '#a3e635');
+          } else if (acCycle === 2 && (Math.abs(acx) % 12 === 0)) {
+            // Occasional rising bubble speck above puddle surface
+            pxRect(c, zx + acx, topY - 2, 1, 1, '#d9f99d');
+          }
         }
       }
     }
@@ -7272,6 +8421,7 @@ function render() {
   // 1) Draw entire game scene onto the low-res pixel buffer (pxBufW x 220) in strict back-to-front depth order
   pxCtx.imageSmoothingEnabled = false;
   drawAtmosphere(pxCtx);
+  drawGoldMoatBase(pxCtx);
   drawKeepBack(pxCtx);
   drawKingInKeep(pxCtx);
   drawKeepFrontArch(pxCtx);
@@ -7450,9 +8600,25 @@ function render() {
           pxRect(pxCtx, wxToPx(stPt.x), wyToPx(stPt.y), smSz, smSz, ti === proj.trail.length - 1 ? PAL.stoneMid : '#475569');
           pxCtx.restore();
         }
+      } else if (proj.isDiamond) {
+        // Treasury: Diamond Pebbles — light, capped 4-point cross-twinkle glint trail behind flying King shots
+        var dTrailMax = Math.min(3, proj.trail.length);
+        for (var dti = 0; dti < dTrailMax; dti++) {
+          var dPt = proj.trail[dti];
+          var dtx = wxToPx(dPt.x);
+          var dty = wyToPx(dPt.y);
+          if (dti === 0) {
+            drawCrossStar(pxCtx, dtx, dty, 3, '#ffffff', '#a5f3fc', '#5eead4', 0.88);
+          } else {
+            pxCtx.save();
+            pxCtx.globalAlpha = dti === 1 ? 0.65 : 0.42;
+            pxRect(pxCtx, dtx, dty, 1, 1, dti === 1 ? '#5eead4' : '#f5c94c');
+            pxCtx.restore();
+          }
+        }
       } else {
         var tr = proj.trail[0];
-        var trCol = proj.isDiamond ? '#7dd3fc' :
+        var trCol =
           (proj.style === 'arcane' ? PAL.purple :
           (proj.style === 'frost' || proj.style === 'shard' ? '#7dd3fc' :
           (proj.style === 'acid' ? '#86efac' :
@@ -8222,10 +9388,23 @@ function render() {
         pxRect(pxCtx, cpxi - dirX, cpyi - 1, 1, 1, proj.mutated50 ? '#fde047' : (goldMoat ? PAL.goldLit : '#bef264'));
       }
     } else if (proj.style === 'pebble' || proj.style === 'stone') {
-      // Stepped stone/pebble chunk (or shimmering diamond pebble)
-      pxRect(pxCtx, px - 1, py - 1, 2, 2, proj.isDiamond ? '#38bdf8' : PAL.stoneMid);
-      pxRect(pxCtx, px - 1, py - 1, 1, 1, proj.isDiamond ? PAL.white : (proj.color || PAL.stoneHi));
-      if (proj.isDiamond) pxRect(pxCtx, px, py, 1, 1, PAL.goldLit);
+      if (proj.isDiamond) {
+        // Treasury: Diamond Pebbles — sharp spinning 5x5 faceted pixel diamond
+        var dSpin = Math.floor((proj.spin || anim.time * 12)) % 2;
+        pxRect(pxCtx, px, py - 3, 1, 7, PAL.ink);
+        pxRect(pxCtx, px - 3, py, 7, 1, PAL.ink);
+        pxRect(pxCtx, px - 2, py - 1, 5, 3, PAL.ink);
+        pxRect(pxCtx, px - 1, py - 2, 3, 5, PAL.ink);
+        pxRect(pxCtx, px, py - 2, 1, 5, '#5eead4');
+        pxRect(pxCtx, px - 2, py, 5, 1, '#a5f3fc');
+        pxRect(pxCtx, px - 1, py - 1, 3, 3, dSpin === 0 ? '#a5f3fc' : '#5eead4');
+        pxRect(pxCtx, px - 1, py - 1, 1, 1, '#ffffff');
+        pxRect(pxCtx, px + 1, py + 1, 1, 1, '#f5c94c');
+      } else {
+        // Stepped stone/pebble chunk
+        pxRect(pxCtx, px - 1, py - 1, 2, 2, PAL.stoneMid);
+        pxRect(pxCtx, px - 1, py - 1, 1, 1, proj.color || PAL.stoneHi);
+      }
     } else if (proj.style === 'arcane') {
       pxRect(pxCtx, px - 1, py - 1, 3, 3, PAL.purple);
       pxRect(pxCtx, px, py, 1, 1, PAL.white);
@@ -8234,6 +9413,20 @@ function render() {
       pxRect(pxCtx, px - 1, py - 1, 3, 3, PAL.ink);
       pxRect(pxCtx, px, py, 2, 2, proj.color || PAL.ironMid);
       pxRect(pxCtx, px, py - 1, 1, 1, PAL.goldLit);
+    }
+
+    // Treasury: Diamond Pebbles — crisp faceted crystalline rim glints & orbiting 4-point cross-twinkle
+    // on EVERY King projectile (including all 11 sprite-rendered Arsenal weapons!).
+    if (proj.isDiamond && proj.style !== 'pebble' && proj.style !== 'stone') {
+      var dgPh = Math.floor(anim.time * 16 + (proj.spin || 0) * 2) % 4;
+      var dgRad = drewKingWeaponProj ? 6 : 4;
+      var g1x = px + (dgPh === 0 ? dgRad : (dgPh === 1 ? 0 : (dgPh === 2 ? -dgRad : -Math.round(dgRad * 0.6))));
+      var g1y = py + (dgPh === 0 ? -Math.round(dgRad * 0.5) : (dgPh === 1 ? -dgRad : (dgPh === 2 ? Math.round(dgRad * 0.5) : dgRad)));
+      var g2x = px - (g1x - px);
+      var g2y = py - (g1y - py);
+      drawCrossStar(pxCtx, g1x, g1y, 3, '#ffffff', '#a5f3fc', '#5eead4', 0.94);
+      pxRect(pxCtx, g2x, g2y, 1, 1, dgPh % 2 === 0 ? '#5eead4' : '#f5c94c');
+      pxRect(pxCtx, Math.round(px - ux * 3), Math.round(py - uy * 3), 1, 1, '#ffffff');
     }
   });
 
@@ -8679,6 +9872,20 @@ function render() {
 
     // Rare pixel-art Easter egg flybys in the extended upper sky
     drawSkyEvents('upper', sy);
+
+    // Treasury: Disco Ball Moon — extend segmented metallic rigging cable straight up to viewport y = 0
+    if (hasTreasury('disco-moon')) {
+      var dMoonPos = getMoonBufPos(pxBufW);
+      var dWobX = easterFx.moonWobbleTimer > 0 ? Math.round(Math.sin(easterFx.moonWobbleTimer * 44) * 2) : 0;
+      var cableX = Math.round(sx + (dMoonPos.cx + dWobX) * cam.scale);
+      var linkW = Math.max(1, Math.round(cam.scale));
+      var linkStep = Math.max(1, Math.round(cam.scale));
+      for (var cyExt = 0; cyExt <= sy; cyExt += linkStep) {
+        var cIdx = Math.floor(cyExt / linkStep) % 3;
+        ctx.fillStyle = cIdx === 0 ? '#cbd5e1' : (cIdx === 1 ? '#64748b' : '#334155');
+        ctx.fillRect(cableX, cyExt, linkW, Math.min(linkStep, sy - cyExt + 1));
+      }
+    }
   }
 
   // Extend horizontal sky, rolling hills & 3/4 woodland road bands across full width (zero side seams)
@@ -9050,6 +10257,16 @@ function render() {
     }
   }
   particles.forEach(function (pt) {
+    if (pt.kind === 'diamond') {
+      var dpx = wxToPx(pt.x);
+      var dpy = wyToPx(pt.y);
+      if (pt.life > (pt.maxLife || 0.4) * 0.42) {
+        drawCrossStar(ctx, dpx, dpy, 3, '#ffffff', pt.color || '#a5f3fc', '#5eead4', 0.92);
+      } else {
+        pxRect(ctx, dpx, dpy, 1, 1, pt.color || '#a5f3fc');
+      }
+      return;
+    }
     var sz = pt.kind === 'smoke' ? 3 : (pt.kind === 'splinter' ? 2 : 1);
     pxRect(ctx, wxToPx(pt.x), wyToPx(pt.y), sz, sz, pt.color);
   });
@@ -9358,14 +10575,14 @@ function drawBossIntro(ctx, cw, ch) {
   ctx.lineTo(halfX - slant, ch);
   ctx.stroke();
 
-  // Render live Goose King into dynamically sized offscreen pixel buffer (never clips tall crowns or orbiters)
+  // Render live Goose King into dynamically sized offscreen pixel buffer (never clips tall hats, capes, crowns or orbiters)
   var pLvl = getPrestigeLevel();
   var crownH = getPrestigeCrownPixelHeight(pLvl);
-  var hasHat = Boolean(state.equipped.head && state.equipped.head !== 'none');
+  var hatOverhang = getHeadwearTopOverhang(state.equipped.head);
   var hasSecond = hasTreasury('second-crown');
-  var kingBufW = pLvl >= 6 ? 60 : 44;
-  var kingTopMargin = Math.max(8, crownH + (hasHat ? 6 : 3) + (hasSecond ? 6 : 0) + 6);
-  var kingBufH = Math.max(50, kingTopMargin + 36);
+  var kingBufW = pLvl >= 6 ? 64 : 48;
+  var kingTopMargin = Math.max(10, crownH + hatOverhang + (hasSecond ? 10 : 0) + 6);
+  var kingBufH = Math.max(52, kingTopMargin + 36);
   if (bossIntroKingCanvas.width !== kingBufW || bossIntroKingCanvas.height !== kingBufH) {
     bossIntroKingCanvas.width = kingBufW;
     bossIntroKingCanvas.height = kingBufH;
@@ -9656,11 +10873,11 @@ function drawBossIntro(ctx, cw, ch) {
 function makeVictoryKingCanvas() {
   var pLvl = getPrestigeLevel();
   var crownH = getPrestigeCrownPixelHeight(pLvl);
-  var hasHat = state.equipped.head && state.equipped.head !== 'none';
+  var hatOverhang = getHeadwearTopOverhang(state.equipped.head);
   var hasSecond = hasTreasury('second-crown');
-  var bufW = pLvl >= 6 ? 52 : 36;
-  var topMargin = Math.max(6, crownH + (hasHat ? 6 : 3) + (hasSecond ? 6 : 0) + 4);
-  var bufH = Math.max(38, topMargin + 30);
+  var bufW = pLvl >= 6 ? 56 : 44;
+  var topMargin = Math.max(8, crownH + hatOverhang + (hasSecond ? 10 : 0) + 4);
+  var bufH = Math.max(40, topMargin + 30);
   var buf = document.createElement('canvas');
   buf.width = bufW;
   buf.height = bufH;
