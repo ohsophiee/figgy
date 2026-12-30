@@ -1,7 +1,7 @@
 {
   "id": "game-goals",
   "title": "Game Goals",
-  "author": "unclaimed",
+  "author": "sophie",
   "description": "Verification stub: dark auto-saving scratchpad for testing keyboard isolation.",
   "stack": "vanilla",
   "entry": "index.html",
