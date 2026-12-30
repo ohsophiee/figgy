@@ -3026,7 +3026,7 @@
         name: 'Solid Gold Moat',
         cost: 5000,
         flavor: 'Terrible for swimming, phenomenal for property value.',
-        effect: 'Acid puddles gleam #f5c94c gold; enemies killed near the wall (<=120px) drop +50% bonus gold.',
+        effect: 'Acid puddles gleam molten gold; enemies killed near the Keep wall drop +50% bonus gold.',
         nearDist: 120,
         goldBonus: 0.50
       },
@@ -3052,7 +3052,7 @@
         id: 'second-crown',
         name: 'The Second Crown',
         cost: 250000,
-        flavor: 'One crown says "monarch." Two crowns says "unstoppable."',
+        flavor: "One crown says 'monarch.' Two crowns say 'unstoppable.'",
         effect: 'Stacks a tiny golden crown atop the King\'s headwear and grants +25% global gold from enemies.',
         goldBonus: 0.25
       },
