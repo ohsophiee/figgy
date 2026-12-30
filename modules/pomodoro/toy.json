@@ -1,0 +1,16 @@
+{
+  "schemaVersion": 1,
+  "id": "pomodoro",
+  "title": "Pomodoro",
+  "status": "live",
+  "stack": "vanilla",
+  "entry": "index.html",
+  "description": "A focused timer with a gentle break chime.",
+  "controls": "Click Start/Pause or press Space. Press R or Reset to restart the phase. Skip advances to the next phase.",
+  "tags": ["utility", "timer"],
+  "defaultSize": { "w": 4, "h": 4 },
+  "minSize": { "w": 3, "h": 3 },
+  "audio": true,
+  "pauseWhenHidden": true,
+  "storagePrefix": "fidget.pomodoro.v1."
+}
