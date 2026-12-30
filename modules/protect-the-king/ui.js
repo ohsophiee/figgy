@@ -36,7 +36,7 @@ function makeWardrobeThumb(slot, item) {
     return cv;
   }
   if (slot === 'outfit') drawKingPixel(tc, item, 'none', 'none', 'none', 0, 0, { time: 0, blinkOpen: 1, mood: 'smug', paused: true });
-  else if (slot === 'head') drawKingPixel(tc, CONFIG.WARDROBE_CATALOG.outfit[0], 'none', item.id, 'none', 0, 4, { time: 0, blinkOpen: 1, mood: 'smug', paused: true });
+  else if (slot === 'head') drawKingPixel(tc, CONFIG.WARDROBE_CATALOG.outfit[0], 'none', item.id, 'none', 0, 6, { time: 0, blinkOpen: 1, mood: 'smug', paused: true });
   else if (slot === 'face') drawKingPixel(tc, CONFIG.WARDROBE_CATALOG.outfit[0], item.id, 'none', 'none', 0, 0, { time: 0, blinkOpen: 1, mood: 'smug', paused: true });
   return cv;
 }
@@ -81,12 +81,36 @@ function makeTreasuryThumb(itemId) {
   cv.className = 'ptk-thumb';
   var tc = cv.getContext('2d');
   tc.imageSmoothingEnabled = false;
-  if (itemId === 'gold-moat') {
+  if (itemId === 'velvet-carpet') {
+    pxRect(tc, 2, 7, 20, 10, PAL.ink);
+    pxRect(tc, 3, 8, 18, 1, PAL.goldMid);
+    pxRect(tc, 3, 9, 18, 6, '#b91c1c');
+    pxRect(tc, 3, 11, 18, 2, '#dc2626');
+    pxRect(tc, 3, 15, 18, 1, PAL.goldMid);
+    pxRect(tc, 5, 6, 2, 1, PAL.goldLit);
+    pxRect(tc, 11, 6, 2, 1, PAL.goldLit);
+    pxRect(tc, 17, 6, 2, 1, PAL.goldLit);
+    pxRect(tc, 5, 17, 2, 1, PAL.goldLit);
+    pxRect(tc, 11, 17, 2, 1, PAL.goldLit);
+    pxRect(tc, 17, 17, 2, 1, PAL.goldLit);
+  } else if (itemId === 'gold-moat') {
     pxRect(tc, 2, 13, 20, 6, PAL.ink);
     pxRect(tc, 3, 14, 18, 4, PAL.goldMid);
     pxRect(tc, 5, 14, 14, 1, PAL.goldLit);
     pxRect(tc, 8, 10, 2, 2, PAL.goldLit);
     pxRect(tc, 14, 8, 2, 2, PAL.goldMid);
+  } else if (itemId === 'tiny-pigeons') {
+    pxRect(tc, 5, 11, 9, 6, PAL.ink);
+    pxRect(tc, 6, 12, 7, 4, '#94a3b8');
+    pxRect(tc, 10, 12, 3, 2, '#34d399');
+    pxRect(tc, 10, 8, 4, 4, '#cbd5e1');
+    pxRect(tc, 8, 17, 1, 3, '#f97316');
+    pxRect(tc, 11, 17, 1, 3, '#f97316');
+    pxRect(tc, 14, 10, 4, 3, PAL.ink);
+    pxRect(tc, 15, 11, 2, 1, '#cbd5e1');
+    pxRect(tc, 18, 6, 4, 4, '#f8fafc');
+    pxRect(tc, 19, 4, 2, 8, '#fef9c3');
+    pxRect(tc, 16, 7, 8, 2, '#fef9c3');
   } else if (itemId === 'hired-hypeman') {
     pxRect(tc, 6, 7, 6, 5, PAL.skin);
     pxRect(tc, 6, 5, 6, 2, PAL.red);
@@ -100,6 +124,18 @@ function makeTreasuryThumb(itemId) {
     pxRect(tc, 6, 10, 12, 4, '#38bdf8');
     pxRect(tc, 8, 14, 8, 4, '#7dd3fc');
     pxRect(tc, 10, 18, 4, 2, PAL.goldLit);
+  } else if (itemId === 'disco-moon') {
+    pxRect(tc, 11, 1, 2, 4, '#64748b');
+    pxRect(tc, 7, 5, 10, 14, PAL.ink);
+    pxRect(tc, 5, 7, 14, 10, PAL.ink);
+    pxRect(tc, 7, 7, 10, 10, '#cbd5e1');
+    pxRect(tc, 7, 7, 3, 3, '#7dd3fc');
+    pxRect(tc, 14, 7, 3, 3, '#fde047');
+    pxRect(tc, 10, 10, 4, 4, '#f8fafc');
+    pxRect(tc, 7, 14, 3, 3, '#c4b5fd');
+    pxRect(tc, 14, 14, 3, 3, '#7dd3fc');
+    pxRect(tc, 2, 4, 2, 2, '#fde047');
+    pxRect(tc, 20, 18, 2, 2, '#7dd3fc');
   } else if (itemId === 'second-crown') {
     pxRect(tc, 5, 13, 14, 6, PAL.goldMid);
     pxRect(tc, 5, 11, 3, 2, PAL.goldLit);
@@ -108,6 +144,42 @@ function makeTreasuryThumb(itemId) {
     pxRect(tc, 8, 6, 8, 4, PAL.goldLit);
     pxRect(tc, 8, 4, 2, 2, PAL.white);
     pxRect(tc, 14, 4, 2, 2, PAL.white);
+  } else if (itemId === 'golden-rain') {
+    pxRect(tc, 4, 4, 3, 2, '#fde047');
+    pxRect(tc, 14, 3, 2, 2, '#f9a8d4');
+    pxRect(tc, 9, 9, 3, 2, '#7dd3fc');
+    pxRect(tc, 18, 10, 2, 2, '#f5c94c');
+    pxRect(tc, 5, 15, 2, 2, '#c4b5fd');
+    pxRect(tc, 12, 16, 3, 2, '#fde047');
+    pxRect(tc, 18, 18, 2, 2, '#f9a8d4');
+  } else if (itemId === 'laser-lawn') {
+    pxRect(tc, 4, 5, 16, 14, PAL.ink);
+    pxRect(tc, 5, 6, 14, 12, '#1e293b');
+    pxRect(tc, 5, 6, 5, 2, '#5b9ef0');
+    pxRect(tc, 10, 6, 5, 2, '#b68df5');
+    pxRect(tc, 15, 6, 4, 2, '#f5c94c');
+    pxRect(tc, 17, 8, 2, 4, '#5b9ef0');
+    pxRect(tc, 17, 12, 2, 4, '#b68df5');
+    pxRect(tc, 17, 16, 2, 2, '#f5c94c');
+  } else if (itemId === 'floating-yacht') {
+    pxRect(tc, 3, 7, 18, 7, PAL.ink);
+    pxRect(tc, 4, 8, 16, 5, PAL.goldMid);
+    pxRect(tc, 6, 8, 12, 2, PAL.goldLit);
+    pxRect(tc, 2, 8, 3, 5, PAL.red);
+    pxRect(tc, 6, 10, 12, 1, PAL.red);
+    pxRect(tc, 8, 14, 8, 4, PAL.ink);
+    pxRect(tc, 9, 15, 6, 2, '#f8fafc');
+    pxRect(tc, 10, 15, 2, 1, '#38bdf8');
+    pxRect(tc, 13, 15, 2, 1, '#fde047');
+  } else if (itemId === 'solid-gold-sky') {
+    pxRect(tc, 5, 13, 10, 5, '#4c1d95');
+    pxRect(tc, 14, 7, 3, 7, '#4c1d95');
+    pxRect(tc, 4, 14, 2, 2, '#fef08a');
+    pxRect(tc, 10, 11, 2, 2, '#fef08a');
+    pxRect(tc, 14, 14, 2, 2, '#f5c94c');
+    pxRect(tc, 15, 6, 2, 2, '#fef08a');
+    pxRect(tc, 19, 7, 2, 2, '#f5c94c');
+    pxRect(tc, 8, 18, 2, 2, '#f5c94c');
   } else {
     pxRect(tc, 5, 5, 14, 14, PAL.red);
     pxRect(tc, 7, 7, 10, 10, PAL.goldMid);
@@ -2567,7 +2639,13 @@ function renderTowerTreePanel(treeId, opts) {
 function renderTreasuryTab() {
   var note = document.createElement('div');
   note.className = 'ptk-treasury-note';
-  note.textContent = 'Absurdly expensive permanent royal flexes. Kept forever across Run Resets.';
+  var vBadge = document.createElement('span');
+  vBadge.className = 'ptk-tag ptk-tag-vanity';
+  vBadge.textContent = 'Visual Only';
+  var nText = document.createElement('span');
+  nText.textContent = ' Pure vanity royal flexes — zero stat bonuses, 100% drama. Kept forever across Run Resets & Prestige.';
+  note.appendChild(vBadge);
+  note.appendChild(nText);
   el.shopBody.appendChild(note);
 
   var grid = document.createElement('div');
@@ -2576,9 +2654,12 @@ function renderTreasuryTab() {
   CONFIG.treasury.forEach(function (item) {
     var owned = hasTreasury(item.id);
     var canBuy = !owned && state.gold >= item.cost && !state.gameOver;
+    var isMonument = Boolean(item.monument) && !owned;
 
     var card = document.createElement('div');
-    card.className = 'ptk-shop-card ptk-shop-card-wrap' + (owned ? ' is-equipped' : (canBuy ? ' is-affordable' : ''));
+    card.className = 'ptk-shop-card ptk-shop-card-wrap'
+      + (owned ? ' is-equipped' : (canBuy ? ' is-affordable' : ''))
+      + (isMonument ? ' is-monument' : '');
 
     var top = document.createElement('div');
     top.className = 'ptk-treasury-card-top';
@@ -2593,8 +2674,8 @@ function renderTreasuryTab() {
     n.className = 'ptk-shop-name';
     n.textContent = item.name;
     var tg = document.createElement('span');
-    tg.className = 'ptk-tag ' + (owned ? 'ptk-tag-equipped' : 'ptk-tag-gold');
-    tg.textContent = owned ? 'Owned' : 'Permanent';
+    tg.className = 'ptk-tag ' + (owned ? 'ptk-tag-equipped' : (isMonument ? 'ptk-tag-vanity' : 'ptk-tag-gold'));
+    tg.textContent = owned ? 'Owned' : (isMonument ? 'Monument' : 'Permanent');
     trow.appendChild(n);
     trow.appendChild(tg);
 
@@ -4020,7 +4101,13 @@ function renderShop(force) {
     pTitle.textContent = state.nameUnlocked ? state.kingName : 'Goose King';
     var pSub = document.createElement('div');
     pSub.className = 'ptk-goose-preview-sub';
-    pSub.textContent = 'Customize your Royal Waterfowl';
+    var wVanity = document.createElement('span');
+    wVanity.className = 'ptk-tag ptk-tag-vanity';
+    wVanity.textContent = 'Visual Only';
+    var wSubTxt = document.createElement('span');
+    wSubTxt.textContent = ' Pure royal drip — zero stat bonuses, kept across Resets & Prestige.';
+    pSub.appendChild(wVanity);
+    pSub.appendChild(wSubTxt);
     pMeta.appendChild(pTitle);
     pMeta.appendChild(pSub);
     var secretAlias = state.nameUnlocked ? getSecretKingNameInfo(state.kingName) : null;
@@ -4759,9 +4846,6 @@ function syncUI() {
   if (state.activeBuff && state.activeBuff.remaining > 0) {
     buffParts.push(state.activeBuff.label + ' ' + Math.ceil(state.activeBuff.remaining) + 's');
   }
-  if (combat.hypemanBuffRemaining > 0) {
-    buffParts.push('Hype ' + Math.ceil(combat.hypemanBuffRemaining) + 's');
-  }
   if (buffParts.length > 0) {
     el.statBuff.textContent = buffParts.join(' \u00b7 ');
     el.statBuff.hidden = false;
@@ -5205,6 +5289,8 @@ function buyTreasuryItem(id) {
   state.treasury[id] = true;
   sfxBuyWardrobe();
   spawnParticles(CONFIG.world.kingX, CONFIG.world.kingY - 18, '#f5c94c', 18, 'firework', 0.9);
+  var popWord = id === 'buy-enemy-army' ? 'TAXED!' : (id === 'tiny-pigeons' ? 'CLICK!' : 'BLING!');
+  addFloatText(CONFIG.world.kingX, CONFIG.world.kingY - 38, popWord, '#f5c94c', true);
   var line = id === 'buy-enemy-army'
     ? 'Remember, you are all on my payroll!'
     : ('Acquired ' + item.name + '! ' + item.flavor);
@@ -5218,6 +5304,7 @@ function buyWardrobeItem(slot, id) {
   state.gold -= item.cost; state.ownedItems[slot].push(id); state.equipped[slot] = id;
   sfxBuyWardrobe();
   spawnParticles(CONFIG.world.kingX, CONFIG.world.kingY - 14, '#f5c94c', 12, 'firework', 0.65);
+  addFloatText(CONFIG.world.kingX, CONFIG.world.kingY - 34, item.tier >= 7 ? 'STYLISH!' : 'HONK!', '#fde047', false);
   sayTrigger(item.tier >= 4 ? 'buyFancyItem' : 'buyCheapItem', { sticky: isSimPaused(), sound: false });
   checkTrophies();
   saveState(); syncUI(); render(true);
@@ -5639,10 +5726,7 @@ function processOfflineProgress() {
   var pGoldMult = getPrestigeGoldMult();
   var clearBonus = Math.max(1, cleanNum(enemyGold * CONFIG.economy.waveBonusRatio * pGoldMult));
   var goldMult = pGoldMult * getKingRankGoldMult();
-  var flatOffBonus = 1;
-  if (hasTreasury('second-crown')) flatOffBonus += TREASURY_BY_ID['second-crown'].goldBonus;
-  if (hasTreasury('buy-enemy-army')) flatOffBonus += TREASURY_BY_ID['buy-enemy-army'].goldBonus;
-  var goldPerWave = (enemyGold * goldMult * flatOffBonus * getTrophyGoldMult()) + (clearBonus * getTrophyGoldMult());
+  var goldPerWave = (enemyGold * goldMult * getTrophyGoldMult()) + (clearBonus * getTrophyGoldMult());
   var estWaves = cappedSec / CONFIG.ranking.offlineWaveSec;
   var earned = Math.min(
     CONFIG.ranking.maxStatClamp,

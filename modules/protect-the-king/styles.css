@@ -4210,9 +4210,24 @@
 }
 
 .ptk-treasury-note {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 5px;
   font-size: 10.5px;
   color: #93a2b3;
   padding: 4px 2px;
+}
+
+.ptk-tag-vanity {
+  border-color: rgba(182, 141, 245, 0.55);
+  color: #e9d5ff;
+  background: rgba(139, 92, 246, 0.22);
+}
+
+.ptk-shop-card.is-monument {
+  border-color: rgba(182, 141, 245, 0.52);
+  box-shadow: inset 0 0 0 1px rgba(245, 201, 76, 0.16);
 }
 
 .ptk-shop-card-wrap {

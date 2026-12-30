@@ -231,3 +231,21 @@ assets/
   - `burrower` (**Tunnel Squirrel**): `14×11` (`radius: 12`, `burrow`) earthy taupe-brown squirrel that moves as a `14×5` rumbling dirt mound (`BURROW_MOUND_SPRITE`) until ~55% of the lane before popping up with a dirt burst.
   - `swooper` (**Acrobat Squirrel**): `18×11` (`radius: 14`, `swoop`, `flying: true`) teal-tinted gliding squirrel weaving in a wide sine wave (10–34 world px above ground).
   - `sapper` (**Pine-Cone Sapper**): `14×12` (`radius: 13`, `dash`, `sapper: true`) fiery rust-red squirrel carrying a lit pine-cone bomb with a flickering flame fuse (`#fde047`/`#f97316`), sprinting in dashes to detonate once against the wall.
+- **Treasury Pure Visual-Only Environmental Flexes (`CONFIG.treasury`, 12 Items):** All pixel-snapped with `1px #14161f` outlines, zero soft blurs, halting cleanly when paused/sleeping/`document.hidden`:
+  - `velvet-carpet` (**Red Carpet Road**): plush crimson runner (`#9e2236`/`#b91c1c`/`#dc2626`) with `#f5c94c` gold trim & spaced gold tassels down the center of the 3/4 dirt lane (`drawAtmosphere()`).
+  - `gold-moat` (**Solid Gold Moat**): molten-gold acid puddles & glowing gold Caustic Toad cauldron rim.
+  - `tiny-pigeons` (**Paid Paparazzi Pigeons**): 3 tiny `1px`-outlined pixel pigeons perched on the Keep parapet, upper grass bank, and lower grass bank (`drawPaparazziPigeons()`) holding cameras that fire periodic crisp white pixel flash bursts (`CLICK!`).
+  - `hired-hypeman` (**Hired Hypeman**): tiny pixel trumpeter perched atop the right Keep turret (`drawHypeman()`) blowing floating gold/cyan pixel notes and a silent cosmetic `TOOT!` every 18s.
+  - `diamond-pebbles` (**Diamond Pebbles**): cyan-and-gold sparkle glints on main projectiles.
+  - `disco-moon` (**Disco Ball Moon**): replaces the crescent moon at `(274, 30)` with a slowly rotating `26×26` checkered silver/cyan/gold/violet pixel disco ball casting faint twinkling dots into the surrounding sky (preserving the moon wobble/wink Easter egg).
+  - `second-crown` (**The Second Crown**): miniature golden crown stacked cleanly atop The King's headwear & Prestige crown spire.
+  - `golden-rain` (**Golden Confetti Weather**): lightweight 24-particle deterministic gold & pastel confetti (`#fde047`/`#f5c94c`/`#f9a8d4`/`#7dd3fc`/`#c4b5fd`) drifting across the twilight sky.
+  - `buy-enemy-army` (**Buy the Enemy Army**): `2×2` gold royal badge stamped on enemies, gold Keep trim, and smug payroll quips.
+  - `laser-lawn` (**LED Gaming Fence**): slow-cycling twilight RGB pixel strip (`#5b9ef0` → `#b68df5` → `#f5c94c` → `#38bdf8`) tracing the Keep and front wall edges (`drawFrontWall()`).
+  - `floating-yacht` (**Sky Yacht Parked Overhead**): tiny golden luxury blimp/yacht with crimson tailfin and lit cabin windows hovering slowly in the upper sky behind the twilight clouds.
+  - `solid-gold-sky` (**Gilded Constellation**): faintly glowing golden pixel star-lines connecting twilight sky nodes into a giant goose silhouette.
+- **Expanded Goose King Wardrobe Layers (`CONFIG.WARDROBE_CATALOG`, 42 Total Items across 4 Slots):** All drawn as crisp `24×28` pixel overlays anchored to `assets/king/base.png` in `drawKingPixel()` (and rendered in `makeWardrobeThumb()` with `y = 6` offset for tall hats plus `makeGoosePreviewCanvas()`):
+  - **Headwear (`11`):** `none`, `chef-toque`, `deerstalker`, `aviator-cap`, `tiny-crown`, plus `traffic-cone`, `foil-hat`, `nest-hat`, `aquarium-bowl` (animated swimming orange goldfish pixel), `burning-chandelier` (flickering gold/orange flames), and `black-hole-halo` (orbiting crumb sparkle).
+  - **Neck & Outfit (`11`):** `none`, `knit-scarf`, `sailor-collar`, `red-bowtie`, `crimson-mantle`, plus `duck-floatie`, `tuxedo-bib`, `bubble-wrap`, `cardboard-mech`, `hawaiian-shirt`, and `rgb-cape` (cycling twilight neon cape trim).
+  - **Beak & Face (`10`):** `none`, `bread-collar`, `pirate-eyepatch`, `royal-monocle`, plus `groucho-stache`, `deal-with-it`, `clown-beak`, `pacifier`, `vr-headset`, and `laser-shades` (animated white scan glint).
+  - **Wing Props (`10`):** `none`, `butter-knife`, `chaos-bell`, `jeweled-scepter`, plus `plunger-staff`, `tiny-coffee`, `foam-finger`, `rubber-chicken`, `accordion`, and `tiny-planet` (Orbital Bagel).

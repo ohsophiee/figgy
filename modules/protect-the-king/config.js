@@ -1225,26 +1225,50 @@
         { id: 'chef-toque', name: "Chef's Toque", cost: 45, tier: 1, flavor: 'Culinary goose chaos in the keep.' },
         { id: 'deerstalker', name: 'Deerstalker Cap', cost: 60, tier: 2, flavor: 'Quack Holmes is on the case.' },
         { id: 'aviator-cap', name: 'Aviator Cap & Goggles', cost: 90, tier: 3, flavor: 'Tactical leather cap with brass goggles.' },
-        { id: 'tiny-crown', name: 'Tiny Royal Crown', cost: 140, tier: 4, flavor: 'A miniature gold crown fit for a majestic goose.' }
+        { id: 'tiny-crown', name: 'Tiny Royal Crown', cost: 140, tier: 4, flavor: 'A miniature gold crown fit for a majestic goose.' },
+        { id: 'traffic-cone', name: 'Traffic Cone', cost: 600, tier: 5, flavor: 'Legally counts as a helmet in zero kingdoms.' },
+        { id: 'foil-hat', name: 'Tinfoil Conspiracy Hat', cost: 4500, tier: 6, flavor: "Squirrels can't read my honks now." },
+        { id: 'nest-hat', name: 'Squirrel Nest Toupee', cost: 40000, tier: 7, flavor: 'Assert dominance by wearing their real estate.' },
+        { id: 'aquarium-bowl', name: 'Fishbowl Helmet', cost: 500000, tier: 8, flavor: 'Includes one very confused goldfish.' },
+        { id: 'burning-chandelier', name: 'Mini Chandelier', cost: 25000000, tier: 9, flavor: 'A fire hazard with impeccable posture.' },
+        { id: 'black-hole-halo', name: 'Pocket Black Hole', cost: 5000000000, tier: 10, flavor: 'Warps nearby crumbs into pure style.' }
       ],
       outfit: [
         { id: 'none', name: 'Plain Goose', cost: 0, tier: 0, flavor: 'Unencumbered aerodynamics.' },
         { id: 'knit-scarf', name: 'Cozy Knit Scarf', cost: 50, tier: 1, flavor: 'Keeps that long neck warm during siege duty.' },
         { id: 'sailor-collar', name: 'Sailor Collar', cost: 70, tier: 2, flavor: 'Ready for aquatic maneuvers.' },
         { id: 'red-bowtie', name: 'Dapper Red Bowtie', cost: 95, tier: 3, flavor: 'A distinguished gentleman of the pond.' },
-        { id: 'crimson-mantle', name: 'Royal Crimson Mantle', cost: 150, tier: 4, flavor: 'Rich velvet cape with ermine trim for long necks.' }
+        { id: 'crimson-mantle', name: 'Royal Crimson Mantle', cost: 150, tier: 4, flavor: 'Rich velvet cape with ermine trim for long necks.' },
+        { id: 'duck-floatie', name: 'Rubber Duck Floatie', cost: 750, tier: 5, flavor: 'Safety first, even on dry dirt.' },
+        { id: 'tuxedo-bib', name: 'Clip-On Tuxedo Bib', cost: 5000, tier: 6, flavor: 'Business on the beak, chaos on the feet.' },
+        { id: 'bubble-wrap', name: 'Bubble Wrap Armor', cost: 60000, tier: 7, flavor: 'Completely useless, deeply satisfying.' },
+        { id: 'cardboard-mech', name: 'Cardboard Box Mech', cost: 800000, tier: 8, flavor: 'Sharpie-drawn thrusters included.' },
+        { id: 'hawaiian-shirt', name: 'Loud Hawaiian Shirt', cost: 40000000, tier: 9, flavor: 'Mandatory for Casual Siege Fridays.' },
+        { id: 'rgb-cape', name: 'Overclocked RGB Cape', cost: 10000000000, tier: 10, flavor: 'Adds +0 FPS and 100% drama.' }
       ],
       face: [
         { id: 'none', name: 'Bare Beak', cost: 0, tier: 0, flavor: 'Pure honking precision.' },
         { id: 'bread-collar', name: 'Bread Slice Collar', cost: 30, tier: 1, flavor: 'The ultimate waterfowl status symbol.' },
         { id: 'pirate-eyepatch', name: 'Pirate Eyepatch', cost: 40, tier: 2, flavor: 'Feared across all waterways.' },
-        { id: 'royal-monocle', name: 'Royal Monocle', cost: 80, tier: 3, flavor: 'Adds 100% aristocratic class to your honk.' }
+        { id: 'royal-monocle', name: 'Royal Monocle', cost: 80, tier: 3, flavor: 'Adds 100% aristocratic class to your honk.' },
+        { id: 'groucho-stache', name: 'Disguise Mustache', cost: 400, tier: 4, flavor: 'Who is this Goose? Surely not the King.' },
+        { id: 'deal-with-it', name: 'Pixel Deal-With-It Shades', cost: 3500, tier: 5, flavor: "Cool geese don't look at mortar blasts." },
+        { id: 'clown-beak', name: 'Foam Clown Nose', cost: 35000, tier: 6, flavor: 'Honks in a slightly higher octave.' },
+        { id: 'pacifier', name: 'Royal Golden Binky', cost: 300000, tier: 7, flavor: 'Silence is expensive.' },
+        { id: 'vr-headset', name: 'Cardboard VR Goggles', cost: 15000000, tier: 8, flavor: "Currently playing 'Protect the Bread 3D'." },
+        { id: 'laser-shades', name: 'Holographic Visor', cost: 2500000000, tier: 9, flavor: 'Reads squirrel credit scores on sight.' }
       ],
       prop: [
         { id: 'none', name: 'Empty Wing', cost: 0, tier: 0, flavor: 'Ready to flap aggressively.' },
         { id: 'butter-knife', name: 'Tactical Butter Knife', cost: 60, tier: 1, flavor: 'Peace was never an option.' },
         { id: 'chaos-bell', name: 'Brass Chaos Bell', cost: 75, tier: 2, flavor: 'Ring to sow utter confusion.' },
-        { id: 'jeweled-scepter', name: 'Jeweled Scepter', cost: 260, tier: 3, flavor: 'Commands respect and bread crumbs.' }
+        { id: 'jeweled-scepter', name: 'Jeweled Scepter', cost: 260, tier: 3, flavor: 'Commands respect and bread crumbs.' },
+        { id: 'plunger-staff', name: 'Golden Plunger', cost: 900, tier: 4, flavor: 'For clearing both pipes and sieges.' },
+        { id: 'tiny-coffee', name: 'Oversized Iced Coffee', cost: 6000, tier: 5, flavor: 'Unpaid emotional support beverage.' },
+        { id: 'foam-finger', name: '#1 Foam Finger', cost: 75000, tier: 6, flavor: 'Cheering exclusively for himself.' },
+        { id: 'rubber-chicken', name: 'Squeaky Rubber Chicken', cost: 1200000, tier: 7, flavor: 'Psychological warfare in poultry form.' },
+        { id: 'accordion', name: 'Mini Accordion', cost: 60000000, tier: 8, flavor: 'Plays sea shanties during boss waves.' },
+        { id: 'tiny-planet', name: 'Orbital Bagel', cost: 15000000000, tier: 9, flavor: 'Sesame-crusted gravitational anomaly.' }
       ]
     },
     KING_LINES: {
@@ -3022,47 +3046,94 @@
     ],
     treasury: [
       {
+        id: 'velvet-carpet',
+        name: 'Red Carpet Road',
+        cost: 500,
+        flavor: 'If they must trespass, they can at least look classy.',
+        effect: 'Visual only: Rolls a plush crimson carpet with tiny gold tassels down the dirt lane.'
+      },
+      {
         id: 'gold-moat',
         name: 'Solid Gold Moat',
         cost: 5000,
         flavor: 'Terrible for swimming, phenomenal for property value.',
-        effect: 'Acid puddles gleam molten gold; enemies killed near the Keep wall drop +50% bonus gold.',
-        nearDist: 120,
-        goldBonus: 0.50
+        effect: 'Visual only: Caustic Toad puddles and cauldrons gleam like molten gold.'
+      },
+      {
+        id: 'tiny-pigeons',
+        name: 'Paid Paparazzi Pigeons',
+        cost: 12000,
+        flavor: 'Strictly contractually obligated to shoot my good side.',
+        effect: 'Visual only: Tiny pixel pigeons perch along the grass and parapet snapping periodic camera flashes (CLICK!).',
+        flashCd: 7.5
       },
       {
         id: 'hired-hypeman',
         name: 'Hired Hypeman',
-        cost: 15000,
+        cost: 25000,
         flavor: 'A tiny pixel trumpeter on retainer to announce every pebble.',
-        effect: 'Every 18s plays a fanfare granting 5s of +25% tower fire-rate frenzy (stacks with event buffs).',
+        effect: 'Visual only: Every 18s blows a silent visual fanfare with floating gold music notes (TOOT!).',
         cooldown: 18.0,
-        duration: 5.0,
-        fireRateMult: 1.25
+        duration: 5.0
       },
       {
         id: 'diamond-pebbles',
         name: 'Diamond Pebbles',
-        cost: 50000,
+        cost: 75000,
         flavor: 'Ethically sourced from the royal chandelier.',
-        effect: 'Main projectiles sparkle cyan & gold and deal +75% bonus damage to Brutes, Rams, and Bosses.',
-        heavyDmgMult: 1.75
+        effect: 'Visual only: Main projectiles sparkle cyan & gold with tiny glint particles.'
+      },
+      {
+        id: 'disco-moon',
+        name: 'Disco Ball Moon',
+        cost: 250000,
+        flavor: 'The night sky needed more groove and fewer craters.',
+        effect: 'Visual only: Replaces the crescent moon with a slowly rotating pixel disco ball casting faint twinkling dots.'
       },
       {
         id: 'second-crown',
         name: 'The Second Crown',
-        cost: 250000,
+        cost: 1000000,
         flavor: "One crown says 'monarch.' Two crowns say 'unstoppable.'",
-        effect: 'Stacks a tiny golden crown atop the King\'s headwear and grants +25% global gold from enemies.',
-        goldBonus: 0.25
+        effect: "Visual only: Stacks a tiny extra golden crown atop The King's headwear (stacks cleanly with Prestige crowns!)."
+      },
+      {
+        id: 'golden-rain',
+        name: 'Golden Confetti Weather',
+        cost: 10000000,
+        flavor: 'Forecast calls for 100% chance of gratuitous celebration.',
+        effect: 'Visual only: Permanently drifts glittering gold & pastel pixel confetti across the twilight sky.'
       },
       {
         id: 'buy-enemy-army',
         name: 'Buy the Enemy Army',
-        cost: 1000000,
+        cost: 100000000,
         flavor: 'Why defeat them when you can acquire them in a hostile takeover?',
-        effect: 'Stamps a gold royal badge on every enemy, trims the Keep in gold, +50% global gold, & smug payroll lines.',
-        goldBonus: 0.50
+        effect: 'Visual only: Stamps a gold royal badge on every enemy, trims the Keep in gold, & unlocks smug payroll quips.'
+      },
+      {
+        id: 'laser-lawn',
+        name: 'LED Gaming Fence',
+        cost: 2500000000,
+        monument: true,
+        flavor: 'Now with 16.7 million completely unnecessary colors.',
+        effect: 'Visual only: Traces the Keep and front wall outline with a slow-cycling twilight RGB pixel strip.'
+      },
+      {
+        id: 'floating-yacht',
+        name: 'Sky Yacht Parked Overhead',
+        cost: 100000000000,
+        monument: true,
+        flavor: 'Valet parking for a golden blimp is surprisingly pricey.',
+        effect: 'Visual only: Parks a ridiculously tiny golden luxury sky yacht hovering slowly behind the twilight clouds.'
+      },
+      {
+        id: 'solid-gold-sky',
+        name: 'Gilded Constellation',
+        cost: 10000000000000,
+        monument: true,
+        flavor: 'Bribed the astronomers to redraw the entire night sky.',
+        effect: 'Visual only: Connects stars in the twilight sky into a giant faintly glowing pixel outline of a goose.'
       }
     ]
   });
