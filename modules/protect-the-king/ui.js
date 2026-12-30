@@ -3356,6 +3356,7 @@ function abdicate() {
   if (el.defeatRestartConfirm) el.defeatRestartConfirm.hidden = true;
   setOptionsOpen(false);
   setShopOpen(false);
+  if (typeof closeUiTour === 'function') closeUiTour(false);
 
   if (typeof devTelemetry !== 'undefined' && devTelemetry) {
     devTelemetry.onPrestige();
@@ -3368,6 +3369,7 @@ function abdicate() {
     totalAbdications: nextAbd,
     seenFarmTutorial: state.seenFarmTutorial,
     seenAutoFarmTip: state.seenAutoFarmTip,
+    uiTourSeen: state.uiTourSeen,
     campaignCleared: state.campaignCleared,
     ownedItems: state.ownedItems,
     equipped: state.equipped,
@@ -4639,6 +4641,7 @@ function syncTowerBadgesLayout() {
 function setBestiaryOpen(open) {
   if (!el.bestiaryBackdrop || !el.bestiaryBtn) return;
   if (open) {
+    if (uiTourOpen) closeUiTour(true);
     if (!el.optionsBackdrop.hidden) setOptionsOpen(false);
     if (!el.shopBackdrop.hidden) setShopOpen(false);
     renderBestiary();
@@ -4650,6 +4653,7 @@ function setBestiaryOpen(open) {
 }
 
 function setOptionsOpen(open) {
+  if (open && uiTourOpen) closeUiTour(true);
   el.optionsBackdrop.hidden = !open;
   el.optionsBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
   el.optionsBtn.classList.toggle('is-on', open);
@@ -4663,6 +4667,7 @@ function setOptionsOpen(open) {
 
 function setShopOpen(open) {
   if (open) {
+    if (uiTourOpen) closeUiTour(true);
     if (!el.optionsBackdrop.hidden) setOptionsOpen(false);
     if (el.bestiaryBackdrop && !el.bestiaryBackdrop.hidden) setBestiaryOpen(false);
     if (activeShopTab === 'talents') activeShopTab = 'arsenal';
@@ -5304,6 +5309,7 @@ function resetRunKeepWardrobe() {
   if (el.defeatRestartConfirm) el.defeatRestartConfirm.hidden = true;
   el.confirmBar.hidden = true;
   setOptionsOpen(false);
+  if (typeof closeUiTour === 'function') closeUiTour(false);
   syncPrestigeBestWave();
   if (typeof devTelemetry !== 'undefined' && devTelemetry) {
     devTelemetry.onRunReset();
@@ -5315,6 +5321,7 @@ function resetRunKeepWardrobe() {
     totalAbdications: state.totalAbdications,
     seenFarmTutorial: state.seenFarmTutorial,
     seenAutoFarmTip: state.seenAutoFarmTip,
+    uiTourSeen: state.uiTourSeen,
     campaignCleared: state.campaignCleared,
     ownedItems: state.ownedItems, equipped: state.equipped,
     nameUnlocked: state.nameUnlocked, kingName: state.kingName,
@@ -5333,6 +5340,7 @@ function resetRunKeepWardrobe() {
 function wipeAll() {
   defeatModalOpen = false;
   autofarmTipOpen = false;
+  if (typeof closeUiTour === 'function') closeUiTour(false);
   if (el.defeatRestartConfirm) el.defeatRestartConfirm.hidden = true;
   el.confirmBar.hidden = true;
   setOptionsOpen(false);
@@ -5343,6 +5351,7 @@ function wipeAll() {
   sayTrigger('paused', { sticky: true });
   saveState(); syncUI(); syncLoop();
   showNotice('Wiped all progress, wardrobe, and treasury.', true);
+  window.requestAnimationFrame(maybeStartUiTour);
 }
 
 function exportSave() {
@@ -5371,6 +5380,7 @@ function importSave(file) {
     autofarmTipOpen = false;
     offlineModalOpen = false;
     crownConfirmOpen = false;
+    if (typeof closeUiTour === 'function') closeUiTour(false);
     if (el.defeatRestartConfirm) el.defeatRestartConfirm.hidden = true;
     if (el.confirmBar) el.confirmBar.hidden = true;
     if (el.offlineBackdrop) el.offlineBackdrop.hidden = true;
@@ -5389,6 +5399,7 @@ function importSave(file) {
     particles = []; floatTexts = []; enemyProjectiles = []; songbirds = []; lastLowHpWarned = false; anim.shakeMag = 0; anim.bannerTimer = 0; anim.bossFlashTimer = 0; anim.bossHitStopTimer = 0;
     saveState(); syncUI(); syncLoop();
     showNotice('Imported save at Wave ' + state.wave + '.', true);
+    window.requestAnimationFrame(maybeStartUiTour);
   };
   reader.readAsText(file);
 }
@@ -7190,6 +7201,269 @@ if (el.victoryEndlessBtn) {
   });
 }
 
+// First-Launch 4-Step UI Spotlight Tour
+var UI_TOUR_STEPS = [
+  {
+    id: 'gold-shop',
+    title: 'Spend Your Gold',
+    body: 'Gold is the only currency here. Open the Shop to build towers, unlock King weapons, pick talents, and grab shiny hats.',
+    prefer: 'below'
+  },
+  {
+    id: 'play-speed',
+    title: 'Start the Chaos',
+    body: 'Hit Play to send in the squirrels\u2014or toggle speed when you want to blaze through farming waves.',
+    prefer: 'below'
+  },
+  {
+    id: 'battlefield-towers',
+    title: 'Click Towers to Upgrade!',
+    body: 'Don\u2019t want to dig through the Shop? Once a tower is placed, click its badge right on the battlefield to rank it up instantly. When a yellow "Talent Available" pill glows, click it to jump straight to that tower\u2019s tree.',
+    prefer: 'above'
+  },
+  {
+    id: 'options',
+    title: 'Options & Auto-Stuff',
+    body: 'Tweak auto-wave, auto-buy, saves, or replay this tour anytime in here. Now defend the wall!',
+    prefer: 'above'
+  }
+];
+var uiTourStepIndex = 0;
+
+function getTourUnionRect(nodes, stageRect, pad) {
+  var p = typeof pad === 'number' ? pad : 5;
+  var minX = Infinity;
+  var minY = Infinity;
+  var maxX = -Infinity;
+  var maxY = -Infinity;
+  var found = false;
+  for (var i = 0; i < nodes.length; i++) {
+    var node = nodes[i];
+    if (!node || node.hidden) continue;
+    var r = node.getBoundingClientRect();
+    if (!r || r.width <= 0 || r.height <= 0) continue;
+    var l = r.left - stageRect.left;
+    var t = r.top - stageRect.top;
+    var ri = r.right - stageRect.left;
+    var b = r.bottom - stageRect.top;
+    if (ri <= 0 || b <= 0 || l >= stageRect.width || t >= stageRect.height) continue;
+    if (l < minX) minX = l;
+    if (t < minY) minY = t;
+    if (ri > maxX) maxX = ri;
+    if (b > maxY) maxY = b;
+    found = true;
+  }
+  if (!found) return null;
+  var cl = Math.max(3, Math.floor(minX - p));
+  var ct = Math.max(3, Math.floor(minY - p));
+  var cr = Math.min(Math.floor(stageRect.width - 3), Math.ceil(maxX + p));
+  var cb = Math.min(Math.floor(stageRect.height - 3), Math.ceil(maxY + p));
+  var w = cr - cl;
+  var h = cb - ct;
+  if (w < 12 || h < 12) return null;
+  return { left: cl, top: ct, width: w, height: h };
+}
+
+function getTourBattlefieldRect(stageRect) {
+  var visibleBadges = [];
+  if (el.towerBadgesLayer && !el.towerBadgesLayer.hidden) {
+    for (var bi = 0; bi < towerBadgeWidgets.length; bi++) {
+      var w = towerBadgeWidgets[bi];
+      if (w && w.visible && w.group && !w.group.hidden) {
+        visibleBadges.push(w.group);
+      }
+    }
+  }
+  if (visibleBadges.length > 0) {
+    var badgeRect = getTourUnionRect(visibleBadges, stageRect, 8);
+    if (badgeRect) return badgeRect;
+  }
+  var slots = CONFIG.towerSlots || [];
+  if (!slots.length || !cam || cam.cw <= 0 || cam.ch <= 0) return null;
+  var minX = Infinity;
+  var minY = Infinity;
+  var maxX = -Infinity;
+  var maxY = -Infinity;
+  for (var si = 0; si < slots.length; si++) {
+    var pt = worldToScreen(slots[si].x, slots[si].y);
+    if (pt.x < minX) minX = pt.x;
+    if (pt.x > maxX) maxX = pt.x;
+    if (pt.y < minY) minY = pt.y;
+    if (pt.y > maxY) maxY = pt.y;
+  }
+  var padX = Math.round(clamp(22 * WORLD_TO_PX * cam.scale, 12, 34, 20));
+  var padTop = Math.round(clamp(24 * WORLD_TO_PX * cam.scale, 14, 38, 22));
+  var padBot = Math.round(clamp(20 * WORLD_TO_PX * cam.scale, 12, 34, 18));
+  var cl = Math.max(4, Math.floor(minX - padX));
+  var ct = Math.max(44, Math.floor(minY - padTop));
+  var cr = Math.min(Math.floor(stageRect.width - 4), Math.ceil(maxX + padX));
+  var cb = Math.min(Math.floor(stageRect.height - 42), Math.ceil(maxY + padBot));
+  var rw = cr - cl;
+  var rh = cb - ct;
+  if (rw < 36 || rh < 24) return null;
+  return { left: cl, top: ct, width: rw, height: rh };
+}
+
+function getTourStepTargetRect(stepId, stageRect) {
+  if (stepId === 'gold-shop') {
+    return getTourUnionRect([el.hudGold, el.shopBtn], stageRect, 5);
+  }
+  if (stepId === 'play-speed') {
+    return getTourUnionRect([el.playBtn, el.speedBtn], stageRect, 5);
+  }
+  if (stepId === 'battlefield-towers') {
+    return getTourBattlefieldRect(stageRect);
+  }
+  if (stepId === 'options') {
+    return getTourUnionRect([el.optionsBtn], stageRect, 5);
+  }
+  return null;
+}
+
+function positionUiTour() {
+  if (!uiTourOpen || !el.tourOverlay || !el.tourCard || !el.stage) return;
+  var stageRect = el.stage.getBoundingClientRect();
+  if (!stageRect || stageRect.width <= 0 || stageRect.height <= 0) return;
+  var step = UI_TOUR_STEPS[uiTourStepIndex] || UI_TOUR_STEPS[0];
+  var targetRect = getTourStepTargetRect(step.id, stageRect);
+  var margin = 8;
+  var gap = 12;
+  var cardW = Math.min(el.tourCard.offsetWidth || 300, Math.max(160, Math.floor(stageRect.width - margin * 2)));
+  var cardH = el.tourCard.offsetHeight || 132;
+
+  if (!targetRect) {
+    el.tourOverlay.classList.add('is-centered');
+    if (el.tourSpot) el.tourSpot.hidden = true;
+    var cx = Math.max(margin, Math.round((stageRect.width - cardW) / 2));
+    var cy = Math.max(margin, Math.round((stageRect.height - cardH) / 2));
+    el.tourCard.style.left = cx + 'px';
+    el.tourCard.style.top = cy + 'px';
+    return;
+  }
+
+  el.tourOverlay.classList.remove('is-centered');
+  if (el.tourSpot) {
+    el.tourSpot.hidden = false;
+    el.tourSpot.style.left = targetRect.left + 'px';
+    el.tourSpot.style.top = targetRect.top + 'px';
+    el.tourSpot.style.width = targetRect.width + 'px';
+    el.tourSpot.style.height = targetRect.height + 'px';
+  }
+
+  var spaceBelow = stageRect.height - (targetRect.top + targetRect.height) - margin - gap;
+  var spaceAbove = targetRect.top - margin - gap;
+  var top;
+  if (step.prefer === 'above') {
+    if (spaceAbove >= cardH) {
+      top = targetRect.top - gap - cardH;
+    } else if (spaceBelow >= cardH) {
+      top = targetRect.top + targetRect.height + gap;
+    } else {
+      top = Math.round((stageRect.height - cardH) / 2);
+    }
+  } else {
+    if (spaceBelow >= cardH) {
+      top = targetRect.top + targetRect.height + gap;
+    } else if (spaceAbove >= cardH) {
+      top = targetRect.top - gap - cardH;
+    } else {
+      top = Math.round((stageRect.height - cardH) / 2);
+    }
+  }
+
+  var targetCenterX = targetRect.left + targetRect.width / 2;
+  var left = Math.round(targetCenterX - cardW / 2);
+  var maxLeft = Math.max(margin, Math.floor(stageRect.width - cardW - margin));
+  var maxTop = Math.max(margin, Math.floor(stageRect.height - cardH - margin));
+  left = Math.max(margin, Math.min(maxLeft, left));
+  top = Math.max(margin, Math.min(maxTop, Math.round(top)));
+
+  el.tourCard.style.left = left + 'px';
+  el.tourCard.style.top = top + 'px';
+}
+
+function renderUiTourStep() {
+  if (!uiTourOpen || !el.tourOverlay) return;
+  var total = UI_TOUR_STEPS.length;
+  var step = UI_TOUR_STEPS[uiTourStepIndex] || UI_TOUR_STEPS[0];
+  if (el.tourStep) el.tourStep.textContent = 'Step ' + (uiTourStepIndex + 1) + '/' + total;
+  if (el.tourTitle) el.tourTitle.textContent = step.title;
+  if (el.tourBody) el.tourBody.textContent = step.body;
+  if (el.tourNextBtn) {
+    el.tourNextBtn.textContent = uiTourStepIndex >= total - 1 ? 'HONK, GOT IT!' : 'Next';
+  }
+  positionUiTour();
+}
+
+function startUiTour(stepIdx) {
+  if (!el.tourOverlay || !el.tourCard) return;
+  uiTourStepIndex = Math.max(0, Math.min(UI_TOUR_STEPS.length - 1, Number(stepIdx) || 0));
+  uiTourOpen = true;
+  el.tourOverlay.hidden = false;
+  syncLoop();
+  renderUiTourStep();
+}
+
+function closeUiTour(markSeen) {
+  var wasOpen = uiTourOpen;
+  uiTourOpen = false;
+  if (el.tourOverlay) {
+    el.tourOverlay.hidden = true;
+    el.tourOverlay.classList.remove('is-centered');
+  }
+  if (el.tourSpot) el.tourSpot.hidden = true;
+  if (markSeen && !state.uiTourSeen) {
+    state.uiTourSeen = true;
+    saveState();
+  }
+  if (wasOpen) {
+    syncUI();
+    syncLoop();
+  }
+}
+
+function canAutoStartUiTour() {
+  if (state.uiTourSeen || uiTourOpen) return false;
+  if (defeatModalOpen || offlineModalOpen || autofarmTipOpen) return false;
+  if (victoryCelebration && victoryCelebration.active) return false;
+  if (bossIntro && bossIntro.active) return false;
+  if (el.shopBackdrop && !el.shopBackdrop.hidden) return false;
+  if (el.optionsBackdrop && !el.optionsBackdrop.hidden) return false;
+  if (el.bestiaryBackdrop && !el.bestiaryBackdrop.hidden) return false;
+  return true;
+}
+
+function maybeStartUiTour() {
+  if (canAutoStartUiTour()) {
+    startUiTour(0);
+  }
+}
+
+if (el.tourSkipBtn) {
+  el.tourSkipBtn.addEventListener('click', function () {
+    sfxClick();
+    closeUiTour(true);
+  });
+}
+if (el.tourNextBtn) {
+  el.tourNextBtn.addEventListener('click', function () {
+    sfxClick();
+    if (uiTourStepIndex >= UI_TOUR_STEPS.length - 1) {
+      closeUiTour(true);
+    } else {
+      uiTourStepIndex += 1;
+      renderUiTourStep();
+    }
+  });
+}
+if (el.replayTourBtn) {
+  el.replayTourBtn.addEventListener('click', function () {
+    sfxClick();
+    setOptionsOpen(false);
+    startUiTour(0);
+  });
+}
+
 window.addEventListener('keydown', function (event) {
   if (event.repeat) return;
   var target = event.target;
@@ -7206,6 +7480,7 @@ window.addEventListener('keydown', function (event) {
     return;
   }
   if (event.key === 'Escape') {
+    if (uiTourOpen) { event.preventDefault(); closeUiTour(true); return; }
     if (offlineModalOpen) { event.preventDefault(); closeOfflineModal(); return; }
     // TODO (DEV ONLY): Close Dev Console on Escape
     if (el.devConsole && !el.devConsole.hidden) { event.preventDefault(); setDevConsoleOpen(false); return; }
@@ -7232,7 +7507,7 @@ window.addEventListener('keydown', function (event) {
       triggerMaximumHonk(false);
     }
   }
-  if (isTextField || tag === 'BUTTON') return;
+  if (isTextField || tag === 'BUTTON' || uiTourOpen) return;
   if (event.code === 'Space' || event.key === 'p' || event.key === 'P') {
     event.preventDefault(); togglePlayPause();
   }
@@ -7299,9 +7574,9 @@ function releaseShopPointer() {
 window.addEventListener('pointerup', releaseShopPointer);
 window.addEventListener('pointercancel', releaseShopPointer);
 if (typeof window.ResizeObserver === 'function') {
-  new window.ResizeObserver(function () { stageSizeDirty = true; render(); }).observe(el.stage);
+  new window.ResizeObserver(function () { stageSizeDirty = true; render(); if (uiTourOpen) positionUiTour(); }).observe(el.stage);
 }
-window.addEventListener('resize', function () { stageSizeDirty = true; render(); });
+window.addEventListener('resize', function () { stageSizeDirty = true; render(); if (uiTourOpen) positionUiTour(); });
 
 bridge = window.FiggyBridge.init({
   id: CONFIG.moduleId,
@@ -7337,3 +7612,4 @@ initTowerSprites();
 initTowerBadges();
 syncUI();
 syncLoop();
+window.requestAnimationFrame(maybeStartUiTour);

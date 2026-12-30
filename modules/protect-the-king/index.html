@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Honk & Hold</title>
     <link rel="stylesheet" href="../../shell/theme.css" />
-    <link rel="stylesheet" href="./styles.css?v=ui-polish-1" />
+    <link rel="stylesheet" href="./styles.css?v=ui-tour-1" />
   </head>
   <body class="module-body">
     <main id="stage" class="ptk-stage">
@@ -180,6 +180,10 @@
               <div class="ptk-options-row">
                 <span class="ptk-options-label">AFK Auto-Buy</span>
                 <button type="button" id="btn-autobuy" class="ptk-btn" aria-pressed="false" title="Automatically buy +1 rank of the cheapest pinned Tower, Royal Rank, or Wall every 0.5s">Auto-Buy: OFF</button>
+              </div>
+              <div class="ptk-options-row">
+                <span class="ptk-options-label">Quick Guide</span>
+                <button type="button" id="btn-replay-tour" class="ptk-btn" title="Replay the 4-step first-launch UI tour">Replay Tour</button>
               </div>
               <div class="ptk-options-note">Farming Mode loops the safe wave even when Auto-next is ON. When Auto-farm is ON, breaches skip the defeat popup and enter Farming Mode automatically. Pin items with ★ Auto in the Shop for AFK Auto-Buy.</div>
             </div>
@@ -367,6 +371,21 @@
         </div>
       </div>
 
+      <div id="ui-tour-overlay" class="ptk-tour-overlay" hidden>
+        <div id="ui-tour-spot" class="ptk-tour-spot" aria-hidden="true"></div>
+        <div id="ui-tour-card" class="ptk-tour-card" role="dialog" aria-modal="false" aria-labelledby="ui-tour-title" aria-describedby="ui-tour-body">
+          <div class="ptk-tour-head">
+            <span id="ui-tour-step" class="ptk-tour-step">Step 1/4</span>
+            <h3 id="ui-tour-title" class="ptk-tour-title"></h3>
+          </div>
+          <p id="ui-tour-body" class="ptk-tour-body"></p>
+          <div class="ptk-tour-actions">
+            <button type="button" id="btn-tour-skip" class="ptk-btn ptk-tour-btn-skip">Skip</button>
+            <button type="button" id="btn-tour-next" class="ptk-btn ptk-tour-btn-next">Next</button>
+          </div>
+        </div>
+      </div>
+
       <div id="trophy-toast" class="ptk-trophy-toast" role="status" aria-live="polite" hidden>
         <div class="ptk-trophy-toast-badge" aria-hidden="true">&#9733;</div>
         <div class="ptk-trophy-toast-copy">
@@ -531,8 +550,8 @@
 
     <script src="../../shell/bridge.js"></script>
     <script src="./config.js?v=ui-polish-1"></script>
-    <script src="./combat.js?v=songbird-4x4-1"></script>
+    <script src="./combat.js?v=ui-tour-1"></script>
     <script src="./render.js?v=vs-panzer-2"></script>
-    <script src="./ui.js?v=ui-polish-1"></script>
+    <script src="./ui.js?v=ui-tour-1"></script>
   </body>
 </html>

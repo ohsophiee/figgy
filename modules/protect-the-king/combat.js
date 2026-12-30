@@ -130,6 +130,16 @@ var el = {
   stage: document.getElementById('stage'),
   canvas: document.getElementById('game-canvas'),
   towerBadgesLayer: document.getElementById('tower-badges-layer'),
+  hudGold: document.getElementById('hud-gold'),
+  replayTourBtn: document.getElementById('btn-replay-tour'),
+  tourOverlay: document.getElementById('ui-tour-overlay'),
+  tourSpot: document.getElementById('ui-tour-spot'),
+  tourCard: document.getElementById('ui-tour-card'),
+  tourStep: document.getElementById('ui-tour-step'),
+  tourTitle: document.getElementById('ui-tour-title'),
+  tourBody: document.getElementById('ui-tour-body'),
+  tourSkipBtn: document.getElementById('btn-tour-skip'),
+  tourNextBtn: document.getElementById('btn-tour-next'),
   pauseBadge: document.getElementById('pause-badge'),
   shopBackdrop: document.getElementById('shop-backdrop'),
   shopDrawer: document.getElementById('shop-drawer'),
@@ -197,6 +207,7 @@ var audioCtx = null;
 var defeatModalOpen = false;
 var autofarmTipOpen = false;
 var offlineModalOpen = false;
+var uiTourOpen = false;
 var activeShopTab = 'towers';
 var crownConfirmOpen = false;
 var buyQty = 1;
@@ -654,6 +665,7 @@ function createDefaultState(keepMeta) {
     autoFarmOnDefeat: false,
     seenFarmTutorial: Boolean(meta.seenFarmTutorial),
     seenAutoFarmTip: Boolean(meta.seenAutoFarmTip),
+    uiTourSeen: Boolean(meta.uiTourSeen),
     autoBuyEnabled: false,
     autoBuyKing: false,
     autoBuyWall: false,
@@ -1640,6 +1652,8 @@ function sanitizeState(raw) {
     : 0;
   var baseGold = cleanNum(clamp(raw.gold, 0, maxClamp, getPrestigeStartGold(prestigeLevel)));
   var finalGold = migratedRefund > 0 ? Math.min(maxClamp, cleanNum(baseGold + migratedRefund)) : baseGold;
+  var hasExistingProgress = wave > 1 || bestWave > 1 || towerSlots.some(Boolean);
+  var uiTourSeen = typeof raw.uiTourSeen === 'boolean' ? raw.uiTourSeen : hasExistingProgress;
 
   var clean = {
     wave: wave,
@@ -1665,6 +1679,7 @@ function sanitizeState(raw) {
     autoFarmOnDefeat: Boolean(raw.autoFarmOnDefeat),
     seenFarmTutorial: Boolean(raw.seenFarmTutorial),
     seenAutoFarmTip: Boolean(raw.seenAutoFarmTip),
+    uiTourSeen: uiTourSeen,
     autoBuyEnabled: Boolean(raw.autoBuyEnabled),
     autoBuyKing: Boolean(raw.autoBuyKing),
     autoBuyWall: Boolean(raw.autoBuyWall),
@@ -1720,7 +1735,7 @@ function sanitizeState(raw) {
 }
 
 function isSimPaused() {
-  return state.userPaused || shellSleeping || document.hidden || defeatModalOpen || offlineModalOpen || autofarmTipOpen;
+  return state.userPaused || shellSleeping || document.hidden || defeatModalOpen || offlineModalOpen || autofarmTipOpen || uiTourOpen;
 }
 function getWallSpec() {
   var base = CONFIG.walls[state.wallLevel] || CONFIG.walls[0];

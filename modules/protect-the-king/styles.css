@@ -5602,3 +5602,148 @@
     max-width: calc(100% - 62px);
   }
 }
+
+/* First-Launch 4-Step UI Tour */
+.ptk-tour-overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 28;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.ptk-tour-overlay[hidden] {
+  display: none;
+}
+
+.ptk-tour-overlay.is-centered {
+  background: rgba(8, 12, 24, 0.56);
+}
+
+.ptk-tour-spot {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 0;
+  height: 0;
+  border-radius: 11px;
+  pointer-events: none;
+  border: 2px solid #f5c94c;
+  outline: 1px solid #14161f;
+  box-shadow:
+    0 0 0 9999px rgba(8, 12, 24, 0.54),
+    0 0 18px rgba(245, 201, 76, 0.45),
+    inset 0 0 0 1px rgba(255, 238, 168, 0.42);
+  transition: left 140ms ease, top 140ms ease, width 140ms ease, height 140ms ease;
+}
+
+.ptk-tour-spot[hidden] {
+  display: none;
+}
+
+.ptk-tour-card {
+  position: absolute;
+  left: 8px;
+  top: 8px;
+  width: min(312px, calc(100% - 16px));
+  max-width: calc(100% - 16px);
+  padding: 12px 14px;
+  border-radius: 12px;
+  border: 1.5px solid #f5c94c;
+  outline: 1px solid #14161f;
+  background: linear-gradient(180deg, #1d2240 0%, #0b1122 100%);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 238, 168, 0.2),
+    0 14px 32px rgba(0, 0, 0, 0.72);
+  color: #edf2f9;
+  pointer-events: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.ptk-tour-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.ptk-tour-step {
+  flex: 0 0 auto;
+  padding: 2px 7px;
+  border-radius: 999px;
+  border: 1px solid rgba(245, 201, 76, 0.55);
+  background: rgba(245, 201, 76, 0.16);
+  color: #f5c94c;
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  font-weight: 800;
+  letter-spacing: 0.02em;
+}
+
+.ptk-tour-title {
+  margin: 0;
+  font-size: 13.5px;
+  font-weight: 800;
+  color: #fff8df;
+  line-height: 1.25;
+  letter-spacing: 0.01em;
+}
+
+.ptk-tour-body {
+  margin: 0;
+  font-size: 12px;
+  line-height: 1.45;
+  color: #cbd5e1;
+}
+
+.ptk-tour-actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-top: 2px;
+}
+
+.ptk-tour-btn-skip {
+  background: rgba(11, 17, 34, 0.85);
+  border: 1px solid #353f5c;
+  color: #9aa7ba;
+  font-size: 11.5px;
+  padding: 5px 10px;
+}
+
+.ptk-tour-btn-skip:hover {
+  border-color: #5b698a;
+  color: #e2e8f0;
+}
+
+.ptk-tour-btn-next {
+  background: linear-gradient(180deg, #f5c94c 0%, #d49e2a 100%);
+  border: 1px solid #ffe89a;
+  outline: 1px solid #14161f;
+  color: #14161f;
+  font-size: 11.5px;
+  font-weight: 800;
+  padding: 5px 12px;
+}
+
+.ptk-tour-btn-next:hover {
+  filter: brightness(1.06);
+}
+
+@media (max-width: 480px) {
+  .ptk-tour-card {
+    padding: 10px 12px;
+    gap: 6px;
+  }
+
+  .ptk-tour-title {
+    font-size: 12.5px;
+  }
+
+  .ptk-tour-body {
+    font-size: 11.5px;
+  }
+}
