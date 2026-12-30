@@ -13,16 +13,15 @@
       'A cozy side-monitor tower defense game where an unhinged Goose King defends a twilight castle wall against waves of overconfident squirrels.',
       'Recruit woodland allies, unlock absurd royal weaponry, stack questionable crowns, and let your parapet hold the line while you work.'
     ],
-    devNote: 'Made for late-night focus sessions and questionable crown budgets. Swap this note with your own message anytime!',
+    devNote: 'Thank you for playing! Please feel free to add feature requests/bug reports below :)',
     links: [
-      // Add or replace with your real http:// or https:// links (empty array hides this section)
-      { label: 'Project Homepage', url: 'https://example.com/honk-and-hold', description: 'Placeholder — replace with your site or itch.io page' },
-      { label: 'Report a Bug / Feedback', url: 'https://example.com/honk-and-hold/issues', description: 'Placeholder — replace with your issue tracker or contact link' }
+      { label: 'Project Homepage', url: 'https://github.com/ohsophiee/figgy', description: 'github.com/ohsophiee/figgy' },
+      { label: 'Report a Bug / Feedback', url: 'https://github.com/ohsophiee/figgy/issues', description: 'Submit feature requests or bug reports on GitHub' }
     ],
     credits: [
-      { role: 'Created & Designed by', name: 'Your Name Here', url: '' },
-      { role: 'Art & Pixel Direction', name: 'Your Name / Collaborator', url: '' },
-      { role: 'Chief Honk Officer', name: 'The Goose King', url: '' }
+      { role: 'Created', name: 'Sophie Goossens', url: '' },
+      { role: 'Art & Pixel Direction', name: 'Sophie Goossens', url: '' },
+      { role: 'Chief Honk Officer', name: 'The Goose', url: '' }
     ],
     // Rendered newest-first; add new releases at the top of this array
     changelog: [
