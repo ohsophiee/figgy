@@ -1,6 +1,10 @@
 # Changelog
 ## 2026-12-26
 ## 2026-12-30
+- feat(spotify-player): add dismissible login hint bar and iframe reload button (03d94ee)
+- feat(pomodoro): add Pomodoro timer module from issue #32 (7ceec3f)
+
+## 2026-12-30
 - feat(shell): switch module submit to file download and add author selector (33b8d3f)
 
 ## 2026-12-30
