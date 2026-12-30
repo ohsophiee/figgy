@@ -659,7 +659,7 @@
     towerTypes: {
       archer: {
         id: 'archer',
-        name: 'Songbird Perch',
+        name: 'Songbird Nest',
         shortName: 'Songbird',
         role: 'Swooping woodland birds for fast anti-swarm & single-target DPS',
         repeatBuildMult: 1.30,
@@ -667,10 +667,10 @@
         wallRange: 480,
         levels: [
           null,
-          { name: 'Twig Perch', cost: 85, damage: 8, cooldown: 0.92, volleys: 1 },
-          { name: 'Birdhouse Coop', cost: 185, damage: 10, cooldown: 0.94, volleys: 1 },
-          { name: 'Cottage Aviary', cost: 370, damage: 14, cooldown: 0.82, volleys: 2 },
-          { name: 'Royal Songbird Spire', cost: 690, damage: 21, cooldown: 0.70, volleys: 2 }
+          { name: 'Twig Robin', cost: 85, damage: 8, cooldown: 0.92, volleys: 1 },
+          { name: 'Nest Wingman', cost: 185, damage: 10, cooldown: 0.94, volleys: 1 },
+          { name: 'Stump Captain', cost: 370, damage: 14, cooldown: 0.82, volleys: 2 },
+          { name: 'Chirp General', cost: 690, damage: 21, cooldown: 0.70, volleys: 2 }
         ]
       },
       tar: {
@@ -684,9 +684,9 @@
         levels: [
           null,
           { name: 'Lilypad Toad', cost: 100, slow: 0.26, dps: 4, radius: 38, duration: 4.2, cooldown: 4.6 },
-          { name: 'Hollow-Log Toad', cost: 225, slow: 0.33, dps: 7, radius: 44, duration: 4.8, cooldown: 4.2 },
-          { name: 'Toadstool Spitter', cost: 410, slow: 0.39, dps: 10, radius: 50, duration: 5.2, cooldown: 3.8 },
-          { name: 'Crowned Toad King', cost: 710, slow: 0.45, dps: 14, radius: 56, duration: 5.8, cooldown: 3.4 }
+          { name: 'Bog-Log Toad', cost: 225, slow: 0.33, dps: 7, radius: 44, duration: 4.8, cooldown: 4.2 },
+          { name: 'Bog Spitter', cost: 410, slow: 0.39, dps: 10, radius: 50, duration: 5.2, cooldown: 3.8 },
+          { name: 'Swamp Sultan', cost: 710, slow: 0.45, dps: 14, radius: 56, duration: 5.8, cooldown: 3.4 }
         ]
       },
       mortar: {
@@ -704,7 +704,7 @@
           { name: 'Fawn & Log', cost: 135, damage: 18, cooldown: 2.35, splashRadius: 34 },
           { name: 'Basket Buck', cost: 290, damage: 30, cooldown: 2.15, splashRadius: 40 },
           { name: 'Moss-Log Stag', cost: 530, damage: 48, cooldown: 1.95, splashRadius: 46 },
-          { name: 'Crowned Truffle Stag', cost: 920, damage: 74, cooldown: 1.75, splashRadius: 54 }
+          { name: 'Truffle Lord', cost: 920, damage: 74, cooldown: 1.75, splashRadius: 54 }
         ]
       },
       frost: {
@@ -718,7 +718,7 @@
         levels: [
           null,
           { name: 'Snow Pup', cost: 110, damage: 12, cooldown: 1.35, slow: 0.26, slowDur: 3.2 },
-          { name: 'Scarf Sentry', cost: 245, damage: 19, cooldown: 1.22, slow: 0.28, slowDur: 3.4 }
+          { name: 'Scarf Seal', cost: 245, damage: 19, cooldown: 1.22, slow: 0.28, slowDur: 3.4 }
         ],
         branches: {
           a: {
@@ -728,8 +728,8 @@
             shortTag: 'Spike',
             summary: 'Heavy single-target shard; freezes non-bosses 1.1-1.4s',
             levels: {
-              3: { name: 'Beanie Spike', cost: 430, damage: 48, cooldown: 1.20, slow: 0.30, slowDur: 3.5, freezeDur: 1.1 },
-              4: { name: 'Royal Ice Seal', cost: 760, damage: 85, cooldown: 1.05, slow: 0.34, slowDur: 4.0, freezeDur: 1.4 }
+              3: { name: 'Icicle Beanie', cost: 430, damage: 48, cooldown: 1.20, slow: 0.30, slowDur: 3.5, freezeDur: 1.1 },
+              4: { name: 'Arctic Lancer', cost: 760, damage: 85, cooldown: 1.05, slow: 0.34, slowDur: 4.0, freezeDur: 1.4 }
             }
           },
           b: {
@@ -739,8 +739,8 @@
             shortTag: 'Blizzard',
             summary: 'Wide AoE chill aura; +22-28% projectile DMG on chilled foes',
             levels: {
-              3: { name: 'Beanie Blizzard', cost: 440, damage: 18, cooldown: 1.25, slow: 0.30, slowDur: 3.5, chillAuraRadius: 92, chillVuln: 0.22 },
-              4: { name: 'Royal Ice Seal', cost: 780, damage: 30, cooldown: 1.10, slow: 0.35, slowDur: 4.2, chillAuraRadius: 118, chillVuln: 0.28 }
+              3: { name: 'Flurry Beanie', cost: 440, damage: 18, cooldown: 1.25, slow: 0.30, slowDur: 3.5, chillAuraRadius: 92, chillVuln: 0.22 },
+              4: { name: 'Whiteout Seal', cost: 780, damage: 30, cooldown: 1.10, slow: 0.35, slowDur: 4.2, chillAuraRadius: 118, chillVuln: 0.28 }
             }
           }
         }
@@ -755,8 +755,8 @@
         wallRange: 360,
         levels: [
           null,
-          { name: 'Apprentice Badger', cost: 125, damage: 5, cooldown: 2.40, acidShred: 0.10, acidDur: 4.0, acidMaxStacks: 1, hasteBonus: 0.12, hasteDur: 3.0 },
-          { name: 'Flat-Cap Barista', cost: 270, damage: 8, cooldown: 2.15, acidShred: 0.12, acidDur: 4.5, acidMaxStacks: 2, hasteBonus: 0.16, hasteDur: 3.5 }
+          { name: 'Apron Badger', cost: 125, damage: 5, cooldown: 2.40, acidShred: 0.10, acidDur: 4.0, acidMaxStacks: 1, hasteBonus: 0.12, hasteDur: 3.0 },
+          { name: 'Flat-Cap Badger', cost: 270, damage: 8, cooldown: 2.15, acidShred: 0.12, acidDur: 4.5, acidMaxStacks: 2, hasteBonus: 0.16, hasteDur: 3.5 }
         ],
         branches: {
           a: {
@@ -766,8 +766,8 @@
             shortTag: 'Roast',
             summary: 'Shreds -15% armor per hit (stacks 3x, max -45%)',
             levels: {
-              3: { name: 'Sour Dark Roast', cost: 460, damage: 12, cooldown: 1.95, acidShred: 0.15, acidDur: 5.0, acidMaxStacks: 3, hasteBonus: 0, hasteDur: 0 },
-              4: { name: 'Acid Espresso Rig', cost: 800, damage: 18, cooldown: 1.70, acidShred: 0.15, acidDur: 6.0, acidMaxStacks: 3, splashRadius: 34, hasteBonus: 0, hasteDur: 0 }
+              3: { name: 'Bitter Brewer', cost: 460, damage: 12, cooldown: 1.95, acidShred: 0.15, acidDur: 5.0, acidMaxStacks: 3, hasteBonus: 0, hasteDur: 0 },
+              4: { name: 'Acid Chef', cost: 800, damage: 18, cooldown: 1.70, acidShred: 0.15, acidDur: 6.0, acidMaxStacks: 3, splashRadius: 34, hasteBonus: 0, hasteDur: 0 }
             }
           },
           b: {
@@ -777,7 +777,7 @@
             shortTag: 'Haste',
             summary: 'Buffs nearest tower +25% fire rate for 4s',
             levels: {
-              3: { name: 'Triple-Shot Haste', cost: 460, damage: 6, cooldown: 3.80, acidShred: 0, acidDur: 0, acidMaxStacks: 0, hasteBonus: 0.25, hasteDur: 4.0 },
+              3: { name: 'Steam Barista', cost: 460, damage: 6, cooldown: 3.80, acidShred: 0, acidDur: 0, acidMaxStacks: 0, hasteBonus: 0.25, hasteDur: 4.0 },
               4: { name: 'Master Roaster', cost: 800, damage: 9, cooldown: 3.40, acidShred: 0, acidDur: 0, acidMaxStacks: 0, hasteBonus: 0.35, hasteDur: 5.0 }
             }
           }
@@ -794,7 +794,7 @@
         levels: [
           null,
           { name: 'Quill Scout', cost: 100, damage: 12, cooldown: 1.45, pierce: 2, knockback: 0, critChance: 0, critMult: 1.8, heavyBonus: 1 },
-          { name: 'Quiver Quiller', cost: 225, damage: 18, cooldown: 1.30, pierce: 2, knockback: 0, critChance: 0, critMult: 1.8, heavyBonus: 1 }
+          { name: 'Iron Quiller', cost: 225, damage: 18, cooldown: 1.30, pierce: 2, knockback: 0, critChance: 0, critMult: 1.8, heavyBonus: 1 }
         ],
         branches: {
           a: {
@@ -804,8 +804,8 @@
             shortTag: 'Skewer',
             summary: 'Pierce up to 6 enemies + light knockback',
             levels: {
-              3: { name: 'Lantern Skewer', cost: 410, damage: 30, cooldown: 1.22, pierce: 6, knockback: 8, critChance: 0, critMult: 1.8, heavyBonus: 1 },
-              4: { name: 'Crown Skewer', cost: 720, damage: 43, cooldown: 1.10, pierce: 7, knockback: 11, critChance: 0, critMult: 1.8, heavyBonus: 1 }
+              3: { name: 'Cloak Piercer', cost: 410, damage: 30, cooldown: 1.22, pierce: 6, knockback: 8, critChance: 0, critMult: 1.8, heavyBonus: 1 },
+              4: { name: 'Spine Repeater', cost: 720, damage: 43, cooldown: 1.10, pierce: 7, knockback: 11, critChance: 0, critMult: 1.8, heavyBonus: 1 }
             }
           },
           b: {
@@ -815,8 +815,8 @@
             shortTag: 'Hunter',
             summary: 'Pierce 1, 25% crit (1.8x), +30% vs heavy/boss',
             levels: {
-              3: { name: 'Lantern Ranger', cost: 420, damage: 38, cooldown: 1.25, pierce: 1, knockback: 0, critChance: 0.25, critMult: 1.8, heavyBonus: 1.30 },
-              4: { name: 'Crown Marksman', cost: 740, damage: 58, cooldown: 1.10, pierce: 1, knockback: 0, critChance: 0.30, critMult: 1.9, heavyBonus: 1.40 }
+              3: { name: 'Scope Ranger', cost: 420, damage: 38, cooldown: 1.25, pierce: 1, knockback: 0, critChance: 0.25, critMult: 1.8, heavyBonus: 1.30 },
+              4: { name: 'Deadeye Quill', cost: 740, damage: 58, cooldown: 1.10, pierce: 1, knockback: 0, critChance: 0.30, critMult: 1.9, heavyBonus: 1.40 }
             }
           }
         }
@@ -1348,7 +1348,7 @@
     },
     talentTrees: [
       { id: 'arsenal', label: "King's Talents", title: "King's Weapon Talents", towerType: null, subtitle: 'Weapon Tree' },
-      { id: 'archer', label: 'Songbird Perch', title: 'Songbird Perch', towerType: 'archer', subtitle: 'Flocks & Swoops' },
+      { id: 'archer', label: 'Songbird Nest', title: 'Songbird Nest', towerType: 'archer', subtitle: 'Flocks & Swoops' },
       { id: 'tar', label: 'Caustic Toad', title: 'Caustic Toad', towerType: 'tar', subtitle: 'Drool & Wall' },
       { id: 'mortar', label: 'Toadstool Bombardier', title: 'Toadstool Bombardier', towerType: 'mortar', subtitle: 'Spores & Boom-Logs' },
       { id: 'frost', label: 'Seal Sentry', title: 'Seal Sentry', towerType: 'frost', subtitle: 'Snowballs & Chills' },
@@ -1474,7 +1474,7 @@
           cost: 550000,
           maxRank: 1,
           flavor: 'The King only brings out the big knife for special trespassers.',
-          effect: 'Capstone: Every 4th attack hurls an oversized royal carving blade piercing 4 foes, executing non-bosses below 18% HP, and triggering a free swoop from the nearest Songbird Perch (CARVED!).'
+          effect: 'Capstone: Every 4th attack hurls an oversized royal carving blade piercing 4 foes, executing non-bosses below 18% HP, and triggering a free swoop from the nearest Songbird Nest (CARVED!).'
         }
       ],
       'honk-megaphone': [
@@ -2459,7 +2459,7 @@
       ]
     },
     talents: [
-      // Tree 2: Songbird Perch (3 x 3 x 2)
+      // Tree 2: Songbird Nest (3 x 3 x 2)
       {
         id: 'caffeinated-archers',
         tree: 'archer',

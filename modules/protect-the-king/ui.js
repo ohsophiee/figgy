@@ -4011,6 +4011,7 @@ function syncFarmingOverlay() {
 var towerBadgeWidgets = [];
 var lastBadgeCamKey = '';
 var lastBadgeLayerHidden = null;
+var lastBadgeMed = null;
 var lastBadgeCompact = null;
 var lastBadgeNarrow = null;
 var lastBadgeUltraNarrow = null;
@@ -4207,17 +4208,21 @@ function syncTowerBadges(forceLayout) {
     el.towerBadgesLayer.setAttribute('data-buy-mode', buyModeStr);
   }
 
-  var isCompact = cam.scale < 1.75;
-  if (lastBadgeCompact !== isCompact) {
-    lastBadgeCompact = isCompact;
-    el.towerBadgesLayer.classList.toggle('is-compact', isCompact);
-  }
-
-  // Keep adjacent same-row badges (70 world units apart) cleanly separated at every viewport width
+  // Keep adjacent same-row badges (70 world units apart) cleanly separated by >=6px at every viewport width
   var maxBadgeW = Math.max(38, Math.floor(70 * WORLD_TO_PX * cam.scale - 6));
   if (lastBadgeMaxW !== maxBadgeW) {
     lastBadgeMaxW = maxBadgeW;
     el.towerBadgesLayer.style.setProperty('--ptk-badge-max-w', maxBadgeW + 'px');
+  }
+  var isMedBadge = maxBadgeW < 96;
+  if (lastBadgeMed !== isMedBadge) {
+    lastBadgeMed = isMedBadge;
+    el.towerBadgesLayer.classList.toggle('is-med-badge', isMedBadge);
+  }
+  var isCompact = cam.scale < 1.75 || maxBadgeW < 74;
+  if (lastBadgeCompact !== isCompact) {
+    lastBadgeCompact = isCompact;
+    el.towerBadgesLayer.classList.toggle('is-compact', isCompact);
   }
   var isNarrow = maxBadgeW < 68;
   if (lastBadgeNarrow !== isNarrow) {
@@ -4229,10 +4234,10 @@ function syncTowerBadges(forceLayout) {
     lastBadgeUltraNarrow = isUltraNarrow;
     el.towerBadgesLayer.classList.toggle('is-ultra-narrow', isUltraNarrow);
   }
-  var talentPillLabel = maxBadgeW < 76 ? 'Talent!' : 'Talent Available';
+  var talentPillLabel = maxBadgeW < 86 ? 'Talent!' : 'Talent Available';
 
   var badgeDropPx = Math.round(clamp(cam.scale * 3.5, 5, 11, 8));
-  var topGapPx = Math.round(clamp(cam.scale * 2.5, 3, 7, 5));
+  var topGapPx = Math.round(clamp(cam.scale * 2.5, 4, 8, 6));
   var bottomHudClearance = cam.cw <= 360 ? 40 : (cam.cw <= 720 ? 42 : 46);
   var slots = state.towerSlots || [];
 
@@ -4270,10 +4275,10 @@ function syncTowerBadges(forceLayout) {
       ? (fullName + ' \u2014 ' + rankedName + ' \u00b7 Rank ' + curRank + ' (MAX)')
       : (fullName + ' \u2014 ' + rankedName + ' \u00b7 Rank ' + curRank + (clampedDelta > 1 ? ' (+' + clampedDelta + ')' : '') + ' (' + costText + (isAffordable ? '' : ', not enough gold') + ')');
 
-    var estHalfW = Math.min(isCompact ? 42 : 52, Math.floor(maxBadgeW / 2));
+    var estHalfW = Math.floor(maxBadgeW / 2);
     var estH = showTalent
-      ? (isCompact ? 48 : 56)
-      : (isCompact ? 29 : 34);
+      ? (isCompact ? 54 : (isMedBadge ? 62 : 68))
+      : (isCompact ? 34 : (isMedBadge ? 39 : 44));
 
     var sx, sy;
     if (isTopRow) {

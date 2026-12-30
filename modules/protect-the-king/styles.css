@@ -648,7 +648,7 @@
 
 .ptk-tb-group.is-top-row .ptk-tb-talent {
   margin-top: 0;
-  margin-bottom: 8px;
+  margin-bottom: 11px;
 }
 
 .ptk-tb-group[hidden] {
@@ -663,39 +663,39 @@
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 1px;
-  min-width: 38px;
-  max-width: var(--ptk-badge-max-w, 72px);
-  padding: 5px 5px 2px;
-  border-radius: 6px;
+  gap: 0;
+  min-width: 44px;
+  max-width: var(--ptk-badge-max-w, 100px);
+  padding: 9px 9px 5px;
+  border-radius: 7px;
   font-family: var(--font-ui);
   white-space: nowrap;
-  box-shadow: 0 0 0 1px #14161f, inset 0 1px 0 rgba(255, 255, 255, 0.12), 0 2px 4px rgba(10, 12, 22, 0.65);
+  box-shadow: 0 0 0 1px #14161f, inset 0 1px 0 rgba(255, 255, 255, 0.08), 0 2px 5px rgba(7, 10, 20, 0.72);
   transition: transform 0.08s ease, background 0.12s ease, border-color 0.12s ease, filter 0.12s ease;
 }
 
 .ptk-tb-rank-chip {
   position: absolute;
-  top: -7px;
+  top: -9px;
   left: -3px;
   z-index: 3;
   pointer-events: none;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  height: 12px;
-  padding: 0 3.5px;
+  height: 13px;
+  padding: 0 4px;
   border-radius: 4px;
   border: 1px solid #a67f5a;
   background: #4a3525;
   color: #f5e6d3;
   font-family: var(--font-mono);
-  font-size: 7.5px;
+  font-size: 8px;
   font-weight: 800;
   line-height: 1;
   letter-spacing: -0.02em;
   white-space: nowrap;
-  box-shadow: 0 0 0 1px #14161f, 0 1px 2px rgba(10, 12, 22, 0.7);
+  box-shadow: 0 0 0 1px #14161f, 0 1px 2px rgba(10, 12, 22, 0.75);
 }
 
 .ptk-tb-rank-chip.is-preview {
@@ -708,26 +708,26 @@
 
 .ptk-tb-qty-chip {
   position: absolute;
-  top: -7px;
+  top: -9px;
   right: -3px;
   z-index: 3;
   pointer-events: none;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  height: 12px;
-  padding: 0 3.5px;
+  height: 13px;
+  padding: 0 4px;
   border-radius: 4px;
   border: 1px solid #353e4c;
   background: #151b2c;
-  color: #7a889b;
+  color: #8c99ad;
   font-family: var(--font-mono);
-  font-size: 7.5px;
+  font-size: 8px;
   font-weight: 800;
   line-height: 1;
   letter-spacing: -0.02em;
   white-space: nowrap;
-  box-shadow: 0 0 0 1px #14161f, 0 1px 2px rgba(10, 12, 22, 0.7);
+  box-shadow: 0 0 0 1px #14161f, 0 1px 2px rgba(10, 12, 22, 0.75);
 }
 
 .ptk-tb-qty-chip[hidden] {
@@ -744,12 +744,12 @@
 .ptk-tb-qty-chip.is-unaffordable {
   background: #141a2b;
   border-color: #353e4c;
-  color: #7a889b;
+  color: #8c99ad;
   box-shadow: 0 0 0 1px #14161f;
 }
 
 .ptk-tower-badges-layer[data-buy-mode="10"] .ptk-tb-rank.is-affordable {
-  box-shadow: 0 0 0 1px #14161f, inset 0 1px 0 rgba(255, 232, 154, 0.14), 2px 2px 0 #14161f, 3px 3px 0 #262e45;
+  box-shadow: 0 0 0 1px #14161f, inset 0 1px 0 rgba(255, 232, 154, 0.1), 2px 2px 0 #14161f, 3px 3px 0 #262e45;
 }
 
 .ptk-tower-badges-layer[data-buy-mode="10"] .ptk-tb-rank.is-unaffordable {
@@ -757,7 +757,7 @@
 }
 
 .ptk-tower-badges-layer[data-buy-mode="25"] .ptk-tb-rank.is-affordable {
-  box-shadow: 0 0 0 1px #14161f, inset 0 1px 0 rgba(255, 232, 154, 0.14), 2px 2px 0 #14161f, 3px 3px 0 #262e45, 4px 4px 0 #14161f, 5px 5px 0 #344061;
+  box-shadow: 0 0 0 1px #14161f, inset 0 1px 0 rgba(255, 232, 154, 0.1), 2px 2px 0 #14161f, 3px 3px 0 #262e45, 4px 4px 0 #14161f, 5px 5px 0 #344061;
 }
 
 .ptk-tower-badges-layer[data-buy-mode="25"] .ptk-tb-rank.is-unaffordable {
@@ -765,7 +765,7 @@
 }
 
 .ptk-tower-badges-layer[data-buy-mode="max"] .ptk-tb-rank.is-affordable {
-  box-shadow: 0 0 0 1px #14161f, inset 0 1px 0 rgba(255, 232, 154, 0.18), 2px 2px 0 #14161f, 3px 3px 0 #a67822, 4px 4px 0 #14161f, 5px 5px 0 #f5c94c;
+  box-shadow: 0 0 0 1px #14161f, inset 0 1px 0 rgba(255, 232, 154, 0.14), 2px 2px 0 #14161f, 3px 3px 0 #8a641c, 4px 4px 0 #14161f, 5px 5px 0 #c99f36;
 }
 
 .ptk-tower-badges-layer[data-buy-mode="max"] .ptk-tb-rank.is-unaffordable {
@@ -778,30 +778,33 @@
   overflow: hidden;
   text-overflow: ellipsis;
   font-family: var(--font-ui);
-  font-size: 9px;
-  font-weight: 800;
-  line-height: 1.08;
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1.15;
   letter-spacing: 0.01em;
   white-space: nowrap;
+  text-shadow: 0 1px 1px rgba(0, 0, 0, 0.95), 0 0 2px #090c14;
 }
 
 .ptk-tb-cost {
   display: block;
+  margin-top: 2px;
   pointer-events: none;
   font-family: var(--font-mono);
-  font-size: 8.5px;
+  font-size: 10.5px;
   font-weight: 700;
   line-height: 1.05;
   letter-spacing: 0.01em;
   white-space: nowrap;
+  text-shadow: 0 1px 1px rgba(0, 0, 0, 0.9);
 }
 
 .ptk-tb-rank.is-affordable {
-  background: #1d2240;
-  border: 1px solid #f5c94c;
-  border-bottom: 2px solid #b58c2a;
-  color: #eef1f6;
-  box-shadow: 0 0 0 1px #14161f, inset 0 1px 0 rgba(255, 232, 154, 0.14), 0 2px 4px rgba(10, 12, 22, 0.65);
+  background: rgba(10, 14, 26, 0.94);
+  border: 1.5px solid #c99f36;
+  border-bottom: 2px solid #8f6c1e;
+  color: #fffdf5;
+  box-shadow: 0 0 0 1px #14161f, inset 0 1px 0 rgba(255, 232, 154, 0.1), 0 2px 5px rgba(7, 10, 20, 0.72);
   cursor: pointer;
 }
 
@@ -810,8 +813,8 @@
 }
 
 .ptk-tb-rank.is-affordable:hover {
-  background: #28305a;
-  border-color: #ffe89a;
+  background: rgba(24, 31, 56, 0.96);
+  border-color: #f5c94c;
   border-bottom-color: #c79a30;
 }
 
@@ -821,24 +824,24 @@
 }
 
 .ptk-tb-rank.is-unaffordable {
-  background: rgba(11, 17, 34, 0.88);
-  border: 1px solid #353e4c;
+  background: rgba(14, 19, 34, 0.92);
+  border: 1.5px solid #353e4c;
   border-bottom: 2px solid #14161f;
-  color: #93a2b3;
-  box-shadow: 0 0 0 1px #14161f, 0 2px 4px rgba(10, 12, 22, 0.45);
+  color: #cbd5e1;
+  box-shadow: 0 0 0 1px #14161f, 0 2px 4px rgba(7, 10, 20, 0.55);
   cursor: not-allowed;
 }
 
 .ptk-tb-rank.is-unaffordable .ptk-tb-cost {
-  color: #606d7d;
+  color: #8c99ad;
 }
 
 .ptk-tb-rank.is-capped {
-  background: rgba(11, 17, 34, 0.88);
-  border: 1px solid #353e4c;
+  background: rgba(14, 19, 34, 0.92);
+  border: 1.5px solid #475569;
   border-bottom: 2px solid #14161f;
-  color: #cbd5e1;
-  box-shadow: 0 0 0 1px #14161f, 0 2px 4px rgba(10, 12, 22, 0.45);
+  color: #e2e8f0;
+  box-shadow: 0 0 0 1px #14161f, 0 2px 4px rgba(7, 10, 20, 0.55);
   cursor: default;
 }
 
@@ -848,24 +851,24 @@
 
 .ptk-tb-talent {
   pointer-events: auto;
-  margin-top: 3px;
-  max-width: var(--ptk-badge-max-w, 72px);
+  margin-top: 4px;
+  max-width: var(--ptk-badge-max-w, 100px);
   overflow: hidden;
   text-overflow: ellipsis;
-  padding: 1px 5px;
+  padding: 2px 7px;
   border-radius: 5px;
   background: #f5c94c;
   border: 1px solid #ffe89a;
   border-bottom: 2px solid #a67822;
   color: #14161f;
   font-family: var(--font-ui);
-  font-size: 8.5px;
+  font-size: 9.5px;
   font-weight: 800;
   line-height: 1.15;
   letter-spacing: 0.01em;
   white-space: nowrap;
   cursor: pointer;
-  box-shadow: 0 0 0 1px #14161f, 0 0 7px rgba(245, 201, 76, 0.7);
+  box-shadow: 0 0 0 1px #14161f, 0 0 8px rgba(245, 201, 76, 0.75);
   animation: ptk-talent-glow 1.9s ease-in-out infinite;
   transition: transform 0.08s ease, background-color 0.12s ease;
 }
@@ -885,24 +888,42 @@
   display: none !important;
 }
 
+.ptk-tower-badges-layer.is-med-badge .ptk-tb-rank {
+  padding: 8px 6px 4px;
+  border-radius: 6px;
+}
+
+.ptk-tower-badges-layer.is-med-badge .ptk-tb-name {
+  font-size: 10.5px;
+}
+
+.ptk-tower-badges-layer.is-med-badge .ptk-tb-cost {
+  font-size: 9.5px;
+  margin-top: 1px;
+}
+
+.ptk-tower-badges-layer.is-med-badge .ptk-tb-talent {
+  font-size: 8.5px;
+  padding: 1.5px 5px;
+}
+
 .ptk-tower-badges-layer.is-compact .ptk-tb-rank {
   min-width: 34px;
-  padding: 4px 3px 2px;
+  padding: 7px 4px 3px;
   border-radius: 5px;
   border-bottom-width: 2px;
-  gap: 0;
 }
 
 .ptk-tower-badges-layer.is-compact .ptk-tb-group.is-top-row .ptk-tb-talent {
-  margin-bottom: 7px;
+  margin-bottom: 9px;
 }
 
 .ptk-tower-badges-layer.is-narrow .ptk-tb-rank-chip,
 .ptk-tower-badges-layer.is-narrow .ptk-tb-qty-chip {
-  top: -6px;
-  height: 10px;
-  padding: 0 2.5px;
-  font-size: 6.5px;
+  top: -7px;
+  height: 11px;
+  padding: 0 3px;
+  font-size: 7px;
   border-radius: 3px;
 }
 
@@ -919,17 +940,21 @@
 }
 
 .ptk-tower-badges-layer.is-compact .ptk-tb-name {
-  font-size: 7.5px;
+  font-size: 9px;
 }
 
 .ptk-tower-badges-layer.is-compact .ptk-tb-cost {
-  font-size: 7px;
+  font-size: 8px;
 }
 
 .ptk-tower-badges-layer.is-compact .ptk-tb-talent {
-  margin-top: 2px;
+  margin-top: 3px;
   padding: 1px 4px;
-  font-size: 7.5px;
+  font-size: 8px;
+}
+
+.ptk-tower-badges-layer.is-ultra-narrow .ptk-tb-name {
+  font-size: 8px;
 }
 
 .ptk-tb-group.is-wall-tight .ptk-tb-rank {
