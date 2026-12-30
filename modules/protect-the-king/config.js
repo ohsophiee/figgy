@@ -1,6 +1,52 @@
 (function () {
   'use strict';
 
+  // =========================================================================
+  // HONK_HOLD_INFO — Edit this single block to update the welcome screen
+  // version/tagline and the "Credits & Info" modal. Any empty string or empty
+  // array automatically hides that section in the modal.
+  // =========================================================================
+  var HONK_HOLD_INFO = Object.freeze({
+    version: 'v1.0',
+    tagline: 'Defend the parapet. Tax the squirrels.',
+    about: [
+      'A cozy side-monitor tower defense game where an unhinged Goose King defends a twilight castle wall against waves of overconfident squirrels.',
+      'Recruit woodland allies, unlock absurd royal weaponry, stack questionable crowns, and let your parapet hold the line while you work.'
+    ],
+    devNote: 'Made for late-night focus sessions and questionable crown budgets. Swap this note with your own message anytime!',
+    links: [
+      // Add or replace with your real http:// or https:// links (empty array hides this section)
+      { label: 'Project Homepage', url: 'https://example.com/honk-and-hold', description: 'Placeholder — replace with your site or itch.io page' },
+      { label: 'Report a Bug / Feedback', url: 'https://example.com/honk-and-hold/issues', description: 'Placeholder — replace with your issue tracker or contact link' }
+    ],
+    credits: [
+      { role: 'Created & Designed by', name: 'Your Name Here', url: '' },
+      { role: 'Art & Pixel Direction', name: 'Your Name / Collaborator', url: '' },
+      { role: 'Chief Honk Officer', name: 'The Goose King', url: '' }
+    ],
+    // Rendered newest-first; add new releases at the top of this array
+    changelog: [
+      {
+        version: 'v1.0',
+        date: 'Launch',
+        notes: [
+          'Added the cozy twilight Honk & Hold welcome screen and Credits & Info modal.',
+          '100-wave squirrel campaign + Endless Mode, 6 Woodland Ally towers with full talent trees, 11 Royal Arsenal weapons, Wardrobe, Treasury, and Prestige.'
+        ]
+      }
+    ]
+  });
+
+  var WELCOME_KING_QUIPS = Object.freeze([
+    'Good time to buy a better rock.',
+    'The squirrels think I am napping. Foolish.',
+    'Zero squirrels currently honked. Unacceptable.',
+    'I rule this parapet. Also the snacks.',
+    'Touch the crown and I will tax your acorns.',
+    'Press a button. My royal posture is cramping.',
+    'Peace was never an option. Neither was a budget.'
+  ]);
+
   var CONFIG = Object.freeze({
     moduleId: 'protect-the-king',
     schemaVersion: 1,
@@ -11,6 +57,7 @@
     nameTagCost: 120,
     campaignWaves: 100,
     campaignBonusGold: 300,
+    welcomeQuips: WELCOME_KING_QUIPS,
     pixel: {
       width: 360,
       height: 220,
@@ -3416,6 +3463,128 @@
       ]
     }
   };
+  // Per-column (0..3) architecturally mounted RGB Gaming Rig anchors for Treasury: LED Gaming Fence (`laser-lawn`).
+  // All coordinates are native pxCanvas integers matching ./assets/keep/keep.png (drawOffsetX = -18, groundBottomY = 182).
+  // Strips tuck cleanly under/along real horizontal parapet lips & front balcony ledges with slate mounting brackets,
+  // staying strictly clear of KEEP_TROPHY_ANCHORS, KEEP_GILD_ANCHORS, gold-moat, and all 11 tower '+' pads.
+  var KEEP_LED_RIG = {
+    0: {
+      strips: [
+        { x: 4, y: 146, len: 38, rimAbove: false, rimBelow: true, phase: 0.0 },
+        { x: 54, y: 108, len: 26, rimAbove: false, rimBelow: true, phase: 1.2 }
+      ],
+      flankFenceY: 151
+    },
+    1: {
+      strips: [
+        { x: 4, y: 133, len: 31, rimAbove: false, rimBelow: true, phase: 0.0 },
+        { x: 54, y: 105, len: 26, rimAbove: false, rimBelow: true, phase: 1.2 }
+      ],
+      flankFenceY: 151
+    },
+    2: {
+      strips: [
+        { x: 4, y: 138, len: 37, rimAbove: false, rimBelow: true, phase: 0.0 },
+        { x: 54, y: 103, len: 28, rimAbove: false, rimBelow: true, phase: 1.2 }
+      ],
+      flankFenceY: 151
+    },
+    3: {
+      strips: [
+        { x: 4, y: 130, len: 37, rimAbove: false, rimBelow: true, phase: 0.0 },
+        { x: 59, y: 102, len: 24, rimAbove: false, rimBelow: true, phase: 1.2 }
+      ],
+      flankFenceY: 151
+    }
+  };
+  // Per-column (0..3) royal gilding, 11x12 heraldic shield & swallowtail flagpole anchors for Treasury:
+  // Buy the Enemy Army (`buy-enemy-army`), tailored to Tier 1-4 architecture in ./assets/keep/keep.png.
+  var KEEP_GILD_ANCHORS = {
+    0: {
+      parapetCaps: [
+        { x: 53, y: 105, w: 28 },
+        { x: 2, y: 143, w: 41 }
+      ],
+      pillar: { x: 44, yTop: 146, yBot: 177 },
+      gussets: [
+        { x: 2, y: 175, dir: 1 },
+        { x: 40, y: 175, dir: -1 }
+      ],
+      doorTrim: { x: 64, yTop: 155, h: 12 },
+      shield: { x: 16, y: 128 },
+      pennants: [
+        { x: 47, y: 58, poleH: 15 },
+        { x: 81, y: 89, poleH: 16 }
+      ],
+      glints: [
+        { x: 21, y: 132 },
+        { x: 77, y: 105 }
+      ]
+    },
+    1: {
+      parapetCaps: [
+        { x: 53, y: 102, w: 28 },
+        { x: 2, y: 126, w: 34 }
+      ],
+      pillar: { x: 37, yTop: 134, yBot: 177 },
+      gussets: [
+        { x: 2, y: 175, dir: 1 },
+        { x: 33, y: 175, dir: -1 }
+      ],
+      doorTrim: { x: 63, yTop: 152, h: 13 },
+      shield: { x: 15, y: 151 },
+      pennants: [
+        { x: 47, y: 54, poleH: 15 },
+        { x: 81, y: 86, poleH: 16 }
+      ],
+      glints: [
+        { x: 20, y: 155 },
+        { x: 76, y: 102 }
+      ]
+    },
+    2: {
+      parapetCaps: [
+        { x: 53, y: 98, w: 30 },
+        { x: 2, y: 135, w: 41 }
+      ],
+      pillar: { x: 44, yTop: 139, yBot: 177 },
+      gussets: [
+        { x: 2, y: 175, dir: 1 },
+        { x: 40, y: 175, dir: -1 }
+      ],
+      doorTrim: { x: 63, yTop: 147, h: 16 },
+      shield: { x: 15, y: 146 },
+      pennants: [
+        { x: 48, y: 51, poleH: 15 },
+        { x: 82, y: 83, poleH: 16 }
+      ],
+      glints: [
+        { x: 20, y: 150 },
+        { x: 78, y: 98 }
+      ]
+    },
+    3: {
+      parapetCaps: [
+        { x: 58, y: 97, w: 26 },
+        { x: 2, y: 126, w: 41 }
+      ],
+      pillar: { x: 44, yTop: 132, yBot: 177 },
+      gussets: [
+        { x: 2, y: 175, dir: 1 },
+        { x: 40, y: 175, dir: -1 }
+      ],
+      doorTrim: { x: 64, yTop: 145, h: 16 },
+      shield: { x: 15, y: 153 },
+      pennants: [
+        { x: 48, y: 49, poleH: 15 },
+        { x: 83, y: 82, poleH: 16 }
+      ],
+      glints: [
+        { x: 20, y: 157 },
+        { x: 79, y: 97 }
+      ]
+    }
+  };
   var ENEMY_SPRITE_SOURCES = {
     footman: 'squirrel.png',
     runner: 'zippy_squirrel.png',
@@ -3567,6 +3736,7 @@
     gold: { cost: 850, costGrowth: 1.28, global: true }
   };
 
+  window.HONK_HOLD_INFO = HONK_HOLD_INFO;
   window.PTK_CONFIG = CONFIG;
   window.PTK_STATIC = Object.freeze({
     SLOT_ORDER: SLOT_ORDER,
@@ -3581,6 +3751,8 @@
     KEEP_FLAME_ANCHORS: KEEP_FLAME_ANCHORS,
     KEEP_BANNER_ANCHORS: KEEP_BANNER_ANCHORS,
     KEEP_TROPHY_ANCHORS: KEEP_TROPHY_ANCHORS,
+    KEEP_LED_RIG: KEEP_LED_RIG,
+    KEEP_GILD_ANCHORS: KEEP_GILD_ANCHORS,
     ENEMY_SPRITE_SOURCES: ENEMY_SPRITE_SOURCES,
     ENEMY_ANIM_FRAMES: ENEMY_ANIM_FRAMES,
     SONGBIRD_SPRITE_META: SONGBIRD_SPRITE_META,

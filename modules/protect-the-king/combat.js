@@ -140,6 +140,21 @@ var el = {
   tourBody: document.getElementById('ui-tour-body'),
   tourSkipBtn: document.getElementById('btn-tour-skip'),
   tourNextBtn: document.getElementById('btn-tour-next'),
+  welcomeOverlay: document.getElementById('welcome-overlay'),
+  welcomeVersion: document.getElementById('welcome-version'),
+  welcomeTagline: document.getElementById('welcome-tagline'),
+  welcomeContinueBtn: document.getElementById('btn-welcome-continue'),
+  welcomeContinueMeta: document.getElementById('welcome-continue-meta'),
+  welcomeNewGameBtn: document.getElementById('btn-welcome-newgame'),
+  welcomeCreditsBtn: document.getElementById('btn-welcome-credits'),
+  welcomeNewGameBackdrop: document.getElementById('welcome-newgame-backdrop'),
+  welcomeNewGameCancel: document.getElementById('btn-welcome-newgame-cancel'),
+  welcomeNewGameConfirm: document.getElementById('btn-welcome-newgame-confirm'),
+  creditsBackdrop: document.getElementById('credits-backdrop'),
+  creditsBody: document.getElementById('credits-body'),
+  creditsVersion: document.getElementById('credits-version'),
+  creditsClose: document.getElementById('btn-credits-close'),
+  creditsFooterClose: document.getElementById('btn-credits-footer-close'),
   pauseBadge: document.getElementById('pause-badge'),
   shopBackdrop: document.getElementById('shop-backdrop'),
   shopDrawer: document.getElementById('shop-drawer'),
@@ -208,6 +223,13 @@ var defeatModalOpen = false;
 var autofarmTipOpen = false;
 var offlineModalOpen = false;
 var uiTourOpen = false;
+var welcomeScreenOpen = true;
+var welcomeHasSave = false;
+var welcomeNewGameConfirmOpen = false;
+var creditsModalOpen = false;
+var welcomeBubble = null;
+var welcomeQuipCursor = 0;
+var pendingOfflineCheck = false;
 var activeShopTab = 'towers';
 var crownConfirmOpen = false;
 var buyQty = 1;
@@ -690,6 +712,7 @@ function createDefaultState(keepMeta) {
     kingName: meta.nameUnlocked ? sanitizeName(meta.kingName) : CONFIG.defaultName,
     talents: {},
     treasury: meta.treasury ? sanitizeIdMap(meta.treasury, TREASURY_BY_ID) : {},
+    treasuryDisabled: meta.treasuryDisabled ? sanitizeTreasuryDisabled(meta.treasuryDisabled) : [],
     bestiary: meta.bestiary ? sanitizeBestiary(meta.bestiary) : {},
     trophies: meta.trophies ? sanitizeTrophies(meta.trophies) : {},
     stats: meta.stats ? sanitizeStats(meta.stats) : defaultStats(),
@@ -1708,6 +1731,7 @@ function sanitizeState(raw) {
     kingName: nameUnlocked ? sanitizeName(raw.kingName) : CONFIG.defaultName,
     talents: cleanTowerTalents,
     treasury: sanitizeIdMap(raw.treasury, TREASURY_BY_ID),
+    treasuryDisabled: sanitizeTreasuryDisabled(raw.treasuryDisabled),
     bestiary: sanitizeBestiary(raw.bestiary),
     trophies: sanitizeTrophies(raw.trophies),
     stats: sanitizeStats(raw.stats),
@@ -1739,7 +1763,11 @@ function sanitizeState(raw) {
 }
 
 function isSimPaused() {
-  return state.userPaused || shellSleeping || document.hidden || defeatModalOpen || offlineModalOpen || autofarmTipOpen || uiTourOpen;
+  return welcomeScreenOpen || state.userPaused || shellSleeping || document.hidden || defeatModalOpen || offlineModalOpen || autofarmTipOpen || uiTourOpen;
+}
+function isAmbiancePaused() {
+  if (welcomeScreenOpen && !shellSleeping && !document.hidden) return false;
+  return isSimPaused();
 }
 function getWallSpec() {
   var base = CONFIG.walls[state.wallLevel] || CONFIG.walls[0];
@@ -2328,8 +2356,25 @@ function getTalentStatSummary(tal, towerRankOverride) {
       return '';
   }
 }
+function sanitizeTreasuryDisabled(rawList) {
+  if (!Array.isArray(rawList)) return [];
+  var out = [];
+  var seen = {};
+  for (var i = 0; i < rawList.length; i++) {
+    var id = rawList[i];
+    if (typeof id === 'string' && TREASURY_BY_ID[id] && !seen[id]) {
+      seen[id] = true;
+      out.push(id);
+    }
+  }
+  return out;
+}
 function hasTreasury(id) {
   return Boolean(state.treasury && state.treasury[id]);
+}
+function isTreasuryActive(id) {
+  if (!hasTreasury(id)) return false;
+  return !Array.isArray(state.treasuryDisabled) || state.treasuryDisabled.indexOf(id) === -1;
 }
 function getKingWeaponRank(weaponId) {
   var v = (state.kingWeapons && state.kingWeapons[weaponId]) ? Math.floor(state.kingWeapons[weaponId]) : 0;
@@ -3166,6 +3211,13 @@ function sfxHonkChord() {
     playTone(440, 392, 0.24, 'square', 0.032);
   }, 110);
 }
+function sfxWelcomeHonk() {
+  if (devBenchmarkActive || isMuted) return;
+  playTone(360, 275, 0.12, 'sawtooth', 0.038);
+  window.setTimeout(function () {
+    playTone(315, 255, 0.10, 'triangle', 0.032);
+  }, 75);
+}
 
 function ensureStats() {
   if (!state.stats || typeof state.stats !== 'object') state.stats = defaultStats();
@@ -3432,7 +3484,7 @@ function pickLine(trigger) {
     var psList = CONFIG.KING_LINES.prestigeStart;
     return psList[Math.floor(Math.random() * psList.length)];
   }
-  if (hasTreasury('buy-enemy-army') && (trigger === 'start' || trigger === 'poke' || trigger === 'waveClear' || trigger === 'boss') && Math.random() < 0.45) {
+  if (isTreasuryActive('buy-enemy-army') && (trigger === 'start' || trigger === 'poke' || trigger === 'waveClear' || trigger === 'boss') && Math.random() < 0.45) {
     var payList = CONFIG.KING_LINES.payroll;
     return payList[Math.floor(Math.random() * payList.length)];
   }
@@ -3482,13 +3534,14 @@ function showNotice(msg, isOk) {
 
 function saveState() {
   if (devBenchmarkActive) return;
+  if (welcomeScreenOpen && !welcomeHasSave) return;
   state.lastSeenAt = Date.now();
   window.FiggyBridge.saveState(CONFIG.storageKey, state);
   updateBadge();
 }
 function updateBadge() {
   if (!bridge || typeof bridge.sendBadge !== 'function') return;
-  var nextText = 'W' + state.wave + (state.userPaused ? ' \u00b7 \u23f8' : '');
+  var nextText = welcomeScreenOpen ? '' : ('W' + state.wave + (state.userPaused ? ' \u00b7 \u23f8' : ''));
   if (nextText === lastBadgeText) return;
   lastBadgeText = nextText;
   bridge.sendBadge(nextText);
@@ -5944,7 +5997,7 @@ function fireMainWeapon(target, speedOverflowMult) {
   var vy = (dy / flightTime) - 0.5 * gravity * flightTime;
 
   combat.mainShotCount += 1;
-  var hasDiamond = hasTreasury('diamond-pebbles');
+  var hasDiamond = isTreasuryActive('diamond-pebbles');
   var baseDmg = stats.damage * (speedOverflowMult || 1);
   var cortadoCrit = Boolean(combat.kingCortadoCrit);
   if (cortadoCrit) combat.kingCortadoCrit = false;
@@ -7585,7 +7638,7 @@ function fireTarBrazier(slotIdx, tower, target, speedOverflowMult) {
   var toadLv1 = CONFIG.towerTypes.tar && CONFIG.towerTypes.tar.levels && CONFIG.towerTypes.tar.levels[1];
   var toadBaseDps = ((toadLv1 && typeof toadLv1.dps === 'number') ? toadLv1.dps : 4) * getRankPowerMult(Math.max(1, Math.floor(tower.rank || 1)));
   var refluxDmgSnap = fcEff ? Math.min(CONFIG.ranking.maxStatClamp, Math.max(1, cleanNum(toadBaseDps * 1.6 * fcEff.splashDmgMult))) : 0;
-  spawnParticles(startX, startY - 4, hasTreasury('gold-moat') ? '#f5c94c' : '#84cc16', 6, 'spark', 0.65);
+  spawnParticles(startX, startY - 4, isTreasuryActive('gold-moat') ? '#f5c94c' : '#84cc16', 6, 'spark', 0.65);
 
   // Sticky Tongue Lash: every 2nd action grabs closest non-boss squirrel to the wall & yanks it 35px back into nearest puddle
   if (tongueEff && (tower.shotCount % tongueEff.everyN === 0)) {
@@ -7652,7 +7705,7 @@ function fireTarBrazier(slotIdx, tower, target, speedOverflowMult) {
       gravity: g,
       damage: Math.max(1, cleanNum(effDps * (isMonsoon ? 1.65 : 0.8))),
       splashRadius: gRad,
-      color: hasTreasury('gold-moat') ? '#f5c94c' : '#84cc16',
+      color: isTreasuryActive('gold-moat') ? '#f5c94c' : '#84cc16',
       style: 'tar',
       source: 'tar',
       sourceSlotIdx: slotIdx,
@@ -9547,11 +9600,11 @@ function stepSim(dt) {
     }
   }
 
-  if (hasTreasury('hired-hypeman') && state.enemies.length > 0) {
+  if (isTreasuryActive('hired-hypeman') && state.enemies.length > 0) {
     combat.hypemanCd -= dt;
     if (combat.hypemanCd <= 0) triggerHypeman();
   }
-  if (hasTreasury('tiny-pigeons')) {
+  if (isTreasuryActive('tiny-pigeons')) {
     combat.pigeonFlashCd -= dt;
     if (combat.pigeonFlashCd <= 0) {
       var pSpec = TREASURY_BY_ID['tiny-pigeons'];
@@ -10184,8 +10237,8 @@ function stepSim(dt) {
         monsoonRootImmuneCd: ts.monsoonRootImmuneCd || 3.5,
         bogAcidMult: ts.bogAcidMult || 1
       });
-      spawnParticles(proj.x, CONFIG.world.groundY - 3, (proj.mutated50 || hasTreasury('gold-moat')) ? '#f5c94c' : '#1d222b', 12, 'smoke', 0.65);
-      spawnParticles(proj.x, CONFIG.world.groundY - 3, proj.mutated50 ? '#f97316' : (hasTreasury('gold-moat') ? '#ffe89a' : '#f59e0b'), 6, 'spark', 0.7);
+      spawnParticles(proj.x, CONFIG.world.groundY - 3, (proj.mutated50 || isTreasuryActive('gold-moat')) ? '#f5c94c' : '#1d222b', 12, 'smoke', 0.65);
+      spawnParticles(proj.x, CONFIG.world.groundY - 3, proj.mutated50 ? '#f97316' : (isTreasuryActive('gold-moat') ? '#ffe89a' : '#f59e0b'), 6, 'spark', 0.7);
       for (var ti = state.enemies.length - 1; ti >= 0; ti--) {
         if (ti >= state.enemies.length) ti = state.enemies.length - 1;
         if (ti < 0) break;
