@@ -6,57 +6,145 @@ if (!window.PTK_CONFIG || !window.PTK_STATIC) {
 
 var trophyFilter = 'all';
 
+function getCanvasAlphaBounds(canvas) {
+  var w = canvas.width;
+  var h = canvas.height;
+  var c = canvas.getContext('2d');
+  var data = c.getImageData(0, 0, w, h).data;
+  var minX = w, minY = h, maxX = -1, maxY = -1;
+  for (var y = 0; y < h; y++) {
+    var rowOff = y * w * 4;
+    for (var x = 0; x < w; x++) {
+      if (data[rowOff + x * 4 + 3] > 0) {
+        if (x < minX) minX = x;
+        if (x > maxX) maxX = x;
+        if (y < minY) minY = y;
+        if (y > maxY) maxY = y;
+      }
+    }
+  }
+  if (maxX < minX || maxY < minY) return null;
+  return { x: minX, y: minY, w: maxX - minX + 1, h: maxY - minY + 1 };
+}
+
 function makeWardrobeThumb(slot, item) {
+  var thumbSize = 60;
   var cv = document.createElement('canvas');
-  cv.width = 24;
-  cv.height = 28;
-  cv.className = slot === 'prop' ? 'ptk-thumb ptk-thumb-prop' : 'ptk-thumb';
+  cv.width = thumbSize;
+  cv.height = thumbSize;
+  cv.className = slot === 'prop' ? 'ptk-thumb ptk-thumb-prop' : 'ptk-thumb ptk-thumb-wardrobe';
   var tc = cv.getContext('2d');
   tc.imageSmoothingEnabled = false;
+
   if (slot === 'prop') {
     var propSp = KING_PROP_SPRITES[item.id];
     if (propSp) {
-      var pw = propSp.rows[0].length;
-      var ph = propSp.rows.length;
-      var scale = 2;
-      var ox = Math.floor((24 - pw * scale) / 2);
-      var oy = Math.floor((28 - ph * scale) / 2);
-      for (var ry = 0; ry < ph; ry++) {
-        var row = propSp.rows[ry];
-        for (var rx = 0; rx < row.length; rx++) {
-          var ch = row[rx];
-          if (ch === '.' || ch === ' ') continue;
-          var col = propSp.pal[ch];
-          if (col) pxRect(tc, ox + rx * scale, oy + ry * scale, scale, scale, col);
+      var rows = propSp.rows;
+      var ph = rows.length;
+      var pw = rows[0].length;
+      var minX = pw, minY = ph, maxX = -1, maxY = -1;
+      for (var by = 0; by < ph; by++) {
+        var bRow = rows[by];
+        for (var bx = 0; bx < bRow.length; bx++) {
+          var bCh = bRow[bx];
+          if (bCh === '.' || bCh === ' ') continue;
+          if (!propSp.pal[bCh]) continue;
+          if (bx < minX) minX = bx;
+          if (bx > maxX) maxX = bx;
+          if (by < minY) minY = by;
+          if (by > maxY) maxY = by;
         }
       }
-    } else {
-      drawKingPixel(tc, CONFIG.WARDROBE_CATALOG.outfit[0], 'none', 'none', 'none', 0, 0, { time: 0, blinkOpen: 1, mood: 'smug', paused: true });
+      if (maxX >= minX && maxY >= minY) {
+        var trimW = maxX - minX + 1;
+        var trimH = maxY - minY + 1;
+        // Fill ~65-80% of the 60x60 frame at exact integer pixel scale with clean outer padding
+        var scale = Math.max(1, Math.min(4, Math.floor(48 / Math.max(trimW, trimH))));
+        var drawW = trimW * scale;
+        var drawH = trimH * scale;
+        var ox = Math.floor((thumbSize - drawW) / 2);
+        var oy = Math.floor((thumbSize - drawH) / 2);
+        for (var ry = minY; ry <= maxY; ry++) {
+          var row = rows[ry];
+          for (var rx = minX; rx <= maxX; rx++) {
+            var ch = row[rx];
+            if (ch === '.' || ch === ' ') continue;
+            var col = propSp.pal[ch];
+            if (col) pxRect(tc, ox + (rx - minX) * scale, oy + (ry - minY) * scale, scale, scale, col);
+          }
+        }
+      }
+      return cv;
     }
-    return cv;
   }
-  if (slot === 'outfit') drawKingPixel(tc, item, 'none', 'none', 'none', 0, 0, { time: 0, blinkOpen: 1, mood: 'smug', paused: true });
-  else if (slot === 'head') drawKingPixel(tc, CONFIG.WARDROBE_CATALOG.outfit[0], 'none', item.id, 'none', 0, 6, { time: 0, blinkOpen: 1, mood: 'smug', paused: true });
-  else if (slot === 'face') drawKingPixel(tc, CONFIG.WARDROBE_CATALOG.outfit[0], item.id, 'none', 'none', 0, 0, { time: 0, blinkOpen: 1, mood: 'smug', paused: true });
+
+  // Generous integer-snapped scratch buffer (48x48) so tall hats, billowing capes & face gags never clip
+  var buf = document.createElement('canvas');
+  buf.width = 48;
+  buf.height = 48;
+  var bc = buf.getContext('2d');
+  bc.imageSmoothingEnabled = false;
+  var baseX = 12;
+  var baseY = 15;
+  var baseOutfit = CONFIG.WARDROBE_CATALOG.outfit[0];
+  if (slot === 'outfit') {
+    drawKingPixel(bc, item, 'none', 'none', 'none', baseX, baseY, { time: 0, blinkOpen: 1, mood: 'smug', paused: true });
+  } else if (slot === 'head') {
+    drawKingPixel(bc, baseOutfit, 'none', item.id, 'none', baseX, baseY, { time: 0, blinkOpen: 1, mood: 'smug', paused: true });
+  } else if (slot === 'face') {
+    drawKingPixel(bc, baseOutfit, item.id, 'none', 'none', baseX, baseY, { time: 0, blinkOpen: 1, mood: 'smug', paused: true });
+  } else {
+    drawKingPixel(bc, baseOutfit, 'none', 'none', 'none', baseX, baseY, { time: 0, blinkOpen: 1, mood: 'smug', paused: true });
+  }
+
+  var bounds = getCanvasAlphaBounds(buf);
+  if (!bounds) return cv;
+
+  var viewScale = 2;
+  var maxLog = Math.floor(thumbSize / viewScale); // 30 logical pixels at crisp 2x scale
+  if (bounds.w <= maxLog && bounds.h <= maxLog) {
+    // Entire goose + cosmetic fits cleanly inside 60x60 at exact 2x integer scale
+    var dstW = bounds.w * viewScale;
+    var dstH = bounds.h * viewScale;
+    var dstX = Math.floor((thumbSize - dstW) / 2);
+    var dstY = Math.floor((thumbSize - dstH) / 2);
+    tc.drawImage(buf, bounds.x, bounds.y, bounds.w, bounds.h, dstX, dstY, dstW, dstH);
+  } else if (slot === 'head' || slot === 'face') {
+    // Tall hats / bread-collar: frame crisp 2x upper portrait anchored 1px above the tallest pixel (zero top clipping)
+    var srcW = Math.min(buf.width, maxLog);
+    var srcH = Math.min(buf.height, maxLog);
+    var centerX = bounds.x + bounds.w * 0.5;
+    var srcX = Math.max(0, Math.min(buf.width - srcW, Math.round(centerX - srcW * 0.5)));
+    var srcY = Math.max(0, Math.min(buf.height - srcH, bounds.y - 1));
+    tc.drawImage(buf, srcX, srcY, srcW, srcH, 0, 0, srcW * viewScale, srcH * viewScale);
+  } else {
+    // Safety fallback for unusually wide items: exact integer scale without clipping
+    var fitScale = Math.max(1, Math.floor(thumbSize / Math.max(bounds.w, bounds.h)));
+    var fW = bounds.w * fitScale;
+    var fH = bounds.h * fitScale;
+    tc.drawImage(buf, bounds.x, bounds.y, bounds.w, bounds.h, Math.floor((thumbSize - fW) / 2), Math.floor((thumbSize - fH) / 2), fW, fH);
+  }
   return cv;
 }
 
 function makeGoosePreviewCanvas(prestigeOverride) {
   var pLvl = typeof prestigeOverride === 'number' ? prestigeOverride : getPrestigeLevel();
   var crownH = getPrestigeCrownPixelHeight(pLvl);
-  var hasHat = state.equipped.head && state.equipped.head !== 'none';
+  var hatOverhang = getHeadwearTopOverhang(state.equipped.head);
   var hasSecond = hasTreasury('second-crown');
-  var bufW = pLvl >= 6 ? 48 : 28;
-  var topMargin = Math.max(4, crownH + (hasHat ? 5 : 2) + (hasSecond ? 8 : 0) + 4);
-  var bufH = Math.max(36, topMargin + 28);
+  var leftPad = pLvl >= 6 ? 18 : 10;
+  var rightPad = pLvl >= 6 ? 18 : 14;
+  var topMargin = Math.max(10, crownH + hatOverhang + (hasSecond ? 10 : 0) + 5);
+  var botPad = 3;
+  var bufW = leftPad + 24 + rightPad;
+  var bufH = Math.max(42, topMargin + 28 + botPad);
   var buf = document.createElement('canvas');
   buf.width = bufW;
   buf.height = bufH;
   var bc = buf.getContext('2d');
   bc.imageSmoothingEnabled = false;
   var outfit = getEquippedItem('outfit');
-  var drawX = Math.floor((bufW - 24) / 2);
-  drawKingPixel(bc, outfit, state.equipped.face, state.equipped.head, state.equipped.prop, drawX, topMargin, {
+  drawKingPixel(bc, outfit, state.equipped.face, state.equipped.head, state.equipped.prop, leftPad, topMargin, {
     time: anim.time || 0,
     blinkOpen: 1,
     mood: getAutoPersonality(),
@@ -64,13 +152,24 @@ function makeGoosePreviewCanvas(prestigeOverride) {
     prestigeLevel: pLvl,
     secondCrown: hasSecond
   });
+
+  // Trim to actual non-empty pixel bounds (+1px breathing pad) and render at strict integer scale
+  var bounds = getCanvasAlphaBounds(buf);
+  var sx = bounds ? Math.max(0, bounds.x - 1) : 0;
+  var sy = bounds ? Math.max(0, bounds.y - 1) : 0;
+  var sw = bounds ? Math.min(bufW - sx, bounds.w + 2) : bufW;
+  var sh = bounds ? Math.min(bufH - sy, bounds.h + 2) : bufH;
+  var scale = (sw * 2 <= 96 && sh * 2 <= 104) ? 2 : 1;
+
   var cv = document.createElement('canvas');
-  cv.width = bufW * 2;
-  cv.height = bufH * 2;
+  cv.width = sw * scale;
+  cv.height = sh * scale;
+  cv.style.width = cv.width + 'px';
+  cv.style.height = cv.height + 'px';
   cv.className = 'ptk-goose-preview-canvas';
   var tc = cv.getContext('2d');
   tc.imageSmoothingEnabled = false;
-  tc.drawImage(buf, 0, 0, bufW, bufH, 0, 0, cv.width, cv.height);
+  tc.drawImage(buf, sx, sy, sw, sh, 0, 0, cv.width, cv.height);
   return cv;
 }
 
@@ -1674,13 +1773,13 @@ var SECRET_WEAPON_TEASERS = {
 };
 
 function makeShopkeeperAvatarCanvas() {
-  var buf = document.createElement('canvas');
-  buf.width = 32;
-  buf.height = 32;
-  var bc = buf.getContext('2d');
-  bc.imageSmoothingEnabled = false;
+  var scratch = document.createElement('canvas');
+  scratch.width = 48;
+  scratch.height = 48;
+  var sc = scratch.getContext('2d');
+  sc.imageSmoothingEnabled = false;
   var outfit = getEquippedItem('outfit');
-  drawKingPixel(bc, outfit, state.equipped.face, state.equipped.head, state.equipped.prop, 4, 4, {
+  drawKingPixel(sc, outfit, state.equipped.face, state.equipped.head, state.equipped.prop, 12, 14, {
     time: 0,
     blinkOpen: 1,
     mood: getAutoPersonality(),
@@ -1688,6 +1787,17 @@ function makeShopkeeperAvatarCanvas() {
     prestigeLevel: 0,
     secondCrown: false
   });
+  var buf = document.createElement('canvas');
+  buf.width = 32;
+  buf.height = 32;
+  var bc = buf.getContext('2d');
+  bc.imageSmoothingEnabled = false;
+  var b = getCanvasAlphaBounds(scratch);
+  if (b) {
+    var srcX = Math.max(0, Math.min(48 - 32, Math.round(b.x + b.w * 0.5 - 16)));
+    var srcY = Math.max(0, Math.min(48 - 32, b.h <= 32 ? Math.round(b.y + b.h * 0.5 - 16) : (b.y - 1)));
+    bc.drawImage(scratch, srcX, srcY, 32, 32, 0, 0, 32, 32);
+  }
   return buf;
 }
 

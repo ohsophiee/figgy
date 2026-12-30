@@ -2513,465 +2513,671 @@ var KING_BASE_ROWS = [
 ];
 
 // Goose King headwear anchored to assets/king/base.png (24x28, right-facing: crown y:0..1, eye x:15..16 y:2..3)
+// Each entry defines crownY (where Prestige crowns / second-crown anchor relative to cy) and topOverhang (px above y=0).
 var KING_HEAD_SPRITES = {
   'chef-toque': {
-    ox: 11, oy: -4,
+    ox: 10, oy: -8, crownY: -7, topOverhang: 8,
     rows: [
-      '.oo.oo.o.',
-      'oWWoWWoWo',
-      'oWWWWWWWo',
-      '.oWWWWWo.',
-      '.oSSSSSo.',
-      '.ooooooo.'
+      '..oo.oo.oo..',
+      '.oHhoHhoHho.',
+      'oHWWsWWsWWWo',
+      'oWWWsWWsWWSo',
+      '.oWWsWWsWSo.',
+      '..oWWWWSSo..',
+      '..oSSSSSSo..',
+      '..oWWWWSSo..',
+      '..oooooooo..'
     ],
-    pal: { o: PAL.ink, W: '#f8fafc', S: '#cbd5e1' }
+    pal: { o: PAL.ink, H: '#ffffff', h: '#f8fafc', W: '#f1f5f9', s: '#cbd5e1', S: '#94a3b8' }
   },
   'deerstalker': {
-    ox: 11, oy: -2,
+    ox: 9, oy: -5, crownY: -4, topOverhang: 5,
     rows: [
-      '..ooooo..',
-      '.oTbtTbO.',
-      'ooTTTTToo',
-      '.ooooooo.'
+      '.....oooo.....',
+      '...ooBTTBoo...',
+      '..oTtdTTdtTo..',
+      '.oTdTtBTtTdTo.',
+      'ooBTttTTttTBoo',
+      'oBBooooooooBBo',
+      '.oo........oo.'
     ],
-    pal: { o: PAL.ink, T: '#8c6642', t: '#b0895c', b: '#5c3f26', O: '#5c3f26' }
+    pal: { o: PAL.ink, T: '#8c6642', t: '#b68d5c', d: '#6b472b', B: '#4e331e' }
   },
   'aviator-cap': {
-    ox: 11, oy: -2,
+    ox: 10, oy: -4, crownY: -4, topOverhang: 4,
     rows: [
-      '..ooooo..',
-      '.oLLLLLo.',
-      'oLgCCgCLo',
-      'oLooooLLo',
-      '.oo..ooo.'
+      '...oooooo...',
+      '..oLLllLLo..',
+      '.oLggogggoo.',
+      '.oLgWCggWCo.',
+      'oLLgCcgCCcgo',
+      'oLdgoooogoo.',
+      'oLdo........',
+      'oLdo........',
+      'oLdo........',
+      '.oBo........',
+      '..oo........'
     ],
-    pal: { o: PAL.ink, L: '#6b4226', g: PAL.goldMid, C: '#7dd3fc' }
+    pal: { o: PAL.ink, L: '#7c4a26', l: '#a46a3e', d: '#4e2d18', g: '#f5c94c', B: '#b87f16', W: '#ffffff', C: '#bae6fd', c: '#38bdf8' }
   },
   'tiny-crown': {
-    ox: 13, oy: -3,
-    rows: [
-      'o.oo.o',
-      'oggggo',
-      'ogGRgo',
-      'oooooo'
-    ],
-    pal: { o: PAL.ink, g: PAL.goldLit, G: PAL.goldMid, R: PAL.red }
-  },
-  'traffic-cone': {
-    ox: 12, oy: -6,
-    rows: [
-      '...oo...',
-      '..oOOo..',
-      '..oWWo..',
-      '.oOOOOo.',
-      '.oWWWWo.',
-      'oOOOOOOo',
-      'oooooooo'
-    ],
-    pal: { o: PAL.ink, O: '#f97316', W: '#f8fafc' }
-  },
-  'foil-hat': {
-    ox: 12, oy: -6,
-    rows: [
-      '...oo...',
-      '...os...',
-      '..oWSo..',
-      '.oSWSso.',
-      'oSWsSSWo',
-      'oooooooo'
-    ],
-    pal: { o: PAL.ink, W: '#f8fafc', S: '#cbd5e1', s: '#94a3b8' }
-  },
-  'nest-hat': {
-    ox: 11, oy: -4,
-    rows: [
-      '...ooo...',
-      '..oCECo..',
-      '.oTbtbTo.',
-      'oTbTbtbTo',
-      '.ooooooo.'
-    ],
-    pal: { o: PAL.ink, T: '#92400e', t: '#b45309', b: '#78350f', C: '#bae6fd', E: '#fef3c7' }
-  },
-  'aquarium-bowl': {
-    ox: 10, oy: -3,
-    rows: [
-      '..oooooo..',
-      '.oCCCCCCo.',
-      'oCWWWWCCC.',
-      'oC......Co',
-      'oC......Co',
-      'oC..cc..Co',
-      '.oCCCCCCo.',
-      '..oooooo..'
-    ],
-    pal: { o: PAL.ink, C: '#7dd3fc', W: '#e0f2fe', c: '#38bdf8' }
-  },
-  'burning-chandelier': {
-    ox: 9, oy: -6,
+    ox: 10, oy: -6, crownY: -5, topOverhang: 6,
     rows: [
       '.o...o...o.',
-      'oFo.oFo.oFo',
-      'oYo.oYo.oYo',
-      '.oGooGooGo.',
-      '..oGGGGGo..',
-      '....ooo....'
+      'oPo.oPo.oPo',
+      'oGoooGoooGo',
+      'oGgGGgGGgGo',
+      'oGRGGEGGSGo',
+      'oDDDDDDDDDo',
+      '.ooooooooo.'
     ],
-    pal: { o: PAL.ink, F: '#f97316', Y: '#fde047', G: PAL.goldMid }
+    pal: { o: PAL.ink, P: '#ffffff', g: '#fff2b2', G: '#f5c94c', D: '#b87f16', R: '#ef4444', E: '#10b981', S: '#3b82f6' }
+  },
+  'traffic-cone': {
+    ox: 9, oy: -9, crownY: -8, topOverhang: 9,
+    rows: [
+      '....ooo......',
+      '...oOho......',
+      '...oOOdo.....',
+      '..oOhOOdo....',
+      '..oHWWWSdo...',
+      '.oHWWWWSSo...',
+      '.oOhOOOOddo..',
+      '.oOOOOOOddoo.',
+      'ooOOOOOOOOdoo',
+      'oOddddddddddo',
+      '.ooooooooooo.'
+    ],
+    pal: { o: PAL.ink, h: '#fb923c', O: '#f97316', d: '#c2410c', H: '#ffffff', W: '#f8fafc', S: '#cbd5e1' }
+  },
+  'foil-hat': {
+    ox: 10, oy: -10, crownY: -7, topOverhang: 10,
+    rows: [
+      '......oo....',
+      '.....oHo....',
+      '....oo......',
+      '.....oo.....',
+      '....oHSo....',
+      '...oSHsSo...',
+      '..oHsSSdso..',
+      '.oHSShSsSdo.',
+      'oSHssHSsSddo',
+      'oSSHSdSSHSSo',
+      '.oooooooooo.'
+    ],
+    pal: { o: PAL.ink, H: '#ffffff', S: '#cbd5e1', s: '#94a3b8', d: '#64748b' }
+  },
+  'nest-hat': {
+    ox: 9, oy: -6, crownY: -5, topOverhang: 6,
+    rows: [
+      '....oo..oo.oo.',
+      '...oECooEBoGgo',
+      '.o.oCCooCCooGo',
+      'oToTTtbbTtTTto',
+      '.oTbtTttbTbtTo',
+      '..oTbbTTbbTbo.',
+      '...ooooooooo..'
+    ],
+    pal: { o: PAL.ink, T: '#7b5b3e', t: '#a67f5a', b: '#4e3929', C: '#7dd3fc', E: '#e0f2fe', B: '#38bdf8', G: '#22c55e', g: '#4ade80' }
+  },
+  'aquarium-bowl': {
+    ox: 9, oy: -7, crownY: -7, topOverhang: 7,
+    rows: [
+      '...ooooooo...',
+      '.ooCCHHCCCoo.',
+      'oCHWWcccccCCo',
+      'oCWHc.....cCo',
+      'oCW.......cCo',
+      'oCc.......cCo',
+      '.oCcccccccCo.',
+      '.ooGGGGGGGoo.',
+      '..ooooooooo..'
+    ],
+    pal: { o: PAL.ink, C: '#67e8f9', c: '#38bdf8', W: '#e0f2fe', H: '#ffffff', G: '#475569' }
+  },
+  'burning-chandelier': {
+    ox: 7, oy: -9, crownY: -9, topOverhang: 10,
+    rows: [
+      '........o........',
+      '..o....oYo....o..',
+      '.oYo...oFo...oYo.',
+      '.oFo...oWo...oFo.',
+      '.oWo...oSo...oWo.',
+      'oGGGo.oGGGo.oGGGo',
+      '.oGGooGGgGGooGGo.',
+      '.oCo.oGDgDGo.oCo.',
+      '..o...oDDDo...o..',
+      '......ooooo......'
+    ],
+    pal: { o: PAL.ink, H: '#fff2b2', Y: '#fde047', F: '#f97316', W: '#f8fafc', S: '#cbd5e1', g: '#fff2b2', G: '#f5c94c', D: '#a86f14', C: '#bae6fd' }
   },
   'black-hole-halo': {
-    ox: 10, oy: -6,
+    ox: 8, oy: -11, crownY: -10, topOverhang: 11,
     rows: [
-      '..oooooo..',
-      '.oPPppPPo.',
-      'oPpVVVVpPo',
-      'oPpVVVVpPo',
-      '.oPPppPPo.',
-      '..oooooo..'
+      '....ooooooo....',
+      '...oPPpPpPPo...',
+      '..oPppVVVppPo..',
+      '.oApVVVVVVVpAo.',
+      'oAApVVVVVVVpAAo',
+      'oPPpVVVVVVVpPPo',
+      '.oPpVVVVVVVpPo.',
+      '..oPppVVVppPo..',
+      '...oPPpApPPo...',
+      '....ooooooo....'
     ],
-    pal: { o: PAL.ink, P: '#e879f9', p: '#a855f7', V: '#090714' }
+    pal: { o: PAL.ink, V: '#05060b', p: '#7c3aed', P: '#c084fc', A: '#f5c94c' }
   }
 };
 
-// Goose King neck & outfit overlays anchored to neck (x:13..16 y:7..10) & chest/back (x:4..19 y:11..19)
+function getHeadwearTopOverhang(headId) {
+  var sp = headId && KING_HEAD_SPRITES[headId];
+  return sp ? (sp.topOverhang || Math.max(0, -sp.oy)) : 0;
+}
+
+// Goose King neck & outfit overlays anchored to neck (x:13..16 y:7..10) & chest/back (x:1..19 y:11..21)
+// Optional backRows/backOx/backOy render behind base.png for authentic cape/tail/booster/floatie wrap.
 var KING_OUTFIT_SPRITES = {
   'knit-scarf': {
+    backOx: 6, backOy: 7,
+    backRows: [
+      '....oooo',
+      '..ooRrWo',
+      '.oRrWrRo',
+      'oWRrWoo.',
+      'oRrWo...',
+      'oWoo....',
+      '.o......'
+    ],
     ox: 11, oy: 7,
     rows: [
-      '.orwrwr.',
-      '.oRwRwR.',
-      '.orwrwo.',
-      'oRo.oo..',
-      'oro.....'
+      '.ooooooo.',
+      'oRWrWRWro',
+      'oDrWDWrDo',
+      '.oRWrWRo.',
+      '.ooWrooo.',
+      '..oRDo...',
+      '..oWo....',
+      '..ooo....'
     ],
-    pal: { o: PAL.ink, r: '#dc3f3f', R: '#9e2626', w: '#f1f5f9' }
+    pal: { o: PAL.ink, R: '#df3b4f', r: '#b82236', D: '#881327', W: '#f4e7d3' }
   },
   'sailor-collar': {
-    ox: 10, oy: 9,
+    ox: 7, oy: 8,
     rows: [
-      '..oBBBBB.',
-      '.oBWWWWW.',
-      'oBBBBBBB.',
-      '.oBBBRRo.',
-      '..oo..o..'
+      '.....oooooo..',
+      '..oooBBBBBBoo',
+      '.oBWWBBBBBBBo',
+      'oBWBBWBBBRRRo',
+      'oBWWBWBBBrRro',
+      '.obbbboooRro.',
+      '..oooo..orRo.',
+      '........oooo.'
     ],
-    pal: { o: PAL.ink, B: '#1e3a8a', W: '#f8fafc', R: '#ef4444' }
+    pal: { o: PAL.ink, B: '#1e3a8a', b: '#172554', W: '#f8fafc', R: '#ef4444', r: '#b91c1c' }
   },
   'red-bowtie': {
-    ox: 14, oy: 8,
+    ox: 12, oy: 8,
     rows: [
-      'o.oo.o',
-      'orRRro',
-      'o.oo.o'
+      '.oo.oo.oo.',
+      'oRroHhoRro',
+      'oRDorHoDRo',
+      '.ooWoooWo.',
+      '..oo...oo.'
     ],
-    pal: { o: PAL.ink, r: '#ef4444', R: '#991b1b' }
+    pal: { o: PAL.ink, H: '#ff6b78', h: '#ff8fa3', R: '#df3b4f', r: '#b82236', D: '#881327', W: '#f8fafc' }
   },
   'crimson-mantle': {
-    ox: 4, oy: 10,
-    rows: [
-      '........ooWWWWGo',
-      '......ooRRWWWWo.',
-      '...oooRRRRRRoo..',
-      '..oRRRRRRRRRRo..',
-      '.oRRrRRRRRRRo...',
-      '.oRRRRRRRRRo....',
-      '..oRRrRRRRo.....',
-      '...ooooooo......'
+    backOx: -4, backOy: 10,
+    backRows: [
+      '...........ooooooo',
+      '........oooRRRrrRo',
+      '.....oooRRRrrrrRRo',
+      '...ooRRrRRRRRRDdro',
+      '..oRrRRRRRRRDDDdro',
+      '.oRrRRRRRRDDDDddro',
+      'oRrRRRRRRDDDDddro.',
+      'oRRRRRRRDDDDddro..',
+      'oRRDDDDDDDDddro...',
+      '.oDDDDDDDDddro....',
+      '..ooooooooooo.....'
     ],
-    pal: { o: PAL.ink, R: '#9e2236', r: '#d13a52', W: '#f8fafc', G: PAL.goldLit }
+    ox: 7, oy: 9,
+    rows: [
+      '....oooooooo.',
+      '..ooWWoWWWGgo',
+      '.oWWWWWooGDGo',
+      'oWWoWWWWWGGGo',
+      'oRrooooooooo.',
+      'oRRro........',
+      '.oRDo........',
+      '..ooo........'
+    ],
+    pal: { o: PAL.ink, r: '#df3b4f', R: '#b82236', D: '#7d1424', d: '#5c0d19', W: '#f8fafc', g: '#fff2b2', G: '#f5c94c' }
   },
   'duck-floatie': {
-    ox: 4, oy: 13,
-    rows: [
-      '.............ooo.',
-      '............oYYOo',
-      '.oooooooooooYYYo.',
-      'oYYYYYYYYYYYYYYo.',
-      'oYYyyyyyyyyyyYYo.',
-      '.oooooooooooooo..'
+    backOx: 0, backOy: 13,
+    backRows: [
+      '..ooooooooooo..',
+      '.oHHYYYYYYYYYo.',
+      'oHYYYYYYYYYYyo.',
+      'oYYyyyyyyyyyyo.',
+      '.oooooooooooo..'
     ],
-    pal: { o: PAL.ink, Y: '#facc15', y: '#eab308', O: '#f97316' }
+    ox: 3, oy: 10,
+    rows: [
+      '.................oooo..',
+      '................oHYYYo.',
+      '................oYYoYo.',
+      '................oYYYOoo',
+      '.oooooooooooooooYYYOOOo',
+      'oHHYYYYHHYYYYYYYYYYooo.',
+      'oHYYYYYYYYYYYYYYYYYYYo.',
+      'oYYYYyyyyyyyyyyyyYYYYo.',
+      '.oYYyddddddddddddyYYo..',
+      '..oooooooooooooooooo...'
+    ],
+    pal: { o: PAL.ink, H: '#fff2b2', Y: '#f5c94c', y: '#eab308', d: '#c98f1d', O: '#f97316' }
   },
   'tuxedo-bib': {
-    ox: 11, oy: 9,
+    ox: 10, oy: 8,
     rows: [
-      '.ooWWoo.',
-      'oBBWWRBo',
-      'oBBWWBBo',
-      'oBBWWBBo',
-      '.oBWWBo.',
-      '..oooo..'
+      '..oo..oo...',
+      '.oBoWWoBo..',
+      'oBBboobBBo.',
+      'oBBbWWbBBo.',
+      'oBRbWGbBBBo',
+      'oBBbWsWWBBo',
+      'oBBbWGbBBo.',
+      '.oBBWWBBo..',
+      '..oBWWBo...',
+      '...oooo....'
     ],
-    pal: { o: PAL.ink, B: '#1e293b', W: '#f8fafc', R: '#ef4444' }
+    pal: { o: PAL.ink, B: '#1e293b', b: '#334155', W: '#f8fafc', s: '#cbd5e1', G: '#f5c94c', R: '#ef4444' }
   },
   'bubble-wrap': {
-    ox: 6, oy: 11,
-    rows: [
-      '.oooooooooooo.',
-      'oCWcCWcCWcCWco',
-      'oCcWCcWCcWCcWo',
-      'oCWcCWcCWcCWco',
-      '.oooooooooooo.'
-    ],
-    pal: { o: PAL.ink, C: '#bae6fd', W: '#f8fafc', c: '#7dd3fc' }
-  },
-  'cardboard-mech': {
     ox: 5, oy: 10,
     rows: [
-      'oooooooooooooo',
-      'oBBBBBBBBBBBBo',
-      'oBRRBBSSBBBRBo',
-      'oBbbbbbbbbbbBo',
-      'oBRRBBBBBBBRBo',
-      'oBBBBBBBBBBBBo',
-      'oooooooooooooo'
+      '.....oooooooo...',
+      '..oooSHbSHbSHoo.',
+      '.oSHbBBsBBsBBbSo',
+      'oSHbSHbSHbSHbBSo',
+      'oBBsBBsBBsBBsBSo',
+      'oSbSHbSHbSHbSHbo',
+      'oSsBBsBBsBBsBBbo',
+      '.oSHbSHbSHbSHbo.',
+      '..oBBsBBsBBsBo..',
+      '...oooooooooo...'
     ],
-    pal: { o: PAL.ink, B: '#b45309', b: '#d97706', R: '#ef4444', S: '#cbd5e1' }
+    pal: { o: PAL.ink, H: '#ffffff', S: '#dbeafe', B: '#93c5fd', b: '#60a5fa', s: '#3b5b7c' }
+  },
+  'cardboard-mech': {
+    backOx: -3, backOy: 11,
+    backRows: [
+      '....ooooo',
+      '..ooFrrBo',
+      '.oOFrrBBo',
+      '..ooBBBBo',
+      '..ooFrrBo',
+      '.oOFrrBBo',
+      '..ooooooo'
+    ],
+    ox: 4, oy: 9,
+    rows: [
+      '....oooooooooo...',
+      'ooooBTTBBBBTTBooo',
+      'oBBBTTBBBBTTBBBBo',
+      'oBbbBTTBBTTBoGobo',
+      'oBbbBBTTTTBBoRboo',
+      'oBooBBBTTBBBooooo',
+      'oB.oBBTTBBTTBbbBo',
+      'oBooBTTBBBBTTbbBo',
+      'oBddTTBBBBBBTTddo',
+      'oBddddddddddddddo',
+      'ooooooooooooooooo'
+    ],
+    pal: { o: PAL.ink, B: '#9d6f45', b: '#c29568', d: '#6f4c2f', T: '#e2c499', R: '#ef4444', G: '#4ade80', r: '#dc2626', F: '#f97316', O: '#fde047' }
   },
   'hawaiian-shirt': {
-    ox: 6, oy: 10,
+    ox: 5, oy: 9,
     rows: [
-      '.oooooooooooo.',
-      'oTTPPTTTTYYTTo',
-      'oTTTTTttTTTTTo',
-      'oTYYTTTTTTPPTo',
-      'oTTTTPPTTTTTTo',
-      '.oooooooooooo.'
+      '......oo..oo....',
+      '...oooTTooTToo..',
+      '.ooTTTtTTtTTtTo.',
+      'oTTPPtTTTTYYoTTo',
+      'oTPWPPtTTTYWTtTo',
+      'oTTPPtTTTTYYoTTo',
+      'oTTTtTTPPtTTtTTo',
+      '.oTYYtTPWPtToTo.',
+      '..oYWddPPddTTdo.',
+      '...ooooooooooo..'
     ],
-    pal: { o: PAL.ink, T: '#0d9488', t: '#14b8a6', P: '#f472b6', Y: '#fde047' }
+    pal: { o: PAL.ink, T: '#0d9488', t: '#2dd4bf', d: '#0f766e', P: '#fb7185', Y: '#fde047', W: '#ffffff' }
   },
   'rgb-cape': {
-    ox: 4, oy: 10,
-    rows: [
-      '........ooNNNNNo',
-      '......ooDDDDNNNo',
-      '...oooDDDDDDoo..',
-      '..oDDDDDDDDDDo..',
-      '.oNDDDDDDDDDo...',
-      '.oNDDDDDDDDDo...',
-      '..oNNDDDDNNo....',
-      '...ooooooo......'
+    backOx: -4, backOy: 10,
+    backRows: [
+      '...........ooooooo',
+      '........ooo111DDDo',
+      '.....ooo111DDDDDDo',
+      '...oo222DDdDDDDDDo',
+      '..o22DDDDd3dDDDDDo',
+      '.o33DDDDd3d3DDDDDo',
+      'o33DDDDDdDDd3DDDDo',
+      'o44DDDDDDDDdDDDDDo',
+      'o44DDDDDDDDDDDDdo.',
+      '.o1144332211DDdo..',
+      '..oo2211443322o...',
+      '....oooooooooo....'
     ],
-    pal: { o: PAL.ink, D: '#1e1b4b', N: '#5b9ef0' }
+    ox: 8, oy: 9,
+    rows: [
+      '...oooooooo.',
+      '.ooDD1122DDo',
+      'oDDdDDDD343o',
+      'oD12DDDDDDDo',
+      '.o23ooooooo.',
+      '..oo........'
+    ],
+    pal: { o: PAL.ink, D: '#121526', d: '#1f2540', '1': '#5b9ef0', '2': '#b68df5', '3': '#5de4c7', '4': '#f5c94c' }
   }
 };
 
 // Goose King beak & face overlays anchored to eye (x:15..16 y:2..3), beak (x:17..21 y:3..5), neck (x:13..16 y:7..10)
 var KING_FACE_SPRITES = {
   'bread-collar': {
-    ox: 11, oy: 6,
-    rows: [
-      '.ooooooo.',
-      'oBBBBBBBo',
-      'oBC...CBo',
-      'oBCCCCCB.',
-      '.ooooooo.'
+    backOx: 9, backOy: -3,
+    backRows: [
+      '..oooooooooo..',
+      '.oBBbbbbbbBBo.',
+      'oBBCCCCCCCCBBo',
+      'oBbCCCCCCCCbBo',
+      'oBbCccccccCbBo',
+      'oBbC......CbBo',
+      'oBbC......CbBo',
+      'oBbC......CbBo',
+      'oBbC......CbBo',
+      'oBbCCCCCCCCbBo',
+      '.oBBBBBBBBBBo.'
     ],
-    pal: { o: PAL.ink, B: '#b87a3d', C: '#f2d398' }
+    ox: 9, oy: 5,
+    rows: [
+      'oB..........Bo',
+      'oBbCc....cCbBo',
+      'oBbCCCCCCCCbBo',
+      '.oBBBBBBBBBBo.',
+      '..oooooooooo..'
+    ],
+    pal: { o: PAL.ink, B: '#925824', b: '#b97735', C: '#fff6df', c: '#f4e7c5' }
   },
   'pirate-eyepatch': {
-    ox: 12, oy: 1,
+    ox: 11, oy: 0,
     rows: [
-      'o..o..o',
-      '.o.ooo.',
-      '..oooo.',
-      '...oo..'
+      '..oo....',
+      '...oooo.',
+      '.ooSdoo.',
+      'o..oddo.',
+      '....oo..'
     ],
-    pal: { o: PAL.ink }
+    pal: { o: PAL.ink, d: '#1e2436', S: '#64748b' }
   },
   'royal-monocle': {
-    ox: 14, oy: 1,
+    ox: 13, oy: 0,
     rows: [
-      '.ggg.',
-      'g.C.g',
-      'g...g',
-      'gGGG.',
-      'G....',
-      'G....',
-      'g....'
+      '..ooo..',
+      '.oHGGo.',
+      'oGW.CGo',
+      'oGC..Go',
+      '.oGDDo.',
+      '.oGo...',
+      'oGo....',
+      'oDo....',
+      '.oGo...',
+      '.oDo...',
+      '..o....'
     ],
-    pal: { g: PAL.goldLit, G: PAL.goldMid, C: '#a5f3fc' }
+    pal: { o: PAL.ink, H: '#fff2b2', G: '#f5c94c', D: '#b87f16', C: '#a5f3fc', W: '#ffffff' }
   },
   'groucho-stache': {
-    ox: 15, oy: 5,
+    ox: 14, oy: 0,
     rows: [
-      '.oooooo.',
-      'ooSSSooo',
-      'oo....oo'
+      '.oooo.....',
+      'oSSSo.....',
+      '..........',
+      '..........',
+      '..oooooo.o',
+      'ooSSooSSoo',
+      'oooooooooo',
+      '.ooo..ooo.'
     ],
     pal: { o: PAL.ink, S: '#334155' }
   },
   'deal-with-it': {
-    ox: 13, oy: 2,
+    ox: 12, oy: 1,
     rows: [
-      'ooooooooo',
-      'oWooooWoo',
-      '.ooo.ooo.'
+      'ooooooooooo',
+      'oWCooodWCoo',
+      '.oCWoo.oCWo',
+      '..ooo...oo.'
     ],
-    pal: { o: PAL.ink, W: '#f8fafc' }
+    pal: { o: PAL.ink, d: '#1e2436', W: '#ffffff', C: '#bae6fd' }
   },
   'clown-beak': {
-    ox: 19, oy: 3,
+    ox: 19, oy: 2,
     rows: [
-      '.oo.',
-      'oRPo',
-      'oRRo',
-      '.oo.'
+      '.oooo.',
+      'oHRRRo',
+      'oPRRDo',
+      'oRRDDo',
+      'oRddDo',
+      '.oooo.'
     ],
-    pal: { o: PAL.ink, R: '#ef4444', P: '#fca5a5' }
+    pal: { o: PAL.ink, H: '#ffffff', P: '#fca5a5', R: '#ef4444', D: '#c81e3a', d: '#9f1239' }
   },
   'pacifier': {
-    ox: 18, oy: 4,
+    ox: 19, oy: 3,
     rows: [
-      '.ggg.',
-      'gGGgg',
-      'gG.Gg',
-      '.ggg.'
+      '.oooo...',
+      'oHGGo...',
+      'oGRGoooo',
+      'oGDDooHo',
+      '.oooo.Go',
+      '...oGDo.',
+      '....oo..'
     ],
-    pal: { g: PAL.goldLit, G: PAL.goldMid }
+    pal: { o: PAL.ink, H: '#fff2b2', G: '#f5c94c', D: '#b87f16', R: '#e11d48' }
   },
   'vr-headset': {
-    ox: 13, oy: 1,
+    ox: 11, oy: 0,
     rows: [
-      '.ooooooo.',
-      'oBBBBBBBo',
-      'oBCCCCBBo',
-      'oBBBBBBBo',
-      '.ooooooo.'
+      '...oooooooo.',
+      '..oTttTTTTTo',
+      'oooTCBBBBBTo',
+      'oooTCBddBBTo',
+      '..oTTBBBBBTo',
+      '..oTddoooddo',
+      '...ooo...oo.'
     ],
-    pal: { o: PAL.ink, B: '#92400e', C: '#38bdf8' }
+    pal: { o: PAL.ink, t: '#d6b286', T: '#b58d5e', B: '#946b40', d: '#6f4c2f', C: '#38bdf8' }
   },
   'laser-shades': {
-    ox: 13, oy: 2,
+    ox: 12, oy: 1,
     rows: [
-      'ooooooooo',
-      'oMMCCWMMo',
-      'ooooooooo'
+      '.ooooooooo.',
+      'oVVVvvVVVVo',
+      'oCCCMMMCCCo',
+      '.oVVvvvvVo.',
+      '..ooooooo..'
     ],
-    pal: { o: PAL.ink, M: '#e879f9', C: '#38bdf8', W: '#f8fafc' }
+    pal: { o: PAL.ink, V: '#2e1065', v: '#4c1d95', C: '#67e8f9', M: '#f472b6' }
   }
 };
 
-// Goose King wing props positioned beside the chest/wing (x:17..23 y:9..20)
+// Goose King wing props positioned beside the chest/wing (x:16..29 y:7..21)
 var KING_PROP_SPRITES = {
   'butter-knife': {
-    ox: 17, oy: 9,
+    ox: 17, oy: 8,
     rows: [
-      '...oo',
-      '..oSo',
-      '..oWo',
-      '.oWo.',
-      '.oHo.',
-      'oHo..',
-      '.o...'
+      '......oooo.',
+      '.....oHWWSo',
+      '....oHWWSSo',
+      '...oHWWSSo.',
+      '..oHWWSSo..',
+      '..oWWSSo...',
+      '..ooGGo....',
+      '.oBBbo.....',
+      'oBoBo......',
+      'oBbo.......',
+      '.oo........'
     ],
-    pal: { o: PAL.ink, S: '#e2e8f0', W: '#94a3b8', H: '#7c4d25' }
+    pal: { o: PAL.ink, H: '#ffffff', W: '#e2e8f0', S: '#94a3b8', G: '#f5c94c', B: '#7b5b3e', b: '#523823' }
   },
   'chaos-bell': {
-    ox: 17, oy: 12,
-    rows: [
-      '..oo..',
-      '.oggo.',
-      '.oGgo.',
-      'oGGGG.',
-      'oGGGG.',
-      'oooooo',
-      '..oo..'
-    ],
-    pal: { o: PAL.ink, g: PAL.goldLit, G: PAL.goldMid }
-  },
-  'jeweled-scepter': {
-    ox: 18, oy: 9,
-    rows: [
-      '.oo.',
-      'oPPo',
-      'opPo',
-      '.GG.',
-      '.oG.',
-      '.oG.',
-      '.oG.',
-      '.oG.',
-      '.oo.'
-    ],
-    pal: { o: PAL.ink, p: PAL.purple, P: '#e8d6ff', G: PAL.goldMid }
-  },
-  'plunger-staff': {
-    ox: 18, oy: 8,
-    rows: [
-      '..oo..',
-      '.oRRo.',
-      'oRRRRo',
-      'oooooo',
-      '..oG..',
-      '..oG..',
-      '..oG..',
-      '..oG..',
-      '..oo..'
-    ],
-    pal: { o: PAL.ink, R: '#dc2626', G: PAL.goldMid }
-  },
-  'tiny-coffee': {
-    ox: 17, oy: 10,
-    rows: [
-      '...og.',
-      '..og..',
-      'oooooo',
-      'oWWWWo',
-      'oCCCCo',
-      'oCBBCo',
-      '.oCCo.',
-      '.oooo.'
-    ],
-    pal: { o: PAL.ink, g: '#22c55e', W: '#f8fafc', C: '#d97706', B: '#fde68a' }
-  },
-  'foam-finger': {
     ox: 17, oy: 9,
     rows: [
-      '..oo..',
-      '..oBo.',
-      '..oBo.',
-      '.oBBBo',
-      'oBWBBo',
-      'oBRBBo',
-      '.oooo.'
+      '....ooo....',
+      '....oBo....',
+      '....obo....',
+      '...ooGoo...',
+      'm.oHHGGGo.m',
+      '..oHGGGGDo.',
+      '.oHGGGGGDo.',
+      '.oGGGGGGDDo',
+      'oHHGGGGGGDo',
+      'oDDDDDDDDDo',
+      '.oooPGPooo.',
+      '....ooo....'
     ],
-    pal: { o: PAL.ink, B: '#2563eb', W: '#f8fafc', R: '#ef4444' }
+    pal: { o: PAL.ink, B: '#7b5b3e', b: '#4e331e', H: '#fff2b2', G: '#f5c94c', D: '#b87f16', P: '#fde047', m: '#ffe89a' }
+  },
+  'jeweled-scepter': {
+    ox: 17, oy: 7,
+    rows: [
+      '.....o.....',
+      '...ooHoo...',
+      '....oGo....',
+      '..ooHGHoo..',
+      '.oHGRGGBGo.',
+      '.oGGEGGDGo.',
+      '..ooGGDoo..',
+      '...oHGDo...',
+      '....oGo....',
+      '....oDo....',
+      '....oGo....',
+      '....oDo....',
+      '...oHGDo...',
+      '....ooo....'
+    ],
+    pal: { o: PAL.ink, H: '#fff2b2', G: '#f5c94c', D: '#b87f16', R: '#ef4444', B: '#3b82f6', E: '#10b981' }
+  },
+  'plunger-staff': {
+    ox: 17, oy: 8,
+    rows: [
+      '.....oooo...',
+      '....oPRRRo..',
+      '...oHPRRRDo.',
+      '..oPRRRRRRDo',
+      '..oRRRRRRRDo',
+      '..oDDDDDDDDo',
+      '..oooooooooo',
+      '.....oGdo...',
+      '....ogGo....',
+      '...oGdo.....',
+      '..ogGo......',
+      '.oGdo.......',
+      '..oo........'
+    ],
+    pal: { o: PAL.ink, H: '#ffffff', P: '#fca5a5', R: '#dc2626', D: '#8f1829', g: '#fff2b2', G: '#f5c94c', d: '#b87f16' }
+  },
+  'tiny-coffee': {
+    ox: 17, oy: 7,
+    rows: [
+      '......oooo.',
+      '.....oSssoo',
+      '.....oSo...',
+      '..ooooSooo.',
+      '.oHWWWSWWWo',
+      'ooooooooooo',
+      '.oIWIcIWIo.',
+      '.oCcCCcCCo.',
+      '.oCCmCCmCo.',
+      '..oCmCCmo..',
+      '..oEEmmEo..',
+      '..oEEEEEo..',
+      '...oEEEo...',
+      '...ooooo...'
+    ],
+    pal: { o: PAL.ink, S: '#4ade80', s: '#16a34a', H: '#ffffff', W: '#f8fafc', I: '#bae6fd', c: '#e8d5b7', C: '#9c6638', m: '#784821', E: '#5c3518' }
+  },
+  'foam-finger': {
+    ox: 17, oy: 7,
+    rows: [
+      '...ooo.....',
+      '...oLBo....',
+      '...oLBo....',
+      '...oLBo....',
+      '...oLBoooo.',
+      '.oooLBBBoBo',
+      'oLBBLBBBDBo',
+      'oLBBBWBBDBo',
+      '.oBWWWBBDbo',
+      '.oBBBWBBDbo',
+      '.oBBWWWBDbo',
+      '..oBBBBDBo.',
+      '..oDDDDDDo.',
+      '..oooooooo.'
+    ],
+    pal: { o: PAL.ink, L: '#60a5fa', B: '#3b82f6', D: '#1d4ed8', b: '#1e3a8a', W: '#ffffff' }
   },
   'rubber-chicken': {
-    ox: 17, oy: 11,
+    ox: 17, oy: 8,
     rows: [
-      '.oRo..',
-      'oYYYo.',
-      '.oYo..',
-      '.oYYo.',
-      'oYYYYo',
-      '.oYYo.',
-      '..oo..'
+      '...oo.......',
+      '..oRRo......',
+      '..oYYooo....',
+      '.oYYWoWOOo..',
+      '.oYYYooRMOo.',
+      '..oYYoROoo..',
+      '...oYYyo....',
+      '...oYYyo....',
+      '..oHYYyyoo..',
+      '.oHYYYYoYyo.',
+      '.oYYYYyooYo.',
+      '..oYyyyyo.o.',
+      '...oO.oOo...',
+      '...oo..oo...'
     ],
-    pal: { o: PAL.ink, Y: '#facc15', R: '#ef4444' }
+    pal: { o: PAL.ink, R: '#ef4444', W: '#ffffff', H: '#fef08a', Y: '#facc15', y: '#ca8a04', O: '#f97316', M: '#7f1d1d' }
   },
   'accordion': {
-    ox: 16, oy: 12,
+    ox: 16, oy: 10,
     rows: [
-      'oooooooo',
-      'oRWWRWRo',
-      'oRWWWRRo',
-      'oRWWRWRo',
-      'oooooooo'
+      '..oo.....oo..',
+      '..o.......o..',
+      'ooooooooooooo',
+      'oPRoWBoBWoRPo',
+      'oRWoWBoBWoWRo',
+      'oRRoWBoBWoRRo',
+      'oRWoWBoBWoWRo',
+      'oRDoWBoBWoDRo',
+      'oDDoWBoBWoDDo',
+      'ooooooooooooo'
     ],
-    pal: { o: PAL.ink, R: '#dc2626', W: '#f8fafc' }
+    pal: { o: PAL.ink, P: '#fca5a5', R: '#ef4444', D: '#991b1b', W: '#f8fafc', B: '#475569' }
   },
   'tiny-planet': {
-    ox: 17, oy: 10,
+    ox: 16, oy: 9,
     rows: [
-      '..oooo..',
-      '.oBSSBBo',
-      'oBSooBBo',
-      'oBBooSBo',
-      '.oBBBBo.',
-      '..oooo..'
+      '....oooooo.oo.',
+      '..ooHBSSBBooGo',
+      '.oHBBWBBBBBoLo',
+      '.oBBBoobBBBoo.',
+      '.oBSBo.oBBDo..',
+      'ooBBooooGBDo..',
+      'oLGBBGLGBDDo..',
+      'oGLLGDDDDDo...',
+      '.ooo.ooooo....'
     ],
-    pal: { o: PAL.ink, B: '#d97706', S: '#fef9c3' }
+    pal: { o: PAL.ink, H: '#f6c978', B: '#d98a36', D: '#9a551c', S: '#fffbeb', W: '#f8fafc', L: '#c084fc', G: '#f5c94c' }
   }
 };
 
@@ -3248,6 +3454,58 @@ function drawKingPixel(c, outfit, faceId, headId, propId, x, y, opts) {
   var cx = Math.round(x + recoilX);
 
   var outfitId = outfit && outfit.id ? outfit.id : 'none';
+  var outfitSp = KING_OUTFIT_SPRITES[outfitId];
+  var faceSp = KING_FACE_SPRITES[faceId];
+  var rgbWavePal = null;
+  if (outfitId === 'rgb-cape' && outfitSp) {
+    var rgbCycle = ['#5b9ef0', '#b68df5', '#5de4c7', '#f5c94c'];
+    var rgbStep = paused ? 0 : Math.floor(t * 3.2) % rgbCycle.length;
+    rgbWavePal = {
+      o: PAL.ink,
+      D: '#121526',
+      d: '#1f2540',
+      '1': rgbCycle[rgbStep],
+      '2': rgbCycle[(rgbStep + 1) % 4],
+      '3': rgbCycle[(rgbStep + 2) % 4],
+      '4': rgbCycle[(rgbStep + 3) % 4]
+    };
+  }
+
+  // Z-Order 1: Back-layer flowing capes, boosters, floatie back & bread-collar back crest
+  if (outfitSp && outfitSp.backRows) {
+    var backFlutY = 0;
+    if (!paused && (outfitId === 'knit-scarf' || outfitId === 'crimson-mantle' || outfitId === 'rgb-cape')) {
+      backFlutY = Math.sin(t * 4.2 + 0.4) > 0.5 ? -1 : 0;
+    }
+    drawSprite(c, outfitSp.backRows, rgbWavePal || outfitSp.pal, cx + outfitSp.backOx, cy + outfitSp.backOy + backFlutY, false);
+    if (outfitId === 'cardboard-mech' && !paused) {
+      // Occasional comedic tiny "pttt" smoke puff off the Sharpie cardboard boosters
+      var puffCycle = t % 2.4;
+      if (puffCycle < 0.75) {
+        var puffStep = Math.floor(puffCycle * 5);
+        var px1 = cx + outfitSp.backOx - 1 - puffStep;
+        var py1 = cy + outfitSp.backOy + 2 - (puffStep >= 2 ? 1 : 0);
+        pxRect(c, px1, py1, 2, 2, puffStep < 2 ? '#e2e8f0' : '#94a3b8');
+        if (puffStep >= 1 && puffStep <= 2) {
+          pxRect(c, px1 - 1, py1 + 3, 1, 1, '#cbd5e1');
+        }
+      }
+    } else if (outfitId === 'rgb-cape' && !paused && rgbWavePal) {
+      // 1-2 slow trailing pixel sparks off the RGB cape hem
+      var sparkStep = Math.floor(t * 5) % 6;
+      if (sparkStep < 4) {
+        pxRect(c, cx + outfitSp.backOx - 1 - (sparkStep % 2), cy + outfitSp.backOy + 8 + (sparkStep >> 1), 1, 1, rgbWavePal['1']);
+      }
+      if (sparkStep >= 2) {
+        pxRect(c, cx + outfitSp.backOx + 1, cy + outfitSp.backOy + 11 + (sparkStep % 2), 1, 1, rgbWavePal['3']);
+      }
+    }
+  }
+  if (faceSp && faceSp.backRows) {
+    drawSprite(c, faceSp.backRows, faceSp.pal, cx + faceSp.backOx, cy + faceSp.backOy, false);
+  }
+
+  // Z-Order 2: Goose base (assets/king/base.png, right-facing uncrowned)
   var kingBaseSprite = getLoadedSprite('king', 'base');
   if (kingBaseSprite) {
     c.imageSmoothingEnabled = false;
@@ -3265,25 +3523,31 @@ function drawKingPixel(c, outfit, faceId, headId, propId, x, y, opts) {
     }, cx, cy, false);
   }
 
-  // Layered goose neck & outfit overlay
-  var outfitSp = KING_OUTFIT_SPRITES[outfitId];
+  // Z-Order 3: Front-layer neck & chest outfits
   if (outfitSp) {
-    if (outfitId === 'rgb-cape') {
-      var rgbPalette = ['#5b9ef0', '#b68df5', '#f5c94c', '#38bdf8'];
-      var rgbIdx = paused ? 0 : Math.floor(t * 2.5) % rgbPalette.length;
-      drawSprite(c, outfitSp.rows, { o: PAL.ink, D: '#1e1b4b', N: rgbPalette[rgbIdx] }, cx + outfitSp.ox, cy + outfitSp.oy, false);
-    } else {
-      drawSprite(c, outfitSp.rows, outfitSp.pal, cx + outfitSp.ox, cy + outfitSp.oy, false);
-    }
+    drawSprite(c, outfitSp.rows, rgbWavePal || outfitSp.pal, cx + outfitSp.ox, cy + outfitSp.oy, false);
   }
 
-  // Layered goose beak & face overlay
-  var faceSp = KING_FACE_SPRITES[faceId];
+  // Z-Order 4: Front-layer beak & face accessories
   if (faceSp) {
     drawSprite(c, faceSp.rows, faceSp.pal, cx + faceSp.ox, cy + faceSp.oy, false);
-    if (faceId === 'laser-shades' && !paused) {
-      var scanX = Math.floor(t * 8) % 6;
-      pxRect(c, cx + faceSp.ox + 1 + scanX, cy + faceSp.oy + 1, 2, 1, '#f8fafc');
+    if (faceId === 'vr-headset' && !paused) {
+      var vrPulse = Math.floor(t * 4) % 2 === 0;
+      pxRect(c, cx + faceSp.ox + 4, cy + faceSp.oy + 2, 1, 2, vrPulse ? '#a5f3fc' : '#38bdf8');
+    } else if (faceId === 'laser-shades') {
+      // Crisp horizontal animated cyan-to-magenta scanning line sliding back & forth
+      var scanPos = paused ? 4 : Math.round((Math.sin(t * 4.4) + 1) * 3.5) + 1;
+      pxRect(c, cx + faceSp.ox + 1, cy + faceSp.oy + 2, 9, 1, '#4c1d95');
+      for (var sx = 1; sx <= 9; sx++) {
+        var dist = Math.abs(sx - scanPos);
+        if (dist === 0) {
+          pxRect(c, cx + faceSp.ox + sx, cy + faceSp.oy + 2, 1, 1, (!paused && Math.floor(t * 8) % 3 === 0) ? '#ffffff' : '#67e8f9');
+        } else if (dist === 1) {
+          pxRect(c, cx + faceSp.ox + sx, cy + faceSp.oy + 2, 1, 1, sx < scanPos ? '#67e8f9' : '#f472b6');
+        } else if (dist === 2) {
+          pxRect(c, cx + faceSp.ox + sx, cy + faceSp.oy + 2, 1, 1, sx < scanPos ? '#38bdf8' : '#e879f9');
+        }
+      }
     }
   }
 
@@ -3293,29 +3557,53 @@ function drawKingPixel(c, outfit, faceId, headId, propId, x, y, opts) {
     pxRect(c, cx + 19, cy + 5, 3, 1, '#fca5a5');
   }
 
-  // Layered goose headwear
+  // Z-Order 5: Headwear + Prestige / second-crown stack
   var headSp = KING_HEAD_SPRITES[headId];
   if (headSp) {
     drawSprite(c, headSp.rows, headSp.pal, cx + headSp.ox, cy + headSp.oy, false);
     if (headId === 'aquarium-bowl') {
-      var fishX = paused ? 4 : (3 + Math.round((Math.sin(t * 2.4) + 1) * 1.5));
-      pxRect(c, cx + headSp.ox + fishX, cy + headSp.oy + 3, 2, 1, '#f97316');
-      pxRect(c, cx + headSp.ox + fishX + 1, cy + headSp.oy + 3, 1, 1, '#fde047');
-    } else if (headId === 'burning-chandelier' && !paused && Math.floor(t * 10) % 2 === 0) {
-      pxRect(c, cx + headSp.ox + 1, cy + headSp.oy, 1, 1, '#fde047');
-      pxRect(c, cx + headSp.ox + 5, cy + headSp.oy - 1, 1, 1, '#fde047');
-      pxRect(c, cx + headSp.ox + 9, cy + headSp.oy, 1, 1, '#fde047');
-    } else if (headId === 'black-hole-halo' && !paused) {
-      var bhOrb = Math.floor(t * 6) % 4;
-      var bhDx = bhOrb === 0 ? 0 : (bhOrb === 1 ? 9 : (bhOrb === 2 ? 8 : 1));
-      var bhDy = bhOrb < 2 ? 0 : 4;
-      pxRect(c, cx + headSp.ox + bhDx, cy + headSp.oy + bhDy, 1, 1, '#fde047');
+      // Animated orange goldfish swimming slowly back and forth inside the dome
+      var swimWave = paused ? 0 : Math.sin(t * 2.1);
+      var swimDir = paused ? 1 : (Math.cos(t * 2.1) >= 0 ? 1 : -1);
+      var fishX = Math.round(5.5 + swimWave * 2.0);
+      var fishY = 4 + (paused ? 0 : (Math.sin(t * 4.2) > 0.5 ? -1 : 0));
+      pxRect(c, cx + headSp.ox + fishX, cy + headSp.oy + fishY, 2, 1, '#f97316');
+      pxRect(c, cx + headSp.ox + fishX + (swimDir > 0 ? 1 : 0), cy + headSp.oy + fishY, 1, 1, '#fde047');
+      pxRect(c, cx + headSp.ox + fishX + (swimDir > 0 ? -1 : 2), cy + headSp.oy + fishY, 1, 1, '#fb923c');
+      if (!paused && Math.floor(t * 3) % 2 === 0) {
+        pxRect(c, cx + headSp.ox + fishX + (swimDir > 0 ? 2 : -1), cy + headSp.oy + fishY - 1, 1, 1, '#e0f2fe');
+      }
+    } else if (headId === 'burning-chandelier' && !paused) {
+      var fTick = Math.floor(t * 10) % 4;
+      pxRect(c, cx + headSp.ox + 2, cy + headSp.oy + 1, 1, 1, fTick % 2 === 0 ? '#fff2b2' : '#fde047');
+      pxRect(c, cx + headSp.ox + 8, cy + headSp.oy, 1, 1, fTick === 1 || fTick === 3 ? '#fff2b2' : '#fde047');
+      pxRect(c, cx + headSp.ox + 14, cy + headSp.oy + 1, 1, 1, fTick % 2 === 1 ? '#fff2b2' : '#fde047');
+      if (fTick === 0 || fTick === 2) {
+        pxRect(c, cx + headSp.ox + (fTick === 0 ? 2 : 14), cy + headSp.oy, 1, 1, '#f97316');
+      }
+    } else if (headId === 'black-hole-halo') {
+      // Swirling violet/magenta/amber accretion disk sparkles orbiting the singularity
+      var bhAngle = paused ? 0.4 : (t * 3.4);
+      var bhCX = cx + headSp.ox + 7;
+      var bhCY = cy + headSp.oy + 4;
+      var bhX1 = Math.round(bhCX + Math.cos(bhAngle) * 6.2);
+      var bhY1 = Math.round(bhCY + Math.sin(bhAngle) * 2.4);
+      var bhX2 = Math.round(bhCX + Math.cos(bhAngle + Math.PI) * 6.2);
+      var bhY2 = Math.round(bhCY + Math.sin(bhAngle + Math.PI) * 2.4);
+      pxRect(c, bhX1, bhY1, 1, 1, '#fff2b2');
+      pxRect(c, bhX2, bhY2, 1, 1, '#e879f9');
+      if (!paused && Math.floor(t * 6) % 2 === 0) {
+        var bhX3 = Math.round(bhCX + Math.cos(bhAngle + 1.57) * 5.2);
+        var bhY3 = Math.round(bhCY + Math.sin(bhAngle + 1.57) * 3.6);
+        pxRect(c, bhX3, bhY3, 1, 1, '#f5c94c');
+      }
     }
   }
 
   // Escalating Prestige Crown Stack cleanly atop current headwear
   var pLevel = typeof opts.prestigeLevel === 'number' ? opts.prestigeLevel : 0;
-  var crownBaseY = cy + (headSp ? Math.min(headSp.oy, -2) : 0);
+  var headCrownAnchorY = headSp ? (typeof headSp.crownY === 'number' ? headSp.crownY : Math.min(headSp.oy, -2)) : 0;
+  var crownBaseY = cy + headCrownAnchorY;
   _lastPrestigeCrownTopX = cx + 15;
   var crownTopY = drawPrestigeCrownStack(c, cx + 15, crownBaseY, pLevel, t, paused);
 
@@ -3351,11 +3639,11 @@ function drawKingPixel(c, outfit, faceId, headId, propId, x, y, opts) {
       // Snugly stacked directly atop the active Prestige crown or spire finial
       scTopY = crownTopY - 7;
     } else if (headId === 'black-hole-halo' && headSp) {
-      // Balanced intentionally right atop the black-hole-halo's upper purple rim with zero stray floating gap
-      scTopY = cy + headSp.oy - 5;
+      // Balanced intentionally right atop the black-hole-halo's upper violet/gold rim with zero floating gap
+      scTopY = cy + headCrownAnchorY - 7;
     } else if (headSp) {
-      // Seated cleanly atop the active Wardrobe headwear
-      scTopY = cy + headSp.oy - 6;
+      // Seated cleanly atop the active Wardrobe headwear crest
+      scTopY = cy + headCrownAnchorY - 7;
     } else {
       // Perched solidly on the goose's head
       scTopY = cy - 6;
@@ -3375,11 +3663,29 @@ function drawKingPixel(c, outfit, faceId, headId, propId, x, y, opts) {
     }
   }
 
-  // Wing prop beside the goose with subtle idle sway
+  // Z-Order 6: Wing prop beside the goose with crisp separation & subtle idle motion
   var propSp = KING_PROP_SPRITES[propId];
   if (propSp) {
-    var pyOff = (!paused && Math.sin(t * 3.4) > 0.5) ? -1 : 0;
-    drawSprite(c, propSp.rows, propSp.pal, cx + propSp.ox, cy + propSp.oy + pyOff, false);
+    var pyOff = 0;
+    if (!paused) {
+      if (propId === 'tiny-planet') {
+        pyOff = Math.round(Math.sin(t * 2.4) * 1.4);
+      } else if (Math.sin(t * 3.4) > 0.5) {
+        pyOff = -1;
+      }
+    }
+    var propDrawX = cx + propSp.ox;
+    var propDrawY = cy + propSp.oy + pyOff;
+    drawSprite(c, propSp.rows, propSp.pal, propDrawX, propDrawY, false);
+    if (!paused && propId === 'jeweled-scepter' && ((t % 2.2) < 0.35)) {
+      pxRect(c, propDrawX + 5, propDrawY + 1, 1, 1, '#ffffff');
+      pxRect(c, propDrawX + 4, propDrawY + 3, 1, 1, '#fff2b2');
+    } else if (!paused && propId === 'tiny-planet') {
+      var tpTick = Math.floor(t * 4) % 4;
+      if (tpTick === 0 || tpTick === 2) {
+        pxRect(c, propDrawX + (tpTick === 0 ? 12 : 1), propDrawY + (tpTick === 0 ? 1 : 7), 1, 1, '#fff2b2');
+      }
+    }
   }
 
   // Goofy pixel-art weapon attack animations on the Goose King
@@ -6410,7 +6716,8 @@ function drawSpeechBubbleScreen(c) {
   if (!state.bubble || !state.bubble.text) return;
   var alpha = (!state.bubble.sticky && state.bubble.remaining < 0.8) ? Math.max(0, state.bubble.remaining / 0.8) : 1;
   var pop = 1 + Math.sin(anim.bubblePop * Math.PI) * 0.1;
-  var crownPxH = getPrestigeCrownPixelHeight(getPrestigeLevel()) + (hasTreasury('second-crown') ? 8 : 0);
+  var hatPxH = getHeadwearTopOverhang(state.equipped.head);
+  var crownPxH = hatPxH + getPrestigeCrownPixelHeight(getPrestigeLevel()) + (hasTreasury('second-crown') ? 9 : 0);
   var choirPadPx = hasPrestigePerk(3) ? 8 : 0;
   var crownWorldH = (crownPxH + choirPadPx) / WORLD_TO_PX;
   var kWorld = getKingAnchorWorld();
@@ -10268,14 +10575,14 @@ function drawBossIntro(ctx, cw, ch) {
   ctx.lineTo(halfX - slant, ch);
   ctx.stroke();
 
-  // Render live Goose King into dynamically sized offscreen pixel buffer (never clips tall crowns or orbiters)
+  // Render live Goose King into dynamically sized offscreen pixel buffer (never clips tall hats, capes, crowns or orbiters)
   var pLvl = getPrestigeLevel();
   var crownH = getPrestigeCrownPixelHeight(pLvl);
-  var hasHat = Boolean(state.equipped.head && state.equipped.head !== 'none');
+  var hatOverhang = getHeadwearTopOverhang(state.equipped.head);
   var hasSecond = hasTreasury('second-crown');
-  var kingBufW = pLvl >= 6 ? 60 : 44;
-  var kingTopMargin = Math.max(8, crownH + (hasHat ? 6 : 3) + (hasSecond ? 9 : 0) + 6);
-  var kingBufH = Math.max(50, kingTopMargin + 36);
+  var kingBufW = pLvl >= 6 ? 64 : 48;
+  var kingTopMargin = Math.max(10, crownH + hatOverhang + (hasSecond ? 10 : 0) + 6);
+  var kingBufH = Math.max(52, kingTopMargin + 36);
   if (bossIntroKingCanvas.width !== kingBufW || bossIntroKingCanvas.height !== kingBufH) {
     bossIntroKingCanvas.width = kingBufW;
     bossIntroKingCanvas.height = kingBufH;
@@ -10566,11 +10873,11 @@ function drawBossIntro(ctx, cw, ch) {
 function makeVictoryKingCanvas() {
   var pLvl = getPrestigeLevel();
   var crownH = getPrestigeCrownPixelHeight(pLvl);
-  var hasHat = state.equipped.head && state.equipped.head !== 'none';
+  var hatOverhang = getHeadwearTopOverhang(state.equipped.head);
   var hasSecond = hasTreasury('second-crown');
-  var bufW = pLvl >= 6 ? 52 : 36;
-  var topMargin = Math.max(6, crownH + (hasHat ? 6 : 3) + (hasSecond ? 9 : 0) + 4);
-  var bufH = Math.max(38, topMargin + 30);
+  var bufW = pLvl >= 6 ? 56 : 44;
+  var topMargin = Math.max(8, crownH + hatOverhang + (hasSecond ? 10 : 0) + 4);
+  var bufH = Math.max(40, topMargin + 30);
   var buf = document.createElement('canvas');
   buf.width = bufW;
   buf.height = bufH;
