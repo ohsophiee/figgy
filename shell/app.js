@@ -656,6 +656,22 @@
     });
   }
 
+  function extractAuthorFromHtml(rawInput) {
+    var cleaned = stripMarkdownFences(rawInput);
+    if (!cleaned) return "";
+    var metaMatch = cleaned.match(/<!--\s*FIGGY_CUSTOM:\s*(\{[\s\S]*?\})\s*-->/i);
+    if (!metaMatch) return "";
+    try {
+      var parsedMeta = JSON.parse(metaMatch[1]);
+      if (parsedMeta && typeof parsedMeta === "object") {
+        return normalizeAuthor(parsedMeta.author);
+      }
+    } catch (_err) {
+      // Ignore malformed metadata
+    }
+    return "";
+  }
+
   function parseCustomHtml(rawInput, opts) {
     var options = opts || {};
     var cleaned = stripMarkdownFences(rawInput);
@@ -715,7 +731,6 @@
       typeof meta.description === "string"
         ? meta.description.trim().slice(0, 200)
         : "";
-    var author = normalizeAuthor(meta.author);
 
     var rawMin =
       meta.minSize && typeof meta.minSize === "object" ? meta.minSize : {};
@@ -732,6 +747,12 @@
     var existing = options.existingId
       ? customModules.get(options.existingId)
       : null;
+    var inputAuthor = normalizeAuthor(options.author);
+    var metaAuthor = normalizeAuthor(meta.author);
+    var author =
+      inputAuthor ||
+      metaAuthor ||
+      (existing ? normalizeAuthor(existing.author) : "");
     var slug = existing ? existing.slug : slugifyTitle(title);
     var id = existing ? existing.id : makeUniqueCustomId(slug, null);
     if (!existing && id !== "custom-" + slug) {
@@ -1761,6 +1782,9 @@
   function setCustomPanelOpen(open) {
     if (!dom.customPanel || !dom.customToggleBtn) return;
     var shouldOpen = Boolean(open);
+    if (shouldOpen && !editingCustomId && dom.customAuthorInput) {
+      dom.customAuthorInput.value = "";
+    }
     dom.customPanel.hidden = !shouldOpen;
     dom.customToggleBtn.setAttribute(
       "aria-expanded",
@@ -1797,6 +1821,9 @@
     if (dom.customImportBtn) {
       dom.customImportBtn.textContent = "Import & Add";
     }
+    if (dom.customAuthorInput) {
+      dom.customAuthorInput.value = "";
+    }
   }
 
   function openCustomEditMode(record) {
@@ -1812,6 +1839,9 @@
     }
     if (dom.customImportBtn) {
       dom.customImportBtn.textContent = "Save Changes";
+    }
+    if (dom.customAuthorInput) {
+      dom.customAuthorInput.value = record.author || "";
     }
     if (dom.customCodeInput) {
       dom.customCodeInput.value = record.html;
@@ -1909,6 +1939,19 @@
     codeInput.spellcheck = false;
     codeInput.placeholder = "Paste single-file <!doctype html> code here...";
 
+    var authorLabel = document.createElement("label");
+    authorLabel.className = "custom-step-label";
+    authorLabel.setAttribute("for", "custom-author-input");
+    authorLabel.textContent = "Created by (optional)";
+
+    var authorInput = document.createElement("input");
+    authorInput.type = "text";
+    authorInput.id = "custom-author-input";
+    authorInput.className = "custom-input";
+    authorInput.maxLength = 40;
+    authorInput.placeholder = "Your name or handle";
+    authorInput.autocomplete = "off";
+
     var fileInput = document.createElement("input");
     fileInput.type = "file";
     fileInput.accept = ".html,.htm,text/html";
@@ -1936,6 +1979,8 @@
     step2Row.appendChild(importBtn);
     step2.appendChild(step2Head);
     step2.appendChild(codeInput);
+    step2.appendChild(authorLabel);
+    step2.appendChild(authorInput);
     step2.appendChild(fileInput);
     step2.appendChild(step2Row);
     step2.appendChild(importStatus);
@@ -1960,6 +2005,7 @@
     dom.customStep2Label = step2Label;
     dom.customCancelEditBtn = cancelEditBtn;
     dom.customCodeInput = codeInput;
+    dom.customAuthorInput = authorInput;
     dom.customFileInput = fileInput;
     dom.customImportBtn = importBtn;
     dom.customImportStatus = importStatus;
@@ -1996,6 +2042,16 @@
       fileInput.click();
     });
 
+    function autoFillAuthorFromCode() {
+      if (normalizeAuthor(authorInput.value)) return;
+      var detected = extractAuthorFromHtml(codeInput.value);
+      if (detected) {
+        authorInput.value = detected;
+      }
+    }
+
+    codeInput.addEventListener("input", autoFillAuthorFromCode);
+
     fileInput.addEventListener("change", function () {
       var file = fileInput.files && fileInput.files[0];
       if (!file) return;
@@ -2007,6 +2063,7 @@
       reader.onload = function () {
         uploadedFilename = file.name || "";
         codeInput.value = typeof reader.result === "string" ? reader.result : "";
+        autoFillAuthorFromCode();
         setCustomImportStatus("Loaded " + file.name + ". Ready to import.", "ok");
       };
       reader.onerror = function () {
@@ -2020,6 +2077,7 @@
       var result = parseCustomHtml(codeInput.value, {
         existingId: editingCustomId,
         fileName: uploadedFilename,
+        author: authorInput.value,
       });
       if (!result.ok) {
         setCustomImportStatus(result.error, "error");

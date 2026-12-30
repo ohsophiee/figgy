@@ -908,6 +908,24 @@ body.is-grid-interacting .tile-frame {
   border-color: rgba(88, 166, 255, 0.65);
 }
 
+.custom-input {
+  width: 100%;
+  height: 32px;
+  padding: 0 9px;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--text);
+  font-family: var(--font-ui);
+  font-size: 12px;
+  line-height: 1.4;
+}
+
+.custom-input:focus {
+  outline: none;
+  border-color: rgba(88, 166, 255, 0.65);
+}
+
 .custom-textarea-code {
   min-height: 116px;
   font-family: var(--font-mono);
