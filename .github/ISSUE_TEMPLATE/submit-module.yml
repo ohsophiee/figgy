@@ -1,0 +1,44 @@
+name: Submit Custom Module
+description: Share a single-file custom widget for review and possible inclusion in Figgy.
+title: "[Module]: "
+labels: ["module-submission"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for sharing a module! Your title and details should already be filled in—just paste your exported HTML (or attach the `.html` file) below.
+
+  - type: input
+    id: module-id
+    attributes:
+      label: Suggested Module ID
+      description: Lowercase kebab-case (e.g. `pomodoro-timer`)
+    validations:
+      required: true
+
+  - type: input
+    id: description
+    attributes:
+      label: Short Description
+      description: One-line summary for the Add Module drawer.
+    validations:
+      required: true
+
+  - type: dropdown
+    id: flags
+    attributes:
+      label: Capabilities
+      multiple: true
+      options:
+        - Audio (muted by default)
+        - Pause when hidden / Sleepable
+        - Saves local state
+
+  - type: textarea
+    id: code
+    attributes:
+      label: Module HTML
+      description: Paste your single-file HTML here (or drag and drop the downloaded `.html` file).
+      render: html
+    validations:
+      required: true
