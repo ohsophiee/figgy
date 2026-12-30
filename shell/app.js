@@ -349,7 +349,9 @@
   }
 
   function getCustomStateKey(id) {
-    return CONFIG.customStateKeyPrefix + id + ".v" + CONFIG.schemaVersion + ".state";
+    return (
+      CONFIG.customStateKeyPrefix + id + ".v" + CONFIG.schemaVersion + ".state"
+    );
   }
 
   function loadCustomStateRecord(id) {
@@ -652,7 +654,10 @@
     var options = opts || {};
     var cleaned = stripMarkdownFences(rawInput);
     if (!cleaned) {
-      return { ok: false, error: "Paste single-file HTML or upload a .html file first." };
+      return {
+        ok: false,
+        error: "Paste single-file HTML or upload a .html file first.",
+      };
     }
     if (getByteLength(cleaned) > CONFIG.customMaxHtmlBytes) {
       return {
@@ -667,12 +672,15 @@
     ) {
       return {
         ok: false,
-        error: "Input does not look like HTML. Include <!doctype html> or valid HTML elements.",
+        error:
+          "Input does not look like HTML. Include <!doctype html> or valid HTML elements.",
       };
     }
 
     var meta = {};
-    var metaMatch = cleaned.match(/<!--\s*FIGGY_CUSTOM:\s*(\{[\s\S]*?\})\s*-->/i);
+    var metaMatch = cleaned.match(
+      /<!--\s*FIGGY_CUSTOM:\s*(\{[\s\S]*?\})\s*-->/i
+    );
     if (metaMatch) {
       try {
         var parsedMeta = JSON.parse(metaMatch[1]);
@@ -766,7 +774,9 @@
 
     var shimScript =
       "<script>(function(){" +
-      "var C=" + safeJsonForScript(bootConfig) + ";" +
+      "var C=" +
+      safeJsonForScript(bootConfig) +
+      ";" +
       "var muted=!!C.muted,sleeping=!!C.sleeping,hasState=!!C.hasState,state=C.state;" +
       "var initMsg=null,initCbs=[],muteCbs=[],sleepCbs=[];" +
       "var errCount=0,lastErr='',lastErrAt=0;" +
@@ -812,7 +822,7 @@
       "});" +
       "post('fidget:ready');" +
       "post('fidget:custom:load');" +
-      "})();<\/script>";
+      "})();</script>";
 
     var source = String(html || "");
     if (/<head\b[^>]*>/i.test(source)) {
@@ -829,7 +839,8 @@
   }
 
   function buildPromptText(idea) {
-    var trimmed = String(idea || "").trim() || "a calm minimalist utility widget";
+    var trimmed =
+      String(idea || "").trim() || "a calm minimalist utility widget";
     return [
       "Build a Figgy side-monitor widget as a single self-contained HTML file.",
       "",
@@ -841,7 +852,7 @@
       '   <!-- FIGGY_CUSTOM: {"title":"Short Title","description":"One-line description.","defaultSize":{"w":4,"h":4},"minSize":{"w":3,"h":3},"audio":false,"pauseWhenHidden":true} -->',
       "3. Layout: fill 100vw × 100vh with overflow: hidden on html, body (scroll only inside inner panels if needed). Must stay clean and usable down to ~260×240px.",
       "4. Visual style: calm low-glare dark palette using #0b1122 (bg), #14192b (surface), #263047 (border), #e6edf7 (text), #6ea8fe (accent), and #f5c94c (highlight).",
-      "5. Security: use textContent (never raw innerHTML with dynamic/user text). Any external links must be http:// or https:// only with target=\"_blank\" rel=\"noopener noreferrer\".",
+      '5. Security: use textContent (never raw innerHTML with dynamic/user text). Any external links must be http:// or https:// only with target="_blank" rel="noopener noreferrer".',
       "6. Audio: silent by default. Do not autoplay audio on load. Check window.Figgy.isMuted() before playing any sound and react to window.Figgy.onMute(fn).",
       "7. Sleep & focus: pause requestAnimationFrame loops and heavy timers when window.Figgy.isSleeping() || document.hidden, and react to window.Figgy.onSleep(fn). Never hijack keyboard shortcuts while focus is inside an input, textarea, or select.",
       "8. Storage & bridge: do NOT use localStorage directly (the iframe is sandboxed in a null origin). Use window.Figgy.loadState(fallback), window.Figgy.saveState(data), window.Figgy.setBadge(text), window.Figgy.onInit(fn), window.Figgy.onMute(fn), and window.Figgy.onSleep(fn).",
@@ -855,7 +866,11 @@
         ? "Line " + err.lineno + (err.colno > 0 ? ", col " + err.colno : "")
         : "Unknown line";
     return [
-      "The Figgy custom widget \"" + tile.manifest.title + "\" (" + tile.id + ") threw a runtime error:",
+      'The Figgy custom widget "' +
+        tile.manifest.title +
+        '" (' +
+        tile.id +
+        ") threw a runtime error:",
       "",
       "Error: " + err.message,
       "Location: " + loc,
@@ -1311,8 +1326,8 @@
       id: manifest.id,
       manifest: manifest,
       el: itemEl,
-      iframe: null,
       titleEl: titleEl,
+      iframe: null,
       badgeEl: badgeEl,
       errorBtn: null,
       badgeText: "",
@@ -1724,8 +1739,14 @@
       ? {
           x: Number(node.x) || 0,
           y: Number(node.y) || 0,
-          w: Math.max(manifest.minSize.w, Number(node.w) || manifest.defaultSize.w),
-          h: Math.max(manifest.minSize.h, Number(node.h) || manifest.defaultSize.h),
+          w: Math.max(
+            manifest.minSize.w,
+            Number(node.w) || manifest.defaultSize.w
+          ),
+          h: Math.max(
+            manifest.minSize.h,
+            Number(node.h) || manifest.defaultSize.h
+          ),
         }
       : null;
     var wasMin = minimizedIds.has(id);
@@ -1806,7 +1827,10 @@
     if (dom.customCodeInput) {
       dom.customCodeInput.value = record.html;
       dom.customCodeInput.focus();
-      dom.customCodeInput.scrollIntoView({ behavior: "smooth", block: "nearest" });
+      dom.customCodeInput.scrollIntoView({
+        behavior: "smooth",
+        block: "nearest",
+      });
     }
   }
 
@@ -2353,7 +2377,10 @@
     }
 
     if (tile.manifest && tile.manifest.isCustom) {
-      if (event.origin !== "null" || event.source !== tile.iframe.contentWindow) {
+      if (
+        event.origin !== "null" ||
+        event.source !== tile.iframe.contentWindow
+      ) {
         return;
       }
       handleCustomMessage(tile, msg);
