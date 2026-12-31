@@ -1,6 +1,9 @@
 # Changelog
 ## 2026-12-26
 ## 2026-12-31
+- feat(soundscape-mixer): add offline Web Audio ambient mixer module (aaf4677)
+
+## 2026-12-31
 - Update README.md (9d9700c)
 
 ## 2026-12-31
