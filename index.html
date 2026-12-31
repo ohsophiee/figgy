@@ -48,6 +48,42 @@
             </button>
           </div>
         </div>
+        <div class="layouts-wrap">
+          <button
+            type="button"
+            id="btn-layouts"
+            class="dock-btn"
+            aria-haspopup="menu"
+            aria-expanded="false"
+            aria-controls="layouts-menu"
+            title="Save, load, or delete custom workspace layout groups"
+          >
+            Layouts &#9662;
+          </button>
+          <div id="layouts-menu" class="arrange-menu layouts-menu" role="menu" hidden>
+            <div class="layouts-save-row">
+              <input
+                type="text"
+                id="layouts-name-input"
+                class="layouts-input"
+                maxlength="40"
+                placeholder="Save current as..."
+                aria-label="Layout group name"
+                autocomplete="off"
+              />
+              <button
+                type="button"
+                id="btn-layouts-save"
+                class="dock-btn dock-btn-accent layouts-save-btn"
+              >
+                Save
+              </button>
+            </div>
+            <p id="layouts-status" class="layouts-status" role="status" hidden></p>
+            <div class="layouts-divider" role="separator"></div>
+            <div id="layouts-list" class="layouts-list"></div>
+          </div>
+        </div>
         <button
           type="button"
           id="btn-add-module"
