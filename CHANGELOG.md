@@ -1,5 +1,8 @@
 # Changelog
 ## 2026-12-26
+## 2026-12-31
+- Update README.md (b1be47f)
+
 ## 2026-12-30
 - chore(game-goals): set author to sophie in toy.json (a5d8201)
 
