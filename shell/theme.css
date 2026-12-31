@@ -178,6 +178,12 @@ body.is-grid-interacting .tile-frame {
   color: var(--success);
 }
 
+#btn-fullscreen[aria-pressed="true"] {
+  border-color: rgba(88, 166, 255, 0.45);
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+
 .dock-btn-danger:hover {
   border-color: rgba(248, 81, 73, 0.5);
   color: var(--danger);
