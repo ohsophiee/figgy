@@ -22,7 +22,7 @@ Use this skill whenever the user asks to work, implement, port, or close a Figgy
 3. Extract:
    - **Module ID** (lowercase kebab-case, e.g., `pomodoro`).
    - **Short Description** (one-line summary).
-   - **Author** (from the `Created by` field if present; otherwise map the GitHub issue author login, e.g., `ohsophiee` -> `sophie`).
+   - **Author** (from the `Created by` field if present; otherwise map the GitHub issue author login, e.g., `ohsophiee` -> `sophie`; default to `"sophie"` if unspecified).
    - **Capabilities**: inspect the HTML even if the dropdown is `_No response_`:
      - Audio (`AudioContext`, `<audio>`, Web Audio, `onMute`) -> `Audio (muted by default)` / `"audio": true`.
      - Sleep/visibility (`onSleep`, `document.hidden`, `visibilitychange`, `requestAnimationFrame`) -> `Pause when hidden / Sleepable` / `"pauseWhenHidden": true`.
@@ -35,7 +35,7 @@ Use this skill whenever the user asks to work, implement, port, or close a Figgy
 Before editing multiple files, give the user a short plain-English plan.
 
 1. Create `modules/<id>/toy.json`:
-   - `schemaVersion: 1`, `id`, `title`, `author`, `status: "live"`, `stack: "vanilla"`, `entry: "index.html"`
+   - `schemaVersion: 1`, `id`, `title`, `author` (default `"sophie"` unless specified otherwise by the custom module/issue), `status: "live"`, `stack: "vanilla"`, `entry: "index.html"`
    - `description`, `controls`, `tags`
    - `defaultSize`, `minSize`
    - `audio`, `pauseWhenHidden`, `storagePrefix: "fidget.<id>.v1."`
