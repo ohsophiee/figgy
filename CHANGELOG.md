@@ -1,6 +1,9 @@
 # Changelog
 ## 2026-12-26
 ## 2026-12-31
+- feat(shell): add saved workspace layout groups menu (7cdc50b)
+
+## 2026-12-31
 - fix(protect-the-king): add only max hp delta on keep upgrade (eee211e)
 
 ## 2026-12-31
