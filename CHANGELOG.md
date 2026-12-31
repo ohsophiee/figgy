@@ -1,6 +1,10 @@
 # Changelog
 ## 2026-12-26
 ## 2026-12-31
+- refactor(notepad): replace game-goals module with notepad (cbccf03)
+- refactor(notepad): replace game-goals module with notepad (977113c)
+
+## 2026-12-31
 - feat(shell): add fullscreen toggle button to top bar (66d60a8)
 
 ## 2026-12-31
