@@ -11,6 +11,7 @@ Thumbs.db
 *.log
 .vscode/
 .idea/
+docs/notebook
 
 # Local secrets (never commit API keys or tokens)
 .env
