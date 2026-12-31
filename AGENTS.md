@@ -61,6 +61,7 @@ Current modules:
 - Make one small, testable change per request so rollbacks stay painless.
 - When editing a `"bundled"` module, rebuild `dist/` (and run typecheck if TypeScript is present) and confirm the change compiles before finishing.
 - Update `toy.json` whenever controls, size limits, audio capability, or entry path change.
+- **Default module author:** Always set `"author": "sophie"` in `toy.json` for new modules (displays as `Created by sophie` on the module card) unless a different author is explicitly specified by a custom module.
 - **Documentation sync:** When a change shifts scope, layout, visuals, or architecture inside a module, update that module's `CONTEXT.md` (and `ART_SPEC.md` if present) to match.
 - Remind the user what to test in the browser at `http://127.0.0.1:8000` after finishing an edit.
 - Include Export/Import JSON backup controls on modules holding data users want to keep, and compute idle/timer background progress from a saved `lastSavedAt` timestamp rather than running hidden loops.
@@ -68,7 +69,7 @@ Current modules:
 
 ## 6. Creating a New Module
 1. Copy `_template/` to `modules/<new-id>/` (lowercase kebab-case).
-2. Update `modules/<new-id>/toy.json` (unique `id`, `storagePrefix`, `defaultSize`, `minSize`, `audio`, `pauseWhenHidden`).
+2. Update `modules/<new-id>/toy.json` (unique `id`, `author` defaulting to `"sophie"` unless specified otherwise by a custom module, `storagePrefix`, `defaultSize`, `minSize`, `audio`, `pauseWhenHidden`).
 3. Add `"<new-id>"` to `modules/index.json`.
 4. Implement inside `modules/<new-id>/index.html`.
 5. Keep assets inside `modules/<new-id>/assets/` (prefer `.webp` images and `.ogg`/`.mp3` audio).

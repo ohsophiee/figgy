@@ -1,6 +1,7 @@
 {
   "id": "template",
   "title": "Module Template",
+  "author": "sophie",
   "description": "Reusable silent starter module wired to FiggyBridge.",
   "stack": "vanilla",
   "entry": "index.html",
