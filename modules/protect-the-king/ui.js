@@ -3381,6 +3381,7 @@ function renderDefensesTab() {
   var plan = getBuyPlan(state.gold, getWallRankFirstCost(curRank), CONFIG.ranking.wallCostGrowth, buyQty);
   var previewQty = plan.qty > 0 ? plan.qty : 1;
   var previewHp = getWallMaxHpForRank(curRank + previewQty);
+  var hpGainPreview = Math.max(0, previewHp - wallSpec.maxHp);
   var canUpgrade = Boolean(!state.gameOver && plan.affordable && plan.qty >= 1);
   var nextSpikeRank = Math.floor(curRank / 10) * 10 + 10;
   var curHp = Math.max(0, Math.min(wallSpec.maxHp, Math.ceil(state.wallHp || 0)));
@@ -3441,7 +3442,7 @@ function renderDefensesTab() {
   hpLbl.textContent = 'Wall Integrity: ' + formatNum(curHp) + ' / ' + formatNum(wallSpec.maxHp) + ' (' + hpPct + '%)';
   var hpNote = document.createElement('span');
   hpNote.className = 'ptk-keep-hp-note' + (isDamaged ? ' is-damaged' : '');
-  hpNote.textContent = isDamaged ? 'Auto-restores on wave clear or rank-up' : 'Full HP';
+  hpNote.textContent = isDamaged ? 'Restores on wave clear; rank-up +' + formatNum(hpGainPreview) + ' HP' : 'Full HP';
   hpHead.appendChild(hpLbl);
   hpHead.appendChild(hpNote);
   hpWrap.appendChild(hpHead);
@@ -3471,6 +3472,7 @@ function renderDefensesTab() {
   wBtn.type = 'button';
   wBtn.className = 'ptk-btn ptk-keep-rank-btn' + (canUpgrade ? ' ptk-btn-buy' : '');
   wBtn.textContent = formatRankBuyLabel(plan);
+  wBtn.title = 'Adds +' + formatNum(hpGainPreview) + ' Max & Current HP';
   wBtn.disabled = !canUpgrade;
   if (canUpgrade) wBtn.addEventListener('click', function () { upgradeWall(); });
 
@@ -5228,6 +5230,7 @@ function upgradeWall(opts) {
     ? plan.cost
     : getRankCost(getWallRankFirstCost(curRank), CONFIG.ranking.wallCostGrowth, clampedQty);
   if (!Number.isFinite(spendCost) || state.gold < spendCost) return;
+  var oldMaxHp = getWallSpec().maxHp;
   state.gold = Math.max(0, state.gold - spendCost);
   state.wallRank = curRank + clampedQty;
   state.wallLevel = Math.max(state.wallLevel, getWallVisualLevel(state.wallRank));
@@ -5235,8 +5238,9 @@ function upgradeWall(opts) {
     devTelemetry.onWallUpgraded(spendCost);
   }
   incStat('wallUpgrades', clampedQty);
-  var nextMax = getWallSpec().maxHp;
-  state.wallHp = nextMax;
+  var newMaxHp = getWallSpec().maxHp;
+  var hpGain = Math.max(0, newMaxHp - oldMaxHp);
+  state.wallHp = Math.min(newMaxHp, state.wallHp + hpGain);
   lastLowHpWarned = false;
   if (o.silent) {
     spawnParticles(CONFIG.world.wallX + 33, CONFIG.world.groundY - 28, '#ffe89a', 4, 'spark', 0.5);
