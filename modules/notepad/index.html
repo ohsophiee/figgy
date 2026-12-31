@@ -3,28 +3,41 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Game Goals Stub</title>
+    <title>Notepad</title>
     <link rel="stylesheet" href="../../shell/theme.css" />
     <style>
-      .notes-wrap {
+      .notepad-wrap {
         flex: 1;
         min-height: 0;
+        min-width: 0;
+        width: 100%;
+        height: 100%;
         display: flex;
         flex-direction: column;
         padding: 12px;
         gap: 8px;
+        overflow: hidden;
       }
 
-      .notes-meta {
+      .notepad-header {
         display: flex;
         align-items: center;
-        justify-content: flex-end;
+        justify-content: space-between;
         gap: 8px;
+        min-width: 0;
         font-size: 11.5px;
         color: var(--text-muted);
       }
 
-      .notes-input {
+      .notepad-title {
+        font-weight: 600;
+        color: var(--text);
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+
+      .notepad-input {
         flex: 1;
         min-height: 0;
         width: 100%;
@@ -38,27 +51,30 @@
         font-size: 13.5px;
         line-height: 1.5;
         outline: none;
+        overflow: auto;
       }
 
-      .notes-input:focus {
+      .notepad-input:focus {
         border-color: var(--accent);
         box-shadow: 0 0 0 2px var(--accent-soft);
       }
 
-      .notes-input::placeholder {
+      .notepad-input::placeholder {
         color: var(--text-muted);
       }
     </style>
   </head>
   <body class="module-body">
-    <main class="notes-wrap">
-      <div class="notes-meta">
+    <main class="notepad-wrap">
+      <div class="notepad-header">
+        <span class="notepad-title">Notepad</span>
         <span id="save-status" class="status-pill is-ok">Saved</span>
       </div>
       <textarea
-        id="notes-input"
-        class="notes-input"
-        placeholder="Jot down goals or notes here. Changes auto-save locally..."
+        id="notepad-input"
+        class="notepad-input"
+        aria-label="Notepad editor"
+        placeholder="Start typing notes here. Changes auto-save locally..."
         spellcheck="true"
       ></textarea>
     </main>
@@ -69,14 +85,16 @@
         'use strict';
 
         var CONFIG = {
-          moduleId: 'game-goals',
-          storageKey: 'fidget.game-goals.v1.notes',
+          moduleId: 'notepad',
+          storageKey: 'fidget.notepad.v1.notes',
           saveDebounceMs: 150
         };
 
-        var inputEl = document.getElementById('notes-input');
+        var inputEl = document.getElementById('notepad-input');
         var statusEl = document.getElementById('save-status');
         var saveTimer = null;
+        var isSleeping = false;
+        var isMuted = true;
 
         function setStatus(label, ok) {
           statusEl.textContent = label;
@@ -92,8 +110,21 @@
           setStatus(ok ? 'Saved' : 'Save failed', ok);
         }
 
+        function handleSleepState(sleeping) {
+          isSleeping = Boolean(sleeping);
+          if (isSleeping && saveTimer !== null) {
+            persistNow();
+          }
+        }
+
         window.FiggyBridge.init({
-          id: CONFIG.moduleId
+          id: CONFIG.moduleId,
+          onMute: function (muted) {
+            isMuted = Boolean(muted);
+          },
+          onSleep: function (sleeping) {
+            handleSleepState(sleeping);
+          }
         });
 
         var savedNotes = window.FiggyBridge.loadState(CONFIG.storageKey, '');
@@ -110,6 +141,14 @@
         });
 
         inputEl.addEventListener('blur', persistNow);
+
+        document.addEventListener('visibilitychange', function () {
+          if (document.hidden) {
+            handleSleepState(true);
+          } else {
+            handleSleepState(false);
+          }
+        });
       })();
     </script>
   </body>

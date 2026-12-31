@@ -1,0 +1,14 @@
+{
+  "id": "notepad",
+  "title": "Notepad",
+  "author": "sophie",
+  "description": "Clean dark auto-saving notepad for quick notes on a side monitor.",
+  "stack": "vanilla",
+  "entry": "index.html",
+  "status": "wip",
+  "audio": false,
+  "pauseWhenHidden": true,
+  "storagePrefix": "fidget.notepad.v1.",
+  "defaultSize": { "w": 6, "h": 6 },
+  "minSize": { "w": 3, "h": 3 }
+}

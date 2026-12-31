@@ -6,9 +6,9 @@ Two friends develop modules asynchronously in a single private monorepo with a *
 The project is **local-first** (served via `http://127.0.0.1:8000`) and completely **static** — no backend server, no database, no user accounts.
 
 Current modules:
-- `modules/cannon-cat/` — Flash-style 2D physics launcher game (vanilla HTML/CSS/JS)
-- `modules/game-goals/` — Quiet local notebook & goals checklist with JSON backup
-- `modules/protect-the-king/` — Side-monitor medieval tower defense game (vanilla HTML/CSS/JS, static pixel art)
+- `modules/game-goals/` — Verification stub / dark auto-saving scratchpad (`wip`)
+- `modules/sticky-notes/` — Quick pastel sticky-note board with color picker and JSON backup (`live`)
+- `modules/protect-the-king/` — **Honk & Hold** side-monitor medieval idle tower defense game (`live`, vanilla HTML/CSS/JS, static pixel art)
 
 ## 2. Architecture & Folder Map
 - `index.html` + `shell/` — Shared dashboard chrome (GridStack vendored in `shell/vendor/`, `shell/theme.css`, `shell/bridge.js`).
@@ -31,7 +31,7 @@ Current modules:
 1. **Silent by default:** Start muted. Never autoplay Web Audio or sound effects on load. Honor `fidget:mute` messages from `shell/bridge.js`.
 2. **Sleep / focus-friendly:** If `pauseWhenHidden: true` in `toy.json`, pause or heavily throttle `requestAnimationFrame` loops when `document.hidden === true` OR when receiving `fidget:sleep` (`{ sleeping: true }`).
 3. **Responsive & frameless:** Fill `100vw × 100vh` inside the iframe with no outer dashboard scrollbars. Must remain usable down to the module's `minSize` (including narrow side-monitor widths) and scale up smoothly.
-4. **Keyboard isolation:** Never install global window listeners outside the module iframe; keep keyboard shortcuts scoped to the module so typing in `game-goals` never triggers `cannon-cat`.
+4. **Keyboard isolation:** Never install global window listeners outside the module iframe; keep keyboard shortcuts scoped to the module and ignore keystrokes when focus is on `<input>` or `<textarea>` elements so typing in `game-goals` or `sticky-notes` never triggers `protect-the-king`.
 5. **Namespaced, versioned storage:** Prefix ALL `localStorage` keys with `fidget.<id>.v1.` (matching `toy.json`'s `storagePrefix`). Wrap saved JSON with `{ moduleId, schemaVersion: 1, exportedAt, data }`. Guard `JSON.parse` in `try/catch` so corrupt saves fall back cleanly instead of crashing.
 6. **Low-glare chrome compatibility:** Utility modules should use CSS variables from `shell/theme.css`. Games may keep their own colorful cartoon/Flash art style inside their canvas.
 7. **Relative paths only:** Never use root-relative paths like `/assets/...` or `/shell/...`. Use `./assets/...` and `../../shell/...` (or `../../../shell/...` from `dist/`), and set `base: './'` in `vite.config.ts` for bundled modules.

@@ -1,4 +1,4 @@
 {
   "schemaVersion": 1,
-  "modules": ["game-goals", "sticky-notes", "protect-the-king"]
+  "modules": ["notepad", "sticky-notes", "protect-the-king"]
 }

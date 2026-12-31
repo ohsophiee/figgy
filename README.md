@@ -5,7 +5,6 @@ A calm, low-glare dark, modular dashboard built to sit quietly on a second monit
 <!-- Replace the URL below with your live Cloudflare link -->
 **[Play / Open Live Demo →](#your-cloudflare-url-here)**
 
-<!-- Drop a wide screenshot or short GIF of Figgy running Honk & Hold into docs/assets/ -->
 ![Figgy dashboard running Honk & Hold](./docs/assets/figgy_v1.png)
 
 ## What's Inside Right Now
@@ -14,8 +13,8 @@ Right now, *Figgy* is the dashboard shell—and **Honk & Hold** is the flagship 
 | Module | Type | Status |
 | :--- | :--- | :--- |
 | **Honk & Hold** (`modules/protect-the-king/`) | Idle Tower Defense | Live (Flagship) |
-| **Game Goals** (`modules/game-goals/`) | Local Scratchpad / Notes | Starter stub / Planned |
-| **Cannon Cat** (`modules/cannon-cat/`) | Physics Toy / Test Stub | Test stub (mute, sleep & keyboard isolation) |
+| **Sticky Notes** (`modules/sticky-notes/`) | Pastel Notes & JSON Backup | Live |
+| **Game Goals** (`modules/game-goals/`) | Local Scratchpad / Notes | WIP (verification stub for keyboard isolation) |
 
 ## Flagship Module: Honk & Hold
 An idle tower defense game starring an unnamed Goose King, woodland allies, and increasingly questionable squirrel threats.
@@ -51,8 +50,8 @@ This project is built with AI-assisted coding workflows—directed, playtested, 
 * `_template/` — Blank starter module. Copy and rename to build a new toy.
 * `modules/index.json` — Explicit list of active modules shown in the **+ Add Module** drawer.
 * `modules/protect-the-king/` — **Honk & Hold** flagship module.
-* `modules/game-goals/` — Starter scratchpad stub (open playground for the Game Goals / Notes widget).
-* `modules/cannon-cat/` — Disposable test stub used to verify mute, sleep, and keyboard isolation.
+* `modules/sticky-notes/` — **Sticky Notes** board with color picker and JSON backup.
+* `modules/game-goals/` — Starter scratchpad stub (`wip`, keyboard isolation check).
 * `AGENTS.md` — Shared AI coding rules and repo invariants.
 * `CHANGELOG.md` — Automatically updated on pushes to `main`.
 
