@@ -2467,6 +2467,69 @@
     }
   }
 
+  function isFullscreenActive() {
+    return Boolean(
+      document.fullscreenElement || document.webkitFullscreenElement
+    );
+  }
+
+  function syncFullscreenButton() {
+    if (!dom.fullscreenBtn) return;
+    var active = isFullscreenActive();
+    dom.fullscreenBtn.setAttribute("aria-pressed", active ? "true" : "false");
+    dom.fullscreenBtn.textContent = active
+      ? "Exit Fullscreen Mode"
+      : "Enter Fullscreen Mode";
+    dom.fullscreenBtn.title = active
+      ? "Exit fullscreen mode (or press Esc)"
+      : "Toggle fullscreen mode";
+  }
+
+  function toggleFullscreen() {
+    var root = document.documentElement;
+    var requestFn =
+      root.requestFullscreen || root.webkitRequestFullscreen || null;
+    var exitFn =
+      document.exitFullscreen || document.webkitExitFullscreen || null;
+
+    if (isFullscreenActive()) {
+      if (!exitFn) {
+        showNotice("Fullscreen exit is not supported by this browser.");
+        return;
+      }
+      var exitResult;
+      try {
+        exitResult = exitFn.call(document);
+      } catch (_err) {
+        showNotice("Could not exit fullscreen mode.");
+        return;
+      }
+      if (exitResult && typeof exitResult.catch === "function") {
+        exitResult.catch(function () {
+          showNotice("Could not exit fullscreen mode.");
+        });
+      }
+      return;
+    }
+
+    if (!requestFn) {
+      showNotice("Fullscreen mode is not supported by this browser.");
+      return;
+    }
+    var enterResult;
+    try {
+      enterResult = requestFn.call(root);
+    } catch (_err) {
+      showNotice("Could not enter fullscreen mode.");
+      return;
+    }
+    if (enterResult && typeof enterResult.catch === "function") {
+      enterResult.catch(function () {
+        showNotice("Could not enter fullscreen mode.");
+      });
+    }
+  }
+
   function handleVisibilityChange() {
     syncAllSleepStates(true);
     renderDockTabs();
@@ -2541,10 +2604,15 @@
       setDrawerOpen(false);
     });
     dom.globalMuteBtn.addEventListener("click", toggleGlobalMute);
+    if (dom.fullscreenBtn) {
+      dom.fullscreenBtn.addEventListener("click", toggleFullscreen);
+    }
     dom.resetLayoutBtn.addEventListener("click", resetLayout);
 
     window.addEventListener("message", handleMessage);
     document.addEventListener("visibilitychange", handleVisibilityChange);
+    document.addEventListener("fullscreenchange", syncFullscreenButton);
+    document.addEventListener("webkitfullscreenchange", syncFullscreenButton);
     document.addEventListener("keydown", function (event) {
       if (event.key !== "Escape") return;
       var target = event.target;
@@ -2581,6 +2649,7 @@
     dom.addModuleBtn = document.getElementById("btn-add-module");
     dom.closeDrawerBtn = document.getElementById("btn-close-drawer");
     dom.globalMuteBtn = document.getElementById("btn-global-mute");
+    dom.fullscreenBtn = document.getElementById("btn-fullscreen");
     dom.resetLayoutBtn = document.getElementById("btn-reset-layout");
     dom.drawer = document.getElementById("module-drawer");
     dom.drawerBackdrop = document.getElementById("drawer-backdrop");
@@ -2596,6 +2665,7 @@
     buildCustomDrawerUI();
     initGrid();
     bindEvents();
+    syncFullscreenButton();
 
     var settings = loadSettings();
     globalMuted = true; // Silent by default invariant
