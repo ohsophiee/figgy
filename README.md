@@ -3,7 +3,7 @@
 A calm, low-glare dark, modular dashboard built to sit quietly on a second monitor. Local-first, completely static, $0 budget, and zero build step required.
 
 <!-- Replace the URL below with your live Cloudflare link -->
-**[Play / Open Live Demo →]([[#your-cloudflare-url-here](https://figgy.sophiemaygoose.workers.dev/)])**
+**[Play / Open Live Demo →](https://figgy.sophiemaygoose.workers.dev/)
 
 <!-- Drop a wide screenshot or short GIF of Figgy running Honk & Hold into docs/assets/ -->
 ![Figgy dashboard running Honk & Hold](./docs/assets/figgy_v1.png)
