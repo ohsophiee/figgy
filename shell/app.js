@@ -4,6 +4,7 @@
   var CONFIG = Object.freeze({
     schemaVersion: 1,
     storageLayoutKey: "fidget.shell.v1.layout",
+    storageGroupsKey: "fidget.shell.v1.layout_groups",
     storageSettingsKey: "fidget.shell.v1.settings",
     modulesIndexUrl: "./modules/index.json",
     customDbName: "figgy_custom_modules_v1",
@@ -51,6 +52,10 @@
   var uploadedFilename = "";
   var pendingDeleteId = null;
   var pendingDeleteTimer = null;
+  var layoutGroups = [];
+  var pendingLayoutDeleteId = null;
+  var pendingLayoutDeleteTimer = null;
+  var layoutStatusTimer = null;
 
   var dom = {};
 
@@ -1629,8 +1634,316 @@
 
   function setArrangeMenuOpen(open) {
     var shouldOpen = Boolean(open);
+    if (shouldOpen) {
+      setLayoutsMenuOpen(false);
+    }
     dom.arrangeMenu.hidden = !shouldOpen;
     dom.arrangeBtn.setAttribute("aria-expanded", shouldOpen ? "true" : "false");
+  }
+
+  function normalizeLayoutGroup(raw) {
+    if (!raw || typeof raw !== "object") return null;
+    var name =
+      typeof raw.name === "string" ? raw.name.replace(/\s+/g, " ").trim().slice(0, 40) : "";
+    var id = typeof raw.id === "string" ? raw.id.trim() : "";
+    if (!name || !id) return null;
+
+    var items = [];
+    if (Array.isArray(raw.items)) {
+      raw.items.forEach(function (entry) {
+        if (!entry || typeof entry !== "object" || typeof entry.id !== "string") return;
+        items.push({
+          id: entry.id,
+          x: Number(entry.x) || 0,
+          y: Number(entry.y) || 0,
+          w: Number(entry.w) || 6,
+          h: Number(entry.h) || 5,
+        });
+      });
+    }
+
+    var minIds = Array.isArray(raw.minimizedIds)
+      ? raw.minimizedIds.filter(function (mid) {
+          return typeof mid === "string";
+        })
+      : [];
+
+    var focId = typeof raw.focusedId === "string" && raw.focusedId ? raw.focusedId : null;
+
+    return {
+      name: name,
+      id: id,
+      items: items,
+      minimizedIds: minIds,
+      focusedId: focId,
+    };
+  }
+
+  function loadLayoutGroups() {
+    var stored = loadEnvelope(CONFIG.storageGroupsKey, []);
+    if (!Array.isArray(stored)) return [];
+    var groups = [];
+    stored.forEach(function (entry) {
+      var normalized = normalizeLayoutGroup(entry);
+      if (normalized) groups.push(normalized);
+    });
+    return groups;
+  }
+
+  function saveLayoutGroups(groups) {
+    return saveEnvelope(CONFIG.storageGroupsKey, groups);
+  }
+
+  function setLayoutsStatus(message, kind) {
+    if (!dom.layoutsStatus) return;
+    if (layoutStatusTimer) {
+      clearTimeout(layoutStatusTimer);
+      layoutStatusTimer = null;
+    }
+    if (!message) {
+      dom.layoutsStatus.textContent = "";
+      dom.layoutsStatus.hidden = true;
+      dom.layoutsStatus.classList.remove("is-ok", "is-error");
+      return;
+    }
+    dom.layoutsStatus.textContent = message;
+    dom.layoutsStatus.hidden = false;
+    dom.layoutsStatus.classList.toggle("is-ok", kind === "ok");
+    dom.layoutsStatus.classList.toggle("is-error", kind === "error");
+    layoutStatusTimer = setTimeout(function () {
+      dom.layoutsStatus.textContent = "";
+      dom.layoutsStatus.hidden = true;
+      dom.layoutsStatus.classList.remove("is-ok", "is-error");
+      layoutStatusTimer = null;
+    }, 2400);
+  }
+
+  function clearPendingLayoutDelete() {
+    pendingLayoutDeleteId = null;
+    if (pendingLayoutDeleteTimer) {
+      clearTimeout(pendingLayoutDeleteTimer);
+      pendingLayoutDeleteTimer = null;
+    }
+  }
+
+  function getCurrentLayoutSnapshot() {
+    var currentColumn =
+      grid && typeof grid.getColumn === "function"
+        ? grid.getColumn()
+        : CONFIG.gridColumns;
+
+    var sourceItems =
+      grid && focusedId === null && currentColumn >= CONFIG.gridColumns
+        ? readCurrentDesktopLayout()
+        : savedDesktopLayout;
+
+    var items = sourceItems
+      .filter(function (entry) {
+        return entry && typeof entry.id === "string" && mountedTiles.has(entry.id);
+      })
+      .map(function (entry) {
+        return {
+          id: entry.id,
+          x: Number(entry.x) || 0,
+          y: Number(entry.y) || 0,
+          w: Number(entry.w) || 6,
+          h: Number(entry.h) || 5,
+        };
+      });
+
+    var activeMin = [];
+    minimizedIds.forEach(function (id) {
+      if (mountedTiles.has(id)) activeMin.push(id);
+    });
+
+    return {
+      items: items,
+      minimizedIds: activeMin,
+      focusedId: focusedId && mountedTiles.has(focusedId) ? focusedId : null,
+    };
+  }
+
+  function setLayoutsMenuOpen(open) {
+    if (!dom.layoutsMenu || !dom.layoutsBtn) return;
+    var shouldOpen = Boolean(open);
+    if (shouldOpen) {
+      if (dom.arrangeMenu && !dom.arrangeMenu.hidden) {
+        dom.arrangeMenu.hidden = true;
+        dom.arrangeBtn.setAttribute("aria-expanded", "false");
+      }
+      renderLayoutsMenu();
+    } else {
+      clearPendingLayoutDelete();
+    }
+    dom.layoutsMenu.hidden = !shouldOpen;
+    dom.layoutsBtn.setAttribute("aria-expanded", shouldOpen ? "true" : "false");
+    if (shouldOpen && dom.layoutsNameInput) {
+      dom.layoutsNameInput.focus();
+    }
+  }
+
+  function saveCurrentLayoutGroup() {
+    if (!dom.layoutsNameInput) return;
+    var name = dom.layoutsNameInput.value.replace(/\s+/g, " ").trim().slice(0, 40);
+    if (!name) {
+      setLayoutsStatus("Enter a name first.", "error");
+      dom.layoutsNameInput.focus();
+      return;
+    }
+
+    var snapshot = getCurrentLayoutSnapshot();
+    var lower = name.toLowerCase();
+    var existingIdx = layoutGroups.findIndex(function (g) {
+      return g.name.toLowerCase() === lower;
+    });
+
+    var record;
+    var updated = false;
+    if (existingIdx !== -1) {
+      record = {
+        name: name,
+        id: layoutGroups[existingIdx].id,
+        items: snapshot.items,
+        minimizedIds: snapshot.minimizedIds,
+        focusedId: snapshot.focusedId,
+      };
+      layoutGroups[existingIdx] = record;
+      updated = true;
+    } else {
+      record = {
+        name: name,
+        id: "group-" + Date.now() + "-" + slugifyTitle(name),
+        items: snapshot.items,
+        minimizedIds: snapshot.minimizedIds,
+        focusedId: snapshot.focusedId,
+      };
+      layoutGroups.push(record);
+    }
+
+    if (!saveLayoutGroups(layoutGroups)) {
+      setLayoutsStatus("Could not save layout.", "error");
+      return;
+    }
+
+    dom.layoutsNameInput.value = "";
+    clearPendingLayoutDelete();
+    renderLayoutsMenu();
+    setLayoutsStatus((updated ? "Updated " : "Saved ") + '"' + name + '".', "ok");
+  }
+
+  function loadLayoutGroup(id) {
+    var group = layoutGroups.find(function (g) {
+      return g.id === id;
+    });
+    if (!group) return;
+
+    var validItems = group.items
+      .filter(function (entry) {
+        return entry && typeof entry.id === "string" && registry.has(entry.id);
+      })
+      .map(function (entry) {
+        return {
+          id: entry.id,
+          x: Number(entry.x) || 0,
+          y: Number(entry.y) || 0,
+          w: Number(entry.w) || 6,
+          h: Number(entry.h) || 5,
+        };
+      });
+
+    var settings = loadSettings();
+    savedDesktopLayout = validItems.slice();
+    applyLayout(
+      validItems,
+      settings.tileSleeping,
+      group.minimizedIds,
+      group.focusedId
+    );
+    saveLayout();
+    setLayoutsMenuOpen(false);
+  }
+
+  function deleteLayoutGroup(id) {
+    if (pendingLayoutDeleteId !== id) {
+      clearPendingLayoutDelete();
+      pendingLayoutDeleteId = id;
+      pendingLayoutDeleteTimer = setTimeout(function () {
+        clearPendingLayoutDelete();
+        renderLayoutsMenu();
+      }, 3500);
+      renderLayoutsMenu();
+      return;
+    }
+
+    clearPendingLayoutDelete();
+    layoutGroups = layoutGroups.filter(function (g) {
+      return g.id !== id;
+    });
+    saveLayoutGroups(layoutGroups);
+    renderLayoutsMenu();
+    setLayoutsStatus("Layout deleted.", "ok");
+  }
+
+  function renderLayoutsMenu() {
+    if (!dom.layoutsList) return;
+    dom.layoutsList.textContent = "";
+
+    if (layoutGroups.length === 0) {
+      var empty = document.createElement("p");
+      empty.className = "layouts-empty";
+      empty.textContent = "No saved layouts yet.";
+      dom.layoutsList.appendChild(empty);
+      return;
+    }
+
+    layoutGroups.forEach(function (group) {
+      var row = document.createElement("div");
+      row.className = "layouts-row";
+
+      var loadBtn = document.createElement("button");
+      loadBtn.type = "button";
+      loadBtn.className = "arrange-item layouts-load-btn";
+      loadBtn.setAttribute("role", "menuitem");
+      loadBtn.title = "Load " + group.name;
+
+      var nameSpan = document.createElement("span");
+      nameSpan.className = "layouts-name";
+      nameSpan.textContent = group.name;
+
+      var countSpan = document.createElement("span");
+      countSpan.className = "layouts-count";
+      var count = group.items.length;
+      countSpan.textContent = count === 1 ? "1 tile" : count + " tiles";
+
+      loadBtn.appendChild(nameSpan);
+      loadBtn.appendChild(countSpan);
+      loadBtn.addEventListener("click", function () {
+        loadLayoutGroup(group.id);
+      });
+
+      var delBtn = document.createElement("button");
+      delBtn.type = "button";
+      var isConfirming = pendingLayoutDeleteId === group.id;
+      delBtn.className =
+        "tile-btn layouts-delete-btn" +
+        (isConfirming ? " dock-btn-danger-active" : "");
+      delBtn.textContent = isConfirming ? "Confirm?" : "\u00d7";
+      delBtn.setAttribute(
+        "aria-label",
+        isConfirming ? "Confirm delete " + group.name : "Delete " + group.name
+      );
+      delBtn.title = isConfirming
+        ? "Click again to delete " + group.name
+        : "Delete " + group.name;
+      delBtn.addEventListener("click", function (event) {
+        event.stopPropagation();
+        deleteLayoutGroup(group.id);
+      });
+
+      row.appendChild(loadBtn);
+      row.appendChild(delBtn);
+      dom.layoutsList.appendChild(row);
+    });
   }
 
   function arrangeVisibleTiles(mode) {
@@ -1705,6 +2018,7 @@
     );
     if (shouldOpen) {
       setArrangeMenuOpen(false);
+      setLayoutsMenuOpen(false);
       renderDrawer();
       dom.closeDrawerBtn.focus();
     }
@@ -2592,7 +2906,42 @@
       if (!dom.arrangeMenu.hidden && !event.target.closest(".arrange-wrap")) {
         setArrangeMenuOpen(false);
       }
+      if (
+        dom.layoutsMenu &&
+        !dom.layoutsMenu.hidden &&
+        !event.target.closest(".layouts-wrap")
+      ) {
+        setLayoutsMenuOpen(false);
+      }
     });
+
+    if (dom.layoutsBtn && dom.layoutsMenu) {
+      dom.layoutsBtn.addEventListener("click", function (event) {
+        event.stopPropagation();
+        setLayoutsMenuOpen(dom.layoutsMenu.hidden);
+      });
+
+      dom.layoutsMenu.addEventListener("click", function (event) {
+        event.stopPropagation();
+      });
+
+      if (dom.layoutsSaveBtn) {
+        dom.layoutsSaveBtn.addEventListener("click", saveCurrentLayoutGroup);
+      }
+
+      if (dom.layoutsNameInput) {
+        dom.layoutsNameInput.addEventListener("keydown", function (event) {
+          if (event.key === "Enter") {
+            event.preventDefault();
+            saveCurrentLayoutGroup();
+          } else if (event.key === "Escape") {
+            event.preventDefault();
+            setLayoutsMenuOpen(false);
+            dom.layoutsBtn.focus();
+          }
+        });
+      }
+    }
 
     dom.addModuleBtn.addEventListener("click", function () {
       setDrawerOpen(!dom.drawer.classList.contains("is-open"));
@@ -2627,6 +2976,8 @@
       }
       if (!dom.arrangeMenu.hidden) {
         setArrangeMenuOpen(false);
+      } else if (dom.layoutsMenu && !dom.layoutsMenu.hidden) {
+        setLayoutsMenuOpen(false);
       } else if (dom.drawer.classList.contains("is-open")) {
         setDrawerOpen(false);
       } else if (focusedId !== null) {
@@ -2646,6 +2997,12 @@
     dom.notice = document.getElementById("shell-notice");
     dom.arrangeBtn = document.getElementById("btn-arrange");
     dom.arrangeMenu = document.getElementById("arrange-menu");
+    dom.layoutsBtn = document.getElementById("btn-layouts");
+    dom.layoutsMenu = document.getElementById("layouts-menu");
+    dom.layoutsNameInput = document.getElementById("layouts-name-input");
+    dom.layoutsSaveBtn = document.getElementById("btn-layouts-save");
+    dom.layoutsStatus = document.getElementById("layouts-status");
+    dom.layoutsList = document.getElementById("layouts-list");
     dom.addModuleBtn = document.getElementById("btn-add-module");
     dom.closeDrawerBtn = document.getElementById("btn-close-drawer");
     dom.globalMuteBtn = document.getElementById("btn-global-mute");
@@ -2667,6 +3024,7 @@
     bindEvents();
     syncFullscreenButton();
 
+    layoutGroups = loadLayoutGroups();
     var settings = loadSettings();
     globalMuted = true; // Silent by default invariant
 
