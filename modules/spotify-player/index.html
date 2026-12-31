@@ -1,0 +1,769 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Spotify Player</title>
+    <link rel="stylesheet" href="../../shell/theme.css" />
+    <style>
+      html,
+      body {
+        width: 100vw;
+        height: 100vh;
+        overflow: hidden;
+        background: var(--bg);
+        color: var(--text);
+        font-family: var(--font-ui);
+      }
+
+      .player-root {
+        position: relative;
+        width: 100%;
+        height: 100%;
+        display: flex;
+        flex-direction: column;
+        padding: 8px;
+        gap: 6px;
+        overflow: hidden;
+      }
+
+      .url-bar {
+        flex: 0 0 auto;
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
+      }
+
+      .url-bar.is-collapsed .url-form,
+      .url-bar.is-collapsed .status-msg {
+        display: none;
+      }
+
+      .url-row {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        min-width: 0;
+      }
+
+      .url-form {
+        flex: 1 1 auto;
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        min-width: 0;
+      }
+
+      .url-input {
+        flex: 1 1 auto;
+        min-width: 0;
+        height: 30px;
+        padding: 0 10px;
+        border-radius: 8px;
+        border: 1px solid var(--border);
+        background: var(--surface);
+        color: var(--text);
+        font-family: var(--font-ui);
+        font-size: 12px;
+        outline: none;
+        transition: border-color 140ms ease;
+      }
+
+      .url-input::placeholder {
+        color: var(--text-muted);
+      }
+
+      .url-input:focus {
+        border-color: var(--accent);
+      }
+
+      .btn {
+        appearance: none;
+        flex: 0 0 auto;
+        height: 30px;
+        padding: 0 10px;
+        border-radius: 8px;
+        border: 1px solid var(--border);
+        background: var(--surface-elevated);
+        color: var(--text);
+        font-family: var(--font-ui);
+        font-size: 12px;
+        font-weight: 500;
+        cursor: pointer;
+        white-space: nowrap;
+        transition: background-color 140ms ease, border-color 140ms ease, color 140ms ease;
+      }
+
+      .btn:hover {
+        background: #232a35;
+        border-color: #3a4453;
+      }
+
+      .btn:focus-visible {
+        outline: 2px solid var(--accent);
+        outline-offset: 1px;
+      }
+
+      .btn-load {
+        background: var(--accent-soft);
+        border-color: rgba(88, 166, 255, 0.35);
+        color: var(--accent);
+      }
+
+      .btn-load:hover {
+        background: rgba(88, 166, 255, 0.22);
+        border-color: rgba(88, 166, 255, 0.55);
+      }
+
+      .btn-toggle {
+        width: 30px;
+        padding: 0;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        color: var(--text-muted);
+        font-size: 11px;
+        line-height: 1;
+      }
+
+      .url-bar.is-collapsed .url-row {
+        justify-content: flex-end;
+      }
+
+      .url-bar.is-collapsed .btn-toggle {
+        width: auto;
+        height: 22px;
+        padding: 0 8px;
+        gap: 4px;
+        font-size: 11px;
+        background: rgba(22, 27, 34, 0.85);
+      }
+
+      .status-msg {
+        margin: 0;
+        font-size: 11px;
+        line-height: 1.3;
+        min-height: 14px;
+        color: var(--text-muted);
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+
+      .status-msg.is-error {
+        color: var(--danger);
+      }
+
+      .status-msg.is-ok {
+        color: var(--success);
+      }
+
+      .status-msg:empty {
+        display: none;
+      }
+
+      .hint-bar {
+        flex: 0 0 auto;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 4px 8px;
+        flex-wrap: wrap;
+        min-width: 0;
+        padding: 4px 8px;
+        border-radius: 8px;
+        border: 1px solid var(--border);
+        background: var(--surface);
+        color: var(--text-muted);
+        font-size: 11px;
+        line-height: 1.3;
+      }
+
+      .hint-bar[hidden] {
+        display: none;
+      }
+
+      .hint-text-group {
+        display: flex;
+        align-items: center;
+        gap: 4px 6px;
+        flex-wrap: wrap;
+        min-width: 0;
+      }
+
+      .hint-link {
+        color: var(--accent);
+        text-decoration: none;
+        font-weight: 500;
+        white-space: nowrap;
+      }
+
+      .hint-link:hover {
+        text-decoration: underline;
+      }
+
+      .hint-link:focus-visible {
+        outline: 2px solid var(--accent);
+        outline-offset: 1px;
+        border-radius: 3px;
+      }
+
+      .hint-actions {
+        display: flex;
+        align-items: center;
+        gap: 4px;
+        flex-shrink: 0;
+        margin-left: auto;
+      }
+
+      .hint-btn {
+        appearance: none;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        height: 22px;
+        padding: 0 7px;
+        border-radius: 6px;
+        border: 1px solid var(--border);
+        background: var(--surface-elevated);
+        color: var(--text);
+        font-family: var(--font-ui);
+        font-size: 10.5px;
+        font-weight: 500;
+        line-height: 1;
+        cursor: pointer;
+        white-space: nowrap;
+        transition: background-color 140ms ease, border-color 140ms ease, color 140ms ease;
+      }
+
+      .hint-btn:hover {
+        background: var(--accent-soft);
+        border-color: rgba(88, 166, 255, 0.35);
+        color: var(--accent);
+      }
+
+      .hint-btn:focus-visible {
+        outline: 2px solid var(--accent);
+        outline-offset: 1px;
+      }
+
+      .hint-dismiss {
+        width: 22px;
+        padding: 0;
+        border-color: transparent;
+        background: transparent;
+        color: var(--text-muted);
+        font-size: 13px;
+      }
+
+      .hint-dismiss:hover {
+        background: rgba(230, 237, 243, 0.08);
+        border-color: transparent;
+        color: var(--text);
+      }
+
+      .embed-shell {
+        position: relative;
+        flex: 1 1 auto;
+        min-height: 0;
+        min-width: 0;
+        border-radius: 12px;
+        background: #121212;
+        border: 1px solid var(--border);
+        overflow: hidden;
+      }
+
+      .spotify-frame {
+        display: block;
+        width: 100%;
+        height: 100%;
+        border: 0;
+        border-radius: 12px;
+        background: #121212;
+      }
+
+      .spotify-frame[hidden] {
+        display: none;
+      }
+
+      .empty-state {
+        position: absolute;
+        inset: 0;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        padding: 16px;
+        text-align: center;
+        background: #121212;
+        color: var(--text-muted);
+      }
+
+      .empty-state[hidden] {
+        display: none;
+      }
+
+      .empty-icon {
+        width: 34px;
+        height: 34px;
+        border-radius: 999px;
+        border: 1px solid var(--border);
+        background: var(--surface);
+        color: var(--text-muted);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 15px;
+      }
+
+      .empty-title {
+        margin: 0;
+        font-size: 13px;
+        font-weight: 600;
+        color: var(--text);
+      }
+
+      .empty-text {
+        margin: 0;
+        font-size: 11.5px;
+        line-height: 1.45;
+        max-width: 280px;
+      }
+
+      .empty-note {
+        margin: 2px 0 0;
+        font-size: 10.5px;
+        line-height: 1.35;
+        max-width: 280px;
+        color: var(--text-muted);
+        opacity: 0.8;
+      }
+
+      .sleep-overlay {
+        position: absolute;
+        inset: 0;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: rgba(14, 17, 22, 0.58);
+        pointer-events: none;
+        opacity: 0;
+        transition: opacity 160ms ease;
+      }
+
+      .sleep-overlay.is-sleeping {
+        opacity: 1;
+      }
+
+      .sleep-pill {
+        padding: 4px 10px;
+        border-radius: 999px;
+        border: 1px solid var(--border);
+        background: rgba(22, 27, 34, 0.92);
+        color: var(--text-muted);
+        font-size: 11px;
+        font-weight: 500;
+      }
+
+      @media (max-height: 180px) {
+        .player-root {
+          padding: 4px;
+          gap: 4px;
+        }
+
+        .url-input,
+        .btn {
+          height: 26px;
+          font-size: 11px;
+        }
+
+        .empty-icon,
+        .empty-note {
+          display: none;
+        }
+
+        .hint-bar {
+          padding: 3px 6px;
+          font-size: 10.5px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <main class="player-root">
+      <section id="url-bar" class="url-bar" aria-label="Spotify link loader">
+        <div class="url-row">
+          <form id="url-form" class="url-form" novalidate>
+            <input
+              id="url-input"
+              class="url-input"
+              type="text"
+              inputmode="url"
+              autocomplete="off"
+              spellcheck="false"
+              placeholder="Paste Spotify playlist, album, or track link..."
+              aria-label="Spotify link or URI"
+            />
+            <button id="load-btn" class="btn btn-load" type="submit">Load</button>
+          </form>
+          <button
+            id="toggle-bar-btn"
+            class="btn btn-toggle"
+            type="button"
+            aria-expanded="true"
+            aria-label="Hide link bar"
+            title="Hide link bar"
+          >
+            <span id="toggle-bar-label">▴</span>
+          </button>
+        </div>
+        <p id="status-msg" class="status-msg" role="status" aria-live="polite"></p>
+      </section>
+
+      <div
+        id="login-hint-bar"
+        class="hint-bar"
+        role="note"
+        title="Still previews after signing in? Browsers like Safari, Brave, or Incognito may block cross-site cookies inside embeds."
+        hidden
+      >
+        <div class="hint-text-group">
+          <span id="login-hint-text"></span>
+          <a id="login-hint-link" class="hint-link"></a>
+        </div>
+        <div class="hint-actions">
+          <button id="reload-embed-btn" class="hint-btn" type="button"></button>
+          <button id="dismiss-hint-btn" class="hint-btn hint-dismiss" type="button"></button>
+        </div>
+      </div>
+
+      <section class="embed-shell" aria-label="Spotify embedded player">
+        <div id="empty-state" class="empty-state">
+          <div class="empty-icon" aria-hidden="true">♪</div>
+          <h1 class="empty-title">Spotify Miniplayer</h1>
+          <p class="empty-text">
+            Paste any Spotify playlist, album, artist, track, episode, or show link above to load it here.
+          </p>
+          <p class="empty-note">
+            Sign in at open.spotify.com in this browser for full tracks; otherwise Spotify usually plays 30s previews.
+          </p>
+        </div>
+
+        <iframe
+          id="spotify-frame"
+          class="spotify-frame"
+          title="Spotify Embed"
+          allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture"
+          loading="lazy"
+          hidden
+        ></iframe>
+
+        <div id="sleep-overlay" class="sleep-overlay" aria-hidden="true">
+          <span class="sleep-pill">Sleeping</span>
+        </div>
+      </section>
+    </main>
+
+    <script src="../../shell/bridge.js"></script>
+    <script>
+      (function () {
+        'use strict';
+
+        var CONFIG = {
+          moduleId: 'spotify-player',
+          storageKey: 'state',
+          embedBase: 'https://open.spotify.com/embed/',
+          embedQuery: '?utm_source=generator&theme=0',
+          allowedTypes: Object.freeze({
+            track: true,
+            album: true,
+            playlist: true,
+            artist: true,
+            episode: true,
+            show: true
+          }),
+          idRegex: /^[A-Za-z0-9]+$/,
+          localePrefixRegex: /^intl-[a-z]{2}(?:-[a-z]{2})?$/i
+        };
+
+        var state = {
+          type: null,
+          id: null,
+          barCollapsed: false,
+          loginHintDismissed: false,
+          muted: true,
+          sleeping: false
+        };
+
+        var urlBarEl = document.getElementById('url-bar');
+        var urlFormEl = document.getElementById('url-form');
+        var urlInputEl = document.getElementById('url-input');
+        var toggleBarBtn = document.getElementById('toggle-bar-btn');
+        var toggleBarLabel = document.getElementById('toggle-bar-label');
+        var statusMsgEl = document.getElementById('status-msg');
+        var loginHintBarEl = document.getElementById('login-hint-bar');
+        var loginHintTextEl = document.getElementById('login-hint-text');
+        var loginHintLinkEl = document.getElementById('login-hint-link');
+        var reloadEmbedBtn = document.getElementById('reload-embed-btn');
+        var dismissHintBtn = document.getElementById('dismiss-hint-btn');
+        var emptyStateEl = document.getElementById('empty-state');
+        var frameEl = document.getElementById('spotify-frame');
+        var sleepOverlayEl = document.getElementById('sleep-overlay');
+
+        // Populate hint bar using textContent and safe DOM attributes
+        loginHintTextEl.textContent = 'Only hearing 30s previews?';
+        loginHintLinkEl.textContent = 'Sign in to Spotify';
+        loginHintLinkEl.setAttribute('href', 'https://open.spotify.com/');
+        loginHintLinkEl.setAttribute('target', '_blank');
+        loginHintLinkEl.setAttribute('rel', 'noopener noreferrer');
+        reloadEmbedBtn.textContent = '↻ Reload';
+        reloadEmbedBtn.setAttribute('title', 'Reload Spotify player');
+        dismissHintBtn.textContent = '×';
+        dismissHintBtn.setAttribute('aria-label', 'Dismiss Spotify login hint');
+        dismissHintBtn.setAttribute('title', 'Dismiss hint');
+
+        var currentEmbedSrc = '';
+
+        function isValidEntry(type, id) {
+          return (
+            typeof type === 'string' &&
+            Object.prototype.hasOwnProperty.call(CONFIG.allowedTypes, type) &&
+            typeof id === 'string' &&
+            CONFIG.idRegex.test(id)
+          );
+        }
+
+        function parseSpotifyInput(raw) {
+          if (typeof raw !== 'string') {
+            return { ok: false, error: 'Please paste a Spotify link or URI.' };
+          }
+          var trimmed = raw.trim();
+          if (!trimmed) {
+            return { ok: false, error: 'Please paste a Spotify link or URI.' };
+          }
+
+          // Handle spotify:<type>:<id> URIs
+          if (trimmed.toLowerCase().indexOf('spotify:') === 0) {
+            var uriParts = trimmed.split(':');
+            if (uriParts.length >= 3) {
+              var uriType = uriParts[1].toLowerCase();
+              var uriId = uriParts[2].split(/[?#]/)[0];
+              if (isValidEntry(uriType, uriId)) {
+                return { ok: true, type: uriType, id: uriId };
+              }
+            }
+            return {
+              ok: false,
+              error: 'Unsupported Spotify URI. Use track, album, playlist, artist, episode, or show.'
+            };
+          }
+
+          // Strictly parse https://open.spotify.com/... URLs
+          var parsedUrl;
+          try {
+            parsedUrl = new URL(trimmed);
+          } catch (_err) {
+            return {
+              ok: false,
+              error: 'Invalid link. Paste an https://open.spotify.com/... URL or spotify: URI.'
+            };
+          }
+
+          if (parsedUrl.protocol !== 'https:' || parsedUrl.hostname.toLowerCase() !== 'open.spotify.com') {
+            return {
+              ok: false,
+              error: 'Only https://open.spotify.com links or spotify: URIs are supported.'
+            };
+          }
+
+          var segments = parsedUrl.pathname
+            .split('/')
+            .filter(function (part) {
+              return part.length > 0;
+            });
+
+          // Strip optional /embed/ or /intl-xx/ prefixes safely
+          while (segments.length > 0) {
+            var head = segments[0];
+            if (head.toLowerCase() === 'embed' || CONFIG.localePrefixRegex.test(head)) {
+              segments.shift();
+            } else {
+              break;
+            }
+          }
+
+          if (segments.length < 2) {
+            return {
+              ok: false,
+              error: 'Could not find a Spotify item type and ID in that link.'
+            };
+          }
+
+          var type = segments[0].toLowerCase();
+          var id = segments[1];
+
+          if (!isValidEntry(type, id)) {
+            return {
+              ok: false,
+              error: 'Unsupported Spotify link. Use track, album, playlist, artist, episode, or show.'
+            };
+          }
+
+          return { ok: true, type: type, id: id };
+        }
+
+        function buildEmbedUrl(type, id) {
+          return CONFIG.embedBase + encodeURIComponent(type) + '/' + encodeURIComponent(id) + CONFIG.embedQuery;
+        }
+
+        function setStatus(message, kind) {
+          statusMsgEl.textContent = message || '';
+          statusMsgEl.classList.toggle('is-error', kind === 'error');
+          statusMsgEl.classList.toggle('is-ok', kind === 'ok');
+        }
+
+        function persistState() {
+          window.FiggyBridge.saveState(CONFIG.storageKey, {
+            type: state.type,
+            id: state.id,
+            barCollapsed: Boolean(state.barCollapsed),
+            loginHintDismissed: Boolean(state.loginHintDismissed)
+          });
+        }
+
+        function loadPersistedState() {
+          var saved = window.FiggyBridge.loadState(CONFIG.storageKey, null);
+          if (!saved || typeof saved !== 'object') {
+            return;
+          }
+          if (isValidEntry(saved.type, saved.id)) {
+            state.type = saved.type;
+            state.id = saved.id;
+          }
+          if (typeof saved.barCollapsed === 'boolean') {
+            state.barCollapsed = saved.barCollapsed;
+          }
+          state.loginHintDismissed = saved.loginHintDismissed === true;
+        }
+
+        function renderHintBar() {
+          var hasValidItem = isValidEntry(state.type, state.id);
+          var shouldShow = hasValidItem && !state.loginHintDismissed && !state.barCollapsed;
+          loginHintBarEl.hidden = !shouldShow;
+        }
+
+        function renderBar() {
+          var collapsed = Boolean(state.barCollapsed);
+          urlBarEl.classList.toggle('is-collapsed', collapsed);
+          toggleBarBtn.setAttribute('aria-expanded', collapsed ? 'false' : 'true');
+          var labelText = collapsed ? '▾ Link' : '▴';
+          var ariaText = collapsed ? 'Show link bar' : 'Hide link bar';
+          toggleBarLabel.textContent = labelText;
+          toggleBarBtn.setAttribute('aria-label', ariaText);
+          toggleBarBtn.setAttribute('title', ariaText);
+        }
+
+        function renderEmbed() {
+          var hasValidItem = isValidEntry(state.type, state.id);
+          if (!hasValidItem) {
+            emptyStateEl.hidden = false;
+            frameEl.hidden = true;
+            if (currentEmbedSrc !== '') {
+              currentEmbedSrc = '';
+              frameEl.removeAttribute('src');
+            }
+            return;
+          }
+
+          var nextSrc = buildEmbedUrl(state.type, state.id);
+          emptyStateEl.hidden = true;
+          frameEl.hidden = false;
+
+          if (currentEmbedSrc !== nextSrc) {
+            currentEmbedSrc = nextSrc;
+            frameEl.src = nextSrc;
+          }
+        }
+
+        function renderSleep() {
+          var isSleeping = state.sleeping || document.hidden;
+          sleepOverlayEl.classList.toggle('is-sleeping', isSleeping);
+          sleepOverlayEl.setAttribute('aria-hidden', isSleeping ? 'false' : 'true');
+        }
+
+        function renderAll() {
+          renderBar();
+          renderHintBar();
+          renderEmbed();
+          renderSleep();
+        }
+
+        // Keyboard isolation: prevent key events inside the input from bubbling globally
+        urlInputEl.addEventListener('keydown', function (event) {
+          event.stopPropagation();
+        });
+
+        urlFormEl.addEventListener('submit', function (event) {
+          event.preventDefault();
+          var result = parseSpotifyInput(urlInputEl.value);
+          if (!result.ok) {
+            setStatus(result.error, 'error');
+            return;
+          }
+
+          state.type = result.type;
+          state.id = result.id;
+          persistState();
+          renderEmbed();
+          renderHintBar();
+          setStatus('Loaded ' + result.type + '.', 'ok');
+        });
+
+        toggleBarBtn.addEventListener('click', function () {
+          state.barCollapsed = !state.barCollapsed;
+          persistState();
+          renderBar();
+          renderHintBar();
+        });
+
+        reloadEmbedBtn.addEventListener('click', function () {
+          if (!isValidEntry(state.type, state.id)) {
+            return;
+          }
+          var reloadSrc = buildEmbedUrl(state.type, state.id);
+          currentEmbedSrc = reloadSrc;
+          frameEl.src = reloadSrc;
+          setStatus('Reloaded Spotify player.', 'ok');
+        });
+
+        dismissHintBtn.addEventListener('click', function () {
+          state.loginHintDismissed = true;
+          persistState();
+          renderHintBar();
+        });
+
+        window.FiggyBridge.init({
+          id: CONFIG.moduleId,
+          onInit: function (msg) {
+            state.muted = msg.muted !== false;
+            state.sleeping = Boolean(msg.sleeping);
+            renderSleep();
+          },
+          onMute: function (muted) {
+            state.muted = Boolean(muted);
+          },
+          onSleep: function (sleeping) {
+            state.sleeping = Boolean(sleeping);
+            renderSleep();
+          }
+        });
+
+        document.addEventListener('visibilitychange', renderSleep);
+
+        loadPersistedState();
+        renderAll();
+      })();
+    </script>
+  </body>
+</html>

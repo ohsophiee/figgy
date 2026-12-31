@@ -1,5 +1,33 @@
 # Changelog
 ## 2026-12-26
+## 2026-12-31
+- feat(shell): add fullscreen toggle button to top bar (66d60a8)
+
+## 2026-12-31
+- feat(soundscape-mixer): add offline Web Audio ambient mixer module (aaf4677)
+
+## 2026-12-31
+- Update README.md (9d9700c)
+
+## 2026-12-31
+- Update README.md (100de77)
+
+## 2026-12-31
+- Update README.md (b1be47f)
+
+## 2026-12-30
+- chore(game-goals): set author to sophie in toy.json (a5d8201)
+
+## 2026-12-30
+- feat(spotify-player): add dismissible login hint bar and iframe reload button (03d94ee)
+- feat(pomodoro): add Pomodoro timer module from issue #32 (7ceec3f)
+
+## 2026-12-30
+- feat(shell): switch module submit to file download and add author selector (33b8d3f)
+
+## 2026-12-30
+- feat(spotify-player): add embedded Spotify miniplayer module (46316bb)
+
 ## 2026-12-29
 - fix(protect-the-king): fix regressive badger and marksman talents and balance tower talent outliers (62ea2ef)
 
