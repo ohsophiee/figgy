@@ -31,15 +31,13 @@
         -webkit-user-select: none;
       }
 
-      /* Edge-to-edge crisp pixel canvas */
+      /* Edge-to-edge high-DPI illustrated canvas */
       .dw-canvas {
         position: absolute;
         inset: 0;
         width: 100%;
         height: 100%;
         display: block;
-        image-rendering: pixelated;
-        image-rendering: crisp-edges;
         cursor: pointer;
       }
 
@@ -92,17 +90,18 @@
 
       .dw-title {
         margin: 0;
-        padding: 3px 8px;
+        padding: 4px 10px;
         border-radius: 999px;
         border: 1px solid rgba(255, 255, 255, 0.16);
-        background: rgba(11, 15, 22, 0.8);
-        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.28);
-        backdrop-filter: blur(4px);
-        -webkit-backdrop-filter: blur(4px);
+        background: rgba(11, 16, 24, 0.76);
+        box-shadow: 0 4px 14px rgba(0, 0, 0, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+        backdrop-filter: blur(10px) saturate(1.2);
+        -webkit-backdrop-filter: blur(10px) saturate(1.2);
         font-size: 12px;
         font-weight: 600;
         line-height: 1.25;
-        color: #f0f6fc;
+        letter-spacing: 0.01em;
+        color: #f3f7fc;
         white-space: nowrap;
         overflow: hidden;
         text-overflow: ellipsis;
@@ -112,15 +111,15 @@
       .dw-weather-pill {
         flex: 0 1 auto;
         min-width: 0;
-        max-width: 136px;
-        padding: 3px 7px;
+        max-width: 142px;
+        padding: 4px 8px;
         border-radius: 999px;
-        border: 1px solid rgba(255, 255, 255, 0.16);
-        background: rgba(11, 15, 22, 0.8);
-        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.28);
-        backdrop-filter: blur(4px);
-        -webkit-backdrop-filter: blur(4px);
-        color: #d2dbe6;
+        border: 1px solid rgba(255, 255, 255, 0.15);
+        background: rgba(11, 16, 24, 0.74);
+        box-shadow: 0 4px 14px rgba(0, 0, 0, 0.26), inset 0 1px 0 rgba(255, 255, 255, 0.07);
+        backdrop-filter: blur(10px) saturate(1.2);
+        -webkit-backdrop-filter: blur(10px) saturate(1.2);
+        color: #d6e0ec;
         font-family: var(--font-mono);
         font-size: 10.5px;
         line-height: 1.25;
@@ -131,15 +130,15 @@
       }
 
       .dw-weather-pill.is-good {
-        border-color: rgba(63, 185, 80, 0.48);
-        background: rgba(15, 34, 21, 0.78);
-        color: #7ee787;
+        border-color: rgba(88, 214, 114, 0.45);
+        background: rgba(14, 34, 22, 0.78);
+        color: #8cf29a;
       }
 
       .dw-weather-pill.is-rough {
-        border-color: rgba(248, 81, 73, 0.42);
-        background: rgba(38, 18, 20, 0.78);
-        color: #f6b2ad;
+        border-color: rgba(248, 108, 100, 0.45);
+        background: rgba(40, 18, 22, 0.78);
+        color: #f8b7b2;
       }
 
       .dw-header-actions {
@@ -155,25 +154,36 @@
         display: inline-flex;
         align-items: center;
         justify-content: center;
-        width: 26px;
-        height: 26px;
+        width: 27px;
+        height: 27px;
         padding: 0;
-        border-radius: 7px;
-        border: 1px solid rgba(255, 255, 255, 0.14);
-        background: rgba(13, 17, 23, 0.74);
-        backdrop-filter: blur(4px);
-        -webkit-backdrop-filter: blur(4px);
-        color: #c9d1d9;
+        border-radius: 8px;
+        border: 1px solid rgba(255, 255, 255, 0.15);
+        background: rgba(11, 16, 24, 0.74);
+        box-shadow: 0 3px 10px rgba(0, 0, 0, 0.24), inset 0 1px 0 rgba(255, 255, 255, 0.07);
+        backdrop-filter: blur(10px) saturate(1.2);
+        -webkit-backdrop-filter: blur(10px) saturate(1.2);
+        color: #d0dae6;
         font-size: 13px;
         line-height: 1;
         cursor: pointer;
-        transition: background-color 120ms ease, border-color 120ms ease, color 120ms ease;
+        transition: background-color 140ms ease, border-color 140ms ease, color 140ms ease, transform 90ms ease;
+      }
+
+      .dw-icon-btn svg {
+        width: 14px;
+        height: 14px;
+        display: block;
       }
 
       .dw-icon-btn:hover {
-        background: rgba(28, 35, 46, 0.88);
+        background: rgba(24, 34, 48, 0.88);
         border-color: rgba(255, 255, 255, 0.28);
-        color: #f0f6fc;
+        color: #f4f8fc;
+      }
+
+      .dw-icon-btn:active {
+        transform: scale(0.95);
       }
 
       .dw-icon-btn:focus-visible {
@@ -182,9 +192,9 @@
       }
 
       .dw-icon-btn.is-active {
-        border-color: rgba(88, 166, 255, 0.55);
-        background: rgba(22, 42, 66, 0.86);
-        color: #79c0ff;
+        border-color: rgba(108, 182, 255, 0.56);
+        background: rgba(20, 44, 70, 0.86);
+        color: #8cc8ff;
       }
 
       .dw-icon-btn:disabled {
@@ -196,13 +206,13 @@
       .dw-nudge {
         flex: 0 0 auto;
         align-self: stretch;
-        padding: 6px 9px;
-        border-radius: 9px;
+        padding: 7px 11px;
+        border-radius: 11px;
         border: 1px solid rgba(255, 255, 255, 0.16);
-        background: rgba(11, 15, 22, 0.8);
-        box-shadow: 0 2px 10px rgba(0, 0, 0, 0.3);
-        backdrop-filter: blur(4px);
-        -webkit-backdrop-filter: blur(4px);
+        background: rgba(11, 16, 24, 0.78);
+        box-shadow: 0 6px 18px rgba(0, 0, 0, 0.3), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+        backdrop-filter: blur(12px) saturate(1.22);
+        -webkit-backdrop-filter: blur(12px) saturate(1.22);
         display: flex;
         flex-direction: column;
         gap: 2px;
@@ -210,32 +220,32 @@
       }
 
       .dw-nudge.is-peak {
-        border-color: rgba(63, 185, 80, 0.48);
-        background: rgba(12, 28, 19, 0.82);
+        border-color: rgba(88, 214, 114, 0.46);
+        background: rgba(12, 30, 20, 0.8);
       }
 
       .dw-nudge.is-soon {
-        border-color: rgba(88, 166, 255, 0.48);
-        background: rgba(12, 24, 40, 0.82);
+        border-color: rgba(108, 182, 255, 0.46);
+        background: rgba(12, 25, 42, 0.8);
       }
 
       .dw-nudge.is-rough {
-        border-color: rgba(210, 153, 34, 0.48);
-        background: rgba(32, 24, 13, 0.82);
+        border-color: rgba(232, 174, 62, 0.48);
+        background: rgba(34, 24, 12, 0.8);
       }
 
       .dw-nudge-text {
         margin: 0;
         font-size: 12px;
-        line-height: 1.35;
-        color: #f0f6fc;
+        line-height: 1.38;
+        color: #f3f7fc;
       }
 
       .dw-forecast-meta {
         margin: 0;
         font-size: 10.5px;
         line-height: 1.25;
-        color: #b1bac4;
+        color: #b8c4d2;
         font-family: var(--font-mono);
         white-space: nowrap;
         overflow: hidden;
@@ -251,7 +261,7 @@
         flex: 0 0 auto;
         display: grid;
         grid-template-columns: repeat(6, minmax(0, 1fr));
-        gap: 4px;
+        gap: 5px;
         pointer-events: none;
       }
 
@@ -266,28 +276,29 @@
         justify-content: center;
         gap: 2px;
         min-width: 0;
-        padding: 4px 2px;
-        border-radius: 7px;
+        padding: 5px 2px;
+        border-radius: 9px;
         border: 1px solid rgba(255, 255, 255, 0.14);
-        background: rgba(11, 15, 22, 0.78);
-        box-shadow: 0 2px 6px rgba(0, 0, 0, 0.24);
-        backdrop-filter: blur(4px);
-        -webkit-backdrop-filter: blur(4px);
+        background: rgba(11, 16, 24, 0.74);
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.24), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+        backdrop-filter: blur(10px) saturate(1.18);
+        -webkit-backdrop-filter: blur(10px) saturate(1.18);
         pointer-events: auto;
         cursor: default;
+        transition: border-color 140ms ease, background-color 140ms ease;
       }
 
       .dw-hour-cell.is-best {
-        border-color: rgba(242, 204, 96, 0.62);
-        background: rgba(44, 34, 14, 0.82);
-        box-shadow: 0 0 0 1px rgba(242, 204, 96, 0.18), 0 2px 6px rgba(0, 0, 0, 0.28);
+        border-color: rgba(245, 206, 98, 0.64);
+        background: rgba(46, 35, 14, 0.8);
+        box-shadow: 0 0 0 1px rgba(245, 206, 98, 0.18), 0 4px 12px rgba(0, 0, 0, 0.28), inset 0 1px 0 rgba(255, 232, 160, 0.14);
       }
 
       .dw-hour-time {
         font-family: var(--font-mono);
         font-size: 9.5px;
         line-height: 1.1;
-        color: #b8c2ce;
+        color: #bcc8d6;
         white-space: nowrap;
         overflow: hidden;
         text-overflow: ellipsis;
@@ -295,17 +306,15 @@
       }
 
       .dw-hour-cell.is-best .dw-hour-time {
-        color: #f5d87e;
+        color: #f8de88;
         font-weight: 600;
       }
 
       .dw-hour-icon {
-        width: 18px;
-        height: 18px;
+        width: 19px;
+        height: 19px;
         display: block;
         flex: 0 0 auto;
-        image-rendering: pixelated;
-        image-rendering: crisp-edges;
       }
 
       .dw-hour-temp {
@@ -313,7 +322,7 @@
         font-size: 11px;
         font-weight: 600;
         line-height: 1.1;
-        color: #f0f6fc;
+        color: #f3f7fc;
         white-space: nowrap;
       }
 
@@ -329,18 +338,20 @@
         appearance: none;
         width: 100%;
         min-height: 36px;
-        padding: 7px 12px;
-        border-radius: 10px;
-        border: 1px solid rgba(63, 185, 80, 0.58);
-        background: rgba(17, 42, 24, 0.84);
-        backdrop-filter: blur(4px);
-        -webkit-backdrop-filter: blur(4px);
-        color: #8bf094;
+        padding: 7px 14px;
+        border-radius: 11px;
+        border: 1px solid rgba(94, 218, 120, 0.56);
+        background: linear-gradient(180deg, rgba(24, 58, 34, 0.86) 0%, rgba(15, 40, 23, 0.9) 100%);
+        box-shadow: 0 6px 18px rgba(0, 0, 0, 0.32), inset 0 1px 0 rgba(160, 255, 178, 0.16);
+        backdrop-filter: blur(10px) saturate(1.2);
+        -webkit-backdrop-filter: blur(10px) saturate(1.2);
+        color: #98f5a2;
         font-family: var(--font-ui);
         font-size: 13px;
         font-weight: 600;
+        letter-spacing: 0.01em;
         cursor: pointer;
-        transition: background-color 140ms ease, border-color 140ms ease, transform 80ms ease;
+        transition: background 140ms ease, border-color 140ms ease, transform 80ms ease, box-shadow 140ms ease;
         white-space: nowrap;
         overflow: hidden;
         text-overflow: ellipsis;
@@ -348,8 +359,9 @@
       }
 
       .dw-walk-btn:hover {
-        background: rgba(24, 58, 33, 0.92);
-        border-color: rgba(105, 224, 120, 0.78);
+        background: linear-gradient(180deg, rgba(31, 74, 43, 0.92) 0%, rgba(19, 52, 29, 0.94) 100%);
+        border-color: rgba(122, 236, 144, 0.78);
+        box-shadow: 0 6px 20px rgba(0, 0, 0, 0.36), inset 0 1px 0 rgba(186, 255, 200, 0.22);
       }
 
       .dw-walk-btn:active {
@@ -366,15 +378,15 @@
         align-items: center;
         justify-content: space-between;
         gap: 8px;
-        padding: 5px 9px;
-        border-radius: 8px;
-        border: 1px solid rgba(255, 255, 255, 0.16);
-        background: rgba(11, 15, 22, 0.8);
-        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.28);
-        backdrop-filter: blur(4px);
-        -webkit-backdrop-filter: blur(4px);
+        padding: 5px 10px;
+        border-radius: 9px;
+        border: 1px solid rgba(255, 255, 255, 0.15);
+        background: rgba(11, 16, 24, 0.76);
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.26), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+        backdrop-filter: blur(10px) saturate(1.18);
+        -webkit-backdrop-filter: blur(10px) saturate(1.18);
         font-size: 11px;
-        color: #d2dbe6;
+        color: #d6e0ec;
         pointer-events: auto;
       }
 
@@ -431,12 +443,15 @@
         align-items: center;
         justify-content: space-between;
         gap: 6px;
-        padding: 2px 6px;
-        border-radius: 6px;
-        background: rgba(13, 17, 23, 0.56);
+        padding: 3px 8px;
+        border-radius: 7px;
+        border: 1px solid rgba(255, 255, 255, 0.08);
+        background: rgba(11, 16, 24, 0.62);
+        backdrop-filter: blur(8px);
+        -webkit-backdrop-filter: blur(8px);
         font-size: 10px;
         line-height: 1.2;
-        color: #b1bac4;
+        color: #b5c1ce;
         white-space: nowrap;
         overflow: hidden;
         pointer-events: auto;
@@ -460,20 +475,20 @@
       /* Settings overlay drawer (anchored below top HUD bar so Stats/Settings buttons stay accessible) */
       .dw-settings {
         position: absolute;
-        top: 38px;
+        top: 40px;
         right: 0;
         bottom: 0;
         left: 0;
         z-index: 10;
         display: flex;
         flex-direction: column;
-        border-top: 1px solid rgba(255, 255, 255, 0.14);
-        border-radius: 10px 10px 0 0;
-        box-shadow: 0 -4px 18px rgba(0, 0, 0, 0.36);
-        background: rgba(13, 17, 23, 0.94);
-        backdrop-filter: blur(6px);
-        -webkit-backdrop-filter: blur(6px);
-        padding: 9px 12px 10px;
+        border-top: 1px solid rgba(255, 255, 255, 0.16);
+        border-radius: 12px 12px 0 0;
+        box-shadow: 0 -8px 26px rgba(0, 0, 0, 0.42), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+        background: rgba(12, 17, 25, 0.92);
+        backdrop-filter: blur(14px) saturate(1.2);
+        -webkit-backdrop-filter: blur(14px) saturate(1.2);
+        padding: 10px 12px 10px;
         gap: 8px;
         pointer-events: auto;
         user-select: text;
@@ -724,20 +739,20 @@
       /* Walk Stats overlay drawer (anchored below top HUD bar so Stats/Settings buttons stay accessible) */
       .dw-stats-drawer {
         position: absolute;
-        top: 38px;
+        top: 40px;
         right: 0;
         bottom: 0;
         left: 0;
         z-index: 10;
         display: flex;
         flex-direction: column;
-        border-top: 1px solid rgba(255, 255, 255, 0.14);
-        border-radius: 10px 10px 0 0;
-        box-shadow: 0 -4px 18px rgba(0, 0, 0, 0.36);
-        background: rgba(11, 15, 22, 0.94);
-        backdrop-filter: blur(6px);
-        -webkit-backdrop-filter: blur(6px);
-        padding: 9px 12px 10px;
+        border-top: 1px solid rgba(255, 255, 255, 0.16);
+        border-radius: 12px 12px 0 0;
+        box-shadow: 0 -8px 26px rgba(0, 0, 0, 0.42), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+        background: rgba(11, 16, 24, 0.92);
+        backdrop-filter: blur(14px) saturate(1.2);
+        -webkit-backdrop-filter: blur(14px) saturate(1.2);
+        padding: 10px 12px 10px;
         gap: 8px;
         pointer-events: auto;
         overflow: hidden;
@@ -1110,12 +1125,10 @@
       }
 
       .dw-chip-icon {
-        width: 13px;
-        height: 13px;
+        width: 14px;
+        height: 14px;
         display: block;
         flex: 0 0 auto;
-        image-rendering: pixelated;
-        image-rendering: crisp-edges;
       }
 
       .dw-remove-btn {
@@ -1322,16 +1335,25 @@
               <span id="dw-weather-pill" class="dw-weather-pill" hidden></span>
             </div>
             <div class="dw-header-actions">
-              <button id="dw-refresh-btn" class="dw-icon-btn" type="button" title="Refresh forecast" aria-label="Refresh forecast">&#8635;</button>
-              <button id="dw-stats-btn" class="dw-icon-btn" type="button" title="Walk stats &amp; history" aria-label="Walk stats &amp; history" aria-expanded="false">
-                <svg viewBox="0 0 16 16" width="14" height="14" shape-rendering="crispEdges" aria-hidden="true">
-                  <rect x="3" y="8" width="2" height="4" fill="currentColor" />
-                  <rect x="7" y="5" width="2" height="7" fill="currentColor" />
-                  <rect x="11" y="2" width="2" height="10" fill="currentColor" />
-                  <rect x="2" y="13" width="12" height="1" fill="currentColor" />
+              <button id="dw-refresh-btn" class="dw-icon-btn" type="button" title="Refresh forecast" aria-label="Refresh forecast">
+                <svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M13.2 8a5.2 5.2 0 1 1-1.35-3.5" />
+                  <path d="M13.3 2.7v2.6h-2.6" />
                 </svg>
               </button>
-              <button id="dw-settings-btn" class="dw-icon-btn" type="button" title="Settings" aria-label="Open settings" aria-expanded="false">&#9881;</button>
+              <button id="dw-stats-btn" class="dw-icon-btn" type="button" title="Walk stats &amp; history" aria-label="Walk stats &amp; history" aria-expanded="false">
+                <svg viewBox="0 0 16 16" width="14" height="14" fill="none" aria-hidden="true">
+                  <rect x="2.5" y="8.2" width="2.4" height="4.8" rx="1" fill="currentColor" />
+                  <rect x="6.8" y="5.2" width="2.4" height="7.8" rx="1" fill="currentColor" />
+                  <rect x="11.1" y="2.4" width="2.4" height="10.6" rx="1" fill="currentColor" />
+                </svg>
+              </button>
+              <button id="dw-settings-btn" class="dw-icon-btn" type="button" title="Settings" aria-label="Open settings" aria-expanded="false">
+                <svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <circle cx="8" cy="8" r="2.2" />
+                  <path d="M8 2.1v1.4M8 12.5v1.4M3.8 3.8l1 1M11.2 11.2l1 1M2.1 8h1.4M12.5 8h1.4M3.8 12.2l1-1M11.2 4.8l1-1" />
+                </svg>
+              </button>
             </div>
           </header>
 
@@ -1597,115 +1619,111 @@
           roughScoreThreshold: 38,
           badgeSoonRatio: 0.75,
           canvas: {
-            minLogicalWidth: 120,
-            minLogicalHeight: 104,
-            minPixelScale: 2,
-            maxPixelScale: 4,
-            scaleMidWidth: 540,
-            scaleLargeWidth: 1040,
-            defaultGroundRatio: 0.68,
-            minGroundRatio: 0.56,
-            maxGroundRatio: 0.78,
-            fps: 10,
+            maxDpr: 2,
+            fps: 28,
             justWalkedMinutes: 60,
             freezingTempC: 0,
-            baseRainCount: 38,
-            baseSnowCount: 34,
-            hopDurationFrames: 9,
+            baseRainCount: 54,
+            baseSnowCount: 48,
+            hopDurationSec: 0.72,
             palette: {
               ink: '#14161f',
-              skyDawn: ['#161c36', '#28274a', '#4a385b', '#7b4d63', '#b37466'],
-              skyDay: ['#1b3559', '#254a75', '#346494', '#4d82b0', '#73a3c7'],
-              skyGolden: ['#1f2d4f', '#3c3b63', '#6b4d66', '#a46c5c', '#d19863'],
-              skyTwilight: ['#11152c', '#1e2042', '#342954', '#58385f', '#7e4e60'],
-              skyNight: ['#090d1a', '#0d1428', '#121d38', '#19294a', '#233659'],
-              skyRoughDay: ['#1b2330', '#242f40', '#2e3c50', '#3a4b61', '#475a70'],
-              skyRoughNight: ['#0e131c', '#131a26', '#1a2333', '#222e42', '#2b394f'],
-              sunCore: '#fff1b8',
-              sunMid: '#f2c86b',
-              sunHalo: '#c78c4e',
-              moonCore: '#edf3fc',
-              moonShade: '#b8cae3',
-              moonDark: '#263554',
-              starBright: '#e2ecfa',
-              starMid: '#9eb6d6',
-              starDim: '#4d6180',
+              skyDawn: ['#141a34', '#26274d', '#4f3a61', '#8a5368', '#c8836b'],
+              skyDay: ['#1a3860', '#265384', '#3b74a8', '#5f98c7', '#8ec0df'],
+              skyGolden: ['#1e2b4e', '#3e3d68', '#755068', '#b5725c', '#e0a467'],
+              skyTwilight: ['#0f142b', '#1c2044', '#372c59', '#613c64', '#8c5563'],
+              skyNight: ['#070b17', '#0c1327', '#121f3d', '#1a2e54', '#263f6b'],
+              skyRoughDay: ['#1a2330', '#253244', '#324257', '#42556d', '#546880'],
+              skyRoughNight: ['#0b1019', '#111826', '#182234', '#212e45', '#2c3c56'],
+              sunCore: '#fff6cc',
+              sunMid: '#f7cf70',
+              sunHalo: 'rgba(247, 200, 104, 0.34)',
+              moonCore: '#f2f7ff',
+              moonShade: '#bfd3ed',
+              moonGlow: 'rgba(205, 224, 250, 0.24)',
+              starBright: '#f0f6ff',
+              starMid: '#b5cbe8',
+              starDim: '#62799e',
               clouds: {
-                dawn: { rim: '#d9a18b', body: '#826373', belly: '#4d3d57' },
-                day: { rim: '#dbe8f5', body: '#9fb8d1', belly: '#6984a3' },
-                golden: { rim: '#f0c58b', body: '#a87d76', belly: '#664d61' },
-                twilight: { rim: '#a87a8c', body: '#634f73', belly: '#3b3352' },
-                night: { rim: '#4f6280', body: '#34445e', belly: '#202b40' },
-                roughDay: { rim: '#7b8da3', body: '#536478', belly: '#354252' },
-                roughNight: { rim: '#465466', body: '#2f3a4a', belly: '#1e2633' }
+                dawn: { rim: '#ecc0a8', body: '#9a7788', belly: '#564361' },
+                day: { rim: '#f4f9ff', body: '#cdddf0', belly: '#8ea8c6' },
+                golden: { rim: '#fae0b0', body: '#c49284', belly: '#75566b' },
+                twilight: { rim: '#c492a2', body: '#735b84', belly: '#403659' },
+                night: { rim: '#5b7194', body: '#374968', belly: '#1e2a42' },
+                roughDay: { rim: '#8da0b8', body: '#5f7289', belly: '#3a485a' },
+                roughNight: { rim: '#4f5f75', body: '#334054', belly: '#1d2636' }
               },
-              hillFarDay: '#284457',
-              hillFarTwilight: '#24263f',
-              hillFarNight: '#121c2e',
-              hillNearDay: '#1e3839',
-              hillNearTwilight: '#1b2133',
-              hillNearNight: '#0e1724',
-              treeDay: '#172c2a',
-              treeNight: '#0d1621',
-              distantRoof: '#1f212e',
-              distantWall: '#171924',
-              windowWarm: '#f5c767',
-              windowGlow: '#b8833c',
-              smoke: 'rgba(186, 202, 222, 0.22)',
-              fenceLight: '#7a5a44',
-              fenceMid: '#5c4131',
-              fenceDark: '#3f2b21',
-              fenceNightLight: '#4e3c36',
-              fenceNightMid: '#3a2b28',
-              fenceNightDark: '#281e1d',
-              bushLightDay: '#3e7347',
-              bushMidDay: '#2b5436',
-              bushDarkDay: '#1c3826',
-              bushLightNight: '#274a3a',
-              bushMidNight: '#1c362c',
-              bushDarkNight: '#12241f',
-              houseWallLight: '#9c6b49',
-              houseWallMid: '#7d5236',
-              houseWallDark: '#593825',
-              houseRoofLight: '#6e3b3b',
-              houseRoofMid: '#522a2e',
-              houseRoofDark: '#381c22',
-              houseTrim: '#c4966c',
-              houseBone: '#efe6d5',
-              houseBoneShade: '#c7baa3',
-              lanternMetal: '#262936',
-              lanternCore: '#fff3c4',
-              lanternWarm: '#f5be58',
-              lanternPoolOuter: 'rgba(245, 190, 88, 0.12)',
-              lanternPoolInner: 'rgba(255, 220, 130, 0.22)',
-              grassTop: '#3a6e43',
-              grassMid: '#2c5736',
-              grassDeep: '#1e3d28',
-              grassShadow: '#152b1d',
-              grassNightTop: '#244736',
-              grassNightMid: '#1b362a',
-              grassNightDeep: '#13261f',
-              grassNightShadow: '#0d1b16',
-              stoneLight: '#85919e',
-              stoneMid: '#606b78',
-              stoneDark: '#3f4752',
-              flowerA: '#e8c56b',
-              flowerB: '#d98c9c',
-              flowerC: '#9ec4eb',
-              snowTop: '#edf4fc',
-              snowMid: '#c6d9ed',
-              snowShade: '#8fa9c4',
-              puddleDark: '#1b2d42',
-              puddleGlint: '#8eb8e0',
-              rainNear: '#94bee8',
-              rainFar: '#597a9e',
-              rainSplash: '#c4e0fa',
-              snowNear: '#edf4fc',
-              snowFar: '#9fb6cf',
-              fogNear: 'rgba(176, 194, 214, 0.16)',
-              fogFar: 'rgba(148, 168, 192, 0.11)',
-              leafA: '#c98849',
-              leafB: '#6fa35b',
+              hillFarDay: ['#35586d', '#243e52'],
+              hillFarWarm: ['#4a3f5c', '#2c2944'],
+              hillFarNight: ['#17253d', '#0f192b'],
+              hillNearDay: ['#274a49', '#1b3536'],
+              hillNearWarm: ['#34344c', '#202236'],
+              hillNearNight: ['#122033', '#0b1421'],
+              treeDay: '#1c3834',
+              treeWarm: '#22283a',
+              treeNight: '#0d1724',
+              distantRoof: '#222638',
+              distantWall: '#181c2b',
+              windowWarm: '#ffd275',
+              windowGlow: 'rgba(255, 206, 108, 0.34)',
+              smoke: 'rgba(205, 220, 238, 0.22)',
+              fenceLight: '#967155',
+              fenceMid: '#72523d',
+              fenceDark: '#4a3326',
+              fenceNightLight: '#5a4640',
+              fenceNightMid: '#43332f',
+              fenceNightDark: '#2b201f',
+              bushLightDay: '#4d8a55',
+              bushMidDay: '#32633e',
+              bushDarkDay: '#1f412a',
+              bushLightNight: '#2d5846',
+              bushMidNight: '#1f4034',
+              bushDarkNight: '#132822',
+              houseWallLight: '#b37d57',
+              houseWallMid: '#8f5e3e',
+              houseWallDark: '#643e29',
+              houseRoofLight: '#854646',
+              houseRoofMid: '#663438',
+              houseRoofDark: '#452228',
+              houseTrim: '#d9ae84',
+              houseTrimShade: '#a67b54',
+              houseDoorBg: '#18141c',
+              houseBone: '#f5ecdc',
+              houseBoneShade: '#cfc1a9',
+              lanternMetal: '#272b3a',
+              lanternCore: '#fff7d4',
+              lanternWarm: '#f7c35c',
+              lanternGlowInner: 'rgba(255, 224, 138, 0.38)',
+              lanternGlowOuter: 'rgba(247, 186, 82, 0)',
+              grassTop: '#4a854f',
+              grassMid: '#34663e',
+              grassDeep: '#20452c',
+              grassNightTop: '#2b5540',
+              grassNightMid: '#1e3f31',
+              grassNightDeep: '#122821',
+              contactShadowDay: 'rgba(13, 30, 19, 0.34)',
+              contactShadowNight: 'rgba(6, 12, 14, 0.48)',
+              stoneLight: '#a6b2be',
+              stoneMid: '#788492',
+              stoneDark: '#4d5663',
+              flowerA: '#f5d276',
+              flowerB: '#eb9aa8',
+              flowerC: '#a8d0f7',
+              snowTop: '#f3f8ff',
+              snowMid: '#cfe0f2',
+              snowShade: '#93aec9',
+              puddleFill: 'rgba(30, 52, 78, 0.56)',
+              puddleRim: 'rgba(164, 206, 245, 0.36)',
+              rainNear: 'rgba(176, 214, 250, 0.68)',
+              rainFar: 'rgba(128, 166, 206, 0.42)',
+              rainRipple: 'rgba(202, 228, 255, 0.52)',
+              snowNear: '#f5f9ff',
+              snowFar: 'rgba(204, 222, 242, 0.72)',
+              fogNear: 'rgba(186, 206, 226, 0.2)',
+              fogFar: 'rgba(156, 178, 204, 0.14)',
+              moteWarm: 'rgba(255, 240, 192, 0.58)',
+              leafA: '#d99552',
+              leafB: '#7ab362',
               dogOutline: '#1c1512',
               dogFur: '#d9964e',
               dogFurShade: '#b57435',
@@ -1713,9 +1731,9 @@
               dogEarInner: '#9e5d2d',
               dogCollar: '#c94c4c',
               dogCollarTag: '#e8c170',
-              heart: '#e06c75',
-              heartBright: '#f29ea6',
-              glint: '#e8c170'
+              heart: '#eb7580',
+              heartBright: '#ffc2c8',
+              glint: '#f7d274'
             }
           },
           copy: {
@@ -1758,10 +1776,11 @@
           feedbackTimer: null,
           rafId: null,
           lastFrameMs: 0,
+          sceneTime: 0,
           sceneTick: 0,
-          hopFrames: 0,
+          hopTime: 0,
           hearts: [],
-          lastDogPos: { x: 80, y: 80 },
+          lastDogPos: { x: 160, y: 180 },
           scene: {
             mood: 'excited',
             sky: 'twilight',
@@ -1771,12 +1790,14 @@
           viewport: {
             cssWidth: 320,
             cssHeight: 280,
-            pixelScale: 2,
-            width: 160,
-            height: 140,
-            skySafeTopY: 28,
-            bottomSafeY: 112,
-            groundY: 96
+            dpr: 1,
+            width: 320,
+            height: 280,
+            sceneScale: 1,
+            dogPixelScale: 2,
+            skySafeTopY: 64,
+            bottomSafeY: 210,
+            groundY: 168
           },
           lastCompactForecast: null
         };
@@ -2238,128 +2259,6 @@
           return hour12 + ' ' + (hours >= 12 ? 'PM' : 'AM');
         }
 
-        var WEATHER_ICON_RECTS = {
-          'clear-day': [
-            [7, 1, 2, 2, '#e0a44c'],
-            [7, 13, 2, 2, '#e0a44c'],
-            [1, 7, 2, 2, '#e0a44c'],
-            [13, 7, 2, 2, '#e0a44c'],
-            [3, 3, 1, 1, '#e0a44c'],
-            [12, 3, 1, 1, '#e0a44c'],
-            [3, 12, 1, 1, '#e0a44c'],
-            [12, 12, 1, 1, '#e0a44c'],
-            [6, 4, 4, 8, '#f2c86b'],
-            [4, 6, 8, 4, '#f2c86b'],
-            [5, 5, 6, 6, '#f2c86b'],
-            [6, 6, 4, 4, '#fff1b8']
-          ],
-          'clear-night': [
-            [5, 3, 4, 1, '#edf3fc'],
-            [4, 4, 3, 2, '#edf3fc'],
-            [3, 6, 3, 4, '#edf3fc'],
-            [4, 10, 3, 2, '#edf3fc'],
-            [5, 12, 5, 1, '#b8cae3'],
-            [7, 11, 3, 1, '#edf3fc'],
-            [9, 10, 2, 1, '#b8cae3'],
-            [11, 3, 1, 3, '#fff1b8'],
-            [10, 4, 3, 1, '#fff1b8'],
-            [13, 7, 1, 1, '#9eb6d6'],
-            [12, 12, 1, 1, '#9eb6d6']
-          ],
-          'partly-cloudy-day': [
-            [4, 2, 2, 1, '#e0a44c'],
-            [1, 5, 1, 2, '#e0a44c'],
-            [2, 3, 1, 1, '#e0a44c'],
-            [8, 3, 1, 1, '#e0a44c'],
-            [3, 4, 4, 4, '#f2c86b'],
-            [4, 5, 2, 2, '#fff1b8'],
-            [7, 6, 4, 1, '#e6eef7'],
-            [5, 7, 7, 2, '#e6eef7'],
-            [4, 9, 10, 2, '#c3d5e8'],
-            [5, 11, 8, 1, '#95adc7']
-          ],
-          'partly-cloudy-night': [
-            [3, 2, 3, 1, '#edf3fc'],
-            [2, 3, 2, 3, '#edf3fc'],
-            [3, 6, 3, 1, '#b8cae3'],
-            [9, 2, 1, 1, '#fff1b8'],
-            [12, 4, 1, 1, '#9eb6d6'],
-            [7, 6, 4, 1, '#c5d4e6'],
-            [5, 7, 7, 2, '#c5d4e6'],
-            [4, 9, 10, 2, '#8da4bf'],
-            [5, 11, 8, 1, '#687f99']
-          ],
-          'cloudy': [
-            [5, 4, 5, 1, '#cfdbe8'],
-            [4, 5, 8, 2, '#cfdbe8'],
-            [2, 7, 12, 3, '#9bb0c7'],
-            [3, 10, 10, 2, '#6c8099']
-          ],
-          'fog': [
-            [5, 3, 6, 1, '#cfdbe8'],
-            [3, 4, 10, 2, '#a8bcd1'],
-            [2, 6, 12, 1, '#8297b0'],
-            [2, 9, 10, 1, '#c7d5e6'],
-            [4, 11, 10, 1, '#9eb3cc'],
-            [2, 13, 9, 1, '#798fa8']
-          ],
-          'rain': [
-            [5, 2, 5, 1, '#b8c8db'],
-            [3, 3, 9, 2, '#b8c8db'],
-            [2, 5, 12, 3, '#7d93ad'],
-            [3, 8, 10, 1, '#5d728a'],
-            [4, 10, 1, 2, '#79c0ff'],
-            [3, 12, 1, 1, '#79c0ff'],
-            [8, 10, 1, 2, '#79c0ff'],
-            [7, 12, 1, 1, '#79c0ff'],
-            [12, 10, 1, 2, '#79c0ff'],
-            [11, 12, 1, 1, '#79c0ff']
-          ],
-          'heavy-rain': [
-            [5, 2, 5, 1, '#a2b5cc'],
-            [3, 3, 9, 2, '#a2b5cc'],
-            [2, 5, 12, 3, '#687d96'],
-            [3, 8, 10, 1, '#4c5f75'],
-            [3, 10, 1, 2, '#58a6ff'],
-            [2, 12, 1, 2, '#a5d6ff'],
-            [6, 10, 1, 3, '#a5d6ff'],
-            [5, 13, 1, 1, '#58a6ff'],
-            [9, 10, 1, 2, '#58a6ff'],
-            [8, 12, 1, 2, '#a5d6ff'],
-            [12, 10, 1, 3, '#a5d6ff'],
-            [11, 13, 1, 1, '#58a6ff']
-          ],
-          'snow': [
-            [5, 2, 5, 1, '#dde8f5'],
-            [3, 3, 9, 2, '#dde8f5'],
-            [2, 5, 12, 3, '#9fb5cf'],
-            [3, 8, 10, 1, '#788fa8'],
-            [4, 10, 1, 1, '#ffffff'],
-            [3, 11, 3, 1, '#b8d8f8'],
-            [4, 12, 1, 1, '#ffffff'],
-            [8, 11, 1, 1, '#ffffff'],
-            [7, 12, 3, 1, '#b8d8f8'],
-            [8, 13, 1, 1, '#ffffff'],
-            [12, 10, 1, 1, '#ffffff'],
-            [11, 11, 3, 1, '#b8d8f8'],
-            [12, 12, 1, 1, '#ffffff']
-          ],
-          'thunderstorm': [
-            [5, 2, 5, 1, '#98aabf'],
-            [3, 3, 9, 2, '#98aabf'],
-            [2, 5, 12, 3, '#5d7087'],
-            [3, 8, 10, 1, '#445469'],
-            [8, 9, 2, 1, '#fff1b8'],
-            [7, 10, 2, 1, '#f2cc60'],
-            [6, 11, 4, 1, '#fff1b8'],
-            [8, 12, 2, 1, '#f2cc60'],
-            [7, 13, 2, 1, '#fff1b8'],
-            [6, 14, 1, 1, '#f2cc60'],
-            [3, 10, 1, 2, '#79c0ff'],
-            [12, 10, 1, 2, '#79c0ff']
-          ]
-        };
-
         function getWeatherIconKey(code, isDay) {
           var c = Number(code);
           if (c === 0 || c === 1) {
@@ -2389,26 +2288,121 @@
           return 'cloudy';
         }
 
-        function createPixelWeatherIcon(iconKey) {
-          var svgNS = 'http://www.w3.org/2000/svg';
-          var svg = document.createElementNS(svgNS, 'svg');
-          svg.setAttribute('viewBox', '0 0 16 16');
-          svg.setAttribute('width', '18');
-          svg.setAttribute('height', '18');
-          svg.setAttribute('shape-rendering', 'crispEdges');
-          svg.setAttribute('aria-hidden', 'true');
-          svg.setAttribute('class', 'dw-hour-icon');
-          var rects = WEATHER_ICON_RECTS[iconKey] || WEATHER_ICON_RECTS.cloudy;
-          for (var i = 0; i < rects.length; i += 1) {
-            var r = rects[i];
-            var el = document.createElementNS(svgNS, 'rect');
-            el.setAttribute('x', String(r[0]));
-            el.setAttribute('y', String(r[1]));
-            el.setAttribute('width', String(r[2]));
-            el.setAttribute('height', String(r[3]));
-            el.setAttribute('fill', r[4]);
-            svg.appendChild(el);
+        function createSvgEl(tag, attrs) {
+          var el = document.createElementNS('http://www.w3.org/2000/svg', tag);
+          if (attrs) {
+            var keys = Object.keys(attrs);
+            for (var i = 0; i < keys.length; i += 1) {
+              el.setAttribute(keys[i], String(attrs[keys[i]]));
+            }
           }
+          return el;
+        }
+
+        function appendCloudPath(svg, d, fill, stroke) {
+          svg.appendChild(createSvgEl('path', {
+            d: d,
+            fill: fill,
+            stroke: stroke || 'none',
+            'stroke-width': stroke ? '0.9' : '0',
+            'stroke-linejoin': 'round'
+          }));
+        }
+
+        function createWeatherIcon(iconKey) {
+          var svg = createSvgEl('svg', {
+            viewBox: '0 0 24 24',
+            width: '19',
+            height: '19',
+            fill: 'none',
+            'aria-hidden': 'true',
+            class: 'dw-hour-icon'
+          });
+
+          var mainCloud = 'M7.2 17.5h9.8a3.6 3.6 0 0 0 .5-7.16A5.1 5.1 0 0 0 7.7 8.9a3.9 3.9 0 0 0-.5 8.6Z';
+          var lowCloud = 'M6.8 15.2h10.2a3.3 3.3 0 0 0 .45-6.56A4.8 4.8 0 0 0 8.1 7.3a3.6 3.6 0 0 0-1.3 7.9Z';
+
+          if (iconKey === 'clear-day') {
+            svg.appendChild(createSvgEl('circle', { cx: 12, cy: 12, r: 4.5, fill: '#f7cf72' }));
+            svg.appendChild(createSvgEl('circle', { cx: 11.2, cy: 11.2, r: 2.3, fill: '#fff3c4', opacity: 0.75 }));
+            svg.appendChild(createSvgEl('path', {
+              d: 'M12 3.2v2M12 18.8v2M3.2 12h2M18.8 12h2M5.8 5.8l1.4 1.4M16.8 16.8l1.4 1.4M18.2 5.8l-1.4 1.4M7.2 16.8l-1.4 1.4',
+              stroke: '#f2be5c',
+              'stroke-width': 1.9,
+              'stroke-linecap': 'round'
+            }));
+          } else if (iconKey === 'clear-night') {
+            svg.appendChild(createSvgEl('path', {
+              d: 'M15.8 15.9a6.6 6.6 0 0 1-7.7-9.6 6.9 6.9 0 1 0 9.6 9.6c-.6.1-1.3.1-1.9 0Z',
+              fill: '#e6effc'
+            }));
+            svg.appendChild(createSvgEl('circle', { cx: 17.5, cy: 6.2, r: 1.15, fill: '#fff0b3' }));
+            svg.appendChild(createSvgEl('circle', { cx: 19.6, cy: 10.2, r: 0.75, fill: '#b8d0ee' }));
+          } else if (iconKey === 'partly-cloudy-day') {
+            svg.appendChild(createSvgEl('circle', { cx: 9.2, cy: 8.8, r: 3.6, fill: '#f7cf72' }));
+            svg.appendChild(createSvgEl('path', {
+              d: 'M9.2 3.1v1.4M3.5 8.8h1.4M5.2 4.8l1 1M13.2 4.8l-1 1',
+              stroke: '#f2be5c',
+              'stroke-width': 1.6,
+              'stroke-linecap': 'round'
+            }));
+            appendCloudPath(svg, mainCloud, '#dce7f5', '#a9bfd9');
+          } else if (iconKey === 'partly-cloudy-night') {
+            svg.appendChild(createSvgEl('path', {
+              d: 'M11.6 10.8a4.2 4.2 0 0 1-4.8-6 4.4 4.4 0 1 0 6 6c-.4.06-.8.06-1.2 0Z',
+              fill: '#e2ecfa'
+            }));
+            svg.appendChild(createSvgEl('circle', { cx: 15.8, cy: 4.8, r: 0.85, fill: '#fff0b3' }));
+            appendCloudPath(svg, mainCloud, '#b7c9df', '#859db8');
+          } else if (iconKey === 'fog') {
+            appendCloudPath(svg, 'M6.8 13h10.2a3 3 0 0 0 .4-5.96A4.4 4.4 0 0 0 8.5 5.8a3.2 3.2 0 0 0-1.7 7.2Z', '#c5d4e6');
+            svg.appendChild(createSvgEl('path', {
+              d: 'M4.5 15.6h13.5M6.5 18.4h12M4.5 21h10.5',
+              stroke: '#9eb6d1',
+              'stroke-width': 1.8,
+              'stroke-linecap': 'round'
+            }));
+          } else if (iconKey === 'rain') {
+            appendCloudPath(svg, lowCloud, '#9eb4cc');
+            svg.appendChild(createSvgEl('path', {
+              d: 'M8.5 17.6l-1 3M12.5 17.6l-1 3M16.5 17.6l-1 3',
+              stroke: '#7cc4ff',
+              'stroke-width': 1.9,
+              'stroke-linecap': 'round'
+            }));
+          } else if (iconKey === 'heavy-rain') {
+            appendCloudPath(svg, lowCloud, '#839bb5');
+            svg.appendChild(createSvgEl('path', {
+              d: 'M7.2 17.2l-1.2 3.6M10.8 17.6l-1.2 3.6M14.4 17.2l-1.2 3.6M18 17.6l-1.2 3.6',
+              stroke: '#66b8ff',
+              'stroke-width': 1.9,
+              'stroke-linecap': 'round'
+            }));
+          } else if (iconKey === 'snow') {
+            appendCloudPath(svg, lowCloud, '#c8d8eb');
+            svg.appendChild(createSvgEl('circle', { cx: 8, cy: 18.6, r: 1.35, fill: '#f2f8ff' }));
+            svg.appendChild(createSvgEl('circle', { cx: 12.2, cy: 20.1, r: 1.35, fill: '#cfe5ff' }));
+            svg.appendChild(createSvgEl('circle', { cx: 16.4, cy: 18.6, r: 1.35, fill: '#f2f8ff' }));
+          } else if (iconKey === 'thunderstorm') {
+            appendCloudPath(svg, lowCloud, '#798fa8');
+            svg.appendChild(createSvgEl('path', {
+              d: 'M12.8 15.2l-2.3 3.7h2.2l-1.3 3.4 3.5-4.4h-2.1l1.2-2.7Z',
+              fill: '#f7d36a',
+              stroke: '#fff2be',
+              'stroke-width': 0.5,
+              'stroke-linejoin': 'round'
+            }));
+            svg.appendChild(createSvgEl('path', {
+              d: 'M7.4 17.8l-0.8 2.4M17.3 17.8l-0.8 2.4',
+              stroke: '#7cc4ff',
+              'stroke-width': 1.7,
+              'stroke-linecap': 'round'
+            }));
+          } else {
+            appendCloudPath(svg, 'M9.8 13.8h7.8a2.8 2.8 0 0 0 .35-5.58A3.8 3.8 0 0 0 10.6 7.3a2.9 2.9 0 0 0-.8 6.5Z', '#9eb4cc');
+            appendCloudPath(svg, mainCloud, '#cfdeef');
+          }
+
           return svg;
         }
 
@@ -2509,7 +2503,7 @@
             timeEl.className = 'dw-hour-time';
             timeEl.textContent = formatForecastHourLabel(slot.timeIso, slot.isCurrentHour, data.timeFormat, compactTime);
 
-            var iconEl = createPixelWeatherIcon(getWeatherIconKey(slot.code, slot.isDay));
+            var iconEl = createWeatherIcon(getWeatherIconKey(slot.code, slot.isDay));
 
             var tempEl = document.createElement('span');
             tempEl.className = 'dw-hour-temp';
@@ -3063,10 +3057,10 @@
                   if (entry.weatherCode !== null) {
                     var walkHr = entry.date.getHours();
                     var isWalkDay = walkHr >= 6 && walkHr < 19;
-                    var miniIcon = createPixelWeatherIcon(getWeatherIconKey(entry.weatherCode, isWalkDay));
+                    var miniIcon = createWeatherIcon(getWeatherIconKey(entry.weatherCode, isWalkDay));
                     miniIcon.setAttribute('class', 'dw-chip-icon');
-                    miniIcon.setAttribute('width', '13');
-                    miniIcon.setAttribute('height', '13');
+                    miniIcon.setAttribute('width', '14');
+                    miniIcon.setAttribute('height', '14');
                     chip.appendChild(miniIcon);
                     chipTipParts.push(describeWmo(entry.weatherCode).shortLabel);
                   }
@@ -3108,27 +3102,10 @@
           els.statsScroll.appendChild(historySec);
         }
 
-        // --- Pixel-art diorama canvas (full-bleed responsive) ---
+        // --- High-DPI cozy illustrated backyard canvas (full-bleed responsive) ---
         var ctx = els.canvas ? els.canvas.getContext('2d') : null;
         if (ctx) {
-          ctx.imageSmoothingEnabled = false;
-        }
-
-        var BAYER_4X4 = [
-          [0, 8, 2, 10],
-          [12, 4, 14, 6],
-          [3, 11, 1, 9],
-          [15, 7, 13, 5]
-        ];
-
-        var skyCache = {
-          canvas: document.createElement('canvas'),
-          ctx: null,
-          key: ''
-        };
-        skyCache.ctx = skyCache.canvas.getContext('2d');
-        if (skyCache.ctx) {
-          skyCache.ctx.imageSmoothingEnabled = false;
+          ctx.imageSmoothingEnabled = true;
         }
 
         var sceneEnv = {
@@ -3140,14 +3117,16 @@
           cloudsBack: [],
           cloudsFront: [],
           rain: [],
+          ripples: [],
           snow: [],
-          fogWisps: [],
-          leaves: [],
+          fogBands: [],
+          motes: [],
           bushes: [],
-          tufts: [],
+          blades: [],
           puddles: [],
-          snowPatches: [],
-          distantHouses: []
+          snowDrifts: [],
+          distantHouses: [],
+          trees: []
         };
 
         function hashUnit(seed) {
@@ -3155,7 +3134,7 @@
           return v - Math.floor(v);
         }
 
-        function syncSceneEnv(W, H, G, skySafeTopY) {
+        function syncSceneEnv(W, H, G, skySafeTopY, s) {
           if (
             sceneEnv.width === W &&
             sceneEnv.height === H &&
@@ -3170,189 +3149,224 @@
           sceneEnv.groundY = G;
           sceneEnv.skySafeTopY = skySafeTopY;
 
-          var starTotal = Math.max(24, Math.round((W * G) / 420));
+          var starTotal = Math.max(28, Math.min(95, Math.round((W * G) / 2100)));
           var stars = [];
           for (var st = 0; st < starTotal; st += 1) {
-            var sx = Math.floor(hashUnit(st * 1.7 + 3.1) * Math.max(1, W - 4)) + 2;
-            var sy = Math.floor(hashUnit(st * 2.9 + 11.7) * Math.max(10, G - 18)) + 3;
+            var sx = hashUnit(st * 1.7 + 3.1) * Math.max(10, W - 12) + 6;
+            var sy = hashUnit(st * 2.9 + 11.7) * Math.max(18, G - 28) + 6;
             stars.push({
               x: sx,
               y: sy,
-              phase: st % 12,
-              hero: (st % 9 === 0) && sy > skySafeTopY + 2
+              r: 0.7 + hashUnit(st * 4.3 + 1.9) * 1.1,
+              phase: hashUnit(st * 5.7) * Math.PI * 2,
+              speed: 1.1 + hashUnit(st * 3.9) * 1.4,
+              hero: (st % 8 === 0) && sy > skySafeTopY + 4
             });
           }
           sceneEnv.stars = stars;
 
-          var backCloudTotal = Math.max(3, Math.round(W / 68));
+          var skySpan = Math.max(26, G - skySafeTopY - 34 * s);
+          var backCloudTotal = Math.max(3, Math.round(W / (170 * s)));
           var cloudsBack = [];
-          var skySpan = Math.max(14, G - skySafeTopY - 22);
           for (var bc = 0; bc < backCloudTotal; bc += 1) {
-            var bSpace = (W + 46) / backCloudTotal;
+            var bSpace = (W + 140 * s) / backCloudTotal;
             cloudsBack.push({
-              x: Math.round(bc * bSpace + hashUnit(bc + 20) * 20),
-              y: Math.max(4, skySafeTopY + 2 + Math.round(hashUnit(bc + 40) * Math.max(8, skySpan * 0.55))),
-              w: 22 + Math.round(hashUnit(bc + 60) * 14),
-              h: 6 + (bc % 2),
-              speed: 0.045 + (bc % 3) * 0.015
+              x: bc * bSpace + hashUnit(bc + 20) * 45 * s,
+              y: Math.max(12, skySafeTopY + 8 * s + hashUnit(bc + 40) * Math.max(14, skySpan * 0.48)),
+              w: (68 + hashUnit(bc + 60) * 42) * s,
+              h: (22 + hashUnit(bc + 75) * 10) * s,
+              speed: (3.2 + (bc % 3) * 1.1) * s,
+              seed: bc + 1
             });
           }
           sceneEnv.cloudsBack = cloudsBack;
 
-          var frontCloudTotal = Math.max(3, Math.round(W / 62));
+          var frontCloudTotal = Math.max(3, Math.round(W / (155 * s)));
           var cloudsFront = [];
           for (var fc = 0; fc < frontCloudTotal; fc += 1) {
-            var fSpace = (W + 58) / frontCloudTotal;
+            var fSpace = (W + 170 * s) / frontCloudTotal;
             cloudsFront.push({
-              x: Math.round(fc * fSpace + hashUnit(fc + 90) * 24),
-              y: Math.max(6, skySafeTopY + 4 + Math.round(hashUnit(fc + 110) * Math.max(10, skySpan * 0.65))),
-              w: 30 + Math.round(hashUnit(fc + 130) * 18),
-              h: 8 + (fc % 3),
-              speed: 0.095 + (fc % 4) * 0.02
+              x: fc * fSpace + hashUnit(fc + 90) * 55 * s,
+              y: Math.max(16, skySafeTopY + 14 * s + hashUnit(fc + 110) * Math.max(18, skySpan * 0.56)),
+              w: (88 + hashUnit(fc + 130) * 54) * s,
+              h: (28 + hashUnit(fc + 145) * 12) * s,
+              speed: (6.5 + (fc % 4) * 1.5) * s,
+              seed: fc + 11
             });
           }
           sceneEnv.cloudsFront = cloudsFront;
 
-          var rainTotal = Math.max(CONFIG.canvas.baseRainCount, Math.round(W * 0.34));
+          var rainTotal = Math.max(CONFIG.canvas.baseRainCount, Math.min(130, Math.round(W * 0.17)));
           var rain = [];
           for (var r = 0; r < rainTotal; r += 1) {
             var nearDrop = (r % 3 !== 0);
             rain.push({
-              x: Math.floor(hashUnit(r * 3.3 + 5) * W),
-              y: Math.floor(hashUnit(r * 5.1 + 9) * Math.max(10, G)),
-              len: nearDrop ? (4 + (r % 2)) : 3,
-              speed: nearDrop ? (5 + (r % 2)) : 3,
+              x: hashUnit(r * 3.3 + 5) * W,
+              y: hashUnit(r * 5.1 + 9) * Math.max(30, G + 30),
+              len: (nearDrop ? 13 : 9) * s + (r % 3) * 2,
+              speed: (nearDrop ? 310 : 210) * (0.85 + hashUnit(r * 2.1) * 0.3),
               near: nearDrop
             });
           }
           sceneEnv.rain = rain;
+          sceneEnv.ripples = [];
 
-          var snowTotal = Math.max(CONFIG.canvas.baseSnowCount, Math.round(W * 0.28));
+          var snowTotal = Math.max(CONFIG.canvas.baseSnowCount, Math.min(115, Math.round(W * 0.14)));
           var snow = [];
-          for (var s = 0; s < snowTotal; s += 1) {
-            var nearFlake = (s % 3 === 0);
+          for (var sn = 0; sn < snowTotal; sn += 1) {
+            var nearFlake = (sn % 3 === 0);
             snow.push({
-              x: Math.floor(hashUnit(s * 4.1 + 13) * W),
-              y: Math.floor(hashUnit(s * 2.3 + 17) * Math.max(10, G + 14)),
+              x: hashUnit(sn * 4.1 + 13) * W,
+              y: hashUnit(sn * 2.3 + 17) * Math.max(30, H),
+              r: (nearFlake ? (2.1 + hashUnit(sn * 6.1) * 1.6) : (1.1 + hashUnit(sn * 5.3) * 0.9)) * Math.max(0.85, s * 0.9),
               near: nearFlake,
-              wide: nearFlake && (s % 6 === 0),
-              speed: nearFlake ? 1 : 0.5,
-              phase: s * 0.85
+              speed: nearFlake ? (26 + hashUnit(sn + 31) * 14) : (14 + hashUnit(sn + 41) * 9),
+              amp: nearFlake ? (14 + hashUnit(sn + 53) * 10) : (6 + hashUnit(sn + 61) * 6),
+              phase: hashUnit(sn * 7.3) * Math.PI * 2
             });
           }
           sceneEnv.snow = snow;
 
-          var fogWisps = [];
-          var wispCount = Math.max(5, Math.round(W / 44));
-          for (var fw = 0; fw < wispCount; fw += 1) {
-            var fwSpace = (W + 52) / wispCount;
-            fogWisps.push({
-              x: Math.round(fw * fwSpace),
-              y: G - 22 + ((fw * 5) % 24),
-              w: 28 + ((fw * 11) % 26),
-              h: 3 + (fw % 3),
+          var fogBands = [];
+          var bandCount = Math.max(4, Math.round(W / 130));
+          for (var fw = 0; fw < bandCount; fw += 1) {
+            var fwSpace = (W + 180) / bandCount;
+            fogBands.push({
+              x: fw * fwSpace,
+              y: G - 34 * s + ((fw * 17) % Math.max(24, Math.round(52 * s))),
+              w: (130 + (fw % 3) * 55) * s,
+              h: (26 + (fw % 2) * 12) * s,
               near: (fw % 2 === 0),
-              speed: (fw % 2 === 0) ? 0.16 : 0.08
+              speed: (fw % 2 === 0) ? 10 : 5.5
             });
           }
-          sceneEnv.fogWisps = fogWisps;
+          sceneEnv.fogBands = fogBands;
 
-          var leafCount = Math.max(3, Math.round(W / 95));
-          var leaves = [];
-          for (var lf = 0; lf < leafCount; lf += 1) {
-            leaves.push({
-              x: Math.floor(hashUnit(lf * 7.1 + 2) * W),
-              y: Math.max(skySafeTopY + 4, Math.floor(hashUnit(lf * 3.7 + 8) * Math.max(12, G - 2))),
-              vx: 0.35 + (lf % 3) * 0.12,
-              vy: 0.22 + (lf % 2) * 0.1,
-              phase: lf * 1.4,
-              alt: (lf % 2 === 0)
+          var moteCount = Math.max(8, Math.min(24, Math.round(W / 38)));
+          var motes = [];
+          for (var mf = 0; mf < moteCount; mf += 1) {
+            var isLeaf = (mf % 4 === 0);
+            motes.push({
+              x: hashUnit(mf * 7.1 + 2) * W,
+              y: Math.max(skySafeTopY + 6, hashUnit(mf * 3.7 + 8) * Math.max(30, G + 24)),
+              vx: isLeaf ? (16 + (mf % 3) * 6) : (6 + (mf % 3) * 3),
+              vy: isLeaf ? (7 + (mf % 2) * 4) : (-2 + hashUnit(mf + 19) * 4),
+              r: isLeaf ? (3.2 * s) : (1.4 + hashUnit(mf + 7) * 1.4),
+              phase: hashUnit(mf * 4.9) * Math.PI * 2,
+              isLeaf: isLeaf,
+              alt: (mf % 2 === 0)
             });
           }
-          sceneEnv.leaves = leaves;
+          sceneEnv.motes = motes;
 
-          // Distant horizon houses tucked into the treeline
+          // Distant horizon treeline clusters
+          var trees = [];
+          var treeStep = Math.max(14, Math.round(18 * s));
+          for (var tx = 6; tx < W + 10; tx += treeStep) {
+            var tSeed = hashUnit(tx * 1.3 + 91);
+            trees.push({
+              x: tx + (tSeed - 0.5) * 7 * s,
+              h: (16 + tSeed * 18) * s,
+              w: (12 + hashUnit(tx * 2.7 + 15) * 10) * s,
+              pine: hashUnit(tx * 3.1 + 43) > 0.48
+            });
+          }
+          sceneEnv.trees = trees;
+
+          // Distant neighborhood houses tucked into the treeline
           var houses = [];
-          var houseStep = Math.max(54, Math.round(W / 4.2));
-          for (var hx = 14; hx < W - 20; hx += houseStep) {
-            var jitter = Math.round(hashUnit(hx + 301) * 18);
+          var houseStep = Math.max(125 * s, W / 4.4);
+          for (var hx = 28 * s; hx < W - 44 * s; hx += houseStep) {
+            var jitter = hashUnit(hx + 301) * 36 * s;
             var hX = hx + jitter;
+            var hw = (30 + hashUnit(hx + 311) * 16) * s;
+            var hh = (18 + hashUnit(hx + 323) * 8) * s;
             houses.push({
               x: hX,
-              w: 14 + (hx % 5),
-              h: 8 + (hx % 3),
-              chimneyRight: (hx % 2 === 0),
-              lit: hashUnit(hx + 409) > 0.22
+              w: hw,
+              h: hh,
+              chimneyRight: hashUnit(hx + 337) > 0.5,
+              lit: hashUnit(hx + 409) > 0.18
             });
           }
           sceneEnv.distantHouses = houses;
 
-          // Leafy fence bushes
+          // Lush layered bushes along fence base
           var bushes = [];
-          for (var bx = 6; bx < W - 10; bx += 34) {
-            if (hashUnit(bx + 501) > 0.32) {
+          var bushStep = Math.max(58, Math.round(78 * s));
+          for (var bx = 10; bx < W - 18; bx += bushStep) {
+            if (hashUnit(bx + 501) > 0.24) {
               bushes.push({
-                x: bx + Math.round(hashUnit(bx + 521) * 12),
-                w: 11 + Math.round(hashUnit(bx + 541) * 8),
-                h: 6 + Math.round(hashUnit(bx + 561) * 3),
-                flowers: hashUnit(bx + 581) > 0.55
+                x: bx + hashUnit(bx + 521) * 24 * s,
+                w: (34 + hashUnit(bx + 541) * 24) * s,
+                h: (17 + hashUnit(bx + 561) * 9) * s,
+                flowers: hashUnit(bx + 581) > 0.45,
+                seed: bx
               });
             }
           }
           sceneEnv.bushes = bushes;
 
-          // Lawn grass tufts & wildflowers
-          var tufts = [];
-          var lawnH = Math.max(16, H - G);
-          var tuftCount = Math.max(18, Math.round(W / 9));
-          for (var tf = 0; tf < tuftCount; tf += 1) {
-            var tx = Math.floor(hashUnit(tf * 3.1 + 601) * Math.max(1, W - 4)) + 2;
-            var ty = G + 2 + Math.floor(hashUnit(tf * 5.3 + 619) * Math.max(8, lawnH - 6));
-            tufts.push({
-              x: tx,
-              y: ty,
-              tall: (tf % 3 === 0),
+          // Soft swaying grass blades & wildflowers
+          var blades = [];
+          var lawnH = Math.max(36, H - G);
+          var bladeCount = Math.max(26, Math.min(90, Math.round(W / 12)));
+          for (var tf = 0; tf < bladeCount; tf += 1) {
+            var gx = hashUnit(tf * 3.1 + 601) * Math.max(10, W - 12) + 6;
+            var gy = G + 5 + hashUnit(tf * 5.3 + 619) * Math.max(16, lawnH - 12);
+            blades.push({
+              x: gx,
+              y: gy,
+              h: (6 + hashUnit(tf * 2.3 + 631) * 6) * Math.max(0.8, s * 0.9),
+              phase: hashUnit(tf * 4.7 + 641) * Math.PI * 2,
               flower: (tf % 5 === 0) ? (tf % 3) : -1
             });
           }
-          sceneEnv.tufts = tufts;
+          sceneEnv.blades = blades;
 
-          // Rain puddles
+          // Smooth elliptical rain puddles
           var puddles = [];
-          var puddleCount = Math.max(3, Math.round(W / 70));
+          var puddleCount = Math.max(3, Math.round(W / 160));
           for (var pd = 0; pd < puddleCount; pd += 1) {
             puddles.push({
-              x: 10 + Math.floor(hashUnit(pd * 6.7 + 701) * Math.max(10, W - 26)),
-              y: G + 5 + Math.floor(hashUnit(pd * 4.3 + 719) * Math.max(6, Math.min(20, lawnH - 10))),
-              w: 9 + (pd % 4) * 3
+              x: 24 + hashUnit(pd * 6.7 + 701) * Math.max(20, W - 64),
+              y: G + 14 * s + hashUnit(pd * 4.3 + 719) * Math.max(12, Math.min(54 * s, lawnH - 22)),
+              rx: (16 + (pd % 3) * 8) * s,
+              ry: (4.5 + (pd % 2) * 2) * s
             });
           }
           sceneEnv.puddles = puddles;
 
-          // Snow patches in grass
-          var snowPatches = [];
-          var spCount = Math.max(6, Math.round(W / 32));
+          // Smooth snowdrifts on the lawn
+          var snowDrifts = [];
+          var spCount = Math.max(5, Math.round(W / 85));
           for (var sp = 0; sp < spCount; sp += 1) {
-            snowPatches.push({
-              x: 4 + Math.floor(hashUnit(sp * 5.9 + 809) * Math.max(10, W - 18)),
-              y: G + 3 + Math.floor(hashUnit(sp * 3.7 + 823) * Math.max(6, Math.min(24, lawnH - 8))),
-              w: 7 + (sp % 5) * 2
+            snowDrifts.push({
+              x: 16 + hashUnit(sp * 5.9 + 809) * Math.max(20, W - 40),
+              y: G + 9 * s + hashUnit(sp * 3.7 + 823) * Math.max(14, Math.min(62 * s, lawnH - 18)),
+              rx: (18 + (sp % 4) * 9) * s,
+              ry: (5 + (sp % 3) * 2) * s
             });
           }
-          sceneEnv.snowPatches = snowPatches;
+          sceneEnv.snowDrifts = snowDrifts;
         }
 
         function getSceneAnchors(W, G, bottomSafeY) {
-          var centerX = Math.round(W * 0.5);
-          var houseOffset = Math.min(54, Math.round(W * 0.28));
-          var doghouseX = Math.max(6, centerX - houseOffset);
-          var dogBaseX = Math.min(W - 24, doghouseX + 42);
-          var weatherPauseX = Math.min(W - 20, doghouseX + 34);
-          var lawnRoom = Math.max(8, (bottomSafeY || (G + 14)) - G);
-          var dogBaseY = G + Math.min(11, Math.max(4, Math.round(lawnRoom * 0.44)));
+          var s = runtime.viewport.sceneScale || 1;
+          var dogScale = runtime.viewport.dogPixelScale || 2;
+          var houseW = 88 * s;
+          var centerX = W * 0.5;
+          var houseOffset = Math.min(138 * s, W * 0.30);
+          var doghouseX = Math.max(10 * s, centerX - houseOffset);
+          var dogW = 28 * dogScale;
+          var dogBaseX = Math.min(W - dogW - 10, doghouseX + houseW + 22 * s);
+          var weatherPauseX = Math.min(W - dogW - 8, doghouseX + houseW + 6 * s);
+          var lawnRoom = Math.max(18, (bottomSafeY || (G + 36)) - G);
+          var dogBaseY = G + Math.min(28 * s, Math.max(10, lawnRoom * 0.48));
           return {
             doghouseX: doghouseX,
-            doghouseY: G + 2,
+            doghouseY: G + 6 * s,
+            houseW: houseW,
             dogBaseX: dogBaseX,
             weatherPauseX: weatherPauseX,
             dogBaseY: dogBaseY
@@ -3366,41 +3380,34 @@
           var stageRect = els.stage.getBoundingClientRect();
           var vw = Math.max(1, Math.round(stageRect.width || window.innerWidth || 320));
           var vh = Math.max(1, Math.round(stageRect.height || window.innerHeight || 240));
-
-          var scale = CONFIG.canvas.minPixelScale;
-          if (vw >= CONFIG.canvas.scaleLargeWidth && vh >= 420) {
-            scale = CONFIG.canvas.maxPixelScale;
-          } else if (vw >= CONFIG.canvas.scaleMidWidth && vh >= 300) {
-            scale = 3;
-          } else {
-            scale = CONFIG.canvas.minPixelScale;
-          }
-          scale = Math.max(CONFIG.canvas.minPixelScale, Math.min(CONFIG.canvas.maxPixelScale, scale));
-
-          var logicalW = Math.max(CONFIG.canvas.minLogicalWidth, Math.ceil(vw / scale));
-          var logicalH = Math.max(CONFIG.canvas.minLogicalHeight, Math.ceil(vh / scale));
+          var dpr = Math.min(window.devicePixelRatio || 1, CONFIG.canvas.maxDpr);
 
           var topH = els.topOverlay
             ? Math.max(0, Math.round(els.topOverlay.getBoundingClientRect().bottom - stageRect.top))
-            : 76;
+            : 84;
           var bottomH = els.bottomOverlay
             ? Math.max(0, Math.round(stageRect.bottom - els.bottomOverlay.getBoundingClientRect().top))
             : 84;
 
-          var skySafeTopY = Math.min(Math.floor(logicalH * 0.52), Math.ceil((topH + 4) / scale));
-          var bottomSafeY = Math.max(skySafeTopY + 30, logicalH - Math.ceil((bottomH + 4) / scale));
-          var openH = Math.max(28, bottomSafeY - skySafeTopY);
+          var skySafeTopY = Math.min(Math.round(vh * 0.54), topH + 8);
+          var bottomSafeY = Math.max(skySafeTopY + 52, vh - bottomH - 8);
+          var openH = Math.max(52, bottomSafeY - skySafeTopY);
 
-          var preferredGroundY = Math.round(skySafeTopY + openH * 0.74);
-          var maxSafeGroundY = bottomSafeY - 9;
-          var minSafeGroundY = Math.min(maxSafeGroundY, skySafeTopY + 22);
+          var preferredGroundY = Math.round(skySafeTopY + openH * 0.72);
+          var maxSafeGroundY = bottomSafeY - Math.max(20, Math.min(38, Math.round(openH * 0.24)));
+          var minSafeGroundY = Math.min(maxSafeGroundY, skySafeTopY + Math.min(54, Math.round(openH * 0.46)));
           var groundY = Math.max(minSafeGroundY, Math.min(maxSafeGroundY, preferredGroundY));
+
+          var sceneScale = Math.max(0.68, Math.min(1.42, Math.min(vw / 420, Math.max(openH, 68) / 145)));
+          var dogPixelScale = Math.max(2, Math.min(4, Math.round(2.45 * sceneScale)));
 
           runtime.viewport.cssWidth = vw;
           runtime.viewport.cssHeight = vh;
-          runtime.viewport.pixelScale = scale;
-          runtime.viewport.width = logicalW;
-          runtime.viewport.height = logicalH;
+          runtime.viewport.dpr = dpr;
+          runtime.viewport.width = vw;
+          runtime.viewport.height = vh;
+          runtime.viewport.sceneScale = sceneScale;
+          runtime.viewport.dogPixelScale = dogPixelScale;
           runtime.viewport.skySafeTopY = skySafeTopY;
           runtime.viewport.bottomSafeY = bottomSafeY;
           runtime.viewport.groundY = groundY;
@@ -3417,17 +3424,20 @@
             renderForecastStrip(data.weatherCache.payload, scoreWindow(data.weatherCache.payload));
           }
 
-          if (els.canvas.width !== logicalW) {
-            els.canvas.width = logicalW;
+          var backingW = Math.max(1, Math.round(vw * dpr));
+          var backingH = Math.max(1, Math.round(vh * dpr));
+          if (els.canvas.width !== backingW) {
+            els.canvas.width = backingW;
           }
-          if (els.canvas.height !== logicalH) {
-            els.canvas.height = logicalH;
+          if (els.canvas.height !== backingH) {
+            els.canvas.height = backingH;
           }
           if (ctx) {
-            ctx.imageSmoothingEnabled = false;
+            ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+            ctx.imageSmoothingEnabled = true;
           }
 
-          syncSceneEnv(logicalW, logicalH, groundY, skySafeTopY);
+          syncSceneEnv(vw, vh, groundY, skySafeTopY, sceneScale);
 
           if (repaint) {
             drawScene(isSleepingNow());
@@ -3541,53 +3551,73 @@
           }
         }
 
-        function px(x, y, w, h, color) {
+        function roundedRectPath(x, y, w, h, r) {
+          var radius = Math.min(r, w * 0.5, h * 0.5);
+          ctx.beginPath();
+          ctx.moveTo(x + radius, y);
+          ctx.arcTo(x + w, y, x + w, y + h, radius);
+          ctx.arcTo(x + w, y + h, x, y + h, radius);
+          ctx.arcTo(x, y + h, x, y, radius);
+          ctx.arcTo(x, y, x + w, y, radius);
+          ctx.closePath();
+        }
+
+        function drawHeart(cx, cy, size, color, bright, alpha) {
+          ctx.save();
+          ctx.globalAlpha = alpha !== undefined ? alpha : 1;
+          ctx.translate(cx, cy);
+          var r = size;
+          ctx.beginPath();
+          ctx.moveTo(0, r * 0.95);
+          ctx.bezierCurveTo(-r * 1.35, r * 0.15, -r * 1.25, -r * 0.95, 0, -r * 0.25);
+          ctx.bezierCurveTo(r * 1.25, -r * 0.95, r * 1.35, r * 0.15, 0, r * 0.95);
+          ctx.closePath();
           ctx.fillStyle = color;
-          ctx.fillRect(Math.round(x), Math.round(y), Math.round(w), Math.round(h));
-        }
-
-        function drawHeart(cx, cy, color, bright) {
-          var x = Math.round(cx);
-          var y = Math.round(cy);
-          var ink = CONFIG.canvas.palette.ink;
-          // 1px #14161f outline around 5x4 heart
-          px(x - 2, y - 1, 2, 1, ink);
-          px(x + 1, y - 1, 2, 1, ink);
-          px(x - 3, y, 1, 2, ink);
-          px(x, y, 1, 1, ink);
-          px(x + 3, y, 1, 2, ink);
-          px(x - 2, y + 2, 1, 1, ink);
-          px(x + 2, y + 2, 1, 1, ink);
-          px(x - 1, y + 3, 1, 1, ink);
-          px(x + 1, y + 3, 1, 1, ink);
-          px(x, y + 4, 1, 1, ink);
-          // Heart fill
-          px(x - 2, y, 2, 1, color);
-          px(x + 1, y, 2, 1, color);
-          px(x - 2, y + 1, 5, 1, color);
-          px(x - 1, y + 2, 3, 1, color);
-          px(x, y + 3, 1, 1, color);
+          ctx.fill();
+          ctx.lineWidth = Math.max(1, r * 0.18);
+          ctx.strokeStyle = 'rgba(20, 22, 31, 0.55)';
+          ctx.stroke();
           if (bright) {
-            px(x - 1, y + 1, 1, 1, bright);
+            ctx.beginPath();
+            ctx.ellipse(-r * 0.36, -r * 0.24, r * 0.22, r * 0.14, -0.5, 0, Math.PI * 2);
+            ctx.fillStyle = bright;
+            ctx.fill();
           }
+          ctx.restore();
         }
 
-        function drawOutlinedExclamation(cx, cy, color, ink) {
-          var x = Math.round(cx);
-          var y = Math.round(cy);
-          px(x - 1, y - 1, 4, 6, ink);
-          px(x - 1, y + 5, 4, 3, ink);
-          px(x, y, 2, 4, color);
-          px(x, y + 6, 2, 1, color);
+        function drawExclamation(cx, cy, size, color) {
+          ctx.save();
+          ctx.translate(cx, cy);
+          ctx.fillStyle = 'rgba(14, 18, 28, 0.62)';
+          ctx.beginPath();
+          ctx.arc(0, 0, size * 1.15, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.strokeStyle = 'rgba(255, 255, 255, 0.2)';
+          ctx.lineWidth = 1;
+          ctx.stroke();
+
+          ctx.fillStyle = color;
+          roundedRectPath(-size * 0.2, -size * 0.68, size * 0.4, size * 0.85, size * 0.2);
+          ctx.fill();
+          ctx.beginPath();
+          ctx.arc(0, size * 0.5, size * 0.22, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.restore();
         }
 
-        function drawOutlinedZ(cx, cy, color, ink) {
-          var x = Math.round(cx);
-          var y = Math.round(cy);
-          px(x - 1, y - 1, 5, 5, ink);
-          px(x, y, 3, 1, color);
-          px(x + 1, y + 1, 1, 1, color);
-          px(x, y + 2, 3, 1, color);
+        function drawFloatingZ(cx, cy, size, color, alpha) {
+          ctx.save();
+          ctx.globalAlpha = alpha;
+          ctx.font = '700 ' + Math.round(size) + 'px system-ui, -apple-system, sans-serif';
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.lineWidth = 2.4;
+          ctx.strokeStyle = 'rgba(14, 18, 28, 0.65)';
+          ctx.strokeText('z', cx, cy);
+          ctx.fillStyle = color;
+          ctx.fillText('z', cx, cy);
+          ctx.restore();
         }
 
         // Character-mapped pixel sprite grids (28x20 each; auto-outlined to 30x22 with 1px #14161f ink)
@@ -4518,7 +4548,8 @@
           }
         };
 
-        function drawSpriteGrid(grid, x, y, flipX, tokenMap, outlineColor) {
+        function drawSpriteGrid(grid, x, y, flipX, tokenMap, outlineColor, unitSize) {
+          var u = unitSize || 2;
           var rows = grid.length;
           var cols = rows ? grid[0].length : 0;
           var ox = Math.round(x);
@@ -4532,17 +4563,17 @@
             return grid[rowIdx].charAt(colIdx) !== '.';
           }
 
-          // Pass 1: Continuous 1px #14161f outer outline
+          // Pass 1: Continuous outer outline
           ctx.fillStyle = outlineColor;
           for (r = 0; r < rows; r += 1) {
             for (c = 0; c < cols; c += 1) {
               if (!isSolid(r, c)) continue;
-              pxX = ox + (flipX ? (cols - 1 - c) : c);
-              pxY = oy + r;
-              if (!isSolid(r - 1, c)) ctx.fillRect(pxX, pxY - 1, 1, 1);
-              if (!isSolid(r + 1, c)) ctx.fillRect(pxX, pxY + 1, 1, 1);
-              if (!isSolid(r, c - 1)) ctx.fillRect(pxX + (flipX ? 1 : -1), pxY, 1, 1);
-              if (!isSolid(r, c + 1)) ctx.fillRect(pxX + (flipX ? -1 : 1), pxY, 1, 1);
+              pxX = ox + (flipX ? (cols - 1 - c) : c) * u;
+              pxY = oy + r * u;
+              if (!isSolid(r - 1, c)) ctx.fillRect(pxX, pxY - u, u, u);
+              if (!isSolid(r + 1, c)) ctx.fillRect(pxX, pxY + u, u, u);
+              if (!isSolid(r, c - 1)) ctx.fillRect(pxX + (flipX ? u : -u), pxY, u, u);
+              if (!isSolid(r, c + 1)) ctx.fillRect(pxX + (flipX ? -u : u), pxY, u, u);
             }
           }
 
@@ -4553,16 +4584,19 @@
               if (ch === '.') continue;
               var color = tokenMap[ch];
               if (!color) continue;
-              pxX = ox + (flipX ? (cols - 1 - c) : c);
-              pxY = oy + r;
+              pxX = ox + (flipX ? (cols - 1 - c) : c) * u;
+              pxY = oy + r * u;
               ctx.fillStyle = color;
-              ctx.fillRect(pxX, pxY, 1, 1);
+              ctx.fillRect(pxX, pxY, u, u);
             }
           }
         }
 
-        function drawDog(mood, breed, coat, anchors, hopOffset, tick, isStaticResting, gShadow, pal) {
+        function drawDog(mood, breed, coat, anchors, hopOffset, t, isStaticResting, contactShadow, pal) {
           var spriteSet = DOG_SPRITES[breed] || DOG_SPRITES.classic;
+          var u = runtime.viewport.dogPixelScale || 2;
+          var s = runtime.viewport.sceneScale || 1;
+          var tick = isStaticResting ? 0 : Math.floor(t * 10);
           var ink = pal.ink;
           var isIcyHusky = breed === 'husky' && data.dogColor === 'grey';
           var tokenMap = {
@@ -4581,27 +4615,29 @@
             G: pal.dogCollarTag
           };
 
+          var dogW = 28 * u;
+          var dogH = 20 * u;
           var grid;
           var flipX = false;
           var drawX;
           var drawY;
-          var shadowW = 18;
-          var shadowOffsetX = 5;
+          var shadowRx = 11 * u;
 
           if (mood === 'excited') {
             var W = runtime.viewport.width;
-            var minX = Math.max(4, anchors.doghouseX + 34);
-            var maxX = Math.max(minX, W - 32);
-            var patrolSpan = Math.min(44, Math.max(0, maxX - minX));
-            var patrolPeriod = Math.max(24, patrolSpan * 2);
+            var minX = Math.max(8, anchors.doghouseX + anchors.houseW + 10 * s);
+            var maxX = Math.max(minX, W - dogW - 14);
+            var patrolSpan = Math.min(130 * s, Math.max(0, maxX - minX));
+            var patrolSpeed = 24 * s;
             var strideX = 0;
-            if (!isStaticResting && patrolSpan >= 6) {
-              var cycle = tick % patrolPeriod;
-              if (cycle < patrolSpan) {
-                strideX = cycle;
+            if (!isStaticResting && patrolSpan >= 14) {
+              var travelPeriod = (patrolSpan * 2) / Math.max(10, patrolSpeed);
+              var cyclePos = (t % travelPeriod) * patrolSpeed;
+              if (cyclePos < patrolSpan) {
+                strideX = cyclePos;
                 flipX = false;
               } else {
-                strideX = patrolPeriod - cycle;
+                strideX = patrolSpan * 2 - cyclePos;
                 flipX = true;
               }
             }
@@ -4609,12 +4645,11 @@
             if (hopOffset > 0) {
               trotIdx = 0;
             }
-            var bounceY = (!isStaticResting && (trotIdx === 1 || trotIdx === 3)) ? 1 : 0;
+            var bounceY = (!isStaticResting && (trotIdx === 1 || trotIdx === 3)) ? (1 * u) : 0;
             grid = spriteSet.trot[trotIdx];
             drawX = minX + strideX;
-            drawY = anchors.dogBaseY - 19 - bounceY - hopOffset;
-            shadowW = Math.max(12, 18 - Math.floor(hopOffset * 0.6));
-            shadowOffsetX = 5 + Math.floor(hopOffset * 0.3);
+            drawY = anchors.dogBaseY - dogH + u - bounceY - hopOffset;
+            shadowRx = Math.max(7 * u, 10.5 * u - hopOffset * 0.22);
           } else if (mood === 'weather_pause') {
             var sitIdx = (!isStaticResting && (tick % 24 >= 20)) ? 1 : 0;
             if (hopOffset > 0) {
@@ -4622,9 +4657,8 @@
             }
             grid = spriteSet.sit[sitIdx];
             drawX = anchors.weatherPauseX;
-            drawY = anchors.dogBaseY - 19 - hopOffset;
-            shadowW = Math.max(11, 16 - Math.floor(hopOffset * 0.5));
-            shadowOffsetX = 6 + Math.floor(hopOffset * 0.25);
+            drawY = anchors.dogBaseY - dogH + u - hopOffset;
+            shadowRx = Math.max(6.5 * u, 9.5 * u - hopOffset * 0.2);
           } else {
             var restIdx = (!isStaticResting && (tick % 22 >= 14)) ? 1 : 0;
             if (hopOffset > 0) {
@@ -4632,123 +4666,156 @@
             }
             grid = spriteSet.rest[restIdx];
             drawX = anchors.dogBaseX;
-            drawY = anchors.dogBaseY - 19 - hopOffset;
-            shadowW = Math.max(14, 20 - Math.floor(hopOffset * 0.5));
-            shadowOffsetX = 4 + Math.floor(hopOffset * 0.25);
+            drawY = anchors.dogBaseY - dogH + u - hopOffset;
+            shadowRx = Math.max(8 * u, 11.5 * u - hopOffset * 0.2);
           }
 
-          // Grounded contact shadow directly beneath paws
-          px(drawX + shadowOffsetX, anchors.dogBaseY + 1, shadowW, 2, gShadow);
+          // Soft elliptical contact shadow directly beneath paws
+          ctx.save();
+          ctx.fillStyle = contactShadow;
+          ctx.beginPath();
+          ctx.ellipse(drawX + dogW * 0.5, anchors.dogBaseY + 1.5 * s, shadowRx, Math.max(3, 2.2 * u), 0, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.restore();
 
-          // Render outlined breed sprite
-          drawSpriteGrid(grid, drawX, drawY, flipX, tokenMap, ink);
+          // Render existing breed sprite cleanly on the upgraded yard line
+          drawSpriteGrid(grid, drawX, drawY, flipX, tokenMap, ink, u);
 
           // Track head anchor for click-hop heart spawning
-          var headAnchorX = drawX + (flipX ? 8 : 20);
-          var headAnchorY = drawY + 2;
+          var headAnchorX = drawX + (flipX ? 8 * u : 20 * u);
+          var headAnchorY = drawY + 2 * u;
           runtime.lastDogPos.x = headAnchorX;
           runtime.lastDogPos.y = headAnchorY;
 
-          // Expressive floating pixel state indicators
+          // Expressive smooth vector state indicators
           if (!isStaticResting && mood === 'excited') {
-            var glintCycle = tick % 26;
-            if (glintCycle < 11) {
-              var bob = (glintCycle % 4 < 2) ? 1 : 0;
-              if (tick % 52 < 26) {
-                drawOutlinedExclamation(headAnchorX - 1, headAnchorY - 7 - bob, pal.glint, ink);
+            var glintCycle = t % 2.8;
+            if (glintCycle < 1.25) {
+              var bob = Math.sin(t * 7) * 2.5 * s;
+              if (Math.floor(t / 2.8) % 2 === 0) {
+                drawExclamation(headAnchorX, headAnchorY - 12 * s + bob, 6.5 * s, pal.glint);
               } else {
-                drawHeart(headAnchorX, headAnchorY - 5 - bob, pal.heart, pal.heartBright);
+                drawHeart(headAnchorX, headAnchorY - 11 * s + bob, 5.5 * s, pal.heart, pal.heartBright, 0.95);
               }
             }
           } else if (!isStaticResting && mood === 'happy') {
-            var restCycle = tick % 36;
-            if (restCycle >= 8 && restCycle < 24) {
-              var rise = Math.floor((restCycle - 8) / 4);
-              drawOutlinedZ(headAnchorX + 1 + (rise % 2), headAnchorY + 1 - rise, pal.starMid, ink);
+            var restPhase = (t % 3.4) / 3.4;
+            if (restPhase > 0.18 && restPhase < 0.78) {
+              var zNorm = (restPhase - 0.18) / 0.60;
+              var zAlpha = Math.sin(zNorm * Math.PI);
+              drawFloatingZ(
+                headAnchorX + 4 * s + Math.sin(zNorm * Math.PI * 2) * 3.5 * s,
+                headAnchorY - 4 * s - zNorm * 16 * s,
+                (10 + zNorm * 3) * s,
+                pal.starMid,
+                zAlpha * 0.9
+              );
             }
           }
         }
 
-        function ensureDitheredSky(W, G, skyKey, stops) {
-          var cacheKey = W + 'x' + G + ':' + skyKey;
-          if (skyCache.key === cacheKey && skyCache.canvas.width === W && skyCache.canvas.height === G) {
-            return;
+        function drawSky(W, G, skyStops, sc, isNight, t, isStaticResting) {
+          var skyGrad = ctx.createLinearGradient(0, 0, 0, G + 14);
+          var lastIdx = skyStops.length - 1;
+          for (var i = 0; i < skyStops.length; i += 1) {
+            skyGrad.addColorStop(i / lastIdx, skyStops[i]);
           }
-          skyCache.key = cacheKey;
-          skyCache.canvas.width = W;
-          skyCache.canvas.height = G;
-          var sctx = skyCache.ctx;
-          if (!sctx) return;
-          sctx.imageSmoothingEnabled = false;
+          ctx.fillStyle = skyGrad;
+          ctx.fillRect(0, 0, W, G + 14);
 
-          var segments = stops.length - 1;
-          var denom = Math.max(1, G - 1);
-          for (var y = 0; y < G; y += 1) {
-            var pos = (y / denom) * segments;
-            var idx = Math.min(segments - 1, Math.floor(pos));
-            var frac = pos - idx;
-            sctx.fillStyle = stops[idx];
-            sctx.fillRect(0, y, W, 1);
+          // Soft atmospheric horizon glow
+          var horizonGlow = ctx.createLinearGradient(0, Math.max(0, G - 75), 0, G + 8);
+          if (sc.sky === 'dawn' || sc.sky === 'golden') {
+            horizonGlow.addColorStop(0, 'rgba(255, 198, 128, 0)');
+            horizonGlow.addColorStop(1, 'rgba(255, 198, 128, 0.2)');
+          } else if (sc.sky === 'twilight') {
+            horizonGlow.addColorStop(0, 'rgba(214, 124, 146, 0)');
+            horizonGlow.addColorStop(1, 'rgba(214, 124, 146, 0.14)');
+          } else if (isNight) {
+            horizonGlow.addColorStop(0, 'rgba(92, 134, 196, 0)');
+            horizonGlow.addColorStop(1, 'rgba(92, 134, 196, 0.11)');
+          } else {
+            horizonGlow.addColorStop(0, 'rgba(220, 240, 255, 0)');
+            horizonGlow.addColorStop(1, 'rgba(220, 240, 255, 0.16)');
+          }
+          ctx.fillStyle = horizonGlow;
+          ctx.fillRect(0, Math.max(0, G - 75), W, 85);
 
-            if (frac > 0.3) {
-              var ditherAmount = Math.min(1, (frac - 0.3) / 0.7);
-              var row = BAYER_4X4[y & 3];
-              sctx.fillStyle = stops[idx + 1];
-              for (var x = 0; x < W; x += 1) {
-                if (ditherAmount > (row[x & 3] + 0.5) / 16) {
-                  sctx.fillRect(x, y, 1, 1);
-                }
-              }
+          // Subtle muted storm cloud shimmer (very low-glare)
+          if (!isStaticResting && sc.weather === 'storm') {
+            var pulse = Math.sin(t * 1.9) * Math.sin(t * 5.3);
+            if (pulse > 0.94) {
+              ctx.fillStyle = 'rgba(186, 208, 236, 0.08)';
+              ctx.fillRect(0, 0, W, G);
             }
           }
         }
 
-        function drawPixelCloud(x, y, w, h, colors) {
-          var ix = Math.round(x);
-          var iy = Math.round(y);
-          var iw = Math.round(w);
-          var ih = Math.round(h);
-          var puffA = Math.max(5, Math.round(iw * 0.32));
-          var puffB = Math.max(7, Math.round(iw * 0.44));
-          var puffC = Math.max(5, Math.round(iw * 0.28));
+        function drawCloud(cx, cy, w, h, colors, alpha) {
+          ctx.save();
+          ctx.globalAlpha = alpha;
+          var topY = cy - h * 0.65;
+          var botY = cy + h * 0.35;
+          var grad = ctx.createLinearGradient(0, topY, 0, botY);
+          grad.addColorStop(0, colors.rim);
+          grad.addColorStop(0.55, colors.body);
+          grad.addColorStop(1, colors.belly);
 
-          // Bright top rim highlights
-          px(ix + 4, iy + 1, puffA, 2, colors.rim);
-          px(ix + Math.round(iw * 0.28), iy, puffB, 2, colors.rim);
-          px(ix + iw - puffC - 3, iy + 2, puffC, 2, colors.rim);
+          ctx.fillStyle = grad;
+          ctx.beginPath();
+          // Multi-lobed billowing silhouette with flat-ish soft underside
+          ctx.arc(cx - w * 0.28, cy + h * 0.04, h * 0.36, 0, Math.PI * 2);
+          ctx.arc(cx - w * 0.08, cy - h * 0.14, h * 0.48, 0, Math.PI * 2);
+          ctx.arc(cx + w * 0.14, cy - h * 0.08, h * 0.44, 0, Math.PI * 2);
+          ctx.arc(cx + w * 0.32, cy + h * 0.06, h * 0.32, 0, Math.PI * 2);
+          ctx.ellipse(cx + w * 0.02, cy + h * 0.16, w * 0.44, h * 0.24, 0, 0, Math.PI * 2);
+          ctx.fill();
 
-          // Mid cloud body
-          px(ix + 2, iy + 2, iw - 4, Math.max(2, ih - 4), colors.body);
-          px(ix + 1, iy + 3, iw - 2, Math.max(2, ih - 4), colors.body);
-          px(ix + Math.round(iw * 0.28) + 1, iy + 1, puffB - 2, 2, colors.body);
-
-          // Shaded underside belly
-          px(ix, iy + ih - 3, iw, 2, colors.belly);
-          px(ix + 2, iy + ih - 1, iw - 4, 1, colors.belly);
+          // Warm subtle top rim highlight on the upper puff
+          ctx.fillStyle = colors.rim;
+          ctx.globalAlpha = alpha * 0.42;
+          ctx.beginPath();
+          ctx.ellipse(cx - w * 0.06, cy - h * 0.36, w * 0.16, h * 0.14, -0.1, 0, Math.PI * 2);
+          ctx.ellipse(cx + w * 0.15, cy - h * 0.28, w * 0.12, h * 0.11, 0.1, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.restore();
         }
 
-        function drawCelestial(W, G, skySafeTopY, sc, tick, pal) {
+        function drawCelestial(W, G, skySafeTopY, sc, t, s, pal) {
           var isStormyOrRain = sc.weather === 'rain' || sc.weather === 'storm';
-          var openSkyH = Math.max(16, G - skySafeTopY - 14);
-          var cx = W - Math.max(24, Math.round(W * 0.18));
-          var cy = Math.min(G - 22, skySafeTopY + Math.max(5, Math.round(openSkyH * 0.22)));
+          var openSkyH = Math.max(36, G - skySafeTopY - 26 * s);
+          var cx = Math.min(W - 38 * s, W * 0.80);
+          var cy = Math.max(skySafeTopY + 18 * s, Math.min(G - 40 * s, skySafeTopY + openSkyH * 0.32));
 
-          // Uniform 1px crisp stars with subtle cross-glint twinkle on hero stars
+          // Delicate twinkling stars at night, twilight, and dawn
           if ((sc.sky === 'night' || sc.sky === 'twilight' || sc.sky === 'dawn') && !isStormyOrRain && sc.weather !== 'fog') {
-            var starFraction = sc.sky === 'night' ? 1 : (sc.sky === 'twilight' ? 0.55 : 0.35);
+            var starFraction = sc.sky === 'night' ? 1 : (sc.sky === 'twilight' ? 0.55 : 0.32);
             var starCount = Math.ceil(sceneEnv.stars.length * starFraction);
             for (var si = 0; si < starCount; si += 1) {
               var st = sceneEnv.stars[si];
-              if (st.y >= G - 12) continue;
-              var phase = (Math.floor(tick / 6) + st.phase) % 12;
-              var starColor = phase < 2 ? pal.starDim : (phase === 6 ? pal.starBright : pal.starMid);
-              px(st.x, st.y, 1, 1, starColor);
-              if (st.hero && sc.sky === 'night' && (phase === 5 || phase === 6 || phase === 7)) {
-                px(st.x - 1, st.y, 1, 1, pal.starDim);
-                px(st.x + 1, st.y, 1, 1, pal.starDim);
-                px(st.x, st.y - 1, 1, 1, pal.starDim);
-                px(st.x, st.y + 1, 1, 1, pal.starDim);
+              if (st.y >= G - 24 * s) continue;
+              var twinkle = 0.45 + 0.55 * Math.sin(t * st.speed + st.phase);
+              var baseAlpha = sc.sky === 'night' ? 0.92 : (sc.sky === 'twilight' ? 0.65 : 0.42);
+              ctx.save();
+              ctx.globalAlpha = twinkle * baseAlpha;
+              ctx.fillStyle = twinkle > 0.82 ? pal.starBright : pal.starMid;
+              ctx.beginPath();
+              ctx.arc(st.x, st.y, st.r, 0, Math.PI * 2);
+              ctx.fill();
+
+              if (st.hero && sc.sky === 'night' && twinkle > 0.65) {
+                var arm = st.r * 3.4;
+                ctx.strokeStyle = pal.starBright;
+                ctx.lineWidth = 0.8;
+                ctx.globalAlpha = (twinkle - 0.5) * 0.9;
+                ctx.beginPath();
+                ctx.moveTo(st.x - arm, st.y);
+                ctx.lineTo(st.x + arm, st.y);
+                ctx.moveTo(st.x, st.y - arm);
+                ctx.lineTo(st.x, st.y + arm);
+                ctx.stroke();
               }
+              ctx.restore();
             }
           }
 
@@ -4757,436 +4824,870 @@
           }
 
           if (sc.sky === 'night' || sc.sky === 'twilight') {
-            // Crisp pixel crescent moon (blends directly over dithered sky)
-            var mx = cx;
-            var my = cy;
-            px(mx + 2, my, 4, 1, pal.moonCore);
-            px(mx + 1, my + 1, 3, 1, pal.moonCore);
-            px(mx, my + 2, 3, 4, pal.moonCore);
-            px(mx + 1, my + 6, 3, 1, pal.moonCore);
-            px(mx + 2, my + 7, 4, 1, pal.moonCore);
-            // Inner crescent shading
-            px(mx + 3, my + 1, 2, 1, pal.moonShade);
-            px(mx + 2, my + 2, 1, 4, pal.moonShade);
-            px(mx + 3, my + 6, 2, 1, pal.moonShade);
-            px(mx + 5, my + 6, 2, 1, pal.moonShade);
-            if (sc.sky === 'night') {
-              px(mx + 5, my + 1, 1, 1, pal.moonShade);
+            // Softly glowing crescent moon (true crescent path, zero sky-mask seam)
+            var mr = 14 * s;
+            var glowR = mr * 3.4;
+            var moonGlow = ctx.createRadialGradient(cx, cy, mr * 0.4, cx, cy, glowR);
+            moonGlow.addColorStop(0, pal.moonGlow);
+            moonGlow.addColorStop(1, 'rgba(205, 224, 250, 0)');
+            ctx.fillStyle = moonGlow;
+            ctx.beginPath();
+            ctx.arc(cx, cy, glowR, 0, Math.PI * 2);
+            ctx.fill();
+
+            ctx.save();
+            ctx.translate(cx, cy);
+            ctx.rotate(-0.24);
+            var tipAngle = Math.PI * 0.36;
+            var tipX = Math.cos(tipAngle) * mr;
+            var tipY = Math.sin(tipAngle) * mr;
+            var moonGrad = ctx.createLinearGradient(-mr, -mr, mr * 0.6, mr);
+            moonGrad.addColorStop(0, pal.moonCore);
+            moonGrad.addColorStop(1, pal.moonShade);
+
+            ctx.fillStyle = moonGrad;
+            ctx.beginPath();
+            ctx.arc(0, 0, mr, -tipAngle, tipAngle, true);
+            ctx.quadraticCurveTo(-mr * 0.16, 0, tipX, -tipY);
+            ctx.closePath();
+            ctx.fill();
+            ctx.restore();
+          } else {
+            // Day, Dawn, or Golden Hour sun with soft radial glow
+            var isLowSun = sc.sky === 'dawn' || sc.sky === 'golden';
+            var sunX = isLowSun ? Math.min(W - 44 * s, W * 0.76) : cx;
+            var sunY = isLowSun
+              ? Math.max(skySafeTopY + 20 * s, Math.min(G - 32 * s, G - 44 * s))
+              : cy;
+            var sr = (isLowSun ? 17 : 15) * s;
+            var haloR = sr * (isLowSun ? 4.4 : 3.8);
+
+            var haloGrad = ctx.createRadialGradient(sunX, sunY, sr * 0.5, sunX, sunY, haloR);
+            haloGrad.addColorStop(0, isLowSun ? 'rgba(255, 210, 128, 0.42)' : pal.sunHalo);
+            haloGrad.addColorStop(0.45, isLowSun ? 'rgba(250, 178, 96, 0.16)' : 'rgba(247, 206, 114, 0.12)');
+            haloGrad.addColorStop(1, 'rgba(247, 206, 114, 0)');
+            ctx.fillStyle = haloGrad;
+            ctx.beginPath();
+            ctx.arc(sunX, sunY, haloR, 0, Math.PI * 2);
+            ctx.fill();
+
+            // Subtle slowly rotating sunbeams on clear day
+            if (!isLowSun) {
+              ctx.save();
+              ctx.translate(sunX, sunY);
+              ctx.rotate(t * 0.08);
+              ctx.strokeStyle = 'rgba(255, 242, 192, 0.24)';
+              ctx.lineWidth = Math.max(1.2, 1.8 * s);
+              ctx.lineCap = 'round';
+              for (var rIdx = 0; rIdx < 8; rIdx += 1) {
+                var ang = (rIdx * Math.PI) / 4;
+                ctx.beginPath();
+                ctx.moveTo(Math.cos(ang) * (sr * 1.28), Math.sin(ang) * (sr * 1.28));
+                ctx.lineTo(Math.cos(ang) * (sr * 1.62), Math.sin(ang) * (sr * 1.62));
+                ctx.stroke();
+              }
+              ctx.restore();
             }
-          } else if (sc.sky === 'day') {
-            // Crisp pixel sun with stepped-pixel halo & cardinal rays
-            var sx = cx;
-            var sy = cy;
-            px(sx + 2, sy - 1, 5, 1, pal.sunHalo);
-            px(sx + 2, sy + 9, 5, 1, pal.sunHalo);
-            px(sx - 1, sy + 2, 1, 5, pal.sunHalo);
-            px(sx + 9, sy + 2, 1, 5, pal.sunHalo);
-            px(sx + 1, sy, 7, 9, pal.sunMid);
-            px(sx, sy + 1, 9, 7, pal.sunMid);
-            px(sx + 2, sy + 1, 5, 7, pal.sunCore);
-            px(sx + 1, sy + 2, 7, 5, pal.sunCore);
-            // Subtle 1px cardinal glint rays
-            var rayShift = (Math.floor(tick / 8) % 2);
-            px(sx + 4, sy - 3 - rayShift, 1, 1, pal.sunCore);
-            px(sx + 4, sy + 11 + rayShift, 1, 1, pal.sunCore);
-            px(sx - 3 - rayShift, sy + 4, 1, 1, pal.sunCore);
-            px(sx + 11 + rayShift, sy + 4, 1, 1, pal.sunCore);
-          } else if (sc.sky === 'dawn' || sc.sky === 'golden') {
-            // Low warm horizon sun positioned cleanly below top HUD
-            var lx = cx - 4;
-            var ly = Math.max(skySafeTopY + 6, G - 22);
-            px(lx + 1, ly - 1, 10, 1, pal.sunHalo);
-            px(lx, ly, 12, 8, pal.sunHalo);
-            px(lx + 2, ly, 8, 8, pal.sunMid);
-            px(lx + 1, ly + 1, 10, 6, pal.sunMid);
-            px(lx + 3, ly + 2, 6, 4, pal.sunCore);
+
+            var discGrad = ctx.createRadialGradient(sunX - sr * 0.25, sunY - sr * 0.25, sr * 0.15, sunX, sunY, sr);
+            discGrad.addColorStop(0, pal.sunCore);
+            discGrad.addColorStop(0.75, pal.sunMid);
+            discGrad.addColorStop(1, isLowSun ? '#e39a54' : '#e8b95a');
+            ctx.fillStyle = discGrad;
+            ctx.beginPath();
+            ctx.arc(sunX, sunY, sr, 0, Math.PI * 2);
+            ctx.fill();
           }
         }
 
-        function drawFarHorizon(W, G, sc, isNight, tick, pal) {
+        function drawFarHorizon(W, G, sc, isNight, t, s, pal) {
           var isWarmSky = sc.sky === 'dawn' || sc.sky === 'golden' || sc.sky === 'twilight';
-          var hillFar = isNight ? pal.hillFarNight : (isWarmSky ? pal.hillFarTwilight : pal.hillFarDay);
-          var hillNear = isNight ? pal.hillNearNight : (isWarmSky ? pal.hillNearTwilight : pal.hillNearDay);
-          var treeColor = isNight ? pal.treeNight : pal.treeDay;
+          var farPair = isNight ? pal.hillFarNight : (isWarmSky ? pal.hillFarWarm : pal.hillFarDay);
+          var nearPair = isNight ? pal.hillNearNight : (isWarmSky ? pal.hillNearWarm : pal.hillNearDay);
+          var treeColor = isNight ? pal.treeNight : (isWarmSky ? pal.treeWarm : pal.treeDay);
           var windowsLit = isNight || sc.sky === 'twilight' || sc.sky === 'dawn' || sc.weather === 'storm' || sc.weather === 'rain';
 
-          // Far misty rolling hills (stepped 2px columns)
-          for (var fx = 0; fx < W; fx += 2) {
-            var hFar = 10 + Math.round(Math.sin(fx * 0.032 + 0.6) * 4 + Math.cos(fx * 0.075) * 2);
-            px(fx, G - hFar, 2, hFar, hillFar);
-          }
+          // Far smooth Bezier rolling hills
+          var farGrad = ctx.createLinearGradient(0, G - 46 * s, 0, G + 4);
+          farGrad.addColorStop(0, farPair[0]);
+          farGrad.addColorStop(1, farPair[1]);
+          ctx.fillStyle = farGrad;
+          ctx.beginPath();
+          ctx.moveTo(0, G + 4);
+          ctx.lineTo(0, G - 24 * s);
+          ctx.bezierCurveTo(W * 0.18, G - 46 * s, W * 0.34, G - 18 * s, W * 0.52, G - 34 * s);
+          ctx.bezierCurveTo(W * 0.70, G - 50 * s, W * 0.86, G - 20 * s, W, G - 30 * s);
+          ctx.lineTo(W, G + 4);
+          ctx.closePath();
+          ctx.fill();
 
-          // Nearer rolling hill contour
-          for (var nx = 0; nx < W; nx += 2) {
-            var hNear = 6 + Math.round(Math.sin(nx * 0.048 + 2.4) * 3 + Math.cos(nx * 0.11) * 1);
-            px(nx, G - hNear, 2, hNear, hillNear);
-          }
+          // Nearer rolling hill ridge
+          var nearGrad = ctx.createLinearGradient(0, G - 32 * s, 0, G + 4);
+          nearGrad.addColorStop(0, nearPair[0]);
+          nearGrad.addColorStop(1, nearPair[1]);
+          ctx.fillStyle = nearGrad;
+          ctx.beginPath();
+          ctx.moveTo(0, G + 4);
+          ctx.lineTo(0, G - 16 * s);
+          ctx.bezierCurveTo(W * 0.24, G - 28 * s, W * 0.42, G - 10 * s, W * 0.64, G - 22 * s);
+          ctx.bezierCurveTo(W * 0.80, G - 30 * s, W * 0.92, G - 14 * s, W, G - 18 * s);
+          ctx.lineTo(W, G + 4);
+          ctx.closePath();
+          ctx.fill();
 
-          // Soft dark silhouette treeline along the horizon
-          for (var tx = 2; tx < W; tx += 7) {
-            var tSeed = hashUnit(tx * 1.3 + 91);
-            var th = 5 + Math.floor(tSeed * 6);
-            var ty = G - 4 - th;
-            if (tx % 14 < 7) {
-              // Stepped pine silhouette
-              px(tx + 2, ty, 1, 2, treeColor);
-              px(tx + 1, ty + 2, 3, 2, treeColor);
-              px(tx, ty + 4, 5, Math.max(2, th - 3), treeColor);
+          // Soft silhouette treeline (evergreen pines & rounded crowns)
+          ctx.fillStyle = treeColor;
+          for (var ti = 0; ti < sceneEnv.trees.length; ti += 1) {
+            var tr = sceneEnv.trees[ti];
+            var baseTreeY = G - 10 * s;
+            if (tr.pine) {
+              ctx.beginPath();
+              ctx.moveTo(tr.x, baseTreeY - tr.h);
+              ctx.quadraticCurveTo(tr.x - tr.w * 0.28, baseTreeY - tr.h * 0.42, tr.x - tr.w * 0.52, baseTreeY + 2);
+              ctx.lineTo(tr.x + tr.w * 0.52, baseTreeY + 2);
+              ctx.quadraticCurveTo(tr.x + tr.w * 0.28, baseTreeY - tr.h * 0.42, tr.x, baseTreeY - tr.h);
+              ctx.closePath();
+              ctx.fill();
             } else {
-              // Rounded deciduous crown
-              px(tx + 1, ty + 1, 4, 2, treeColor);
-              px(tx, ty + 3, 6, Math.max(3, th - 2), treeColor);
+              var crownR = tr.w * 0.56;
+              ctx.beginPath();
+              ctx.arc(tr.x, baseTreeY - tr.h * 0.55, crownR, 0, Math.PI * 2);
+              ctx.arc(tr.x - crownR * 0.55, baseTreeY - tr.h * 0.35, crownR * 0.72, 0, Math.PI * 2);
+              ctx.arc(tr.x + crownR * 0.55, baseTreeY - tr.h * 0.38, crownR * 0.68, 0, Math.PI * 2);
+              ctx.fill();
             }
           }
 
-          // Distant cozy house roofs, chimneys & warm-lit windows
+          // Distant storybook neighborhood rooftops, chimneys & warm-lit windows
           for (var hi = 0; hi < sceneEnv.distantHouses.length; hi += 1) {
             var dh = sceneEnv.distantHouses[hi];
             var hx = dh.x;
             var hw = dh.w;
             var hh = dh.h;
-            var hy = G - 4 - hh;
+            var hy = G - 10 * s - hh;
 
-            // Chimney + subtle 1px rising smoke puff
-            var chX = dh.chimneyRight ? (hx + hw - 4) : (hx + 2);
-            px(chX, hy - 5, 2, 4, pal.distantRoof);
+            // Chimney & curling translucent smoke wisps
+            var chX = dh.chimneyRight ? (hx + hw - 7 * s) : (hx + 4 * s);
+            var chW = 4.2 * s;
+            ctx.fillStyle = pal.distantRoof;
+            roundedRectPath(chX, hy - 11 * s, chW, 10 * s, 1 * s);
+            ctx.fill();
+
             if (windowsLit) {
-              var puffShift = Math.floor(tick / 6 + hi * 3) % 6;
-              px(chX + (puffShift > 2 ? 1 : 0), hy - 7 - puffShift, 1, 1, pal.smoke);
-              px(chX + 1 + (puffShift > 3 ? 1 : 0), hy - 9 - Math.floor(puffShift * 0.7), 2, 1, pal.smoke);
+              for (var sm = 0; sm < 3; sm += 1) {
+                var smAge = ((t * 0.35 + hi * 0.4 + sm * 0.33) % 1);
+                var smX = chX + chW * 0.5 + Math.sin(smAge * 5 + hi) * 3.5 * s + smAge * 6 * s;
+                var smY = hy - 13 * s - smAge * 16 * s;
+                var smR = (2.2 + smAge * 3.6) * s;
+                ctx.save();
+                ctx.globalAlpha = (1 - smAge) * 0.32;
+                ctx.fillStyle = pal.smoke;
+                ctx.beginPath();
+                ctx.arc(smX, smY, smR, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.restore();
+              }
             }
 
-            // Pitched roof silhouette
-            px(hx - 1, hy, hw + 2, 2, pal.distantRoof);
-            px(hx + 1, hy - 2, hw - 2, 2, pal.distantRoof);
-            px(hx + 3, hy - 3, Math.max(4, hw - 6), 1, pal.distantRoof);
-
             // House wall
-            px(hx, hy + 2, hw, hh, pal.distantWall);
+            ctx.fillStyle = pal.distantWall;
+            ctx.fillRect(hx, hy + 2 * s, hw, hh + 6 * s);
 
-            // Tiny warm-lit amber windows
+            // Pitched roof
+            ctx.fillStyle = pal.distantRoof;
+            ctx.beginPath();
+            ctx.moveTo(hx - 3 * s, hy + 3 * s);
+            ctx.lineTo(hx + hw * 0.5, hy - 9 * s);
+            ctx.lineTo(hx + hw + 3 * s, hy + 3 * s);
+            ctx.closePath();
+            ctx.fill();
+
+            // Warm glowing amber windows
             if (windowsLit && dh.lit) {
-              px(hx + 3, hy + 4, 2, 2, pal.windowWarm);
-              if (hw >= 15) {
-                px(hx + hw - 5, hy + 4, 2, 2, pal.windowGlow);
+              var winW = 4.4 * s;
+              var winH = 5.4 * s;
+              var winY = hy + 6 * s;
+              var winPositions = hw > 36 * s ? [hx + 6 * s, hx + hw - 6 * s - winW] : [hx + hw * 0.5 - winW * 0.5];
+              for (var wi = 0; wi < winPositions.length; wi += 1) {
+                var wx = winPositions[wi];
+                var wg = ctx.createRadialGradient(wx + winW * 0.5, winY + winH * 0.5, 1, wx + winW * 0.5, winY + winH * 0.5, 11 * s);
+                wg.addColorStop(0, pal.windowGlow);
+                wg.addColorStop(1, 'rgba(255, 206, 108, 0)');
+                ctx.fillStyle = wg;
+                ctx.beginPath();
+                ctx.arc(wx + winW * 0.5, winY + winH * 0.5, 11 * s, 0, Math.PI * 2);
+                ctx.fill();
+
+                ctx.fillStyle = pal.windowWarm;
+                roundedRectPath(wx, winY, winW, winH, 1.2 * s);
+                ctx.fill();
               }
             }
           }
         }
 
-        function drawFenceAndBushes(W, G, anchors, isNight, isSnowy, pal) {
-          var ink = pal.ink;
+        function drawFenceAndBushes(W, G, anchors, isNight, isSnowy, s, pal) {
           var fLight = isNight ? pal.fenceNightLight : pal.fenceLight;
           var fMid = isNight ? pal.fenceNightMid : pal.fenceMid;
           var fDark = isNight ? pal.fenceNightDark : pal.fenceDark;
 
-          // Back horizontal rails (outlined)
-          px(0, G - 9, W, 1, ink);
-          px(0, G - 8, W, 1, fMid);
-          px(0, G - 7, W, 1, ink);
-          px(0, G - 4, W, 1, ink);
-          px(0, G - 3, W, 1, fDark);
-          px(0, G - 2, W, 1, ink);
+          // Back horizontal fence rails with subtle bevel shading
+          var rail1Y = G - 21 * s;
+          var rail2Y = G - 9 * s;
+          var railH = 4 * s;
+          var railGrad = ctx.createLinearGradient(0, rail1Y, 0, rail1Y + railH);
+          railGrad.addColorStop(0, fLight);
+          railGrad.addColorStop(0.5, fMid);
+          railGrad.addColorStop(1, fDark);
+          ctx.fillStyle = railGrad;
+          ctx.fillRect(0, rail1Y, W, railH);
+          ctx.fillRect(0, rail2Y, W, railH);
 
-          // Varied timber pickets with 1px ink outline + wood grain
-          for (var fx = 0; fx < W; fx += 6) {
-            var hVar = (Math.floor(hashUnit(fx * 2.1 + 17) * 3) - 1);
-            var ph = 11 + hVar;
-            var py = G - ph;
+          // Wooden pickets with curved post tops and subtle bevel shading
+          var picketW = 10.5 * s;
+          var picketGap = 3.2 * s;
+          var picketStep = picketW + picketGap;
+          var picketBaseY = G + 2 * s;
+          var picketIdx = 0;
+          for (var fx = -2; fx < W + picketStep; fx += picketStep) {
+            var hVar = (hashUnit(picketIdx * 2.1 + 17) - 0.5) * 3.5 * s;
+            var ph = 29 * s + hVar;
+            var py = picketBaseY - ph;
+            var archR = picketW * 0.5;
 
-            // Ink outline around picket
-            px(fx, py, 5, ph + 1, ink);
-            // Pointed/beveled top pixel
-            px(fx + 1, py - 1, 3, 1, ink);
-            px(fx + 1, py, 3, 1, fLight);
-            // 3-tone plank fill
-            px(fx + 1, py + 1, 1, ph - 1, fLight);
-            px(fx + 2, py + 1, 1, ph - 1, fMid);
-            px(fx + 3, py + 1, 1, ph - 1, fDark);
-            // Subtle wood-grain & nail dots
-            px(fx + 2, G - 8, 1, 1, ink);
-            px(fx + 2, G - 3, 1, 1, ink);
-            if ((fx / 6) % 3 === 0) {
-              px(fx + 1, py + 4, 1, 2, fMid);
-            }
+            var pGrad = ctx.createLinearGradient(fx, 0, fx + picketW, 0);
+            pGrad.addColorStop(0, fLight);
+            pGrad.addColorStop(0.68, fMid);
+            pGrad.addColorStop(1, fDark);
 
-            // Crisp snow caps on fence pickets
+            ctx.beginPath();
+            ctx.moveTo(fx, picketBaseY);
+            ctx.lineTo(fx, py + archR);
+            ctx.quadraticCurveTo(fx + picketW * 0.5, py - archR * 0.35, fx + picketW, py + archR);
+            ctx.lineTo(fx + picketW, picketBaseY);
+            ctx.closePath();
+            ctx.fillStyle = pGrad;
+            ctx.fill();
+
+            // Subtle outline & left bevel highlight
+            ctx.strokeStyle = 'rgba(20, 22, 31, 0.38)';
+            ctx.lineWidth = Math.max(0.8, 0.9 * s);
+            ctx.stroke();
+
+            // Subtle nail dots
+            ctx.fillStyle = 'rgba(20, 22, 31, 0.45)';
+            ctx.beginPath();
+            ctx.arc(fx + picketW * 0.5, rail1Y + railH * 0.5, 1.0 * s, 0, Math.PI * 2);
+            ctx.arc(fx + picketW * 0.5, rail2Y + railH * 0.5, 1.0 * s, 0, Math.PI * 2);
+            ctx.fill();
+
+            // Smooth snow caps on curved picket tops
             if (isSnowy) {
-              px(fx + 1, py - 1, 3, 1, pal.snowTop);
-              px(fx + 1, py, 3, 1, pal.snowMid);
+              ctx.fillStyle = pal.snowTop;
+              ctx.beginPath();
+              ctx.ellipse(fx + picketW * 0.5, py + archR * 0.55, picketW * 0.56, 3.2 * s, 0, Math.PI, Math.PI * 2);
+              ctx.fill();
+              ctx.fillStyle = pal.snowMid;
+              ctx.beginPath();
+              ctx.ellipse(fx + picketW * 0.5, py + archR * 0.65, picketW * 0.52, 1.8 * s, 0, 0, Math.PI);
+              ctx.fill();
             }
+
+            picketIdx += 1;
           }
 
-          // Outlined 3-tone leafy bushes tucked along fence base
+          // Lush layered shrubbery tucked along fence base
           var bLight = isNight ? pal.bushLightNight : pal.bushLightDay;
           var bMid = isNight ? pal.bushMidNight : pal.bushMidDay;
           var bDark = isNight ? pal.bushDarkNight : pal.bushDarkDay;
-          var gShadow = isNight ? pal.grassNightShadow : pal.grassShadow;
+          var contactShadow = isNight ? pal.contactShadowNight : pal.contactShadowDay;
 
           for (var bi = 0; bi < sceneEnv.bushes.length; bi += 1) {
             var bush = sceneEnv.bushes[bi];
-            // Keep clear of the doghouse footprint so bushes frame it cleanly
-            if (bush.x + bush.w > anchors.doghouseX - 2 && bush.x < anchors.doghouseX + 34) {
+            if (bush.x + bush.w > anchors.doghouseX - 8 * s && bush.x < anchors.doghouseX + anchors.houseW + 12 * s) {
               continue;
             }
-            var bx = bush.x;
+            var cx = bush.x + bush.w * 0.5;
+            var baseY = G + 4 * s;
             var bw = bush.w;
             var bh = bush.h;
-            var by = G - bh + 2;
 
-            // Grounded shadow under bush
-            px(bx, G + 2, bw, 1, gShadow);
+            // Soft elliptical contact shadow
+            ctx.fillStyle = contactShadow;
+            ctx.beginPath();
+            ctx.ellipse(cx, baseY + 1.5 * s, bw * 0.54, 4.2 * s, 0, 0, Math.PI * 2);
+            ctx.fill();
 
-            // 1px ink outline silhouette
-            px(bx + 2, by - 1, bw - 4, 1, ink);
-            px(bx + 1, by, bw - 2, bh, ink);
-            px(bx, by + 2, bw, Math.max(2, bh - 2), ink);
-            px(bx + 1, by + bh, bw - 2, 1, ink);
+            // Back dark foliage layer
+            ctx.fillStyle = bDark;
+            ctx.beginPath();
+            ctx.arc(cx - bw * 0.28, baseY - bh * 0.35, bh * 0.54, 0, Math.PI * 2);
+            ctx.arc(cx, baseY - bh * 0.55, bh * 0.66, 0, Math.PI * 2);
+            ctx.arc(cx + bw * 0.28, baseY - bh * 0.34, bh * 0.52, 0, Math.PI * 2);
+            ctx.fill();
 
-            // 3-tone leafy clusters
-            px(bx + 2, by, bw - 4, 2, bLight);
-            px(bx + 1, by + 2, bw - 2, Math.max(2, bh - 3), bMid);
-            px(bx + 1, by + bh - 2, bw - 2, 2, bDark);
-            // Leaf highlight dapple
-            px(bx + 3, by + 1, 2, 1, bLight);
-            if (bw >= 14) {
-              px(bx + bw - 5, by + 2, 2, 1, bLight);
-            }
+            // Mid lush foliage layer
+            ctx.fillStyle = bMid;
+            ctx.beginPath();
+            ctx.arc(cx - bw * 0.24, baseY - bh * 0.42, bh * 0.46, 0, Math.PI * 2);
+            ctx.arc(cx + bw * 0.02, baseY - bh * 0.60, bh * 0.56, 0, Math.PI * 2);
+            ctx.arc(cx + bw * 0.24, baseY - bh * 0.40, bh * 0.44, 0, Math.PI * 2);
+            ctx.fill();
+
+            // Top-left rim highlight clusters
+            ctx.fillStyle = bLight;
+            ctx.beginPath();
+            ctx.arc(cx - bw * 0.22, baseY - bh * 0.56, bh * 0.26, 0, Math.PI * 2);
+            ctx.arc(cx - bw * 0.02, baseY - bh * 0.78, bh * 0.32, 0, Math.PI * 2);
+            ctx.arc(cx + bw * 0.20, baseY - bh * 0.54, bh * 0.24, 0, Math.PI * 2);
+            ctx.fill();
 
             if (isSnowy) {
-              px(bx + 2, by, bw - 4, 1, pal.snowTop);
-              px(bx + 1, by + 1, bw - 2, 1, pal.snowMid);
+              ctx.fillStyle = pal.snowTop;
+              ctx.beginPath();
+              ctx.ellipse(cx, baseY - bh * 0.88, bw * 0.34, bh * 0.24, 0, 0, Math.PI * 2);
+              ctx.ellipse(cx - bw * 0.24, baseY - bh * 0.66, bw * 0.2, bh * 0.18, -0.2, 0, Math.PI * 2);
+              ctx.ellipse(cx + bw * 0.24, baseY - bh * 0.64, bw * 0.19, bh * 0.16, 0.2, 0, Math.PI * 2);
+              ctx.fill();
             } else if (bush.flowers) {
-              px(bx + 3, by + 2, 1, 1, pal.flowerB);
-              px(bx + bw - 4, by + 3, 1, 1, pal.flowerA);
+              var flowerPalette = [pal.flowerA, pal.flowerB, pal.flowerC];
+              for (var fl = 0; fl < 3; fl += 1) {
+                var flX = cx + (fl - 1) * bw * 0.22 + (fl % 2 === 0 ? -2 : 2) * s;
+                var flY = baseY - bh * (0.48 + (fl === 1 ? 0.26 : 0.08));
+                ctx.fillStyle = flowerPalette[(bi + fl) % 3];
+                ctx.beginPath();
+                ctx.arc(flX, flY, 2.2 * s, 0, Math.PI * 2);
+                ctx.fill();
+              }
             }
           }
         }
 
-        function drawLawn(W, H, G, anchors, sc, isNight, isSnowy, isRainy, tick, pal) {
+        function drawLawn(W, H, G, anchors, sc, isNight, isSnowy, isRainy, t, s, pal) {
           var gTop = isNight ? pal.grassNightTop : pal.grassTop;
           var gMid = isNight ? pal.grassNightMid : pal.grassMid;
           var gDeep = isNight ? pal.grassNightDeep : pal.grassDeep;
-          var gShadow = isNight ? pal.grassNightShadow : pal.grassShadow;
 
-          // Multi-tone grass bands with crisp checkerboard dither transitions
-          px(0, G, W, 6, gTop);
-          px(0, G + 6, W, 12, gMid);
-          px(0, G + 18, W, Math.max(0, H - (G + 18)), gDeep);
+          // Lush multi-tone curved lawn gradient
+          var lawnGrad = ctx.createLinearGradient(0, G - 4, 0, H);
+          lawnGrad.addColorStop(0, gTop);
+          lawnGrad.addColorStop(0.42, gMid);
+          lawnGrad.addColorStop(1, gDeep);
 
-          for (var dx = 0; dx < W; dx += 2) {
-            px(dx, G + 5, 1, 1, gMid);
-            px(dx + 1, G + 6, 1, 1, gTop);
-            px(dx, G + 17, 1, 1, gDeep);
-            px(dx + 1, G + 18, 1, 1, gMid);
-          }
+          ctx.fillStyle = lawnGrad;
+          ctx.beginPath();
+          ctx.moveTo(0, G + 1);
+          ctx.quadraticCurveTo(W * 0.5, G - 5 * s, W, G + 1);
+          ctx.lineTo(W, H);
+          ctx.lineTo(0, H);
+          ctx.closePath();
+          ctx.fill();
 
-          // Subtle stepping stones curving from doghouse doorway into yard
-          var stBaseX = anchors.doghouseX + 12;
+          // Soft central ambient yard highlight
+          var yardGlow = ctx.createRadialGradient(W * 0.5, G + 24 * s, 10, W * 0.5, G + 24 * s, Math.max(W * 0.45, 160));
+          yardGlow.addColorStop(0, isNight ? 'rgba(130, 178, 224, 0.06)' : 'rgba(255, 244, 198, 0.09)');
+          yardGlow.addColorStop(1, 'rgba(0, 0, 0, 0)');
+          ctx.fillStyle = yardGlow;
+          ctx.fillRect(0, G - 6, W, H - G + 6);
+
+          // Smooth curved stepping stones winding from doghouse archway
+          var stBaseX = anchors.doghouseX + anchors.houseW * 0.44;
           var stones = [
-            { x: stBaseX, y: G + 3, w: 7, h: 3 },
-            { x: stBaseX + 9, y: G + 5, w: 6, h: 3 },
-            { x: stBaseX + 17, y: G + 7, w: 6, h: 2 }
+            { x: stBaseX, y: G + 11 * s, rx: 11 * s, ry: 4.2 * s, rot: -0.06 },
+            { x: stBaseX + 26 * s, y: G + 18 * s, rx: 10 * s, ry: 3.8 * s, rot: 0.08 },
+            { x: stBaseX + 50 * s, y: G + 24 * s, rx: 9.5 * s, ry: 3.5 * s, rot: -0.04 }
           ];
           for (var sti = 0; sti < stones.length; sti += 1) {
             var stn = stones[sti];
-            if (stn.x + stn.w < W - 2) {
-              px(stn.x, stn.y + 1, stn.w, stn.h, pal.ink);
-              px(stn.x + 1, stn.y, stn.w - 2, stn.h, pal.stoneMid);
-              px(stn.x + 1, stn.y, stn.w - 3, 1, pal.stoneLight);
-              px(stn.x + 1, stn.y + stn.h - 1, stn.w - 2, 1, pal.stoneDark);
+            if (stn.x + stn.rx < W - 4) {
+              ctx.save();
+              ctx.translate(stn.x, stn.y);
+              ctx.rotate(stn.rot);
+              ctx.fillStyle = isNight ? pal.contactShadowNight : pal.contactShadowDay;
+              ctx.beginPath();
+              ctx.ellipse(0, 1.8 * s, stn.rx * 1.05, stn.ry * 1.05, 0, 0, Math.PI * 2);
+              ctx.fill();
+
+              var stGrad = ctx.createLinearGradient(0, -stn.ry, 0, stn.ry);
+              stGrad.addColorStop(0, pal.stoneLight);
+              stGrad.addColorStop(0.55, pal.stoneMid);
+              stGrad.addColorStop(1, pal.stoneDark);
+              ctx.fillStyle = stGrad;
+              ctx.beginPath();
+              ctx.ellipse(0, 0, stn.rx, stn.ry, 0, 0, Math.PI * 2);
+              ctx.fill();
+              ctx.restore();
             }
           }
 
-          // Snow patches in grass when snowing/freezing
+          // Smooth snowdrifts on the lawn when snowing or freezing
           if (isSnowy) {
-            for (var spi = 0; spi < sceneEnv.snowPatches.length; spi += 1) {
-              var sp = sceneEnv.snowPatches[spi];
-              px(sp.x + 1, sp.y, sp.w - 2, 1, pal.snowTop);
-              px(sp.x, sp.y + 1, sp.w, 1, pal.snowMid);
+            for (var spi = 0; spi < sceneEnv.snowDrifts.length; spi += 1) {
+              var sp = sceneEnv.snowDrifts[spi];
+              var spGrad = ctx.createLinearGradient(0, sp.y - sp.ry, 0, sp.y + sp.ry);
+              spGrad.addColorStop(0, pal.snowTop);
+              spGrad.addColorStop(1, pal.snowMid);
+              ctx.save();
+              ctx.globalAlpha = 0.85;
+              ctx.fillStyle = spGrad;
+              ctx.beginPath();
+              ctx.ellipse(sp.x, sp.y, sp.rx, sp.ry, 0, 0, Math.PI * 2);
+              ctx.fill();
+              ctx.restore();
             }
           }
 
-          // Reflective puddles when raining/storming
+          // Reflective smooth rain puddles with subtle animated ripples
           if (isRainy) {
             for (var pdi = 0; pdi < sceneEnv.puddles.length; pdi += 1) {
               var pd = sceneEnv.puddles[pdi];
-              px(pd.x + 1, pd.y, pd.w - 2, 1, pal.puddleDark);
-              px(pd.x, pd.y + 1, pd.w, 2, pal.puddleDark);
-              var glintX = pd.x + 2 + ((tick + pdi * 3) % Math.max(2, pd.w - 4));
-              px(glintX, pd.y + 1, 2, 1, pal.puddleGlint);
+              ctx.save();
+              ctx.fillStyle = pal.puddleFill;
+              ctx.beginPath();
+              ctx.ellipse(pd.x, pd.y, pd.rx, pd.ry, 0, 0, Math.PI * 2);
+              ctx.fill();
+              ctx.strokeStyle = pal.puddleRim;
+              ctx.lineWidth = 1;
+              ctx.stroke();
+
+              var ripProg = ((t * 0.85 + pdi * 0.37) % 1);
+              ctx.globalAlpha = (1 - ripProg) * 0.55;
+              ctx.strokeStyle = pal.rainRipple;
+              ctx.beginPath();
+              ctx.ellipse(pd.x + (pdi % 2 === 0 ? -3 : 3) * s, pd.y, pd.rx * 0.65 * ripProg, pd.ry * 0.65 * ripProg, 0, 0, Math.PI * 2);
+              ctx.stroke();
+              ctx.restore();
             }
           }
 
-          // Stepped pixel grass tufts & tiny wildflowers
+          // Soft swaying grass blades & clover/wildflower accents
           var flowerColors = [pal.flowerA, pal.flowerB, pal.flowerC];
-          for (var tfi = 0; tfi < sceneEnv.tufts.length; tfi += 1) {
-            var tf = sceneEnv.tufts[tfi];
-            var tuftColor = tf.y < G + 7 ? gTop : gMid;
-            px(tf.x, tf.y, 1, 2, tuftColor);
-            px(tf.x + 2, tf.y + (tf.tall ? -1 : 0), 1, tf.tall ? 3 : 2, tuftColor);
-            px(tf.x + 1, tf.y + 1, 1, 1, gShadow);
-            if (isSnowy && tfi % 2 === 0) {
-              px(tf.x, tf.y, 2, 1, pal.snowTop);
-            } else if (!isSnowy && tf.flower >= 0) {
-              px(tf.x + 1, tf.y - 1, 1, 1, flowerColors[tf.flower]);
+          ctx.lineCap = 'round';
+          for (var bi = 0; bi < sceneEnv.blades.length; bi += 1) {
+            var bl = sceneEnv.blades[bi];
+            var sway = Math.sin(t * 1.6 + bl.phase) * 2.2 * s;
+            var bladeColor = bl.y < G + 26 * s ? gTop : gMid;
+            ctx.strokeStyle = bladeColor;
+            ctx.lineWidth = Math.max(1, 1.35 * s);
+            ctx.beginPath();
+            ctx.moveTo(bl.x, bl.y);
+            ctx.quadraticCurveTo(bl.x - 1.5 * s + sway * 0.5, bl.y - bl.h * 0.55, bl.x - 2.5 * s + sway, bl.y - bl.h);
+            ctx.moveTo(bl.x + 2 * s, bl.y + 0.5);
+            ctx.quadraticCurveTo(bl.x + 3 * s + sway * 0.5, bl.y - bl.h * 0.5, bl.x + 4 * s + sway, bl.y - bl.h * 0.85);
+            ctx.stroke();
+
+            if (!isSnowy && bl.flower >= 0) {
+              ctx.fillStyle = flowerColors[bl.flower];
+              ctx.beginPath();
+              ctx.arc(bl.x + 1.2 * s + sway * 0.6, bl.y - bl.h * 0.88, 1.8 * s, 0, Math.PI * 2);
+              ctx.fill();
             }
+          }
+
+          // Subtle bottom vignette for crisp readability of the bottom action bar
+          var vig = ctx.createLinearGradient(0, H - 56, 0, H);
+          vig.addColorStop(0, 'rgba(6, 12, 14, 0)');
+          vig.addColorStop(1, 'rgba(6, 12, 14, 0.36)');
+          ctx.fillStyle = vig;
+          ctx.fillRect(0, H - 56, W, 56);
+        }
+
+        function drawDoghouse(dhx, baseY, sc, isNight, isSnowy, isRainy, t, s, pal) {
+          var lanternLit = isNight || sc.sky === 'twilight' || sc.sky === 'dawn' || isRainy || sc.weather === 'fog';
+          var contactShadow = isNight ? pal.contactShadowNight : pal.contactShadowDay;
+
+          var wallW = 88 * s;
+          var wallH = 48 * s;
+          var wallX = dhx;
+          var wallTop = baseY - wallH;
+          var roofOverhang = 11 * s;
+          var roofPeakY = wallTop - 33 * s;
+          var midX = wallX + wallW * 0.5;
+
+          // Soft elliptical contact shadow beneath doghouse
+          ctx.fillStyle = contactShadow;
+          ctx.beginPath();
+          ctx.ellipse(midX, baseY + 2 * s, wallW * 0.60, 7.5 * s, 0, 0, Math.PI * 2);
+          ctx.fill();
+
+          // Warm amber lantern light pool cast onto grass before walls
+          var lanX = wallX + wallW + 4.5 * s;
+          var lanY = wallTop + 12 * s;
+          var flicker = 0.92 + 0.08 * Math.sin(t * 7.5) * Math.cos(t * 3.1);
+          if (lanternLit) {
+            ctx.save();
+            var groundPool = ctx.createRadialGradient(lanX, baseY + 2 * s, 2 * s, lanX, baseY + 2 * s, 56 * s);
+            groundPool.addColorStop(0, 'rgba(255, 214, 122, ' + (0.28 * flicker).toFixed(3) + ')');
+            groundPool.addColorStop(0.55, 'rgba(247, 186, 82, ' + (0.10 * flicker).toFixed(3) + ')');
+            groundPool.addColorStop(1, 'rgba(247, 186, 82, 0)');
+            ctx.fillStyle = groundPool;
+            ctx.beginPath();
+            ctx.ellipse(lanX, baseY + 3 * s, 58 * s, 18 * s, 0, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.restore();
+          }
+
+          // Main wooden house body (gable + walls)
+          ctx.save();
+          ctx.beginPath();
+          ctx.moveTo(wallX, baseY);
+          ctx.lineTo(wallX, wallTop + 2 * s);
+          ctx.lineTo(midX, roofPeakY + 5 * s);
+          ctx.lineTo(wallX + wallW, wallTop + 2 * s);
+          ctx.lineTo(wallX + wallW, baseY);
+          ctx.closePath();
+
+          var wallGrad = ctx.createLinearGradient(wallX, wallTop, wallX + wallW, baseY);
+          wallGrad.addColorStop(0, pal.houseWallLight);
+          wallGrad.addColorStop(0.6, pal.houseWallMid);
+          wallGrad.addColorStop(1, pal.houseWallDark);
+          ctx.fillStyle = wallGrad;
+          ctx.fill();
+
+          // Clip vertical wood-grain planks inside wall silhouette
+          ctx.clip();
+          var plankCount = 7;
+          var plankW = wallW / plankCount;
+          for (var p = 0; p < plankCount; p += 1) {
+            var pxStart = wallX + p * plankW;
+            ctx.fillStyle = (p % 2 === 0) ? 'rgba(255, 224, 190, 0.06)' : 'rgba(28, 16, 10, 0.09)';
+            ctx.fillRect(pxStart, roofPeakY, plankW, wallH + 34 * s);
+            ctx.strokeStyle = 'rgba(34, 20, 13, 0.34)';
+            ctx.lineWidth = Math.max(0.8, 1.0 * s);
+            ctx.beginPath();
+            ctx.moveTo(pxStart, roofPeakY);
+            ctx.lineTo(pxStart, baseY);
+            ctx.stroke();
+          }
+
+          // Soft shadow cast directly beneath roof eaves
+          var eaveShadow = ctx.createLinearGradient(0, wallTop - 2 * s, 0, wallTop + 14 * s);
+          eaveShadow.addColorStop(0, 'rgba(18, 12, 14, 0.48)');
+          eaveShadow.addColorStop(1, 'rgba(18, 12, 14, 0)');
+          ctx.fillStyle = eaveShadow;
+          ctx.fillRect(wallX, wallTop - 2 * s, wallW, 16 * s);
+
+          // Warm amber lantern wash on right wall side
+          if (lanternLit) {
+            var wallGlow = ctx.createRadialGradient(lanX, lanY, 2 * s, lanX, lanY, 44 * s);
+            wallGlow.addColorStop(0, 'rgba(255, 220, 136, ' + (0.34 * flicker).toFixed(3) + ')');
+            wallGlow.addColorStop(1, 'rgba(255, 220, 136, 0)');
+            ctx.fillStyle = wallGlow;
+            ctx.fillRect(wallX, wallTop - 10 * s, wallW, wallH + 12 * s);
+          }
+          ctx.restore();
+
+          // Subtle wall outline
+          ctx.strokeStyle = 'rgba(20, 22, 31, 0.48)';
+          ctx.lineWidth = Math.max(1, 1.2 * s);
+          ctx.beginPath();
+          ctx.moveTo(wallX, baseY);
+          ctx.lineTo(wallX, wallTop + 2 * s);
+          ctx.moveTo(wallX + wallW, wallTop + 2 * s);
+          ctx.lineTo(wallX + wallW, baseY);
+          ctx.stroke();
+
+          // Wooden base trim sill
+          ctx.fillStyle = pal.houseTrimShade;
+          roundedRectPath(wallX - 2 * s, baseY - 3 * s, wallW + 4 * s, 4.2 * s, 2 * s);
+          ctx.fill();
+
+          // Recessed shadowed arched doorway
+          var doorW = 30 * s;
+          var doorH = 31 * s;
+          var doorX = midX - doorW * 0.5;
+          var doorTop = baseY - doorH;
+          var archR = doorW * 0.5;
+
+          // Door trim frame
+          ctx.fillStyle = pal.houseTrim;
+          ctx.beginPath();
+          ctx.moveTo(doorX - 3 * s, baseY);
+          ctx.lineTo(doorX - 3 * s, doorTop + archR);
+          ctx.arc(midX, doorTop + archR, archR + 3 * s, Math.PI, 0, false);
+          ctx.lineTo(doorX + doorW + 3 * s, baseY);
+          ctx.closePath();
+          ctx.fill();
+
+          // Deep arched interior
+          var doorGrad = ctx.createLinearGradient(0, doorTop, 0, baseY);
+          doorGrad.addColorStop(0, '#100d15');
+          doorGrad.addColorStop(0.75, pal.houseDoorBg);
+          doorGrad.addColorStop(1, '#2b201c');
+          ctx.fillStyle = doorGrad;
+          ctx.beginPath();
+          ctx.moveTo(doorX, baseY);
+          ctx.lineTo(doorX, doorTop + archR);
+          ctx.arc(midX, doorTop + archR, archR, Math.PI, 0, false);
+          ctx.lineTo(doorX + doorW, baseY);
+          ctx.closePath();
+          ctx.fill();
+
+          // Threshold step
+          ctx.fillStyle = pal.houseTrim;
+          roundedRectPath(doorX - 4 * s, baseY - 1.5 * s, doorW + 8 * s, 3.6 * s, 1.8 * s);
+          ctx.fill();
+
+          // Subtle bone plaque centered above the archway
+          var plaqueW = 28 * s;
+          var plaqueH = 10.5 * s;
+          var plaqueX = midX - plaqueW * 0.5;
+          var plaqueY = wallTop - 10 * s;
+          ctx.fillStyle = pal.houseWallDark;
+          roundedRectPath(plaqueX, plaqueY, plaqueW, plaqueH, 4 * s);
+          ctx.fill();
+          ctx.strokeStyle = pal.houseTrim;
+          ctx.lineWidth = Math.max(0.8, 1.0 * s);
+          ctx.stroke();
+
+          // Smooth vector bone inside plaque
+          var bx = midX;
+          var by = plaqueY + plaqueH * 0.5;
+          var br = 2.0 * s;
+          ctx.fillStyle = pal.houseBone;
+          ctx.fillRect(bx - 6.5 * s, by - 1.3 * s, 13 * s, 2.6 * s);
+          ctx.beginPath();
+          ctx.arc(bx - 6.5 * s, by - 1.5 * s, br, 0, Math.PI * 2);
+          ctx.arc(bx - 6.5 * s, by + 1.5 * s, br, 0, Math.PI * 2);
+          ctx.arc(bx + 6.5 * s, by - 1.5 * s, br, 0, Math.PI * 2);
+          ctx.arc(bx + 6.5 * s, by + 1.5 * s, br, 0, Math.PI * 2);
+          ctx.fill();
+
+          // Pitched shingled roof with generous overhanging eaves
+          var leftEaveX = wallX - roofOverhang;
+          var rightEaveX = wallX + wallW + roofOverhang;
+          var eaveY = wallTop + 5 * s;
+
+          ctx.save();
+          ctx.beginPath();
+          ctx.moveTo(leftEaveX, eaveY);
+          ctx.lineTo(midX, roofPeakY);
+          ctx.lineTo(rightEaveX, eaveY);
+          ctx.lineTo(rightEaveX - 4 * s, eaveY + 4.5 * s);
+          ctx.lineTo(midX, roofPeakY + 8 * s);
+          ctx.lineTo(leftEaveX + 4 * s, eaveY + 4.5 * s);
+          ctx.closePath();
+
+          var roofGrad = ctx.createLinearGradient(0, roofPeakY, 0, eaveY + 5 * s);
+          roofGrad.addColorStop(0, pal.houseRoofLight);
+          roofGrad.addColorStop(0.6, pal.houseRoofMid);
+          roofGrad.addColorStop(1, pal.houseRoofDark);
+          ctx.fillStyle = roofGrad;
+          ctx.fill();
+
+          // Subtle scalloped shingle arcs along roof eaves
+          ctx.strokeStyle = 'rgba(24, 12, 16, 0.36)';
+          ctx.lineWidth = Math.max(0.8, 1.0 * s);
+          ctx.stroke();
+
+          // Warm fascia trim line under roof edge
+          ctx.strokeStyle = pal.houseTrim;
+          ctx.lineWidth = Math.max(1.5, 2.2 * s);
+          ctx.lineCap = 'round';
+          ctx.lineJoin = 'round';
+          ctx.beginPath();
+          ctx.moveTo(leftEaveX + 3 * s, eaveY + 3.2 * s);
+          ctx.lineTo(midX, roofPeakY + 6.5 * s);
+          ctx.lineTo(rightEaveX - 3 * s, eaveY + 3.2 * s);
+          ctx.stroke();
+          ctx.restore();
+
+          // Rounded ridge cap at roof peak
+          ctx.fillStyle = pal.houseTrim;
+          ctx.beginPath();
+          ctx.arc(midX, roofPeakY + 1.5 * s, 3.8 * s, 0, Math.PI * 2);
+          ctx.fill();
+
+          // Smooth snowdrifts draped along the roof when snowing/freezing
+          if (isSnowy) {
+            ctx.save();
+            ctx.strokeStyle = pal.snowTop;
+            ctx.lineWidth = Math.max(3.5, 6.2 * s);
+            ctx.lineCap = 'round';
+            ctx.lineJoin = 'round';
+            ctx.beginPath();
+            ctx.moveTo(leftEaveX + 1 * s, eaveY - 0.5 * s);
+            ctx.lineTo(midX, roofPeakY - 0.5 * s);
+            ctx.lineTo(rightEaveX - 1 * s, eaveY - 0.5 * s);
+            ctx.stroke();
+
+            ctx.strokeStyle = pal.snowMid;
+            ctx.lineWidth = Math.max(1.8, 2.6 * s);
+            ctx.beginPath();
+            ctx.moveTo(leftEaveX + 2 * s, eaveY + 2 * s);
+            ctx.lineTo(midX, roofPeakY + 2.5 * s);
+            ctx.lineTo(rightEaveX - 2 * s, eaveY + 2 * s);
+            ctx.stroke();
+            ctx.restore();
+          }
+
+          // Wrought-iron bracket & hanging glass porch lantern on right eave
+          ctx.strokeStyle = pal.lanternMetal;
+          ctx.lineWidth = Math.max(1.2, 1.8 * s);
+          ctx.lineCap = 'round';
+          ctx.beginPath();
+          ctx.moveTo(wallX + wallW - 1 * s, wallTop + 5 * s);
+          ctx.lineTo(lanX, wallTop + 5 * s);
+          ctx.lineTo(lanX, lanY - 4 * s);
+          ctx.stroke();
+
+          if (lanternLit) {
+            var lanAura = ctx.createRadialGradient(lanX, lanY + 1 * s, 1 * s, lanX, lanY + 1 * s, 34 * s * flicker);
+            lanAura.addColorStop(0, pal.lanternGlowInner);
+            lanAura.addColorStop(0.45, 'rgba(247, 195, 92, ' + (0.16 * flicker).toFixed(3) + ')');
+            lanAura.addColorStop(1, pal.lanternGlowOuter);
+            ctx.fillStyle = lanAura;
+            ctx.beginPath();
+            ctx.arc(lanX, lanY + 1 * s, 34 * s * flicker, 0, Math.PI * 2);
+            ctx.fill();
+          }
+
+          // Lantern cap & glass body
+          ctx.fillStyle = pal.lanternMetal;
+          ctx.beginPath();
+          ctx.moveTo(lanX - 4.5 * s, lanY - 3 * s);
+          ctx.lineTo(lanX, lanY - 6 * s);
+          ctx.lineTo(lanX + 4.5 * s, lanY - 3 * s);
+          ctx.closePath();
+          ctx.fill();
+
+          ctx.fillStyle = lanternLit ? pal.lanternWarm : 'rgba(130, 146, 165, 0.5)';
+          roundedRectPath(lanX - 3.2 * s, lanY - 3 * s, 6.4 * s, 8.2 * s, 2 * s);
+          ctx.fill();
+          ctx.strokeStyle = pal.lanternMetal;
+          ctx.lineWidth = Math.max(0.8, 1.1 * s);
+          ctx.stroke();
+
+          if (lanternLit) {
+            ctx.fillStyle = pal.lanternCore;
+            ctx.beginPath();
+            ctx.ellipse(lanX, lanY + 1.2 * s, 1.7 * s, 2.6 * s, 0, 0, Math.PI * 2);
+            ctx.fill();
+          }
+
+          // Subtle roof splash arcs when raining
+          if (isRainy) {
+            var spPhase = (t * 2.4) % 1;
+            ctx.save();
+            ctx.globalAlpha = (1 - spPhase) * 0.55;
+            ctx.strokeStyle = pal.rainRipple;
+            ctx.lineWidth = 1;
+            ctx.beginPath();
+            ctx.arc(midX - 18 * s, roofPeakY + 14 * s, 3.5 * s * spPhase + 1, Math.PI, Math.PI * 2);
+            ctx.stroke();
+            ctx.beginPath();
+            ctx.arc(midX + 16 * s, roofPeakY + 13 * s, 3.5 * s * ((spPhase + 0.5) % 1) + 1, Math.PI, Math.PI * 2);
+            ctx.stroke();
+            ctx.restore();
           }
         }
 
-        function drawDoghouse(dhx, baseY, sc, isNight, isSnowy, isRainy, tick, pal) {
-          var ink = pal.ink;
-          var gShadow = isNight ? pal.grassNightShadow : pal.grassShadow;
-          var lanternLit = isNight || sc.sky === 'twilight' || sc.sky === 'dawn' || isRainy || sc.weather === 'fog';
-
-          // Grounded contact shadow beneath doghouse
-          px(dhx - 2, baseY, 36, 2, gShadow);
-          px(dhx, baseY + 2, 32, 1, gShadow);
-
-          // Warm stepped-pixel lantern light pool on grass & porch when lit
-          if (lanternLit) {
-            px(dhx + 18, baseY - 2, 22, 6, pal.lanternPoolOuter);
-            px(dhx + 20, baseY - 1, 16, 4, pal.lanternPoolInner);
-            px(dhx + 14, baseY, 8, 3, pal.lanternPoolOuter);
-          }
-
-          // Main wall body (outlined in 1px #14161f)
-          var wallX = dhx + 3;
-          var wallW = 26;
-          var wallH = 16;
-          var wallTop = baseY - wallH;
-
-          px(wallX - 1, wallTop, wallW + 2, wallH + 1, ink);
-          px(wallX, wallTop, wallW, wallH, pal.houseWallMid);
-
-          // Vertical timber planks (3-tone cel shading)
-          for (var pIdx = 0; pIdx < wallW; pIdx += 4) {
-            px(wallX + pIdx, wallTop, 1, wallH, pal.houseWallLight);
-            if (pIdx + 3 < wallW) {
-              px(wallX + pIdx + 3, wallTop, 1, wallH, pal.houseWallDark);
+        function drawWeatherParticles(W, H, G, skySafeTopY, bottomSafeY, sc, isSnowy, isStormyOrRain, t, s, pal) {
+          if (sc.weather === 'fog') {
+            for (var fwi = 0; fwi < sceneEnv.fogBands.length; fwi += 1) {
+              var fw = sceneEnv.fogBands[fwi];
+              var fwx = ((fw.x + t * fw.speed) % (W + fw.w * 1.4)) - fw.w * 0.7;
+              var fogGrad = ctx.createRadialGradient(fwx + fw.w * 0.5, fw.y, fw.h * 0.2, fwx + fw.w * 0.5, fw.y, fw.w * 0.55);
+              fogGrad.addColorStop(0, fw.near ? pal.fogNear : pal.fogFar);
+              fogGrad.addColorStop(1, 'rgba(186, 206, 226, 0)');
+              ctx.fillStyle = fogGrad;
+              ctx.beginPath();
+              ctx.ellipse(fwx + fw.w * 0.5, fw.y, fw.w * 0.55, fw.h * 0.55, 0, 0, Math.PI * 2);
+              ctx.fill();
             }
-          }
-          // Shadow cast under roof eaves
-          px(wallX, wallTop, wallW, 2, pal.houseWallDark);
-          // Warm lantern wash on right wall planks
-          if (lanternLit) {
-            px(wallX + wallW - 7, wallTop + 2, 7, wallH - 2, pal.lanternPoolOuter);
-          }
-
-          // Recessed arched doorway
-          var doorX = wallX + 7;
-          var doorW = 10;
-          var doorH = 11;
-          var doorTop = baseY - doorH;
-          px(doorX - 1, doorTop + 1, doorW + 2, doorH, pal.houseTrim);
-          px(doorX, doorTop, doorW, 1, pal.houseTrim);
-          px(doorX, doorTop + 1, doorW, doorH, ink);
-          px(doorX + 1, doorTop, doorW - 2, 1, ink);
-          // Subtle interior threshold depth
-          px(doorX + 1, baseY - 2, doorW - 2, 2, pal.houseWallDark);
-          px(doorX - 1, baseY, doorW + 2, 1, pal.houseTrim);
-
-          // Tiny bone nameplate above doorway
-          var plaqueX = wallX + 7;
-          var plaqueY = wallTop + 2;
-          px(plaqueX, plaqueY, 10, 4, ink);
-          px(plaqueX + 1, plaqueY + 1, 8, 2, pal.houseWallDark);
-          // Crisp pixel bone inside plaque
-          px(plaqueX + 2, plaqueY + 1, 1, 2, pal.houseBone);
-          px(plaqueX + 7, plaqueY + 1, 1, 2, pal.houseBone);
-          px(plaqueX + 3, plaqueY + 1, 4, 1, pal.houseBone);
-          px(plaqueX + 3, plaqueY + 2, 4, 1, pal.houseBoneShade);
-
-          // Pitched shingled roof with overhanging eaves & 1px ink outline
-          // 9 stepped roof rows from eaves up to ridge cap
-          for (var row = 0; row < 10; row += 1) {
-            var inset = Math.floor(row * 1.45);
-            var rx = dhx - 1 + inset;
-            var rw = 34 - inset * 2;
-            var ry = wallTop + 1 - row;
-            if (rw < 4) break;
-            // Ink outline left & right
-            px(rx - 1, ry, rw + 2, 1, ink);
-            // Roof fill
-            var rowTone = row < 2 ? pal.houseRoofDark : (row % 2 === 0 ? pal.houseRoofMid : pal.houseRoofLight);
-            px(rx, ry, rw, 1, rowTone);
-            // Alternating shingle notches
-            for (var sh = 2 + (row % 2) * 2; sh < rw - 2; sh += 4) {
-              px(rx + sh, ry, 1, 1, pal.houseRoofDark);
+          } else if (isStormyOrRain) {
+            ctx.save();
+            ctx.lineCap = 'round';
+            for (var ri = 0; ri < sceneEnv.rain.length; ri += 1) {
+              var drop = sceneEnv.rain[ri];
+              ctx.strokeStyle = drop.near ? pal.rainNear : pal.rainFar;
+              ctx.lineWidth = drop.near ? Math.max(1.2, 1.45 * s) : Math.max(0.8, 0.95 * s);
+              ctx.beginPath();
+              ctx.moveTo(drop.x, drop.y);
+              ctx.lineTo(drop.x - drop.len * 0.24, drop.y + drop.len);
+              ctx.stroke();
             }
-          }
-          // Roof ridge cap outline
-          px(dhx + 12, wallTop - 9, 8, 1, ink);
-          px(dhx + 13, wallTop - 8, 6, 1, pal.houseTrim);
 
-          // Crisp snow blanket on doghouse roof when snowing/freezing
-          if (isSnowy) {
-            for (var sRow = 0; sRow < 9; sRow += 1) {
-              var sInset = Math.floor(sRow * 1.45);
-              var srx = dhx - 1 + sInset;
-              var srw = 34 - sInset * 2;
-              var sry = wallTop - sRow;
-              if (srw < 4) break;
-              px(srx, sry, srw, 1, sRow > 5 ? pal.snowTop : pal.snowMid);
-              px(srx, sry, 2, 1, pal.snowTop);
-              px(srx + srw - 2, sry, 2, 1, pal.snowShade);
+            // Expanding ground ripple rings
+            for (var rpi = 0; rpi < sceneEnv.ripples.length; rpi += 1) {
+              var rip = sceneEnv.ripples[rpi];
+              var prog = 1 - (rip.life / rip.maxLife);
+              ctx.globalAlpha = (1 - prog) * 0.55;
+              ctx.strokeStyle = pal.rainRipple;
+              ctx.lineWidth = 1;
+              ctx.beginPath();
+              ctx.ellipse(rip.x, rip.y, (3 + prog * 11) * s, (1.2 + prog * 3.2) * s, 0, 0, Math.PI * 2);
+              ctx.stroke();
             }
-            px(dhx + 12, wallTop - 9, 8, 1, pal.snowTop);
-            // Overhanging snow lip along eaves
-            px(dhx - 1, wallTop + 1, 34, 1, pal.snowMid);
-            px(dhx + 2, wallTop + 2, 3, 1, pal.snowShade);
-            px(dhx + 27, wallTop + 2, 3, 1, pal.snowShade);
-          }
-
-          // Hanging porch lantern on right eave
-          var lanX = dhx + 30;
-          var lanY = wallTop + 2;
-          px(lanX - 2, lanY, 3, 1, pal.lanternMetal);
-          px(lanX, lanY + 1, 1, 1, pal.lanternMetal);
-          // Lantern cage outline
-          px(lanX - 1, lanY + 2, 3, 4, ink);
-          if (lanternLit) {
-            var flicker = (tick % 10 < 5);
-            px(lanX, lanY + 3, 1, 2, flicker ? pal.lanternCore : pal.lanternWarm);
-            px(lanX - 1, lanY + 3, 1, 1, pal.lanternWarm);
-            px(lanX + 1, lanY + 3, 1, 1, pal.lanternWarm);
-          } else {
-            px(lanX, lanY + 3, 1, 2, pal.stoneMid);
-          }
-
-          // Crisp 1px raindrop splash ticks bouncing off roof slopes
-          if (isRainy) {
-            var splashPhase = tick % 6;
-            if (splashPhase < 3) {
-              px(dhx + 5 + splashPhase * 3, wallTop - 5 - (splashPhase % 2), 1, 1, pal.rainSplash);
-              px(dhx + 21 + splashPhase * 2, wallTop - 4 - ((splashPhase + 1) % 2), 1, 1, pal.rainSplash);
-            } else {
-              px(dhx + 10 + (splashPhase - 3) * 3, wallTop - 7, 1, 1, pal.rainSplash);
-              px(dhx + 18 + (splashPhase - 3) * 2, wallTop - 6, 1, 1, pal.rainSplash);
+            ctx.restore();
+          } else if (sc.weather === 'snow') {
+            ctx.save();
+            for (var sni = 0; sni < sceneEnv.snow.length; sni += 1) {
+              var flake = sceneEnv.snow[sni];
+              var fx = (flake.x + Math.sin(t * 1.15 + flake.phase) * flake.amp + W) % W;
+              var fy = flake.y;
+              ctx.fillStyle = flake.near ? pal.snowNear : pal.snowFar;
+              ctx.beginPath();
+              ctx.arc(fx, fy, flake.r, 0, Math.PI * 2);
+              ctx.fill();
             }
+            ctx.restore();
+          } else if (!isSnowy) {
+            // Subtle drifting sunlit motes & occasional fluttering leaves on clear breezy days
+            ctx.save();
+            for (var mi = 0; mi < sceneEnv.motes.length; mi += 1) {
+              var m = sceneEnv.motes[mi];
+              var mx = m.x;
+              var my = m.y + Math.sin(t * 1.8 + m.phase) * 5 * s;
+              if (my <= skySafeTopY - 6 || my >= bottomSafeY + 12) continue;
+              if (m.isLeaf) {
+                ctx.save();
+                ctx.translate(mx, my);
+                ctx.rotate(Math.sin(t * 2.4 + m.phase) * 0.7);
+                ctx.fillStyle = m.alt ? pal.leafA : pal.leafB;
+                ctx.globalAlpha = 0.78;
+                ctx.beginPath();
+                ctx.ellipse(0, 0, m.r, m.r * 0.48, 0, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.restore();
+              } else {
+                var shimmer = 0.25 + 0.55 * (0.5 + 0.5 * Math.sin(t * 1.5 + m.phase));
+                ctx.globalAlpha = sc.sky === 'night' ? shimmer * 0.45 : shimmer * 0.75;
+                ctx.fillStyle = pal.moteWarm;
+                ctx.beginPath();
+                ctx.arc(mx, my, m.r, 0, Math.PI * 2);
+                ctx.fill();
+              }
+            }
+            ctx.restore();
           }
         }
 
         function drawScene(isStaticResting) {
           if (!ctx) return;
-          ctx.imageSmoothingEnabled = false;
 
           var W = runtime.viewport.width;
           var H = runtime.viewport.height;
           var G = runtime.viewport.groundY;
           var skySafeTopY = runtime.viewport.skySafeTopY;
           var bottomSafeY = runtime.viewport.bottomSafeY;
+          var dpr = runtime.viewport.dpr || 1;
+          var s = runtime.viewport.sceneScale || 1;
           if (!W || !H) return;
-          syncSceneEnv(W, H, G, skySafeTopY);
+
+          ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+          ctx.imageSmoothingEnabled = true;
+
+          syncSceneEnv(W, H, G, skySafeTopY, s);
 
           var pal = CONFIG.canvas.palette;
           var sc = runtime.scene;
-          var tick = isStaticResting ? 0 : runtime.sceneTick;
+          var t = isStaticResting ? 0 : runtime.sceneTime;
           var isNight = sc.sky === 'night';
           var isStormyOrRain = sc.weather === 'rain' || sc.weather === 'storm';
           var isSnowy = sc.weather === 'snow' || sc.freezing;
 
-          // 1. Bayer-dithered sky gradient (cached per size + sky state)
+          // 1. Smooth multi-stop vertical sky gradient + atmospheric haze
           var skyKey = sc.sky;
           var skyStops = pal.skyTwilight;
           if (isStormyOrRain) {
@@ -5201,18 +5702,12 @@
           } else if (sc.sky === 'night') {
             skyStops = pal.skyNight;
           }
-          ensureDitheredSky(W, G, skyKey, skyStops);
-          ctx.drawImage(skyCache.canvas, 0, 0);
+          drawSky(W, G, skyStops, sc, isNight, t, isStaticResting);
 
-          // Subtle muted storm cloud shimmer (very low-glare)
-          if (!isStaticResting && sc.weather === 'storm' && (tick % 47 === 0)) {
-            px(0, 0, W, G, 'rgba(180, 200, 225, 0.08)');
-          }
+          // 2. HUD-safe stars, glowing sun & crescent moon
+          drawCelestial(W, G, skySafeTopY, sc, t, s, pal);
 
-          // 2. HUD-safe stars, sun & crescent moon
-          drawCelestial(W, G, skySafeTopY, sc, tick, pal);
-
-          // 3. Detailed 3-tone drifting pixel clouds (2 depth layers)
+          // 3. Soft multi-lobed billowing clouds across 2 depth layers
           var cloudPalette = pal.clouds[skyKey] || pal.clouds.day;
           var backCount = sc.weather === 'clear'
             ? Math.max(1, Math.floor(sceneEnv.cloudsBack.length * 0.5))
@@ -5224,8 +5719,9 @@
           };
           for (var bci = 0; bci < backCount; bci += 1) {
             var bcl = sceneEnv.cloudsBack[bci];
-            var bcx = ((bcl.x + tick * bcl.speed) % (W + 46)) - 42;
-            drawPixelCloud(bcx, bcl.y, bcl.w, bcl.h, backColors);
+            var bcSpan = W + bcl.w * 1.4;
+            var bcx = ((bcl.x + t * bcl.speed) % bcSpan) - bcl.w * 0.7;
+            drawCloud(bcx, bcl.y, bcl.w, bcl.h, backColors, 0.58);
           }
 
           var frontCount = sc.weather === 'clear'
@@ -5233,107 +5729,69 @@
             : sceneEnv.cloudsFront.length;
           for (var fci = 0; fci < frontCount; fci += 1) {
             var fcl = sceneEnv.cloudsFront[fci];
-            var fcx = ((fcl.x + tick * fcl.speed) % (W + 58)) - 52;
-            drawPixelCloud(fcx, fcl.y, fcl.w, fcl.h, cloudPalette);
+            var fcSpan = W + fcl.w * 1.4;
+            var fcx = ((fcl.x + t * fcl.speed) % fcSpan) - fcl.w * 0.7;
+            drawCloud(fcx, fcl.y, fcl.w, fcl.h, cloudPalette, 0.86);
           }
 
-          // 4. Far background hills, treeline & distant warm-lit houses
-          drawFarHorizon(W, G, sc, isNight, tick, pal);
+          // 4. Layered rolling Bezier hills, silhouette treeline & warm-lit rooftops
+          drawFarHorizon(W, G, sc, isNight, t, s, pal);
 
           // Anchored doghouse & dog coordinates
           var anchors = getSceneAnchors(W, G, bottomSafeY);
 
-          // 5. Outlined wooden yard fence & leafy base bushes
-          drawFenceAndBushes(W, G, anchors, isNight, isSnowy, pal);
+          // 5. Beveled wooden picket fence & lush shrubbery
+          drawFenceAndBushes(W, G, anchors, isNight, isSnowy, s, pal);
 
-          // 6. Multi-tone grounded lawn, stepping stones, tufts, puddles/snow patches
-          drawLawn(W, H, G, anchors, sc, isNight, isSnowy, isStormyOrRain, tick, pal);
+          // 6. Grounded curved lawn, stepping stones, puddles/snowdrifts, swaying grass
+          drawLawn(W, H, G, anchors, sc, isNight, isSnowy, isStormyOrRain, t, s, pal);
 
-          // 7. Cozy outlined storybook doghouse with bone nameplate & hanging lantern
-          drawDoghouse(anchors.doghouseX, anchors.doghouseY, sc, isNight, isSnowy, isStormyOrRain, tick, pal);
+          // 7. Illustrated storybook doghouse with bone plaque & glowing hanging lantern
+          drawDoghouse(anchors.doghouseX, anchors.doghouseY, sc, isNight, isSnowy, isStormyOrRain, t, s, pal);
 
-          // 8. Pixel Dog (existing breed + coat sprites preserved on upgraded yard line)
+          // 8. Existing dog sprite positioned cleanly on the upgraded yard line
           var mood = isStaticResting ? 'happy' : sc.mood;
           var hopOffset = 0;
-          if (!isStaticResting && runtime.hopFrames > 0) {
-            var prog = runtime.hopFrames / CONFIG.canvas.hopDurationFrames;
-            hopOffset = Math.round(Math.sin(prog * Math.PI) * 7);
+          if (!isStaticResting && runtime.hopTime > 0) {
+            var prog = runtime.hopTime / CONFIG.canvas.hopDurationSec;
+            hopOffset = Math.sin(prog * Math.PI) * 18 * s;
           }
 
           var coat = getCoatPalette(data.dogColor);
-          var gShadow = isNight ? pal.grassNightShadow : pal.grassShadow;
-          drawDog(mood, data.dogBreed, coat, anchors, hopOffset, tick, isStaticResting, gShadow, pal);
+          var contactShadow = isNight ? pal.contactShadowNight : pal.contactShadowDay;
+          drawDog(mood, data.dogBreed, coat, anchors, hopOffset, t, isStaticResting, contactShadow, pal);
 
           // 9. Click heart particles
           for (var hi = 0; hi < runtime.hearts.length; hi += 1) {
             var h = runtime.hearts[hi];
-            drawHeart(h.x, h.y, pal.heart, pal.heartBright);
+            var hAlpha = Math.max(0, Math.min(1, h.life / h.maxLife));
+            drawHeart(h.x, h.y, 5.5 * s, pal.heart, pal.heartBright, hAlpha);
           }
 
-          // 10. Refined uniform-grid weather particles
-          if (sc.weather === 'fog') {
-            for (var fwi = 0; fwi < sceneEnv.fogWisps.length; fwi += 1) {
-              var fw = sceneEnv.fogWisps[fwi];
-              var fwx = Math.round(((fw.x + tick * fw.speed) % (W + 56)) - 52);
-              var fwColor = fw.near ? pal.fogNear : pal.fogFar;
-              px(fwx + 2, fw.y, fw.w - 4, 1, fwColor);
-              px(fwx, fw.y + 1, fw.w, Math.max(1, fw.h - 2), fwColor);
-              px(fwx + 3, fw.y + fw.h - 1, Math.max(4, fw.w - 6), 1, fwColor);
-            }
-          } else if (isStormyOrRain) {
-            for (var ri = 0; ri < sceneEnv.rain.length; ri += 1) {
-              var drop = sceneEnv.rain[ri];
-              var rx = Math.round(drop.x);
-              var ry = Math.round(drop.y);
-              var rColor = drop.near ? pal.rainNear : pal.rainFar;
-              // Crisp 1px angled streak locked to integer grid
-              for (var seg = 0; seg < drop.len; seg += 1) {
-                px(rx - Math.floor(seg / 2), ry + seg, 1, 1, rColor);
-              }
-              if (ry + drop.len >= G + 2) {
-                var splashY = G + 2 + (ri % 12);
-                px(rx - 1, splashY, 1, 1, pal.rainSplash);
-                px(rx + 1, splashY, 1, 1, pal.rainSplash);
-              }
-            }
-          } else if (sc.weather === 'snow') {
-            for (var sni = 0; sni < sceneEnv.snow.length; sni += 1) {
-              var flake = sceneEnv.snow[sni];
-              var sx = Math.round(flake.x + Math.sin(tick * 0.22 + flake.phase) * (flake.near ? 2 : 1));
-              var sy = Math.round(flake.y);
-              var sColor = flake.near ? pal.snowNear : pal.snowFar;
-              px((sx + W) % W, sy, flake.wide ? 2 : 1, 1, sColor);
-            }
-          } else if (!isSnowy) {
-            // Subtle drifting breeze leaves in calm weather
-            for (var lfi = 0; lfi < sceneEnv.leaves.length; lfi += 1) {
-              var lf = sceneEnv.leaves[lfi];
-              var lx = Math.round(lf.x);
-              var ly = Math.round(lf.y + Math.sin(tick * 0.25 + lf.phase) * 2);
-              if (ly > skySafeTopY && ly < bottomSafeY - 2) {
-                px(lx, ly, (tick + lfi) % 4 < 2 ? 2 : 1, 1, lf.alt ? pal.leafA : pal.leafB);
-              }
-            }
-          }
+          // 10. Polished weather particles
+          drawWeatherParticles(W, H, G, skySafeTopY, bottomSafeY, sc, isSnowy, isStormyOrRain, t, s, pal);
         }
 
-        function stepSceneParticles() {
+        function stepSceneParticles(dt) {
           var W = runtime.viewport.width;
+          var H = runtime.viewport.height;
           var G = runtime.viewport.groundY;
           var skySafeTopY = runtime.viewport.skySafeTopY;
           var bottomSafeY = runtime.viewport.bottomSafeY;
           if (!W || !G) return;
-          runtime.sceneTick += 1;
 
-          if (runtime.hopFrames > 0) {
-            runtime.hopFrames -= 1;
+          runtime.sceneTime += dt;
+          runtime.sceneTick = Math.floor(runtime.sceneTime * 10);
+
+          if (runtime.hopTime > 0) {
+            runtime.hopTime = Math.max(0, runtime.hopTime - dt);
           }
 
           for (var hi = runtime.hearts.length - 1; hi >= 0; hi -= 1) {
             var h = runtime.hearts[hi];
-            h.y -= 1;
-            h.x += h.vx;
-            h.life -= 1;
+            h.y -= 26 * dt;
+            h.x += h.vx * dt;
+            h.life -= dt;
             if (h.life <= 0) {
               runtime.hearts.splice(hi, 1);
             }
@@ -5343,33 +5801,43 @@
           if (weather === 'rain' || weather === 'storm') {
             for (var ri = 0; ri < sceneEnv.rain.length; ri += 1) {
               var drop = sceneEnv.rain[ri];
-              drop.y += drop.speed;
-              drop.x -= drop.near ? 1.5 : 1;
-              if (drop.y >= G + 6) {
-                drop.y = -drop.len;
-                drop.x = (drop.x + W + 23) % W;
+              drop.y += drop.speed * dt;
+              drop.x -= drop.speed * 0.24 * dt;
+              if (drop.y >= G + 14) {
+                if (drop.near && sceneEnv.ripples.length < 18 && hashUnit(runtime.sceneTime * 13 + ri) > 0.45) {
+                  var ripY = G + 6 + hashUnit(ri * 3.7 + runtime.sceneTime) * Math.max(12, Math.min(44, bottomSafeY - G));
+                  sceneEnv.ripples.push({ x: drop.x, y: ripY, life: 0.48, maxLife: 0.48 });
+                }
+                drop.y = -drop.len - hashUnit(ri + runtime.sceneTime) * 18;
+                drop.x = (drop.x + W + 47) % W;
               }
-              if (drop.x < 0) {
-                drop.x += W;
+              if (drop.x < -10) {
+                drop.x += W + 10;
+              }
+            }
+            for (var rpi = sceneEnv.ripples.length - 1; rpi >= 0; rpi -= 1) {
+              sceneEnv.ripples[rpi].life -= dt;
+              if (sceneEnv.ripples[rpi].life <= 0) {
+                sceneEnv.ripples.splice(rpi, 1);
               }
             }
           } else if (weather === 'snow') {
             for (var si = 0; si < sceneEnv.snow.length; si += 1) {
               var flake = sceneEnv.snow[si];
-              flake.y += flake.speed;
-              if (flake.y >= bottomSafeY) {
-                flake.y = 0;
-                flake.x = (flake.x + 17) % W;
+              flake.y += flake.speed * dt;
+              if (flake.y >= H + 6) {
+                flake.y = -6;
+                flake.x = (flake.x + 37) % W;
               }
             }
           } else if (!runtime.scene.freezing) {
-            for (var lfi = 0; lfi < sceneEnv.leaves.length; lfi += 1) {
-              var lf = sceneEnv.leaves[lfi];
-              lf.x += lf.vx;
-              lf.y += lf.vy;
-              if (lf.x >= W + 2 || lf.y >= bottomSafeY) {
-                lf.x = -2;
-                lf.y = Math.max(skySafeTopY + 4, Math.floor(hashUnit(runtime.sceneTick + lfi * 7.3) * Math.max(12, G - skySafeTopY)));
+            for (var mi = 0; mi < sceneEnv.motes.length; mi += 1) {
+              var m = sceneEnv.motes[mi];
+              m.x += m.vx * dt;
+              m.y += m.vy * dt;
+              if (m.x >= W + 10 || m.y >= bottomSafeY + 14 || m.y < skySafeTopY - 12) {
+                m.x = -8;
+                m.y = Math.max(skySafeTopY + 8, hashUnit(runtime.sceneTime * 7 + mi * 7.3) * Math.max(24, G - skySafeTopY + 16));
               }
             }
           }
@@ -5391,9 +5859,13 @@
             return;
           }
           var interval = 1000 / CONFIG.canvas.fps;
-          if (nowMs - runtime.lastFrameMs >= interval) {
+          if (runtime.lastFrameMs === 0) {
             runtime.lastFrameMs = nowMs;
-            stepSceneParticles();
+            drawScene(false);
+          } else if (nowMs - runtime.lastFrameMs >= interval) {
+            var dt = Math.min(0.08, (nowMs - runtime.lastFrameMs) / 1000);
+            runtime.lastFrameMs = nowMs;
+            stepSceneParticles(dt);
             drawScene(false);
           }
           runtime.rafId = window.requestAnimationFrame(canvasLoop);
@@ -5415,17 +5887,18 @@
           if (isSleepingNow()) {
             return;
           }
-          runtime.hopFrames = CONFIG.canvas.hopDurationFrames;
+          var s = runtime.viewport.sceneScale || 1;
+          runtime.hopTime = CONFIG.canvas.hopDurationSec;
           var anchors = getSceneAnchors(runtime.viewport.width, runtime.viewport.groundY, runtime.viewport.bottomSafeY);
-          var anchorX = runtime.lastDogPos.x || (anchors.dogBaseX + 16);
-          var anchorY = runtime.lastDogPos.y || (anchors.dogBaseY - 18);
+          var anchorX = runtime.lastDogPos.x || (anchors.dogBaseX + 36);
+          var anchorY = runtime.lastDogPos.y || (anchors.dogBaseY - 36);
           runtime.hearts.push(
-            { x: anchorX - 6, y: anchorY, vx: -0.35, life: 12 },
-            { x: anchorX, y: anchorY - 3, vx: 0, life: 14 },
-            { x: anchorX + 6, y: anchorY + 1, vx: 0.35, life: 12 }
+            { x: anchorX - 12 * s, y: anchorY, vx: -10 * s, life: 0.95, maxLife: 0.95 },
+            { x: anchorX, y: anchorY - 6 * s, vx: 0, life: 1.15, maxLife: 1.15 },
+            { x: anchorX + 12 * s, y: anchorY + 2 * s, vx: 10 * s, life: 0.95, maxLife: 0.95 }
           );
-          if (runtime.hearts.length > 12) {
-            runtime.hearts.splice(0, runtime.hearts.length - 12);
+          if (runtime.hearts.length > 15) {
+            runtime.hearts.splice(0, runtime.hearts.length - 15);
           }
           drawScene(false);
         }
