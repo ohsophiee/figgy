@@ -1,0 +1,1510 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Dog Walk Nudge</title>
+    <link rel="stylesheet" href="../../shell/theme.css" />
+    <style>
+      .dw-shell {
+        position: relative;
+        width: 100vw;
+        height: 100vh;
+        overflow: hidden;
+        display: flex;
+        flex-direction: column;
+        padding: 10px 12px 8px;
+        gap: 8px;
+        background: var(--bg);
+        color: var(--text);
+        font-family: var(--font-ui);
+      }
+
+      /* Header row */
+      .dw-header {
+        flex: 0 0 auto;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 6px;
+        min-width: 0;
+      }
+
+      .dw-title-group {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        min-width: 0;
+      }
+
+      .dw-title {
+        margin: 0;
+        font-size: 13px;
+        font-weight: 600;
+        color: var(--text);
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+
+      .dw-weather-pill {
+        flex: 0 1 auto;
+        min-width: 0;
+        max-width: 140px;
+        padding: 2px 7px;
+        border-radius: 999px;
+        border: 1px solid var(--border);
+        background: var(--surface);
+        color: var(--text-muted);
+        font-family: var(--font-mono);
+        font-size: 10.5px;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+
+      .dw-weather-pill.is-good {
+        border-color: rgba(63, 185, 80, 0.35);
+        background: rgba(63, 185, 80, 0.1);
+        color: var(--success);
+      }
+
+      .dw-weather-pill.is-rough {
+        border-color: rgba(248, 81, 73, 0.32);
+        background: rgba(248, 81, 73, 0.08);
+        color: #f0a8a3;
+      }
+
+      .dw-header-actions {
+        flex: 0 0 auto;
+        display: flex;
+        align-items: center;
+        gap: 4px;
+      }
+
+      .dw-icon-btn {
+        appearance: none;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 26px;
+        height: 26px;
+        padding: 0;
+        border-radius: 7px;
+        border: 1px solid var(--border);
+        background: var(--surface);
+        color: var(--text-muted);
+        font-size: 13px;
+        line-height: 1;
+        cursor: pointer;
+        transition: background-color 120ms ease, border-color 120ms ease, color 120ms ease;
+      }
+
+      .dw-icon-btn:hover {
+        background: var(--surface-elevated);
+        border-color: #3a4453;
+        color: var(--text);
+      }
+
+      .dw-icon-btn:focus-visible {
+        outline: 2px solid var(--accent);
+        outline-offset: 1px;
+      }
+
+      .dw-icon-btn.is-active {
+        border-color: rgba(88, 166, 255, 0.45);
+        background: var(--accent-soft);
+        color: var(--accent);
+      }
+
+      .dw-icon-btn:disabled {
+        opacity: 0.5;
+        cursor: default;
+      }
+
+      /* Main stacked content */
+      .dw-main {
+        flex: 1 1 auto;
+        min-height: 0;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        gap: 8px;
+        overflow: hidden;
+      }
+
+      .dw-nudge {
+        padding: 10px 12px;
+        border-radius: 10px;
+        border: 1px solid var(--border);
+        background: var(--surface);
+        display: flex;
+        flex-direction: column;
+        gap: 5px;
+      }
+
+      .dw-nudge.is-peak {
+        border-color: rgba(63, 185, 80, 0.35);
+        background: rgba(63, 185, 80, 0.08);
+      }
+
+      .dw-nudge.is-soon {
+        border-color: rgba(88, 166, 255, 0.35);
+        background: rgba(88, 166, 255, 0.08);
+      }
+
+      .dw-nudge.is-rough {
+        border-color: rgba(210, 153, 34, 0.32);
+        background: rgba(210, 153, 34, 0.07);
+      }
+
+      .dw-nudge-text {
+        margin: 0;
+        font-size: 12.5px;
+        line-height: 1.42;
+        color: var(--text);
+      }
+
+      .dw-forecast-meta {
+        margin: 0;
+        font-size: 11px;
+        line-height: 1.3;
+        color: var(--text-muted);
+        font-family: var(--font-mono);
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+
+      .dw-forecast-meta:empty {
+        display: none;
+      }
+
+      /* Tracker block */
+      .dw-tracker {
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+        margin-top: auto;
+      }
+
+      .dw-walk-btn {
+        appearance: none;
+        width: 100%;
+        min-height: 38px;
+        padding: 8px 12px;
+        border-radius: 10px;
+        border: 1px solid rgba(63, 185, 80, 0.45);
+        background: rgba(63, 185, 80, 0.14);
+        color: #7ee787;
+        font-family: var(--font-ui);
+        font-size: 13px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: background-color 140ms ease, border-color 140ms ease, transform 80ms ease;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+
+      .dw-walk-btn:hover {
+        background: rgba(63, 185, 80, 0.22);
+        border-color: rgba(63, 185, 80, 0.65);
+      }
+
+      .dw-walk-btn:active {
+        transform: scale(0.985);
+      }
+
+      .dw-walk-btn:focus-visible {
+        outline: 2px solid var(--success);
+        outline-offset: 2px;
+      }
+
+      .dw-stats {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+        padding: 6px 10px;
+        border-radius: 8px;
+        border: 1px solid var(--border);
+        background: var(--surface);
+        font-size: 11.5px;
+        color: var(--text-muted);
+      }
+
+      .dw-stat-primary {
+        color: var(--text);
+        font-weight: 500;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+
+      .dw-stat-primary.is-due {
+        color: #e3b341;
+      }
+
+      .dw-stat-count {
+        flex-shrink: 0;
+        font-family: var(--font-mono);
+        font-size: 11px;
+        color: var(--accent);
+      }
+
+      .dw-feedback {
+        margin: 0;
+        font-size: 11px;
+        line-height: 1.25;
+        color: var(--text-muted);
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+
+      .dw-feedback:empty {
+        display: none;
+      }
+
+      .dw-feedback.is-ok {
+        color: var(--success);
+      }
+
+      .dw-feedback.is-error {
+        color: #f0a8a3;
+      }
+
+      /* Footer attribution */
+      .dw-footer {
+        flex: 0 0 auto;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+        font-size: 10px;
+        color: var(--text-muted);
+        opacity: 0.85;
+      }
+
+      .dw-footer a {
+        color: var(--text-muted);
+        text-decoration: none;
+        border-bottom: 1px dotted rgba(139, 148, 158, 0.5);
+      }
+
+      .dw-footer a:hover {
+        color: var(--text);
+      }
+
+      /* Settings overlay drawer */
+      .dw-settings {
+        position: absolute;
+        inset: 0;
+        z-index: 10;
+        display: flex;
+        flex-direction: column;
+        background: var(--bg);
+        padding: 10px 12px;
+        gap: 8px;
+      }
+
+      .dw-settings[hidden] {
+        display: none;
+      }
+
+      .dw-settings-head {
+        flex: 0 0 auto;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+        padding-bottom: 6px;
+        border-bottom: 1px solid var(--border);
+      }
+
+      .dw-settings-title {
+        margin: 0;
+        font-size: 12.5px;
+        font-weight: 600;
+        color: var(--text);
+      }
+
+      .dw-settings-scroll {
+        flex: 1 1 auto;
+        min-height: 0;
+        overflow-y: auto;
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+        padding-right: 2px;
+      }
+
+      .dw-field {
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
+      }
+
+      .dw-field-row {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+      }
+
+      .dw-field-row > * {
+        flex: 1 1 0;
+        min-width: 0;
+      }
+
+      .dw-label {
+        font-size: 11px;
+        font-weight: 600;
+        color: var(--text-muted);
+      }
+
+      .dw-input,
+      .dw-select {
+        width: 100%;
+        height: 28px;
+        padding: 0 8px;
+        border-radius: 7px;
+        border: 1px solid var(--border);
+        background: var(--surface);
+        color: var(--text);
+        font-family: var(--font-ui);
+        font-size: 12px;
+      }
+
+      .dw-input:focus,
+      .dw-select:focus {
+        outline: none;
+        border-color: var(--accent);
+      }
+
+      .dw-btn {
+        appearance: none;
+        height: 28px;
+        padding: 0 10px;
+        border-radius: 7px;
+        border: 1px solid var(--border);
+        background: var(--surface);
+        color: var(--text);
+        font-family: var(--font-ui);
+        font-size: 11.5px;
+        font-weight: 500;
+        cursor: pointer;
+        white-space: nowrap;
+        transition: background-color 120ms ease, border-color 120ms ease;
+      }
+
+      .dw-btn:hover {
+        background: var(--surface-elevated);
+        border-color: #3a4453;
+      }
+
+      .dw-btn:focus-visible {
+        outline: 2px solid var(--accent);
+        outline-offset: 1px;
+      }
+
+      .dw-btn-accent {
+        border-color: rgba(88, 166, 255, 0.35);
+        background: var(--accent-soft);
+        color: var(--accent);
+      }
+
+      .dw-btn-accent:hover {
+        background: rgba(88, 166, 255, 0.22);
+      }
+
+      .dw-settings-msg {
+        margin: 0;
+        font-size: 11px;
+        line-height: 1.35;
+        color: var(--text-muted);
+      }
+
+      .dw-settings-msg:empty {
+        display: none;
+      }
+
+      .dw-settings-msg.is-ok {
+        color: var(--success);
+      }
+
+      .dw-settings-msg.is-error {
+        color: #f0a8a3;
+      }
+
+      .dw-log-list {
+        margin: 0;
+        padding: 0;
+        list-style: none;
+        display: flex;
+        flex-direction: column;
+        gap: 3px;
+        font-family: var(--font-mono);
+        font-size: 10.5px;
+        color: var(--text-muted);
+      }
+
+      .dw-log-empty {
+        font-family: var(--font-ui);
+        font-style: italic;
+        opacity: 0.75;
+      }
+
+      .dw-file-input {
+        display: none;
+      }
+
+      .dw-divider {
+        height: 1px;
+        background: var(--border);
+        border: 0;
+        margin: 2px 0;
+      }
+
+      /* Compact adjustments for narrow 3x3 tiles */
+      @media (max-height: 250px) {
+        .dw-shell {
+          padding: 7px 10px 6px;
+          gap: 6px;
+        }
+        .dw-main {
+          gap: 6px;
+        }
+        .dw-nudge {
+          padding: 7px 9px;
+          gap: 3px;
+        }
+        .dw-nudge-text {
+          font-size: 11.5px;
+          line-height: 1.32;
+        }
+        .dw-tracker {
+          gap: 6px;
+        }
+        .dw-walk-btn {
+          min-height: 32px;
+          padding: 6px 10px;
+          font-size: 12px;
+        }
+        .dw-stats {
+          padding: 5px 9px;
+        }
+        .dw-feedback {
+          display: none;
+        }
+      }
+
+      @media (max-width: 280px) {
+        .dw-weather-pill {
+          display: none;
+        }
+      }
+    </style>
+  </head>
+  <body class="module-body">
+    <div class="dw-shell">
+      <header class="dw-header">
+        <div class="dw-title-group">
+          <h1 id="dw-title" class="dw-title">Dog Walk</h1>
+          <span id="dw-weather-pill" class="dw-weather-pill" hidden></span>
+        </div>
+        <div class="dw-header-actions">
+          <button id="dw-refresh-btn" class="dw-icon-btn" type="button" title="Refresh forecast" aria-label="Refresh forecast">&#8635;</button>
+          <button id="dw-settings-btn" class="dw-icon-btn" type="button" title="Settings" aria-label="Open settings" aria-expanded="false">&#9881;</button>
+        </div>
+      </header>
+
+      <main class="dw-main">
+        <section id="dw-nudge-card" class="dw-nudge" aria-live="polite">
+          <p id="dw-nudge-text" class="dw-nudge-text"></p>
+          <p id="dw-forecast-meta" class="dw-forecast-meta"></p>
+        </section>
+
+        <section class="dw-tracker">
+          <button id="dw-walk-btn" class="dw-walk-btn" type="button">Took pup out!</button>
+          <div class="dw-stats">
+            <span id="dw-last-walk" class="dw-stat-primary">No walks logged yet</span>
+            <span id="dw-today-count" class="dw-stat-count">Today: 0</span>
+          </div>
+          <p id="dw-feedback" class="dw-feedback" aria-live="polite"></p>
+        </section>
+      </main>
+
+      <footer class="dw-footer">
+        <span>
+          Weather:
+          <a href="https://open-meteo.com/" target="_blank" rel="noopener noreferrer">Open-Meteo</a>
+          (CC BY 4.0)
+        </span>
+        <span id="dw-cache-age"></span>
+      </footer>
+
+      <!-- Settings overlay -->
+      <section id="dw-settings-panel" class="dw-settings" hidden aria-label="Dog Walk settings">
+        <div class="dw-settings-head">
+          <h2 class="dw-settings-title">Settings &amp; Backup</h2>
+          <button id="dw-settings-close" class="dw-btn" type="button">Done</button>
+        </div>
+
+        <div class="dw-settings-scroll">
+          <div class="dw-field">
+            <label class="dw-label" for="dw-dog-name">Dog's name</label>
+            <input id="dw-dog-name" class="dw-input" type="text" maxlength="32" placeholder="pup" />
+          </div>
+
+          <div class="dw-field">
+            <label class="dw-label" for="dw-interval">Walk reminder gap</label>
+            <select id="dw-interval" class="dw-select">
+              <option value="2">Every 2 hours</option>
+              <option value="3">Every 3 hours</option>
+              <option value="4">Every 4 hours</option>
+              <option value="6">Every 6 hours</option>
+            </select>
+          </div>
+
+          <hr class="dw-divider" />
+
+          <div class="dw-field">
+            <span class="dw-label">Location (for Open-Meteo forecast)</span>
+            <div class="dw-field-row">
+              <button id="dw-geo-btn" class="dw-btn dw-btn-accent" type="button">Use my location</button>
+            </div>
+            <div class="dw-field-row">
+              <input id="dw-lat" class="dw-input" type="number" step="0.01" min="-90" max="90" placeholder="Lat (e.g. 45.52)" aria-label="Latitude" />
+              <input id="dw-lon" class="dw-input" type="number" step="0.01" min="-180" max="180" placeholder="Lon (e.g. -122.68)" aria-label="Longitude" />
+            </div>
+            <div class="dw-field-row">
+              <button id="dw-save-loc-btn" class="dw-btn" type="button">Save &amp; fetch</button>
+              <button id="dw-clear-loc-btn" class="dw-btn" type="button">Clear</button>
+            </div>
+            <p id="dw-settings-msg" class="dw-settings-msg" aria-live="polite"></p>
+          </div>
+
+          <hr class="dw-divider" />
+
+          <div class="dw-field">
+            <span class="dw-label">Backup (JSON)</span>
+            <div class="dw-field-row">
+              <button id="dw-export-btn" class="dw-btn" type="button">Export JSON</button>
+              <button id="dw-import-btn" class="dw-btn" type="button">Import JSON</button>
+            </div>
+            <input id="dw-import-file" class="dw-file-input" type="file" accept="application/json,.json" />
+          </div>
+
+          <hr class="dw-divider" />
+
+          <div class="dw-field">
+            <span class="dw-label">Recent walks</span>
+            <ul id="dw-log-list" class="dw-log-list"></ul>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <script src="../../shell/bridge.js"></script>
+    <script>
+      (function () {
+        'use strict';
+
+        var CONFIG = {
+          moduleId: 'dog-walk',
+          schemaVersion: 1,
+          storageKey: 'state',
+          defaultDogName: 'pup',
+          defaultIntervalHours: 4,
+          intervalOptions: [2, 3, 4, 6],
+          refreshIntervalMs: 30 * 60 * 1000,
+          timerTickMs: 30 * 1000,
+          forecastHours: 12,
+          maxLogEntries: 50,
+          weatherUrl: 'https://api.open-meteo.com/v1/forecast',
+          comfortTempC: {
+            min: 14,
+            max: 24,
+            ideal: 20
+          },
+          windPenaltyThresholdKmh: 22,
+          precipPenaltyFactor: 0.75,
+          daylightBonus: 28,
+          nightPenalty: -18,
+          peakTolerance: 4,
+          roughScoreThreshold: 38,
+          badgeSoonRatio: 0.75,
+          copy: {
+            noLocation: 'Set a location in settings for weather tips — your walk timer for {dog} works right away.',
+            offline: 'Offline — showing walk timer only.',
+            loading: 'Checking the forecast for {dog}…',
+            peakNow: 'It\'s {cond} and the nicest window right now — great time to take {dog} out!',
+            betterSoon: 'In ~{eta} it\'s looking {cond} and {tempHint}. Good moment to take {dog} for a walk!',
+            roughNow: 'Weather\'s a bit rough right now — a quick potty break for {dog} works, or try around {time}.',
+            roughAll: 'Weather\'s a bit rough for the next 12h — a quick potty break for {dog} whenever you\'re ready.',
+            walkLogged: 'Nice one! Logged a walk for {dog}.',
+            badgeDue: 'Walk?'
+          }
+        };
+
+        var DEFAULT_DATA = {
+          dogName: CONFIG.defaultDogName,
+          location: null,
+          intervalHours: CONFIG.defaultIntervalHours,
+          lastWalkAt: null,
+          walkLog: [],
+          lastSavedAt: null,
+          weatherCache: null
+        };
+
+        var runtime = {
+          muted: true,
+          sleeping: false,
+          settingsOpen: false,
+          fetching: false,
+          offlineFallback: false,
+          lastBadge: null,
+          tickTimer: null,
+          pollTimer: null,
+          feedbackTimer: null
+        };
+
+        var data = loadValidatedState();
+
+        var els = {
+          title: document.getElementById('dw-title'),
+          weatherPill: document.getElementById('dw-weather-pill'),
+          refreshBtn: document.getElementById('dw-refresh-btn'),
+          settingsBtn: document.getElementById('dw-settings-btn'),
+          nudgeCard: document.getElementById('dw-nudge-card'),
+          nudgeText: document.getElementById('dw-nudge-text'),
+          forecastMeta: document.getElementById('dw-forecast-meta'),
+          walkBtn: document.getElementById('dw-walk-btn'),
+          lastWalk: document.getElementById('dw-last-walk'),
+          todayCount: document.getElementById('dw-today-count'),
+          feedback: document.getElementById('dw-feedback'),
+          cacheAge: document.getElementById('dw-cache-age'),
+          settingsPanel: document.getElementById('dw-settings-panel'),
+          settingsClose: document.getElementById('dw-settings-close'),
+          dogNameInput: document.getElementById('dw-dog-name'),
+          intervalSelect: document.getElementById('dw-interval'),
+          geoBtn: document.getElementById('dw-geo-btn'),
+          latInput: document.getElementById('dw-lat'),
+          lonInput: document.getElementById('dw-lon'),
+          saveLocBtn: document.getElementById('dw-save-loc-btn'),
+          clearLocBtn: document.getElementById('dw-clear-loc-btn'),
+          settingsMsg: document.getElementById('dw-settings-msg'),
+          exportBtn: document.getElementById('dw-export-btn'),
+          importBtn: document.getElementById('dw-import-btn'),
+          importFile: document.getElementById('dw-import-file'),
+          logList: document.getElementById('dw-log-list')
+        };
+
+        function sanitizeDogName(value) {
+          var trimmed = typeof value === 'string' ? value.trim().slice(0, 32) : '';
+          return trimmed || CONFIG.defaultDogName;
+        }
+
+        function sanitizeInterval(value) {
+          var num = Number(value);
+          return CONFIG.intervalOptions.indexOf(num) !== -1 ? num : CONFIG.defaultIntervalHours;
+        }
+
+        function sanitizeLocation(loc) {
+          if (!loc || typeof loc !== 'object') {
+            return null;
+          }
+          var lat = Number(loc.lat);
+          var lon = Number(loc.lon);
+          if (!Number.isFinite(lat) || !Number.isFinite(lon)) {
+            return null;
+          }
+          if (lat < -90 || lat > 90 || lon < -180 || lon > 180) {
+            return null;
+          }
+          var roundedLat = Math.round(lat * 100) / 100;
+          var roundedLon = Math.round(lon * 100) / 100;
+          var label = typeof loc.label === 'string' && loc.label.trim()
+            ? loc.label.trim().slice(0, 48)
+            : roundedLat.toFixed(2) + ', ' + roundedLon.toFixed(2);
+          return { lat: roundedLat, lon: roundedLon, label: label };
+        }
+
+        function sanitizeWalkLog(list) {
+          if (!Array.isArray(list)) {
+            return [];
+          }
+          var cleaned = [];
+          for (var i = 0; i < list.length; i += 1) {
+            var item = list[i];
+            if (typeof item === 'string' && !Number.isNaN(Date.parse(item))) {
+              cleaned.push(item);
+            }
+            if (cleaned.length >= CONFIG.maxLogEntries) {
+              break;
+            }
+          }
+          return cleaned;
+        }
+
+        function sanitizeWeatherCache(cache) {
+          if (!cache || typeof cache !== 'object') {
+            return null;
+          }
+          if (typeof cache.lastFetchedAt !== 'string' || Number.isNaN(Date.parse(cache.lastFetchedAt))) {
+            return null;
+          }
+          if (!cache.payload || typeof cache.payload !== 'object' || !cache.payload.hourly) {
+            return null;
+          }
+          var lat = Number(cache.lat);
+          var lon = Number(cache.lon);
+          if (!Number.isFinite(lat) || !Number.isFinite(lon)) {
+            return null;
+          }
+          return {
+            lastFetchedAt: cache.lastFetchedAt,
+            lat: lat,
+            lon: lon,
+            payload: cache.payload
+          };
+        }
+
+        function sanitizeData(raw) {
+          if (!raw || typeof raw !== 'object') {
+            return Object.assign({}, DEFAULT_DATA, { walkLog: [] });
+          }
+          var walkLog = sanitizeWalkLog(raw.walkLog);
+          var lastWalkAt = typeof raw.lastWalkAt === 'string' && !Number.isNaN(Date.parse(raw.lastWalkAt))
+            ? raw.lastWalkAt
+            : (walkLog[0] || null);
+          var lastSavedAt = typeof raw.lastSavedAt === 'string' && !Number.isNaN(Date.parse(raw.lastSavedAt))
+            ? raw.lastSavedAt
+            : null;
+          return {
+            dogName: sanitizeDogName(raw.dogName),
+            location: sanitizeLocation(raw.location),
+            intervalHours: sanitizeInterval(raw.intervalHours),
+            lastWalkAt: lastWalkAt,
+            walkLog: walkLog,
+            lastSavedAt: lastSavedAt,
+            weatherCache: sanitizeWeatherCache(raw.weatherCache)
+          };
+        }
+
+        function loadValidatedState() {
+          var fullKey = window.FiggyBridge.getStorageKey(CONFIG.storageKey, CONFIG.moduleId);
+          try {
+            var rawText = window.localStorage.getItem(fullKey);
+            if (!rawText) {
+              return sanitizeData(DEFAULT_DATA);
+            }
+            var parsed = JSON.parse(rawText);
+            if (!parsed || typeof parsed !== 'object') {
+              return sanitizeData(DEFAULT_DATA);
+            }
+            if (parsed.moduleId !== CONFIG.moduleId || parsed.schemaVersion !== CONFIG.schemaVersion) {
+              return sanitizeData(DEFAULT_DATA);
+            }
+            return sanitizeData(parsed.data);
+          } catch (_err) {
+            return sanitizeData(DEFAULT_DATA);
+          }
+        }
+
+        function saveState() {
+          data.lastSavedAt = new Date().toISOString();
+          return window.FiggyBridge.saveState(CONFIG.storageKey, data);
+        }
+
+        function fillTemplate(template, vars) {
+          return template.replace(/\{(\w+)\}/g, function (_m, key) {
+            return Object.prototype.hasOwnProperty.call(vars, key) ? String(vars[key]) : '';
+          });
+        }
+
+        function describeWmo(code) {
+          var c = Number(code);
+          if (c === 0) return { label: 'clear', shortLabel: 'Clear', bonus: 20, rough: false };
+          if (c === 1) return { label: 'sunny', shortLabel: 'Mostly clear', bonus: 18, rough: false };
+          if (c === 2) return { label: 'partly cloudy', shortLabel: 'Partly cloudy', bonus: 12, rough: false };
+          if (c === 3) return { label: 'cloudy', shortLabel: 'Overcast', bonus: 2, rough: false };
+          if (c === 45 || c === 48) return { label: 'foggy', shortLabel: 'Fog', bonus: -8, rough: false };
+          if ((c >= 51 && c <= 67) || (c >= 80 && c <= 82)) return { label: 'rainy', shortLabel: 'Rain', bonus: -38, rough: true };
+          if ((c >= 71 && c <= 77) || (c >= 85 && c <= 86)) return { label: 'snowy', shortLabel: 'Snow', bonus: -30, rough: true };
+          if (c >= 95 && c <= 99) return { label: 'stormy', shortLabel: 'Storm', bonus: -55, rough: true };
+          return { label: 'mild', shortLabel: 'Mixed', bonus: 0, rough: false };
+        }
+
+        function scoreWindow(payload) {
+          if (!payload || !payload.hourly || !Array.isArray(payload.hourly.time)) {
+            return null;
+          }
+          var hourly = payload.hourly;
+          var count = Math.min(CONFIG.forecastHours, hourly.time.length);
+          if (count === 0) {
+            return null;
+          }
+
+          var temps = [];
+          for (var t = 0; t < count; t += 1) {
+            var tv = Number(hourly.temperature_2m && hourly.temperature_2m[t]);
+            if (Number.isFinite(tv)) {
+              temps.push(tv);
+            }
+          }
+          var maxTemp = temps.length ? Math.max.apply(null, temps) : CONFIG.comfortTempC.ideal;
+          var targetTemp = Math.min(CONFIG.comfortTempC.max, Math.max(CONFIG.comfortTempC.min, maxTemp));
+
+          var entries = [];
+          for (var i = 0; i < count; i += 1) {
+            var temp = Number(hourly.temperature_2m && hourly.temperature_2m[i]);
+            var precip = Number(hourly.precipitation_probability && hourly.precipitation_probability[i]);
+            var wind = Number(hourly.wind_speed_10m && hourly.wind_speed_10m[i]);
+            var isDay = Number(hourly.is_day && hourly.is_day[i]) === 1;
+            var code = Number(hourly.weather_code && hourly.weather_code[i]);
+            var wmo = describeWmo(code);
+
+            var score = 50;
+            score += isDay ? CONFIG.daylightBonus : CONFIG.nightPenalty;
+            score += wmo.bonus;
+            if (Number.isFinite(precip)) {
+              score -= Math.max(0, precip) * CONFIG.precipPenaltyFactor;
+            }
+            if (Number.isFinite(wind) && wind > CONFIG.windPenaltyThresholdKmh) {
+              score -= (wind - CONFIG.windPenaltyThresholdKmh) * 1.1;
+            }
+            if (Number.isFinite(temp)) {
+              var distFromTarget = Math.abs(temp - targetTemp);
+              score -= Math.min(28, distFromTarget * 1.8);
+              if (temp < 0) {
+                score -= Math.min(22, Math.abs(temp) * 1.1);
+              } else if (temp > 30) {
+                score -= Math.min(22, (temp - 30) * 1.8);
+              }
+            }
+
+            var clamped = Math.max(0, Math.min(100, Math.round(score)));
+            entries.push({
+              index: i,
+              timeIso: String(hourly.time[i]),
+              temp: Number.isFinite(temp) ? temp : null,
+              precip: Number.isFinite(precip) ? precip : 0,
+              wind: Number.isFinite(wind) ? wind : 0,
+              isDay: isDay,
+              wmo: wmo,
+              score: clamped
+            });
+          }
+
+          var nowEntry = entries[0];
+          var bestEntry = entries[0];
+          for (var j = 1; j < entries.length; j += 1) {
+            if (entries[j].score > bestEntry.score) {
+              bestEntry = entries[j];
+            }
+          }
+
+          return {
+            now: nowEntry,
+            best: bestEntry,
+            current: payload.current || null
+          };
+        }
+
+        function formatClockTime(isoOrLocal) {
+          var date = new Date(isoOrLocal);
+          if (Number.isNaN(date.getTime())) {
+            return isoOrLocal;
+          }
+          return date.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
+        }
+
+        function formatTemp(value) {
+          return Number.isFinite(value) ? Math.round(value) + '°C' : '--°C';
+        }
+
+        function formatElapsed(ms) {
+          if (!Number.isFinite(ms) || ms < 0) {
+            return 'just now';
+          }
+          var totalMinutes = Math.floor(ms / 60000);
+          if (totalMinutes < 1) {
+            return 'just now';
+          }
+          var hours = Math.floor(totalMinutes / 60);
+          var minutes = totalMinutes % 60;
+          if (hours === 0) {
+            return minutes + 'm ago';
+          }
+          if (minutes === 0) {
+            return hours + 'h ago';
+          }
+          return hours + 'h ' + minutes + 'm ago';
+        }
+
+        function countWalksToday() {
+          var now = new Date();
+          var y = now.getFullYear();
+          var m = now.getMonth();
+          var d = now.getDate();
+          var total = 0;
+          for (var i = 0; i < data.walkLog.length; i += 1) {
+            var dt = new Date(data.walkLog[i]);
+            if (dt.getFullYear() === y && dt.getMonth() === m && dt.getDate() === d) {
+              total += 1;
+            }
+          }
+          return total;
+        }
+
+        function setFeedback(text, kind) {
+          if (runtime.feedbackTimer) {
+            window.clearTimeout(runtime.feedbackTimer);
+            runtime.feedbackTimer = null;
+          }
+          els.feedback.textContent = text || '';
+          els.feedback.classList.toggle('is-ok', kind === 'ok');
+          els.feedback.classList.toggle('is-error', kind === 'error');
+          if (text) {
+            runtime.feedbackTimer = window.setTimeout(function () {
+              els.feedback.textContent = '';
+              els.feedback.classList.remove('is-ok', 'is-error');
+              runtime.feedbackTimer = null;
+            }, 4000);
+          }
+        }
+
+        function setSettingsMsg(text, kind) {
+          els.settingsMsg.textContent = text || '';
+          els.settingsMsg.classList.toggle('is-ok', kind === 'ok');
+          els.settingsMsg.classList.toggle('is-error', kind === 'error');
+        }
+
+        function updateBadge() {
+          var nextBadge = '';
+          if (data.lastWalkAt) {
+            var elapsedMs = Date.now() - Date.parse(data.lastWalkAt);
+            var elapsedHours = elapsedMs / 3600000;
+            if (elapsedHours >= data.intervalHours) {
+              nextBadge = CONFIG.copy.badgeDue;
+            } else if (elapsedHours >= data.intervalHours * CONFIG.badgeSoonRatio) {
+              nextBadge = Math.max(1, Math.floor(elapsedHours)) + 'h ago';
+            } else {
+              nextBadge = '';
+            }
+          } else {
+            nextBadge = '';
+          }
+
+          if (nextBadge !== runtime.lastBadge) {
+            runtime.lastBadge = nextBadge;
+            window.FiggyBridge.sendBadge(nextBadge);
+          }
+        }
+
+        function renderLogList() {
+          while (els.logList.firstChild) {
+            els.logList.removeChild(els.logList.firstChild);
+          }
+          if (!data.walkLog.length) {
+            var emptyLi = document.createElement('li');
+            emptyLi.className = 'dw-log-empty';
+            emptyLi.textContent = 'No walks logged yet.';
+            els.logList.appendChild(emptyLi);
+            return;
+          }
+          var shown = Math.min(8, data.walkLog.length);
+          for (var i = 0; i < shown; i += 1) {
+            var dt = new Date(data.walkLog[i]);
+            var li = document.createElement('li');
+            li.textContent = dt.toLocaleDateString([], { month: 'short', day: 'numeric' }) + ' · ' + dt.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
+            els.logList.appendChild(li);
+          }
+        }
+
+        function renderWeatherAndNudge() {
+          var dog = data.dogName;
+          els.nudgeCard.classList.remove('is-peak', 'is-soon', 'is-rough');
+          els.weatherPill.classList.remove('is-good', 'is-rough');
+
+          if (!data.location) {
+            els.weatherPill.hidden = true;
+            els.nudgeText.textContent = fillTemplate(CONFIG.copy.noLocation, { dog: dog });
+            els.forecastMeta.textContent = '';
+            els.cacheAge.textContent = 'Timer only';
+            return;
+          }
+
+          var cache = data.weatherCache;
+          var hasMatchingCache = cache && Math.abs(cache.lat - data.location.lat) < 0.05 && Math.abs(cache.lon - data.location.lon) < 0.05;
+
+          if (!hasMatchingCache) {
+            els.weatherPill.hidden = true;
+            if (runtime.offlineFallback) {
+              els.nudgeText.textContent = CONFIG.copy.offline;
+              els.forecastMeta.textContent = '';
+              els.cacheAge.textContent = 'Offline';
+            } else if (runtime.fetching) {
+              els.nudgeText.textContent = fillTemplate(CONFIG.copy.loading, { dog: dog });
+              els.forecastMeta.textContent = '';
+              els.cacheAge.textContent = 'Fetching…';
+            } else {
+              els.nudgeText.textContent = CONFIG.copy.offline;
+              els.forecastMeta.textContent = '';
+              els.cacheAge.textContent = 'No cache';
+            }
+            return;
+          }
+
+          var scored = scoreWindow(cache.payload);
+          if (!scored) {
+            els.weatherPill.hidden = true;
+            els.nudgeText.textContent = CONFIG.copy.offline;
+            els.forecastMeta.textContent = '';
+            els.cacheAge.textContent = '';
+            return;
+          }
+
+          var now = scored.now;
+          var best = scored.best;
+          var curTemp = scored.current && Number.isFinite(Number(scored.current.temperature_2m))
+            ? Number(scored.current.temperature_2m)
+            : now.temp;
+          var curWmo = scored.current && Number.isFinite(Number(scored.current.weather_code))
+            ? describeWmo(scored.current.weather_code)
+            : now.wmo;
+
+          els.weatherPill.hidden = false;
+          els.weatherPill.textContent = formatTemp(curTemp) + ' · ' + curWmo.shortLabel;
+          els.weatherPill.classList.toggle('is-good', now.score >= 65 && !now.wmo.rough);
+          els.weatherPill.classList.toggle('is-rough', now.score < CONFIG.roughScoreThreshold || now.wmo.rough);
+
+          var isNowPeak = best.index === 0 || (best.score - now.score <= CONFIG.peakTolerance);
+
+          if (now.score < CONFIG.roughScoreThreshold || now.wmo.rough || !now.isDay) {
+            els.nudgeCard.classList.add('is-rough');
+            if (best.index > 0 && best.score >= CONFIG.roughScoreThreshold && !best.wmo.rough) {
+              els.nudgeText.textContent = fillTemplate(CONFIG.copy.roughNow, {
+                dog: dog,
+                time: formatClockTime(best.timeIso)
+              });
+            } else {
+              els.nudgeText.textContent = fillTemplate(CONFIG.copy.roughAll, { dog: dog });
+            }
+          } else if (isNowPeak) {
+            els.nudgeCard.classList.add('is-peak');
+            els.nudgeText.textContent = fillTemplate(CONFIG.copy.peakNow, {
+              dog: dog,
+              cond: curWmo.label
+            });
+          } else {
+            els.nudgeCard.classList.add('is-soon');
+            var minsAway = best.index * 60;
+            var etaLabel = minsAway < 120 ? minsAway + ' min' : best.index + ' hr';
+            var tempHint = (best.temp !== null && now.temp !== null && best.temp > now.temp + 0.8) ? 'warmer' : 'comfortable';
+            els.nudgeText.textContent = fillTemplate(CONFIG.copy.betterSoon, {
+              dog: dog,
+              eta: etaLabel,
+              cond: best.wmo.label,
+              tempHint: tempHint
+            });
+          }
+
+          var bestLine = isNowPeak
+            ? 'Now · ' + formatTemp(curTemp) + ' · ' + Math.round(now.precip) + '% rain'
+            : 'Best: ' + formatClockTime(best.timeIso) + ' · ' + formatTemp(best.temp) + ' · ' + Math.round(best.precip) + '% rain';
+          els.forecastMeta.textContent = bestLine + ' · Wind ' + Math.round(now.wind) + ' km/h';
+
+          var cacheMs = Date.now() - Date.parse(cache.lastFetchedAt);
+          els.cacheAge.textContent = runtime.offlineFallback
+            ? 'Cached · Offline'
+            : 'Updated ' + formatElapsed(cacheMs);
+        }
+
+        function render() {
+          var dog = data.dogName;
+          els.title.textContent = 'Walk · ' + dog;
+          els.walkBtn.textContent = 'Took ' + dog + ' out!';
+
+          if (data.lastWalkAt) {
+            var elapsedMs = Date.now() - Date.parse(data.lastWalkAt);
+            els.lastWalk.textContent = 'Last walk: ' + formatElapsed(elapsedMs);
+            els.lastWalk.classList.toggle('is-due', elapsedMs / 3600000 >= data.intervalHours);
+          } else {
+            els.lastWalk.textContent = 'No walks logged yet';
+            els.lastWalk.classList.remove('is-due');
+          }
+
+          els.todayCount.textContent = 'Today: ' + countWalksToday();
+          els.refreshBtn.disabled = runtime.fetching || !data.location;
+
+          renderWeatherAndNudge();
+          updateBadge();
+        }
+
+        function syncSettingsFields() {
+          els.dogNameInput.value = data.dogName;
+          els.intervalSelect.value = String(data.intervalHours);
+          if (data.location) {
+            els.latInput.value = String(data.location.lat);
+            els.lonInput.value = String(data.location.lon);
+          } else {
+            els.latInput.value = '';
+            els.lonInput.value = '';
+          }
+          renderLogList();
+        }
+
+        function toggleSettings(open) {
+          runtime.settingsOpen = Boolean(open);
+          els.settingsPanel.hidden = !runtime.settingsOpen;
+          els.settingsBtn.classList.toggle('is-active', runtime.settingsOpen);
+          els.settingsBtn.setAttribute('aria-expanded', String(runtime.settingsOpen));
+          if (runtime.settingsOpen) {
+            syncSettingsFields();
+            setSettingsMsg('', '');
+          }
+        }
+
+        function isCacheFresh() {
+          if (!data.location || !data.weatherCache) {
+            return false;
+          }
+          var matchesLoc = Math.abs(data.weatherCache.lat - data.location.lat) < 0.05 &&
+            Math.abs(data.weatherCache.lon - data.location.lon) < 0.05;
+          if (!matchesLoc) {
+            return false;
+          }
+          var ageMs = Date.now() - Date.parse(data.weatherCache.lastFetchedAt);
+          return ageMs >= 0 && ageMs < CONFIG.refreshIntervalMs;
+        }
+
+        function isSleepingNow() {
+          return runtime.sleeping || document.hidden;
+        }
+
+        function fetchWeather(force) {
+          if (!data.location || runtime.fetching) {
+            return;
+          }
+          if (!force && isCacheFresh()) {
+            runtime.offlineFallback = false;
+            render();
+            return;
+          }
+          if (typeof navigator !== 'undefined' && navigator.onLine === false) {
+            runtime.offlineFallback = true;
+            render();
+            return;
+          }
+
+          runtime.fetching = true;
+          render();
+
+          var url = CONFIG.weatherUrl +
+            '?latitude=' + encodeURIComponent(data.location.lat) +
+            '&longitude=' + encodeURIComponent(data.location.lon) +
+            '&current=temperature_2m,weather_code,is_day,wind_speed_10m' +
+            '&hourly=temperature_2m,weather_code,precipitation_probability,is_day,wind_speed_10m' +
+            '&forecast_hours=' + encodeURIComponent(CONFIG.forecastHours) +
+            '&timezone=auto';
+
+          window.fetch(url, { method: 'GET' })
+            .then(function (resp) {
+              if (!resp.ok) {
+                throw new Error('HTTP ' + resp.status);
+              }
+              return resp.json();
+            })
+            .then(function (json) {
+              if (!json || !json.hourly || !Array.isArray(json.hourly.time)) {
+                throw new Error('Unexpected forecast shape');
+              }
+              data.weatherCache = {
+                lastFetchedAt: new Date().toISOString(),
+                lat: data.location.lat,
+                lon: data.location.lon,
+                payload: json
+              };
+              runtime.offlineFallback = false;
+              saveState();
+            })
+            .catch(function () {
+              runtime.offlineFallback = true;
+            })
+            .then(function () {
+              runtime.fetching = false;
+              render();
+            });
+        }
+
+        function stopTimers() {
+          if (runtime.tickTimer) {
+            window.clearInterval(runtime.tickTimer);
+            runtime.tickTimer = null;
+          }
+          if (runtime.pollTimer) {
+            window.clearInterval(runtime.pollTimer);
+            runtime.pollTimer = null;
+          }
+        }
+
+        function startTimers() {
+          stopTimers();
+          if (isSleepingNow()) {
+            return;
+          }
+          runtime.tickTimer = window.setInterval(function () {
+            if (!isSleepingNow()) {
+              render();
+            }
+          }, CONFIG.timerTickMs);
+
+          runtime.pollTimer = window.setInterval(function () {
+            if (!isSleepingNow() && data.location && !isCacheFresh()) {
+              fetchWeather(false);
+            }
+          }, 60 * 1000);
+        }
+
+        function onWake() {
+          render();
+          if (!isSleepingNow()) {
+            if (data.location && !isCacheFresh()) {
+              fetchWeather(false);
+            }
+            startTimers();
+          } else {
+            stopTimers();
+          }
+        }
+
+        function recordWalk() {
+          var nowIso = new Date().toISOString();
+          data.lastWalkAt = nowIso;
+          data.walkLog.unshift(nowIso);
+          if (data.walkLog.length > CONFIG.maxLogEntries) {
+            data.walkLog.length = CONFIG.maxLogEntries;
+          }
+          saveState();
+          render();
+          if (runtime.settingsOpen) {
+            renderLogList();
+          }
+          setFeedback(fillTemplate(CONFIG.copy.walkLogged, { dog: data.dogName }), 'ok');
+        }
+
+        function handleExport() {
+          var envelope = {
+            moduleId: CONFIG.moduleId,
+            schemaVersion: CONFIG.schemaVersion,
+            exportedAt: new Date().toISOString(),
+            data: data
+          };
+          var blob = new Blob([JSON.stringify(envelope, null, 2)], { type: 'application/json' });
+          var url = URL.createObjectURL(blob);
+          var link = document.createElement('a');
+          link.href = url;
+          link.download = 'figgy-dog-walk-backup.json';
+          document.body.appendChild(link);
+          link.click();
+          document.body.removeChild(link);
+          URL.revokeObjectURL(url);
+          setSettingsMsg('Backup exported.', 'ok');
+        }
+
+        function handleImportFile(file) {
+          if (!file) {
+            return;
+          }
+          var reader = new FileReader();
+          reader.onload = function () {
+            try {
+              var parsed = JSON.parse(String(reader.result || ''));
+              if (!parsed || typeof parsed !== 'object') {
+                setSettingsMsg('Invalid backup file.', 'error');
+                return;
+              }
+              if (parsed.moduleId !== CONFIG.moduleId) {
+                setSettingsMsg('Rejected: backup belongs to "' + String(parsed.moduleId || 'unknown') + '".', 'error');
+                return;
+              }
+              if (parsed.schemaVersion !== CONFIG.schemaVersion) {
+                setSettingsMsg('Unsupported schema version.', 'error');
+                return;
+              }
+              data = sanitizeData(parsed.data);
+              saveState();
+              syncSettingsFields();
+              render();
+              if (data.location && !isCacheFresh()) {
+                fetchWeather(false);
+              }
+              setSettingsMsg('Backup imported!', 'ok');
+            } catch (_err) {
+              setSettingsMsg('Could not parse JSON backup.', 'error');
+            } finally {
+              els.importFile.value = '';
+            }
+          };
+          reader.onerror = function () {
+            setSettingsMsg('Could not read file.', 'error');
+            els.importFile.value = '';
+          };
+          reader.readAsText(file);
+        }
+
+        // Event wiring
+        els.walkBtn.addEventListener('click', recordWalk);
+
+        els.refreshBtn.addEventListener('click', function () {
+          if (data.location) {
+            fetchWeather(true);
+          }
+        });
+
+        els.settingsBtn.addEventListener('click', function () {
+          toggleSettings(!runtime.settingsOpen);
+        });
+
+        els.settingsClose.addEventListener('click', function () {
+          toggleSettings(false);
+        });
+
+        els.dogNameInput.addEventListener('input', function () {
+          data.dogName = sanitizeDogName(els.dogNameInput.value);
+          saveState();
+          render();
+        });
+
+        els.intervalSelect.addEventListener('change', function () {
+          data.intervalHours = sanitizeInterval(els.intervalSelect.value);
+          saveState();
+          render();
+        });
+
+        els.geoBtn.addEventListener('click', function () {
+          if (!navigator.geolocation) {
+            setSettingsMsg('Geolocation unavailable — enter lat/lon below.', 'error');
+            return;
+          }
+          setSettingsMsg('Requesting location…', '');
+          navigator.geolocation.getCurrentPosition(
+            function (pos) {
+              var nextLoc = sanitizeLocation({
+                lat: pos.coords.latitude,
+                lon: pos.coords.longitude
+              });
+              if (!nextLoc) {
+                setSettingsMsg('Could not read coordinates.', 'error');
+                return;
+              }
+              data.location = nextLoc;
+              els.latInput.value = String(nextLoc.lat);
+              els.lonInput.value = String(nextLoc.lon);
+              saveState();
+              setSettingsMsg('Location saved (' + nextLoc.label + ').', 'ok');
+              fetchWeather(true);
+            },
+            function () {
+              setSettingsMsg('Location denied — enter lat/lon manually or use timer only.', 'error');
+            },
+            { timeout: 10000, maximumAge: 600000 }
+          );
+        });
+
+        els.saveLocBtn.addEventListener('click', function () {
+          var nextLoc = sanitizeLocation({
+            lat: els.latInput.value,
+            lon: els.lonInput.value
+          });
+          if (!nextLoc) {
+            setSettingsMsg('Enter valid lat (-90..90) and lon (-180..180).', 'error');
+            return;
+          }
+          data.location = nextLoc;
+          saveState();
+          setSettingsMsg('Saved ' + nextLoc.label + '. Fetching…', 'ok');
+          fetchWeather(true);
+        });
+
+        els.clearLocBtn.addEventListener('click', function () {
+          data.location = null;
+          data.weatherCache = null;
+          runtime.offlineFallback = false;
+          els.latInput.value = '';
+          els.lonInput.value = '';
+          saveState();
+          render();
+          setSettingsMsg('Location cleared — timer only.', '');
+        });
+
+        els.exportBtn.addEventListener('click', handleExport);
+
+        els.importBtn.addEventListener('click', function () {
+          els.importFile.click();
+        });
+
+        els.importFile.addEventListener('change', function () {
+          var file = els.importFile.files && els.importFile.files[0];
+          handleImportFile(file);
+        });
+
+        // Keyboard isolation: ignore shortcuts inside form controls
+        document.addEventListener('keydown', function (event) {
+          var tag = event.target && event.target.tagName ? event.target.tagName.toUpperCase() : '';
+          if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') {
+            return;
+          }
+          if (event.key === 'Escape' && runtime.settingsOpen) {
+            toggleSettings(false);
+          }
+        });
+
+        window.addEventListener('online', function () {
+          runtime.offlineFallback = false;
+          if (!isSleepingNow() && data.location && !isCacheFresh()) {
+            fetchWeather(false);
+          } else {
+            render();
+          }
+        });
+
+        window.addEventListener('offline', function () {
+          runtime.offlineFallback = true;
+          render();
+        });
+
+        document.addEventListener('visibilitychange', onWake);
+
+        // FiggyBridge lifecycle
+        window.FiggyBridge.init({
+          id: CONFIG.moduleId,
+          onInit: function (msg) {
+            runtime.muted = msg.muted !== false;
+            runtime.sleeping = Boolean(msg.sleeping);
+            onWake();
+          },
+          onMute: function (muted) {
+            runtime.muted = Boolean(muted);
+          },
+          onSleep: function (sleeping) {
+            runtime.sleeping = Boolean(sleeping);
+            onWake();
+          }
+        });
+
+        // Initial render & optional fetch
+        render();
+        if (!isSleepingNow()) {
+          startTimers();
+          if (data.location && !isCacheFresh()) {
+            fetchWeather(false);
+          }
+        }
+      })();
+    </script>
+  </body>
+</html>
