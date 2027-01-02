@@ -1,0 +1,14 @@
+{
+  "id": "dog-walk",
+  "title": "Dog Walk Nudge",
+  "author": "sophie",
+  "description": "Local Open-Meteo walk window scorer, gentle ADHD-friendly nudge, and daily walk tracker.",
+  "stack": "vanilla",
+  "entry": "index.html",
+  "status": "live",
+  "audio": false,
+  "pauseWhenHidden": true,
+  "storagePrefix": "fidget.dog-walk.v1.",
+  "defaultSize": { "w": 4, "h": 4 },
+  "minSize": { "w": 3, "h": 3 }
+}

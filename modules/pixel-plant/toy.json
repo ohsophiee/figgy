@@ -1,0 +1,20 @@
+{
+  "schemaVersion": 1,
+  "id": "pixel-plant",
+  "title": "Pixel Plant",
+  "author": "figgy",
+  "status": "live",
+  "stack": "vanilla",
+  "entry": "index.html",
+  "description": "Gentle hydrate and posture pixel plant companion with zero-CPU sleep, growth waves, farming mode, and click-to-water feedback.",
+  "controls": "Click the plant/pot to water & stretch. Toggle Farm/Care mode in the top-right badge, and click the gear icon for interval, posture alert, backup, and reset options.",
+  "tags": ["wellness", "hydrate", "posture", "pixel-art", "cozy"],
+  "defaultSize": { "w": 4, "h": 5 },
+  "minSize": { "w": 3, "h": 3 },
+  "maxSize": { "w": 12, "h": 12 },
+  "aspectHint": "portrait",
+  "audio": true,
+  "pauseWhenHidden": true,
+  "storagePrefix": "fidget.custom.pixel-plant.v1.",
+  "hasExport": true
+}
