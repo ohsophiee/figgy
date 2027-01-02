@@ -1,0 +1,1655 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Pixel Plant</title>
+    <style>
+      * {
+        box-sizing: border-box;
+      }
+
+      html,
+      body {
+        margin: 0;
+        padding: 0;
+        width: 100vw;
+        height: 100vh;
+        overflow: hidden;
+        background: #141914;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        user-select: none;
+        -webkit-user-select: none;
+        font-family: 'Courier New', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      }
+
+      /* Outer rustic woodland pixel frame — fills the tile cleanly with NO top bar */
+      .frame-root {
+        position: relative;
+        width: 100vw;
+        height: 100vh;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background:
+          repeating-linear-gradient(
+            0deg,
+            rgba(255, 255, 255, 0.015) 0px,
+            rgba(255, 255, 255, 0.015) 2px,
+            transparent 2px,
+            transparent 4px
+          ),
+          radial-gradient(circle at 50% 35%, #232d22 0%, #141914 78%);
+      }
+
+      .pixel-bezel {
+        position: relative;
+        width: 100%;
+        height: 100%;
+        max-width: 100%;
+        max-height: 100%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 6px;
+      }
+
+      canvas#plant-canvas {
+        display: block;
+        image-rendering: -moz-crisp-edges;
+        image-rendering: -webkit-crisp-edges;
+        image-rendering: pixelated;
+        image-rendering: crisp-edges;
+        cursor: pointer;
+        border: 4px solid #3c2a1e;
+        box-shadow:
+          0 0 0 2px #1c140e,
+          inset 0 0 0 2px #6b4b32,
+          0 8px 24px rgba(0, 0, 0, 0.55);
+        background: #1b241f;
+        outline: none;
+      }
+
+      canvas#plant-canvas:focus-visible {
+        box-shadow:
+          0 0 0 2px #84c98e,
+          inset 0 0 0 2px #6b4b32,
+          0 8px 24px rgba(0, 0, 0, 0.55);
+      }
+
+      /* Hidden file input for JSON import backup */
+      #import-file {
+        display: none;
+      }
+
+      /* Compact subtle status toast strictly inside the canvas bounds if needed */
+      .sr-only {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        padding: 0;
+        margin: -1px;
+        overflow: hidden;
+        clip: rect(0, 0, 0, 0);
+        border: 0;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="frame-root">
+      <div class="pixel-bezel" id="bezel">
+        <canvas
+          id="plant-canvas"
+          width="160"
+          height="192"
+          tabindex="0"
+          role="application"
+          aria-label="Gentle Hydrate and Posture Pixel Plant. Click the plant to water and stretch."
+        ></canvas>
+      </div>
+      <input id="import-file" type="file" accept="application/json,.json" />
+    </div>
+
+    <script>
+      (function () {
+        'use strict';
+
+        // -------------------------------------------------------------------
+        // Tunable Gameplay & Visual Constants
+        // -------------------------------------------------------------------
+        var CONFIG = {
+          moduleId: 'pixel-plant',
+          storageKey: 'fidget.custom.pixel-plant.v1.state',
+          schemaVersion: 1,
+
+          // Internal pixel art resolution (integer-snapped)
+          width: 160,
+          height: 192,
+
+          // Hydration & interval defaults
+          defaultIntervalMinutes: 60, // 45 or 60
+          intervals: [45, 60],
+
+          // Minimum elapsed minutes before watering counts as a full cycle (+1 WAVE)
+          waveCycleThresholdFraction: 0.65,
+          // In Farming Mode, allow steady passive growth & wave advancement
+          farmingTickMinutes: 5,
+          farmingFocusPerMinute: 1,
+
+          // Droop severity thresholds (based on waterLevel 0..1)
+          droopThresholds: {
+            mild: 0.7, // < 0.70 -> severity 1
+            droopy: 0.4, // < 0.40 -> severity 2
+            wilted: 0.15 // < 0.15 -> severity 3
+          },
+
+          // Growth stages by currentWave
+          stages: [
+            { name: 'SPROUT', minWave: 1 },
+            { name: 'SAPLING', minWave: 3 },
+            { name: 'LEAFY', minWave: 5 },
+            { name: 'FLOWERING', minWave: 8 },
+            { name: 'MAJESTIC', minWave: 12 }
+          ],
+
+          // Timing (low-CPU when idle)
+          idleTickMs: 1000,
+          waterAnimDurationMs: 1450,
+          postureNudgeIntervalMinutes: 25,
+
+          // Palette: warm twilight greenhouse + terracotta + vibrant greens
+          palette: {
+            frameOuter: '#2d1f16',
+            frameMid: '#4f3626',
+            frameInner: '#78543b',
+            wallTop: '#1c2628',
+            wallBottom: '#26342c',
+            windowSky: '#243a47',
+            windowGlow: '#395a69',
+            windowStar: '#d8e8c8',
+            windowFrame: '#3e2c20',
+            shelfTop: '#6c4932',
+            shelfFront: '#4a3121',
+            shelfShadow: '#2a1b12',
+
+            potLight: '#d87a52',
+            potMid: '#b85c38',
+            potDark: '#863b22',
+            potRim: '#e08961',
+            soilWet: '#3b2416',
+            soilDry: '#7a5941',
+            soilCrack: '#4e3524',
+
+            stemHealthy: '#3a7d44',
+            stemLight: '#56a359',
+            leafLight: '#81d169',
+            leafMid: '#48a14c',
+            leafDark: '#2a6b35',
+
+            leafMildLight: '#8ab858',
+            leafMildMid: '#5a8e42',
+            leafMildDark: '#365e2d',
+
+            leafDryLight: '#a9a252',
+            leafDryMid: '#7d7a39',
+            leafDryDark: '#4f4e25',
+
+            leafWiltLight: '#8e744e',
+            leafWiltMid: '#685239',
+            leafWiltDark: '#453525',
+
+            flowerPetal: '#f295b3',
+            flowerPetalDark: '#c96285',
+            flowerCenter: '#f7d86c',
+
+            waterLight: '#9be7ff',
+            waterMid: '#4ec5f1',
+            waterDark: '#247ba0',
+
+            uiBg: '#1c211b',
+            uiPanel: '#252c23',
+            uiBorder: '#576850',
+            uiBorderLight: '#8ea682',
+            uiText: '#eef4e4',
+            uiMuted: '#a7b59e',
+            accentGold: '#f2cc6a',
+            accentFarm: '#7fd178',
+            accentCare: '#63c5eb',
+            dangerRed: '#e0635a',
+            dangerDark: '#8a2d28',
+            okGreen: '#74d17a',
+            canBody: '#8ba4ad',
+            canShade: '#5d747d',
+            canHighlight: '#c6dce3'
+          }
+        };
+
+        // -------------------------------------------------------------------
+        // Default State & Time Helpers
+        // -------------------------------------------------------------------
+        function createDefaultState(now) {
+          var ts = typeof now === 'number' ? now : Date.now();
+          return {
+            waterLevel: 1.0,
+            currentWave: 1,
+            dayStreak: 1,
+            farmingMode: false,
+            focusPoints: 0,
+            lastSavedAt: ts,
+            lastWateredAt: ts,
+            totalWaterings: 0,
+            intervalMinutes: CONFIG.defaultIntervalMinutes,
+            postureAlertEnabled: true,
+            lastPostureAt: ts,
+            lastDayKey: getDayKey(ts)
+          };
+        }
+
+        function getDayKey(ts) {
+          var d = new Date(ts);
+          return d.getFullYear() + '-' + (d.getMonth() + 1) + '-' + d.getDate();
+        }
+
+        function clamp(v, min, max) {
+          return Math.max(min, Math.min(max, v));
+        }
+
+        function sanitizeState(raw) {
+          var base = createDefaultState(Date.now());
+          if (!raw || typeof raw !== 'object') return base;
+          var interval = raw.intervalMinutes === 45 ? 45 : 60;
+          var now = Date.now();
+          return {
+            waterLevel: clamp(Number.isFinite(raw.waterLevel) ? raw.waterLevel : 1.0, 0, 1),
+            currentWave: Math.max(1, Math.floor(Number(raw.currentWave) || 1)),
+            dayStreak: Math.max(1, Math.floor(Number(raw.dayStreak) || 1)),
+            farmingMode: Boolean(raw.farmingMode),
+            focusPoints: Math.max(0, Math.floor(Number(raw.focusPoints) || 0)),
+            lastSavedAt: Number.isFinite(raw.lastSavedAt) && raw.lastSavedAt > 0 ? raw.lastSavedAt : now,
+            lastWateredAt: Number.isFinite(raw.lastWateredAt) && raw.lastWateredAt > 0 ? raw.lastWateredAt : now,
+            totalWaterings: Math.max(0, Math.floor(Number(raw.totalWaterings) || 0)),
+            intervalMinutes: interval,
+            postureAlertEnabled: raw.postureAlertEnabled !== false,
+            lastPostureAt: Number.isFinite(raw.lastPostureAt) && raw.lastPostureAt > 0 ? raw.lastPostureAt : now,
+            lastDayKey: typeof raw.lastDayKey === 'string' && raw.lastDayKey ? raw.lastDayKey : getDayKey(now)
+          };
+        }
+
+        // -------------------------------------------------------------------
+        // Storage Adapter: localStorage (fidget.custom.pixel-plant.v1.state)
+        // + Figgy Custom Module postMessage API (fidget:custom:load/save/state)
+        // -------------------------------------------------------------------
+        var storageMode = {
+          canUseLocalStorage: true,
+          parentIsShell: window.parent && window.parent !== window
+        };
+
+        function getOrigin() {
+          var origin = window.location.origin;
+          if (!origin || origin === 'null') return '*';
+          return origin;
+        }
+
+        function postMessageToShell(type, payload) {
+          if (!storageMode.parentIsShell) return;
+          try {
+            window.parent.postMessage(
+              Object.assign({ type: type, moduleId: CONFIG.moduleId }, payload || {}),
+              getOrigin()
+            );
+          } catch (_err) {
+            // Ignore cross-origin / sandbox postMessage failures
+          }
+        }
+
+        function loadCustomState(slug) {
+          var key = 'fidget.custom.' + (slug || 'pixel-plant') + '.v' + CONFIG.schemaVersion + '.state';
+          try {
+            var raw = window.localStorage.getItem(key);
+            if (raw === null) return null;
+            var parsed = JSON.parse(raw);
+            if (!parsed || typeof parsed !== 'object') return null;
+            if (parsed.schemaVersion !== CONFIG.schemaVersion) return null;
+            if (!Object.prototype.hasOwnProperty.call(parsed, 'data')) return null;
+            return parsed.data;
+          } catch (_err) {
+            storageMode.canUseLocalStorage = false;
+            return null;
+          }
+        }
+
+        function saveCustomState(slug, data) {
+          var key = 'fidget.custom.' + (slug || 'pixel-plant') + '.v' + CONFIG.schemaVersion + '.state';
+          var envelope = {
+            moduleId: CONFIG.moduleId,
+            schemaVersion: CONFIG.schemaVersion,
+            exportedAt: new Date().toISOString(),
+            data: data
+          };
+          try {
+            window.localStorage.setItem(key, JSON.stringify(envelope));
+            storageMode.canUseLocalStorage = true;
+          } catch (_err) {
+            storageMode.canUseLocalStorage = false;
+          }
+          // Also notify parent custom module host if present
+          postMessageToShell('fidget:custom:save', { data: data });
+        }
+
+        // -------------------------------------------------------------------
+        // App Runtime State
+        // -------------------------------------------------------------------
+        var state = sanitizeState(loadCustomState('pixel-plant'));
+
+        var runtime = {
+          muted: true, // Silent by default (AGENTS.md invariant)
+          sleeping: false,
+          optionsOpen: false,
+          confirmReset: false,
+          toastText: '',
+          toastTimer: 0,
+
+          // Animation state (only runs rAF when active)
+          waterAnimActive: false,
+          waterAnimStart: 0,
+          breathePhase: 0,
+          lastFrameAt: 0,
+          idleTimerId: null,
+          rafId: null,
+
+          // Hover state for subtle pixel feedback
+          hoverZone: null,
+
+          // Particles & floating text
+          particles: [],
+          floats: [],
+
+          // Hitboxes (in 160x192 pixel coordinates)
+          hitboxes: {}
+        };
+
+        var canvas = document.getElementById('plant-canvas');
+        var ctx = canvas.getContext('2d', { alpha: false });
+        var bezelEl = document.getElementById('bezel');
+        var importFileEl = document.getElementById('import-file');
+
+        ctx.imageSmoothingEnabled = false;
+
+        // -------------------------------------------------------------------
+        // Audio: subtle pixel chime (Web Audio, muted until fidget:mute=false)
+        // -------------------------------------------------------------------
+        var audioCtx = null;
+
+        function ensureAudio() {
+          if (runtime.muted) return null;
+          if (!audioCtx) {
+            var AC = window.AudioContext || window.webkitAudioContext;
+            if (!AC) return null;
+            try {
+              audioCtx = new AC();
+            } catch (_err) {
+              return null;
+            }
+          }
+          if (audioCtx.state === 'suspended') {
+            audioCtx.resume().catch(function () {});
+          }
+          return audioCtx;
+        }
+
+        function playToneSequence(notes) {
+          var ac = ensureAudio();
+          if (!ac) return;
+          var now = ac.currentTime;
+          for (var i = 0; i < notes.length; i++) {
+            var n = notes[i];
+            var osc = ac.createOscillator();
+            var gain = ac.createGain();
+            osc.type = n.type || 'triangle';
+            osc.frequency.setValueAtTime(n.freq, now + n.start);
+            gain.gain.setValueAtTime(0.0001, now + n.start);
+            gain.gain.linearRampToValueAtTime(n.vol || 0.045, now + n.start + 0.015);
+            gain.gain.exponentialRampToValueAtTime(0.0001, now + n.start + n.dur);
+            osc.connect(gain);
+            gain.connect(ac.destination);
+            osc.start(now + n.start);
+            osc.stop(now + n.start + n.dur + 0.02);
+          }
+        }
+
+        function playWaterSound(waveUp) {
+          var seq = [
+            { freq: 523.25, start: 0.0, dur: 0.08, type: 'triangle', vol: 0.04 },
+            { freq: 659.25, start: 0.07, dur: 0.08, type: 'triangle', vol: 0.04 },
+            { freq: 783.99, start: 0.14, dur: 0.11, type: 'triangle', vol: 0.045 }
+          ];
+          if (waveUp) {
+            seq.push({ freq: 1046.5, start: 0.24, dur: 0.18, type: 'square', vol: 0.022 });
+          }
+          playToneSequence(seq);
+        }
+
+        function playClickSound() {
+          playToneSequence([{ freq: 440, start: 0, dur: 0.045, type: 'square', vol: 0.018 }]);
+        }
+
+        function playPostureChime() {
+          playToneSequence([
+            { freq: 587.33, start: 0.0, dur: 0.12, type: 'sine', vol: 0.03 },
+            { freq: 880.0, start: 0.12, dur: 0.18, type: 'sine', vol: 0.028 }
+          ]);
+        }
+
+        // -------------------------------------------------------------------
+        // Hydration, Droop & Wave Math
+        // -------------------------------------------------------------------
+        function getDroopSeverity() {
+          var w = state.waterLevel;
+          if (w >= CONFIG.droopThresholds.mild) return 0;
+          if (w >= CONFIG.droopThresholds.droopy) return 1;
+          if (w >= CONFIG.droopThresholds.wilted) return 2;
+          return 3;
+        }
+
+        function getPlantStage() {
+          var stageIndex = 0;
+          for (var i = 0; i < CONFIG.stages.length; i++) {
+            if (state.currentWave >= CONFIG.stages[i].minWave) {
+              stageIndex = i;
+            }
+          }
+          return stageIndex; // 0..4
+        }
+
+        function isPostureDue(now) {
+          if (!state.postureAlertEnabled) return false;
+          var elapsedMin = (now - state.lastPostureAt) / 60000;
+          return elapsedMin >= CONFIG.postureNudgeIntervalMinutes;
+        }
+
+        function updateElapsed(now) {
+          var current = typeof now === 'number' ? now : Date.now();
+          var elapsedMs = current - state.lastSavedAt;
+          if (elapsedMs < 0) elapsedMs = 0;
+          var elapsedMinutes = elapsedMs / 60000;
+
+          if (elapsedMinutes > 0) {
+            // Drain ~1.67%/min (60m) or ~2.22%/min (45m)
+            var drainPerMinute = 1 / state.intervalMinutes;
+            state.waterLevel = clamp(state.waterLevel - elapsedMinutes * drainPerMinute, 0, 1);
+
+            // In Farming Mode, gently earn passive focus points while hydrated
+            if (state.farmingMode && state.waterLevel > 0.15) {
+              var gained = Math.floor(elapsedMinutes * CONFIG.farmingFocusPerMinute);
+              if (gained > 0) {
+                state.focusPoints += gained;
+              }
+            }
+
+            state.lastSavedAt = current;
+          }
+
+          // Update shell badge with droop status
+          var pct = Math.round(state.waterLevel * 100);
+          var badge = getDroopSeverity() >= 2 ? '!' + pct + '%' : pct + '%';
+          postMessageToShell('fidget:badge', { text: badge });
+        }
+
+        function persistState() {
+          state.lastSavedAt = Date.now();
+          saveCustomState('pixel-plant', state);
+        }
+
+        function showToast(text, durationMs) {
+          runtime.toastText = text;
+          runtime.toastTimer = Date.now() + (durationMs || 2200);
+        }
+
+        function spawnFloat(x, y, text, color) {
+          runtime.floats.push({
+            x: x,
+            y: y,
+            vy: -14,
+            text: text,
+            color: color,
+            life: 1.0,
+            maxLife: 1.0
+          });
+        }
+
+        function spawnSplash(x, y, count, color) {
+          for (var i = 0; i < count; i++) {
+            var angle = -Math.PI + Math.random() * Math.PI;
+            var speed = 12 + Math.random() * 26;
+            runtime.particles.push({
+              x: x + (Math.random() * 14 - 7),
+              y: y + (Math.random() * 4 - 2),
+              vx: Math.cos(angle) * speed,
+              vy: Math.sin(angle) * speed - 8,
+              color: color,
+              size: Math.random() > 0.5 ? 2 : 1,
+              life: 0.45 + Math.random() * 0.45,
+              gravity: 65
+            });
+          }
+        }
+
+        function waterPlant() {
+          var now = Date.now();
+          updateElapsed(now);
+
+          var elapsedSinceWaterMin = (now - state.lastWateredAt) / 60000;
+          var thresholdMin = state.intervalMinutes * CONFIG.waveCycleThresholdFraction;
+          var dayKey = getDayKey(now);
+
+          if (dayKey !== state.lastDayKey) {
+            state.dayStreak += 1;
+            state.lastDayKey = dayKey;
+          }
+
+          var waveAdvanced = false;
+          // Advance wave if full cycle survived (or in farming mode after a shorter cycle)
+          if (
+            elapsedSinceWaterMin >= thresholdMin ||
+            state.waterLevel <= 0.4 ||
+            state.totalWaterings === 0 ||
+            (state.farmingMode && elapsedSinceWaterMin >= CONFIG.farmingTickMinutes)
+          ) {
+            state.currentWave += 1;
+            waveAdvanced = true;
+          }
+
+          state.waterLevel = 1.0;
+          state.lastWateredAt = now;
+          state.lastPostureAt = now;
+          state.totalWaterings += 1;
+          if (state.farmingMode) {
+            state.focusPoints += 2;
+          }
+          persistState();
+
+          // Kick off smooth pixel watering animation
+          runtime.waterAnimActive = true;
+          runtime.waterAnimStart = now;
+
+          spawnSplash(80, 108, 12, CONFIG.palette.waterLight);
+          spawnSplash(80, 112, 8, CONFIG.palette.waterMid);
+          spawnFloat(80, 80, '+HYDRATE', CONFIG.palette.waterLight);
+          if (waveAdvanced) {
+            spawnFloat(80, 66, '+1 WAVE', CONFIG.palette.accentGold);
+          } else {
+            spawnFloat(80, 66, 'STRETCH!', CONFIG.palette.accentFarm);
+          }
+
+          playWaterSound(waveAdvanced);
+          ensureLoopState();
+          renderFrame(now);
+        }
+
+        // -------------------------------------------------------------------
+        // Export / Import JSON Backup
+        // -------------------------------------------------------------------
+        function exportBackup() {
+          var envelope = {
+            moduleId: CONFIG.moduleId,
+            schemaVersion: CONFIG.schemaVersion,
+            exportedAt: new Date().toISOString(),
+            data: state
+          };
+          var json = JSON.stringify(envelope, null, 2);
+          var blob = new Blob([json], { type: 'application/json' });
+          var url = URL.createObjectURL(blob);
+          var a = document.createElement('a');
+          a.href = url;
+          a.download = 'pixel-plant-backup.json';
+          document.body.appendChild(a);
+          a.click();
+          document.body.removeChild(a);
+          setTimeout(function () {
+            URL.revokeObjectURL(url);
+          }, 500);
+          showToast('EXPORTED JSON');
+          playClickSound();
+        }
+
+        function handleImportFile(file) {
+          if (!file) return;
+          var reader = new FileReader();
+          reader.onload = function () {
+            try {
+              var parsed = JSON.parse(String(reader.result || ''));
+              var payload = parsed && typeof parsed === 'object' && parsed.data ? parsed.data : parsed;
+              state = sanitizeState(payload);
+              updateElapsed(Date.now());
+              persistState();
+              showToast('RESTORED!');
+              playWaterSound(true);
+              renderFrame(Date.now());
+            } catch (_err) {
+              showToast('BAD FILE');
+            }
+          };
+          reader.readAsText(file);
+        }
+
+        // -------------------------------------------------------------------
+        // Canvas Sizing (responsive integer-ish crisp pixel scaling)
+        // -------------------------------------------------------------------
+        function resizeCanvas() {
+          var rect = bezelEl.getBoundingClientRect();
+          var availW = Math.max(120, rect.width - 12);
+          var availH = Math.max(144, rect.height - 12);
+          var aspect = CONFIG.width / CONFIG.height;
+
+          var targetW = availW;
+          var targetH = targetW / aspect;
+          if (targetH > availH) {
+            targetH = availH;
+            targetW = targetH * aspect;
+          }
+
+          canvas.style.width = Math.floor(targetW) + 'px';
+          canvas.style.height = Math.floor(targetH) + 'px';
+        }
+
+        // -------------------------------------------------------------------
+        // Pixel Drawing Helpers (Integer-snapped!)
+        // -------------------------------------------------------------------
+        function pxRect(x, y, w, h, color) {
+          ctx.fillStyle = color;
+          ctx.fillRect(Math.round(x), Math.round(y), Math.round(w), Math.round(h));
+        }
+
+        function pxBorderRect(x, y, w, h, fill, border, topHighlight) {
+          pxRect(x, y, w, h, border);
+          pxRect(x + 1, y + 1, w - 2, h - 2, fill);
+          if (topHighlight) {
+            pxRect(x + 1, y + 1, w - 2, 1, topHighlight);
+          }
+        }
+
+        // Clean 4x6 pixel bitmap font? Canvas monospace crisp works well on low-res
+        // when rendered with sharp threshold OR crisp pixel text helper.
+        // We draw a crisp 3x5 pixel bitmap font so every single letter is 100% razor-sharp pixel art!
+        var FONT = {
+          '0': ['111', '101', '101', '101', '111'],
+          '1': ['010', '110', '010', '010', '111'],
+          '2': ['111', '001', '111', '100', '111'],
+          '3': ['111', '001', '111', '001', '111'],
+          '4': ['101', '101', '111', '001', '001'],
+          '5': ['111', '100', '111', '001', '111'],
+          '6': ['111', '100', '111', '101', '111'],
+          '7': ['111', '001', '010', '010', '010'],
+          '8': ['111', '101', '111', '101', '111'],
+          '9': ['111', '101', '111', '001', '111'],
+          A: ['010', '101', '111', '101', '101'],
+          B: ['110', '101', '110', '101', '110'],
+          C: ['111', '100', '100', '100', '111'],
+          D: ['110', '101', '101', '101', '110'],
+          E: ['111', '100', '110', '100', '111'],
+          F: ['111', '100', '110', '100', '100'],
+          G: ['111', '100', '101', '101', '111'],
+          H: ['101', '101', '111', '101', '101'],
+          I: ['111', '010', '010', '010', '111'],
+          J: ['001', '001', '001', '101', '111'],
+          K: ['101', '101', '110', '101', '101'],
+          L: ['100', '100', '100', '100', '111'],
+          M: ['101', '111', '111', '101', '101'],
+          N: ['101', '111', '111', '111', '101'],
+          O: ['111', '101', '101', '101', '111'],
+          P: ['111', '101', '111', '100', '100'],
+          Q: ['111', '101', '101', '111', '001'],
+          R: ['110', '101', '110', '101', '101'],
+          S: ['111', '100', '111', '001', '111'],
+          T: ['111', '010', '010', '010', '010'],
+          U: ['101', '101', '101', '101', '111'],
+          V: ['101', '101', '101', '101', '010'],
+          W: ['101', '101', '111', '111', '101'],
+          X: ['101', '101', '010', '101', '101'],
+          Y: ['101', '101', '010', '010', '010'],
+          Z: ['111', '001', '010', '100', '111'],
+          ':': ['000', '010', '000', '010', '000'],
+          '!': ['010', '010', '010', '000', '010'],
+          '.': ['000', '000', '000', '000', '010'],
+          ',': ['000', '000', '000', '010', '100'],
+          '+': ['000', '010', '111', '010', '000'],
+          '-': ['000', '000', '111', '000', '000'],
+          '/': ['001', '001', '010', '100', '100'],
+          '%': ['101', '001', '010', '100', '101'],
+          '&': ['010', '101', '010', '101', '011'],
+          '?': ['111', '001', '010', '000', '010'],
+          '[': ['110', '100', '100', '100', '110'],
+          ']': ['011', '001', '001', '001', '011'],
+          ' ': ['000', '000', '000', '000', '000']
+        };
+
+        function measurePixelText(text, scale) {
+          var s = scale || 1;
+          var str = String(text || '').toUpperCase();
+          if (!str.length) return 0;
+          return str.length * (4 * s) - s;
+        }
+
+        function drawPixelText(text, x, y, color, scale, align, shadowColor) {
+          var s = scale || 1;
+          var str = String(text || '').toUpperCase();
+          var width = measurePixelText(str, s);
+          var startX = Math.round(x);
+          if (align === 'center') startX = Math.round(x - width / 2);
+          else if (align === 'right') startX = Math.round(x - width);
+          var startY = Math.round(y);
+
+          if (shadowColor) {
+            drawPixelTextRaw(str, startX + 1, startY + 1, shadowColor, s);
+          }
+          drawPixelTextRaw(str, startX, startY, color, s);
+        }
+
+        function drawPixelTextRaw(str, startX, startY, color, s) {
+          ctx.fillStyle = color;
+          for (var i = 0; i < str.length; i++) {
+            var ch = FONT[str[i]] || FONT[' '];
+            var cx = startX + i * 4 * s;
+            for (var r = 0; r < 5; r++) {
+              var row = ch[r];
+              for (var c = 0; c < 3; c++) {
+                if (row[c] === '1') {
+                  ctx.fillRect(cx + c * s, startY + r * s, s, s);
+                }
+              }
+            }
+          }
+        }
+
+        function drawDropIcon(x, y, color, highlight) {
+          pxRect(x + 2, y, 1, 1, color);
+          pxRect(x + 1, y + 1, 3, 1, color);
+          pxRect(x, y + 2, 5, 2, color);
+          pxRect(x + 1, y + 4, 3, 1, color);
+          if (highlight) pxRect(x + 1, y + 2, 1, 1, highlight);
+        }
+
+        function drawLeafIcon(x, y, color, dark) {
+          pxRect(x + 2, y, 3, 1, color);
+          pxRect(x + 1, y + 1, 4, 2, color);
+          pxRect(x, y + 3, 3, 2, dark);
+          pxRect(x + 1, y + 2, 1, 1, dark);
+        }
+
+        function drawGearIcon(x, y, color, holeColor) {
+          // 7x7 pixel gear
+          pxRect(x + 2, y, 3, 7, color);
+          pxRect(x, y + 2, 7, 3, color);
+          pxRect(x + 1, y + 1, 5, 5, color);
+          pxRect(x + 2, y + 2, 3, 3, holeColor);
+          pxRect(x + 3, y + 3, 1, 1, color);
+        }
+
+        function drawChairIcon(x, y, color) {
+          // Tiny posture chair icon (5x6)
+          pxRect(x, y, 1, 6, color);
+          pxRect(x, y + 3, 4, 1, color);
+          pxRect(x + 3, y + 3, 1, 3, color);
+        }
+
+        function drawCloseIcon(x, y, color) {
+          pxRect(x, y, 1, 1, color);
+          pxRect(x + 4, y, 1, 1, color);
+          pxRect(x + 1, y + 1, 1, 1, color);
+          pxRect(x + 3, y + 1, 1, 1, color);
+          pxRect(x + 2, y + 2, 1, 1, color);
+          pxRect(x + 1, y + 3, 1, 1, color);
+          pxRect(x + 3, y + 3, 1, 1, color);
+          pxRect(x, y + 4, 1, 1, color);
+          pxRect(x + 4, y + 4, 1, 1, color);
+        }
+
+        // -------------------------------------------------------------------
+        // Scene Rendering
+        // -------------------------------------------------------------------
+        function drawBackdrop(now) {
+          var p = CONFIG.palette;
+          // Wall gradient bands
+          pxRect(0, 0, 160, 72, p.wallTop);
+          pxRect(0, 72, 160, 56, '#202c28');
+          pxRect(0, 128, 160, 64, p.wallBottom);
+
+          // Subtle pixel brick/plank lines
+          for (var y = 26; y < 128; y += 16) {
+            pxRect(0, y, 160, 1, 'rgba(0,0,0,0.16)');
+          }
+
+          // Cozy twilight greenhouse window behind the plant
+          var wx = 44;
+          var wy = 28;
+          var ww = 72;
+          var wh = 56;
+          pxRect(wx - 2, wy - 2, ww + 4, wh + 4, p.windowFrame);
+          pxRect(wx, wy, ww, wh, p.windowSky);
+          // Warm moonlight glow band
+          pxRect(wx, wy + 22, ww, 34, '#2d4756');
+          pxRect(wx, wy + 40, ww, 16, p.windowGlow);
+          // Tiny crescent moon
+          pxRect(wx + 12, wy + 9, 5, 5, p.windowStar);
+          pxRect(wx + 14, wy + 9, 4, 4, p.windowSky);
+          // Stars (gentle slow twinkle)
+          var twinkle = Math.floor(now / 1200) % 2 === 0;
+          pxRect(wx + 52, wy + 12, 1, 1, twinkle ? p.windowStar : '#8faab0');
+          pxRect(wx + 36, wy + 8, 1, 1, twinkle ? '#8faab0' : p.windowStar);
+          pxRect(wx + 60, wy + 24, 1, 1, p.windowStar);
+          pxRect(wx + 22, wy + 20, 1, 1, '#a9c7cc');
+          // Window mullions
+          pxRect(wx + ww / 2 - 1, wy, 2, wh, p.windowFrame);
+          pxRect(wx, wy + 28, ww, 2, p.windowFrame);
+          // Window sill
+          pxRect(wx - 4, wy + wh, ww + 8, 3, '#5c402c');
+          pxRect(wx - 4, wy + wh + 3, ww + 8, 1, '#2a1b12');
+
+          // Ambient golden sparkles when Farming Mode is active
+          if (state.farmingMode) {
+            var spPhase = Math.floor(now / 700);
+            var coords = [
+              [22, 46],
+              [136, 54],
+              [28, 102],
+              [132, 92],
+              [56, 36]
+            ];
+            for (var i = 0; i < coords.length; i++) {
+              var on = (spPhase + i) % 3 === 0;
+              pxRect(
+                coords[i][0],
+                coords[i][1] + (on ? -1 : 0),
+                on ? 2 : 1,
+                on ? 2 : 1,
+                on ? p.accentGold : 'rgba(242,204,106,0.45)'
+              );
+            }
+          }
+
+          // Wooden planter shelf
+          pxRect(0, 134, 160, 4, p.shelfTop);
+          pxRect(0, 138, 160, 8, p.shelfFront);
+          pxRect(0, 146, 160, 2, p.shelfShadow);
+          // Shelf lower backdrop
+          pxRect(0, 148, 160, 44, '#1a211b');
+
+          // Outer pixel wood frame inside canvas
+          pxRect(0, 0, 160, 3, p.frameMid);
+          pxRect(0, 189, 160, 3, p.frameMid);
+          pxRect(0, 0, 3, 192, p.frameMid);
+          pxRect(157, 0, 3, 192, p.frameMid);
+          pxRect(2, 2, 156, 1, p.frameInner);
+          pxRect(2, 2, 1, 188, p.frameInner);
+          pxRect(157, 2, 1, 188, p.frameOuter);
+          pxRect(2, 189, 156, 1, p.frameOuter);
+        }
+
+        function getLeafColors(severity) {
+          var p = CONFIG.palette;
+          if (severity === 0) return { light: p.leafLight, mid: p.leafMid, dark: p.leafDark, stem: p.stemHealthy, stemL: p.stemLight };
+          if (severity === 1) return { light: p.leafMildLight, mid: p.leafMildMid, dark: p.leafMildDark, stem: '#4d7a3f', stemL: '#6b9452' };
+          if (severity === 2) return { light: p.leafDryLight, mid: p.leafDryMid, dark: p.leafDryDark, stem: '#6c6833', stemL: '#8a8646' };
+          return { light: p.leafWiltLight, mid: p.leafWiltMid, dark: p.leafWiltDark, stem: '#5c4932', stemL: '#755f44' };
+        }
+
+        function drawPot(severity) {
+          var p = CONFIG.palette;
+          // Shadow under pot on shelf
+          pxRect(55, 134, 50, 2, 'rgba(0,0,0,0.4)');
+          // Saucer
+          pxRect(56, 131, 48, 3, p.potDark);
+          pxRect(58, 130, 44, 2, p.potMid);
+          // Pot body (trapezoid built from stacked bands)
+          pxRect(60, 112, 40, 19, p.potMid);
+          pxRect(61, 112, 3, 19, p.potLight);
+          pxRect(95, 112, 5, 19, p.potDark);
+          pxRect(62, 127, 36, 4, p.potDark);
+          pxRect(64, 127, 30, 2, p.potMid);
+          // Subtle terracotta rim
+          pxRect(55, 106, 50, 6, p.potMid);
+          pxRect(55, 106, 50, 2, p.potRim);
+          pxRect(98, 106, 7, 6, p.potDark);
+          pxRect(55, 111, 50, 1, p.potDark);
+          // Soil inside rim
+          var soilColor = severity >= 2 ? p.soilDry : p.soilWet;
+          pxRect(59, 105, 42, 3, soilColor);
+          if (severity >= 2) {
+            pxRect(68, 106, 5, 1, p.soilCrack);
+            pxRect(82, 105, 4, 1, p.soilCrack);
+          } else {
+            pxRect(66, 105, 3, 1, '#583823');
+            pxRect(84, 106, 4, 1, '#26170e');
+          }
+
+          // Cute tiny face on the pot! (Reflects hydration mood)
+          var eyeY = 120;
+          if (severity === 0) {
+            // Happy eyes & smile
+            pxRect(72, eyeY, 2, 2, '#3d1c10');
+            pxRect(86, eyeY, 2, 2, '#3d1c10');
+            pxRect(70, eyeY + 2, 2, 1, '#e08d72');
+            pxRect(88, eyeY + 2, 2, 1, '#e08d72');
+            pxRect(77, eyeY + 3, 6, 1, '#3d1c10');
+            pxRect(76, eyeY + 2, 1, 1, '#3d1c10');
+            pxRect(83, eyeY + 2, 1, 1, '#3d1c10');
+          } else if (severity === 1) {
+            // Neutral eyes
+            pxRect(72, eyeY, 2, 2, '#3d1c10');
+            pxRect(86, eyeY, 2, 2, '#3d1c10');
+            pxRect(77, eyeY + 3, 6, 1, '#3d1c10');
+          } else if (severity === 2) {
+            // Mildly worried eyes & frown
+            pxRect(72, eyeY + 1, 2, 1, '#3d1c10');
+            pxRect(86, eyeY + 1, 2, 1, '#3d1c10');
+            pxRect(77, eyeY + 3, 6, 1, '#3d1c10');
+            pxRect(76, eyeY + 4, 1, 1, '#3d1c10');
+            pxRect(83, eyeY + 4, 1, 1, '#3d1c10');
+          } else {
+            // Sad/wilted X-ish eyes & frown
+            pxRect(71, eyeY, 3, 1, '#3d1c10');
+            pxRect(72, eyeY + 1, 2, 1, '#3d1c10');
+            pxRect(86, eyeY, 3, 1, '#3d1c10');
+            pxRect(86, eyeY + 1, 2, 1, '#3d1c10');
+            pxRect(77, eyeY + 3, 6, 1, '#3d1c10');
+            pxRect(76, eyeY + 4, 1, 1, '#3d1c10');
+            pxRect(83, eyeY + 4, 1, 1, '#3d1c10');
+          }
+        }
+
+        function drawLeafCluster(x, y, w, h, colors, tilt) {
+          var dy = Math.round(tilt);
+          pxRect(x, y + dy, w, h, colors.mid);
+          pxRect(x + 1, y + dy - 1, w - 2, 2, colors.light);
+          pxRect(x + 1, y + dy + h - 1, w - 2, 2, colors.dark);
+        }
+
+        function drawFlower(x, y, severity) {
+          var p = CONFIG.palette;
+          var petal = severity >= 3 ? '#9c7d86' : severity >= 2 ? '#c98ca0' : p.flowerPetal;
+          var petalDark = severity >= 3 ? '#6b555c' : p.flowerPetalDark;
+          var center = severity >= 3 ? '#9e8c57' : p.flowerCenter;
+          pxRect(x - 2, y - 4, 4, 3, petal);
+          pxRect(x - 2, y + 2, 4, 3, petalDark);
+          pxRect(x - 4, y - 2, 3, 4, petal);
+          pxRect(x + 2, y - 2, 3, 4, petalDark);
+          pxRect(x - 1, y - 1, 3, 3, center);
+        }
+
+        function drawPlant(now) {
+          var severity = getDroopSeverity();
+          var stage = getPlantStage();
+          var c = getLeafColors(severity);
+
+          // Gentle breathing when healthy, heavy tilt when dry
+          var breathe = severity === 0 ? Math.sin(now / 650) * 1.1 : severity === 1 ? Math.sin(now / 1100) * 0.6 : 0;
+          var swayX = Math.round(severity * 3.5 + (severity === 0 ? Math.sin(now / 900) * 0.9 : 0));
+          var droopY = Math.round(severity * 3.8 + breathe);
+
+          // Base stem anchored in soil center (80, 105)
+          var baseX = 79;
+          var baseY = 105;
+
+          // Height grows by stage
+          var stemHeights = [18, 28, 38, 44, 48];
+          var h = stemHeights[stage] - Math.round(severity * (stage >= 2 ? 4 : 2));
+
+          // Draw curved pixel stem
+          for (var i = 0; i < h; i++) {
+            var t = i / Math.max(1, h - 1);
+            var curve = Math.round(t * t * swayX);
+            var sy = baseY - i;
+            var sx = baseX + curve;
+            pxRect(sx, sy, 3, 1, c.stem);
+            if (i % 2 === 0) pxRect(sx, sy, 1, 1, c.stemL);
+          }
+
+          var topX = baseX + swayX;
+          var topY = baseY - h;
+
+          // Stage 0: Sprout
+          if (stage === 0) {
+            drawLeafCluster(topX - 10, topY - 2, 10, 5, c, droopY * 0.4);
+            drawLeafCluster(topX + 3, topY - 3, 10, 5, c, droopY * 0.6);
+          }
+          // Stage 1: Sapling
+          else if (stage === 1) {
+            drawLeafCluster(baseX - 11 + Math.round(swayX * 0.3), baseY - 16, 11, 5, c, droopY * 0.3);
+            drawLeafCluster(baseX + 3 + Math.round(swayX * 0.4), baseY - 20, 11, 5, c, droopY * 0.5);
+            drawLeafCluster(topX - 12, topY - 3, 12, 6, c, droopY * 0.5);
+            drawLeafCluster(topX + 3, topY - 4, 12, 6, c, droopY * 0.7);
+          }
+          // Stage 2: Leafy
+          else if (stage === 2) {
+            drawLeafCluster(baseX - 15 + Math.round(swayX * 0.2), baseY - 18, 14, 6, c, droopY * 0.3);
+            drawLeafCluster(baseX + 4 + Math.round(swayX * 0.2), baseY - 16, 14, 6, c, droopY * 0.5);
+            drawLeafCluster(baseX - 13 + Math.round(swayX * 0.6), baseY - 30, 13, 6, c, droopY * 0.5);
+            drawLeafCluster(baseX + 3 + Math.round(swayX * 0.6), baseY - 31, 13, 6, c, droopY * 0.6);
+            drawLeafCluster(topX - 8, topY - 6, 18, 8, c, droopY * 0.5);
+          }
+          // Stage 3: Flowering
+          else if (stage === 3) {
+            drawLeafCluster(baseX - 18 + Math.round(swayX * 0.2), baseY - 20, 16, 6, c, droopY * 0.3);
+            drawLeafCluster(baseX + 4 + Math.round(swayX * 0.2), baseY - 18, 16, 6, c, droopY * 0.5);
+            drawLeafCluster(baseX - 15 + Math.round(swayX * 0.5), baseY - 33, 14, 7, c, droopY * 0.4);
+            drawLeafCluster(baseX + 4 + Math.round(swayX * 0.5), baseY - 32, 14, 7, c, droopY * 0.6);
+            drawLeafCluster(topX - 10, topY - 7, 22, 9, c, droopY * 0.5);
+            drawFlower(topX + 1, topY - 9 + Math.round(droopY * 0.5), severity);
+          }
+          // Stage 4: Majestic Bush
+          else {
+            drawLeafCluster(baseX - 22 + Math.round(swayX * 0.2), baseY - 22, 19, 8, c, droopY * 0.25);
+            drawLeafCluster(baseX + 5 + Math.round(swayX * 0.2), baseY - 21, 19, 8, c, droopY * 0.45);
+            drawLeafCluster(baseX - 19 + Math.round(swayX * 0.5), baseY - 36, 17, 8, c, droopY * 0.4);
+            drawLeafCluster(baseX + 4 + Math.round(swayX * 0.5), baseY - 35, 17, 8, c, droopY * 0.6);
+            drawLeafCluster(topX - 13, topY - 10, 28, 12, c, droopY * 0.5);
+            drawFlower(topX - 8, topY - 6 + Math.round(droopY * 0.4), severity);
+            drawFlower(topX + 10, topY - 4 + Math.round(droopY * 0.6), severity);
+            drawFlower(topX + 1, topY - 13 + Math.round(droopY * 0.4), severity);
+          }
+
+          // Click hitbox for plant & pot
+          runtime.hitboxes.plant = { x: 46, y: 46, w: 68, h: 90 };
+        }
+
+        function drawWateringCanAnim(now) {
+          if (!runtime.waterAnimActive) return;
+          var t = (now - runtime.waterAnimStart) / CONFIG.waterAnimDurationMs;
+          if (t >= 1) {
+            runtime.waterAnimActive = false;
+            return;
+          }
+
+          var p = CONFIG.palette;
+          // Slide in, tilt & pour, slide out
+          var enter = t < 0.2 ? t / 0.2 : t > 0.8 ? (1 - t) / 0.2 : 1;
+          var cx = Math.round(122 - enter * 18);
+          var cy = Math.round(64 + Math.sin(t * Math.PI) * 4);
+
+          // Can body
+          pxRect(cx, cy + 2, 16, 10, p.canBody);
+          pxRect(cx + 1, cy + 1, 14, 2, p.canHighlight);
+          pxRect(cx, cy + 9, 16, 3, p.canShade);
+          // Handle
+          pxRect(cx + 15, cy + 3, 4, 2, p.canShade);
+          pxRect(cx + 17, cy + 3, 2, 7, p.canShade);
+          pxRect(cx + 15, cy + 9, 4, 2, p.canShade);
+          // Spout pointing toward plant
+          pxRect(cx - 8, cy + 7, 9, 2, p.canBody);
+          pxRect(cx - 10, cy + 8, 4, 3, p.canShade);
+
+          // Pouring water stream
+          if (t > 0.16 && t < 0.82) {
+            var streamTick = Math.floor(now / 55);
+            for (var i = 0; i < 6; i++) {
+              var dy = i * 5 + (streamTick % 3);
+              var dx = Math.round(-i * 1.4);
+              pxRect(cx - 10 + dx, cy + 12 + dy, 2, 3, i % 2 === 0 ? p.waterLight : p.waterMid);
+            }
+          }
+        }
+
+        function drawParticlesAndFloats() {
+          for (var i = 0; i < runtime.particles.length; i++) {
+            var pt = runtime.particles[i];
+            pxRect(pt.x, pt.y, pt.size, pt.size, pt.color);
+          }
+          for (var j = 0; j < runtime.floats.length; j++) {
+            var f = runtime.floats[j];
+            drawPixelText(f.text, f.x, f.y, f.color, 1, 'center', '#141914');
+          }
+        }
+
+        // -------------------------------------------------------------------
+        // In-Frame Pixel HUD (Top Banner, Mode Toggle, Gear, Bottom Bar)
+        // -------------------------------------------------------------------
+        function drawHUD(now) {
+          var p = CONFIG.palette;
+
+          // TOP-LEFT: WAVE 01 Banner
+          var waveLabel = 'WAVE ' + (state.currentWave < 10 ? '0' : '') + state.currentWave;
+          pxBorderRect(7, 7, 56, 15, p.uiPanel, p.uiBorder, p.uiBorderLight);
+          pxRect(9, 10, 2, 9, p.accentGold);
+          drawPixelText(waveLabel, 14, 12, p.uiText, 1, 'left', '#121512');
+
+          // TOP-RIGHT: [FARM] / [CARE] toggle badge
+          var modeX = 76;
+          var modeW = 58;
+          var modeBg = state.farmingMode ? '#213620' : '#1b2b33';
+          var modeBorder = state.farmingMode ? p.accentFarm : p.accentCare;
+          var modeText = state.farmingMode ? 'FARM' : 'CARE';
+          pxBorderRect(
+            modeX,
+            7,
+            modeW,
+            15,
+            runtime.hoverZone === 'mode' ? '#2c3d2c' : modeBg,
+            modeBorder,
+            state.farmingMode ? '#b2ebad' : '#a8e4fa'
+          );
+          if (state.farmingMode) {
+            drawLeafIcon(modeX + 5, 12, p.accentFarm, p.leafDark);
+          } else {
+            drawDropIcon(modeX + 5, 12, p.accentCare, p.waterLight);
+          }
+          drawPixelText(modeText, modeX + 14, 12, p.uiText, 1, 'left', '#121512');
+          // Subtle focus points counter if farming
+          if (state.farmingMode && state.focusPoints > 0) {
+            var fpStr = state.focusPoints > 999 ? '999+' : String(state.focusPoints);
+            drawPixelText(fpStr, modeX + modeW - 4, 12, p.accentGold, 1, 'right', '#121512');
+          }
+          runtime.hitboxes.mode = { x: modeX, y: 7, w: modeW, h: 15 };
+
+          // TOP-RIGHT: Gear options icon
+          var gearX = 138;
+          var gearY = 7;
+          pxBorderRect(
+            gearX,
+            gearY,
+            15,
+            15,
+            runtime.optionsOpen || runtime.hoverZone === 'gear' ? '#364133' : p.uiPanel,
+            runtime.optionsOpen ? p.accentGold : p.uiBorder,
+            p.uiBorderLight
+          );
+          drawGearIcon(gearX + 4, gearY + 4, runtime.optionsOpen ? p.accentGold : p.uiText, p.uiPanel);
+          runtime.hitboxes.gear = { x: gearX, y: gearY, w: 15, h: 15 };
+
+          // Feedback line just above the shelf (when thirsty, posture due, or toast)
+          var severity = getDroopSeverity();
+          var postureDue = isPostureDue(now);
+          if (runtime.toastText && now < runtime.toastTimer) {
+            pxBorderRect(26, 137, 108, 12, '#1f2b22', p.accentGold, null);
+            drawPixelText(runtime.toastText, 80, 141, p.accentGold, 1, 'center', '#121512');
+          } else if (severity >= 2) {
+            var pulse = Math.floor(now / 650) % 2 === 0;
+            drawPixelText(
+              severity === 3 ? 'THIRSTY! CLICK ME!' : 'DRY! WATER & STRETCH',
+              80,
+              140,
+              pulse ? '#ffd6c9' : '#f2947e',
+              1,
+              'center',
+              '#141914'
+            );
+          } else if (postureDue) {
+            drawPixelText('SIT TALL & STRETCH!', 80, 140, p.accentGold, 1, 'center', '#141914');
+          } else {
+            var stageName = CONFIG.stages[getPlantStage()].name;
+            var infoLine = stageName + '  STREAK ' + state.dayStreak;
+            drawPixelText(infoLine, 80, 140, p.uiMuted, 1, 'center', '#141914');
+          }
+
+          // BOTTOM: Chunky HYDRATION / POSTURE bar
+          pxBorderRect(7, 152, 146, 33, p.uiPanel, p.uiBorder, p.uiBorderLight);
+
+          // Label row
+          drawDropIcon(12, 157, p.waterMid, p.waterLight);
+          drawPixelText('HYDRATION', 20, 157, p.uiText, 1, 'left', '#121512');
+          var pct = Math.round(state.waterLevel * 100);
+          drawPixelText(pct + '%', 148, 157, severity >= 2 ? p.dangerRed : p.waterLight, 1, 'right', '#121512');
+
+          // Posture mini-indicator beside label
+          drawChairIcon(110, 156, postureDue ? p.accentGold : p.uiMuted);
+
+          // Chunky progress bar track
+          var bx = 12;
+          var by = 166;
+          var bw = 136;
+          var bh = 12;
+          pxRect(bx, by, bw, bh, '#111612');
+          pxRect(bx + 1, by + 1, bw - 2, bh - 2, '#1b221c');
+
+          var fillW = Math.round((bw - 4) * state.waterLevel);
+          if (fillW > 0) {
+            var barColor =
+              severity === 0 ? p.waterMid : severity === 1 ? '#5aa897' : severity === 2 ? '#d9a441' : p.dangerRed;
+            var barHighlight =
+              severity === 0 ? p.waterLight : severity === 1 ? '#8cd4c3' : severity === 2 ? '#f5cd7a' : '#f29c94';
+            pxRect(bx + 2, by + 2, fillW, bh - 4, barColor);
+            pxRect(bx + 2, by + 2, fillW, 2, barHighlight);
+
+            // Animated shimmer drop gliding along the filled bar
+            var shimmerX = bx + 2 + (Math.floor(now / 180) % Math.max(4, fillW));
+            if (fillW > 6 && shimmerX < bx + fillW) {
+              pxRect(shimmerX, by + 3, 2, 2, '#e8fbff');
+            }
+          }
+
+          // Subtle chunk dividers every 25%
+          for (var d = 1; d <= 3; d++) {
+            pxRect(bx + Math.round((bw * d) / 4), by + 1, 1, bh - 2, 'rgba(0,0,0,0.35)');
+          }
+        }
+
+        // -------------------------------------------------------------------
+        // In-Frame Options Overlay (Gear Popup)
+        // -------------------------------------------------------------------
+        function drawOptionsOverlay() {
+          runtime.hitboxes.optClose = null;
+          runtime.hitboxes.optFarm = null;
+          runtime.hitboxes.optInterval = null;
+          runtime.hitboxes.optPosture = null;
+          runtime.hitboxes.optExport = null;
+          runtime.hitboxes.optImport = null;
+          runtime.hitboxes.optReset = null;
+          runtime.hitboxes.optConfirmYes = null;
+          runtime.hitboxes.optConfirmNo = null;
+          runtime.hitboxes.optPanel = null;
+
+          if (!runtime.optionsOpen) return;
+
+          var p = CONFIG.palette;
+          // Dim screen behind popup
+          ctx.fillStyle = 'rgba(10, 14, 11, 0.76)';
+          ctx.fillRect(3, 3, 154, 186);
+
+          var px = 16;
+          var py = 30;
+          var pw = 128;
+          var ph = 132;
+          runtime.hitboxes.optPanel = { x: px, y: py, w: pw, h: ph };
+
+          pxBorderRect(px, py, pw, ph, '#20261f', p.uiBorderLight, '#b4cca6');
+          // Header strip
+          pxRect(px + 2, py + 2, pw - 4, 16, '#2d372b');
+          drawPixelText('OPTIONS', px + 8, py + 8, p.accentGold, 1, 'left', '#121512');
+
+          // Close [X] button
+          pxBorderRect(px + pw - 16, py + 3, 13, 13, '#3b2c2a', p.dangerRed, null);
+          drawCloseIcon(px + pw - 12, py + 7, '#ffdcd9');
+          runtime.hitboxes.optClose = { x: px + pw - 16, y: py + 3, w: 13, h: 13 };
+
+          // Row 1: Farming Mode Toggle
+          var r1y = py + 24;
+          drawPixelText('MODE', px + 8, r1y + 4, p.uiMuted, 1, 'left');
+          pxBorderRect(
+            px + 66,
+            r1y,
+            54,
+            14,
+            state.farmingMode ? '#213d20' : '#1b2c36',
+            state.farmingMode ? p.accentFarm : p.accentCare,
+            null
+          );
+          drawPixelText(state.farmingMode ? 'FARMING' : 'STANDARD', px + 93, r1y + 4, p.uiText, 1, 'center');
+          runtime.hitboxes.optFarm = { x: px + 66, y: r1y, w: 54, h: 14 };
+
+          // Row 2: Reminder Interval (45 / 60 mins)
+          var r2y = py + 43;
+          drawPixelText('INTERVAL', px + 8, r2y + 4, p.uiMuted, 1, 'left');
+          pxBorderRect(px + 66, r2y, 54, 14, '#2a3328', p.uiBorderLight, null);
+          drawPixelText(state.intervalMinutes + ' MINS', px + 93, r2y + 4, p.accentGold, 1, 'center');
+          runtime.hitboxes.optInterval = { x: px + 66, y: r2y, w: 54, h: 14 };
+
+          // Row 3: Posture Alert Toggle
+          var r3y = py + 62;
+          drawPixelText('POSTURE', px + 8, r3y + 4, p.uiMuted, 1, 'left');
+          pxBorderRect(
+            px + 66,
+            r3y,
+            54,
+            14,
+            state.postureAlertEnabled ? '#243d27' : '#332626',
+            state.postureAlertEnabled ? p.okGreen : p.uiBorder,
+            null
+          );
+          drawPixelText(state.postureAlertEnabled ? 'ALERT ON' : 'OFF', px + 93, r3y + 4, p.uiText, 1, 'center');
+          runtime.hitboxes.optPosture = { x: px + 66, y: r3y, w: 54, h: 14 };
+
+          // Row 4: Export / Import JSON backup
+          var r4y = py + 82;
+          pxBorderRect(px + 8, r4y, 53, 14, '#252e27', p.uiBorder, null);
+          drawPixelText('EXPORT', px + 34, r4y + 4, p.uiText, 1, 'center');
+          runtime.hitboxes.optExport = { x: px + 8, y: r4y, w: 53, h: 14 };
+
+          pxBorderRect(px + 67, r4y, 53, 14, '#252e27', p.uiBorder, null);
+          drawPixelText('IMPORT', px + 93, r4y + 4, p.uiText, 1, 'center');
+          runtime.hitboxes.optImport = { x: px + 67, y: r4y, w: 53, h: 14 };
+
+          // Row 5: Reset Plant (with confirmation)
+          var r5y = py + 104;
+          if (!runtime.confirmReset) {
+            pxBorderRect(px + 8, r5y, 112, 19, p.dangerDark, p.dangerRed, '#f08e86');
+            drawPixelText('[ RESET PLANT ]', px + 64, r5y + 7, '#fff2f0', 1, 'center', '#3b110f');
+            runtime.hitboxes.optReset = { x: px + 8, y: r5y, w: 112, h: 19 };
+          } else {
+            drawPixelText('RESET ALL?', px + 10, r5y + 6, '#ffb8b0', 1, 'left');
+            pxBorderRect(px + 64, r5y + 1, 26, 16, p.dangerDark, p.dangerRed, null);
+            drawPixelText('YES', px + 77, r5y + 6, '#fff', 1, 'center');
+            runtime.hitboxes.optConfirmYes = { x: px + 64, y: r5y + 1, w: 26, h: 16 };
+
+            pxBorderRect(px + 94, r5y + 1, 26, 16, '#2b3329', p.uiBorderLight, null);
+            drawPixelText('NO', px + 107, r5y + 6, p.uiText, 1, 'center');
+            runtime.hitboxes.optConfirmNo = { x: px + 94, y: r5y + 1, w: 26, h: 16 };
+          }
+        }
+
+        // -------------------------------------------------------------------
+        // Main Render & Zero-CPU Loop Management
+        // -------------------------------------------------------------------
+        function renderFrame(now) {
+          drawBackdrop(now);
+          drawPlant(now);
+          drawPot(getDroopSeverity());
+          drawWateringCanAnim(now);
+          drawParticlesAndFloats();
+          drawHUD(now);
+          drawOptionsOverlay();
+        }
+
+        function stepAnimations(dt) {
+          var active = runtime.waterAnimActive;
+
+          for (var i = runtime.particles.length - 1; i >= 0; i--) {
+            var pt = runtime.particles[i];
+            pt.x += pt.vx * dt;
+            pt.y += pt.vy * dt;
+            pt.vy += pt.gravity * dt;
+            pt.life -= dt;
+            if (pt.life <= 0) {
+              runtime.particles.splice(i, 1);
+            } else {
+              active = true;
+            }
+          }
+
+          for (var j = runtime.floats.length - 1; j >= 0; j--) {
+            var f = runtime.floats[j];
+            f.y += f.vy * dt;
+            f.life -= dt;
+            if (f.life <= 0) {
+              runtime.floats.splice(j, 1);
+            } else {
+              active = true;
+            }
+          }
+
+          return active;
+        }
+
+        function isSleepingOrHidden() {
+          return runtime.sleeping || document.hidden === true;
+        }
+
+        function stopAllLoops() {
+          if (runtime.rafId !== null) {
+            cancelAnimationFrame(runtime.rafId);
+            runtime.rafId = null;
+          }
+          if (runtime.idleTimerId !== null) {
+            clearInterval(runtime.idleTimerId);
+            runtime.idleTimerId = null;
+          }
+        }
+
+        function rafTick() {
+          runtime.rafId = null;
+          if (isSleepingOrHidden()) {
+            stopAllLoops();
+            return;
+          }
+          var now = Date.now();
+          var dt = runtime.lastFrameAt ? Math.min(0.05, (now - runtime.lastFrameAt) / 1000) : 0.016;
+          runtime.lastFrameAt = now;
+
+          var stillAnimating = stepAnimations(dt);
+          renderFrame(now);
+
+          if (stillAnimating) {
+            runtime.rafId = requestAnimationFrame(rafTick);
+          } else {
+            runtime.lastFrameAt = 0;
+          }
+        }
+
+        function ensureLoopState() {
+          if (isSleepingOrHidden()) {
+            stopAllLoops();
+            return;
+          }
+
+          // Start a gentle 1Hz idle refresh ONLY when visible (for breathing, shimmer & drain)
+          if (runtime.idleTimerId === null) {
+            runtime.idleTimerId = setInterval(function () {
+              if (isSleepingOrHidden()) {
+                stopAllLoops();
+                return;
+              }
+              var now = Date.now();
+              var prevPosture = isPostureDue(state.lastSavedAt);
+              updateElapsed(now);
+              if (!prevPosture && isPostureDue(now)) {
+                playPostureChime();
+              }
+              renderFrame(now);
+            }, CONFIG.idleTickMs);
+          }
+
+          // High-frequency rAF ONLY while watering/particles/floats are animating
+          if (
+            (runtime.waterAnimActive || runtime.particles.length > 0 || runtime.floats.length > 0) &&
+            runtime.rafId === null
+          ) {
+            runtime.lastFrameAt = Date.now();
+            runtime.rafId = requestAnimationFrame(rafTick);
+          }
+        }
+
+        // -------------------------------------------------------------------
+        // Pointer & Keyboard Hit-Testing (strictly inside iframe canvas)
+        // -------------------------------------------------------------------
+        function pointInBox(px, py, box) {
+          return box && px >= box.x && px <= box.x + box.w && py >= box.y && py <= box.y + box.h;
+        }
+
+        function getCanvasCoords(evt) {
+          var rect = canvas.getBoundingClientRect();
+          var sx = CONFIG.width / Math.max(1, rect.width);
+          var sy = CONFIG.height / Math.max(1, rect.height);
+          return {
+            x: (evt.clientX - rect.left) * sx,
+            y: (evt.clientY - rect.top) * sy
+          };
+        }
+
+        canvas.addEventListener('pointermove', function (evt) {
+          var pt = getCanvasCoords(evt);
+          var zone = null;
+          if (runtime.optionsOpen) {
+            zone = 'modal';
+          } else if (pointInBox(pt.x, pt.y, runtime.hitboxes.gear)) {
+            zone = 'gear';
+          } else if (pointInBox(pt.x, pt.y, runtime.hitboxes.mode)) {
+            zone = 'mode';
+          } else if (pointInBox(pt.x, pt.y, runtime.hitboxes.plant)) {
+            zone = 'plant';
+          }
+          if (zone !== runtime.hoverZone) {
+            runtime.hoverZone = zone;
+            canvas.style.cursor = zone ? 'pointer' : 'default';
+            if (!isSleepingOrHidden()) renderFrame(Date.now());
+          }
+        });
+
+        canvas.addEventListener('click', function (evt) {
+          var pt = getCanvasCoords(evt);
+          var now = Date.now();
+
+          if (runtime.optionsOpen) {
+            if (pointInBox(pt.x, pt.y, runtime.hitboxes.optClose)) {
+              runtime.optionsOpen = false;
+              runtime.confirmReset = false;
+              playClickSound();
+            } else if (pointInBox(pt.x, pt.y, runtime.hitboxes.optFarm)) {
+              state.farmingMode = !state.farmingMode;
+              persistState();
+              showToast(state.farmingMode ? 'FARM MODE ON' : 'CARE MODE ON', 1600);
+              playClickSound();
+            } else if (pointInBox(pt.x, pt.y, runtime.hitboxes.optInterval)) {
+              state.intervalMinutes = state.intervalMinutes === 60 ? 45 : 60;
+              persistState();
+              showToast('SET: ' + state.intervalMinutes + 'M', 1500);
+              playClickSound();
+            } else if (pointInBox(pt.x, pt.y, runtime.hitboxes.optPosture)) {
+              state.postureAlertEnabled = !state.postureAlertEnabled;
+              if (state.postureAlertEnabled) state.lastPostureAt = now;
+              persistState();
+              playClickSound();
+            } else if (pointInBox(pt.x, pt.y, runtime.hitboxes.optExport)) {
+              exportBackup();
+            } else if (pointInBox(pt.x, pt.y, runtime.hitboxes.optImport)) {
+              importFileEl.value = '';
+              importFileEl.click();
+            } else if (runtime.confirmReset && pointInBox(pt.x, pt.y, runtime.hitboxes.optConfirmYes)) {
+              state = createDefaultState(now);
+              persistState();
+              runtime.confirmReset = false;
+              runtime.optionsOpen = false;
+              spawnSplash(80, 108, 10, CONFIG.palette.accentGold);
+              showToast('PLANT RESET', 2000);
+              playClickSound();
+              ensureLoopState();
+            } else if (runtime.confirmReset && pointInBox(pt.x, pt.y, runtime.hitboxes.optConfirmNo)) {
+              runtime.confirmReset = false;
+              playClickSound();
+            } else if (!runtime.confirmReset && pointInBox(pt.x, pt.y, runtime.hitboxes.optReset)) {
+              runtime.confirmReset = true;
+              playClickSound();
+            } else if (!pointInBox(pt.x, pt.y, runtime.hitboxes.optPanel)) {
+              // Clicking outside overlay dismisses it
+              runtime.optionsOpen = false;
+              runtime.confirmReset = false;
+              playClickSound();
+            }
+            renderFrame(now);
+            return;
+          }
+
+          if (pointInBox(pt.x, pt.y, runtime.hitboxes.gear)) {
+            runtime.optionsOpen = true;
+            runtime.confirmReset = false;
+            playClickSound();
+            renderFrame(now);
+            return;
+          }
+
+          if (pointInBox(pt.x, pt.y, runtime.hitboxes.mode)) {
+            state.farmingMode = !state.farmingMode;
+            persistState();
+            showToast(state.farmingMode ? 'FARM MODE ON' : 'CARE MODE ON', 1600);
+            playClickSound();
+            renderFrame(now);
+            return;
+          }
+
+          if (pointInBox(pt.x, pt.y, runtime.hitboxes.plant)) {
+            waterPlant();
+            return;
+          }
+        });
+
+        importFileEl.addEventListener('change', function () {
+          var file = importFileEl.files && importFileEl.files[0];
+          if (file) handleImportFile(file);
+        });
+
+        // Keyboard isolation: ignore when typing in inputs/textareas
+        document.addEventListener('keydown', function (evt) {
+          var tag = evt.target && evt.target.tagName ? evt.target.tagName.toLowerCase() : '';
+          if (tag === 'input' || tag === 'textarea' || (evt.target && evt.target.isContentEditable)) {
+            return;
+          }
+          if (evt.key === 'Escape' && runtime.optionsOpen) {
+            runtime.optionsOpen = false;
+            runtime.confirmReset = false;
+            renderFrame(Date.now());
+          } else if ((evt.key === ' ' || evt.key === 'Enter') && !runtime.optionsOpen && document.activeElement === canvas) {
+            evt.preventDefault();
+            waterPlant();
+          }
+        });
+
+        // -------------------------------------------------------------------
+        // Visibility & Figgy Bridge Integration (Zero-CPU sleep)
+        // -------------------------------------------------------------------
+        document.addEventListener('visibilitychange', function () {
+          var now = Date.now();
+          if (document.hidden) {
+            updateElapsed(now);
+            persistState();
+            stopAllLoops();
+          } else {
+            updateElapsed(now);
+            renderFrame(now);
+            ensureLoopState();
+          }
+        });
+
+        window.addEventListener('pagehide', function () {
+          updateElapsed(Date.now());
+          persistState();
+          stopAllLoops();
+        });
+
+        window.addEventListener('message', function (event) {
+          var msg = event.data;
+          if (!msg || typeof msg !== 'object' || typeof msg.type !== 'string') return;
+          if (event.origin && window.location.origin && window.location.origin !== 'null' && event.origin !== window.location.origin) {
+            return;
+          }
+
+          switch (msg.type) {
+            case 'fidget:init':
+              runtime.muted = msg.muted !== false;
+              runtime.sleeping = Boolean(msg.sleeping);
+              updateElapsed(Date.now());
+              renderFrame(Date.now());
+              ensureLoopState();
+              break;
+            case 'fidget:mute':
+              runtime.muted = Boolean(msg.muted);
+              break;
+            case 'fidget:sleep':
+              runtime.sleeping = Boolean(msg.sleeping);
+              if (runtime.sleeping) {
+                updateElapsed(Date.now());
+                persistState();
+                stopAllLoops();
+              } else {
+                updateElapsed(Date.now());
+                renderFrame(Date.now());
+                ensureLoopState();
+              }
+              break;
+            case 'fidget:custom:state':
+              if (msg.found && msg.data && typeof msg.data === 'object') {
+                state = sanitizeState(msg.data);
+                updateElapsed(Date.now());
+                renderFrame(Date.now());
+              }
+              break;
+            default:
+              break;
+          }
+        });
+
+        window.addEventListener('resize', resizeCanvas);
+
+        // -------------------------------------------------------------------
+        // Boot
+        // -------------------------------------------------------------------
+        updateElapsed(Date.now());
+        resizeCanvas();
+        renderFrame(Date.now());
+        ensureLoopState();
+
+        // Announce ready & request custom state if hosted in Figgy shell
+        postMessageToShell('fidget:ready');
+        postMessageToShell('fidget:custom:load');
+      })();
+    </script>
+  </body>
+</html>
