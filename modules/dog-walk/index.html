@@ -555,6 +555,42 @@
         margin: 2px 0;
       }
 
+      /* Coat color swatch row */
+      .dw-swatch-row {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 6px;
+        padding: 2px 0;
+      }
+
+      .dw-swatch {
+        appearance: none;
+        width: 22px;
+        height: 22px;
+        padding: 0;
+        border-radius: 999px;
+        border: 2px solid rgba(255, 255, 255, 0.22);
+        cursor: pointer;
+        transition: transform 100ms ease, border-color 120ms ease, box-shadow 120ms ease;
+      }
+
+      .dw-swatch:hover {
+        transform: scale(1.08);
+        border-color: rgba(255, 255, 255, 0.6);
+      }
+
+      .dw-swatch:focus-visible {
+        outline: 2px solid var(--accent);
+        outline-offset: 2px;
+      }
+
+      .dw-swatch.is-selected {
+        border-color: #f0f6fc;
+        box-shadow: 0 0 0 2px rgba(88, 166, 255, 0.65);
+        transform: scale(1.08);
+      }
+
       /* Compact adjustments for narrow 3x3 tiles */
       @media (max-height: 290px) {
         .dw-overlay {
@@ -724,6 +760,16 @@
           </div>
 
           <div class="dw-field">
+            <label class="dw-label" for="dw-dog-breed">Breed</label>
+            <select id="dw-dog-breed" class="dw-select"></select>
+          </div>
+
+          <div class="dw-field">
+            <span class="dw-label">Coat color</span>
+            <div id="dw-dog-colors" class="dw-swatch-row" role="radiogroup" aria-label="Dog coat color"></div>
+          </div>
+
+          <div class="dw-field">
             <label class="dw-label" for="dw-interval">Walk reminder gap</label>
             <select id="dw-interval" class="dw-select">
               <option value="2">Every 2 hours</option>
@@ -782,6 +828,101 @@
           schemaVersion: 1,
           storageKey: 'state',
           defaultDogName: 'pup',
+          defaultDogBreed: 'classic',
+          defaultDogColor: 'golden',
+          breeds: [
+            { id: 'classic', label: 'Classic Pup' },
+            { id: 'labrador', label: 'Labrador' },
+            { id: 'golden', label: 'Golden Retriever' },
+            { id: 'husky', label: 'Husky' },
+            { id: 'corgi', label: 'Corgi' }
+          ],
+          coatColors: [
+            {
+              id: 'golden',
+              label: 'Golden / Yellow',
+              swatch: '#d9964e',
+              primary: '#d9964e',
+              shade: '#b57435',
+              highlight: '#e8ad6a',
+              accent: '#f0d8b4',
+              earInner: '#9e5d2d',
+              mask: '#f0d8b4',
+              eyeGlint: false
+            },
+            {
+              id: 'chocolate',
+              label: 'Chocolate Brown',
+              swatch: '#6b442a',
+              primary: '#6b442a',
+              shade: '#4d2f1c',
+              highlight: '#8c5e3e',
+              accent: '#ab7f5d',
+              earInner: '#3f2414',
+              mask: '#9e7352',
+              eyeGlint: true
+            },
+            {
+              id: 'black',
+              label: 'Black',
+              swatch: '#3a414c',
+              primary: '#38404b',
+              shade: '#242a33',
+              highlight: '#5e697a',
+              accent: '#737f91',
+              earInner: '#2b313b',
+              mask: '#828fa3',
+              eyeGlint: true
+            },
+            {
+              id: 'cream',
+              label: 'Cream / White',
+              swatch: '#e8dec8',
+              primary: '#e6dcc8',
+              shade: '#bfb39b',
+              highlight: '#f7f1e3',
+              accent: '#f7f3e8',
+              earInner: '#cbb9a4',
+              mask: '#f7f3e8',
+              eyeGlint: false
+            },
+            {
+              id: 'red',
+              label: 'Red / Cinnamon',
+              swatch: '#b8532e',
+              primary: '#b8532e',
+              shade: '#8c3b1e',
+              highlight: '#d46f48',
+              accent: '#e8c4a2',
+              earInner: '#783119',
+              mask: '#e8c4a2',
+              eyeGlint: false
+            },
+            {
+              id: 'grey',
+              label: 'Grey / Wolf',
+              swatch: '#7b8794',
+              primary: '#758291',
+              shade: '#545f6d',
+              highlight: '#9ba8b8',
+              accent: '#e6ecf2',
+              earInner: '#5e6875',
+              mask: '#e6ecf2',
+              eyeGlint: false
+            },
+            {
+              id: 'tricolor',
+              label: 'Tri-color / Tan & Black',
+              swatch: 'linear-gradient(135deg, #3b414c 50%, #d4904d 50%)',
+              primary: '#3c434f',
+              shade: '#272c35',
+              highlight: '#5f6878',
+              accent: '#d69452',
+              earInner: '#9e6231',
+              mask: '#f0e4d2',
+              eyeGlint: true
+            }
+          ],
           defaultIntervalHours: 4,
           intervalOptions: [2, 3, 4, 6],
           refreshIntervalMs: 30 * 60 * 1000,
@@ -873,6 +1014,8 @@
 
         var DEFAULT_DATA = {
           dogName: CONFIG.defaultDogName,
+          dogBreed: CONFIG.defaultDogBreed,
+          dogColor: CONFIG.defaultDogColor,
           location: null,
           intervalHours: CONFIG.defaultIntervalHours,
           lastWalkAt: null,
@@ -933,6 +1076,8 @@
           settingsPanel: document.getElementById('dw-settings-panel'),
           settingsClose: document.getElementById('dw-settings-close'),
           dogNameInput: document.getElementById('dw-dog-name'),
+          dogBreedSelect: document.getElementById('dw-dog-breed'),
+          dogColorsWrap: document.getElementById('dw-dog-colors'),
           intervalSelect: document.getElementById('dw-interval'),
           geoBtn: document.getElementById('dw-geo-btn'),
           latInput: document.getElementById('dw-lat'),
@@ -949,6 +1094,37 @@
         function sanitizeDogName(value) {
           var trimmed = typeof value === 'string' ? value.trim().slice(0, 32) : '';
           return trimmed || CONFIG.defaultDogName;
+        }
+
+        function sanitizeDogBreed(value) {
+          if (typeof value === 'string') {
+            for (var i = 0; i < CONFIG.breeds.length; i += 1) {
+              if (CONFIG.breeds[i].id === value) {
+                return value;
+              }
+            }
+          }
+          return CONFIG.defaultDogBreed;
+        }
+
+        function sanitizeDogColor(value) {
+          if (typeof value === 'string') {
+            for (var i = 0; i < CONFIG.coatColors.length; i += 1) {
+              if (CONFIG.coatColors[i].id === value) {
+                return value;
+              }
+            }
+          }
+          return CONFIG.defaultDogColor;
+        }
+
+        function getCoatPalette(colorId) {
+          for (var i = 0; i < CONFIG.coatColors.length; i += 1) {
+            if (CONFIG.coatColors[i].id === colorId) {
+              return CONFIG.coatColors[i];
+            }
+          }
+          return CONFIG.coatColors[0];
         }
 
         function sanitizeInterval(value) {
@@ -1029,6 +1205,8 @@
             : null;
           return {
             dogName: sanitizeDogName(raw.dogName),
+            dogBreed: sanitizeDogBreed(raw.dogBreed),
+            dogColor: sanitizeDogColor(raw.dogColor),
             location: sanitizeLocation(raw.location),
             intervalHours: sanitizeInterval(raw.intervalHours),
             lastWalkAt: lastWalkAt,
@@ -1515,6 +1693,428 @@
           }
         }
 
+        function drawDog(mood, breed, coat, anchors, hopOffset, tick, isStaticResting, gDeep, pal) {
+          var dogBaseX = anchors.dogBaseX;
+          var dogBaseY = anchors.dogBaseY;
+          var legColor = data.dogColor === 'tricolor' ? coat.accent : coat.primary;
+          var legShade = data.dogColor === 'tricolor' ? coat.earInner : coat.shade;
+          var chestColor = (breed === 'husky' || breed === 'corgi' || data.dogColor === 'tricolor') ? coat.mask : coat.accent;
+
+          function drawEye(ex, ey, h) {
+            px(ex, ey, 1, h, pal.dogOutline);
+            if (coat.eyeGlint) {
+              px(ex, ey, 1, 1, '#dce7f5');
+              if (h === 1) {
+                px(ex + 1, ey, 1, 1, pal.dogOutline);
+              }
+            }
+          }
+
+          if (mood === 'excited') {
+            var trotCycle = tick % 16;
+            var strideX = trotCycle < 8 ? Math.floor(trotCycle / 2) : Math.floor((16 - trotCycle) / 2);
+            var bounceY = (tick % 4 === 1 || tick % 4 === 2) ? 1 : 0;
+            var dx = dogBaseX - 2 + strideX;
+            var dy = dogBaseY - bounceY - hopOffset;
+            var legPhase = tick % 4;
+            var tailUp = (tick % 2 === 0);
+
+            if (breed === 'corgi') {
+              // Long low body, short stubby legs, big pointed ears, stubby wagging bobtail
+              px(dx - 3, dogBaseY + 2, 21, 2, gDeep);
+
+              // Stubby wagging bobtail
+              px(dx - 3, dy - (tailUp ? 8 : 7), 2, 2, coat.primary);
+              px(dx - 4, dy - (tailUp ? 9 : 7), 1, 1, chestColor);
+
+              // Short stubby legs
+              px(dx + 1, dy - 2 + (legPhase < 2 ? 0 : 1), 2, 2, legShade);
+              px(dx + 4, dy - 2 + (legPhase < 2 ? 1 : 0), 2, 2, legColor);
+              px(dx + 11, dy - 2 + (legPhase < 2 ? 1 : 0), 2, 2, legShade);
+              px(dx + 14, dy - 2 + (legPhase < 2 ? 0 : 1), 2, 2, legColor);
+
+              // Elongated low body
+              px(dx - 1, dy - 7, 17, 6, coat.primary);
+              px(dx - 1, dy - 7, 17, 1, coat.highlight);
+              px(dx + 1, dy - 3, 14, 2, chestColor);
+              px(dx + 14, dy - 6, 3, 4, chestColor);
+
+              // Collar + tag
+              px(dx + 13, dy - 7, 2, 4, pal.dogCollar);
+              px(dx + 15, dy - 4, 1, 1, pal.dogCollarTag);
+
+              // Head + big tall corgi ears
+              px(dx + 12, dy - 13, 9, 7, coat.primary);
+              px(dx + 12, dy - 13, 9, 1, coat.highlight);
+              px(dx + 16, dy - 9, 6, 3, chestColor);
+              // Big pointed ears
+              px(dx + 12, dy - 18, 3, 5, coat.primary);
+              px(dx + 13, dy - 17, 1, 3, coat.earInner);
+              px(dx + 17, dy - 18, 3, 5, coat.primary);
+              px(dx + 18, dy - 17, 1, 3, coat.earInner);
+              // Eye + nose + happy tongue
+              drawEye(dx + 17, dy - 11, 2);
+              px(dx + 21, dy - 9, 2, 1, pal.dogOutline);
+              px(dx + 19, dy - 6, 2, 1, pal.heart);
+            } else if (breed === 'husky') {
+              // Athletic build, curled fluffy tail over back, pointed upright ears, light mask
+              px(dx - 2, dogBaseY + 2, 19, 2, gDeep);
+
+              // Curled fluffy tail arching over back
+              var curlShift = tailUp ? 1 : 0;
+              px(dx - 2, dy - 11 - curlShift, 3, 3, coat.primary);
+              px(dx - 3, dy - 14 - curlShift, 4, 3, coat.primary);
+              px(dx - 1, dy - 15 - curlShift, 4, 2, coat.mask);
+              px(dx + 1, dy - 13 - curlShift, 2, 2, coat.mask);
+
+              // Legs with light socks
+              px(dx + 1, dy - 3 + (legPhase < 2 ? 0 : 1), 2, 4, legShade);
+              px(dx + 4, dy - 3 + (legPhase < 2 ? 1 : 0), 2, 4, legColor);
+              px(dx + 10, dy - 3 + (legPhase < 2 ? 1 : 0), 2, 4, legShade);
+              px(dx + 12, dy - 3 + (legPhase < 2 ? 0 : 1), 2, 4, legColor);
+              px(dx + 1, dy - 1 + (legPhase < 2 ? 0 : 1), 2, 2, coat.mask);
+              px(dx + 12, dy - 1 + (legPhase < 2 ? 0 : 1), 2, 2, coat.mask);
+
+              // Body with light underbelly & chest
+              px(dx, dy - 9, 14, 7, coat.primary);
+              px(dx, dy - 9, 14, 1, coat.highlight);
+              px(dx + 2, dy - 4, 11, 2, coat.mask);
+              px(dx + 11, dy - 8, 3, 5, coat.mask);
+
+              // Collar + tag
+              px(dx + 11, dy - 9, 2, 5, pal.dogCollar);
+              px(dx + 13, dy - 5, 1, 1, pal.dogCollarTag);
+
+              // Head + light facial mask
+              px(dx + 10, dy - 15, 9, 7, coat.primary);
+              px(dx + 10, dy - 15, 9, 1, coat.highlight);
+              px(dx + 13, dy - 13, 6, 5, coat.mask);
+              px(dx + 15, dy - 11, 5, 3, coat.mask);
+              // Pointed upright ears
+              px(dx + 11, dy - 19, 3, 4, coat.primary);
+              px(dx + 12, dy - 18, 1, 3, coat.earInner);
+              px(dx + 15, dy - 19, 3, 4, coat.primary);
+              px(dx + 16, dy - 18, 1, 3, coat.earInner);
+              // Eye + nose + happy tongue
+              drawEye(dx + 15, dy - 13, 2);
+              px(dx + 19, dy - 11, 2, 1, pal.dogOutline);
+              px(dx + 17, dy - 8, 2, 1, pal.heart);
+            } else if (breed === 'labrador') {
+              // Sturdy athletic build, floppy ears, thick otter tail
+              px(dx - 3, dogBaseY + 2, 20, 2, gDeep);
+
+              // Thick straight otter tail
+              px(dx - 4, dy - (tailUp ? 9 : 8), 5, 2, coat.primary);
+              px(dx - 6, dy - (tailUp ? 9 : 7), 3, 2, coat.shade);
+
+              // Sturdy legs
+              px(dx + 1, dy - 3 + (legPhase < 2 ? 0 : 1), 2, 4, legShade);
+              px(dx + 4, dy - 3 + (legPhase < 2 ? 1 : 0), 2, 4, legColor);
+              px(dx + 11, dy - 3 + (legPhase < 2 ? 1 : 0), 2, 4, legShade);
+              px(dx + 13, dy - 3 + (legPhase < 2 ? 0 : 1), 2, 4, legColor);
+
+              // Broad athletic body
+              px(dx, dy - 9, 15, 7, coat.primary);
+              px(dx, dy - 9, 15, 1, coat.highlight);
+              px(dx + 2, dy - 4, 11, 2, coat.accent);
+
+              // Collar + tag
+              px(dx + 12, dy - 9, 2, 5, pal.dogCollar);
+              px(dx + 14, dy - 5, 1, 1, pal.dogCollarTag);
+
+              // Broader head & squared muzzle
+              px(dx + 11, dy - 15, 10, 7, coat.primary);
+              px(dx + 11, dy - 15, 10, 1, coat.highlight);
+              px(dx + 16, dy - 12, 6, 4, coat.accent);
+              // Floppy folded ears
+              px(dx + 11, dy - 14, 3, 5, coat.shade);
+              px(dx + 12, dy - 14, 1, 4, coat.primary);
+              // Eye + nose + happy tongue
+              drawEye(dx + 16, dy - 13, 2);
+              px(dx + 21, dy - 11, 2, 1, pal.dogOutline);
+              px(dx + 18, dy - 8, 2, 1, pal.heart);
+            } else if (breed === 'golden') {
+              // Fuller feathered chest, floppy feathered ears, fluffy plumed tail
+              px(dx - 3, dogBaseY + 2, 20, 2, gDeep);
+
+              // Fluffy feathered plumed tail
+              px(dx - 4, dy - (tailUp ? 11 : 9), 5, 2, coat.primary);
+              px(dx - 6, dy - (tailUp ? 12 : 10), 4, 2, coat.highlight);
+              px(dx - 5, dy - (tailUp ? 9 : 7), 4, 2, coat.accent);
+
+              // Feathered legs
+              px(dx + 1, dy - 3 + (legPhase < 2 ? 0 : 1), 2, 4, legShade);
+              px(dx + 4, dy - 3 + (legPhase < 2 ? 1 : 0), 2, 4, legColor);
+              px(dx + 11, dy - 3 + (legPhase < 2 ? 1 : 0), 2, 4, legShade);
+              px(dx + 13, dy - 3 + (legPhase < 2 ? 0 : 1), 2, 4, legColor);
+
+              // Fuller body + plush feathered chest ruff
+              px(dx, dy - 9, 15, 7, coat.primary);
+              px(dx, dy - 9, 15, 1, coat.highlight);
+              px(dx + 2, dy - 4, 11, 2, coat.accent);
+              px(dx + 3, dy - 2, 8, 1, coat.accent);
+              px(dx + 13, dy - 8, 3, 5, coat.accent);
+
+              // Collar + tag
+              px(dx + 12, dy - 9, 2, 5, pal.dogCollar);
+              px(dx + 14, dy - 5, 1, 1, pal.dogCollarTag);
+
+              // Head + feathered muzzle & floppy ears
+              px(dx + 11, dy - 15, 9, 7, coat.primary);
+              px(dx + 11, dy - 15, 9, 1, coat.highlight);
+              px(dx + 15, dy - 11, 6, 3, coat.accent);
+              // Floppy feathered ears
+              px(dx + 10, dy - 14, 3, 5, coat.shade);
+              px(dx + 11, dy - 13, 2, 4, coat.highlight);
+              // Eye + nose + happy tongue
+              drawEye(dx + 16, dy - 13, 2);
+              px(dx + 20, dy - 11, 2, 1, pal.dogOutline);
+              px(dx + 18, dy - 8, 2, 1, pal.heart);
+            } else {
+              // Classic Pup (default balanced silhouette)
+              px(dx - 2, dogBaseY + 2, 18, 2, gDeep);
+
+              // Fast wagging tail
+              px(dx - 3, dy - (tailUp ? 11 : 9), 3, 2, coat.primary);
+              px(dx - 4, dy - (tailUp ? 13 : 10), 2, 2, chestColor);
+
+              // Legs
+              px(dx + 1, dy - 3 + (legPhase < 2 ? 0 : 1), 2, 4, legShade);
+              px(dx + 4, dy - 3 + (legPhase < 2 ? 1 : 0), 2, 4, legColor);
+              px(dx + 10, dy - 3 + (legPhase < 2 ? 1 : 0), 2, 4, legShade);
+              px(dx + 12, dy - 3 + (legPhase < 2 ? 0 : 1), 2, 4, legColor);
+
+              // Body
+              px(dx, dy - 9, 14, 7, coat.primary);
+              px(dx + 2, dy - 4, 10, 2, chestColor);
+              px(dx, dy - 9, 14, 1, coat.highlight);
+
+              // Collar + tag
+              px(dx + 11, dy - 9, 2, 5, pal.dogCollar);
+              px(dx + 13, dy - 5, 1, 1, pal.dogCollarTag);
+
+              // Head (perked & happy)
+              px(dx + 10, dy - 15, 9, 7, coat.primary);
+              px(dx + 10, dy - 15, 9, 1, coat.highlight);
+              px(dx + 14, dy - 11, 6, 3, coat.accent);
+              // Ears
+              px(dx + 11, dy - 18, 2, 3, coat.primary);
+              px(dx + 12, dy - 17, 1, 2, coat.earInner);
+              px(dx + 15, dy - 18, 2, 3, coat.primary);
+              // Eye + nose + happy tongue
+              drawEye(dx + 15, dy - 13, 2);
+              px(dx + 19, dy - 11, 2, 1, pal.dogOutline);
+              px(dx + 17, dy - 8, 2, 1, pal.heart);
+            }
+
+            // Periodic "!" or heart glint above head
+            var glintCycle = tick % 24;
+            if (glintCycle < 10) {
+              var gx = dx + (breed === 'corgi' ? 17 : 15);
+              var gy = dy - (breed === 'corgi' ? 23 : 24) - (glintCycle % 4 < 2 ? 1 : 0);
+              if (tick % 48 < 24) {
+                px(gx, gy, 2, 4, pal.glint);
+                px(gx, gy + 5, 2, 1, pal.glint);
+              } else {
+                drawHeart(gx + 1, gy + 1, pal.heart, pal.heartBright);
+              }
+            }
+          } else if (mood === 'weather_pause') {
+            // Seated calmly near doghouse looking up at rain/snow
+            var wx = anchors.weatherPauseX;
+            var wy = dogBaseY - hopOffset;
+            var earTwitch = (!isStaticResting && (tick % 26 === 0 || tick % 26 === 1)) ? 1 : 0;
+
+            if (breed === 'corgi') {
+              px(wx - 2, dogBaseY + 2, 16, 2, gDeep);
+              // Tiny bobtail
+              px(wx - 2, wy - 3, 2, 2, coat.primary);
+              // Compact low-slung seated body
+              px(wx, wy - 6, 12, 6, coat.primary);
+              px(wx, wy - 6, 12, 1, coat.highlight);
+              px(wx + 7, wy - 5, 5, 5, chestColor);
+              px(wx + 10, wy - 1, 3, 2, chestColor);
+              // Collar
+              px(wx + 6, wy - 7, 5, 2, pal.dogCollar);
+              px(wx + 10, wy - 6, 1, 1, pal.dogCollarTag);
+              // Head + big tall ears looking up
+              px(wx + 5, wy - 14, 9, 7, coat.primary);
+              px(wx + 5, wy - 14, 9, 1, coat.highlight);
+              px(wx + 10, wy - 12, 5, 3, chestColor);
+              px(wx + 5, wy - 19 + earTwitch, 3, 5, coat.primary);
+              px(wx + 6, wy - 18 + earTwitch, 1, 3, coat.earInner);
+              px(wx + 9, wy - 19, 3, 5, coat.primary);
+              px(wx + 10, wy - 18, 1, 3, coat.earInner);
+              drawEye(wx + 11, wy - 13, 1);
+              px(wx + 14, wy - 12, 2, 1, pal.dogOutline);
+            } else if (breed === 'husky') {
+              px(wx - 3, dogBaseY + 2, 16, 2, gDeep);
+              // Curled fluffy tail arching behind back
+              px(wx - 3, wy - 7, 3, 4, coat.primary);
+              px(wx - 4, wy - 10, 4, 3, coat.mask);
+              // Seated body
+              px(wx, wy - 8, 10, 8, coat.primary);
+              px(wx, wy - 8, 10, 1, coat.highlight);
+              px(wx + 6, wy - 6, 4, 6, coat.mask);
+              px(wx + 8, wy - 1, 3, 2, coat.mask);
+              // Collar
+              px(wx + 5, wy - 9, 5, 2, pal.dogCollar);
+              px(wx + 9, wy - 8, 1, 1, pal.dogCollarTag);
+              // Head + light mask + tall pointed ears
+              px(wx + 4, wy - 16, 9, 7, coat.primary);
+              px(wx + 4, wy - 16, 9, 1, coat.highlight);
+              px(wx + 8, wy - 15, 5, 5, coat.mask);
+              px(wx + 9, wy - 14, 5, 3, coat.mask);
+              px(wx + 4, wy - 20 + earTwitch, 3, 4, coat.primary);
+              px(wx + 5, wy - 19 + earTwitch, 1, 3, coat.earInner);
+              px(wx + 8, wy - 20, 3, 4, coat.primary);
+              px(wx + 9, wy - 19, 1, 3, coat.earInner);
+              drawEye(wx + 10, wy - 15, 1);
+              px(wx + 13, wy - 14, 2, 1, pal.dogOutline);
+            } else if (breed === 'labrador' || breed === 'golden') {
+              px(wx - 3, dogBaseY + 2, 17, 2, gDeep);
+              // Otter tail (Lab) or plumed tail (Golden)
+              px(wx - 4, wy - 3, 5, 2, coat.primary);
+              if (breed === 'golden') {
+                px(wx - 5, wy - 4, 4, 2, coat.accent);
+              }
+              // Sturdy seated body
+              px(wx, wy - 8, 11, 8, coat.primary);
+              px(wx, wy - 8, 11, 1, coat.highlight);
+              px(wx + 1, wy - 3, 4, 3, coat.shade);
+              px(wx + 7, wy - 6, 4, 6, coat.accent);
+              if (breed === 'golden') {
+                px(wx + 9, wy - 5, 3, 4, coat.accent);
+              }
+              px(wx + 9, wy - 1, 3, 2, coat.accent);
+              // Collar
+              px(wx + 6, wy - 9, 5, 2, pal.dogCollar);
+              px(wx + 10, wy - 8, 1, 1, pal.dogCollarTag);
+              // Head + floppy ears
+              px(wx + 5, wy - 16, 9, 7, coat.primary);
+              px(wx + 5, wy - 16, 9, 1, coat.highlight);
+              px(wx + 10, wy - 14, 5, 3, coat.accent);
+              px(wx + 4, wy - 15 + earTwitch, 3, 5, coat.shade);
+              if (breed === 'golden') {
+                px(wx + 5, wy - 14 + earTwitch, 2, 4, coat.highlight);
+              }
+              drawEye(wx + 11, wy - 15, 1);
+              px(wx + 14, wy - 14, 2, 1, pal.dogOutline);
+            } else {
+              // Classic Pup seated
+              px(wx - 2, dogBaseY + 2, 15, 2, gDeep);
+              px(wx - 2, wy - 3, 3, 2, coat.shade);
+              px(wx, wy - 8, 10, 8, coat.primary);
+              px(wx, wy - 8, 10, 1, coat.highlight);
+              px(wx + 1, wy - 3, 4, 3, coat.shade);
+              px(wx + 6, wy - 5, 4, 5, chestColor);
+              px(wx + 8, wy - 1, 3, 2, chestColor);
+              px(wx + 5, wy - 9, 5, 2, pal.dogCollar);
+              px(wx + 9, wy - 8, 1, 1, pal.dogCollarTag);
+              px(wx + 4, wy - 16, 9, 7, coat.primary);
+              px(wx + 4, wy - 16, 9, 1, coat.highlight);
+              px(wx + 9, wy - 14, 5, 3, coat.accent);
+              px(wx + 4, wy - 18 + earTwitch, 2, 3, coat.primary);
+              px(wx + 8, wy - 19, 2, 3, coat.primary);
+              px(wx + 9, wy - 18, 1, 2, coat.earInner);
+              drawEye(wx + 10, wy - 15, 1);
+              px(wx + 13, wy - 14, 2, 1, pal.dogOutline);
+            }
+          } else {
+            // Just Walked / Happy: curled up / resting calmly on the grass
+            var hx = dogBaseX;
+            var hy = dogBaseY - hopOffset;
+            var breathe = (!isStaticResting && (tick % 14 >= 7)) ? 1 : 0;
+            var slowWag = (!isStaticResting && (tick % 20 >= 16)) ? 1 : 0;
+
+            if (breed === 'corgi') {
+              px(hx - 3, dogBaseY + 2, 22, 2, gDeep);
+              // Tiny resting bobtail
+              px(hx - 3, hy - 4 - slowWag, 2, 2, coat.primary);
+              // Long low loaf body
+              px(hx - 1, hy - 6 - breathe, 17, 6 + breathe, coat.primary);
+              px(hx - 1, hy - 6 - breathe, 17, 1, coat.highlight);
+              px(hx + 2, hy - 2, 13, 2, chestColor);
+              // Collar
+              px(hx + 12, hy - 6 - breathe, 2, 4, pal.dogCollar);
+              // Resting head + big ears
+              px(hx + 12, hy - 10 - breathe, 8, 6, coat.primary);
+              px(hx + 12, hy - 10 - breathe, 8, 1, coat.highlight);
+              px(hx + 16, hy - 7 - breathe, 5, 3, chestColor);
+              px(hx + 14, hy - 1, 5, 2, chestColor);
+              px(hx + 12, hy - 15 - breathe, 3, 5, coat.primary);
+              px(hx + 13, hy - 14 - breathe, 1, 3, coat.earInner);
+              px(hx + 16, hy - 15 - breathe, 3, 5, coat.primary);
+              px(hx + 17, hy - 14 - breathe, 1, 3, coat.earInner);
+              px(hx + 16, hy - 8 - breathe, 2, 1, pal.dogOutline);
+              px(hx + 20, hy - 7 - breathe, 1, 1, pal.dogOutline);
+            } else if (breed === 'husky') {
+              px(hx - 3, dogBaseY + 2, 20, 2, gDeep);
+              // Fluffy curled tail tucked over flank
+              px(hx - 3, hy - 7 - slowWag, 4, 4, coat.primary);
+              px(hx - 2, hy - 8 - slowWag, 4, 3, coat.mask);
+              // Curled body
+              px(hx, hy - 7 - breathe, 14, 7 + breathe, coat.primary);
+              px(hx, hy - 7 - breathe, 14, 1, coat.highlight);
+              px(hx + 2, hy - 3, 10, 3, coat.mask);
+              // Collar
+              px(hx + 10, hy - 7 - breathe, 2, 4, pal.dogCollar);
+              // Resting head + mask + pointed ears
+              px(hx + 10, hy - 11 - breathe, 8, 6, coat.primary);
+              px(hx + 10, hy - 11 - breathe, 8, 1, coat.highlight);
+              px(hx + 13, hy - 9 - breathe, 6, 4, coat.mask);
+              px(hx + 12, hy - 1, 5, 2, coat.mask);
+              px(hx + 10, hy - 15 - breathe, 3, 4, coat.primary);
+              px(hx + 11, hy - 14 - breathe, 1, 2, coat.earInner);
+              px(hx + 14, hy - 15 - breathe, 3, 4, coat.primary);
+              px(hx + 15, hy - 14 - breathe, 1, 2, coat.earInner);
+              px(hx + 14, hy - 9 - breathe, 2, 1, pal.dogOutline);
+              px(hx + 18, hy - 8 - breathe, 1, 1, pal.dogOutline);
+            } else if (breed === 'labrador' || breed === 'golden') {
+              px(hx - 4, dogBaseY + 2, 22, 2, gDeep);
+              // Resting otter or plumed tail
+              px(hx - 4, hy - 4 - slowWag, 5, 2, coat.primary);
+              if (breed === 'golden') {
+                px(hx - 5, hy - 5 - slowWag, 4, 2, coat.accent);
+              }
+              // Sturdy resting body
+              px(hx, hy - 7 - breathe, 15, 7 + breathe, coat.primary);
+              px(hx, hy - 7 - breathe, 15, 1, coat.highlight);
+              px(hx + 2, hy - 3, 11, 3, coat.accent);
+              // Collar
+              px(hx + 11, hy - 7 - breathe, 2, 4, pal.dogCollar);
+              // Resting head + floppy ear
+              px(hx + 11, hy - 11 - breathe, 9, 6, coat.primary);
+              px(hx + 11, hy - 11 - breathe, 9, 1, coat.highlight);
+              px(hx + 15, hy - 8 - breathe, 6, 3, coat.accent);
+              px(hx + 13, hy - 1, 5, 2, coat.accent);
+              px(hx + 10, hy - 10 - breathe, 3, 4, coat.shade);
+              if (breed === 'golden') {
+                px(hx + 11, hy - 9 - breathe, 2, 3, coat.highlight);
+              }
+              px(hx + 15, hy - 9 - breathe, 2, 1, pal.dogOutline);
+              px(hx + 20, hy - 8 - breathe, 1, 1, pal.dogOutline);
+            } else {
+              // Classic Pup resting
+              px(hx - 2, dogBaseY + 2, 19, 2, gDeep);
+              px(hx - 3, hy - 4 - slowWag, 4, 2, coat.primary);
+              px(hx - 4, hy - 5 - slowWag, 2, 2, chestColor);
+              px(hx, hy - 7 - breathe, 14, 7 + breathe, coat.primary);
+              px(hx + 2, hy - 3, 10, 3, chestColor);
+              px(hx + 1, hy - 7 - breathe, 12, 1, coat.highlight);
+              px(hx + 10, hy - 7 - breathe, 2, 4, pal.dogCollar);
+              px(hx + 10, hy - 11 - breathe, 8, 6, coat.primary);
+              px(hx + 10, hy - 11 - breathe, 8, 1, coat.highlight);
+              px(hx + 14, hy - 8 - breathe, 5, 3, coat.accent);
+              px(hx + 12, hy - 1, 5, 2, chestColor);
+              px(hx + 10, hy - 13 - breathe, 2, 2, coat.primary);
+              px(hx + 14, hy - 13 - breathe, 2, 2, coat.primary);
+              px(hx + 14, hy - 9 - breathe, 2, 1, pal.dogOutline);
+              px(hx + 18, hy - 8 - breathe, 1, 1, pal.dogOutline);
+            }
+          }
+        }
+
         function drawCloud(x, y, w, light, dark) {
           var ix = Math.round(x);
           var iy = Math.round(y);
@@ -1654,7 +2254,7 @@
             }
           }
 
-          // 6. Pixel Dog
+          // 6. Pixel Dog (breed + coat color)
           var mood = isStaticResting ? 'happy' : sc.mood;
           var hopOffset = 0;
           if (!isStaticResting && runtime.hopFrames > 0) {
@@ -1662,133 +2262,8 @@
             hopOffset = Math.round(Math.sin(prog * Math.PI) * 7);
           }
 
-          var dogBaseX = anchors.dogBaseX;
-          var dogBaseY = anchors.dogBaseY;
-
-          if (mood === 'excited') {
-            // Gentle playful trot/bounce
-            var trotCycle = tick % 16;
-            var strideX = trotCycle < 8 ? Math.floor(trotCycle / 2) : Math.floor((16 - trotCycle) / 2);
-            var bounceY = (tick % 4 === 1 || tick % 4 === 2) ? 1 : 0;
-            var dx = dogBaseX - 2 + strideX;
-            var dy = dogBaseY - bounceY - hopOffset;
-
-            // Ground shadow
-            px(dx - 2, dogBaseY + 2, 18, 2, gDeep);
-
-            // Fast wagging tail
-            var tailUp = (tick % 2 === 0);
-            px(dx - 3, dy - (tailUp ? 11 : 9), 3, 2, pal.dogFur);
-            px(dx - 4, dy - (tailUp ? 13 : 10), 2, 2, pal.dogCream);
-
-            // Legs (alternating trot)
-            var legPhase = tick % 4;
-            px(dx + 1, dy - 3 + (legPhase < 2 ? 0 : 1), 2, 4, pal.dogFurShade);
-            px(dx + 4, dy - 3 + (legPhase < 2 ? 1 : 0), 2, 4, pal.dogFur);
-            px(dx + 10, dy - 3 + (legPhase < 2 ? 1 : 0), 2, 4, pal.dogFurShade);
-            px(dx + 12, dy - 3 + (legPhase < 2 ? 0 : 1), 2, 4, pal.dogFur);
-
-            // Body
-            px(dx, dy - 9, 14, 7, pal.dogFur);
-            px(dx + 2, dy - 4, 10, 2, pal.dogCream);
-            px(dx, dy - 9, 14, 1, pal.dogFurShade);
-
-            // Collar + tag
-            px(dx + 11, dy - 9, 2, 5, pal.dogCollar);
-            px(dx + 13, dy - 5, 1, 1, pal.dogCollarTag);
-
-            // Head (perked & happy)
-            px(dx + 10, dy - 15, 9, 7, pal.dogFur);
-            px(dx + 14, dy - 11, 6, 3, pal.dogCream);
-            // Ears
-            px(dx + 11, dy - 18, 2, 3, pal.dogFur);
-            px(dx + 12, dy - 17, 1, 2, pal.dogEarInner);
-            px(dx + 15, dy - 18, 2, 3, pal.dogFur);
-            // Eye + nose + happy tongue
-            px(dx + 15, dy - 13, 1, 2, pal.dogOutline);
-            px(dx + 19, dy - 11, 2, 1, pal.dogOutline);
-            px(dx + 17, dy - 8, 2, 1, pal.heart);
-
-            // Optional periodic "!" or heart glint above head
-            var glintCycle = tick % 24;
-            if (glintCycle < 10) {
-              var gx = dx + 15;
-              var gy = dy - 24 - (glintCycle % 4 < 2 ? 1 : 0);
-              if (tick % 48 < 24) {
-                // Pixel "!"
-                px(gx, gy, 2, 4, pal.glint);
-                px(gx, gy + 5, 2, 1, pal.glint);
-              } else {
-                // Tiny heart glint
-                drawHeart(gx + 1, gy + 1, pal.heart, pal.heartBright);
-              }
-            }
-          } else if (mood === 'weather_pause') {
-            // Seated calmly near doghouse looking up at rain/snow
-            var wx = anchors.weatherPauseX;
-            var wy = dogBaseY - hopOffset;
-            var earTwitch = (!isStaticResting && (tick % 26 === 0 || tick % 26 === 1)) ? 1 : 0;
-
-            // Ground shadow
-            px(wx - 2, dogBaseY + 2, 15, 2, gDeep);
-
-            // Tucked tail
-            px(wx - 2, wy - 3, 3, 2, pal.dogFurShade);
-
-            // Seated haunches & body
-            px(wx, wy - 8, 10, 8, pal.dogFur);
-            px(wx + 1, wy - 3, 4, 3, pal.dogFurShade);
-            px(wx + 6, wy - 5, 4, 5, pal.dogCream);
-            // Front paws
-            px(wx + 8, wy - 1, 3, 2, pal.dogCream);
-
-            // Collar
-            px(wx + 5, wy - 9, 5, 2, pal.dogCollar);
-            px(wx + 9, wy - 8, 1, 1, pal.dogCollarTag);
-
-            // Head tilted slightly upward looking at sky
-            px(wx + 4, wy - 16, 9, 7, pal.dogFur);
-            px(wx + 9, wy - 14, 5, 3, pal.dogCream);
-            // Ears (slow occasional twitch)
-            px(wx + 4, wy - 18 + earTwitch, 2, 3, pal.dogFur);
-            px(wx + 8, wy - 19, 2, 3, pal.dogFur);
-            px(wx + 9, wy - 18, 1, 2, pal.dogEarInner);
-            // Attentive eye looking up + nose
-            px(wx + 10, wy - 15, 1, 1, pal.dogOutline);
-            px(wx + 13, wy - 14, 2, 1, pal.dogOutline);
-          } else {
-            // Just Walked / Happy: curled up / resting calmly on the grass
-            var hx = dogBaseX;
-            var hy = dogBaseY - hopOffset;
-            var breathe = (!isStaticResting && (tick % 14 >= 7)) ? 1 : 0;
-            var slowWag = (!isStaticResting && (tick % 20 >= 16)) ? 1 : 0;
-
-            // Ground shadow
-            px(hx - 2, dogBaseY + 2, 19, 2, gDeep);
-
-            // Slow resting tail
-            px(hx - 3, hy - 4 - slowWag, 4, 2, pal.dogFur);
-            px(hx - 4, hy - 5 - slowWag, 2, 2, pal.dogCream);
-
-            // Curled body with gentle breathing bob
-            px(hx, hy - 7 - breathe, 14, 7 + breathe, pal.dogFur);
-            px(hx + 2, hy - 3, 10, 3, pal.dogCream);
-            px(hx + 1, hy - 7 - breathe, 12, 1, pal.dogFurShade);
-
-            // Collar
-            px(hx + 10, hy - 7 - breathe, 2, 4, pal.dogCollar);
-
-            // Resting head & tucked paws
-            px(hx + 10, hy - 11 - breathe, 8, 6, pal.dogFur);
-            px(hx + 14, hy - 8 - breathe, 5, 3, pal.dogCream);
-            px(hx + 12, hy - 1, 5, 2, pal.dogCream);
-            // Soft relaxed ears
-            px(hx + 10, hy - 13 - breathe, 2, 2, pal.dogFur);
-            px(hx + 14, hy - 13 - breathe, 2, 2, pal.dogFur);
-            // Happy closed-arc eye + nose
-            px(hx + 14, hy - 9 - breathe, 2, 1, pal.dogOutline);
-            px(hx + 18, hy - 8 - breathe, 1, 1, pal.dogOutline);
-          }
+          var coat = getCoatPalette(data.dogColor);
+          drawDog(mood, data.dogBreed, coat, anchors, hopOffset, tick, isStaticResting, gDeep, pal);
 
           // 7. Click heart particles
           for (var hi = 0; hi < runtime.hearts.length; hi += 1) {
@@ -2048,8 +2523,64 @@
           drawScene(isSleepingNow());
         }
 
+        function initDogCustomizationControls() {
+          if (els.dogBreedSelect) {
+            while (els.dogBreedSelect.firstChild) {
+              els.dogBreedSelect.removeChild(els.dogBreedSelect.firstChild);
+            }
+            for (var b = 0; b < CONFIG.breeds.length; b += 1) {
+              var breedOpt = document.createElement('option');
+              breedOpt.value = CONFIG.breeds[b].id;
+              breedOpt.textContent = CONFIG.breeds[b].label;
+              els.dogBreedSelect.appendChild(breedOpt);
+            }
+          }
+
+          if (els.dogColorsWrap) {
+            while (els.dogColorsWrap.firstChild) {
+              els.dogColorsWrap.removeChild(els.dogColorsWrap.firstChild);
+            }
+            for (var c = 0; c < CONFIG.coatColors.length; c += 1) {
+              (function (coatCfg) {
+                var btn = document.createElement('button');
+                btn.type = 'button';
+                btn.className = 'dw-swatch';
+                btn.setAttribute('role', 'radio');
+                btn.setAttribute('data-color-id', coatCfg.id);
+                btn.setAttribute('aria-label', coatCfg.label);
+                btn.setAttribute('title', coatCfg.label);
+                btn.style.background = coatCfg.swatch;
+                btn.addEventListener('click', function () {
+                  data.dogColor = sanitizeDogColor(coatCfg.id);
+                  saveState();
+                  syncColorSwatches();
+                  drawScene(isSleepingNow());
+                });
+                els.dogColorsWrap.appendChild(btn);
+              })(CONFIG.coatColors[c]);
+            }
+          }
+        }
+
+        function syncColorSwatches() {
+          if (!els.dogColorsWrap) {
+            return;
+          }
+          var swatches = els.dogColorsWrap.querySelectorAll('.dw-swatch');
+          for (var i = 0; i < swatches.length; i += 1) {
+            var sw = swatches[i];
+            var selected = sw.getAttribute('data-color-id') === data.dogColor;
+            sw.classList.toggle('is-selected', selected);
+            sw.setAttribute('aria-checked', String(selected));
+          }
+        }
+
         function syncSettingsFields() {
           els.dogNameInput.value = data.dogName;
+          if (els.dogBreedSelect) {
+            els.dogBreedSelect.value = data.dogBreed;
+          }
+          syncColorSwatches();
           els.intervalSelect.value = String(data.intervalHours);
           if (data.location) {
             els.latInput.value = String(data.location.lat);
@@ -2305,6 +2836,14 @@
           render();
         });
 
+        if (els.dogBreedSelect) {
+          els.dogBreedSelect.addEventListener('change', function () {
+            data.dogBreed = sanitizeDogBreed(els.dogBreedSelect.value);
+            saveState();
+            drawScene(isSleepingNow());
+          });
+        }
+
         els.intervalSelect.addEventListener('change', function () {
           data.intervalHours = sanitizeInterval(els.intervalSelect.value);
           saveState();
@@ -2423,6 +2962,8 @@
         });
 
         // Initial render & optional fetch
+        initDogCustomizationControls();
+        syncSettingsFields();
         recalculateViewport(false);
         render();
         if (!isSleepingNow()) {

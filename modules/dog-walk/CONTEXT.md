@@ -21,6 +21,8 @@ Wrapped in the standard Figgy envelope:
   "exportedAt": "2027-01-01T18:48:21.000Z",
   "data": {
     "dogName": "pup",
+    "dogBreed": "classic",
+    "dogColor": "golden",
     "location": { "lat": 45.52, "lon": -122.68, "label": "45.52, -122.68" },
     "intervalHours": 4,
     "lastWalkAt": "2027-01-01T15:30:00.000Z",
@@ -36,6 +38,9 @@ Wrapped in the standard Figgy envelope:
 }
 ```
 
+- `dogBreed` (optional, default `"classic"`): `"classic"`, `"labrador"`, `"golden"`, `"husky"`, or `"corgi"`.
+- `dogColor` (optional, default `"golden"`): `"golden"`, `"chocolate"`, `"black"`, `"cream"`, `"red"`, `"grey"`, or `"tricolor"`.
+- Missing or unrecognized `dogBreed`/`dogColor` values in existing v1 saves or imported JSON backups fall back cleanly to `"classic"` and `"golden"`.
 - `walkLog` is capped at the 50 most recent ISO timestamps (newest first).
 - Export/Import JSON rejects envelopes whose `moduleId` is not `"dog-walk"` or whose `schemaVersion` is not `1`.
 - Corrupt `localStorage` entries fall back cleanly via `try/catch`.

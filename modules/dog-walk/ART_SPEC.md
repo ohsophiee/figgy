@@ -37,17 +37,35 @@
 | Snowflakes | `#dce7f5` |
 | Fog Mist Bands | `rgba(155, 174, 196, 0.16)` |
 
-### Pixel Dog & Accents
+### Pixel Dog Coat Color Palettes
+Selectable in the Settings drawer (`CONFIG.coatColors`); each coat includes a subtle `highlight` rim and high-contrast collar (`#c94c4c` + `#e8c170` tag), plus a 1px eye glint (`#dce7f5`) on dark coats so the dog stays clearly legible over dark night grass:
+
+| Coat (`id`) | Primary | Shade | Highlight Rim | Accent (Muzzle/Belly) | Inner Ear | Mask / Chest |
+| :--- | :--- | :--- | :--- | :--- | :--- | :--- |
+| **Golden / Yellow** (`golden`) | `#d9964e` | `#b57435` | `#e8ad6a` | `#f0d8b4` | `#9e5d2d` | `#f0d8b4` |
+| **Chocolate Brown** (`chocolate`) | `#6b442a` | `#4d2f1c` | `#8c5e3e` | `#ab7f5d` | `#3f2414` | `#9e7352` |
+| **Black** (`black`) | `#38404b` | `#242a33` | `#5e697a` | `#737f91` | `#2b313b` | `#828fa3` |
+| **Cream / White** (`cream`) | `#e6dcc8` | `#bfb39b` | `#f7f1e3` | `#f7f3e8` | `#cbb9a4` | `#f7f3e8` |
+| **Red / Cinnamon** (`red`) | `#b8532e` | `#8c3b1e` | `#d46f48` | `#e8c4a2` | `#783119` | `#e8c4a2` |
+| **Grey / Wolf** (`grey`) | `#758291` | `#545f6d` | `#9ba8b8` | `#e6ecf2` | `#5e6875` | `#e6ecf2` |
+| **Tri-color / Tan & Black** (`tricolor`) | `#3c434f` | `#272c35` | `#5f6878` | `#d69452` | `#9e6231` | `#f0e4d2` |
+
+### Pixel Dog Shared Accents
 | Element | Hex |
 | :--- | :--- |
 | Outline / Eyes / Nose | `#1c1512` |
-| Primary Coat (warm golden) | `#d9964e` |
-| Coat Shading | `#b57435` |
-| Cream Belly / Muzzle / Paws | `#f0d8b4` |
-| Inner Ear | `#9e5d2d` |
+| Dark Coat Eye Glint | `#dce7f5` |
 | Collar / Tag | `#c94c4c` / `#e8c170` |
 | Heart Particles (base / highlight) | `#e06c75` / `#f29ea6` |
 | Excitement `"!"` Glint | `#e8c170` |
+
+### Selectable Dog Breeds (`CONFIG.breeds`)
+Each breed has distinct pixel silhouettes across all three animation states (`excited`, `weather_pause`, and `happy`):
+- **Classic Pup (`classic`, default):** Balanced body, perked ears, lively wagging tail.
+- **Labrador (`labrador`):** Sturdy athletic build, squared muzzle, floppy folded ears, thick horizontal otter tail.
+- **Golden Retriever (`golden`):** Plush feathered chest ruff and underbelly, floppy feathered ears, fluffy plumed tail.
+- **Husky (`husky`):** Lean athletic build with light socks, tall pointed upright ears, curled fluffy tail arching over the back, lighter facial mask and chest.
+- **Corgi (`corgi`):** Long low body, short stubby legs, big tall pointed ears, fluffy chest, stubby wagging bobtail.
 
 ## 3. Reactive Weather Backdrops
 Driven by `current.is_day` and WMO `weather_code` from Open-Meteo (with local clock `day` / `twilight` / `night` fallback when offline or no location is configured):
