@@ -1,74 +1,87 @@
 # Art Spec — Dog Walk Nudge (`modules/dog-walk`)
 
-## 1. High-DPI Illustrated Canvas, Scaling & Overlay Rules
-- **Intentional Art-Style Shift:** Replaced the low-resolution pixel-art offscreen pipeline (`imageSmoothingEnabled = false`, `image-rendering: pixelated`, Bayer sky dithering) with a **High-DPI cozy storybook vector/illustrated 2D Canvas** while keeping **static side-view camera framing** (no zoom or drag-to-pan).
-- **Full-Bleed Viewport Lock:** The stage container (`.dw-stage`) is locked to `position: fixed; inset: 0; width: 100vw; height: 100vh; overflow: hidden;`, and `<canvas>` is locked to `position: absolute; inset: 0; width: 100%; height: 100%; display: block;` so maximizing and shrinking never traps layout dimensions or introduces scrollbars.
-- **High-DPI Backing Store (No Letterboxing):** A `ResizeObserver` on `.dw-stage` (plus `window` `resize`) sizes the canvas backing store to `clientWidth × Math.min(devicePixelRatio || 1, 2)` by `clientHeight × Math.min(devicePixelRatio || 1, 2)`, applies `ctx.setTransform(dpr, 0, 0, dpr, 0, 0)`, and keeps `ctx.imageSmoothingEnabled = true`. All scene elements scale smoothly via a responsive `sceneScale` (`0.68×–1.42×`) from narrow `3×3` tiles up to maximized desktop viewports.
-- **HUD-Safe Horizon & Celestial Layout:** `recalculateViewport` measures `#dw-top` (header + nudge pill + 6-hour forecast strip when visible) and `#dw-bottom` (action button + stats + footer) in CSS pixels to compute `skySafeTopY` and `bottomSafeY`:
-  - The glowing sun and crescent moon are placed cleanly inside the open sky below `skySafeTopY` so they are never clipped behind the top bar, nudge banner, or 6-hour forecast strip.
-  - `groundY` sits in the lower-middle of the open band (`~72%` of open height, clamped safely between `skySafeTopY` and `bottomSafeY`) so the illustrated doghouse, picket fence, stepping stones, and dog walking strip stay framed cleanly above `"Took [Dog] out!"` at both `3×3` and maximized sizes.
-- **Refined Dark-Glass HUD Overlay:** All controls sit inside a `pointer-events: none` overlay layer with translucent dark-glass cards (`rgba(11, 16, 24, 0.74–0.80)`, `backdrop-filter: blur(10–12px) saturate(1.2)`, subtle `1px` rim borders, soft top inner highlight, and drop shadows for high contrast over both bright sunny skies and dark nights). `pointer-events: auto` is enabled only on interactive buttons, pills, forecast cells, and the Settings/Stats drawers, keeping open sky, lawn, and dog click-through.
-- **Frame Rate & Sleep Etiquette:** Capped at `~28 FPS` with delta-time (`dt`) motion for silky clouds, swaying grass, rain, snow, and lantern flicker without wasting side-monitor CPU/GPU. Cancels `requestAnimationFrame` completely when `sleeping === true` or `document.hidden === true`, drawing one crisp static resting frame (and repainting once on resize or settings changes without resuming the loop).
+## 1. Editorial Picture-Book / Muted Gouache Pipeline & Viewport Rules
+- **Art Direction:** Timeless, calm, grown-up **Editorial Picture-Book / Muted Gouache** illustration style (Studio Ghibli twilight atmosphere meets Japanese stationery, Charley Harper clarity, and Alto's Odyssey layered depth). Lineless layered gouache silhouettes with soft atmospheric depth and warm/cool rim lighting replace heavy cartoon borders and glossy bubble shapes, while keeping **static side-view camera framing** (no zoom or drag-to-pan).
+- **Procedural Paper-Grain Texture:** A lightweight `128×128` offscreen canvas tile (`getPaperGrainPattern()`) is generated once lazily with deterministic warm parchment paper tooth and fine fibrous variation, cached as a `CanvasPattern`, and composited over the completed scene at `globalAlpha = 0.036` so every sky gradient and gouache silhouette reads like matte storybook print rather than glossy digital vector art.
+- **Full-Bleed Viewport Lock:** `.dw-stage` is locked to `position: fixed; inset: 0; width: 100vw; height: 100vh; overflow: hidden;`, and `<canvas>` fills `100% × 100%` with zero letterboxing or outer scrollbars.
+- **High-DPI Backing Store:** A `ResizeObserver` on `.dw-stage` (plus `window` `resize`) sizes the canvas backing store to `clientWidth × Math.min(devicePixelRatio || 1, 2)` by `clientHeight × Math.min(devicePixelRatio || 1, 2)`, applies `ctx.setTransform(dpr, 0, 0, dpr, 0, 0)`, and keeps `ctx.imageSmoothingEnabled = true`. All scene elements scale smoothly via `sceneScale` (`0.58×–1.42×`) from compact `3×3` (`280×260`) tiles up to maximized desktop viewports.
+- **HUD-Safe Horizon & Ground Framing:** `recalculateViewport` measures `#dw-top` (header + nudge pill + 6-hour forecast strip when visible) and `#dw-bottom` (action button + stats + footer) in CSS pixels to compute `skySafeTopY`, `bottomSafeY`, and `groundY` (`~64%` of open height on compact tiles and `~72%` on spacious tiles), clamping both the doghouse base and dog ground anchor cleanly above `"Took [Dog] out!"` at every viewport size.
+- **Refined Dark-Glass HUD Overlay:** Translucent dark-glass cards float in a `pointer-events: none` wrapper (`pointer-events: auto` on interactive controls, forecast cells, and drawers) so open sky, lawn, and dog remain click-through.
+- **Frame Rate & Sleep Etiquette:** Capped at `~28 FPS` with delta-time (`dt`) animation. Cancels `requestAnimationFrame` completely when `sleeping === true` or `document.hidden === true`, rendering one crisp static resting frame (and repainting once on resize or settings changes without restarting the loop).
 - **Audio:** Silent by default (`audio: false`, honors `fidget:mute`).
 
-## 2. Color Palette (Low-Glare Dark Side-Monitor Storybook)
+## 2. Muted Gouache Color Palette (Low-Glare Dark Side-Monitor)
 
-### Smooth Vertical Sky Gradients (top → horizon)
+### Desaturated 5-Stop Vertical Sky Gradients (top → horizon)
 | Backdrop | Stop 1 | Stop 2 | Stop 3 | Stop 4 | Stop 5 |
 | :--- | :--- | :--- | :--- | :--- | :--- |
-| **Dawn** (05:00–06:59) | `#141a34` | `#26274d` | `#4f3a61` | `#8a5368` | `#c8836b` |
-| **Day** (07:00–15:59) | `#1a3860` | `#265384` | `#3b74a8` | `#5f98c7` | `#8ec0df` |
-| **Golden Hour** (16:00–17:59) | `#1e2b4e` | `#3e3d68` | `#755068` | `#b5725c` | `#e0a467` |
-| **Twilight** (18:00–19:59) | `#0f142b` | `#1c2044` | `#372c59` | `#613c64` | `#8c5563` |
-| **Starry Night** (20:00–04:59) | `#070b17` | `#0c1327` | `#121f3d` | `#1a2e54` | `#263f6b` |
-| **Rough Day** (rain/storm) | `#1a2330` | `#253244` | `#324257` | `#42556d` | `#546880` |
-| **Rough Night** (rain/storm) | `#0b1019` | `#111826` | `#182234` | `#212e45` | `#2c3c56` |
+| **Dawn** (05:00–06:59) | `#1a2134` | `#2c334c` | `#4c4660` | `#7e606b` | `#bd8c76` |
+| **Day** (07:00–15:59) | `#2b465e` | `#3e607b` | `#587d96` | `#7c9eb2` | `#a8bfc9` |
+| **Golden Hour** (16:00–17:59) | `#232f46` | `#3d445f` | `#6b5666` | `#a47563` | `#cfa073` |
+| **Twilight** (18:00–19:59) | `#131828` | `#20263e` | `#373351` | `#58445c` | `#825a64` |
+| **Starry Night** (20:00–04:59) | `#0b101b` | `#121a2b` | `#1a253c` | `#233350` | `#2f4263` |
+| **Rough Day** (rain/storm) | `#232b36` | `#303b48` | `#3f4c5a` | `#52606e` | `#687783` |
+| **Rough Night** (rain/storm) | `#0e131c` | `#151d2a` | `#1e2839` | `#28354a` | `#35445b` |
 
-### Environment, Lighting & Weather Tokens
+### Environment, Cottage Doghouse & Weather Tokens
 | Element | Hex / Value |
 | :--- | :--- |
-| Sun (core / mid / radial halo) | `#fff6cc` / `#f7cf70` / `rgba(247, 200, 104, 0.34)` |
-| Crescent Moon (core / shade / radial halo) | `#f2f7ff` / `#bfd3ed` / `rgba(205, 224, 250, 0.24)` |
-| Stars (bright / mid / dim) | `#f0f6ff` / `#b5cbe8` / `#62799e` |
-| Billowing Clouds (rim / body / belly) | Adaptive per sky (`dawn`, `day`, `golden`, `twilight`, `night`, `roughDay`, `roughNight`) |
-| Rolling Hills — Far (day / warm / night) | `#35586d→#243e52` / `#4a3f5c→#2c2944` / `#17253d→#0f192b` |
-| Rolling Hills — Near (day / warm / night) | `#274a49→#1b3536` / `#34344c→#202236` / `#122033→#0b1421` |
-| Treeline Silhouettes (day / warm / night) | `#1c3834` / `#22283a` / `#0d1724` |
-| Distant Houses (roof / wall / warm windows) | `#222638` / `#181c2b` / `#ffd275` + radial `rgba(255, 206, 108, 0.34)` |
-| Wooden Picket Fence (day light/mid/dark) | `#967155` / `#72523d` / `#4a3326` |
-| Wooden Picket Fence (night light/mid/dark) | `#5a4640` / `#43332f` / `#2b201f` |
-| Layered Bushes (day light/mid/dark) | `#4d8a55` / `#32633e` / `#1f412a` |
-| Layered Bushes (night light/mid/dark) | `#2d5846` / `#1f4034` / `#132822` |
-| Illustrated Doghouse Walls (light/mid/dark) | `#b37d57` / `#8f5e3e` / `#643e29` |
-| Doghouse Shingled Roof (light/mid/dark) | `#854646` / `#663438` / `#452228` |
-| Doghouse Trim, Door Interior & Bone Plaque | `#d9ae84` / `#18141c` / `#f5ecdc` |
-| Hanging Lantern (core / glass / radial aura) | `#fff7d4` / `#f7c35c` / `rgba(255, 224, 138, 0.38)` → transparent |
-| Curved Lawn Gradient (day top/mid/deep) | `#4a854f` / `#34663e` / `#20452c` |
-| Curved Lawn Gradient (night top/mid/deep) | `#2b5540` / `#1e3f31` / `#122821` |
-| Soft Elliptical Contact Shadows (day / night) | `rgba(13, 30, 19, 0.34)` / `rgba(6, 12, 14, 0.48)` |
-| Stepping Stones (light / mid / dark) | `#a6b2be` / `#788492` / `#4d5663` |
-| Snowdrifts (top / mid / shade) | `#f3f8ff` / `#cfe0f2` / `#93aec9` |
-| Rain Streaks & Ground Ripples (near / far / ripple) | `rgba(176, 214, 250, 0.68)` / `rgba(128, 166, 206, 0.42)` / `rgba(202, 228, 255, 0.52)` |
-| Snowflakes (near / far) | `#f5f9ff` / `rgba(204, 222, 242, 0.72)` |
-| Fog Layers (near / far) | `rgba(186, 206, 226, 0.20)` / `rgba(156, 178, 204, 0.14)` |
-| Sunlit Motes & Breeze Leaves | `rgba(255, 240, 192, 0.58)` / `#d99552` & `#7ab362` |
+| Sun (core / mid / radial wash) | `#faf0d6` / `#e8c480` / `rgba(236, 198, 128, 0.28)` |
+| Crescent Moon (core / shade / radial halo) | `#eceff5` / `#becad9` / `rgba(196, 214, 238, 0.20)` |
+| Stars (bright / mid / dim) | `#ebeef5` / `#b0c2d8` / `#647794` |
+| Elongated Cloud Banks (rim / body / belly) | Adaptive desaturated palettes per sky (`dawn`, `day`, `golden`, `twilight`, `night`, `roughDay`, `roughNight`) |
+| Rolling Hills — Far (day / warm / night) | `#435d6b→#314957` / `#4e4459→#36334a` / `#1d2a3e→#141e2f` |
+| Rolling Hills — Near (day / warm / night) | `#36524d→#273f3d` / `#3b3b4e→#292b3d` / `#162433→#101a26` |
+| Botanical Treeline (day / warm / night) | `#263f3a` / `#2a2e3e` / `#121d2a` |
+| Distant Gables (roof / wall / warm windows) | `#2a2d3c` / `#1f2331` / `#f0c87c` + radial `rgba(242, 198, 118, 0.28)` |
+| Weathered Cedar Fence (day light/mid/dark) | `#977c64` / `#78604d` / `#594538` |
+| Weathered Cedar Fence (night light/mid/dark) | `#5a4d47` / `#453b37` / `#312927` |
+| Asymmetric Botanical Bushes (day light/mid/dark) | `#5c7f5f` / `#426449` / `#2d4836` |
+| Asymmetric Botanical Bushes (night light/mid/dark) | `#335347` / `#253f37` / `#182b27` |
+| Cottage Doghouse Cedar Walls (front light/mid / side / deep) | `#ac7e5e` / `#8f6448` / `#6f4b37` / `#553829` |
+| Cottage Doghouse Terracotta Shingles (front / mid / side / deep) | `#91584d` / `#75443d` / `#5b332f` / `#472725` |
+| Cottage Trim, Recessed Interior & Bone Motif | `#d6c1a3` / `#1c171e` / `#ebe1cf` |
+| Porch Lantern (core / tungsten glass / ambient aura) | `#fff3cf` / `#f2c16b` / `rgba(248, 210, 134, 0.34)` → transparent |
+| Meadow Lawn (day top/mid/deep) | `#587556` / `#415d46` / `#2a4133` |
+| Meadow Lawn (night top/mid/deep) | `#2e493e` / `#223831` / `#162723` |
+| Grounding Contact Shadows (day / night) | `rgba(20, 34, 24, 0.28)` / `rgba(8, 14, 18, 0.42)` |
+| Weathered Flagstones (light / mid / dark) | `#a9b0b4` / `#828a90` / `#5a6269` |
+| Matte Snowdrifts (top / mid / shade) | `#ebeef0` / `#cbd6df` / `#9aaab9` |
+| Delicate Rain, Ripples & Puddles | `rgba(196, 218, 238, 0.56)` / `rgba(210, 228, 244, 0.44)` / `rgba(42, 60, 78, 0.46)` |
+| Soft Snowflakes, Fog Veils & Sunlit Motes | `rgba(242, 245, 248, 0.92)` / `rgba(198, 210, 220, 0.16)` / `rgba(248, 234, 196, 0.48)` |
 
-## 3. Environment Layers & Reactive Weather Backdrops
-Layered back-to-front in crisp HiDPI CSS-pixel coordinates:
-1. **Sky & Atmospheric Horizon Glow:** Smooth 5-stop vertical gradient across `dawn`, `day`, `golden`, `twilight`, `night`, `roughDay`, and `roughNight` plus a soft atmospheric haze band above the horizon (and subtle low-glare cloud shimmer during storms).
-2. **Celestials & Twinkling Stars:** Smooth circular stars with sinusoidal twinkle and 4-point hero sparkles; HUD-clear glowing sun (with gentle rotating sunbeams in daytime) or transparent-background vector crescent moon with soft radial halo.
-3. **2-Layer Billowing Clouds:** Multi-lobed puffy vector clouds with warm top rim lighting and shaded undersides drifting across distant (`0.58` alpha) and foreground (`0.86` alpha) layers.
-4. **Layered Horizon Scenery:** Smooth Bézier rolling hills (far & near) with vertical atmospheric gradients, soft evergreen pine and rounded deciduous treeline silhouettes, and distant neighborhood rooftops/chimneys with glowing amber windows and curling translucent smoke wisps.
-5. **Beveled Wooden Picket Fence & Shrubbery:** Horizontal rails and curved-top wooden pickets with subtle bevel shading and nail heads, framed by soft multi-lobed bushes with elliptical contact shadows and tiny blossoms (or smooth snowdrifts when snowy).
-6. **Grounded Curved Lawn & Path:** Multi-tone curved lawn gradient with soft ambient central wash and bottom HUD-readability vignette, smooth curved stepping stones leading from the doghouse archway, gently swaying Bézier grass blades and wildflowers, and weather-reactive puddles or snowdrifts.
-7. **Illustrated Storybook Doghouse:** Rounded wood-grain plank walls with eave shadow, pitched shingled roof with overhanging eaves and warm fascia trim, recessed shadowed arched doorway with threshold step, rounded wooden plaque with smooth vector bone above the entry, smooth roof snowdrifts when snowy, and a wrought-iron hanging lantern that flickers gently and casts a soft radial amber glow across the wall, porch, and lawn at dawn/twilight/night/rain/storm/fog.
-8. **Dog & Vector Reactions:** Existing `28×20` character-mapped breed sprites (`classic`, `labrador`, `golden`, `husky`, `corgi` across 7 coat palettes) remain cleanly positioned on the upgraded yard line with a soft elliptical contact shadow and smooth vector `"!"`, heart, and floating `"z"` state/click indicators. *(Next step — Prompt 2: replace the dog breed sprites with smooth illustrated vector dog models.)*
-9. **Polished Weather Particles:**
-   - **Clear / Cloudy:** Soft drifting sunlit motes and occasional fluttering leaves (non-freezing).
-   - **Fog:** Soft multi-layered translucent radial mist bands drifting across the treeline and yard.
-   - **Rain / Storm:** Smooth rounded angled raindrops across two depth layers, expanding elliptical ground ripple rings, reflective puddles, and subtle roof splash arcs.
-   - **Snow / Freezing (`<= 0°C`):** Soft varying-size circular snowflakes with gentle sine drift plus smooth snowdrifts on the roof, fence tops, bushes, and lawn.
+## 3. Environment Layers & Poetic Weather Backdrops
+Layered back-to-front in HiDPI CSS-pixel coordinates:
+1. **Sky & Horizon Mist:** Desaturated 5-stop vertical gradient across all 7 skies plus a soft atmospheric mist wash above the horizon.
+2. **Celestials & Quiet Stars:** Delicate twinkling stars with restrained 4-point sparkles, matte radial-wash sun disc (no cartoon rays), or clean vector crescent moon positioned cleanly below `skySafeTopY`.
+3. **2-Layer Elongated Cloud Banks:** Lineless, sweeping horizontal Bézier cloud strata with soft top rim wash drifting across distant (`0.52` alpha) and foreground (`0.80` alpha) layers.
+4. **Layered Horizon Scenery:** Atmospheric rolling hills, slender cedar spires and asymmetric botanical canopies, and distant quiet neighborhood gables with warm tungsten windows and wispy smoke.
+5. **Weathered Cedar Fence & Asymmetric Botanical Foliage:** Lineless cedar boards with organically varied heights, widths, and slight top bevels (no uniform arches or heavy borders), framed by layered asymmetric botanical foliage clusters with peeking leaf sprigs and sparse muted meadow blossoms.
+6. **Meadow Lawn & Flagstones:** Calm sage/moss curved meadow with subtle central wash, weathered flat flagstones leading from the cottage threshold, delicate swaying meadow stalks, and quiet puddles or snowdrifts.
+7. **Angled 3/4 Cottage Doghouse:** Slightly angled dimensional cottage silhouette with front cedar plank gable, shadowed recessed clapboard right side wall, receding terracotta shingled roof plane with subtle staggered shingle lines and parchment fascia trim, warm-shadowed recessed arched interior, minimal parchment bone motif, and a wrought-iron lantern casting soft tungsten light across the side wall and lawn.
+8. **Anatomically Sculpted Gouache Dog Companion:** Unified continuous-Bézier canine models (`BREED_PROFILES`) across all 5 breeds and 7 coats (detailed below).
+9. **Poetic Weather & Paper Grain:** Delicate angled rain filaments with ground ripples, feathery snowflakes, soft fog bands, drifting sunlit motes/leaves, and the subtle cached `0.036`-alpha procedural paper-grain overlay composited last across the full canvas.
 
-## 4. Smooth Inline Vector HUD Icons (`document.createElementNS`)
-- **Top-Bar Controls:** Refresh, Stats, and Settings buttons use crisp `16×16` rounded-stroke inline SVGs (no `shape-rendering="crispEdges"`).
-- **WMO Weather Icon Set (`24×24` viewBox):** Built purely via `document.createElementNS` for both the 6-hour forecast strip (`19×19`) and Walk Stats history chips (`14×14`) across all 10 weather keys (`clear-day`, `clear-night`, `partly-cloudy-day`, `partly-cloudy-night`, `cloudy`, `fog`, `rain`, `heavy-rain`, `snow`, `thunderstorm`).
+## 4. Anatomical Breed Contours, Coat Craft & Natural Animations
+
+### Unified Continuous-Bézier Canine Silhouettes (`BREED_PROFILES`)
+Each of the 5 selectable breeds is authored as a **single continuous closed Bézier body + neck + head contour** (real skull-to-muzzle stop, smooth neck-to-brisket flow, ribcage with breed-accurate abdominal tuck, and sculpted hindquarters) paired with articulated forelegs (shoulder/elbow/wrist/paw) and hind legs (femur/stifle/bent hock/metatarsus/paw) — zero floating ovals or stick legs:
+- **Labrador (`labrador`):** Broad blocky skull with crisp cranial stop, deep squared muzzle, thick muscular neck, deep barrel chest, level back, medium-set soft triangular drop ears, sturdy limbs, and a thick tapering otter tail.
+- **Golden Retriever (`golden`):** Refined skull and slightly longer gentle muzzle, lush cascading feathered chest ruff, feathered leg tufts and breeches, gently sloped croup, wavy feathered drop ears, and a long sweeping S-curved feathered plume tail.
+- **Husky (`husky`):** Sleek lupine wedge head, tapered snout, high-set pointed triangular wolf ears, lean athletic frame with crisp abdominal tuck, plush curled sickle/brush tail arcing over the back, crisp dorsal saddle + cheek/brow facial mask, pale socks, and soft icy-blue eyes (`#86c6e6`) on `grey`.
+- **Corgi (`corgi`):** Unmistakable long low horizontal back, deep brisket close to the grass, short sturdy legs with low bent hocks, fox-like wedged head with large upright rounded-triangle ears, fluffy chest ruff and rounded rear pantaloons, white facial blaze, and a tiny perky nub tail.
+- **Classic Pup (`classic`, default):** Charming balanced companion/terrier-mix silhouette, alert angled head, one perky upright back ear + one gently tipped/folded front ear, cream muzzle/chest accent, and an expressive tapered brush tail with blended pale tip.
+
+### Lineless Gouache Coat Craft & Day/Night Readability (`CONFIG.coatColors`)
+All 7 coat IDs (`golden`, `chocolate`, `black`, `cream`, `red`, `grey`, `tricolor`) use lineless layered coat fills, clipped internal shading and breed markings, slim tasteful leather collars with brushed-brass tags, small refined eyes with warm-white glints, and adaptive top-edge rim highlights (`rimDay` in daytime, cool-slate `rimNight` at twilight/night) so `black` and `tricolor` read crisply against dark grass/skies while `cream` stays cleanly separated in daylight/snow via warm taupe shading (`#bfb09a` / `#9a8a74`).
+
+### Natural Mood Animations & Click-Hop
+- **Excited (`excited`):** Fluid diagonal canine trot with realistic shoulder/hip pivot, bent-hock flexion, subtle head/ear follow-through, sweeping tail wag, gentle subtle small open-mouth smile (never a large cartoon tongue), and a minimal floating 4-point warm sparkle or tiny muted heart.
+- **Just Walked / Happy (`happy`):** Natural relaxed lying-down posture on the meadow with tucked hindquarters & bent hock, outstretched resting forepaws, slow rhythmic ribcage breathing, calm closed eyes, occasional soft tail flick, and a delicate serif `z`.
+- **Bad Weather (`weather_pause`):** Authentic seated canine posture near the cottage doghouse with angled spine, seated hind thigh & bent hock folded flush along the grass, planted front paws, head tilted gently upward watching the sky, and occasional subtle ear twitch and blink.
+- **Click/Tap Hop:** Gentle playful hop with a subtle burst of 2–3 lineless muted warm hearts (silent).
+- **Sleep / Hidden:** Freezes cleanly on the resting pose with `requestAnimationFrame` cancelled (repaints immediately on resize or breed/coat changes).
+
+## 5. Inline Vector HUD Icons (`document.createElementNS`)
+- **Top-Bar Controls:** Refresh, Stats, and Settings buttons use crisp `16×16` rounded-stroke inline SVGs.
+- **WMO Weather Icon Set (`24×24` viewBox):** Built purely via `document.createElementNS` for the 6-hour forecast strip (`19×19`) and Walk Stats history chips (`14×14`) across all 10 weather keys (`clear-day`, `clear-night`, `partly-cloudy-day`, `partly-cloudy-night`, `cloudy`, `fog`, `rain`, `heavy-rain`, `snow`, `thunderstorm`).
