@@ -14,6 +14,7 @@
         height: 100%;
         overflow: hidden;
         background: #0d121a;
+        color-scheme: dark;
       }
 
       /* Full-bleed locked stage */
@@ -456,17 +457,23 @@
         color: #f0f6fc;
       }
 
-      /* Settings overlay drawer */
+      /* Settings overlay drawer (anchored below top HUD bar so Stats/Settings buttons stay accessible) */
       .dw-settings {
         position: absolute;
-        inset: 0;
+        top: 38px;
+        right: 0;
+        bottom: 0;
+        left: 0;
         z-index: 10;
         display: flex;
         flex-direction: column;
+        border-top: 1px solid rgba(255, 255, 255, 0.14);
+        border-radius: 10px 10px 0 0;
+        box-shadow: 0 -4px 18px rgba(0, 0, 0, 0.36);
         background: rgba(13, 17, 23, 0.94);
         backdrop-filter: blur(6px);
         -webkit-backdrop-filter: blur(6px);
-        padding: 10px 12px;
+        padding: 9px 12px 10px;
         gap: 8px;
         pointer-events: auto;
         user-select: text;
@@ -714,6 +721,433 @@
         font-weight: 600;
       }
 
+      /* Walk Stats overlay drawer (anchored below top HUD bar so Stats/Settings buttons stay accessible) */
+      .dw-stats-drawer {
+        position: absolute;
+        top: 38px;
+        right: 0;
+        bottom: 0;
+        left: 0;
+        z-index: 10;
+        display: flex;
+        flex-direction: column;
+        border-top: 1px solid rgba(255, 255, 255, 0.14);
+        border-radius: 10px 10px 0 0;
+        box-shadow: 0 -4px 18px rgba(0, 0, 0, 0.36);
+        background: rgba(11, 15, 22, 0.94);
+        backdrop-filter: blur(6px);
+        -webkit-backdrop-filter: blur(6px);
+        padding: 9px 12px 10px;
+        gap: 8px;
+        pointer-events: auto;
+        overflow: hidden;
+        user-select: text;
+        -webkit-user-select: text;
+      }
+
+      .dw-stats-drawer[hidden] {
+        display: none;
+      }
+
+      .dw-stats-head {
+        flex: 0 0 auto;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+        padding-bottom: 6px;
+        border-bottom: 1px solid var(--border);
+        min-width: 0;
+      }
+
+      .dw-stats-title {
+        margin: 0;
+        font-size: 12.5px;
+        font-weight: 600;
+        color: #f0f6fc;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+
+      .dw-close-btn {
+        appearance: none;
+        flex: 0 0 auto;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 24px;
+        height: 24px;
+        padding: 0;
+        border-radius: 6px;
+        border: 1px solid var(--border);
+        background: var(--surface);
+        color: var(--text-muted);
+        font-family: var(--font-ui);
+        font-size: 15px;
+        line-height: 1;
+        cursor: pointer;
+        transition: background-color 120ms ease, border-color 120ms ease, color 120ms ease;
+      }
+
+      .dw-close-btn:hover {
+        background: var(--surface-elevated);
+        border-color: #3a4453;
+        color: #f0f6fc;
+      }
+
+      .dw-close-btn:focus-visible {
+        outline: 2px solid var(--accent);
+        outline-offset: 1px;
+      }
+
+      .dw-stats-scroll {
+        flex: 1 1 auto;
+        min-height: 0;
+        overflow-y: auto;
+        overflow-x: hidden;
+        display: flex;
+        flex-direction: column;
+        gap: 9px;
+        padding-right: 2px;
+      }
+
+      /* Summary metric cards: 2x2 on narrow, 4-up when wide */
+      .dw-metric-grid {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 6px;
+      }
+
+      @media (min-width: 460px) {
+        .dw-metric-grid {
+          grid-template-columns: repeat(4, minmax(0, 1fr));
+        }
+      }
+
+      .dw-metric-card {
+        display: flex;
+        flex-direction: column;
+        gap: 2px;
+        min-width: 0;
+        padding: 7px 9px;
+        border-radius: 8px;
+        border: 1px solid rgba(255, 255, 255, 0.09);
+        background: rgba(22, 28, 38, 0.76);
+      }
+
+      .dw-metric-label {
+        font-size: 10px;
+        font-weight: 600;
+        letter-spacing: 0.03em;
+        text-transform: uppercase;
+        color: #8b949e;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+
+      .dw-metric-value {
+        font-family: var(--font-mono);
+        font-size: 14.5px;
+        font-weight: 700;
+        line-height: 1.25;
+        color: #f0f6fc;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+
+      .dw-metric-sub {
+        font-size: 10px;
+        line-height: 1.25;
+        color: #9ca7b4;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+
+      /* 7-day activity mini-chart */
+      .dw-stats-card {
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+        padding: 8px 9px;
+        border-radius: 8px;
+        border: 1px solid rgba(255, 255, 255, 0.09);
+        background: rgba(22, 28, 38, 0.72);
+      }
+
+      .dw-section-head {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 6px;
+        min-width: 0;
+      }
+
+      .dw-section-title {
+        font-size: 10.5px;
+        font-weight: 600;
+        letter-spacing: 0.02em;
+        color: #b1bac4;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+
+      .dw-section-meta {
+        flex: 0 0 auto;
+        font-family: var(--font-mono);
+        font-size: 10px;
+        color: #8b949e;
+        white-space: nowrap;
+      }
+
+      .dw-chart-grid {
+        display: grid;
+        grid-template-columns: repeat(7, minmax(0, 1fr));
+        gap: 5px;
+        align-items: end;
+      }
+
+      .dw-chart-col {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 3px;
+        min-width: 0;
+      }
+
+      .dw-chart-count {
+        font-family: var(--font-mono);
+        font-size: 10px;
+        line-height: 1.1;
+        color: #c9d1d9;
+      }
+
+      .dw-chart-col.is-zero .dw-chart-count {
+        color: #6e7681;
+      }
+
+      .dw-chart-col.is-today .dw-chart-count {
+        color: #f5d87e;
+        font-weight: 700;
+      }
+
+      .dw-chart-track {
+        width: 100%;
+        height: 36px;
+        display: flex;
+        align-items: flex-end;
+        justify-content: center;
+        padding: 0 2px;
+      }
+
+      .dw-chart-bar {
+        width: 100%;
+        max-width: 22px;
+        min-height: 2px;
+        border-radius: 3px 3px 1px 1px;
+        border: 1px solid rgba(121, 192, 255, 0.55);
+        background: rgba(88, 166, 255, 0.34);
+        transition: height 140ms ease;
+      }
+
+      .dw-chart-col.is-zero .dw-chart-bar {
+        height: 2px;
+        border-color: rgba(255, 255, 255, 0.14);
+        background: rgba(255, 255, 255, 0.1);
+      }
+
+      .dw-chart-col.is-today .dw-chart-bar {
+        border-color: rgba(242, 204, 96, 0.78);
+        background: rgba(242, 204, 96, 0.45);
+      }
+
+      .dw-chart-col.is-today.is-zero .dw-chart-bar {
+        border-color: rgba(242, 204, 96, 0.48);
+        background: rgba(242, 204, 96, 0.25);
+      }
+
+      .dw-chart-day {
+        font-family: var(--font-mono);
+        font-size: 10px;
+        line-height: 1.1;
+        color: #8b949e;
+      }
+
+      .dw-chart-col.is-today .dw-chart-day {
+        color: #f5d87e;
+        font-weight: 700;
+      }
+
+      /* Quick pattern row */
+      .dw-pattern-row {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 5px 10px;
+        padding: 7px 9px;
+        border-radius: 8px;
+        border: 1px solid rgba(255, 255, 255, 0.09);
+        background: rgba(22, 28, 38, 0.66);
+        font-size: 11px;
+        line-height: 1.3;
+      }
+
+      .dw-pattern-item {
+        display: inline-flex;
+        align-items: baseline;
+        gap: 4px;
+        min-width: 0;
+        max-width: 100%;
+      }
+
+      .dw-pattern-key {
+        color: #8b949e;
+        font-size: 10.5px;
+        white-space: nowrap;
+      }
+
+      .dw-pattern-val {
+        color: #e6edf3;
+        font-family: var(--font-mono);
+        font-size: 10.5px;
+        font-weight: 600;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+
+      /* Recent walks log */
+      .dw-history-section {
+        display: flex;
+        flex-direction: column;
+        gap: 5px;
+      }
+
+      .dw-stats-empty {
+        margin: 0;
+        padding: 12px 10px;
+        border-radius: 8px;
+        border: 1px dashed rgba(255, 255, 255, 0.14);
+        background: rgba(22, 28, 38, 0.48);
+        color: #b1bac4;
+        font-size: 11.5px;
+        line-height: 1.45;
+        text-align: center;
+      }
+
+      .dw-history-list {
+        margin: 0;
+        padding: 0;
+        list-style: none;
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
+      }
+
+      .dw-history-row {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 6px;
+        min-width: 0;
+        padding: 5px 7px 5px 9px;
+        border-radius: 7px;
+        border: 1px solid rgba(255, 255, 255, 0.08);
+        background: rgba(22, 28, 38, 0.64);
+      }
+
+      .dw-history-main {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 4px 7px;
+        min-width: 0;
+        flex: 1 1 auto;
+      }
+
+      .dw-history-day {
+        font-size: 11px;
+        font-weight: 600;
+        color: #e6edf3;
+        white-space: nowrap;
+      }
+
+      .dw-history-day.is-today {
+        color: #f5d87e;
+      }
+
+      .dw-history-time {
+        font-family: var(--font-mono);
+        font-size: 10.5px;
+        color: #9ca7b4;
+        white-space: nowrap;
+      }
+
+      .dw-history-right {
+        display: flex;
+        align-items: center;
+        gap: 5px;
+        flex: 0 0 auto;
+      }
+
+      .dw-history-chip {
+        display: inline-flex;
+        align-items: center;
+        gap: 3px;
+        padding: 1px 6px;
+        border-radius: 999px;
+        border: 1px solid rgba(255, 255, 255, 0.12);
+        background: rgba(11, 15, 22, 0.68);
+        font-family: var(--font-mono);
+        font-size: 10px;
+        line-height: 1.3;
+        color: #c9d1d9;
+        white-space: nowrap;
+      }
+
+      .dw-chip-icon {
+        width: 13px;
+        height: 13px;
+        display: block;
+        flex: 0 0 auto;
+        image-rendering: pixelated;
+        image-rendering: crisp-edges;
+      }
+
+      .dw-remove-btn {
+        appearance: none;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 20px;
+        height: 20px;
+        padding: 0;
+        border-radius: 5px;
+        border: 1px solid transparent;
+        background: transparent;
+        color: #7d8590;
+        font-family: var(--font-ui);
+        font-size: 13px;
+        line-height: 1;
+        cursor: pointer;
+        transition: background-color 120ms ease, border-color 120ms ease, color 120ms ease;
+      }
+
+      .dw-remove-btn:hover {
+        background: rgba(248, 81, 73, 0.16);
+        border-color: rgba(248, 81, 73, 0.38);
+        color: #f6b2ad;
+      }
+
+      .dw-remove-btn:focus-visible {
+        outline: 2px solid var(--accent);
+        outline-offset: 1px;
+      }
+
       /* Compact adjustments for narrow 3x3 tiles */
       @media (max-height: 290px) {
         .dw-overlay {
@@ -781,6 +1215,10 @@
         .dw-feedback {
           display: none;
         }
+        .dw-settings,
+        .dw-stats-drawer {
+          top: 33px;
+        }
       }
 
       @media (max-height: 230px) {
@@ -842,13 +1280,24 @@
           font-size: 9px;
           padding: 1px 5px;
         }
-        .dw-settings {
+        .dw-settings,
+        .dw-stats-drawer {
+          top: 29px;
           padding: 7px 9px;
           gap: 6px;
         }
+        .dw-chart-track {
+          height: 28px;
+        }
+        .dw-metric-card {
+          padding: 5px 7px;
+        }
+        .dw-metric-value {
+          font-size: 13px;
+        }
       }
 
-      @media (max-width: 280px) {
+      @media (max-width: 300px) {
         .dw-weather-pill {
           display: none;
         }
@@ -874,6 +1323,14 @@
             </div>
             <div class="dw-header-actions">
               <button id="dw-refresh-btn" class="dw-icon-btn" type="button" title="Refresh forecast" aria-label="Refresh forecast">&#8635;</button>
+              <button id="dw-stats-btn" class="dw-icon-btn" type="button" title="Walk stats &amp; history" aria-label="Walk stats &amp; history" aria-expanded="false">
+                <svg viewBox="0 0 16 16" width="14" height="14" shape-rendering="crispEdges" aria-hidden="true">
+                  <rect x="3" y="8" width="2" height="4" fill="currentColor" />
+                  <rect x="7" y="5" width="2" height="7" fill="currentColor" />
+                  <rect x="11" y="2" width="2" height="10" fill="currentColor" />
+                  <rect x="2" y="13" width="12" height="1" fill="currentColor" />
+                </svg>
+              </button>
               <button id="dw-settings-btn" class="dw-icon-btn" type="button" title="Settings" aria-label="Open settings" aria-expanded="false">&#9881;</button>
             </div>
           </header>
@@ -992,6 +1449,15 @@
             <ul id="dw-log-list" class="dw-log-list"></ul>
           </div>
         </div>
+      </section>
+
+      <!-- Walk Stats overlay -->
+      <section id="dw-stats-panel" class="dw-stats-drawer" hidden aria-label="Walk stats and history">
+        <div class="dw-stats-head">
+          <h2 id="dw-stats-title" class="dw-stats-title">pup's Walk Stats</h2>
+          <button id="dw-stats-close" class="dw-close-btn" type="button" title="Close" aria-label="Close walk stats">&times;</button>
+        </div>
+        <div id="dw-stats-scroll" class="dw-stats-scroll"></div>
       </section>
     </div>
 
@@ -1114,7 +1580,9 @@
           refreshIntervalMs: 30 * 60 * 1000,
           timerTickMs: 30 * 1000,
           forecastHours: 12,
-          maxLogEntries: 50,
+          maxLogEntries: 500,
+          recentLogDisplayLimit: 20,
+          weatherSnapshotMaxAgeMs: 90 * 60 * 1000,
           weatherUrl: 'https://api.open-meteo.com/v1/forecast',
           comfortTempC: {
             min: 14,
@@ -1281,6 +1749,7 @@
           muted: true,
           sleeping: false,
           settingsOpen: false,
+          statsOpen: false,
           fetching: false,
           offlineFallback: false,
           lastBadge: null,
@@ -1319,6 +1788,7 @@
           title: document.getElementById('dw-title'),
           weatherPill: document.getElementById('dw-weather-pill'),
           refreshBtn: document.getElementById('dw-refresh-btn'),
+          statsBtn: document.getElementById('dw-stats-btn'),
           settingsBtn: document.getElementById('dw-settings-btn'),
           canvas: document.getElementById('dw-canvas'),
           topOverlay: document.getElementById('dw-top'),
@@ -1349,7 +1819,11 @@
           exportBtn: document.getElementById('dw-export-btn'),
           importBtn: document.getElementById('dw-import-btn'),
           importFile: document.getElementById('dw-import-file'),
-          logList: document.getElementById('dw-log-list')
+          logList: document.getElementById('dw-log-list'),
+          statsPanel: document.getElementById('dw-stats-panel'),
+          statsTitle: document.getElementById('dw-stats-title'),
+          statsClose: document.getElementById('dw-stats-close'),
+          statsScroll: document.getElementById('dw-stats-scroll')
         };
 
         function sanitizeDogName(value) {
@@ -1421,19 +1895,113 @@
           return { lat: roundedLat, lon: roundedLon, label: label };
         }
 
+        function parseTimestampValue(val) {
+          if (typeof val === 'number' && Number.isFinite(val) && val > 0) {
+            var dNum = new Date(val);
+            return Number.isNaN(dNum.getTime()) ? null : dNum.getTime();
+          }
+          if (typeof val === 'string') {
+            var s = val.trim();
+            if (!s) {
+              return null;
+            }
+            if (/^\d+$/.test(s)) {
+              var asNum = Number(s);
+              if (Number.isFinite(asNum) && asNum > 0) {
+                var dStrNum = new Date(asNum);
+                if (!Number.isNaN(dStrNum.getTime())) {
+                  return dStrNum.getTime();
+                }
+              }
+            }
+            var parsedMs = Date.parse(s);
+            return Number.isNaN(parsedMs) ? null : parsedMs;
+          }
+          return null;
+        }
+
+        function readWalkEntry(item) {
+          if (item === null || item === undefined) {
+            return null;
+          }
+          if (typeof item === 'number' || typeof item === 'string') {
+            var plainMs = parseTimestampValue(item);
+            if (plainMs === null) {
+              return null;
+            }
+            var plainIso = (typeof item === 'string' && !/^\d+$/.test(item.trim()))
+              ? item.trim()
+              : new Date(plainMs).toISOString();
+            return {
+              ms: plainMs,
+              at: plainIso,
+              tempC: null,
+              weatherCode: null
+            };
+          }
+          if (typeof item === 'object') {
+            var objMs = parseTimestampValue(item.at);
+            if (objMs === null) {
+              return null;
+            }
+            var objIso = (typeof item.at === 'string' && !/^\d+$/.test(item.at.trim()))
+              ? item.at.trim()
+              : new Date(objMs).toISOString();
+            var hasTemp = item.tempC !== null && item.tempC !== undefined && item.tempC !== '' && Number.isFinite(Number(item.tempC));
+            var hasCode = item.weatherCode !== null && item.weatherCode !== undefined && item.weatherCode !== '' && Number.isFinite(Number(item.weatherCode));
+            var tempVal = hasTemp ? Math.round(Number(item.tempC) * 10) / 10 : null;
+            var codeVal = hasCode ? Math.round(Number(item.weatherCode)) : null;
+            if (tempVal !== null && (tempVal < -90 || tempVal > 70)) {
+              tempVal = null;
+            }
+            if (codeVal !== null && (codeVal < 0 || codeVal > 99)) {
+              codeVal = null;
+            }
+            return {
+              ms: objMs,
+              at: objIso,
+              tempC: tempVal,
+              weatherCode: codeVal
+            };
+          }
+          return null;
+        }
+
+        function serializeWalkEntry(parsed) {
+          if (!parsed) {
+            return null;
+          }
+          if (parsed.tempC === null && parsed.weatherCode === null) {
+            return parsed.at;
+          }
+          var out = { at: parsed.at };
+          if (parsed.tempC !== null) {
+            out.tempC = parsed.tempC;
+          }
+          if (parsed.weatherCode !== null) {
+            out.weatherCode = parsed.weatherCode;
+          }
+          return out;
+        }
+
         function sanitizeWalkLog(list) {
           if (!Array.isArray(list)) {
             return [];
           }
-          var cleaned = [];
+          var parsedList = [];
           for (var i = 0; i < list.length; i += 1) {
-            var item = list[i];
-            if (typeof item === 'string' && !Number.isNaN(Date.parse(item))) {
-              cleaned.push(item);
+            var entry = readWalkEntry(list[i]);
+            if (entry) {
+              parsedList.push(entry);
             }
-            if (cleaned.length >= CONFIG.maxLogEntries) {
-              break;
-            }
+          }
+          parsedList.sort(function (a, b) {
+            return b.ms - a.ms;
+          });
+          var limit = Math.min(CONFIG.maxLogEntries, parsedList.length);
+          var cleaned = [];
+          for (var j = 0; j < limit; j += 1) {
+            cleaned.push(serializeWalkEntry(parsedList[j]));
           }
           return cleaned;
         }
@@ -1466,9 +2034,13 @@
             return Object.assign({}, DEFAULT_DATA, { walkLog: [] });
           }
           var walkLog = sanitizeWalkLog(raw.walkLog);
-          var lastWalkAt = typeof raw.lastWalkAt === 'string' && !Number.isNaN(Date.parse(raw.lastWalkAt))
-            ? raw.lastWalkAt
-            : (walkLog[0] || null);
+          var newestEntry = walkLog.length ? readWalkEntry(walkLog[0]) : null;
+          var rawLastMs = parseTimestampValue(raw.lastWalkAt);
+          var lastWalkAt = rawLastMs !== null
+            ? ((typeof raw.lastWalkAt === 'string' && !/^\d+$/.test(raw.lastWalkAt.trim()))
+              ? raw.lastWalkAt.trim()
+              : new Date(rawLastMs).toISOString())
+            : (newestEntry ? newestEntry.at : null);
           var lastSavedAt = typeof raw.lastSavedAt === 'string' && !Number.isNaN(Date.parse(raw.lastSavedAt))
             ? raw.lastSavedAt
             : null;
@@ -1971,15 +2543,16 @@
           return hours + 'h ' + minutes + 'm ago';
         }
 
+        function getLocalDayIndex(date) {
+          return Math.floor(Date.UTC(date.getFullYear(), date.getMonth(), date.getDate()) / 86400000);
+        }
+
         function countWalksToday() {
-          var now = new Date();
-          var y = now.getFullYear();
-          var m = now.getMonth();
-          var d = now.getDate();
+          var todayIdx = getLocalDayIndex(new Date());
           var total = 0;
           for (var i = 0; i < data.walkLog.length; i += 1) {
-            var dt = new Date(data.walkLog[i]);
-            if (dt.getFullYear() === y && dt.getMonth() === m && dt.getDate() === d) {
+            var entry = readWalkEntry(data.walkLog[i]);
+            if (entry && getLocalDayIndex(new Date(entry.ms)) === todayIdx) {
               total += 1;
             }
           }
@@ -2042,13 +2615,497 @@
             els.logList.appendChild(emptyLi);
             return;
           }
-          var shown = Math.min(8, data.walkLog.length);
-          for (var i = 0; i < shown; i += 1) {
-            var dt = new Date(data.walkLog[i]);
+          var shown = 0;
+          for (var i = 0; i < data.walkLog.length && shown < 8; i += 1) {
+            var entry = readWalkEntry(data.walkLog[i]);
+            if (!entry) {
+              continue;
+            }
+            var dt = new Date(entry.ms);
             var li = document.createElement('li');
-            li.textContent = dt.toLocaleDateString([], { month: 'short', day: 'numeric' }) + ' · ' + formatClockTime(dt, data.timeFormat);
+            var line = dt.toLocaleDateString([], { month: 'short', day: 'numeric' }) + ' · ' + formatClockTime(dt, data.timeFormat);
+            if (entry.tempC !== null) {
+              line += ' · ' + formatTemp(entry.tempC, data.tempUnit);
+            }
+            li.textContent = line;
             els.logList.appendChild(li);
+            shown += 1;
           }
+        }
+
+        function formatDurationShort(ms) {
+          if (!Number.isFinite(ms) || ms < 0) {
+            return '—';
+          }
+          var totalMins = Math.round(ms / 60000);
+          if (totalMins < 1) {
+            return '< 1m';
+          }
+          var hours = Math.floor(totalMins / 60);
+          var mins = totalMins % 60;
+          if (hours === 0) {
+            return mins + 'm';
+          }
+          if (mins === 0) {
+            return hours + 'h';
+          }
+          return hours + 'h ' + mins + 'm';
+        }
+
+        function computeWalkStats(nowDate) {
+          var now = nowDate instanceof Date ? nowDate : new Date();
+          var nowMs = now.getTime();
+          var todayIdx = getLocalDayIndex(now);
+          var dayAbbrevs = ['S', 'M', 'T', 'W', 'T', 'F', 'S'];
+
+          var entries = [];
+          for (var i = 0; i < data.walkLog.length; i += 1) {
+            var parsed = readWalkEntry(data.walkLog[i]);
+            if (parsed) {
+              parsed.rawIndex = i;
+              parsed.date = new Date(parsed.ms);
+              parsed.dayIdx = getLocalDayIndex(parsed.date);
+              entries.push(parsed);
+            }
+          }
+
+          var countsByDay = {};
+          var timesByDay = {};
+          var latestTodayMs = null;
+          var bucketCounts = { morning: 0, midday: 0, evening: 0, night: 0 };
+          var bucketLatestMs = { morning: -Infinity, midday: -Infinity, evening: -Infinity, night: -Infinity };
+          var tempSumC = 0;
+          var tempCount = 0;
+
+          for (var j = 0; j < entries.length; j += 1) {
+            var e = entries[j];
+            countsByDay[e.dayIdx] = (countsByDay[e.dayIdx] || 0) + 1;
+            if (!timesByDay[e.dayIdx]) {
+              timesByDay[e.dayIdx] = [];
+            }
+            timesByDay[e.dayIdx].push(e.ms);
+
+            if (e.dayIdx === todayIdx && (latestTodayMs === null || e.ms > latestTodayMs)) {
+              latestTodayMs = e.ms;
+            }
+
+            var hr = e.date.getHours();
+            var bKey = 'night';
+            if (hr >= 5 && hr < 11) {
+              bKey = 'morning';
+            } else if (hr >= 11 && hr < 16) {
+              bKey = 'midday';
+            } else if (hr >= 16 && hr < 21) {
+              bKey = 'evening';
+            }
+            bucketCounts[bKey] += 1;
+            if (e.ms > bucketLatestMs[bKey]) {
+              bucketLatestMs[bKey] = e.ms;
+            }
+
+            if (e.tempC !== null && Number.isFinite(e.tempC)) {
+              tempSumC += e.tempC;
+              tempCount += 1;
+            }
+          }
+
+          // Unique active days sorted ascending for streak math
+          var dayKeys = Object.keys(countsByDay);
+          var uniqueDays = [];
+          for (var k = 0; k < dayKeys.length; k += 1) {
+            uniqueDays.push(Number(dayKeys[k]));
+          }
+          uniqueDays.sort(function (a, b) {
+            return a - b;
+          });
+
+          var bestStreak = 0;
+          var run = 0;
+          for (var d = 0; d < uniqueDays.length; d += 1) {
+            if (d > 0 && uniqueDays[d] === uniqueDays[d - 1] + 1) {
+              run += 1;
+            } else {
+              run = 1;
+            }
+            if (run > bestStreak) {
+              bestStreak = run;
+            }
+          }
+
+          var currentStreak = 0;
+          var anchorDay = countsByDay[todayIdx] ? todayIdx : (countsByDay[todayIdx - 1] ? todayIdx - 1 : null);
+          if (anchorDay !== null) {
+            var cursor = anchorDay;
+            while (countsByDay[cursor]) {
+              currentStreak += 1;
+              cursor -= 1;
+            }
+          }
+
+          // Last 7 days ending Today
+          var sevenDays = [];
+          var sevenDayTotal = 0;
+          var maxSevenDayCount = 0;
+          for (var offset = 6; offset >= 0; offset -= 1) {
+            var slotDate = new Date(now.getFullYear(), now.getMonth(), now.getDate() - offset);
+            var slotIdx = getLocalDayIndex(slotDate);
+            var slotCount = countsByDay[slotIdx] || 0;
+            sevenDayTotal += slotCount;
+            if (slotCount > maxSevenDayCount) {
+              maxSevenDayCount = slotCount;
+            }
+            sevenDays.push({
+              date: slotDate,
+              dayIdx: slotIdx,
+              abbrev: dayAbbrevs[slotDate.getDay()],
+              count: slotCount,
+              isToday: offset === 0
+            });
+          }
+
+          // Average same-day consecutive walk gap
+          var gapSumMs = 0;
+          var gapCount = 0;
+          for (var gd = 0; gd < uniqueDays.length; gd += 1) {
+            var listMs = timesByDay[uniqueDays[gd]];
+            if (listMs && listMs.length >= 2) {
+              listMs.sort(function (a, b) {
+                return a - b;
+              });
+              for (var gi = 1; gi < listMs.length; gi += 1) {
+                var diff = listMs[gi] - listMs[gi - 1];
+                if (diff >= 0) {
+                  gapSumMs += diff;
+                  gapCount += 1;
+                }
+              }
+            }
+          }
+          var avgGapMs = gapCount > 0 ? (gapSumMs / gapCount) : null;
+
+          // Most frequent time-of-day bucket
+          var bucketDefs = [
+            { key: 'morning', label: 'Morning 5–11' },
+            { key: 'midday', label: 'Midday 11–16' },
+            { key: 'evening', label: 'Evening 16–21' },
+            { key: 'night', label: 'Night 21–5' }
+          ];
+          var usualBucket = null;
+          var topBucketCount = 0;
+          var topBucketLatest = -Infinity;
+          for (var bi = 0; bi < bucketDefs.length; bi += 1) {
+            var bk = bucketDefs[bi].key;
+            var bc = bucketCounts[bk];
+            if (bc > topBucketCount || (bc > 0 && bc === topBucketCount && bucketLatestMs[bk] > topBucketLatest)) {
+              topBucketCount = bc;
+              topBucketLatest = bucketLatestMs[bk];
+              usualBucket = bucketDefs[bi].label;
+            }
+          }
+
+          return {
+            now: now,
+            nowMs: nowMs,
+            todayIdx: todayIdx,
+            entries: entries,
+            totalLogged: entries.length,
+            todayCount: countsByDay[todayIdx] || 0,
+            latestTodayMs: latestTodayMs,
+            currentStreak: currentStreak,
+            bestStreak: bestStreak,
+            sevenDays: sevenDays,
+            sevenDayTotal: sevenDayTotal,
+            maxSevenDayCount: maxSevenDayCount,
+            avgGapMs: avgGapMs,
+            gapCount: gapCount,
+            usualBucket: usualBucket,
+            avgTempC: tempCount > 0 ? (tempSumC / tempCount) : null
+          };
+        }
+
+        function formatWalkDayLabel(entryDate, entryDayIdx, todayIdx, nowYear) {
+          if (entryDayIdx === todayIdx) {
+            return 'Today';
+          }
+          if (entryDayIdx === todayIdx - 1) {
+            return 'Yesterday';
+          }
+          var opts = entryDate.getFullYear() === nowYear
+            ? { month: 'short', day: 'numeric' }
+            : { month: 'short', day: 'numeric', year: '2-digit' };
+          return entryDate.toLocaleDateString([], opts);
+        }
+
+        function createMetricCardEl(label, value, subLabel) {
+          var card = document.createElement('div');
+          card.className = 'dw-metric-card';
+
+          var lbl = document.createElement('span');
+          lbl.className = 'dw-metric-label';
+          lbl.textContent = label;
+
+          var val = document.createElement('span');
+          val.className = 'dw-metric-value';
+          val.textContent = value;
+
+          var sub = document.createElement('span');
+          sub.className = 'dw-metric-sub';
+          sub.textContent = subLabel;
+          sub.setAttribute('title', subLabel);
+
+          card.appendChild(lbl);
+          card.appendChild(val);
+          card.appendChild(sub);
+          return card;
+        }
+
+        function createPatternItemEl(keyText, valText) {
+          var wrap = document.createElement('span');
+          wrap.className = 'dw-pattern-item';
+
+          var k = document.createElement('span');
+          k.className = 'dw-pattern-key';
+          k.textContent = keyText;
+
+          var v = document.createElement('span');
+          v.className = 'dw-pattern-val';
+          v.textContent = valText;
+
+          wrap.appendChild(k);
+          wrap.appendChild(v);
+          return wrap;
+        }
+
+        function renderStatsDrawer() {
+          if (!els.statsScroll || !els.statsTitle) {
+            return;
+          }
+          els.statsTitle.textContent = data.dogName + '\'s Walk Stats';
+
+          while (els.statsScroll.firstChild) {
+            els.statsScroll.removeChild(els.statsScroll.firstChild);
+          }
+
+          var stats = computeWalkStats(new Date());
+
+          // 1. Summary Metric Cards (2x2 on narrow, 4-up when wide)
+          var metricGrid = document.createElement('div');
+          metricGrid.className = 'dw-metric-grid';
+
+          var todaySub = stats.todayCount > 0 && stats.latestTodayMs !== null
+            ? 'Last: ' + formatElapsed(stats.nowMs - stats.latestTodayMs)
+            : 'None yet';
+          metricGrid.appendChild(createMetricCardEl('Today', String(stats.todayCount), todaySub));
+
+          var streakSub = stats.currentStreak === 0
+            ? (stats.bestStreak > 0 ? 'Fresh start · Best: ' + stats.bestStreak + 'd' : 'Fresh start')
+            : 'Best: ' + stats.bestStreak + 'd';
+          metricGrid.appendChild(createMetricCardEl('Streak', stats.currentStreak + 'd', streakSub));
+
+          var avgVal = stats.sevenDayTotal === 0
+            ? '0 / day'
+            : ((stats.sevenDayTotal % 7 === 0)
+              ? (stats.sevenDayTotal / 7) + ' / day'
+              : (stats.sevenDayTotal / 7).toFixed(1) + ' / day');
+          metricGrid.appendChild(createMetricCardEl('7-Day Avg', avgVal, stats.sevenDayTotal + ' total'));
+
+          var gapVal = stats.avgGapMs !== null ? formatDurationShort(stats.avgGapMs) : '—';
+          var gapSub = stats.gapCount > 0
+            ? (stats.gapCount === 1 ? '1 same-day gap' : stats.gapCount + ' same-day gaps')
+            : '2+ walks / day';
+          metricGrid.appendChild(createMetricCardEl('Avg Gap', gapVal, gapSub));
+
+          els.statsScroll.appendChild(metricGrid);
+
+          // 2. Last 7 Days Activity Bar Chart
+          var chartCard = document.createElement('section');
+          chartCard.className = 'dw-stats-card';
+          chartCard.setAttribute('aria-label', 'Last 7 days activity');
+
+          var chartHead = document.createElement('div');
+          chartHead.className = 'dw-section-head';
+
+          var chartTitle = document.createElement('span');
+          chartTitle.className = 'dw-section-title';
+          chartTitle.textContent = 'Last 7 days';
+
+          var chartMeta = document.createElement('span');
+          chartMeta.className = 'dw-section-meta';
+          chartMeta.textContent = stats.sevenDayTotal + (stats.sevenDayTotal === 1 ? ' walk' : ' walks');
+
+          chartHead.appendChild(chartTitle);
+          chartHead.appendChild(chartMeta);
+          chartCard.appendChild(chartHead);
+
+          var chartGrid = document.createElement('div');
+          chartGrid.className = 'dw-chart-grid';
+
+          var barDenom = Math.max(1, stats.maxSevenDayCount);
+          for (var c = 0; c < stats.sevenDays.length; c += 1) {
+            var daySlot = stats.sevenDays[c];
+            var col = document.createElement('div');
+            var colCls = 'dw-chart-col';
+            if (daySlot.isToday) {
+              colCls += ' is-today';
+            }
+            if (daySlot.count === 0) {
+              colCls += ' is-zero';
+            }
+            col.className = colCls;
+
+            var dayDesc = daySlot.date.toLocaleDateString([], { weekday: 'short', month: 'short', day: 'numeric' });
+            var colTip = (daySlot.isToday ? 'Today (' + dayDesc + ')' : dayDesc) +
+              ': ' + daySlot.count + (daySlot.count === 1 ? ' walk' : ' walks');
+            col.setAttribute('title', colTip);
+
+            var cntEl = document.createElement('span');
+            cntEl.className = 'dw-chart-count';
+            cntEl.textContent = String(daySlot.count);
+
+            var trackEl = document.createElement('div');
+            trackEl.className = 'dw-chart-track';
+
+            var barEl = document.createElement('div');
+            barEl.className = 'dw-chart-bar';
+            if (daySlot.count > 0) {
+              var pct = Math.max(20, Math.round((daySlot.count / barDenom) * 100));
+              barEl.style.height = pct + '%';
+            }
+            trackEl.appendChild(barEl);
+
+            var dayEl = document.createElement('span');
+            dayEl.className = 'dw-chart-day';
+            dayEl.textContent = daySlot.abbrev;
+
+            col.appendChild(cntEl);
+            col.appendChild(trackEl);
+            col.appendChild(dayEl);
+            chartGrid.appendChild(col);
+          }
+
+          chartCard.appendChild(chartGrid);
+          els.statsScroll.appendChild(chartCard);
+
+          // 3. Quick Pattern Row
+          var patternRow = document.createElement('div');
+          patternRow.className = 'dw-pattern-row';
+          patternRow.appendChild(createPatternItemEl('Usual time:', stats.usualBucket || '—'));
+          patternRow.appendChild(createPatternItemEl('Total logged:', String(stats.totalLogged)));
+          if (stats.avgTempC !== null) {
+            patternRow.appendChild(createPatternItemEl('Avg temp:', formatTemp(stats.avgTempC, data.tempUnit)));
+          }
+          els.statsScroll.appendChild(patternRow);
+
+          // 4. Recent Walks Log
+          var historySec = document.createElement('section');
+          historySec.className = 'dw-history-section';
+          historySec.setAttribute('aria-label', 'Recent walks');
+
+          var historyHead = document.createElement('div');
+          historyHead.className = 'dw-section-head';
+
+          var historyTitle = document.createElement('span');
+          historyTitle.className = 'dw-section-title';
+          historyTitle.textContent = 'Recent walks';
+
+          var historyMeta = document.createElement('span');
+          historyMeta.className = 'dw-section-meta';
+          if (stats.totalLogged > CONFIG.recentLogDisplayLimit) {
+            historyMeta.textContent = 'Latest ' + CONFIG.recentLogDisplayLimit + ' of ' + stats.totalLogged;
+          } else if (stats.totalLogged > 0) {
+            historyMeta.textContent = String(stats.totalLogged);
+          }
+
+          historyHead.appendChild(historyTitle);
+          historyHead.appendChild(historyMeta);
+          historySec.appendChild(historyHead);
+
+          if (stats.totalLogged === 0) {
+            var emptyBox = document.createElement('p');
+            emptyBox.className = 'dw-stats-empty';
+            emptyBox.textContent = 'No walks logged yet — tap \'Took ' + data.dogName + ' out!\' to start tracking.';
+            historySec.appendChild(emptyBox);
+          } else {
+            var listEl = document.createElement('ul');
+            listEl.className = 'dw-history-list';
+            var nowYear = stats.now.getFullYear();
+            var shownCount = Math.min(CONFIG.recentLogDisplayLimit, stats.entries.length);
+
+            for (var r = 0; r < shownCount; r += 1) {
+              (function (entry) {
+                var row = document.createElement('li');
+                row.className = 'dw-history-row';
+
+                var main = document.createElement('div');
+                main.className = 'dw-history-main';
+
+                var dayLabelText = formatWalkDayLabel(entry.date, entry.dayIdx, stats.todayIdx, nowYear);
+                var daySpan = document.createElement('span');
+                daySpan.className = entry.dayIdx === stats.todayIdx ? 'dw-history-day is-today' : 'dw-history-day';
+                daySpan.textContent = dayLabelText;
+
+                var clockText = formatClockTime(entry.date, data.timeFormat);
+                var timeSpan = document.createElement('span');
+                timeSpan.className = 'dw-history-time';
+                timeSpan.textContent = clockText;
+
+                main.appendChild(daySpan);
+                main.appendChild(timeSpan);
+
+                var right = document.createElement('div');
+                right.className = 'dw-history-right';
+
+                if (entry.tempC !== null || entry.weatherCode !== null) {
+                  var chip = document.createElement('span');
+                  chip.className = 'dw-history-chip';
+                  var chipTipParts = [];
+
+                  if (entry.weatherCode !== null) {
+                    var walkHr = entry.date.getHours();
+                    var isWalkDay = walkHr >= 6 && walkHr < 19;
+                    var miniIcon = createPixelWeatherIcon(getWeatherIconKey(entry.weatherCode, isWalkDay));
+                    miniIcon.setAttribute('class', 'dw-chip-icon');
+                    miniIcon.setAttribute('width', '13');
+                    miniIcon.setAttribute('height', '13');
+                    chip.appendChild(miniIcon);
+                    chipTipParts.push(describeWmo(entry.weatherCode).shortLabel);
+                  }
+
+                  var chipLabel = document.createElement('span');
+                  if (entry.tempC !== null) {
+                    var formattedT = formatTemp(entry.tempC, data.tempUnit);
+                    chipLabel.textContent = formattedT;
+                    chipTipParts.push(formattedT);
+                  } else if (entry.weatherCode !== null) {
+                    chipLabel.textContent = describeWmo(entry.weatherCode).shortLabel;
+                  }
+                  chip.appendChild(chipLabel);
+                  if (chipTipParts.length) {
+                    chip.setAttribute('title', chipTipParts.join(' · '));
+                  }
+                  right.appendChild(chip);
+                }
+
+                var removeBtn = document.createElement('button');
+                removeBtn.type = 'button';
+                removeBtn.className = 'dw-remove-btn';
+                removeBtn.textContent = '\u00d7';
+                removeBtn.setAttribute('title', 'Remove walk');
+                removeBtn.setAttribute('aria-label', 'Remove walk from ' + dayLabelText + ' ' + clockText);
+                removeBtn.addEventListener('click', function () {
+                  removeWalkAt(entry.rawIndex);
+                });
+                right.appendChild(removeBtn);
+
+                row.appendChild(main);
+                row.appendChild(right);
+                listEl.appendChild(row);
+              })(stats.entries[r]);
+            }
+            historySec.appendChild(listEl);
+          }
+
+          els.statsScroll.appendChild(historySec);
         }
 
         // --- Pixel-art diorama canvas (full-bleed responsive) ---
@@ -4500,6 +5557,9 @@
 
           renderWeatherAndNudge();
           updateBadge();
+          if (runtime.statsOpen) {
+            renderStatsDrawer();
+          }
           recalculateViewport(false);
           drawScene(isSleepingNow());
         }
@@ -4595,8 +5655,30 @@
           renderLogList();
         }
 
+        function toggleStats(open) {
+          var nextOpen = Boolean(open);
+          if (nextOpen && runtime.settingsOpen) {
+            toggleSettings(false);
+          }
+          runtime.statsOpen = nextOpen;
+          if (els.statsPanel) {
+            els.statsPanel.hidden = !runtime.statsOpen;
+          }
+          if (els.statsBtn) {
+            els.statsBtn.classList.toggle('is-active', runtime.statsOpen);
+            els.statsBtn.setAttribute('aria-expanded', String(runtime.statsOpen));
+          }
+          if (runtime.statsOpen) {
+            renderStatsDrawer();
+          }
+        }
+
         function toggleSettings(open) {
-          runtime.settingsOpen = Boolean(open);
+          var nextOpen = Boolean(open);
+          if (nextOpen && runtime.statsOpen) {
+            toggleStats(false);
+          }
+          runtime.settingsOpen = nextOpen;
           els.settingsPanel.hidden = !runtime.settingsOpen;
           els.settingsBtn.classList.toggle('is-active', runtime.settingsOpen);
           els.settingsBtn.setAttribute('aria-expanded', String(runtime.settingsOpen));
@@ -4721,10 +5803,81 @@
           }
         }
 
+        function getCurrentWeatherSnapshot(nowDate) {
+          if (!data.location || !data.weatherCache || !data.weatherCache.payload) {
+            return null;
+          }
+          var matchesLoc = Math.abs(data.weatherCache.lat - data.location.lat) < 0.05 &&
+            Math.abs(data.weatherCache.lon - data.location.lon) < 0.05;
+          if (!matchesLoc) {
+            return null;
+          }
+
+          var now = nowDate instanceof Date ? nowDate : new Date();
+          var payload = data.weatherCache.payload;
+          var tempC = null;
+          var weatherCode = null;
+
+          var cacheAgeMs = now.getTime() - Date.parse(data.weatherCache.lastFetchedAt);
+          if (cacheAgeMs >= 0 && cacheAgeMs <= CONFIG.weatherSnapshotMaxAgeMs && payload.current) {
+            var curT = Number(payload.current.temperature_2m);
+            var curC = Number(payload.current.weather_code);
+            if (Number.isFinite(curT)) {
+              tempC = Math.round(curT * 10) / 10;
+            }
+            if (Number.isFinite(curC)) {
+              weatherCode = Math.round(curC);
+            }
+          }
+
+          if ((tempC === null || weatherCode === null) && payload.hourly && Array.isArray(payload.hourly.time)) {
+            var times = payload.hourly.time;
+            for (var i = 0; i < times.length; i += 1) {
+              var dt = new Date(times[i]);
+              if (
+                !Number.isNaN(dt.getTime()) &&
+                dt.getFullYear() === now.getFullYear() &&
+                dt.getMonth() === now.getMonth() &&
+                dt.getDate() === now.getDate() &&
+                dt.getHours() === now.getHours()
+              ) {
+                if (tempC === null) {
+                  var hrT = Number(payload.hourly.temperature_2m && payload.hourly.temperature_2m[i]);
+                  if (Number.isFinite(hrT)) {
+                    tempC = Math.round(hrT * 10) / 10;
+                  }
+                }
+                if (weatherCode === null) {
+                  var hrC = Number(payload.hourly.weather_code && payload.hourly.weather_code[i]);
+                  if (Number.isFinite(hrC)) {
+                    weatherCode = Math.round(hrC);
+                  }
+                }
+                break;
+              }
+            }
+          }
+
+          if (tempC === null && weatherCode === null) {
+            return null;
+          }
+          return { tempC: tempC, weatherCode: weatherCode };
+        }
+
         function recordWalk() {
-          var nowIso = new Date().toISOString();
+          var now = new Date();
+          var nowIso = now.toISOString();
+          var snap = getCurrentWeatherSnapshot(now);
+          var logItem = snap
+            ? serializeWalkEntry({
+              ms: now.getTime(),
+              at: nowIso,
+              tempC: snap.tempC,
+              weatherCode: snap.weatherCode
+            })
+            : nowIso;
           data.lastWalkAt = nowIso;
-          data.walkLog.unshift(nowIso);
+          data.walkLog.unshift(logItem);
           if (data.walkLog.length > CONFIG.maxLogEntries) {
             data.walkLog.length = CONFIG.maxLogEntries;
           }
@@ -4734,6 +5887,20 @@
             renderLogList();
           }
           setFeedback(fillTemplate(CONFIG.copy.walkLogged, { dog: data.dogName }), 'ok');
+        }
+
+        function removeWalkAt(index) {
+          if (index < 0 || index >= data.walkLog.length) {
+            return;
+          }
+          data.walkLog.splice(index, 1);
+          var latest = data.walkLog.length ? readWalkEntry(data.walkLog[0]) : null;
+          data.lastWalkAt = latest ? latest.at : null;
+          saveState();
+          render();
+          if (runtime.settingsOpen) {
+            renderLogList();
+          }
         }
 
         function handleExport() {
@@ -4825,6 +5992,18 @@
           }
         });
 
+        if (els.statsBtn) {
+          els.statsBtn.addEventListener('click', function () {
+            toggleStats(!runtime.statsOpen);
+          });
+        }
+
+        if (els.statsClose) {
+          els.statsClose.addEventListener('click', function () {
+            toggleStats(false);
+          });
+        }
+
         els.settingsBtn.addEventListener('click', function () {
           toggleSettings(!runtime.settingsOpen);
         });
@@ -4867,6 +6046,7 @@
             saveState();
             syncUnitAndTimeToggles();
             render();
+            renderLogList();
           });
         }
 
@@ -4961,8 +6141,12 @@
           if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') {
             return;
           }
-          if (event.key === 'Escape' && runtime.settingsOpen) {
-            toggleSettings(false);
+          if (event.key === 'Escape') {
+            if (runtime.statsOpen) {
+              toggleStats(false);
+            } else if (runtime.settingsOpen) {
+              toggleSettings(false);
+            }
           }
         });
 
