@@ -93,8 +93,9 @@
         margin: 0;
         padding: 3px 8px;
         border-radius: 999px;
-        border: 1px solid rgba(255, 255, 255, 0.12);
-        background: rgba(13, 17, 23, 0.72);
+        border: 1px solid rgba(255, 255, 255, 0.16);
+        background: rgba(11, 15, 22, 0.8);
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.28);
         backdrop-filter: blur(4px);
         -webkit-backdrop-filter: blur(4px);
         font-size: 12px;
@@ -113,11 +114,12 @@
         max-width: 136px;
         padding: 3px 7px;
         border-radius: 999px;
-        border: 1px solid rgba(255, 255, 255, 0.12);
-        background: rgba(13, 17, 23, 0.72);
+        border: 1px solid rgba(255, 255, 255, 0.16);
+        background: rgba(11, 15, 22, 0.8);
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.28);
         backdrop-filter: blur(4px);
         -webkit-backdrop-filter: blur(4px);
-        color: #c9d1d9;
+        color: #d2dbe6;
         font-family: var(--font-mono);
         font-size: 10.5px;
         line-height: 1.25;
@@ -195,8 +197,9 @@
         align-self: stretch;
         padding: 6px 9px;
         border-radius: 9px;
-        border: 1px solid rgba(255, 255, 255, 0.12);
-        background: rgba(13, 17, 23, 0.74);
+        border: 1px solid rgba(255, 255, 255, 0.16);
+        background: rgba(11, 15, 22, 0.8);
+        box-shadow: 0 2px 10px rgba(0, 0, 0, 0.3);
         backdrop-filter: blur(4px);
         -webkit-backdrop-filter: blur(4px);
         display: flex;
@@ -206,18 +209,18 @@
       }
 
       .dw-nudge.is-peak {
-        border-color: rgba(63, 185, 80, 0.42);
-        background: rgba(14, 30, 20, 0.76);
+        border-color: rgba(63, 185, 80, 0.48);
+        background: rgba(12, 28, 19, 0.82);
       }
 
       .dw-nudge.is-soon {
-        border-color: rgba(88, 166, 255, 0.42);
-        background: rgba(14, 26, 42, 0.76);
+        border-color: rgba(88, 166, 255, 0.48);
+        background: rgba(12, 24, 40, 0.82);
       }
 
       .dw-nudge.is-rough {
-        border-color: rgba(210, 153, 34, 0.42);
-        background: rgba(34, 26, 14, 0.76);
+        border-color: rgba(210, 153, 34, 0.48);
+        background: rgba(32, 24, 13, 0.82);
       }
 
       .dw-nudge-text {
@@ -293,12 +296,13 @@
         gap: 8px;
         padding: 5px 9px;
         border-radius: 8px;
-        border: 1px solid rgba(255, 255, 255, 0.12);
-        background: rgba(13, 17, 23, 0.74);
+        border: 1px solid rgba(255, 255, 255, 0.16);
+        background: rgba(11, 15, 22, 0.8);
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.28);
         backdrop-filter: blur(4px);
         -webkit-backdrop-filter: blur(4px);
         font-size: 11px;
-        color: #c9d1d9;
+        color: #d2dbe6;
         pointer-events: auto;
       }
 
@@ -707,7 +711,7 @@
       <canvas id="dw-canvas" class="dw-canvas" width="160" height="120" role="button" tabindex="0" aria-label="Pet pup"></canvas>
 
       <div class="dw-overlay">
-        <div class="dw-top">
+        <div id="dw-top" class="dw-top">
           <header class="dw-header">
             <div class="dw-title-group">
               <h1 id="dw-title" class="dw-title">Walk · pup</h1>
@@ -843,84 +847,91 @@
               label: 'Golden / Yellow',
               swatch: '#d9964e',
               primary: '#d9964e',
-              shade: '#b57435',
-              highlight: '#e8ad6a',
-              accent: '#f0d8b4',
-              earInner: '#9e5d2d',
-              mask: '#f0d8b4',
-              eyeGlint: false
+              shade: '#ad6d30',
+              highlight: '#f0b673',
+              accent: '#f5dfc0',
+              earInner: '#915226',
+              mask: '#f5dfc0',
+              collar: '#cf4a4a',
+              eyeGlint: '#f4f8ff'
             },
             {
               id: 'chocolate',
               label: 'Chocolate Brown',
-              swatch: '#6b442a',
-              primary: '#6b442a',
-              shade: '#4d2f1c',
-              highlight: '#8c5e3e',
-              accent: '#ab7f5d',
-              earInner: '#3f2414',
-              mask: '#9e7352',
-              eyeGlint: true
+              swatch: '#734a2e',
+              primary: '#734a2e',
+              shade: '#50311d',
+              highlight: '#996846',
+              accent: '#ba8d6a',
+              earInner: '#402515',
+              mask: '#b0825e',
+              collar: '#cf4a4a',
+              eyeGlint: '#f4f8ff'
             },
             {
               id: 'black',
               label: 'Black',
-              swatch: '#3a414c',
-              primary: '#38404b',
-              shade: '#242a33',
-              highlight: '#5e697a',
-              accent: '#737f91',
-              earInner: '#2b313b',
-              mask: '#828fa3',
-              eyeGlint: true
+              swatch: '#2d3342',
+              primary: '#2d3342',
+              shade: '#1e222e',
+              highlight: '#475066',
+              accent: '#636e85',
+              earInner: '#242936',
+              mask: '#76839c',
+              collar: '#d65252',
+              eyeGlint: '#f4f8ff'
             },
             {
               id: 'cream',
               label: 'Cream / White',
-              swatch: '#e8dec8',
-              primary: '#e6dcc8',
-              shade: '#bfb39b',
-              highlight: '#f7f1e3',
-              accent: '#f7f3e8',
-              earInner: '#cbb9a4',
-              mask: '#f7f3e8',
-              eyeGlint: false
+              swatch: '#ebe1cd',
+              primary: '#ebe1cd',
+              shade: '#c4b69d',
+              highlight: '#faf4e8',
+              accent: '#faf5eb',
+              earInner: '#d4bfa8',
+              mask: '#faf5eb',
+              collar: '#cf4a4a',
+              eyeGlint: '#f4f8ff'
             },
             {
               id: 'red',
               label: 'Red / Cinnamon',
-              swatch: '#b8532e',
-              primary: '#b8532e',
-              shade: '#8c3b1e',
-              highlight: '#d46f48',
-              accent: '#e8c4a2',
-              earInner: '#783119',
-              mask: '#e8c4a2',
-              eyeGlint: false
+              swatch: '#c25730',
+              primary: '#c25730',
+              shade: '#913c1d',
+              highlight: '#e07a52',
+              accent: '#f0cca8',
+              earInner: '#7d3118',
+              mask: '#f0cca8',
+              collar: '#2e9e9b',
+              eyeGlint: '#f4f8ff'
             },
             {
               id: 'grey',
               label: 'Grey / Wolf',
-              swatch: '#7b8794',
-              primary: '#758291',
-              shade: '#545f6d',
-              highlight: '#9ba8b8',
-              accent: '#e6ecf2',
-              earInner: '#5e6875',
-              mask: '#e6ecf2',
-              eyeGlint: false
+              swatch: '#798796',
+              primary: '#798796',
+              shade: '#556170',
+              highlight: '#a3b1c2',
+              accent: '#e8eef5',
+              earInner: '#636f80',
+              mask: '#edf3fa',
+              collar: '#cf4a4a',
+              eyeGlint: '#f4f8ff'
             },
             {
               id: 'tricolor',
               label: 'Tri-color / Tan & Black',
-              swatch: 'linear-gradient(135deg, #3b414c 50%, #d4904d 50%)',
-              primary: '#3c434f',
-              shade: '#272c35',
-              highlight: '#5f6878',
-              accent: '#d69452',
-              earInner: '#9e6231',
-              mask: '#f0e4d2',
-              eyeGlint: true
+              swatch: 'linear-gradient(135deg, #353c4a 50%, #db9651 50%)',
+              primary: '#353c4a',
+              shade: '#232833',
+              highlight: '#525c70',
+              accent: '#db9651',
+              earInner: '#9c5f2c',
+              mask: '#f2e8d8',
+              collar: '#cf4a4a',
+              eyeGlint: '#f4f8ff'
             }
           ],
           defaultIntervalHours: 4,
@@ -943,50 +954,115 @@
           roughScoreThreshold: 38,
           badgeSoonRatio: 0.75,
           canvas: {
-            minLogicalWidth: 96,
-            minLogicalHeight: 88,
-            targetLogicalMinDim: 112,
+            minLogicalWidth: 120,
+            minLogicalHeight: 104,
             minPixelScale: 2,
-            maxPixelScale: 6,
-            defaultGroundRatio: 0.62,
-            minGroundRatio: 0.50,
-            maxGroundRatio: 0.68,
+            maxPixelScale: 4,
+            scaleMidWidth: 540,
+            scaleLargeWidth: 1040,
+            defaultGroundRatio: 0.68,
+            minGroundRatio: 0.56,
+            maxGroundRatio: 0.78,
             fps: 10,
             justWalkedMinutes: 60,
             freezingTempC: 0,
-            baseRainCount: 26,
-            baseSnowCount: 22,
+            baseRainCount: 38,
+            baseSnowCount: 34,
             hopDurationFrames: 9,
             palette: {
-              skyDay: ['#1b2d45', '#233b59', '#2e4d70', '#3d6285'],
-              skyTwilight: ['#181c33', '#272645', '#3d3354', '#5c435c'],
-              skyNight: ['#0b101c', '#0f1729', '#142038', '#1a2944'],
-              skyRough: ['#171e29', '#1f2836', '#283345', '#313f52'],
-              sun: '#e8c170',
-              sunHalo: '#6e5f46',
-              moon: '#d7e2f2',
-              star: '#b8cbe6',
-              starDim: '#5b6f8f',
-              cloudLight: '#8ea3bd',
-              cloudDark: '#5b6f88',
-              cloudStormLight: '#4e5d70',
-              cloudStormDark: '#364252',
-              hillFar: '#1b2c2a',
-              hillNight: '#121d24',
-              grassTop: '#2e5939',
-              grassMid: '#24472e',
-              grassDeep: '#1a3322',
-              grassNightTop: '#1f3b2c',
-              grassNightMid: '#182e23',
-              grassNightDeep: '#112119',
-              frost: '#a8c2d9',
-              woodDark: '#382a24',
-              woodMid: '#4f3a30',
-              woodRoof: '#2b2224',
-              rain: '#7aa7d6',
-              rainSplash: '#9ec4eb',
-              snow: '#dce7f5',
-              fog: 'rgba(155, 174, 196, 0.16)',
+              ink: '#14161f',
+              skyDawn: ['#161c36', '#28274a', '#4a385b', '#7b4d63', '#b37466'],
+              skyDay: ['#1b3559', '#254a75', '#346494', '#4d82b0', '#73a3c7'],
+              skyGolden: ['#1f2d4f', '#3c3b63', '#6b4d66', '#a46c5c', '#d19863'],
+              skyTwilight: ['#11152c', '#1e2042', '#342954', '#58385f', '#7e4e60'],
+              skyNight: ['#090d1a', '#0d1428', '#121d38', '#19294a', '#233659'],
+              skyRoughDay: ['#1b2330', '#242f40', '#2e3c50', '#3a4b61', '#475a70'],
+              skyRoughNight: ['#0e131c', '#131a26', '#1a2333', '#222e42', '#2b394f'],
+              sunCore: '#fff1b8',
+              sunMid: '#f2c86b',
+              sunHalo: '#c78c4e',
+              moonCore: '#edf3fc',
+              moonShade: '#b8cae3',
+              moonDark: '#263554',
+              starBright: '#e2ecfa',
+              starMid: '#9eb6d6',
+              starDim: '#4d6180',
+              clouds: {
+                dawn: { rim: '#d9a18b', body: '#826373', belly: '#4d3d57' },
+                day: { rim: '#dbe8f5', body: '#9fb8d1', belly: '#6984a3' },
+                golden: { rim: '#f0c58b', body: '#a87d76', belly: '#664d61' },
+                twilight: { rim: '#a87a8c', body: '#634f73', belly: '#3b3352' },
+                night: { rim: '#4f6280', body: '#34445e', belly: '#202b40' },
+                roughDay: { rim: '#7b8da3', body: '#536478', belly: '#354252' },
+                roughNight: { rim: '#465466', body: '#2f3a4a', belly: '#1e2633' }
+              },
+              hillFarDay: '#284457',
+              hillFarTwilight: '#24263f',
+              hillFarNight: '#121c2e',
+              hillNearDay: '#1e3839',
+              hillNearTwilight: '#1b2133',
+              hillNearNight: '#0e1724',
+              treeDay: '#172c2a',
+              treeNight: '#0d1621',
+              distantRoof: '#1f212e',
+              distantWall: '#171924',
+              windowWarm: '#f5c767',
+              windowGlow: '#b8833c',
+              smoke: 'rgba(186, 202, 222, 0.22)',
+              fenceLight: '#7a5a44',
+              fenceMid: '#5c4131',
+              fenceDark: '#3f2b21',
+              fenceNightLight: '#4e3c36',
+              fenceNightMid: '#3a2b28',
+              fenceNightDark: '#281e1d',
+              bushLightDay: '#3e7347',
+              bushMidDay: '#2b5436',
+              bushDarkDay: '#1c3826',
+              bushLightNight: '#274a3a',
+              bushMidNight: '#1c362c',
+              bushDarkNight: '#12241f',
+              houseWallLight: '#9c6b49',
+              houseWallMid: '#7d5236',
+              houseWallDark: '#593825',
+              houseRoofLight: '#6e3b3b',
+              houseRoofMid: '#522a2e',
+              houseRoofDark: '#381c22',
+              houseTrim: '#c4966c',
+              houseBone: '#efe6d5',
+              houseBoneShade: '#c7baa3',
+              lanternMetal: '#262936',
+              lanternCore: '#fff3c4',
+              lanternWarm: '#f5be58',
+              lanternPoolOuter: 'rgba(245, 190, 88, 0.12)',
+              lanternPoolInner: 'rgba(255, 220, 130, 0.22)',
+              grassTop: '#3a6e43',
+              grassMid: '#2c5736',
+              grassDeep: '#1e3d28',
+              grassShadow: '#152b1d',
+              grassNightTop: '#244736',
+              grassNightMid: '#1b362a',
+              grassNightDeep: '#13261f',
+              grassNightShadow: '#0d1b16',
+              stoneLight: '#85919e',
+              stoneMid: '#606b78',
+              stoneDark: '#3f4752',
+              flowerA: '#e8c56b',
+              flowerB: '#d98c9c',
+              flowerC: '#9ec4eb',
+              snowTop: '#edf4fc',
+              snowMid: '#c6d9ed',
+              snowShade: '#8fa9c4',
+              puddleDark: '#1b2d42',
+              puddleGlint: '#8eb8e0',
+              rainNear: '#94bee8',
+              rainFar: '#597a9e',
+              rainSplash: '#c4e0fa',
+              snowNear: '#edf4fc',
+              snowFar: '#9fb6cf',
+              fogNear: 'rgba(176, 194, 214, 0.16)',
+              fogFar: 'rgba(148, 168, 192, 0.11)',
+              leafA: '#c98849',
+              leafB: '#6fa35b',
               dogOutline: '#1c1512',
               dogFur: '#d9964e',
               dogFurShade: '#b57435',
@@ -1039,6 +1115,7 @@
           sceneTick: 0,
           hopFrames: 0,
           hearts: [],
+          lastDogPos: { x: 80, y: 80 },
           scene: {
             mood: 'excited',
             sky: 'twilight',
@@ -1051,7 +1128,9 @@
             pixelScale: 2,
             width: 160,
             height: 140,
-            groundY: 86
+            skySafeTopY: 28,
+            bottomSafeY: 112,
+            groundY: 96
           }
         };
 
@@ -1064,6 +1143,7 @@
           refreshBtn: document.getElementById('dw-refresh-btn'),
           settingsBtn: document.getElementById('dw-settings-btn'),
           canvas: document.getElementById('dw-canvas'),
+          topOverlay: document.getElementById('dw-top'),
           bottomOverlay: document.getElementById('dw-bottom'),
           nudgeCard: document.getElementById('dw-nudge-card'),
           nudgeText: document.getElementById('dw-nudge-text'),
@@ -1453,83 +1533,248 @@
           ctx.imageSmoothingEnabled = false;
         }
 
+        var BAYER_4X4 = [
+          [0, 8, 2, 10],
+          [12, 4, 14, 6],
+          [3, 11, 1, 9],
+          [15, 7, 13, 5]
+        ];
+
+        var skyCache = {
+          canvas: document.createElement('canvas'),
+          ctx: null,
+          key: ''
+        };
+        skyCache.ctx = skyCache.canvas.getContext('2d');
+        if (skyCache.ctx) {
+          skyCache.ctx.imageSmoothingEnabled = false;
+        }
+
         var sceneEnv = {
           width: 0,
+          height: 0,
           groundY: 0,
+          skySafeTopY: 0,
           stars: [],
-          clouds: [],
+          cloudsBack: [],
+          cloudsFront: [],
           rain: [],
-          snow: []
+          snow: [],
+          fogWisps: [],
+          leaves: [],
+          bushes: [],
+          tufts: [],
+          puddles: [],
+          snowPatches: [],
+          distantHouses: []
         };
 
-        function syncSceneEnv(W, G) {
-          if (sceneEnv.width === W && sceneEnv.groundY === G && sceneEnv.stars.length > 0) {
+        function hashUnit(seed) {
+          var v = Math.sin(seed * 12.9898 + 78.233) * 43758.5453;
+          return v - Math.floor(v);
+        }
+
+        function syncSceneEnv(W, H, G, skySafeTopY) {
+          if (
+            sceneEnv.width === W &&
+            sceneEnv.height === H &&
+            sceneEnv.groundY === G &&
+            sceneEnv.skySafeTopY === skySafeTopY &&
+            sceneEnv.stars.length > 0
+          ) {
             return;
           }
           sceneEnv.width = W;
+          sceneEnv.height = H;
           sceneEnv.groundY = G;
+          sceneEnv.skySafeTopY = skySafeTopY;
 
-          var starTotal = Math.max(12, Math.round(W / 10));
+          var starTotal = Math.max(24, Math.round((W * G) / 420));
           var stars = [];
           for (var st = 0; st < starTotal; st += 1) {
-            var hx = Math.sin(st * 12.9898 + 78.233) * 43758.5453;
-            var hy = Math.sin(st * 93.9898 + 67.345) * 24634.6345;
-            var fxNorm = hx - Math.floor(hx);
-            var fyNorm = hy - Math.floor(hy);
-            var sx = Math.floor(fxNorm * Math.max(1, W - 6)) + 3;
-            var sy = Math.floor(fyNorm * Math.max(10, G - 18)) + 4;
-            stars.push({ x: sx, y: sy, phase: st % 8 });
+            var sx = Math.floor(hashUnit(st * 1.7 + 3.1) * Math.max(1, W - 4)) + 2;
+            var sy = Math.floor(hashUnit(st * 2.9 + 11.7) * Math.max(10, G - 18)) + 3;
+            stars.push({
+              x: sx,
+              y: sy,
+              phase: st % 12,
+              hero: (st % 9 === 0) && sy > skySafeTopY + 2
+            });
           }
           sceneEnv.stars = stars;
 
-          var cloudTotal = Math.max(4, Math.round(W / 38));
-          var clouds = [];
-          for (var cl = 0; cl < cloudTotal; cl += 1) {
-            var spacing = (W + 34) / cloudTotal;
-            clouds.push({
-              x: Math.round(cl * spacing + ((cl * 17) % 19)),
-              y: 8 + ((cl * 7) % Math.max(12, Math.min(24, Math.floor(G * 0.34)))),
-              w: 22 + ((cl * 5) % 12),
-              speed: 0.1 + ((cl % 4) * 0.025)
+          var backCloudTotal = Math.max(3, Math.round(W / 68));
+          var cloudsBack = [];
+          var skySpan = Math.max(14, G - skySafeTopY - 22);
+          for (var bc = 0; bc < backCloudTotal; bc += 1) {
+            var bSpace = (W + 46) / backCloudTotal;
+            cloudsBack.push({
+              x: Math.round(bc * bSpace + hashUnit(bc + 20) * 20),
+              y: Math.max(4, skySafeTopY + 2 + Math.round(hashUnit(bc + 40) * Math.max(8, skySpan * 0.55))),
+              w: 22 + Math.round(hashUnit(bc + 60) * 14),
+              h: 6 + (bc % 2),
+              speed: 0.045 + (bc % 3) * 0.015
             });
           }
-          sceneEnv.clouds = clouds;
+          sceneEnv.cloudsBack = cloudsBack;
 
-          var rainTotal = Math.max(CONFIG.canvas.baseRainCount, Math.round(W * 0.2));
+          var frontCloudTotal = Math.max(3, Math.round(W / 62));
+          var cloudsFront = [];
+          for (var fc = 0; fc < frontCloudTotal; fc += 1) {
+            var fSpace = (W + 58) / frontCloudTotal;
+            cloudsFront.push({
+              x: Math.round(fc * fSpace + hashUnit(fc + 90) * 24),
+              y: Math.max(6, skySafeTopY + 4 + Math.round(hashUnit(fc + 110) * Math.max(10, skySpan * 0.65))),
+              w: 30 + Math.round(hashUnit(fc + 130) * 18),
+              h: 8 + (fc % 3),
+              speed: 0.095 + (fc % 4) * 0.02
+            });
+          }
+          sceneEnv.cloudsFront = cloudsFront;
+
+          var rainTotal = Math.max(CONFIG.canvas.baseRainCount, Math.round(W * 0.34));
           var rain = [];
           for (var r = 0; r < rainTotal; r += 1) {
+            var nearDrop = (r % 3 !== 0);
             rain.push({
-              x: (r * 19 + 7) % W,
-              y: (r * 13 + 3) % Math.max(8, G - 4),
-              len: (r % 3 === 0) ? 5 : 4,
-              speed: 4 + (r % 2)
+              x: Math.floor(hashUnit(r * 3.3 + 5) * W),
+              y: Math.floor(hashUnit(r * 5.1 + 9) * Math.max(10, G)),
+              len: nearDrop ? (4 + (r % 2)) : 3,
+              speed: nearDrop ? (5 + (r % 2)) : 3,
+              near: nearDrop
             });
           }
           sceneEnv.rain = rain;
 
-          var snowTotal = Math.max(CONFIG.canvas.baseSnowCount, Math.round(W * 0.16));
+          var snowTotal = Math.max(CONFIG.canvas.baseSnowCount, Math.round(W * 0.28));
           var snow = [];
           for (var s = 0; s < snowTotal; s += 1) {
+            var nearFlake = (s % 3 === 0);
             snow.push({
-              x: (s * 23 + 11) % W,
-              y: (s * 11 + 5) % Math.max(8, G - 2),
-              size: (s % 4 === 0) ? 2 : 1,
-              phase: s * 0.7
+              x: Math.floor(hashUnit(s * 4.1 + 13) * W),
+              y: Math.floor(hashUnit(s * 2.3 + 17) * Math.max(10, G + 14)),
+              near: nearFlake,
+              wide: nearFlake && (s % 6 === 0),
+              speed: nearFlake ? 1 : 0.5,
+              phase: s * 0.85
             });
           }
           sceneEnv.snow = snow;
+
+          var fogWisps = [];
+          var wispCount = Math.max(5, Math.round(W / 44));
+          for (var fw = 0; fw < wispCount; fw += 1) {
+            var fwSpace = (W + 52) / wispCount;
+            fogWisps.push({
+              x: Math.round(fw * fwSpace),
+              y: G - 22 + ((fw * 5) % 24),
+              w: 28 + ((fw * 11) % 26),
+              h: 3 + (fw % 3),
+              near: (fw % 2 === 0),
+              speed: (fw % 2 === 0) ? 0.16 : 0.08
+            });
+          }
+          sceneEnv.fogWisps = fogWisps;
+
+          var leafCount = Math.max(3, Math.round(W / 95));
+          var leaves = [];
+          for (var lf = 0; lf < leafCount; lf += 1) {
+            leaves.push({
+              x: Math.floor(hashUnit(lf * 7.1 + 2) * W),
+              y: Math.max(skySafeTopY + 4, Math.floor(hashUnit(lf * 3.7 + 8) * Math.max(12, G - 2))),
+              vx: 0.35 + (lf % 3) * 0.12,
+              vy: 0.22 + (lf % 2) * 0.1,
+              phase: lf * 1.4,
+              alt: (lf % 2 === 0)
+            });
+          }
+          sceneEnv.leaves = leaves;
+
+          // Distant horizon houses tucked into the treeline
+          var houses = [];
+          var houseStep = Math.max(54, Math.round(W / 4.2));
+          for (var hx = 14; hx < W - 20; hx += houseStep) {
+            var jitter = Math.round(hashUnit(hx + 301) * 18);
+            var hX = hx + jitter;
+            houses.push({
+              x: hX,
+              w: 14 + (hx % 5),
+              h: 8 + (hx % 3),
+              chimneyRight: (hx % 2 === 0),
+              lit: hashUnit(hx + 409) > 0.22
+            });
+          }
+          sceneEnv.distantHouses = houses;
+
+          // Leafy fence bushes
+          var bushes = [];
+          for (var bx = 6; bx < W - 10; bx += 34) {
+            if (hashUnit(bx + 501) > 0.32) {
+              bushes.push({
+                x: bx + Math.round(hashUnit(bx + 521) * 12),
+                w: 11 + Math.round(hashUnit(bx + 541) * 8),
+                h: 6 + Math.round(hashUnit(bx + 561) * 3),
+                flowers: hashUnit(bx + 581) > 0.55
+              });
+            }
+          }
+          sceneEnv.bushes = bushes;
+
+          // Lawn grass tufts & wildflowers
+          var tufts = [];
+          var lawnH = Math.max(16, H - G);
+          var tuftCount = Math.max(18, Math.round(W / 9));
+          for (var tf = 0; tf < tuftCount; tf += 1) {
+            var tx = Math.floor(hashUnit(tf * 3.1 + 601) * Math.max(1, W - 4)) + 2;
+            var ty = G + 2 + Math.floor(hashUnit(tf * 5.3 + 619) * Math.max(8, lawnH - 6));
+            tufts.push({
+              x: tx,
+              y: ty,
+              tall: (tf % 3 === 0),
+              flower: (tf % 5 === 0) ? (tf % 3) : -1
+            });
+          }
+          sceneEnv.tufts = tufts;
+
+          // Rain puddles
+          var puddles = [];
+          var puddleCount = Math.max(3, Math.round(W / 70));
+          for (var pd = 0; pd < puddleCount; pd += 1) {
+            puddles.push({
+              x: 10 + Math.floor(hashUnit(pd * 6.7 + 701) * Math.max(10, W - 26)),
+              y: G + 5 + Math.floor(hashUnit(pd * 4.3 + 719) * Math.max(6, Math.min(20, lawnH - 10))),
+              w: 9 + (pd % 4) * 3
+            });
+          }
+          sceneEnv.puddles = puddles;
+
+          // Snow patches in grass
+          var snowPatches = [];
+          var spCount = Math.max(6, Math.round(W / 32));
+          for (var sp = 0; sp < spCount; sp += 1) {
+            snowPatches.push({
+              x: 4 + Math.floor(hashUnit(sp * 5.9 + 809) * Math.max(10, W - 18)),
+              y: G + 3 + Math.floor(hashUnit(sp * 3.7 + 823) * Math.max(6, Math.min(24, lawnH - 8))),
+              w: 7 + (sp % 5) * 2
+            });
+          }
+          sceneEnv.snowPatches = snowPatches;
         }
 
-        function getSceneAnchors(W, G) {
+        function getSceneAnchors(W, G, bottomSafeY) {
           var centerX = Math.round(W * 0.5);
-          var doghouseX = Math.max(6, centerX - 38);
-          var dogBaseX = Math.min(W - 22, doghouseX + 36);
-          var weatherPauseX = Math.min(W - 18, doghouseX + 24);
+          var houseOffset = Math.min(54, Math.round(W * 0.28));
+          var doghouseX = Math.max(6, centerX - houseOffset);
+          var dogBaseX = Math.min(W - 24, doghouseX + 42);
+          var weatherPauseX = Math.min(W - 20, doghouseX + 34);
+          var lawnRoom = Math.max(8, (bottomSafeY || (G + 14)) - G);
+          var dogBaseY = G + Math.min(11, Math.max(4, Math.round(lawnRoom * 0.44)));
           return {
             doghouseX: doghouseX,
+            doghouseY: G + 2,
             dogBaseX: dogBaseX,
             weatherPauseX: weatherPauseX,
-            dogBaseY: G + 2
+            dogBaseY: dogBaseY
           };
         }
 
@@ -1537,30 +1782,46 @@
           if (!els.stage || !els.canvas) {
             return;
           }
-          var rect = els.stage.getBoundingClientRect();
-          var vw = Math.max(1, Math.round(rect.width || window.innerWidth || 320));
-          var vh = Math.max(1, Math.round(rect.height || window.innerHeight || 240));
+          var stageRect = els.stage.getBoundingClientRect();
+          var vw = Math.max(1, Math.round(stageRect.width || window.innerWidth || 320));
+          var vh = Math.max(1, Math.round(stageRect.height || window.innerHeight || 240));
 
-          var minDim = Math.min(vw, vh);
-          var scale = Math.round(minDim / CONFIG.canvas.targetLogicalMinDim);
+          var scale = CONFIG.canvas.minPixelScale;
+          if (vw >= CONFIG.canvas.scaleLargeWidth && vh >= 420) {
+            scale = CONFIG.canvas.maxPixelScale;
+          } else if (vw >= CONFIG.canvas.scaleMidWidth && vh >= 300) {
+            scale = 3;
+          } else {
+            scale = CONFIG.canvas.minPixelScale;
+          }
           scale = Math.max(CONFIG.canvas.minPixelScale, Math.min(CONFIG.canvas.maxPixelScale, scale));
 
           var logicalW = Math.max(CONFIG.canvas.minLogicalWidth, Math.ceil(vw / scale));
           var logicalH = Math.max(CONFIG.canvas.minLogicalHeight, Math.ceil(vh / scale));
 
-          var bottomH = els.bottomOverlay ? Math.round(els.bottomOverlay.getBoundingClientRect().height) : 84;
-          var bottomReserveLogical = Math.ceil((bottomH + 10) / scale);
-          var preferredGroundY = Math.round(logicalH * CONFIG.canvas.defaultGroundRatio);
-          var safeGroundY = Math.min(preferredGroundY, logicalH - bottomReserveLogical - 4);
-          var minGroundY = Math.max(34, Math.round(logicalH * CONFIG.canvas.minGroundRatio));
-          var maxGroundY = Math.min(logicalH - 18, Math.round(logicalH * CONFIG.canvas.maxGroundRatio));
-          var groundY = Math.max(minGroundY, Math.min(maxGroundY, safeGroundY));
+          var topH = els.topOverlay
+            ? Math.max(0, Math.round(els.topOverlay.getBoundingClientRect().bottom - stageRect.top))
+            : 76;
+          var bottomH = els.bottomOverlay
+            ? Math.max(0, Math.round(stageRect.bottom - els.bottomOverlay.getBoundingClientRect().top))
+            : 84;
+
+          var skySafeTopY = Math.min(Math.floor(logicalH * 0.44), Math.ceil((topH + 4) / scale));
+          var bottomSafeY = Math.max(skySafeTopY + 34, logicalH - Math.ceil((bottomH + 4) / scale));
+          var openH = Math.max(30, bottomSafeY - skySafeTopY);
+
+          var preferredGroundY = Math.round(skySafeTopY + openH * 0.74);
+          var maxSafeGroundY = bottomSafeY - 9;
+          var minSafeGroundY = Math.min(maxSafeGroundY, skySafeTopY + 26);
+          var groundY = Math.max(minSafeGroundY, Math.min(maxSafeGroundY, preferredGroundY));
 
           runtime.viewport.cssWidth = vw;
           runtime.viewport.cssHeight = vh;
           runtime.viewport.pixelScale = scale;
           runtime.viewport.width = logicalW;
           runtime.viewport.height = logicalH;
+          runtime.viewport.skySafeTopY = skySafeTopY;
+          runtime.viewport.bottomSafeY = bottomSafeY;
           runtime.viewport.groundY = groundY;
 
           if (els.canvas.width !== logicalW) {
@@ -1573,7 +1834,7 @@
             ctx.imageSmoothingEnabled = false;
           }
 
-          syncSceneEnv(logicalW, groundY);
+          syncSceneEnv(logicalW, logicalH, groundY, skySafeTopY);
 
           if (repaint) {
             drawScene(isSleepingNow());
@@ -1594,8 +1855,10 @@
 
         function getLocalSkyPeriod() {
           var hour = new Date().getHours();
-          if (hour >= 7 && hour < 17) return 'day';
-          if ((hour >= 5 && hour < 7) || (hour >= 17 && hour < 20)) return 'twilight';
+          if (hour >= 5 && hour < 7) return 'dawn';
+          if (hour >= 7 && hour < 16) return 'day';
+          if (hour >= 16 && hour < 18) return 'golden';
+          if (hour >= 18 && hour < 20) return 'twilight';
           return 'night';
         }
 
@@ -1624,8 +1887,18 @@
 
             var localHour = new Date().getHours();
             if (!curIsDay) {
-              sky = 'night';
-            } else if (localHour < 7 || localHour >= 17) {
+              if (localHour >= 18 && localHour < 20) {
+                sky = 'twilight';
+              } else if (localHour >= 5 && localHour < 7) {
+                sky = 'dawn';
+              } else {
+                sky = 'night';
+              }
+            } else if (localHour >= 5 && localHour < 7) {
+              sky = 'dawn';
+            } else if (localHour >= 16 && localHour < 18) {
+              sky = 'golden';
+            } else if (localHour >= 18 && localHour < 20) {
               sky = 'twilight';
             } else {
               sky = 'day';
@@ -1683,6 +1956,19 @@
         function drawHeart(cx, cy, color, bright) {
           var x = Math.round(cx);
           var y = Math.round(cy);
+          var ink = CONFIG.canvas.palette.ink;
+          // 1px #14161f outline around 5x4 heart
+          px(x - 2, y - 1, 2, 1, ink);
+          px(x + 1, y - 1, 2, 1, ink);
+          px(x - 3, y, 1, 2, ink);
+          px(x, y, 1, 1, ink);
+          px(x + 3, y, 1, 2, ink);
+          px(x - 2, y + 2, 1, 1, ink);
+          px(x + 2, y + 2, 1, 1, ink);
+          px(x - 1, y + 3, 1, 1, ink);
+          px(x + 1, y + 3, 1, 1, ink);
+          px(x, y + 4, 1, 1, ink);
+          // Heart fill
           px(x - 2, y, 2, 1, color);
           px(x + 1, y, 2, 1, color);
           px(x - 2, y + 1, 5, 1, color);
@@ -1693,436 +1979,1599 @@
           }
         }
 
-        function drawDog(mood, breed, coat, anchors, hopOffset, tick, isStaticResting, gDeep, pal) {
-          var dogBaseX = anchors.dogBaseX;
-          var dogBaseY = anchors.dogBaseY;
-          var legColor = data.dogColor === 'tricolor' ? coat.accent : coat.primary;
-          var legShade = data.dogColor === 'tricolor' ? coat.earInner : coat.shade;
-          var chestColor = (breed === 'husky' || breed === 'corgi' || data.dogColor === 'tricolor') ? coat.mask : coat.accent;
+        function drawOutlinedExclamation(cx, cy, color, ink) {
+          var x = Math.round(cx);
+          var y = Math.round(cy);
+          px(x - 1, y - 1, 4, 6, ink);
+          px(x - 1, y + 5, 4, 3, ink);
+          px(x, y, 2, 4, color);
+          px(x, y + 6, 2, 1, color);
+        }
 
-          function drawEye(ex, ey, h) {
-            px(ex, ey, 1, h, pal.dogOutline);
-            if (coat.eyeGlint) {
-              px(ex, ey, 1, 1, '#dce7f5');
-              if (h === 1) {
-                px(ex + 1, ey, 1, 1, pal.dogOutline);
-              }
+        function drawOutlinedZ(cx, cy, color, ink) {
+          var x = Math.round(cx);
+          var y = Math.round(cy);
+          px(x - 1, y - 1, 5, 5, ink);
+          px(x, y, 3, 1, color);
+          px(x + 1, y + 1, 1, 1, color);
+          px(x, y + 2, 3, 1, color);
+        }
+
+        // Character-mapped pixel sprite grids (28x20 each; auto-outlined to 30x22 with 1px #14161f ink)
+        // Tokens:
+        // . transparent   K ink/eye      P primary coat  H highlight fur  S shadow fur
+        // A accent/belly  M mask/chest   E inner ear     W eye glint      N nose
+        // T pink tongue   C collar       G gold tag      B sleepy blink
+        var DOG_SPRITES = {
+          classic: {
+            trot: [
+              [
+                '............................',
+                '..................HP........',
+                '.................HPP........',
+                '..............SS.HEP........',
+                '.............SSPHPPPPH......',
+                '.............SSPPPPPPPPP....',
+                '..............PPPPPWKPPPP...',
+                '....HH........PPPPPPPPPAA...',
+                '...HPPP.......PPPPPPAAANN...',
+                '...PPPS.......PPPPPAAAA.....',
+                '....PPPHHHHHHHPPCCMPPAT.....',
+                '.....PPPPPPPPPPCCMGP........',
+                '......PPPPPPPPPPPMM.........',
+                '......PPPPPPPPPPPMM.........',
+                '......PPSSSSSSSSPM..........',
+                '......PPAA...AAAPP..........',
+                '.....PPS.......SPP..........',
+                '....PPP.........PPP.........',
+                '....AA...........AA.........',
+                '............................'
+              ],
+              [
+                '............................',
+                '............................',
+                '..................HP........',
+                '..............SS.HPP........',
+                '.............SSPHEPP........',
+                '.............SSPPPPPPPH.....',
+                '....HH........PPPPPWKPPP....',
+                '...HPPP.......PPPPPPPPAA....',
+                '....PPPS......PPPPPAAANN....',
+                '.....PPPHHHHHHPPCCMPPAT.....',
+                '......PPPPPPPPPPCCMGP.......',
+                '......PPPPPPPPPPPMM.........',
+                '......PPPPPPPPPPPMM.........',
+                '......PPSSSSSSSSPM..........',
+                '.......PPAA.AAAPP...........',
+                '.......PPP...PPP............',
+                '......PPP.....PPP...........',
+                '......AA.......AA...........',
+                '............................',
+                '............................'
+              ],
+              [
+                '............................',
+                '..................HP........',
+                '.................HPP........',
+                '..............SS.HEP........',
+                '.............SSPHPPPPH......',
+                '...HH........SSPPPPPPPPP....',
+                '..HPPP........PPPPPWKPPPP...',
+                '...PPPS.......PPPPPPPPPAA...',
+                '....PPPS......PPPPPPAAANN...',
+                '.....PPPHHHHHHPPCCMPPAT.....',
+                '......PPPPPPPPPPCCMGP.......',
+                '......PPPPPPPPPPPMM.........',
+                '......PPPPPPPPPPPMM.........',
+                '......PPSSSSSSSSPM..........',
+                '.......PPP...PPP............',
+                '........PP...PP.............',
+                '.......PPP...PPP............',
+                '.......AA.....AA............',
+                '............................',
+                '............................'
+              ],
+              [
+                '............................',
+                '............................',
+                '..................HP........',
+                '..............SS.HPP........',
+                '.............SSPHEPP........',
+                '.............SSPPPPPPPH.....',
+                '.....HH.......PPPPPWKPPP....',
+                '....HPPP......PPPPPPPPAA....',
+                '....PPPS......PPPPPAAANN....',
+                '.....PPPHHHHHHPPCCMPPAT.....',
+                '......PPPPPPPPPPCCMGP.......',
+                '......PPPPPPPPPPPMM.........',
+                '......PPPPPPPPPPPMM.........',
+                '......PPSSSSSSSSPM..........',
+                '......PPAA...AAAPP..........',
+                '.......PPP...PPP............',
+                '........PP...PP.............',
+                '........AA...AA.............',
+                '............................',
+                '............................'
+              ]
+            ],
+            rest: [
+              [
+                '............................',
+                '............................',
+                '............................',
+                '............................',
+                '............................',
+                '............................',
+                '..................HP........',
+                '...............SS.HPP.......',
+                '..............SSPHPPPPH.....',
+                '..............SSPPPPPPPPP...',
+                '...............PPPPPBBPPP...',
+                '...............PPPPPPPAAA...',
+                '....HH.........PPPPPAAANN...',
+                '...HPPPPHHHHHHPPCCMP........',
+                '...PPPPPPPPPPPPPCCMGP.......',
+                '....PPPPPPPPPPPPPMMMM.......',
+                '.....PPSSSSSSSSPPMMMM.......',
+                '......PPPAAAAAPPPAAAAA......',
+                '......AAAAAAAAAAAAAAAA......',
+                '............................'
+              ],
+              [
+                '............................',
+                '............................',
+                '............................',
+                '............................',
+                '............................',
+                '..................HP........',
+                '...............SS.HPP.......',
+                '..............SSPHPPPPH.....',
+                '..............SSPPPPPPPPP...',
+                '...............PPPPPWKPPP...',
+                '...............PPPPPPPAAA...',
+                '...HH..........PPPPPAAANN...',
+                '..HPPPPHHHHHHHPPCCMP........',
+                '...PPPPPPPPPPPPPCCMGP.......',
+                '....PPPPPPPPPPPPPMMMM.......',
+                '.....PPPPPPPPPPPPMMMM.......',
+                '.....PPSSSSSSSSPPMMMM.......',
+                '......PPPAAAAAPPPAAAAA......',
+                '......AAAAAAAAAAAAAAAA......',
+                '............................'
+              ]
+            ],
+            sit: [
+              [
+                '............................',
+                '................HP..........',
+                '...............HPP..........',
+                '............SS.HEP..........',
+                '...........SSPHPPPPH........',
+                '...........SSPPPPPPPPP......',
+                '............PPPPPWKPPPP.....',
+                '............PPPPPPPPAAA.....',
+                '............PPPPPPAAANN.....',
+                '...........HPPCCMPPP........',
+                '..........HPPPPCCMGP........',
+                '.........HPPPPPPMMM.........',
+                '........PPPPPPPPMMM.........',
+                '.......PPPPPPPPPMMM.........',
+                '....HH.PPPPSSSSPMM..........',
+                '...HPPP.PPPSS..PPM..........',
+                '....PPPPPPPS...PPM..........',
+                '.....PPPPPP....PPP..........',
+                '......PPAAA....AAA..........',
+                '............................'
+              ],
+              [
+                '............................',
+                '............................',
+                '................HP..........',
+                '............SS.HPP..........',
+                '...........SSPHEPP..........',
+                '...........SSPPPPPPPH.......',
+                '............PPPPPWKPPP......',
+                '............PPPPPPPPAAA.....',
+                '............PPPPPPAAANN.....',
+                '...........HPPCCMPPP........',
+                '..........HPPPPCCMGP........',
+                '.........HPPPPPPMMM.........',
+                '........PPPPPPPPMMM.........',
+                '.......PPPPPPPPPMMM.........',
+                '.....HHPPPPSSSSPMM..........',
+                '....HPPPPPPSS..PPM..........',
+                '....PPPPPPPS...PPM..........',
+                '.....PPPPPP....PPP..........',
+                '......PPAAA....AAA..........',
+                '............................'
+              ]
+            ]
+          },
+          labrador: {
+            trot: [
+              [
+                '............................',
+                '............................',
+                '............................',
+                '...............HHHHHH.......',
+                '..............HPPPPPPP......',
+                '..............SSPPPWKPPP....',
+                '..............SSEPPPPPPPP...',
+                '..............SSPPPPPPPAAN..',
+                '..............SSPPPPPPAAAN..',
+                '.HHHHH........PPPPPPPAAAT...',
+                'HPPPPPHHHHHHHHPPCCMPPP......',
+                '.SSSSPPPPPPPPPPPCCMGP.......',
+                '.....PPPPPPPPPPPPMM.........',
+                '.....PPPPPPPPPPPPMM.........',
+                '.....PPSSSSSSSSSPPM.........',
+                '.....PPP.......PPP..........',
+                '....PPP.........PPP.........',
+                '...PPP...........PPP........',
+                '...AA.............AA........',
+                '............................'
+              ],
+              [
+                '............................',
+                '............................',
+                '...............HHHHHH.......',
+                '..............HPPPPPPP......',
+                '..............SSPPPWKPPP....',
+                '..............SSEPPPPPPPP...',
+                '..............SSPPPPPPPAAN..',
+                '..............SSPPPPPPAAAN..',
+                '..HHHH........PPPPPPPAAAT...',
+                '.HPPPPPHHHHHHHPPCCMPPP......',
+                '..SSSPPPPPPPPPPPCCMGP.......',
+                '.....PPPPPPPPPPPPMM.........',
+                '.....PPPPPPPPPPPPMM.........',
+                '.....PPSSSSSSSSSPPM.........',
+                '......PPP.....PPP...........',
+                '......PPP.....PPP...........',
+                '.....PPP.......PPP..........',
+                '.....AA.........AA..........',
+                '............................',
+                '............................'
+              ],
+              [
+                '............................',
+                '............................',
+                '............................',
+                '...............HHHHHH.......',
+                '..............HPPPPPPP......',
+                '..............SSPPPWKPPP....',
+                '..............SSEPPPPPPPP...',
+                '..............SSPPPPPPPAAN..',
+                '..............SSPPPPPPAAAN..',
+                '..............PPPPPPPAAAT...',
+                '.HHHHHH.......PPCCMPPP......',
+                'HPPPPPPPHHHHHHPPCCMGP.......',
+                '.SSSSPPPPPPPPPPPPMM.........',
+                '.....PPPPPPPPPPPPMM.........',
+                '.....PPSSSSSSSSSPPM.........',
+                '.......PPP...PPP............',
+                '.......PPP...PPP............',
+                '......PPP.....PPP...........',
+                '......AA.......AA...........',
+                '............................'
+              ],
+              [
+                '............................',
+                '............................',
+                '...............HHHHHH.......',
+                '..............HPPPPPPP......',
+                '..............SSPPPWKPPP....',
+                '..............SSEPPPPPPPP...',
+                '..............SSPPPPPPPAAN..',
+                '..............SSPPPPPPAAAN..',
+                '.HHHHH........PPPPPPPAAAT...',
+                'HPPPPPHHHHHHHHPPCCMPPP......',
+                '.SSSSPPPPPPPPPPPCCMGP.......',
+                '.....PPPPPPPPPPPPMM.........',
+                '.....PPPPPPPPPPPPMM.........',
+                '.....PPSSSSSSSSSPPM.........',
+                '......PPP.....PPP...........',
+                '.......PP.....PP............',
+                '.......PP.....PP............',
+                '.......AA.....AA............',
+                '............................',
+                '............................'
+              ]
+            ],
+            rest: [
+              [
+                '............................',
+                '............................',
+                '............................',
+                '............................',
+                '............................',
+                '............................',
+                '............................',
+                '...............HHHHHH.......',
+                '..............HPPPPPPP......',
+                '..............SSPPPBBPPP....',
+                '..............SSEPPPPPPPAAN.',
+                '..............SSPPPPPPAAAN..',
+                '..HHHH........PPPPPPPAAA....',
+                '.HPPPPPHHHHHHHPPCCMP........',
+                '.SSSSPPPPPPPPPPPCCMGP.......',
+                '....PPPPPPPPPPPPPMMM........',
+                '....PPSSSSSSSSSSPPMMM.......',
+                '.....PPPAAAAAAAPPPAAAA......',
+                '.....AAAAAAAAAAAAAAAAA......',
+                '............................'
+              ],
+              [
+                '............................',
+                '............................',
+                '............................',
+                '............................',
+                '............................',
+                '............................',
+                '...............HHHHHH.......',
+                '..............HPPPPPPP......',
+                '..............SSPPPWKPPP....',
+                '..............SSEPPPPPPPAAN.',
+                '..............SSPPPPPPAAAN..',
+                '.HHHHH........PPPPPPPAAA....',
+                'HPPPPPHHHHHHHHPPCCMP........',
+                '.SSSSPPPPPPPPPPPCCMGP.......',
+                '....PPPPPPPPPPPPPMMM........',
+                '....PPPPPPPPPPPPPMMM........',
+                '....PPSSSSSSSSSSPPMMM.......',
+                '.....PPPAAAAAAAPPPAAAA......',
+                '.....AAAAAAAAAAAAAAAAA......',
+                '............................'
+              ]
+            ],
+            sit: [
+              [
+                '............................',
+                '............................',
+                '.............HHHHHH.........',
+                '............HPPPPPPP........',
+                '............SSPPPWKPPP......',
+                '............SSEPPPPPPPAAN...',
+                '............SSPPPPPPAAAN....',
+                '............SSPPPPPPAAA.....',
+                '...........HPPCCMPPP........',
+                '..........HPPPPCCMGP........',
+                '.........HPPPPPPMMM.........',
+                '........PPPPPPPPMMM.........',
+                '.......PPPPPPPPPMMM.........',
+                '......PPPPPPSSSSPMM.........',
+                '..HHHHPPPPPPSS..PPM.........',
+                '.HPPPPPPPPPPSS..PPM.........',
+                '..SSSSPPPPPP....PPP.........',
+                '.....PPPPPP.....PPP.........',
+                '......PPAAA.....AAA.........',
+                '............................'
+              ],
+              [
+                '............................',
+                '............................',
+                '.............HHHHHH.........',
+                '............HPPPPPPP........',
+                '............SSPPPWKPPP......',
+                '............SSSPPPPPPPAAN...',
+                '............SSEPPPPPAAAN....',
+                '............SSPPPPPPAAA.....',
+                '...........HPPCCMPPP........',
+                '..........HPPPPCCMGP........',
+                '.........HPPPPPPMMM.........',
+                '........PPPPPPPPMMM.........',
+                '.......PPPPPPPPPMMM.........',
+                '......PPPPPPSSSSPMM.........',
+                '...HHHPPPPPPSS..PPM.........',
+                '..HPPPPPPPPPSS..PPM.........',
+                '...SSSPPPPPP....PPP.........',
+                '.....PPPPPP.....PPP.........',
+                '......PPAAA.....AAA.........',
+                '............................'
+              ]
+            ]
+          },
+          golden: {
+            trot: [
+              [
+                '............................',
+                '............................',
+                '............................',
+                '...............HHHHHH.......',
+                '..............HPPPPPPP......',
+                '.............HSSPPWKPPP.....',
+                '..HHH........HSSPPPPPPPP....',
+                '.HPPPH.......HSSPPPPPPPAAN..',
+                '.PPAAP.......SSSPPPPPPAAAN..',
+                '..PPPAA......SSPPPPPPAAAT...',
+                '...PPPHHHHHHHHPPCCMMMP......',
+                '....PPPPPPPPPPPPCCMGM.......',
+                '.....PPPPPPPPPPPMMMMM.......',
+                '.....PPPPPPPPPPMMMMM........',
+                '.....PPSSAAAAAPPMMM.........',
+                '.....PPAA......PAA..........',
+                '....PPA.........PPA.........',
+                '...PPP...........PPP........',
+                '...AA.............AA........',
+                '............................'
+              ],
+              [
+                '............................',
+                '............................',
+                '...............HHHHHH.......',
+                '..............HPPPPPPP......',
+                '.............HSSPPWKPPP.....',
+                '...HHH.......HSSPPPPPPPP....',
+                '..HPPPH......HSSPPPPPPPAAN..',
+                '..PPAAP......SSSPPPPPPAAAN..',
+                '...PPPAA.....SSPPPPPPAAAT...',
+                '....PPPHHHHHHHPPCCMMMP......',
+                '.....PPPPPPPPPPPCCMGM.......',
+                '.....PPPPPPPPPPPMMMMM.......',
+                '.....PPPPPPPPPPMMMMM........',
+                '.....PPSSAAAAAPPMMM.........',
+                '......PPA.....PPA...........',
+                '......PPA.....PPA...........',
+                '.....PPP.......PPP..........',
+                '.....AA.........AA..........',
+                '............................',
+                '............................'
+              ],
+              [
+                '............................',
+                '............................',
+                '............................',
+                '...............HHHHHH.......',
+                '..............HPPPPPPP......',
+                '.............HSSPPWKPPP.....',
+                '.............HSSPPPPPPPP....',
+                '.HHH.........HSSPPPPPPPAAN..',
+                'HPPPH........SSSPPPPPPAAAN..',
+                '.PPAAP.......SSPPPPPPAAAT...',
+                '..PPPAAHHHHHHHPPCCMMMP......',
+                '...PPPPPPPPPPPPPCCMGM.......',
+                '.....PPPPPPPPPPPMMMMM.......',
+                '.....PPPPPPPPPPMMMMM........',
+                '.....PPSSAAAAAPPMMM.........',
+                '.......PPA...PPA............',
+                '.......PPA...PPA............',
+                '......PPP.....PPP...........',
+                '......AA.......AA...........',
+                '............................'
+              ],
+              [
+                '............................',
+                '............................',
+                '...............HHHHHH.......',
+                '..............HPPPPPPP......',
+                '.............HSSPPWKPPP.....',
+                '..HHH........HSSPPPPPPPP....',
+                '.HPPPH.......HSSPPPPPPPAAN..',
+                '..PPAAP......SSSPPPPPPAAAN..',
+                '...PPPAA.....SSPPPPPPAAAT...',
+                '....PPPHHHHHHHPPCCMMMP......',
+                '.....PPPPPPPPPPPCCMGM.......',
+                '.....PPPPPPPPPPPMMMMM.......',
+                '.....PPPPPPPPPPMMMMM........',
+                '.....PPSSAAAAAPPMMM.........',
+                '......PPA.....PPA...........',
+                '.......PA.....PA............',
+                '.......PP.....PP............',
+                '.......AA.....AA............',
+                '............................',
+                '............................'
+              ]
+            ],
+            rest: [
+              [
+                '............................',
+                '............................',
+                '............................',
+                '............................',
+                '............................',
+                '............................',
+                '............................',
+                '...............HHHHHH.......',
+                '..............HPPPPPPP......',
+                '.............HSSPPBBPPP.....',
+                '.............HSSPPPPPPPAAN..',
+                '..HHH........SSSPPPPPPAAAN..',
+                '.HPPPH.......SSPPPPPPAAA....',
+                '.PPAAPPHHHHHHHPPCCMMM.......',
+                '..PPPPPPPPPPPPPPCCMGM.......',
+                '...PPPPPPPPPPPPPMMMMM.......',
+                '....PPSSAAAAAAPPMMMMM.......',
+                '.....PPPAAAAAAAPPPAAAA......',
+                '.....AAAAAAAAAAAAAAAAA......',
+                '............................'
+              ],
+              [
+                '............................',
+                '............................',
+                '............................',
+                '............................',
+                '............................',
+                '............................',
+                '...............HHHHHH.......',
+                '..............HPPPPPPP......',
+                '.............HSSPPWKPPP.....',
+                '.............HSSPPPPPPPAAN..',
+                '.HHH.........SSSPPPPPPAAAN..',
+                'HPPPH........SSPPPPPPAAA....',
+                '.PPAAPPHHHHHHHPPCCMMM.......',
+                '..PPPPPPPPPPPPPPCCMGM.......',
+                '...PPPPPPPPPPPPPMMMMM.......',
+                '....PPPPPPPPPPPPMMMMM.......',
+                '....PPSSAAAAAAPPMMMMM.......',
+                '.....PPPAAAAAAAPPPAAAA......',
+                '.....AAAAAAAAAAAAAAAAA......',
+                '............................'
+              ]
+            ],
+            sit: [
+              [
+                '............................',
+                '............................',
+                '.............HHHHHH.........',
+                '............HPPPPPPP........',
+                '...........HSSPPWKPPP.......',
+                '...........HSSPPPPPPPAAN....',
+                '...........HSSPPPPPPAAAN....',
+                '...........SSSPPPPPPAAA.....',
+                '...........SSPPCCMMMP.......',
+                '..........HPPPPCCMGM........',
+                '.........HPPPPPPMMMM........',
+                '........PPPPPPPPMMMM........',
+                '.......PPPPPPPPPMMMM........',
+                '..HHH..PPPPPSSSSPMMM........',
+                '.HPPPH.PPPPPSS..PMM.........',
+                '..PPAAPPPPPPSS..PMM.........',
+                '...PPPPPPPPP....PPA.........',
+                '.....PPPPPP.....PPP.........',
+                '......PPAAA.....AAA.........',
+                '............................'
+              ],
+              [
+                '............................',
+                '............................',
+                '.............HHHHHH.........',
+                '............HPPPPPPP........',
+                '...........HSSPPWKPPP.......',
+                '...........HSSPPPPPPPAAN....',
+                '...........SSSPPPPPPAAAN....',
+                '...........SSSPPPPPPAAA.....',
+                '...........SSPPCCMMMP.......',
+                '..........HPPPPCCMGM........',
+                '.........HPPPPPPMMMM........',
+                '........PPPPPPPPMMMM........',
+                '.......PPPPPPPPPMMMM........',
+                '...HHH.PPPPPSSSSPMMM........',
+                '..HPPPHPPPPPSS..PMM.........',
+                '...PPAAPPPPPSS..PMM.........',
+                '....PPPPPPPP....PPA.........',
+                '.....PPPPPP.....PPP.........',
+                '......PPAAA.....AAA.........',
+                '............................'
+              ]
+            ]
+          },
+          husky: {
+            trot: [
+              [
+                '............................',
+                '...............H...H........',
+                '..............HP..HP........',
+                '..............HEP.HEP.......',
+                '.....HHHH.....HPPPPPP.......',
+                '....HPPPPM...HPPPPPMMM......',
+                '...HPPPMMM...PPPPPWKMMM.....',
+                '...PPPMM.....PPPPPMMMMMN....',
+                '...PPP.......PPPPPPMMMMN....',
+                '....PPPHHHHHHPPPPPMMMMT.....',
+                '.....PPPPPPPPPPPCCMMM.......',
+                '.....PPPPPPPPPPPCCMGM.......',
+                '......PPPPPPPPPPPMMM........',
+                '......PPMMMMMMMMPPMM........',
+                '......PP.......PPP..........',
+                '.....PPP........PPP.........',
+                '....PPM..........MPP........',
+                '....MMM..........MMM........',
+                '....MM............MM........',
+                '............................'
+              ],
+              [
+                '............................',
+                '............................',
+                '...............H...H........',
+                '......HHHH....HP..HP........',
+                '.....HPPPPM...HEP.HEP.......',
+                '....HPPPMMM..HPPPPPPP.......',
+                '....PPPMM....PPPPPWKMMM.....',
+                '....PPP......PPPPPMMMMMN....',
+                '.....PPPHHHHHPPPPPMMMMT.....',
+                '......PPPPPPPPPPCCMMM.......',
+                '......PPPPPPPPPPCCMGM.......',
+                '......PPPPPPPPPPPMMM........',
+                '......PPMMMMMMMMPPMM........',
+                '.......PPP....PPP...........',
+                '.......PPP....PPP...........',
+                '......PPM......MPP..........',
+                '......MMM......MMM..........',
+                '......MM........MM..........',
+                '............................',
+                '............................'
+              ],
+              [
+                '............................',
+                '...............H...H........',
+                '..............HP..HP........',
+                '..............HEP.HEP.......',
+                '....HHHH......HPPPPPP.......',
+                '...HPPPPM....HPPPPPMMM......',
+                '..HPPPMMM....PPPPPWKMMM.....',
+                '...PPPMM.....PPPPPMMMMMN....',
+                '...PPP.......PPPPPPMMMMN....',
+                '....PPPHHHHHHPPPPPMMMMT.....',
+                '.....PPPPPPPPPPPCCMMM.......',
+                '.....PPPPPPPPPPPCCMGM.......',
+                '......PPPPPPPPPPPMMM........',
+                '......PPMMMMMMMMPPMM........',
+                '.......PPP...PPP............',
+                '........PP...PP.............',
+                '.......PPM...MPP............',
+                '.......MMM...MMM............',
+                '.......MM.....MM............',
+                '............................'
+              ],
+              [
+                '............................',
+                '............................',
+                '...............H...H........',
+                '.....HHHH.....HP..HP........',
+                '....HPPPPM....HEP.HEP.......',
+                '...HPPPMMM...HPPPPPPP.......',
+                '....PPPMM....PPPPPWKMMM.....',
+                '....PPP......PPPPPMMMMMN....',
+                '.....PPPHHHHHPPPPPMMMMT.....',
+                '......PPPPPPPPPPCCMMM.......',
+                '......PPPPPPPPPPCCMGM.......',
+                '......PPPPPPPPPPPMMM........',
+                '......PPMMMMMMMMPPMM........',
+                '......PPP.....PPP...........',
+                '.......PP.....PP............',
+                '.......PM.....MP............',
+                '.......MM.....MM............',
+                '.......MM.....MM............',
+                '............................',
+                '............................'
+              ]
+            ],
+            rest: [
+              [
+                '............................',
+                '............................',
+                '............................',
+                '............................',
+                '............................',
+                '................H...H.......',
+                '...............HP..HP.......',
+                '...............HEP.HEP......',
+                '...............HPPPPPP......',
+                '..............HPPPPPMMM.....',
+                '.....HHHH.....PPPPPBBMMM....',
+                '....HPPPPM....PPPPPMMMMMN...',
+                '...HPPPMMM....PPPPPMMMMN....',
+                '...PPPMMHHHHHHPPCCMMM.......',
+                '....PPPPPPPPPPPPCCMGM.......',
+                '.....PPPPPPPPPPPMMMMM.......',
+                '.....PPMMMMMMMMMPMMMM.......',
+                '......PPPMMMMMMMPPMMMM......',
+                '......MMMMMMMMMMMMMMMM......',
+                '............................'
+              ],
+              [
+                '............................',
+                '............................',
+                '............................',
+                '............................',
+                '................H...H.......',
+                '...............HP..HP.......',
+                '...............HEP.HEP......',
+                '...............HPPPPPP......',
+                '..............HPPPPPMMM.....',
+                '....HHHH......PPPPPWKMMM....',
+                '...HPPPPM.....PPPPPMMMMMN...',
+                '..HPPPMMM.....PPPPPMMMMN....',
+                '...PPPMMHHHHHHPPCCMMM.......',
+                '....PPPPPPPPPPPPCCMGM.......',
+                '.....PPPPPPPPPPPMMMMM.......',
+                '.....PPPPPPPPPPPMMMMM.......',
+                '.....PPMMMMMMMMMPMMMM.......',
+                '......PPPMMMMMMMPPMMMM......',
+                '......MMMMMMMMMMMMMMMM......',
+                '............................'
+              ]
+            ],
+            sit: [
+              [
+                '............................',
+                '..............H...H.........',
+                '.............HP..HP.........',
+                '.............HEP.HEP........',
+                '.............HPPPPPP........',
+                '............HPPPPPMMM.......',
+                '............PPPPPWKMMM......',
+                '............PPPPPMMMMMN.....',
+                '............PPPPPMMMMN......',
+                '...........HPPCCMMMM........',
+                '..........HPPPPCCMGM........',
+                '....HHHH.HPPPPPPMMMM........',
+                '...HPPPPM.PPPPPPMMMM........',
+                '..HPPPMMM.PPPPPPMMMM........',
+                '...PPPMMM.PPPSSSPMM.........',
+                '....PPPPPPPPSS..PMM.........',
+                '.....PPPPPPPS...PMM.........',
+                '......PPPPPP....PMM.........',
+                '......PPMMMM....MMM.........',
+                '............................'
+              ],
+              [
+                '............................',
+                '............................',
+                '..............H...H.........',
+                '.............HP..HP.........',
+                '.............HEP.HEP........',
+                '.............HPPPPPP........',
+                '............HPPPPPMMM.......',
+                '............PPPPPWKMMM......',
+                '............PPPPPMMMMMN.....',
+                '...........HPPCCMMMM........',
+                '.....HHHH.HPPPPCCMGM........',
+                '....HPPPPM.PPPPPMMMM........',
+                '...HPPPMMM.PPPPPMMMM........',
+                '....PPPMMM.PPPPPMMMM........',
+                '....PPPPPPPPPSSSPMM.........',
+                '.....PPPPPPPSS..PMM.........',
+                '.....PPPPPPPS...PMM.........',
+                '......PPPPPP....PMM.........',
+                '......PPMMMM....MMM.........',
+                '............................'
+              ]
+            ]
+          },
+          corgi: {
+            trot: [
+              [
+                '............................',
+                '..............HP....HP......',
+                '..............HPP..HPP......',
+                '..............HEPP.HEPP.....',
+                '..............HEPP.HEPP.....',
+                '..............HPPPPPPP......',
+                '.............HPPPPPPPPP.....',
+                '.............PPPPPWKPPPP....',
+                '.............PPPPPPPMMMMN...',
+                '.............PPPPPPPMMMMN...',
+                '..HH.........PPPPPPPMMMT....',
+                '.HMMPHHHHHHHHPPCCMMM........',
+                '..PPPPPPPPPPPPPPCCMGM.......',
+                '...PPPPPPPPPPPPPMMMMM.......',
+                '...PPPPPPPPPPPPPMMMMM.......',
+                '...PPSSSSSSSSSSPMMMM........',
+                '...PPPMMMMMMMMMPPMM.........',
+                '..PPP..PP......PP..PPP......',
+                '..MM...MM......MM...MM......',
+                '............................'
+              ],
+              [
+                '............................',
+                '............................',
+                '..............HP....HP......',
+                '..............HPP..HPP......',
+                '..............HEPP.HEPP.....',
+                '..............HEPP.HEPP.....',
+                '..............HPPPPPPP......',
+                '.............HPPPPPPPPP.....',
+                '.............PPPPPWKPPPP....',
+                '...HH........PPPPPPPMMMMN...',
+                '..HMMPHHHHHHHPPCCMMMMMT.....',
+                '...PPPPPPPPPPPPPCCMGM.......',
+                '...PPPPPPPPPPPPPMMMMM.......',
+                '...PPPPPPPPPPPPPMMMMM.......',
+                '...PPSSSSSSSSSSPMMMM........',
+                '...PPPMMMMMMMMMPPMM.........',
+                '....PPP.PP....PP.PPP........',
+                '....MM..MM....MM..MM........',
+                '............................',
+                '............................'
+              ],
+              [
+                '............................',
+                '..............HP....HP......',
+                '..............HPP..HPP......',
+                '..............HEPP.HEPP.....',
+                '..............HEPP.HEPP.....',
+                '..............HPPPPPPP......',
+                '.............HPPPPPPPPP.....',
+                '.............PPPPPWKPPPP....',
+                '.............PPPPPPPMMMMN...',
+                '.............PPPPPPPMMMMN...',
+                '.HH..........PPPPPPPMMMT....',
+                'HMMPHHHHHHHHHPPCCMMM........',
+                '..PPPPPPPPPPPPPPCCMGM.......',
+                '...PPPPPPPPPPPPPMMMMM.......',
+                '...PPPPPPPPPPPPPMMMMM.......',
+                '...PPSSSSSSSSSSPMMMM........',
+                '...PPPMMMMMMMMMPPMM.........',
+                '.....PP.PP....PP.PP.........',
+                '.....MM.MM....MM.MM.........',
+                '............................'
+              ],
+              [
+                '............................',
+                '............................',
+                '..............HP....HP......',
+                '..............HPP..HPP......',
+                '..............HEPP.HEPP.....',
+                '..............HEPP.HEPP.....',
+                '..............HPPPPPPP......',
+                '.............HPPPPPPPPP.....',
+                '.............PPPPPWKPPPP....',
+                '..HH.........PPPPPPPMMMMN...',
+                '.HMMPHHHHHHHHPPCCMMMMMT.....',
+                '...PPPPPPPPPPPPPCCMGM.......',
+                '...PPPPPPPPPPPPPMMMMM.......',
+                '...PPPPPPPPPPPPPMMMMM.......',
+                '...PPSSSSSSSSSSPMMMM........',
+                '...PPPMMMMMMMMMPPMM.........',
+                '...PPP..PP....PP..PPP.......',
+                '...MM...MM....MM...MM.......',
+                '............................',
+                '............................'
+              ]
+            ],
+            rest: [
+              [
+                '............................',
+                '............................',
+                '............................',
+                '............................',
+                '............................',
+                '...............HP....HP.....',
+                '...............HPP..HPP.....',
+                '...............HEPP.HEPP....',
+                '...............HEPP.HEPP....',
+                '...............HPPPPPPP.....',
+                '..............HPPPPPPPPP....',
+                '..............PPPPPBBPPP....',
+                '..HH..........PPPPPPPMMMMN..',
+                '.HMMPHHHHHHHHHPPCCMMMMMM....',
+                '..PPPPPPPPPPPPPPCCMGM.......',
+                '...PPPPPPPPPPPPPMMMMM.......',
+                '...PPSSSSSSSSSSPMMMMM.......',
+                '....PPPMMMMMMMMPPMMMMM......',
+                '....MMMMMMMMMMMMMMMMMM......',
+                '............................'
+              ],
+              [
+                '............................',
+                '............................',
+                '............................',
+                '............................',
+                '...............HP....HP.....',
+                '...............HPP..HPP.....',
+                '...............HEPP.HEPP....',
+                '...............HEPP.HEPP....',
+                '...............HPPPPPPP.....',
+                '..............HPPPPPPPPP....',
+                '..............PPPPPWKPPP....',
+                '.HH...........PPPPPPPMMMMN..',
+                'HMMPHHHHHHHHHHPPCCMMMMMM....',
+                '..PPPPPPPPPPPPPPCCMGM.......',
+                '...PPPPPPPPPPPPPMMMMM.......',
+                '...PPPPPPPPPPPPPMMMMM.......',
+                '...PPSSSSSSSSSSPMMMMM.......',
+                '....PPPMMMMMMMMPPMMMMM......',
+                '....MMMMMMMMMMMMMMMMMM......',
+                '............................'
+              ]
+            ],
+            sit: [
+              [
+                '............................',
+                '.............HP....HP.......',
+                '.............HPP..HPP.......',
+                '.............HEPP.HEPP......',
+                '.............HEPP.HEPP......',
+                '.............HPPPPPPP.......',
+                '............HPPPPPPPPP......',
+                '............PPPPPWKPPPP.....',
+                '............PPPPPPPMMMMN....',
+                '............PPPPPPPMMMMN....',
+                '...........HPPCCMMMM........',
+                '..........HPPPPCCMGM........',
+                '.........HPPPPPPMMMM........',
+                '........PPPPPPPPMMMM........',
+                '.....HH.PPPPPPPPMMMM........',
+                '....HMMPPPPPSSSSPMMM........',
+                '.....PPPPPPPPP..PMM.........',
+                '......PPPPPPPP..PMM.........',
+                '......PPMMMMM...MMM.........',
+                '............................'
+              ],
+              [
+                '............................',
+                '............................',
+                '.............HP....HP.......',
+                '.............HPP..HPP.......',
+                '.............HEPP.HEPP......',
+                '.............HEPP.HEPP......',
+                '.............HPPPPPPP.......',
+                '............HPPPPPPPPP......',
+                '............PPPPPWKPPPP.....',
+                '............PPPPPPPMMMMN....',
+                '...........HPPCCMMMM........',
+                '..........HPPPPCCMGM........',
+                '.........HPPPPPPMMMM........',
+                '........PPPPPPPPMMMM........',
+                '......HHPPPPPPPPMMMM........',
+                '.....HMMPPPPSSSSPMMM........',
+                '.....PPPPPPPPP..PMM.........',
+                '......PPPPPPPP..PMM.........',
+                '......PPMMMMM...MMM.........',
+                '............................'
+              ]
+            ]
+          }
+        };
+
+        function drawSpriteGrid(grid, x, y, flipX, tokenMap, outlineColor) {
+          var rows = grid.length;
+          var cols = rows ? grid[0].length : 0;
+          var ox = Math.round(x);
+          var oy = Math.round(y);
+          var r, c, ch, pxX, pxY;
+
+          function isSolid(rowIdx, colIdx) {
+            if (rowIdx < 0 || rowIdx >= rows || colIdx < 0 || colIdx >= cols) {
+              return false;
+            }
+            return grid[rowIdx].charAt(colIdx) !== '.';
+          }
+
+          // Pass 1: Continuous 1px #14161f outer outline
+          ctx.fillStyle = outlineColor;
+          for (r = 0; r < rows; r += 1) {
+            for (c = 0; c < cols; c += 1) {
+              if (!isSolid(r, c)) continue;
+              pxX = ox + (flipX ? (cols - 1 - c) : c);
+              pxY = oy + r;
+              if (!isSolid(r - 1, c)) ctx.fillRect(pxX, pxY - 1, 1, 1);
+              if (!isSolid(r + 1, c)) ctx.fillRect(pxX, pxY + 1, 1, 1);
+              if (!isSolid(r, c - 1)) ctx.fillRect(pxX + (flipX ? 1 : -1), pxY, 1, 1);
+              if (!isSolid(r, c + 1)) ctx.fillRect(pxX + (flipX ? -1 : 1), pxY, 1, 1);
             }
           }
 
-          if (mood === 'excited') {
-            var trotCycle = tick % 16;
-            var strideX = trotCycle < 8 ? Math.floor(trotCycle / 2) : Math.floor((16 - trotCycle) / 2);
-            var bounceY = (tick % 4 === 1 || tick % 4 === 2) ? 1 : 0;
-            var dx = dogBaseX - 2 + strideX;
-            var dy = dogBaseY - bounceY - hopOffset;
-            var legPhase = tick % 4;
-            var tailUp = (tick % 2 === 0);
-
-            if (breed === 'corgi') {
-              // Long low body, short stubby legs, big pointed ears, stubby wagging bobtail
-              px(dx - 3, dogBaseY + 2, 21, 2, gDeep);
-
-              // Stubby wagging bobtail
-              px(dx - 3, dy - (tailUp ? 8 : 7), 2, 2, coat.primary);
-              px(dx - 4, dy - (tailUp ? 9 : 7), 1, 1, chestColor);
-
-              // Short stubby legs
-              px(dx + 1, dy - 2 + (legPhase < 2 ? 0 : 1), 2, 2, legShade);
-              px(dx + 4, dy - 2 + (legPhase < 2 ? 1 : 0), 2, 2, legColor);
-              px(dx + 11, dy - 2 + (legPhase < 2 ? 1 : 0), 2, 2, legShade);
-              px(dx + 14, dy - 2 + (legPhase < 2 ? 0 : 1), 2, 2, legColor);
-
-              // Elongated low body
-              px(dx - 1, dy - 7, 17, 6, coat.primary);
-              px(dx - 1, dy - 7, 17, 1, coat.highlight);
-              px(dx + 1, dy - 3, 14, 2, chestColor);
-              px(dx + 14, dy - 6, 3, 4, chestColor);
-
-              // Collar + tag
-              px(dx + 13, dy - 7, 2, 4, pal.dogCollar);
-              px(dx + 15, dy - 4, 1, 1, pal.dogCollarTag);
-
-              // Head + big tall corgi ears
-              px(dx + 12, dy - 13, 9, 7, coat.primary);
-              px(dx + 12, dy - 13, 9, 1, coat.highlight);
-              px(dx + 16, dy - 9, 6, 3, chestColor);
-              // Big pointed ears
-              px(dx + 12, dy - 18, 3, 5, coat.primary);
-              px(dx + 13, dy - 17, 1, 3, coat.earInner);
-              px(dx + 17, dy - 18, 3, 5, coat.primary);
-              px(dx + 18, dy - 17, 1, 3, coat.earInner);
-              // Eye + nose + happy tongue
-              drawEye(dx + 17, dy - 11, 2);
-              px(dx + 21, dy - 9, 2, 1, pal.dogOutline);
-              px(dx + 19, dy - 6, 2, 1, pal.heart);
-            } else if (breed === 'husky') {
-              // Athletic build, curled fluffy tail over back, pointed upright ears, light mask
-              px(dx - 2, dogBaseY + 2, 19, 2, gDeep);
-
-              // Curled fluffy tail arching over back
-              var curlShift = tailUp ? 1 : 0;
-              px(dx - 2, dy - 11 - curlShift, 3, 3, coat.primary);
-              px(dx - 3, dy - 14 - curlShift, 4, 3, coat.primary);
-              px(dx - 1, dy - 15 - curlShift, 4, 2, coat.mask);
-              px(dx + 1, dy - 13 - curlShift, 2, 2, coat.mask);
-
-              // Legs with light socks
-              px(dx + 1, dy - 3 + (legPhase < 2 ? 0 : 1), 2, 4, legShade);
-              px(dx + 4, dy - 3 + (legPhase < 2 ? 1 : 0), 2, 4, legColor);
-              px(dx + 10, dy - 3 + (legPhase < 2 ? 1 : 0), 2, 4, legShade);
-              px(dx + 12, dy - 3 + (legPhase < 2 ? 0 : 1), 2, 4, legColor);
-              px(dx + 1, dy - 1 + (legPhase < 2 ? 0 : 1), 2, 2, coat.mask);
-              px(dx + 12, dy - 1 + (legPhase < 2 ? 0 : 1), 2, 2, coat.mask);
-
-              // Body with light underbelly & chest
-              px(dx, dy - 9, 14, 7, coat.primary);
-              px(dx, dy - 9, 14, 1, coat.highlight);
-              px(dx + 2, dy - 4, 11, 2, coat.mask);
-              px(dx + 11, dy - 8, 3, 5, coat.mask);
-
-              // Collar + tag
-              px(dx + 11, dy - 9, 2, 5, pal.dogCollar);
-              px(dx + 13, dy - 5, 1, 1, pal.dogCollarTag);
-
-              // Head + light facial mask
-              px(dx + 10, dy - 15, 9, 7, coat.primary);
-              px(dx + 10, dy - 15, 9, 1, coat.highlight);
-              px(dx + 13, dy - 13, 6, 5, coat.mask);
-              px(dx + 15, dy - 11, 5, 3, coat.mask);
-              // Pointed upright ears
-              px(dx + 11, dy - 19, 3, 4, coat.primary);
-              px(dx + 12, dy - 18, 1, 3, coat.earInner);
-              px(dx + 15, dy - 19, 3, 4, coat.primary);
-              px(dx + 16, dy - 18, 1, 3, coat.earInner);
-              // Eye + nose + happy tongue
-              drawEye(dx + 15, dy - 13, 2);
-              px(dx + 19, dy - 11, 2, 1, pal.dogOutline);
-              px(dx + 17, dy - 8, 2, 1, pal.heart);
-            } else if (breed === 'labrador') {
-              // Sturdy athletic build, floppy ears, thick otter tail
-              px(dx - 3, dogBaseY + 2, 20, 2, gDeep);
-
-              // Thick straight otter tail
-              px(dx - 4, dy - (tailUp ? 9 : 8), 5, 2, coat.primary);
-              px(dx - 6, dy - (tailUp ? 9 : 7), 3, 2, coat.shade);
-
-              // Sturdy legs
-              px(dx + 1, dy - 3 + (legPhase < 2 ? 0 : 1), 2, 4, legShade);
-              px(dx + 4, dy - 3 + (legPhase < 2 ? 1 : 0), 2, 4, legColor);
-              px(dx + 11, dy - 3 + (legPhase < 2 ? 1 : 0), 2, 4, legShade);
-              px(dx + 13, dy - 3 + (legPhase < 2 ? 0 : 1), 2, 4, legColor);
-
-              // Broad athletic body
-              px(dx, dy - 9, 15, 7, coat.primary);
-              px(dx, dy - 9, 15, 1, coat.highlight);
-              px(dx + 2, dy - 4, 11, 2, coat.accent);
-
-              // Collar + tag
-              px(dx + 12, dy - 9, 2, 5, pal.dogCollar);
-              px(dx + 14, dy - 5, 1, 1, pal.dogCollarTag);
-
-              // Broader head & squared muzzle
-              px(dx + 11, dy - 15, 10, 7, coat.primary);
-              px(dx + 11, dy - 15, 10, 1, coat.highlight);
-              px(dx + 16, dy - 12, 6, 4, coat.accent);
-              // Floppy folded ears
-              px(dx + 11, dy - 14, 3, 5, coat.shade);
-              px(dx + 12, dy - 14, 1, 4, coat.primary);
-              // Eye + nose + happy tongue
-              drawEye(dx + 16, dy - 13, 2);
-              px(dx + 21, dy - 11, 2, 1, pal.dogOutline);
-              px(dx + 18, dy - 8, 2, 1, pal.heart);
-            } else if (breed === 'golden') {
-              // Fuller feathered chest, floppy feathered ears, fluffy plumed tail
-              px(dx - 3, dogBaseY + 2, 20, 2, gDeep);
-
-              // Fluffy feathered plumed tail
-              px(dx - 4, dy - (tailUp ? 11 : 9), 5, 2, coat.primary);
-              px(dx - 6, dy - (tailUp ? 12 : 10), 4, 2, coat.highlight);
-              px(dx - 5, dy - (tailUp ? 9 : 7), 4, 2, coat.accent);
-
-              // Feathered legs
-              px(dx + 1, dy - 3 + (legPhase < 2 ? 0 : 1), 2, 4, legShade);
-              px(dx + 4, dy - 3 + (legPhase < 2 ? 1 : 0), 2, 4, legColor);
-              px(dx + 11, dy - 3 + (legPhase < 2 ? 1 : 0), 2, 4, legShade);
-              px(dx + 13, dy - 3 + (legPhase < 2 ? 0 : 1), 2, 4, legColor);
-
-              // Fuller body + plush feathered chest ruff
-              px(dx, dy - 9, 15, 7, coat.primary);
-              px(dx, dy - 9, 15, 1, coat.highlight);
-              px(dx + 2, dy - 4, 11, 2, coat.accent);
-              px(dx + 3, dy - 2, 8, 1, coat.accent);
-              px(dx + 13, dy - 8, 3, 5, coat.accent);
-
-              // Collar + tag
-              px(dx + 12, dy - 9, 2, 5, pal.dogCollar);
-              px(dx + 14, dy - 5, 1, 1, pal.dogCollarTag);
-
-              // Head + feathered muzzle & floppy ears
-              px(dx + 11, dy - 15, 9, 7, coat.primary);
-              px(dx + 11, dy - 15, 9, 1, coat.highlight);
-              px(dx + 15, dy - 11, 6, 3, coat.accent);
-              // Floppy feathered ears
-              px(dx + 10, dy - 14, 3, 5, coat.shade);
-              px(dx + 11, dy - 13, 2, 4, coat.highlight);
-              // Eye + nose + happy tongue
-              drawEye(dx + 16, dy - 13, 2);
-              px(dx + 20, dy - 11, 2, 1, pal.dogOutline);
-              px(dx + 18, dy - 8, 2, 1, pal.heart);
-            } else {
-              // Classic Pup (default balanced silhouette)
-              px(dx - 2, dogBaseY + 2, 18, 2, gDeep);
-
-              // Fast wagging tail
-              px(dx - 3, dy - (tailUp ? 11 : 9), 3, 2, coat.primary);
-              px(dx - 4, dy - (tailUp ? 13 : 10), 2, 2, chestColor);
-
-              // Legs
-              px(dx + 1, dy - 3 + (legPhase < 2 ? 0 : 1), 2, 4, legShade);
-              px(dx + 4, dy - 3 + (legPhase < 2 ? 1 : 0), 2, 4, legColor);
-              px(dx + 10, dy - 3 + (legPhase < 2 ? 1 : 0), 2, 4, legShade);
-              px(dx + 12, dy - 3 + (legPhase < 2 ? 0 : 1), 2, 4, legColor);
-
-              // Body
-              px(dx, dy - 9, 14, 7, coat.primary);
-              px(dx + 2, dy - 4, 10, 2, chestColor);
-              px(dx, dy - 9, 14, 1, coat.highlight);
-
-              // Collar + tag
-              px(dx + 11, dy - 9, 2, 5, pal.dogCollar);
-              px(dx + 13, dy - 5, 1, 1, pal.dogCollarTag);
-
-              // Head (perked & happy)
-              px(dx + 10, dy - 15, 9, 7, coat.primary);
-              px(dx + 10, dy - 15, 9, 1, coat.highlight);
-              px(dx + 14, dy - 11, 6, 3, coat.accent);
-              // Ears
-              px(dx + 11, dy - 18, 2, 3, coat.primary);
-              px(dx + 12, dy - 17, 1, 2, coat.earInner);
-              px(dx + 15, dy - 18, 2, 3, coat.primary);
-              // Eye + nose + happy tongue
-              drawEye(dx + 15, dy - 13, 2);
-              px(dx + 19, dy - 11, 2, 1, pal.dogOutline);
-              px(dx + 17, dy - 8, 2, 1, pal.heart);
-            }
-
-            // Periodic "!" or heart glint above head
-            var glintCycle = tick % 24;
-            if (glintCycle < 10) {
-              var gx = dx + (breed === 'corgi' ? 17 : 15);
-              var gy = dy - (breed === 'corgi' ? 23 : 24) - (glintCycle % 4 < 2 ? 1 : 0);
-              if (tick % 48 < 24) {
-                px(gx, gy, 2, 4, pal.glint);
-                px(gx, gy + 5, 2, 1, pal.glint);
-              } else {
-                drawHeart(gx + 1, gy + 1, pal.heart, pal.heartBright);
-              }
-            }
-          } else if (mood === 'weather_pause') {
-            // Seated calmly near doghouse looking up at rain/snow
-            var wx = anchors.weatherPauseX;
-            var wy = dogBaseY - hopOffset;
-            var earTwitch = (!isStaticResting && (tick % 26 === 0 || tick % 26 === 1)) ? 1 : 0;
-
-            if (breed === 'corgi') {
-              px(wx - 2, dogBaseY + 2, 16, 2, gDeep);
-              // Tiny bobtail
-              px(wx - 2, wy - 3, 2, 2, coat.primary);
-              // Compact low-slung seated body
-              px(wx, wy - 6, 12, 6, coat.primary);
-              px(wx, wy - 6, 12, 1, coat.highlight);
-              px(wx + 7, wy - 5, 5, 5, chestColor);
-              px(wx + 10, wy - 1, 3, 2, chestColor);
-              // Collar
-              px(wx + 6, wy - 7, 5, 2, pal.dogCollar);
-              px(wx + 10, wy - 6, 1, 1, pal.dogCollarTag);
-              // Head + big tall ears looking up
-              px(wx + 5, wy - 14, 9, 7, coat.primary);
-              px(wx + 5, wy - 14, 9, 1, coat.highlight);
-              px(wx + 10, wy - 12, 5, 3, chestColor);
-              px(wx + 5, wy - 19 + earTwitch, 3, 5, coat.primary);
-              px(wx + 6, wy - 18 + earTwitch, 1, 3, coat.earInner);
-              px(wx + 9, wy - 19, 3, 5, coat.primary);
-              px(wx + 10, wy - 18, 1, 3, coat.earInner);
-              drawEye(wx + 11, wy - 13, 1);
-              px(wx + 14, wy - 12, 2, 1, pal.dogOutline);
-            } else if (breed === 'husky') {
-              px(wx - 3, dogBaseY + 2, 16, 2, gDeep);
-              // Curled fluffy tail arching behind back
-              px(wx - 3, wy - 7, 3, 4, coat.primary);
-              px(wx - 4, wy - 10, 4, 3, coat.mask);
-              // Seated body
-              px(wx, wy - 8, 10, 8, coat.primary);
-              px(wx, wy - 8, 10, 1, coat.highlight);
-              px(wx + 6, wy - 6, 4, 6, coat.mask);
-              px(wx + 8, wy - 1, 3, 2, coat.mask);
-              // Collar
-              px(wx + 5, wy - 9, 5, 2, pal.dogCollar);
-              px(wx + 9, wy - 8, 1, 1, pal.dogCollarTag);
-              // Head + light mask + tall pointed ears
-              px(wx + 4, wy - 16, 9, 7, coat.primary);
-              px(wx + 4, wy - 16, 9, 1, coat.highlight);
-              px(wx + 8, wy - 15, 5, 5, coat.mask);
-              px(wx + 9, wy - 14, 5, 3, coat.mask);
-              px(wx + 4, wy - 20 + earTwitch, 3, 4, coat.primary);
-              px(wx + 5, wy - 19 + earTwitch, 1, 3, coat.earInner);
-              px(wx + 8, wy - 20, 3, 4, coat.primary);
-              px(wx + 9, wy - 19, 1, 3, coat.earInner);
-              drawEye(wx + 10, wy - 15, 1);
-              px(wx + 13, wy - 14, 2, 1, pal.dogOutline);
-            } else if (breed === 'labrador' || breed === 'golden') {
-              px(wx - 3, dogBaseY + 2, 17, 2, gDeep);
-              // Otter tail (Lab) or plumed tail (Golden)
-              px(wx - 4, wy - 3, 5, 2, coat.primary);
-              if (breed === 'golden') {
-                px(wx - 5, wy - 4, 4, 2, coat.accent);
-              }
-              // Sturdy seated body
-              px(wx, wy - 8, 11, 8, coat.primary);
-              px(wx, wy - 8, 11, 1, coat.highlight);
-              px(wx + 1, wy - 3, 4, 3, coat.shade);
-              px(wx + 7, wy - 6, 4, 6, coat.accent);
-              if (breed === 'golden') {
-                px(wx + 9, wy - 5, 3, 4, coat.accent);
-              }
-              px(wx + 9, wy - 1, 3, 2, coat.accent);
-              // Collar
-              px(wx + 6, wy - 9, 5, 2, pal.dogCollar);
-              px(wx + 10, wy - 8, 1, 1, pal.dogCollarTag);
-              // Head + floppy ears
-              px(wx + 5, wy - 16, 9, 7, coat.primary);
-              px(wx + 5, wy - 16, 9, 1, coat.highlight);
-              px(wx + 10, wy - 14, 5, 3, coat.accent);
-              px(wx + 4, wy - 15 + earTwitch, 3, 5, coat.shade);
-              if (breed === 'golden') {
-                px(wx + 5, wy - 14 + earTwitch, 2, 4, coat.highlight);
-              }
-              drawEye(wx + 11, wy - 15, 1);
-              px(wx + 14, wy - 14, 2, 1, pal.dogOutline);
-            } else {
-              // Classic Pup seated
-              px(wx - 2, dogBaseY + 2, 15, 2, gDeep);
-              px(wx - 2, wy - 3, 3, 2, coat.shade);
-              px(wx, wy - 8, 10, 8, coat.primary);
-              px(wx, wy - 8, 10, 1, coat.highlight);
-              px(wx + 1, wy - 3, 4, 3, coat.shade);
-              px(wx + 6, wy - 5, 4, 5, chestColor);
-              px(wx + 8, wy - 1, 3, 2, chestColor);
-              px(wx + 5, wy - 9, 5, 2, pal.dogCollar);
-              px(wx + 9, wy - 8, 1, 1, pal.dogCollarTag);
-              px(wx + 4, wy - 16, 9, 7, coat.primary);
-              px(wx + 4, wy - 16, 9, 1, coat.highlight);
-              px(wx + 9, wy - 14, 5, 3, coat.accent);
-              px(wx + 4, wy - 18 + earTwitch, 2, 3, coat.primary);
-              px(wx + 8, wy - 19, 2, 3, coat.primary);
-              px(wx + 9, wy - 18, 1, 2, coat.earInner);
-              drawEye(wx + 10, wy - 15, 1);
-              px(wx + 13, wy - 14, 2, 1, pal.dogOutline);
-            }
-          } else {
-            // Just Walked / Happy: curled up / resting calmly on the grass
-            var hx = dogBaseX;
-            var hy = dogBaseY - hopOffset;
-            var breathe = (!isStaticResting && (tick % 14 >= 7)) ? 1 : 0;
-            var slowWag = (!isStaticResting && (tick % 20 >= 16)) ? 1 : 0;
-
-            if (breed === 'corgi') {
-              px(hx - 3, dogBaseY + 2, 22, 2, gDeep);
-              // Tiny resting bobtail
-              px(hx - 3, hy - 4 - slowWag, 2, 2, coat.primary);
-              // Long low loaf body
-              px(hx - 1, hy - 6 - breathe, 17, 6 + breathe, coat.primary);
-              px(hx - 1, hy - 6 - breathe, 17, 1, coat.highlight);
-              px(hx + 2, hy - 2, 13, 2, chestColor);
-              // Collar
-              px(hx + 12, hy - 6 - breathe, 2, 4, pal.dogCollar);
-              // Resting head + big ears
-              px(hx + 12, hy - 10 - breathe, 8, 6, coat.primary);
-              px(hx + 12, hy - 10 - breathe, 8, 1, coat.highlight);
-              px(hx + 16, hy - 7 - breathe, 5, 3, chestColor);
-              px(hx + 14, hy - 1, 5, 2, chestColor);
-              px(hx + 12, hy - 15 - breathe, 3, 5, coat.primary);
-              px(hx + 13, hy - 14 - breathe, 1, 3, coat.earInner);
-              px(hx + 16, hy - 15 - breathe, 3, 5, coat.primary);
-              px(hx + 17, hy - 14 - breathe, 1, 3, coat.earInner);
-              px(hx + 16, hy - 8 - breathe, 2, 1, pal.dogOutline);
-              px(hx + 20, hy - 7 - breathe, 1, 1, pal.dogOutline);
-            } else if (breed === 'husky') {
-              px(hx - 3, dogBaseY + 2, 20, 2, gDeep);
-              // Fluffy curled tail tucked over flank
-              px(hx - 3, hy - 7 - slowWag, 4, 4, coat.primary);
-              px(hx - 2, hy - 8 - slowWag, 4, 3, coat.mask);
-              // Curled body
-              px(hx, hy - 7 - breathe, 14, 7 + breathe, coat.primary);
-              px(hx, hy - 7 - breathe, 14, 1, coat.highlight);
-              px(hx + 2, hy - 3, 10, 3, coat.mask);
-              // Collar
-              px(hx + 10, hy - 7 - breathe, 2, 4, pal.dogCollar);
-              // Resting head + mask + pointed ears
-              px(hx + 10, hy - 11 - breathe, 8, 6, coat.primary);
-              px(hx + 10, hy - 11 - breathe, 8, 1, coat.highlight);
-              px(hx + 13, hy - 9 - breathe, 6, 4, coat.mask);
-              px(hx + 12, hy - 1, 5, 2, coat.mask);
-              px(hx + 10, hy - 15 - breathe, 3, 4, coat.primary);
-              px(hx + 11, hy - 14 - breathe, 1, 2, coat.earInner);
-              px(hx + 14, hy - 15 - breathe, 3, 4, coat.primary);
-              px(hx + 15, hy - 14 - breathe, 1, 2, coat.earInner);
-              px(hx + 14, hy - 9 - breathe, 2, 1, pal.dogOutline);
-              px(hx + 18, hy - 8 - breathe, 1, 1, pal.dogOutline);
-            } else if (breed === 'labrador' || breed === 'golden') {
-              px(hx - 4, dogBaseY + 2, 22, 2, gDeep);
-              // Resting otter or plumed tail
-              px(hx - 4, hy - 4 - slowWag, 5, 2, coat.primary);
-              if (breed === 'golden') {
-                px(hx - 5, hy - 5 - slowWag, 4, 2, coat.accent);
-              }
-              // Sturdy resting body
-              px(hx, hy - 7 - breathe, 15, 7 + breathe, coat.primary);
-              px(hx, hy - 7 - breathe, 15, 1, coat.highlight);
-              px(hx + 2, hy - 3, 11, 3, coat.accent);
-              // Collar
-              px(hx + 11, hy - 7 - breathe, 2, 4, pal.dogCollar);
-              // Resting head + floppy ear
-              px(hx + 11, hy - 11 - breathe, 9, 6, coat.primary);
-              px(hx + 11, hy - 11 - breathe, 9, 1, coat.highlight);
-              px(hx + 15, hy - 8 - breathe, 6, 3, coat.accent);
-              px(hx + 13, hy - 1, 5, 2, coat.accent);
-              px(hx + 10, hy - 10 - breathe, 3, 4, coat.shade);
-              if (breed === 'golden') {
-                px(hx + 11, hy - 9 - breathe, 2, 3, coat.highlight);
-              }
-              px(hx + 15, hy - 9 - breathe, 2, 1, pal.dogOutline);
-              px(hx + 20, hy - 8 - breathe, 1, 1, pal.dogOutline);
-            } else {
-              // Classic Pup resting
-              px(hx - 2, dogBaseY + 2, 19, 2, gDeep);
-              px(hx - 3, hy - 4 - slowWag, 4, 2, coat.primary);
-              px(hx - 4, hy - 5 - slowWag, 2, 2, chestColor);
-              px(hx, hy - 7 - breathe, 14, 7 + breathe, coat.primary);
-              px(hx + 2, hy - 3, 10, 3, chestColor);
-              px(hx + 1, hy - 7 - breathe, 12, 1, coat.highlight);
-              px(hx + 10, hy - 7 - breathe, 2, 4, pal.dogCollar);
-              px(hx + 10, hy - 11 - breathe, 8, 6, coat.primary);
-              px(hx + 10, hy - 11 - breathe, 8, 1, coat.highlight);
-              px(hx + 14, hy - 8 - breathe, 5, 3, coat.accent);
-              px(hx + 12, hy - 1, 5, 2, chestColor);
-              px(hx + 10, hy - 13 - breathe, 2, 2, coat.primary);
-              px(hx + 14, hy - 13 - breathe, 2, 2, coat.primary);
-              px(hx + 14, hy - 9 - breathe, 2, 1, pal.dogOutline);
-              px(hx + 18, hy - 8 - breathe, 1, 1, pal.dogOutline);
+          // Pass 2: Layered interior pixels
+          for (r = 0; r < rows; r += 1) {
+            for (c = 0; c < cols; c += 1) {
+              ch = grid[r].charAt(c);
+              if (ch === '.') continue;
+              var color = tokenMap[ch];
+              if (!color) continue;
+              pxX = ox + (flipX ? (cols - 1 - c) : c);
+              pxY = oy + r;
+              ctx.fillStyle = color;
+              ctx.fillRect(pxX, pxY, 1, 1);
             }
           }
         }
 
-        function drawCloud(x, y, w, light, dark) {
+        function drawDog(mood, breed, coat, anchors, hopOffset, tick, isStaticResting, gShadow, pal) {
+          var spriteSet = DOG_SPRITES[breed] || DOG_SPRITES.classic;
+          var ink = pal.ink;
+          var isIcyHusky = breed === 'husky' && data.dogColor === 'grey';
+          var tokenMap = {
+            K: ink,
+            N: ink,
+            B: ink,
+            P: coat.primary,
+            H: coat.highlight,
+            S: coat.shade,
+            A: coat.accent,
+            M: coat.mask,
+            E: coat.earInner,
+            W: isIcyHusky ? '#8be0ff' : (coat.eyeGlint || '#f4f8ff'),
+            T: '#eb7a8d',
+            C: coat.collar || pal.dogCollar,
+            G: pal.dogCollarTag
+          };
+
+          var grid;
+          var flipX = false;
+          var drawX;
+          var drawY;
+          var shadowW = 18;
+          var shadowOffsetX = 5;
+
+          if (mood === 'excited') {
+            var W = runtime.viewport.width;
+            var minX = Math.max(4, anchors.doghouseX + 34);
+            var maxX = Math.max(minX, W - 32);
+            var patrolSpan = Math.min(44, Math.max(0, maxX - minX));
+            var patrolPeriod = Math.max(24, patrolSpan * 2);
+            var strideX = 0;
+            if (!isStaticResting && patrolSpan >= 6) {
+              var cycle = tick % patrolPeriod;
+              if (cycle < patrolSpan) {
+                strideX = cycle;
+                flipX = false;
+              } else {
+                strideX = patrolPeriod - cycle;
+                flipX = true;
+              }
+            }
+            var trotIdx = isStaticResting ? 0 : (Math.floor(tick / 2) % 4);
+            if (hopOffset > 0) {
+              trotIdx = 0;
+            }
+            var bounceY = (!isStaticResting && (trotIdx === 1 || trotIdx === 3)) ? 1 : 0;
+            grid = spriteSet.trot[trotIdx];
+            drawX = minX + strideX;
+            drawY = anchors.dogBaseY - 19 - bounceY - hopOffset;
+            shadowW = Math.max(12, 18 - Math.floor(hopOffset * 0.6));
+            shadowOffsetX = 5 + Math.floor(hopOffset * 0.3);
+          } else if (mood === 'weather_pause') {
+            var sitIdx = (!isStaticResting && (tick % 24 >= 20)) ? 1 : 0;
+            if (hopOffset > 0) {
+              sitIdx = 0;
+            }
+            grid = spriteSet.sit[sitIdx];
+            drawX = anchors.weatherPauseX;
+            drawY = anchors.dogBaseY - 19 - hopOffset;
+            shadowW = Math.max(11, 16 - Math.floor(hopOffset * 0.5));
+            shadowOffsetX = 6 + Math.floor(hopOffset * 0.25);
+          } else {
+            var restIdx = (!isStaticResting && (tick % 22 >= 14)) ? 1 : 0;
+            if (hopOffset > 0) {
+              restIdx = 1;
+            }
+            grid = spriteSet.rest[restIdx];
+            drawX = anchors.dogBaseX;
+            drawY = anchors.dogBaseY - 19 - hopOffset;
+            shadowW = Math.max(14, 20 - Math.floor(hopOffset * 0.5));
+            shadowOffsetX = 4 + Math.floor(hopOffset * 0.25);
+          }
+
+          // Grounded contact shadow directly beneath paws
+          px(drawX + shadowOffsetX, anchors.dogBaseY + 1, shadowW, 2, gShadow);
+
+          // Render outlined breed sprite
+          drawSpriteGrid(grid, drawX, drawY, flipX, tokenMap, ink);
+
+          // Track head anchor for click-hop heart spawning
+          var headAnchorX = drawX + (flipX ? 8 : 20);
+          var headAnchorY = drawY + 2;
+          runtime.lastDogPos.x = headAnchorX;
+          runtime.lastDogPos.y = headAnchorY;
+
+          // Expressive floating pixel state indicators
+          if (!isStaticResting && mood === 'excited') {
+            var glintCycle = tick % 26;
+            if (glintCycle < 11) {
+              var bob = (glintCycle % 4 < 2) ? 1 : 0;
+              if (tick % 52 < 26) {
+                drawOutlinedExclamation(headAnchorX - 1, headAnchorY - 7 - bob, pal.glint, ink);
+              } else {
+                drawHeart(headAnchorX, headAnchorY - 5 - bob, pal.heart, pal.heartBright);
+              }
+            }
+          } else if (!isStaticResting && mood === 'happy') {
+            var restCycle = tick % 36;
+            if (restCycle >= 8 && restCycle < 24) {
+              var rise = Math.floor((restCycle - 8) / 4);
+              drawOutlinedZ(headAnchorX + 1 + (rise % 2), headAnchorY + 1 - rise, pal.starMid, ink);
+            }
+          }
+        }
+
+        function ensureDitheredSky(W, G, skyKey, stops) {
+          var cacheKey = W + 'x' + G + ':' + skyKey;
+          if (skyCache.key === cacheKey && skyCache.canvas.width === W && skyCache.canvas.height === G) {
+            return;
+          }
+          skyCache.key = cacheKey;
+          skyCache.canvas.width = W;
+          skyCache.canvas.height = G;
+          var sctx = skyCache.ctx;
+          if (!sctx) return;
+          sctx.imageSmoothingEnabled = false;
+
+          var segments = stops.length - 1;
+          var denom = Math.max(1, G - 1);
+          for (var y = 0; y < G; y += 1) {
+            var pos = (y / denom) * segments;
+            var idx = Math.min(segments - 1, Math.floor(pos));
+            var frac = pos - idx;
+            sctx.fillStyle = stops[idx];
+            sctx.fillRect(0, y, W, 1);
+
+            if (frac > 0.3) {
+              var ditherAmount = Math.min(1, (frac - 0.3) / 0.7);
+              var row = BAYER_4X4[y & 3];
+              sctx.fillStyle = stops[idx + 1];
+              for (var x = 0; x < W; x += 1) {
+                if (ditherAmount > (row[x & 3] + 0.5) / 16) {
+                  sctx.fillRect(x, y, 1, 1);
+                }
+              }
+            }
+          }
+        }
+
+        function drawPixelCloud(x, y, w, h, colors) {
           var ix = Math.round(x);
           var iy = Math.round(y);
           var iw = Math.round(w);
-          px(ix + 3, iy, iw - 6, 3, light);
-          px(ix + 1, iy + 2, iw - 2, 3, light);
-          px(ix, iy + 4, iw, 2, dark);
-          px(ix + 2, iy + 6, iw - 4, 1, dark);
+          var ih = Math.round(h);
+          var puffA = Math.max(5, Math.round(iw * 0.32));
+          var puffB = Math.max(7, Math.round(iw * 0.44));
+          var puffC = Math.max(5, Math.round(iw * 0.28));
+
+          // Bright top rim highlights
+          px(ix + 4, iy + 1, puffA, 2, colors.rim);
+          px(ix + Math.round(iw * 0.28), iy, puffB, 2, colors.rim);
+          px(ix + iw - puffC - 3, iy + 2, puffC, 2, colors.rim);
+
+          // Mid cloud body
+          px(ix + 2, iy + 2, iw - 4, Math.max(2, ih - 4), colors.body);
+          px(ix + 1, iy + 3, iw - 2, Math.max(2, ih - 4), colors.body);
+          px(ix + Math.round(iw * 0.28) + 1, iy + 1, puffB - 2, 2, colors.body);
+
+          // Shaded underside belly
+          px(ix, iy + ih - 3, iw, 2, colors.belly);
+          px(ix + 2, iy + ih - 1, iw - 4, 1, colors.belly);
+        }
+
+        function drawCelestial(W, G, skySafeTopY, sc, tick, pal) {
+          var isStormyOrRain = sc.weather === 'rain' || sc.weather === 'storm';
+          var openSkyH = Math.max(16, G - skySafeTopY - 14);
+          var cx = W - Math.max(24, Math.round(W * 0.18));
+          var cy = Math.min(G - 22, skySafeTopY + Math.max(5, Math.round(openSkyH * 0.22)));
+
+          // Uniform 1px crisp stars with subtle cross-glint twinkle on hero stars
+          if ((sc.sky === 'night' || sc.sky === 'twilight' || sc.sky === 'dawn') && !isStormyOrRain && sc.weather !== 'fog') {
+            var starFraction = sc.sky === 'night' ? 1 : (sc.sky === 'twilight' ? 0.55 : 0.35);
+            var starCount = Math.ceil(sceneEnv.stars.length * starFraction);
+            for (var si = 0; si < starCount; si += 1) {
+              var st = sceneEnv.stars[si];
+              if (st.y >= G - 12) continue;
+              var phase = (Math.floor(tick / 6) + st.phase) % 12;
+              var starColor = phase < 2 ? pal.starDim : (phase === 6 ? pal.starBright : pal.starMid);
+              px(st.x, st.y, 1, 1, starColor);
+              if (st.hero && sc.sky === 'night' && (phase === 5 || phase === 6 || phase === 7)) {
+                px(st.x - 1, st.y, 1, 1, pal.starDim);
+                px(st.x + 1, st.y, 1, 1, pal.starDim);
+                px(st.x, st.y - 1, 1, 1, pal.starDim);
+                px(st.x, st.y + 1, 1, 1, pal.starDim);
+              }
+            }
+          }
+
+          if (isStormyOrRain || sc.weather === 'fog') {
+            return;
+          }
+
+          if (sc.sky === 'night' || sc.sky === 'twilight') {
+            // Crisp pixel crescent moon (blends directly over dithered sky)
+            var mx = cx;
+            var my = cy;
+            px(mx + 2, my, 4, 1, pal.moonCore);
+            px(mx + 1, my + 1, 3, 1, pal.moonCore);
+            px(mx, my + 2, 3, 4, pal.moonCore);
+            px(mx + 1, my + 6, 3, 1, pal.moonCore);
+            px(mx + 2, my + 7, 4, 1, pal.moonCore);
+            // Inner crescent shading
+            px(mx + 3, my + 1, 2, 1, pal.moonShade);
+            px(mx + 2, my + 2, 1, 4, pal.moonShade);
+            px(mx + 3, my + 6, 2, 1, pal.moonShade);
+            px(mx + 5, my + 6, 2, 1, pal.moonShade);
+            if (sc.sky === 'night') {
+              px(mx + 5, my + 1, 1, 1, pal.moonShade);
+            }
+          } else if (sc.sky === 'day') {
+            // Crisp pixel sun with stepped-pixel halo & cardinal rays
+            var sx = cx;
+            var sy = cy;
+            px(sx + 2, sy - 1, 5, 1, pal.sunHalo);
+            px(sx + 2, sy + 9, 5, 1, pal.sunHalo);
+            px(sx - 1, sy + 2, 1, 5, pal.sunHalo);
+            px(sx + 9, sy + 2, 1, 5, pal.sunHalo);
+            px(sx + 1, sy, 7, 9, pal.sunMid);
+            px(sx, sy + 1, 9, 7, pal.sunMid);
+            px(sx + 2, sy + 1, 5, 7, pal.sunCore);
+            px(sx + 1, sy + 2, 7, 5, pal.sunCore);
+            // Subtle 1px cardinal glint rays
+            var rayShift = (Math.floor(tick / 8) % 2);
+            px(sx + 4, sy - 3 - rayShift, 1, 1, pal.sunCore);
+            px(sx + 4, sy + 11 + rayShift, 1, 1, pal.sunCore);
+            px(sx - 3 - rayShift, sy + 4, 1, 1, pal.sunCore);
+            px(sx + 11 + rayShift, sy + 4, 1, 1, pal.sunCore);
+          } else if (sc.sky === 'dawn' || sc.sky === 'golden') {
+            // Low warm horizon sun positioned cleanly below top HUD
+            var lx = cx - 4;
+            var ly = Math.max(skySafeTopY + 6, G - 22);
+            px(lx + 1, ly - 1, 10, 1, pal.sunHalo);
+            px(lx, ly, 12, 8, pal.sunHalo);
+            px(lx + 2, ly, 8, 8, pal.sunMid);
+            px(lx + 1, ly + 1, 10, 6, pal.sunMid);
+            px(lx + 3, ly + 2, 6, 4, pal.sunCore);
+          }
+        }
+
+        function drawFarHorizon(W, G, sc, isNight, tick, pal) {
+          var isWarmSky = sc.sky === 'dawn' || sc.sky === 'golden' || sc.sky === 'twilight';
+          var hillFar = isNight ? pal.hillFarNight : (isWarmSky ? pal.hillFarTwilight : pal.hillFarDay);
+          var hillNear = isNight ? pal.hillNearNight : (isWarmSky ? pal.hillNearTwilight : pal.hillNearDay);
+          var treeColor = isNight ? pal.treeNight : pal.treeDay;
+          var windowsLit = isNight || sc.sky === 'twilight' || sc.sky === 'dawn' || sc.weather === 'storm' || sc.weather === 'rain';
+
+          // Far misty rolling hills (stepped 2px columns)
+          for (var fx = 0; fx < W; fx += 2) {
+            var hFar = 10 + Math.round(Math.sin(fx * 0.032 + 0.6) * 4 + Math.cos(fx * 0.075) * 2);
+            px(fx, G - hFar, 2, hFar, hillFar);
+          }
+
+          // Nearer rolling hill contour
+          for (var nx = 0; nx < W; nx += 2) {
+            var hNear = 6 + Math.round(Math.sin(nx * 0.048 + 2.4) * 3 + Math.cos(nx * 0.11) * 1);
+            px(nx, G - hNear, 2, hNear, hillNear);
+          }
+
+          // Soft dark silhouette treeline along the horizon
+          for (var tx = 2; tx < W; tx += 7) {
+            var tSeed = hashUnit(tx * 1.3 + 91);
+            var th = 5 + Math.floor(tSeed * 6);
+            var ty = G - 4 - th;
+            if (tx % 14 < 7) {
+              // Stepped pine silhouette
+              px(tx + 2, ty, 1, 2, treeColor);
+              px(tx + 1, ty + 2, 3, 2, treeColor);
+              px(tx, ty + 4, 5, Math.max(2, th - 3), treeColor);
+            } else {
+              // Rounded deciduous crown
+              px(tx + 1, ty + 1, 4, 2, treeColor);
+              px(tx, ty + 3, 6, Math.max(3, th - 2), treeColor);
+            }
+          }
+
+          // Distant cozy house roofs, chimneys & warm-lit windows
+          for (var hi = 0; hi < sceneEnv.distantHouses.length; hi += 1) {
+            var dh = sceneEnv.distantHouses[hi];
+            var hx = dh.x;
+            var hw = dh.w;
+            var hh = dh.h;
+            var hy = G - 4 - hh;
+
+            // Chimney + subtle 1px rising smoke puff
+            var chX = dh.chimneyRight ? (hx + hw - 4) : (hx + 2);
+            px(chX, hy - 5, 2, 4, pal.distantRoof);
+            if (windowsLit) {
+              var puffShift = Math.floor(tick / 6 + hi * 3) % 6;
+              px(chX + (puffShift > 2 ? 1 : 0), hy - 7 - puffShift, 1, 1, pal.smoke);
+              px(chX + 1 + (puffShift > 3 ? 1 : 0), hy - 9 - Math.floor(puffShift * 0.7), 2, 1, pal.smoke);
+            }
+
+            // Pitched roof silhouette
+            px(hx - 1, hy, hw + 2, 2, pal.distantRoof);
+            px(hx + 1, hy - 2, hw - 2, 2, pal.distantRoof);
+            px(hx + 3, hy - 3, Math.max(4, hw - 6), 1, pal.distantRoof);
+
+            // House wall
+            px(hx, hy + 2, hw, hh, pal.distantWall);
+
+            // Tiny warm-lit amber windows
+            if (windowsLit && dh.lit) {
+              px(hx + 3, hy + 4, 2, 2, pal.windowWarm);
+              if (hw >= 15) {
+                px(hx + hw - 5, hy + 4, 2, 2, pal.windowGlow);
+              }
+            }
+          }
+        }
+
+        function drawFenceAndBushes(W, G, anchors, isNight, isSnowy, pal) {
+          var ink = pal.ink;
+          var fLight = isNight ? pal.fenceNightLight : pal.fenceLight;
+          var fMid = isNight ? pal.fenceNightMid : pal.fenceMid;
+          var fDark = isNight ? pal.fenceNightDark : pal.fenceDark;
+
+          // Back horizontal rails (outlined)
+          px(0, G - 9, W, 1, ink);
+          px(0, G - 8, W, 1, fMid);
+          px(0, G - 7, W, 1, ink);
+          px(0, G - 4, W, 1, ink);
+          px(0, G - 3, W, 1, fDark);
+          px(0, G - 2, W, 1, ink);
+
+          // Varied timber pickets with 1px ink outline + wood grain
+          for (var fx = 0; fx < W; fx += 6) {
+            var hVar = (Math.floor(hashUnit(fx * 2.1 + 17) * 3) - 1);
+            var ph = 11 + hVar;
+            var py = G - ph;
+
+            // Ink outline around picket
+            px(fx, py, 5, ph + 1, ink);
+            // Pointed/beveled top pixel
+            px(fx + 1, py - 1, 3, 1, ink);
+            px(fx + 1, py, 3, 1, fLight);
+            // 3-tone plank fill
+            px(fx + 1, py + 1, 1, ph - 1, fLight);
+            px(fx + 2, py + 1, 1, ph - 1, fMid);
+            px(fx + 3, py + 1, 1, ph - 1, fDark);
+            // Subtle wood-grain & nail dots
+            px(fx + 2, G - 8, 1, 1, ink);
+            px(fx + 2, G - 3, 1, 1, ink);
+            if ((fx / 6) % 3 === 0) {
+              px(fx + 1, py + 4, 1, 2, fMid);
+            }
+
+            // Crisp snow caps on fence pickets
+            if (isSnowy) {
+              px(fx + 1, py - 1, 3, 1, pal.snowTop);
+              px(fx + 1, py, 3, 1, pal.snowMid);
+            }
+          }
+
+          // Outlined 3-tone leafy bushes tucked along fence base
+          var bLight = isNight ? pal.bushLightNight : pal.bushLightDay;
+          var bMid = isNight ? pal.bushMidNight : pal.bushMidDay;
+          var bDark = isNight ? pal.bushDarkNight : pal.bushDarkDay;
+          var gShadow = isNight ? pal.grassNightShadow : pal.grassShadow;
+
+          for (var bi = 0; bi < sceneEnv.bushes.length; bi += 1) {
+            var bush = sceneEnv.bushes[bi];
+            // Keep clear of the doghouse footprint so bushes frame it cleanly
+            if (bush.x + bush.w > anchors.doghouseX - 2 && bush.x < anchors.doghouseX + 34) {
+              continue;
+            }
+            var bx = bush.x;
+            var bw = bush.w;
+            var bh = bush.h;
+            var by = G - bh + 2;
+
+            // Grounded shadow under bush
+            px(bx, G + 2, bw, 1, gShadow);
+
+            // 1px ink outline silhouette
+            px(bx + 2, by - 1, bw - 4, 1, ink);
+            px(bx + 1, by, bw - 2, bh, ink);
+            px(bx, by + 2, bw, Math.max(2, bh - 2), ink);
+            px(bx + 1, by + bh, bw - 2, 1, ink);
+
+            // 3-tone leafy clusters
+            px(bx + 2, by, bw - 4, 2, bLight);
+            px(bx + 1, by + 2, bw - 2, Math.max(2, bh - 3), bMid);
+            px(bx + 1, by + bh - 2, bw - 2, 2, bDark);
+            // Leaf highlight dapple
+            px(bx + 3, by + 1, 2, 1, bLight);
+            if (bw >= 14) {
+              px(bx + bw - 5, by + 2, 2, 1, bLight);
+            }
+
+            if (isSnowy) {
+              px(bx + 2, by, bw - 4, 1, pal.snowTop);
+              px(bx + 1, by + 1, bw - 2, 1, pal.snowMid);
+            } else if (bush.flowers) {
+              px(bx + 3, by + 2, 1, 1, pal.flowerB);
+              px(bx + bw - 4, by + 3, 1, 1, pal.flowerA);
+            }
+          }
+        }
+
+        function drawLawn(W, H, G, anchors, sc, isNight, isSnowy, isRainy, tick, pal) {
+          var gTop = isNight ? pal.grassNightTop : pal.grassTop;
+          var gMid = isNight ? pal.grassNightMid : pal.grassMid;
+          var gDeep = isNight ? pal.grassNightDeep : pal.grassDeep;
+          var gShadow = isNight ? pal.grassNightShadow : pal.grassShadow;
+
+          // Multi-tone grass bands with crisp checkerboard dither transitions
+          px(0, G, W, 6, gTop);
+          px(0, G + 6, W, 12, gMid);
+          px(0, G + 18, W, Math.max(0, H - (G + 18)), gDeep);
+
+          for (var dx = 0; dx < W; dx += 2) {
+            px(dx, G + 5, 1, 1, gMid);
+            px(dx + 1, G + 6, 1, 1, gTop);
+            px(dx, G + 17, 1, 1, gDeep);
+            px(dx + 1, G + 18, 1, 1, gMid);
+          }
+
+          // Subtle stepping stones curving from doghouse doorway into yard
+          var stBaseX = anchors.doghouseX + 12;
+          var stones = [
+            { x: stBaseX, y: G + 3, w: 7, h: 3 },
+            { x: stBaseX + 9, y: G + 5, w: 6, h: 3 },
+            { x: stBaseX + 17, y: G + 7, w: 6, h: 2 }
+          ];
+          for (var sti = 0; sti < stones.length; sti += 1) {
+            var stn = stones[sti];
+            if (stn.x + stn.w < W - 2) {
+              px(stn.x, stn.y + 1, stn.w, stn.h, pal.ink);
+              px(stn.x + 1, stn.y, stn.w - 2, stn.h, pal.stoneMid);
+              px(stn.x + 1, stn.y, stn.w - 3, 1, pal.stoneLight);
+              px(stn.x + 1, stn.y + stn.h - 1, stn.w - 2, 1, pal.stoneDark);
+            }
+          }
+
+          // Snow patches in grass when snowing/freezing
+          if (isSnowy) {
+            for (var spi = 0; spi < sceneEnv.snowPatches.length; spi += 1) {
+              var sp = sceneEnv.snowPatches[spi];
+              px(sp.x + 1, sp.y, sp.w - 2, 1, pal.snowTop);
+              px(sp.x, sp.y + 1, sp.w, 1, pal.snowMid);
+            }
+          }
+
+          // Reflective puddles when raining/storming
+          if (isRainy) {
+            for (var pdi = 0; pdi < sceneEnv.puddles.length; pdi += 1) {
+              var pd = sceneEnv.puddles[pdi];
+              px(pd.x + 1, pd.y, pd.w - 2, 1, pal.puddleDark);
+              px(pd.x, pd.y + 1, pd.w, 2, pal.puddleDark);
+              var glintX = pd.x + 2 + ((tick + pdi * 3) % Math.max(2, pd.w - 4));
+              px(glintX, pd.y + 1, 2, 1, pal.puddleGlint);
+            }
+          }
+
+          // Stepped pixel grass tufts & tiny wildflowers
+          var flowerColors = [pal.flowerA, pal.flowerB, pal.flowerC];
+          for (var tfi = 0; tfi < sceneEnv.tufts.length; tfi += 1) {
+            var tf = sceneEnv.tufts[tfi];
+            var tuftColor = tf.y < G + 7 ? gTop : gMid;
+            px(tf.x, tf.y, 1, 2, tuftColor);
+            px(tf.x + 2, tf.y + (tf.tall ? -1 : 0), 1, tf.tall ? 3 : 2, tuftColor);
+            px(tf.x + 1, tf.y + 1, 1, 1, gShadow);
+            if (isSnowy && tfi % 2 === 0) {
+              px(tf.x, tf.y, 2, 1, pal.snowTop);
+            } else if (!isSnowy && tf.flower >= 0) {
+              px(tf.x + 1, tf.y - 1, 1, 1, flowerColors[tf.flower]);
+            }
+          }
+        }
+
+        function drawDoghouse(dhx, baseY, sc, isNight, isSnowy, isRainy, tick, pal) {
+          var ink = pal.ink;
+          var gShadow = isNight ? pal.grassNightShadow : pal.grassShadow;
+          var lanternLit = isNight || sc.sky === 'twilight' || sc.sky === 'dawn' || isRainy || sc.weather === 'fog';
+
+          // Grounded contact shadow beneath doghouse
+          px(dhx - 2, baseY, 36, 2, gShadow);
+          px(dhx, baseY + 2, 32, 1, gShadow);
+
+          // Warm stepped-pixel lantern light pool on grass & porch when lit
+          if (lanternLit) {
+            px(dhx + 18, baseY - 2, 22, 6, pal.lanternPoolOuter);
+            px(dhx + 20, baseY - 1, 16, 4, pal.lanternPoolInner);
+            px(dhx + 14, baseY, 8, 3, pal.lanternPoolOuter);
+          }
+
+          // Main wall body (outlined in 1px #14161f)
+          var wallX = dhx + 3;
+          var wallW = 26;
+          var wallH = 16;
+          var wallTop = baseY - wallH;
+
+          px(wallX - 1, wallTop, wallW + 2, wallH + 1, ink);
+          px(wallX, wallTop, wallW, wallH, pal.houseWallMid);
+
+          // Vertical timber planks (3-tone cel shading)
+          for (var pIdx = 0; pIdx < wallW; pIdx += 4) {
+            px(wallX + pIdx, wallTop, 1, wallH, pal.houseWallLight);
+            if (pIdx + 3 < wallW) {
+              px(wallX + pIdx + 3, wallTop, 1, wallH, pal.houseWallDark);
+            }
+          }
+          // Shadow cast under roof eaves
+          px(wallX, wallTop, wallW, 2, pal.houseWallDark);
+          // Warm lantern wash on right wall planks
+          if (lanternLit) {
+            px(wallX + wallW - 7, wallTop + 2, 7, wallH - 2, pal.lanternPoolOuter);
+          }
+
+          // Recessed arched doorway
+          var doorX = wallX + 7;
+          var doorW = 10;
+          var doorH = 11;
+          var doorTop = baseY - doorH;
+          px(doorX - 1, doorTop + 1, doorW + 2, doorH, pal.houseTrim);
+          px(doorX, doorTop, doorW, 1, pal.houseTrim);
+          px(doorX, doorTop + 1, doorW, doorH, ink);
+          px(doorX + 1, doorTop, doorW - 2, 1, ink);
+          // Subtle interior threshold depth
+          px(doorX + 1, baseY - 2, doorW - 2, 2, pal.houseWallDark);
+          px(doorX - 1, baseY, doorW + 2, 1, pal.houseTrim);
+
+          // Tiny bone nameplate above doorway
+          var plaqueX = wallX + 7;
+          var plaqueY = wallTop + 2;
+          px(plaqueX, plaqueY, 10, 4, ink);
+          px(plaqueX + 1, plaqueY + 1, 8, 2, pal.houseWallDark);
+          // Crisp pixel bone inside plaque
+          px(plaqueX + 2, plaqueY + 1, 1, 2, pal.houseBone);
+          px(plaqueX + 7, plaqueY + 1, 1, 2, pal.houseBone);
+          px(plaqueX + 3, plaqueY + 1, 4, 1, pal.houseBone);
+          px(plaqueX + 3, plaqueY + 2, 4, 1, pal.houseBoneShade);
+
+          // Pitched shingled roof with overhanging eaves & 1px ink outline
+          // 9 stepped roof rows from eaves up to ridge cap
+          for (var row = 0; row < 10; row += 1) {
+            var inset = Math.floor(row * 1.45);
+            var rx = dhx - 1 + inset;
+            var rw = 34 - inset * 2;
+            var ry = wallTop + 1 - row;
+            if (rw < 4) break;
+            // Ink outline left & right
+            px(rx - 1, ry, rw + 2, 1, ink);
+            // Roof fill
+            var rowTone = row < 2 ? pal.houseRoofDark : (row % 2 === 0 ? pal.houseRoofMid : pal.houseRoofLight);
+            px(rx, ry, rw, 1, rowTone);
+            // Alternating shingle notches
+            for (var sh = 2 + (row % 2) * 2; sh < rw - 2; sh += 4) {
+              px(rx + sh, ry, 1, 1, pal.houseRoofDark);
+            }
+          }
+          // Roof ridge cap outline
+          px(dhx + 12, wallTop - 9, 8, 1, ink);
+          px(dhx + 13, wallTop - 8, 6, 1, pal.houseTrim);
+
+          // Crisp snow blanket on doghouse roof when snowing/freezing
+          if (isSnowy) {
+            for (var sRow = 0; sRow < 9; sRow += 1) {
+              var sInset = Math.floor(sRow * 1.45);
+              var srx = dhx - 1 + sInset;
+              var srw = 34 - sInset * 2;
+              var sry = wallTop - sRow;
+              if (srw < 4) break;
+              px(srx, sry, srw, 1, sRow > 5 ? pal.snowTop : pal.snowMid);
+              px(srx, sry, 2, 1, pal.snowTop);
+              px(srx + srw - 2, sry, 2, 1, pal.snowShade);
+            }
+            px(dhx + 12, wallTop - 9, 8, 1, pal.snowTop);
+            // Overhanging snow lip along eaves
+            px(dhx - 1, wallTop + 1, 34, 1, pal.snowMid);
+            px(dhx + 2, wallTop + 2, 3, 1, pal.snowShade);
+            px(dhx + 27, wallTop + 2, 3, 1, pal.snowShade);
+          }
+
+          // Hanging porch lantern on right eave
+          var lanX = dhx + 30;
+          var lanY = wallTop + 2;
+          px(lanX - 2, lanY, 3, 1, pal.lanternMetal);
+          px(lanX, lanY + 1, 1, 1, pal.lanternMetal);
+          // Lantern cage outline
+          px(lanX - 1, lanY + 2, 3, 4, ink);
+          if (lanternLit) {
+            var flicker = (tick % 10 < 5);
+            px(lanX, lanY + 3, 1, 2, flicker ? pal.lanternCore : pal.lanternWarm);
+            px(lanX - 1, lanY + 3, 1, 1, pal.lanternWarm);
+            px(lanX + 1, lanY + 3, 1, 1, pal.lanternWarm);
+          } else {
+            px(lanX, lanY + 3, 1, 2, pal.stoneMid);
+          }
+
+          // Crisp 1px raindrop splash ticks bouncing off roof slopes
+          if (isRainy) {
+            var splashPhase = tick % 6;
+            if (splashPhase < 3) {
+              px(dhx + 5 + splashPhase * 3, wallTop - 5 - (splashPhase % 2), 1, 1, pal.rainSplash);
+              px(dhx + 21 + splashPhase * 2, wallTop - 4 - ((splashPhase + 1) % 2), 1, 1, pal.rainSplash);
+            } else {
+              px(dhx + 10 + (splashPhase - 3) * 3, wallTop - 7, 1, 1, pal.rainSplash);
+              px(dhx + 18 + (splashPhase - 3) * 2, wallTop - 6, 1, 1, pal.rainSplash);
+            }
+          }
         }
 
         function drawScene(isStaticResting) {
@@ -2132,129 +3581,85 @@
           var W = runtime.viewport.width;
           var H = runtime.viewport.height;
           var G = runtime.viewport.groundY;
+          var skySafeTopY = runtime.viewport.skySafeTopY;
+          var bottomSafeY = runtime.viewport.bottomSafeY;
           if (!W || !H) return;
-          syncSceneEnv(W, G);
+          syncSceneEnv(W, H, G, skySafeTopY);
 
           var pal = CONFIG.canvas.palette;
           var sc = runtime.scene;
           var tick = isStaticResting ? 0 : runtime.sceneTick;
           var isNight = sc.sky === 'night';
           var isStormyOrRain = sc.weather === 'rain' || sc.weather === 'storm';
+          var isSnowy = sc.weather === 'snow' || sc.freezing;
 
-          // 1. Sky gradient bands (full logical width)
-          var skyBands = pal.skyTwilight;
+          // 1. Bayer-dithered sky gradient (cached per size + sky state)
+          var skyKey = sc.sky;
+          var skyStops = pal.skyTwilight;
           if (isStormyOrRain) {
-            skyBands = pal.skyRough;
+            skyKey = isNight ? 'roughNight' : 'roughDay';
+            skyStops = isNight ? pal.skyRoughNight : pal.skyRoughDay;
+          } else if (sc.sky === 'dawn') {
+            skyStops = pal.skyDawn;
           } else if (sc.sky === 'day') {
-            skyBands = pal.skyDay;
+            skyStops = pal.skyDay;
+          } else if (sc.sky === 'golden') {
+            skyStops = pal.skyGolden;
           } else if (sc.sky === 'night') {
-            skyBands = pal.skyNight;
+            skyStops = pal.skyNight;
           }
-          var bandH = Math.ceil(G / skyBands.length);
-          for (var b = 0; b < skyBands.length; b += 1) {
-            px(0, b * bandH, W, bandH, skyBands[b]);
-          }
+          ensureDitheredSky(W, G, skyKey, skyStops);
+          ctx.drawImage(skyCache.canvas, 0, 0);
 
           // Subtle muted storm cloud shimmer (very low-glare)
           if (!isStaticResting && sc.weather === 'storm' && (tick % 47 === 0)) {
-            px(0, 0, W, G, 'rgba(180, 200, 225, 0.09)');
+            px(0, 0, W, G, 'rgba(180, 200, 225, 0.08)');
           }
 
-          // 2. Celestial body (sun / moon / stars)
-          var celestialX = W - Math.max(22, Math.round(W * 0.16));
-          var celestialY = Math.max(8, Math.round(G * 0.16));
+          // 2. HUD-safe stars, sun & crescent moon
+          drawCelestial(W, G, skySafeTopY, sc, tick, pal);
 
-          if (sc.sky === 'night' || sc.sky === 'twilight') {
-            if (!isStormyOrRain) {
-              var starCount = sc.sky === 'night' ? sceneEnv.stars.length : Math.ceil(sceneEnv.stars.length * 0.5);
-              for (var si = 0; si < starCount; si += 1) {
-                var st = sceneEnv.stars[si];
-                var twinkle = ((Math.floor(tick / 6) + st.phase) % 4) !== 0;
-                px(st.x, st.y, 1, 1, twinkle ? pal.star : pal.starDim);
-              }
-            }
-            if (sc.sky === 'night' && !isStormyOrRain) {
-              // Crescent moon
-              px(celestialX + 1, celestialY, 6, 6, pal.moon);
-              px(celestialX, celestialY + 1, 8, 4, pal.moon);
-              px(celestialX + 3, celestialY, 5, 4, skyBands[0]);
-              px(celestialX + 4, celestialY + 1, 4, 3, skyBands[0]);
-            }
+          // 3. Detailed 3-tone drifting pixel clouds (2 depth layers)
+          var cloudPalette = pal.clouds[skyKey] || pal.clouds.day;
+          var backCount = sc.weather === 'clear'
+            ? Math.max(1, Math.floor(sceneEnv.cloudsBack.length * 0.5))
+            : sceneEnv.cloudsBack.length;
+          var backColors = {
+            rim: cloudPalette.body,
+            body: cloudPalette.belly,
+            belly: cloudPalette.belly
+          };
+          for (var bci = 0; bci < backCount; bci += 1) {
+            var bcl = sceneEnv.cloudsBack[bci];
+            var bcx = ((bcl.x + tick * bcl.speed) % (W + 46)) - 42;
+            drawPixelCloud(bcx, bcl.y, bcl.w, bcl.h, backColors);
           }
 
-          if (sc.sky === 'day' && !isStormyOrRain && sc.weather !== 'fog') {
-            // Soft low-glare sun
-            px(celestialX, celestialY, 10, 10, pal.sunHalo);
-            px(celestialX + 1, celestialY + 1, 8, 8, pal.sun);
-            px(celestialX + 2, celestialY, 6, 10, pal.sun);
-            px(celestialX, celestialY + 2, 10, 6, pal.sun);
-          } else if (sc.sky === 'twilight' && !isStormyOrRain) {
-            // Low twilight setting sun glow on right horizon
-            px(celestialX - 4, G - 10, 14, 6, pal.sunHalo);
-            px(celestialX - 2, G - 8, 10, 5, pal.sun);
+          var frontCount = sc.weather === 'clear'
+            ? Math.max(1, Math.floor(sceneEnv.cloudsFront.length * 0.55))
+            : sceneEnv.cloudsFront.length;
+          for (var fci = 0; fci < frontCount; fci += 1) {
+            var fcl = sceneEnv.cloudsFront[fci];
+            var fcx = ((fcl.x + tick * fcl.speed) % (W + 58)) - 52;
+            drawPixelCloud(fcx, fcl.y, fcl.w, fcl.h, cloudPalette);
           }
 
-          // 3. Drifting pixel clouds (spanning full width)
-          var cloudCount = sc.weather === 'clear'
-            ? Math.min(sceneEnv.clouds.length, Math.max(2, Math.round(sceneEnv.clouds.length * 0.5)))
-            : sceneEnv.clouds.length;
-          var cLight = (isStormyOrRain || isNight) ? pal.cloudStormLight : pal.cloudLight;
-          var cDark = (isStormyOrRain || isNight) ? pal.cloudStormDark : pal.cloudDark;
-          for (var ci = 0; ci < cloudCount; ci += 1) {
-            var cl = sceneEnv.clouds[ci];
-            var cx = ((cl.x + tick * cl.speed) % (W + 34)) - 32;
-            drawCloud(cx, cl.y, cl.w, cLight, cDark);
-          }
-
-          // 4. Distant hills spanning full width
-          var hillColor = isNight ? pal.hillNight : pal.hillFar;
-          for (var hx0 = -8; hx0 < W + 48; hx0 += 88) {
-            px(hx0, G - 5, 56, 5, hillColor);
-            px(hx0 + 8, G - 7, 36, 2, hillColor);
-            px(hx0 + 44, G - 4, 48, 4, hillColor);
-            px(hx0 + 54, G - 6, 28, 2, hillColor);
-          }
-
-          // Wooden horizon fence spanning full width
-          for (var fx = 4; fx < W; fx += 14) {
-            px(fx, G - 5, 2, 5, pal.woodDark);
-          }
-          px(0, G - 3, W, 1, pal.woodDark);
+          // 4. Far background hills, treeline & distant warm-lit houses
+          drawFarHorizon(W, G, sc, isNight, tick, pal);
 
           // Anchored doghouse & dog coordinates
-          var anchors = getSceneAnchors(W, G);
-          var dhx = anchors.doghouseX;
+          var anchors = getSceneAnchors(W, G, bottomSafeY);
 
-          // Cozy wooden doghouse
-          px(dhx, G - 15, 22, 15, pal.woodMid);
-          px(dhx, G - 15, 2, 15, pal.woodDark);
-          px(dhx + 20, G - 15, 2, 15, pal.woodDark);
-          // Roof
-          px(dhx - 3, G - 17, 28, 3, pal.woodRoof);
-          px(dhx, G - 20, 22, 3, pal.woodRoof);
-          px(dhx + 4, G - 22, 14, 2, pal.woodRoof);
-          // Arch doorway
-          px(dhx + 7, G - 10, 8, 10, pal.dogOutline);
-          px(dhx + 8, G - 11, 6, 1, pal.dogOutline);
+          // 5. Outlined wooden yard fence & leafy base bushes
+          drawFenceAndBushes(W, G, anchors, isNight, isSnowy, pal);
 
-          // 5. Layered grass ground spanning full width and height
-          var gTop = isNight ? pal.grassNightTop : pal.grassTop;
-          var gMid = isNight ? pal.grassNightMid : pal.grassMid;
-          var gDeep = isNight ? pal.grassNightDeep : pal.grassDeep;
-          px(0, G, W, 3, gTop);
-          px(0, G + 3, W, 8, gMid);
-          px(0, G + 11, W, Math.max(0, H - (G + 11)), gDeep);
+          // 6. Multi-tone grounded lawn, stepping stones, tufts, puddles/snow patches
+          drawLawn(W, H, G, anchors, sc, isNight, isSnowy, isStormyOrRain, tick, pal);
 
-          // Subtle grass tufts & frost dots across full width
-          for (var tx = 6; tx < W - 4; tx += 22) {
-            px(tx, G - 1, 1, 2, gTop);
-            px(tx + 2, G - 1, 1, 1, gTop);
-            if (sc.weather === 'snow' || sc.freezing) {
-              px(tx + 1, G, 2, 1, pal.frost);
-            }
-          }
+          // 7. Cozy outlined storybook doghouse with bone nameplate & hanging lantern
+          drawDoghouse(anchors.doghouseX, anchors.doghouseY, sc, isNight, isSnowy, isStormyOrRain, tick, pal);
 
-          // 6. Pixel Dog (breed + coat color)
+          // 8. Pixel Dog (existing breed + coat sprites preserved on upgraded yard line)
           var mood = isStaticResting ? 'happy' : sc.mood;
           var hopOffset = 0;
           if (!isStaticResting && runtime.hopFrames > 0) {
@@ -2263,34 +3668,58 @@
           }
 
           var coat = getCoatPalette(data.dogColor);
-          drawDog(mood, data.dogBreed, coat, anchors, hopOffset, tick, isStaticResting, gDeep, pal);
+          var gShadow = isNight ? pal.grassNightShadow : pal.grassShadow;
+          drawDog(mood, data.dogBreed, coat, anchors, hopOffset, tick, isStaticResting, gShadow, pal);
 
-          // 7. Click heart particles
+          // 9. Click heart particles
           for (var hi = 0; hi < runtime.hearts.length; hi += 1) {
             var h = runtime.hearts[hi];
             drawHeart(h.x, h.y, pal.heart, pal.heartBright);
           }
 
-          // 8. Foreground weather overlays
+          // 10. Refined uniform-grid weather particles
           if (sc.weather === 'fog') {
-            px(0, G - 18, W, 6, pal.fog);
-            px(0, G - 9, W, 5, pal.fog);
-          } else if (sc.weather === 'rain' || sc.weather === 'storm') {
+            for (var fwi = 0; fwi < sceneEnv.fogWisps.length; fwi += 1) {
+              var fw = sceneEnv.fogWisps[fwi];
+              var fwx = Math.round(((fw.x + tick * fw.speed) % (W + 56)) - 52);
+              var fwColor = fw.near ? pal.fogNear : pal.fogFar;
+              px(fwx + 2, fw.y, fw.w - 4, 1, fwColor);
+              px(fwx, fw.y + 1, fw.w, Math.max(1, fw.h - 2), fwColor);
+              px(fwx + 3, fw.y + fw.h - 1, Math.max(4, fw.w - 6), 1, fwColor);
+            }
+          } else if (isStormyOrRain) {
             for (var ri = 0; ri < sceneEnv.rain.length; ri += 1) {
               var drop = sceneEnv.rain[ri];
               var rx = Math.round(drop.x);
               var ry = Math.round(drop.y);
-              px(rx, ry, 1, drop.len, pal.rain);
-              if (ry + drop.len >= G - 1) {
-                px(rx - 1, G, 3, 1, pal.rainSplash);
+              var rColor = drop.near ? pal.rainNear : pal.rainFar;
+              // Crisp 1px angled streak locked to integer grid
+              for (var seg = 0; seg < drop.len; seg += 1) {
+                px(rx - Math.floor(seg / 2), ry + seg, 1, 1, rColor);
+              }
+              if (ry + drop.len >= G + 2) {
+                var splashY = G + 2 + (ri % 12);
+                px(rx - 1, splashY, 1, 1, pal.rainSplash);
+                px(rx + 1, splashY, 1, 1, pal.rainSplash);
               }
             }
           } else if (sc.weather === 'snow') {
             for (var sni = 0; sni < sceneEnv.snow.length; sni += 1) {
               var flake = sceneEnv.snow[sni];
-              var sx = Math.round(flake.x + Math.sin(tick * 0.25 + flake.phase) * 2);
+              var sx = Math.round(flake.x + Math.sin(tick * 0.22 + flake.phase) * (flake.near ? 2 : 1));
               var sy = Math.round(flake.y);
-              px((sx + W) % W, sy, flake.size, flake.size, pal.snow);
+              var sColor = flake.near ? pal.snowNear : pal.snowFar;
+              px((sx + W) % W, sy, flake.wide ? 2 : 1, 1, sColor);
+            }
+          } else if (!isSnowy) {
+            // Subtle drifting breeze leaves in calm weather
+            for (var lfi = 0; lfi < sceneEnv.leaves.length; lfi += 1) {
+              var lf = sceneEnv.leaves[lfi];
+              var lx = Math.round(lf.x);
+              var ly = Math.round(lf.y + Math.sin(tick * 0.25 + lf.phase) * 2);
+              if (ly > skySafeTopY && ly < bottomSafeY - 2) {
+                px(lx, ly, (tick + lfi) % 4 < 2 ? 2 : 1, 1, lf.alt ? pal.leafA : pal.leafB);
+              }
             }
           }
         }
@@ -2298,6 +3727,8 @@
         function stepSceneParticles() {
           var W = runtime.viewport.width;
           var G = runtime.viewport.groundY;
+          var skySafeTopY = runtime.viewport.skySafeTopY;
+          var bottomSafeY = runtime.viewport.bottomSafeY;
           if (!W || !G) return;
           runtime.sceneTick += 1;
 
@@ -2320,10 +3751,10 @@
             for (var ri = 0; ri < sceneEnv.rain.length; ri += 1) {
               var drop = sceneEnv.rain[ri];
               drop.y += drop.speed;
-              drop.x -= 1;
-              if (drop.y >= G) {
+              drop.x -= drop.near ? 1.5 : 1;
+              if (drop.y >= G + 6) {
                 drop.y = -drop.len;
-                drop.x = (drop.x + W + 17) % W;
+                drop.x = (drop.x + W + 23) % W;
               }
               if (drop.x < 0) {
                 drop.x += W;
@@ -2332,10 +3763,20 @@
           } else if (weather === 'snow') {
             for (var si = 0; si < sceneEnv.snow.length; si += 1) {
               var flake = sceneEnv.snow[si];
-              flake.y += 1;
-              if (flake.y >= G) {
+              flake.y += flake.speed;
+              if (flake.y >= bottomSafeY) {
                 flake.y = 0;
-                flake.x = (flake.x + 13) % W;
+                flake.x = (flake.x + 17) % W;
+              }
+            }
+          } else if (!runtime.scene.freezing) {
+            for (var lfi = 0; lfi < sceneEnv.leaves.length; lfi += 1) {
+              var lf = sceneEnv.leaves[lfi];
+              lf.x += lf.vx;
+              lf.y += lf.vy;
+              if (lf.x >= W + 2 || lf.y >= bottomSafeY) {
+                lf.x = -2;
+                lf.y = Math.max(skySafeTopY + 4, Math.floor(hashUnit(runtime.sceneTick + lfi * 7.3) * Math.max(12, G - skySafeTopY)));
               }
             }
           }
@@ -2382,9 +3823,9 @@
             return;
           }
           runtime.hopFrames = CONFIG.canvas.hopDurationFrames;
-          var anchors = getSceneAnchors(runtime.viewport.width, runtime.viewport.groundY);
-          var anchorX = runtime.scene.mood === 'weather_pause' ? (anchors.weatherPauseX + 8) : (anchors.dogBaseX + 10);
-          var anchorY = runtime.viewport.groundY - 18;
+          var anchors = getSceneAnchors(runtime.viewport.width, runtime.viewport.groundY, runtime.viewport.bottomSafeY);
+          var anchorX = runtime.lastDogPos.x || (anchors.dogBaseX + 16);
+          var anchorY = runtime.lastDogPos.y || (anchors.dogBaseY - 18);
           runtime.hearts.push(
             { x: anchorX - 6, y: anchorY, vx: -0.35, life: 12 },
             { x: anchorX, y: anchorY - 3, vx: 0, life: 14 },
