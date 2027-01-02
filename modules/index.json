@@ -1,4 +1,4 @@
 {
   "schemaVersion": 1,
-  "modules": ["notepad", "sticky-notes", "protect-the-king", "spotify-player", "pomodoro", "soundscape-mixer"]
+  "modules": ["notepad", "sticky-notes", "protect-the-king", "spotify-player", "pomodoro", "soundscape-mixer", "pixel-plant", "dog-walk"]
 }
