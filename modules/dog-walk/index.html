@@ -6,18 +6,68 @@
     <title>Dog Walk Nudge</title>
     <link rel="stylesheet" href="../../shell/theme.css" />
     <style>
-      .dw-shell {
-        position: relative;
+      html,
+      body {
+        margin: 0;
+        padding: 0;
+        width: 100%;
+        height: 100%;
+        overflow: hidden;
+        background: #0d121a;
+      }
+
+      /* Full-bleed locked stage */
+      .dw-stage {
+        position: fixed;
+        inset: 0;
         width: 100vw;
         height: 100vh;
         overflow: hidden;
-        display: flex;
-        flex-direction: column;
-        padding: 10px 12px 8px;
-        gap: 8px;
-        background: var(--bg);
+        background: #0d121a;
         color: var(--text);
         font-family: var(--font-ui);
+        user-select: none;
+        -webkit-user-select: none;
+      }
+
+      /* Edge-to-edge crisp pixel canvas */
+      .dw-canvas {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        display: block;
+        image-rendering: pixelated;
+        image-rendering: crisp-edges;
+        cursor: pointer;
+      }
+
+      .dw-canvas:focus-visible {
+        outline: 2px solid var(--accent);
+        outline-offset: -2px;
+      }
+
+      /* Floating HUD overlay wrapper (click-through on open sky/grass) */
+      .dw-overlay {
+        position: absolute;
+        inset: 0;
+        z-index: 2;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        padding: 8px 10px 6px;
+        gap: 6px;
+        pointer-events: none;
+        overflow: hidden;
+      }
+
+      .dw-top,
+      .dw-bottom {
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+        min-width: 0;
+        pointer-events: none;
       }
 
       /* Header row */
@@ -28,51 +78,65 @@
         justify-content: space-between;
         gap: 6px;
         min-width: 0;
+        pointer-events: none;
       }
 
       .dw-title-group {
         display: flex;
         align-items: center;
-        gap: 6px;
+        gap: 5px;
         min-width: 0;
+        pointer-events: none;
       }
 
       .dw-title {
         margin: 0;
-        font-size: 13px;
+        padding: 3px 8px;
+        border-radius: 999px;
+        border: 1px solid rgba(255, 255, 255, 0.12);
+        background: rgba(13, 17, 23, 0.72);
+        backdrop-filter: blur(4px);
+        -webkit-backdrop-filter: blur(4px);
+        font-size: 12px;
         font-weight: 600;
-        color: var(--text);
+        line-height: 1.25;
+        color: #f0f6fc;
         white-space: nowrap;
         overflow: hidden;
         text-overflow: ellipsis;
+        pointer-events: auto;
       }
 
       .dw-weather-pill {
         flex: 0 1 auto;
         min-width: 0;
-        max-width: 140px;
-        padding: 2px 7px;
+        max-width: 136px;
+        padding: 3px 7px;
         border-radius: 999px;
-        border: 1px solid var(--border);
-        background: var(--surface);
-        color: var(--text-muted);
+        border: 1px solid rgba(255, 255, 255, 0.12);
+        background: rgba(13, 17, 23, 0.72);
+        backdrop-filter: blur(4px);
+        -webkit-backdrop-filter: blur(4px);
+        color: #c9d1d9;
         font-family: var(--font-mono);
         font-size: 10.5px;
+        line-height: 1.25;
         white-space: nowrap;
         overflow: hidden;
         text-overflow: ellipsis;
+        pointer-events: auto;
       }
 
       .dw-weather-pill.is-good {
-        border-color: rgba(63, 185, 80, 0.35);
-        background: rgba(63, 185, 80, 0.1);
-        color: var(--success);
+        border-color: rgba(63, 185, 80, 0.48);
+        background: rgba(15, 34, 21, 0.78);
+        color: #7ee787;
       }
 
       .dw-weather-pill.is-rough {
-        border-color: rgba(248, 81, 73, 0.32);
-        background: rgba(248, 81, 73, 0.08);
-        color: #f0a8a3;
+        border-color: rgba(248, 81, 73, 0.42);
+        background: rgba(38, 18, 20, 0.78);
+        color: #f6b2ad;
       }
 
       .dw-header-actions {
@@ -80,6 +144,7 @@
         display: flex;
         align-items: center;
         gap: 4px;
+        pointer-events: auto;
       }
 
       .dw-icon-btn {
@@ -91,9 +156,11 @@
         height: 26px;
         padding: 0;
         border-radius: 7px;
-        border: 1px solid var(--border);
-        background: var(--surface);
-        color: var(--text-muted);
+        border: 1px solid rgba(255, 255, 255, 0.14);
+        background: rgba(13, 17, 23, 0.74);
+        backdrop-filter: blur(4px);
+        -webkit-backdrop-filter: blur(4px);
+        color: #c9d1d9;
         font-size: 13px;
         line-height: 1;
         cursor: pointer;
@@ -101,9 +168,9 @@
       }
 
       .dw-icon-btn:hover {
-        background: var(--surface-elevated);
-        border-color: #3a4453;
-        color: var(--text);
+        background: rgba(28, 35, 46, 0.88);
+        border-color: rgba(255, 255, 255, 0.28);
+        color: #f0f6fc;
       }
 
       .dw-icon-btn:focus-visible {
@@ -112,64 +179,59 @@
       }
 
       .dw-icon-btn.is-active {
-        border-color: rgba(88, 166, 255, 0.45);
-        background: var(--accent-soft);
-        color: var(--accent);
+        border-color: rgba(88, 166, 255, 0.55);
+        background: rgba(22, 42, 66, 0.86);
+        color: #79c0ff;
       }
 
       .dw-icon-btn:disabled {
-        opacity: 0.5;
+        opacity: 0.48;
         cursor: default;
       }
 
-      /* Main stacked content */
-      .dw-main {
-        flex: 1 1 auto;
-        min-height: 0;
-        display: flex;
-        flex-direction: column;
-        justify-content: space-between;
-        gap: 8px;
-        overflow: hidden;
-      }
-
+      /* Floating nudge pill tucked below top bar */
       .dw-nudge {
-        padding: 10px 12px;
-        border-radius: 10px;
-        border: 1px solid var(--border);
-        background: var(--surface);
+        flex: 0 0 auto;
+        align-self: stretch;
+        padding: 6px 9px;
+        border-radius: 9px;
+        border: 1px solid rgba(255, 255, 255, 0.12);
+        background: rgba(13, 17, 23, 0.74);
+        backdrop-filter: blur(4px);
+        -webkit-backdrop-filter: blur(4px);
         display: flex;
         flex-direction: column;
-        gap: 5px;
+        gap: 2px;
+        pointer-events: auto;
       }
 
       .dw-nudge.is-peak {
-        border-color: rgba(63, 185, 80, 0.35);
-        background: rgba(63, 185, 80, 0.08);
+        border-color: rgba(63, 185, 80, 0.42);
+        background: rgba(14, 30, 20, 0.76);
       }
 
       .dw-nudge.is-soon {
-        border-color: rgba(88, 166, 255, 0.35);
-        background: rgba(88, 166, 255, 0.08);
+        border-color: rgba(88, 166, 255, 0.42);
+        background: rgba(14, 26, 42, 0.76);
       }
 
       .dw-nudge.is-rough {
-        border-color: rgba(210, 153, 34, 0.32);
-        background: rgba(210, 153, 34, 0.07);
+        border-color: rgba(210, 153, 34, 0.42);
+        background: rgba(34, 26, 14, 0.76);
       }
 
       .dw-nudge-text {
         margin: 0;
-        font-size: 12.5px;
-        line-height: 1.42;
-        color: var(--text);
+        font-size: 12px;
+        line-height: 1.35;
+        color: #f0f6fc;
       }
 
       .dw-forecast-meta {
         margin: 0;
-        font-size: 11px;
-        line-height: 1.3;
-        color: var(--text-muted);
+        font-size: 10.5px;
+        line-height: 1.25;
+        color: #b1bac4;
         font-family: var(--font-mono);
         white-space: nowrap;
         overflow: hidden;
@@ -180,23 +242,25 @@
         display: none;
       }
 
-      /* Tracker block */
+      /* Bottom floating action bar & status */
       .dw-tracker {
         display: flex;
         flex-direction: column;
-        gap: 8px;
-        margin-top: auto;
+        gap: 5px;
+        pointer-events: none;
       }
 
       .dw-walk-btn {
         appearance: none;
         width: 100%;
-        min-height: 38px;
-        padding: 8px 12px;
+        min-height: 36px;
+        padding: 7px 12px;
         border-radius: 10px;
-        border: 1px solid rgba(63, 185, 80, 0.45);
-        background: rgba(63, 185, 80, 0.14);
-        color: #7ee787;
+        border: 1px solid rgba(63, 185, 80, 0.58);
+        background: rgba(17, 42, 24, 0.84);
+        backdrop-filter: blur(4px);
+        -webkit-backdrop-filter: blur(4px);
+        color: #8bf094;
         font-family: var(--font-ui);
         font-size: 13px;
         font-weight: 600;
@@ -205,11 +269,12 @@
         white-space: nowrap;
         overflow: hidden;
         text-overflow: ellipsis;
+        pointer-events: auto;
       }
 
       .dw-walk-btn:hover {
-        background: rgba(63, 185, 80, 0.22);
-        border-color: rgba(63, 185, 80, 0.65);
+        background: rgba(24, 58, 33, 0.92);
+        border-color: rgba(105, 224, 120, 0.78);
       }
 
       .dw-walk-btn:active {
@@ -226,16 +291,19 @@
         align-items: center;
         justify-content: space-between;
         gap: 8px;
-        padding: 6px 10px;
+        padding: 5px 9px;
         border-radius: 8px;
-        border: 1px solid var(--border);
-        background: var(--surface);
-        font-size: 11.5px;
-        color: var(--text-muted);
+        border: 1px solid rgba(255, 255, 255, 0.12);
+        background: rgba(13, 17, 23, 0.74);
+        backdrop-filter: blur(4px);
+        -webkit-backdrop-filter: blur(4px);
+        font-size: 11px;
+        color: #c9d1d9;
+        pointer-events: auto;
       }
 
       .dw-stat-primary {
-        color: var(--text);
+        color: #f0f6fc;
         font-weight: 500;
         white-space: nowrap;
         overflow: hidden;
@@ -243,24 +311,29 @@
       }
 
       .dw-stat-primary.is-due {
-        color: #e3b341;
+        color: #f2cc60;
       }
 
       .dw-stat-count {
         flex-shrink: 0;
         font-family: var(--font-mono);
         font-size: 11px;
-        color: var(--accent);
+        color: #79c0ff;
       }
 
       .dw-feedback {
         margin: 0;
+        padding: 3px 8px;
+        border-radius: 6px;
+        background: rgba(13, 17, 23, 0.76);
         font-size: 11px;
         line-height: 1.25;
-        color: var(--text-muted);
+        color: #c9d1d9;
         white-space: nowrap;
         overflow: hidden;
         text-overflow: ellipsis;
+        align-self: flex-start;
+        pointer-events: auto;
       }
 
       .dw-feedback:empty {
@@ -268,11 +341,11 @@
       }
 
       .dw-feedback.is-ok {
-        color: var(--success);
+        color: #7ee787;
       }
 
       .dw-feedback.is-error {
-        color: #f0a8a3;
+        color: #f6b2ad;
       }
 
       /* Footer attribution */
@@ -281,20 +354,31 @@
         display: flex;
         align-items: center;
         justify-content: space-between;
-        gap: 8px;
+        gap: 6px;
+        padding: 2px 6px;
+        border-radius: 6px;
+        background: rgba(13, 17, 23, 0.56);
         font-size: 10px;
-        color: var(--text-muted);
-        opacity: 0.85;
+        line-height: 1.2;
+        color: #b1bac4;
+        white-space: nowrap;
+        overflow: hidden;
+        pointer-events: auto;
+      }
+
+      .dw-footer > span {
+        overflow: hidden;
+        text-overflow: ellipsis;
       }
 
       .dw-footer a {
-        color: var(--text-muted);
+        color: #c9d1d9;
         text-decoration: none;
-        border-bottom: 1px dotted rgba(139, 148, 158, 0.5);
+        border-bottom: 1px dotted rgba(201, 209, 217, 0.55);
       }
 
       .dw-footer a:hover {
-        color: var(--text);
+        color: #f0f6fc;
       }
 
       /* Settings overlay drawer */
@@ -304,9 +388,14 @@
         z-index: 10;
         display: flex;
         flex-direction: column;
-        background: var(--bg);
+        background: rgba(13, 17, 23, 0.94);
+        backdrop-filter: blur(6px);
+        -webkit-backdrop-filter: blur(6px);
         padding: 10px 12px;
         gap: 8px;
+        pointer-events: auto;
+        user-select: text;
+        -webkit-user-select: text;
       }
 
       .dw-settings[hidden] {
@@ -467,35 +556,100 @@
       }
 
       /* Compact adjustments for narrow 3x3 tiles */
-      @media (max-height: 250px) {
-        .dw-shell {
-          padding: 7px 10px 6px;
-          gap: 6px;
+      @media (max-height: 290px) {
+        .dw-overlay {
+          padding: 6px 8px 5px;
+          gap: 4px;
         }
-        .dw-main {
-          gap: 6px;
+        .dw-top,
+        .dw-bottom {
+          gap: 4px;
+        }
+        .dw-title {
+          font-size: 11px;
+          padding: 2px 7px;
+        }
+        .dw-icon-btn {
+          width: 24px;
+          height: 24px;
+          font-size: 12px;
         }
         .dw-nudge {
-          padding: 7px 9px;
-          gap: 3px;
+          padding: 5px 8px;
+          gap: 1px;
         }
         .dw-nudge-text {
-          font-size: 11.5px;
-          line-height: 1.32;
+          font-size: 11px;
+          line-height: 1.28;
+          display: -webkit-box;
+          -webkit-line-clamp: 2;
+          -webkit-box-orient: vertical;
+          overflow: hidden;
+        }
+        .dw-forecast-meta {
+          font-size: 9.5px;
         }
         .dw-tracker {
-          gap: 6px;
+          gap: 4px;
         }
         .dw-walk-btn {
-          min-height: 32px;
-          padding: 6px 10px;
+          min-height: 30px;
+          padding: 5px 10px;
           font-size: 12px;
         }
         .dw-stats {
-          padding: 5px 9px;
+          padding: 4px 8px;
+          font-size: 10.5px;
         }
         .dw-feedback {
           display: none;
+        }
+      }
+
+      @media (max-height: 230px) {
+        .dw-overlay {
+          padding: 4px 6px 4px;
+          gap: 3px;
+        }
+        .dw-top,
+        .dw-bottom {
+          gap: 3px;
+        }
+        .dw-icon-btn {
+          width: 22px;
+          height: 22px;
+          font-size: 11px;
+        }
+        .dw-nudge {
+          padding: 4px 7px;
+        }
+        .dw-nudge-text {
+          font-size: 10.5px;
+          line-height: 1.2;
+          -webkit-line-clamp: 2;
+        }
+        .dw-forecast-meta {
+          display: none;
+        }
+        .dw-tracker {
+          gap: 3px;
+        }
+        .dw-walk-btn {
+          min-height: 25px;
+          padding: 3px 8px;
+          font-size: 11px;
+        }
+        .dw-stats {
+          padding: 3px 7px;
+          font-size: 10px;
+        }
+        .dw-footer {
+          font-size: 9px;
+          padding: 1px 5px;
+        }
+        .dw-settings {
+          padding: 7px 9px;
+          gap: 6px;
         }
       }
 
@@ -504,45 +658,57 @@
           display: none;
         }
       }
+
+      @media (max-width: 250px) {
+        #dw-cache-age {
+          display: none;
+        }
+      }
     </style>
   </head>
   <body class="module-body">
-    <div class="dw-shell">
-      <header class="dw-header">
-        <div class="dw-title-group">
-          <h1 id="dw-title" class="dw-title">Dog Walk</h1>
-          <span id="dw-weather-pill" class="dw-weather-pill" hidden></span>
+    <div id="dw-stage" class="dw-stage">
+      <canvas id="dw-canvas" class="dw-canvas" width="160" height="120" role="button" tabindex="0" aria-label="Pet pup"></canvas>
+
+      <div class="dw-overlay">
+        <div class="dw-top">
+          <header class="dw-header">
+            <div class="dw-title-group">
+              <h1 id="dw-title" class="dw-title">Walk · pup</h1>
+              <span id="dw-weather-pill" class="dw-weather-pill" hidden></span>
+            </div>
+            <div class="dw-header-actions">
+              <button id="dw-refresh-btn" class="dw-icon-btn" type="button" title="Refresh forecast" aria-label="Refresh forecast">&#8635;</button>
+              <button id="dw-settings-btn" class="dw-icon-btn" type="button" title="Settings" aria-label="Open settings" aria-expanded="false">&#9881;</button>
+            </div>
+          </header>
+
+          <section id="dw-nudge-card" class="dw-nudge" aria-live="polite">
+            <p id="dw-nudge-text" class="dw-nudge-text"></p>
+            <p id="dw-forecast-meta" class="dw-forecast-meta"></p>
+          </section>
         </div>
-        <div class="dw-header-actions">
-          <button id="dw-refresh-btn" class="dw-icon-btn" type="button" title="Refresh forecast" aria-label="Refresh forecast">&#8635;</button>
-          <button id="dw-settings-btn" class="dw-icon-btn" type="button" title="Settings" aria-label="Open settings" aria-expanded="false">&#9881;</button>
+
+        <div id="dw-bottom" class="dw-bottom">
+          <section class="dw-tracker">
+            <button id="dw-walk-btn" class="dw-walk-btn" type="button">Took pup out!</button>
+            <div class="dw-stats">
+              <span id="dw-last-walk" class="dw-stat-primary">No walks logged yet</span>
+              <span id="dw-today-count" class="dw-stat-count">Today: 0</span>
+            </div>
+            <p id="dw-feedback" class="dw-feedback" aria-live="polite"></p>
+          </section>
+
+          <footer class="dw-footer">
+            <span>
+              Weather:
+              <a href="https://open-meteo.com/" target="_blank" rel="noopener noreferrer">Open-Meteo</a>
+              (CC BY 4.0)
+            </span>
+            <span id="dw-cache-age"></span>
+          </footer>
         </div>
-      </header>
-
-      <main class="dw-main">
-        <section id="dw-nudge-card" class="dw-nudge" aria-live="polite">
-          <p id="dw-nudge-text" class="dw-nudge-text"></p>
-          <p id="dw-forecast-meta" class="dw-forecast-meta"></p>
-        </section>
-
-        <section class="dw-tracker">
-          <button id="dw-walk-btn" class="dw-walk-btn" type="button">Took pup out!</button>
-          <div class="dw-stats">
-            <span id="dw-last-walk" class="dw-stat-primary">No walks logged yet</span>
-            <span id="dw-today-count" class="dw-stat-count">Today: 0</span>
-          </div>
-          <p id="dw-feedback" class="dw-feedback" aria-live="polite"></p>
-        </section>
-      </main>
-
-      <footer class="dw-footer">
-        <span>
-          Weather:
-          <a href="https://open-meteo.com/" target="_blank" rel="noopener noreferrer">Open-Meteo</a>
-          (CC BY 4.0)
-        </span>
-        <span id="dw-cache-age"></span>
-      </footer>
+      </div>
 
       <!-- Settings overlay -->
       <section id="dw-settings-panel" class="dw-settings" hidden aria-label="Dog Walk settings">
@@ -635,6 +801,63 @@
           peakTolerance: 4,
           roughScoreThreshold: 38,
           badgeSoonRatio: 0.75,
+          canvas: {
+            minLogicalWidth: 96,
+            minLogicalHeight: 88,
+            targetLogicalMinDim: 112,
+            minPixelScale: 2,
+            maxPixelScale: 6,
+            defaultGroundRatio: 0.62,
+            minGroundRatio: 0.50,
+            maxGroundRatio: 0.68,
+            fps: 10,
+            justWalkedMinutes: 60,
+            freezingTempC: 0,
+            baseRainCount: 26,
+            baseSnowCount: 22,
+            hopDurationFrames: 9,
+            palette: {
+              skyDay: ['#1b2d45', '#233b59', '#2e4d70', '#3d6285'],
+              skyTwilight: ['#181c33', '#272645', '#3d3354', '#5c435c'],
+              skyNight: ['#0b101c', '#0f1729', '#142038', '#1a2944'],
+              skyRough: ['#171e29', '#1f2836', '#283345', '#313f52'],
+              sun: '#e8c170',
+              sunHalo: '#6e5f46',
+              moon: '#d7e2f2',
+              star: '#b8cbe6',
+              starDim: '#5b6f8f',
+              cloudLight: '#8ea3bd',
+              cloudDark: '#5b6f88',
+              cloudStormLight: '#4e5d70',
+              cloudStormDark: '#364252',
+              hillFar: '#1b2c2a',
+              hillNight: '#121d24',
+              grassTop: '#2e5939',
+              grassMid: '#24472e',
+              grassDeep: '#1a3322',
+              grassNightTop: '#1f3b2c',
+              grassNightMid: '#182e23',
+              grassNightDeep: '#112119',
+              frost: '#a8c2d9',
+              woodDark: '#382a24',
+              woodMid: '#4f3a30',
+              woodRoof: '#2b2224',
+              rain: '#7aa7d6',
+              rainSplash: '#9ec4eb',
+              snow: '#dce7f5',
+              fog: 'rgba(155, 174, 196, 0.16)',
+              dogOutline: '#1c1512',
+              dogFur: '#d9964e',
+              dogFurShade: '#b57435',
+              dogCream: '#f0d8b4',
+              dogEarInner: '#9e5d2d',
+              dogCollar: '#c94c4c',
+              dogCollarTag: '#e8c170',
+              heart: '#e06c75',
+              heartBright: '#f29ea6',
+              glint: '#e8c170'
+            }
+          },
           copy: {
             noLocation: 'Set a location in settings for weather tips — your walk timer for {dog} works right away.',
             offline: 'Offline — showing walk timer only.',
@@ -667,16 +890,38 @@
           lastBadge: null,
           tickTimer: null,
           pollTimer: null,
-          feedbackTimer: null
+          feedbackTimer: null,
+          rafId: null,
+          lastFrameMs: 0,
+          sceneTick: 0,
+          hopFrames: 0,
+          hearts: [],
+          scene: {
+            mood: 'excited',
+            sky: 'twilight',
+            weather: 'clear',
+            freezing: false
+          },
+          viewport: {
+            cssWidth: 320,
+            cssHeight: 280,
+            pixelScale: 2,
+            width: 160,
+            height: 140,
+            groundY: 86
+          }
         };
 
         var data = loadValidatedState();
 
         var els = {
+          stage: document.getElementById('dw-stage'),
           title: document.getElementById('dw-title'),
           weatherPill: document.getElementById('dw-weather-pill'),
           refreshBtn: document.getElementById('dw-refresh-btn'),
           settingsBtn: document.getElementById('dw-settings-btn'),
+          canvas: document.getElementById('dw-canvas'),
+          bottomOverlay: document.getElementById('dw-bottom'),
           nudgeCard: document.getElementById('dw-nudge-card'),
           nudgeText: document.getElementById('dw-nudge-text'),
           forecastMeta: document.getElementById('dw-forecast-meta'),
@@ -1024,6 +1269,658 @@
           }
         }
 
+        // --- Pixel-art diorama canvas (full-bleed responsive) ---
+        var ctx = els.canvas ? els.canvas.getContext('2d') : null;
+        if (ctx) {
+          ctx.imageSmoothingEnabled = false;
+        }
+
+        var sceneEnv = {
+          width: 0,
+          groundY: 0,
+          stars: [],
+          clouds: [],
+          rain: [],
+          snow: []
+        };
+
+        function syncSceneEnv(W, G) {
+          if (sceneEnv.width === W && sceneEnv.groundY === G && sceneEnv.stars.length > 0) {
+            return;
+          }
+          sceneEnv.width = W;
+          sceneEnv.groundY = G;
+
+          var starTotal = Math.max(12, Math.round(W / 10));
+          var stars = [];
+          for (var st = 0; st < starTotal; st += 1) {
+            var hx = Math.sin(st * 12.9898 + 78.233) * 43758.5453;
+            var hy = Math.sin(st * 93.9898 + 67.345) * 24634.6345;
+            var fxNorm = hx - Math.floor(hx);
+            var fyNorm = hy - Math.floor(hy);
+            var sx = Math.floor(fxNorm * Math.max(1, W - 6)) + 3;
+            var sy = Math.floor(fyNorm * Math.max(10, G - 18)) + 4;
+            stars.push({ x: sx, y: sy, phase: st % 8 });
+          }
+          sceneEnv.stars = stars;
+
+          var cloudTotal = Math.max(4, Math.round(W / 38));
+          var clouds = [];
+          for (var cl = 0; cl < cloudTotal; cl += 1) {
+            var spacing = (W + 34) / cloudTotal;
+            clouds.push({
+              x: Math.round(cl * spacing + ((cl * 17) % 19)),
+              y: 8 + ((cl * 7) % Math.max(12, Math.min(24, Math.floor(G * 0.34)))),
+              w: 22 + ((cl * 5) % 12),
+              speed: 0.1 + ((cl % 4) * 0.025)
+            });
+          }
+          sceneEnv.clouds = clouds;
+
+          var rainTotal = Math.max(CONFIG.canvas.baseRainCount, Math.round(W * 0.2));
+          var rain = [];
+          for (var r = 0; r < rainTotal; r += 1) {
+            rain.push({
+              x: (r * 19 + 7) % W,
+              y: (r * 13 + 3) % Math.max(8, G - 4),
+              len: (r % 3 === 0) ? 5 : 4,
+              speed: 4 + (r % 2)
+            });
+          }
+          sceneEnv.rain = rain;
+
+          var snowTotal = Math.max(CONFIG.canvas.baseSnowCount, Math.round(W * 0.16));
+          var snow = [];
+          for (var s = 0; s < snowTotal; s += 1) {
+            snow.push({
+              x: (s * 23 + 11) % W,
+              y: (s * 11 + 5) % Math.max(8, G - 2),
+              size: (s % 4 === 0) ? 2 : 1,
+              phase: s * 0.7
+            });
+          }
+          sceneEnv.snow = snow;
+        }
+
+        function getSceneAnchors(W, G) {
+          var centerX = Math.round(W * 0.5);
+          var doghouseX = Math.max(6, centerX - 38);
+          var dogBaseX = Math.min(W - 22, doghouseX + 36);
+          var weatherPauseX = Math.min(W - 18, doghouseX + 24);
+          return {
+            doghouseX: doghouseX,
+            dogBaseX: dogBaseX,
+            weatherPauseX: weatherPauseX,
+            dogBaseY: G + 2
+          };
+        }
+
+        function recalculateViewport(repaint) {
+          if (!els.stage || !els.canvas) {
+            return;
+          }
+          var rect = els.stage.getBoundingClientRect();
+          var vw = Math.max(1, Math.round(rect.width || window.innerWidth || 320));
+          var vh = Math.max(1, Math.round(rect.height || window.innerHeight || 240));
+
+          var minDim = Math.min(vw, vh);
+          var scale = Math.round(minDim / CONFIG.canvas.targetLogicalMinDim);
+          scale = Math.max(CONFIG.canvas.minPixelScale, Math.min(CONFIG.canvas.maxPixelScale, scale));
+
+          var logicalW = Math.max(CONFIG.canvas.minLogicalWidth, Math.ceil(vw / scale));
+          var logicalH = Math.max(CONFIG.canvas.minLogicalHeight, Math.ceil(vh / scale));
+
+          var bottomH = els.bottomOverlay ? Math.round(els.bottomOverlay.getBoundingClientRect().height) : 84;
+          var bottomReserveLogical = Math.ceil((bottomH + 10) / scale);
+          var preferredGroundY = Math.round(logicalH * CONFIG.canvas.defaultGroundRatio);
+          var safeGroundY = Math.min(preferredGroundY, logicalH - bottomReserveLogical - 4);
+          var minGroundY = Math.max(34, Math.round(logicalH * CONFIG.canvas.minGroundRatio));
+          var maxGroundY = Math.min(logicalH - 18, Math.round(logicalH * CONFIG.canvas.maxGroundRatio));
+          var groundY = Math.max(minGroundY, Math.min(maxGroundY, safeGroundY));
+
+          runtime.viewport.cssWidth = vw;
+          runtime.viewport.cssHeight = vh;
+          runtime.viewport.pixelScale = scale;
+          runtime.viewport.width = logicalW;
+          runtime.viewport.height = logicalH;
+          runtime.viewport.groundY = groundY;
+
+          if (els.canvas.width !== logicalW) {
+            els.canvas.width = logicalW;
+          }
+          if (els.canvas.height !== logicalH) {
+            els.canvas.height = logicalH;
+          }
+          if (ctx) {
+            ctx.imageSmoothingEnabled = false;
+          }
+
+          syncSceneEnv(logicalW, groundY);
+
+          if (repaint) {
+            drawScene(isSleepingNow());
+          }
+        }
+
+        function classifyWeatherKind(code) {
+          var c = Number(code);
+          if (!Number.isFinite(c)) return 'clear';
+          if (c === 0 || c === 1) return 'clear';
+          if (c === 2 || c === 3) return 'cloudy';
+          if (c === 45 || c === 48) return 'fog';
+          if ((c >= 51 && c <= 67) || (c >= 80 && c <= 82)) return 'rain';
+          if ((c >= 71 && c <= 77) || (c >= 85 && c <= 86)) return 'snow';
+          if (c >= 95 && c <= 99) return 'storm';
+          return 'cloudy';
+        }
+
+        function getLocalSkyPeriod() {
+          var hour = new Date().getHours();
+          if (hour >= 7 && hour < 17) return 'day';
+          if ((hour >= 5 && hour < 7) || (hour >= 17 && hour < 20)) return 'twilight';
+          return 'night';
+        }
+
+        function updateSceneState(scored) {
+          var elapsedMs = data.lastWalkAt ? (Date.now() - Date.parse(data.lastWalkAt)) : null;
+          var justWalked = elapsedMs !== null && elapsedMs >= 0 && elapsedMs < CONFIG.canvas.justWalkedMinutes * 60000;
+          var walkDue = elapsedMs === null || elapsedMs >= data.intervalHours * 3600000;
+
+          var sky = getLocalSkyPeriod();
+          var weather = 'clear';
+          var freezing = false;
+          var windowGoodNowOrSoon = false;
+
+          if (scored) {
+            var now = scored.now;
+            var best = scored.best;
+            var curIsDay = scored.current && scored.current.is_day !== undefined
+              ? Number(scored.current.is_day) === 1
+              : now.isDay;
+            var curCode = scored.current && Number.isFinite(Number(scored.current.weather_code))
+              ? Number(scored.current.weather_code)
+              : null;
+            var curTemp = scored.current && Number.isFinite(Number(scored.current.temperature_2m))
+              ? Number(scored.current.temperature_2m)
+              : now.temp;
+
+            var localHour = new Date().getHours();
+            if (!curIsDay) {
+              sky = 'night';
+            } else if (localHour < 7 || localHour >= 17) {
+              sky = 'twilight';
+            } else {
+              sky = 'day';
+            }
+
+            if (curCode !== null) {
+              weather = classifyWeatherKind(curCode);
+            } else if (now.wmo) {
+              if (now.wmo.label === 'rainy') weather = 'rain';
+              else if (now.wmo.label === 'snowy') weather = 'snow';
+              else if (now.wmo.label === 'stormy') weather = 'storm';
+              else if (now.wmo.label === 'foggy') weather = 'fog';
+              else if (now.wmo.label === 'cloudy' || now.wmo.label === 'partly cloudy') weather = 'cloudy';
+              else weather = 'clear';
+            }
+
+            freezing = curTemp !== null && curTemp <= CONFIG.canvas.freezingTempC;
+            var isNowPeak = best.index === 0 || (best.score - now.score <= CONFIG.peakTolerance);
+            var badNow = weather === 'rain' || weather === 'snow' || weather === 'storm' || freezing || now.wmo.rough;
+            windowGoodNowOrSoon = !badNow && curIsDay && (isNowPeak || best.index <= 2);
+          }
+
+          var isBadWeather = weather === 'rain' || weather === 'snow' || weather === 'storm' || freezing;
+          var mood = 'happy';
+          if (justWalked) {
+            mood = 'happy';
+          } else if (isBadWeather) {
+            mood = 'weather_pause';
+          } else if (walkDue || windowGoodNowOrSoon) {
+            mood = 'excited';
+          } else {
+            mood = 'happy';
+          }
+
+          runtime.scene = {
+            mood: mood,
+            sky: sky,
+            weather: weather,
+            freezing: freezing
+          };
+
+          if (els.canvas) {
+            var moodText = mood === 'excited'
+              ? 'excited for a walk'
+              : (mood === 'weather_pause' ? 'waiting out the weather' : 'resting happily');
+            els.canvas.setAttribute('aria-label', 'Pet ' + data.dogName + ' (' + moodText + ')');
+          }
+        }
+
+        function px(x, y, w, h, color) {
+          ctx.fillStyle = color;
+          ctx.fillRect(Math.round(x), Math.round(y), Math.round(w), Math.round(h));
+        }
+
+        function drawHeart(cx, cy, color, bright) {
+          var x = Math.round(cx);
+          var y = Math.round(cy);
+          px(x - 2, y, 2, 1, color);
+          px(x + 1, y, 2, 1, color);
+          px(x - 2, y + 1, 5, 1, color);
+          px(x - 1, y + 2, 3, 1, color);
+          px(x, y + 3, 1, 1, color);
+          if (bright) {
+            px(x - 1, y + 1, 1, 1, bright);
+          }
+        }
+
+        function drawCloud(x, y, w, light, dark) {
+          var ix = Math.round(x);
+          var iy = Math.round(y);
+          var iw = Math.round(w);
+          px(ix + 3, iy, iw - 6, 3, light);
+          px(ix + 1, iy + 2, iw - 2, 3, light);
+          px(ix, iy + 4, iw, 2, dark);
+          px(ix + 2, iy + 6, iw - 4, 1, dark);
+        }
+
+        function drawScene(isStaticResting) {
+          if (!ctx) return;
+          ctx.imageSmoothingEnabled = false;
+
+          var W = runtime.viewport.width;
+          var H = runtime.viewport.height;
+          var G = runtime.viewport.groundY;
+          if (!W || !H) return;
+          syncSceneEnv(W, G);
+
+          var pal = CONFIG.canvas.palette;
+          var sc = runtime.scene;
+          var tick = isStaticResting ? 0 : runtime.sceneTick;
+          var isNight = sc.sky === 'night';
+          var isStormyOrRain = sc.weather === 'rain' || sc.weather === 'storm';
+
+          // 1. Sky gradient bands (full logical width)
+          var skyBands = pal.skyTwilight;
+          if (isStormyOrRain) {
+            skyBands = pal.skyRough;
+          } else if (sc.sky === 'day') {
+            skyBands = pal.skyDay;
+          } else if (sc.sky === 'night') {
+            skyBands = pal.skyNight;
+          }
+          var bandH = Math.ceil(G / skyBands.length);
+          for (var b = 0; b < skyBands.length; b += 1) {
+            px(0, b * bandH, W, bandH, skyBands[b]);
+          }
+
+          // Subtle muted storm cloud shimmer (very low-glare)
+          if (!isStaticResting && sc.weather === 'storm' && (tick % 47 === 0)) {
+            px(0, 0, W, G, 'rgba(180, 200, 225, 0.09)');
+          }
+
+          // 2. Celestial body (sun / moon / stars)
+          var celestialX = W - Math.max(22, Math.round(W * 0.16));
+          var celestialY = Math.max(8, Math.round(G * 0.16));
+
+          if (sc.sky === 'night' || sc.sky === 'twilight') {
+            if (!isStormyOrRain) {
+              var starCount = sc.sky === 'night' ? sceneEnv.stars.length : Math.ceil(sceneEnv.stars.length * 0.5);
+              for (var si = 0; si < starCount; si += 1) {
+                var st = sceneEnv.stars[si];
+                var twinkle = ((Math.floor(tick / 6) + st.phase) % 4) !== 0;
+                px(st.x, st.y, 1, 1, twinkle ? pal.star : pal.starDim);
+              }
+            }
+            if (sc.sky === 'night' && !isStormyOrRain) {
+              // Crescent moon
+              px(celestialX + 1, celestialY, 6, 6, pal.moon);
+              px(celestialX, celestialY + 1, 8, 4, pal.moon);
+              px(celestialX + 3, celestialY, 5, 4, skyBands[0]);
+              px(celestialX + 4, celestialY + 1, 4, 3, skyBands[0]);
+            }
+          }
+
+          if (sc.sky === 'day' && !isStormyOrRain && sc.weather !== 'fog') {
+            // Soft low-glare sun
+            px(celestialX, celestialY, 10, 10, pal.sunHalo);
+            px(celestialX + 1, celestialY + 1, 8, 8, pal.sun);
+            px(celestialX + 2, celestialY, 6, 10, pal.sun);
+            px(celestialX, celestialY + 2, 10, 6, pal.sun);
+          } else if (sc.sky === 'twilight' && !isStormyOrRain) {
+            // Low twilight setting sun glow on right horizon
+            px(celestialX - 4, G - 10, 14, 6, pal.sunHalo);
+            px(celestialX - 2, G - 8, 10, 5, pal.sun);
+          }
+
+          // 3. Drifting pixel clouds (spanning full width)
+          var cloudCount = sc.weather === 'clear'
+            ? Math.min(sceneEnv.clouds.length, Math.max(2, Math.round(sceneEnv.clouds.length * 0.5)))
+            : sceneEnv.clouds.length;
+          var cLight = (isStormyOrRain || isNight) ? pal.cloudStormLight : pal.cloudLight;
+          var cDark = (isStormyOrRain || isNight) ? pal.cloudStormDark : pal.cloudDark;
+          for (var ci = 0; ci < cloudCount; ci += 1) {
+            var cl = sceneEnv.clouds[ci];
+            var cx = ((cl.x + tick * cl.speed) % (W + 34)) - 32;
+            drawCloud(cx, cl.y, cl.w, cLight, cDark);
+          }
+
+          // 4. Distant hills spanning full width
+          var hillColor = isNight ? pal.hillNight : pal.hillFar;
+          for (var hx0 = -8; hx0 < W + 48; hx0 += 88) {
+            px(hx0, G - 5, 56, 5, hillColor);
+            px(hx0 + 8, G - 7, 36, 2, hillColor);
+            px(hx0 + 44, G - 4, 48, 4, hillColor);
+            px(hx0 + 54, G - 6, 28, 2, hillColor);
+          }
+
+          // Wooden horizon fence spanning full width
+          for (var fx = 4; fx < W; fx += 14) {
+            px(fx, G - 5, 2, 5, pal.woodDark);
+          }
+          px(0, G - 3, W, 1, pal.woodDark);
+
+          // Anchored doghouse & dog coordinates
+          var anchors = getSceneAnchors(W, G);
+          var dhx = anchors.doghouseX;
+
+          // Cozy wooden doghouse
+          px(dhx, G - 15, 22, 15, pal.woodMid);
+          px(dhx, G - 15, 2, 15, pal.woodDark);
+          px(dhx + 20, G - 15, 2, 15, pal.woodDark);
+          // Roof
+          px(dhx - 3, G - 17, 28, 3, pal.woodRoof);
+          px(dhx, G - 20, 22, 3, pal.woodRoof);
+          px(dhx + 4, G - 22, 14, 2, pal.woodRoof);
+          // Arch doorway
+          px(dhx + 7, G - 10, 8, 10, pal.dogOutline);
+          px(dhx + 8, G - 11, 6, 1, pal.dogOutline);
+
+          // 5. Layered grass ground spanning full width and height
+          var gTop = isNight ? pal.grassNightTop : pal.grassTop;
+          var gMid = isNight ? pal.grassNightMid : pal.grassMid;
+          var gDeep = isNight ? pal.grassNightDeep : pal.grassDeep;
+          px(0, G, W, 3, gTop);
+          px(0, G + 3, W, 8, gMid);
+          px(0, G + 11, W, Math.max(0, H - (G + 11)), gDeep);
+
+          // Subtle grass tufts & frost dots across full width
+          for (var tx = 6; tx < W - 4; tx += 22) {
+            px(tx, G - 1, 1, 2, gTop);
+            px(tx + 2, G - 1, 1, 1, gTop);
+            if (sc.weather === 'snow' || sc.freezing) {
+              px(tx + 1, G, 2, 1, pal.frost);
+            }
+          }
+
+          // 6. Pixel Dog
+          var mood = isStaticResting ? 'happy' : sc.mood;
+          var hopOffset = 0;
+          if (!isStaticResting && runtime.hopFrames > 0) {
+            var prog = runtime.hopFrames / CONFIG.canvas.hopDurationFrames;
+            hopOffset = Math.round(Math.sin(prog * Math.PI) * 7);
+          }
+
+          var dogBaseX = anchors.dogBaseX;
+          var dogBaseY = anchors.dogBaseY;
+
+          if (mood === 'excited') {
+            // Gentle playful trot/bounce
+            var trotCycle = tick % 16;
+            var strideX = trotCycle < 8 ? Math.floor(trotCycle / 2) : Math.floor((16 - trotCycle) / 2);
+            var bounceY = (tick % 4 === 1 || tick % 4 === 2) ? 1 : 0;
+            var dx = dogBaseX - 2 + strideX;
+            var dy = dogBaseY - bounceY - hopOffset;
+
+            // Ground shadow
+            px(dx - 2, dogBaseY + 2, 18, 2, gDeep);
+
+            // Fast wagging tail
+            var tailUp = (tick % 2 === 0);
+            px(dx - 3, dy - (tailUp ? 11 : 9), 3, 2, pal.dogFur);
+            px(dx - 4, dy - (tailUp ? 13 : 10), 2, 2, pal.dogCream);
+
+            // Legs (alternating trot)
+            var legPhase = tick % 4;
+            px(dx + 1, dy - 3 + (legPhase < 2 ? 0 : 1), 2, 4, pal.dogFurShade);
+            px(dx + 4, dy - 3 + (legPhase < 2 ? 1 : 0), 2, 4, pal.dogFur);
+            px(dx + 10, dy - 3 + (legPhase < 2 ? 1 : 0), 2, 4, pal.dogFurShade);
+            px(dx + 12, dy - 3 + (legPhase < 2 ? 0 : 1), 2, 4, pal.dogFur);
+
+            // Body
+            px(dx, dy - 9, 14, 7, pal.dogFur);
+            px(dx + 2, dy - 4, 10, 2, pal.dogCream);
+            px(dx, dy - 9, 14, 1, pal.dogFurShade);
+
+            // Collar + tag
+            px(dx + 11, dy - 9, 2, 5, pal.dogCollar);
+            px(dx + 13, dy - 5, 1, 1, pal.dogCollarTag);
+
+            // Head (perked & happy)
+            px(dx + 10, dy - 15, 9, 7, pal.dogFur);
+            px(dx + 14, dy - 11, 6, 3, pal.dogCream);
+            // Ears
+            px(dx + 11, dy - 18, 2, 3, pal.dogFur);
+            px(dx + 12, dy - 17, 1, 2, pal.dogEarInner);
+            px(dx + 15, dy - 18, 2, 3, pal.dogFur);
+            // Eye + nose + happy tongue
+            px(dx + 15, dy - 13, 1, 2, pal.dogOutline);
+            px(dx + 19, dy - 11, 2, 1, pal.dogOutline);
+            px(dx + 17, dy - 8, 2, 1, pal.heart);
+
+            // Optional periodic "!" or heart glint above head
+            var glintCycle = tick % 24;
+            if (glintCycle < 10) {
+              var gx = dx + 15;
+              var gy = dy - 24 - (glintCycle % 4 < 2 ? 1 : 0);
+              if (tick % 48 < 24) {
+                // Pixel "!"
+                px(gx, gy, 2, 4, pal.glint);
+                px(gx, gy + 5, 2, 1, pal.glint);
+              } else {
+                // Tiny heart glint
+                drawHeart(gx + 1, gy + 1, pal.heart, pal.heartBright);
+              }
+            }
+          } else if (mood === 'weather_pause') {
+            // Seated calmly near doghouse looking up at rain/snow
+            var wx = anchors.weatherPauseX;
+            var wy = dogBaseY - hopOffset;
+            var earTwitch = (!isStaticResting && (tick % 26 === 0 || tick % 26 === 1)) ? 1 : 0;
+
+            // Ground shadow
+            px(wx - 2, dogBaseY + 2, 15, 2, gDeep);
+
+            // Tucked tail
+            px(wx - 2, wy - 3, 3, 2, pal.dogFurShade);
+
+            // Seated haunches & body
+            px(wx, wy - 8, 10, 8, pal.dogFur);
+            px(wx + 1, wy - 3, 4, 3, pal.dogFurShade);
+            px(wx + 6, wy - 5, 4, 5, pal.dogCream);
+            // Front paws
+            px(wx + 8, wy - 1, 3, 2, pal.dogCream);
+
+            // Collar
+            px(wx + 5, wy - 9, 5, 2, pal.dogCollar);
+            px(wx + 9, wy - 8, 1, 1, pal.dogCollarTag);
+
+            // Head tilted slightly upward looking at sky
+            px(wx + 4, wy - 16, 9, 7, pal.dogFur);
+            px(wx + 9, wy - 14, 5, 3, pal.dogCream);
+            // Ears (slow occasional twitch)
+            px(wx + 4, wy - 18 + earTwitch, 2, 3, pal.dogFur);
+            px(wx + 8, wy - 19, 2, 3, pal.dogFur);
+            px(wx + 9, wy - 18, 1, 2, pal.dogEarInner);
+            // Attentive eye looking up + nose
+            px(wx + 10, wy - 15, 1, 1, pal.dogOutline);
+            px(wx + 13, wy - 14, 2, 1, pal.dogOutline);
+          } else {
+            // Just Walked / Happy: curled up / resting calmly on the grass
+            var hx = dogBaseX;
+            var hy = dogBaseY - hopOffset;
+            var breathe = (!isStaticResting && (tick % 14 >= 7)) ? 1 : 0;
+            var slowWag = (!isStaticResting && (tick % 20 >= 16)) ? 1 : 0;
+
+            // Ground shadow
+            px(hx - 2, dogBaseY + 2, 19, 2, gDeep);
+
+            // Slow resting tail
+            px(hx - 3, hy - 4 - slowWag, 4, 2, pal.dogFur);
+            px(hx - 4, hy - 5 - slowWag, 2, 2, pal.dogCream);
+
+            // Curled body with gentle breathing bob
+            px(hx, hy - 7 - breathe, 14, 7 + breathe, pal.dogFur);
+            px(hx + 2, hy - 3, 10, 3, pal.dogCream);
+            px(hx + 1, hy - 7 - breathe, 12, 1, pal.dogFurShade);
+
+            // Collar
+            px(hx + 10, hy - 7 - breathe, 2, 4, pal.dogCollar);
+
+            // Resting head & tucked paws
+            px(hx + 10, hy - 11 - breathe, 8, 6, pal.dogFur);
+            px(hx + 14, hy - 8 - breathe, 5, 3, pal.dogCream);
+            px(hx + 12, hy - 1, 5, 2, pal.dogCream);
+            // Soft relaxed ears
+            px(hx + 10, hy - 13 - breathe, 2, 2, pal.dogFur);
+            px(hx + 14, hy - 13 - breathe, 2, 2, pal.dogFur);
+            // Happy closed-arc eye + nose
+            px(hx + 14, hy - 9 - breathe, 2, 1, pal.dogOutline);
+            px(hx + 18, hy - 8 - breathe, 1, 1, pal.dogOutline);
+          }
+
+          // 7. Click heart particles
+          for (var hi = 0; hi < runtime.hearts.length; hi += 1) {
+            var h = runtime.hearts[hi];
+            drawHeart(h.x, h.y, pal.heart, pal.heartBright);
+          }
+
+          // 8. Foreground weather overlays
+          if (sc.weather === 'fog') {
+            px(0, G - 18, W, 6, pal.fog);
+            px(0, G - 9, W, 5, pal.fog);
+          } else if (sc.weather === 'rain' || sc.weather === 'storm') {
+            for (var ri = 0; ri < sceneEnv.rain.length; ri += 1) {
+              var drop = sceneEnv.rain[ri];
+              var rx = Math.round(drop.x);
+              var ry = Math.round(drop.y);
+              px(rx, ry, 1, drop.len, pal.rain);
+              if (ry + drop.len >= G - 1) {
+                px(rx - 1, G, 3, 1, pal.rainSplash);
+              }
+            }
+          } else if (sc.weather === 'snow') {
+            for (var sni = 0; sni < sceneEnv.snow.length; sni += 1) {
+              var flake = sceneEnv.snow[sni];
+              var sx = Math.round(flake.x + Math.sin(tick * 0.25 + flake.phase) * 2);
+              var sy = Math.round(flake.y);
+              px((sx + W) % W, sy, flake.size, flake.size, pal.snow);
+            }
+          }
+        }
+
+        function stepSceneParticles() {
+          var W = runtime.viewport.width;
+          var G = runtime.viewport.groundY;
+          if (!W || !G) return;
+          runtime.sceneTick += 1;
+
+          if (runtime.hopFrames > 0) {
+            runtime.hopFrames -= 1;
+          }
+
+          for (var hi = runtime.hearts.length - 1; hi >= 0; hi -= 1) {
+            var h = runtime.hearts[hi];
+            h.y -= 1;
+            h.x += h.vx;
+            h.life -= 1;
+            if (h.life <= 0) {
+              runtime.hearts.splice(hi, 1);
+            }
+          }
+
+          var weather = runtime.scene.weather;
+          if (weather === 'rain' || weather === 'storm') {
+            for (var ri = 0; ri < sceneEnv.rain.length; ri += 1) {
+              var drop = sceneEnv.rain[ri];
+              drop.y += drop.speed;
+              drop.x -= 1;
+              if (drop.y >= G) {
+                drop.y = -drop.len;
+                drop.x = (drop.x + W + 17) % W;
+              }
+              if (drop.x < 0) {
+                drop.x += W;
+              }
+            }
+          } else if (weather === 'snow') {
+            for (var si = 0; si < sceneEnv.snow.length; si += 1) {
+              var flake = sceneEnv.snow[si];
+              flake.y += 1;
+              if (flake.y >= G) {
+                flake.y = 0;
+                flake.x = (flake.x + 13) % W;
+              }
+            }
+          }
+        }
+
+        function stopCanvasLoop(drawStaticFrame) {
+          if (runtime.rafId !== null) {
+            window.cancelAnimationFrame(runtime.rafId);
+            runtime.rafId = null;
+          }
+          if (drawStaticFrame) {
+            drawScene(true);
+          }
+        }
+
+        function canvasLoop(nowMs) {
+          if (isSleepingNow()) {
+            stopCanvasLoop(true);
+            return;
+          }
+          var interval = 1000 / CONFIG.canvas.fps;
+          if (nowMs - runtime.lastFrameMs >= interval) {
+            runtime.lastFrameMs = nowMs;
+            stepSceneParticles();
+            drawScene(false);
+          }
+          runtime.rafId = window.requestAnimationFrame(canvasLoop);
+        }
+
+        function startCanvasLoop() {
+          if (isSleepingNow()) {
+            stopCanvasLoop(true);
+            return;
+          }
+          if (runtime.rafId === null) {
+            runtime.lastFrameMs = 0;
+            drawScene(false);
+            runtime.rafId = window.requestAnimationFrame(canvasLoop);
+          }
+        }
+
+        function triggerDogHop() {
+          if (isSleepingNow()) {
+            return;
+          }
+          runtime.hopFrames = CONFIG.canvas.hopDurationFrames;
+          var anchors = getSceneAnchors(runtime.viewport.width, runtime.viewport.groundY);
+          var anchorX = runtime.scene.mood === 'weather_pause' ? (anchors.weatherPauseX + 8) : (anchors.dogBaseX + 10);
+          var anchorY = runtime.viewport.groundY - 18;
+          runtime.hearts.push(
+            { x: anchorX - 6, y: anchorY, vx: -0.35, life: 12 },
+            { x: anchorX, y: anchorY - 3, vx: 0, life: 14 },
+            { x: anchorX + 6, y: anchorY + 1, vx: 0.35, life: 12 }
+          );
+          if (runtime.hearts.length > 12) {
+            runtime.hearts.splice(0, runtime.hearts.length - 12);
+          }
+          drawScene(false);
+        }
+
         function renderWeatherAndNudge() {
           var dog = data.dogName;
           els.nudgeCard.classList.remove('is-peak', 'is-soon', 'is-rough');
@@ -1034,6 +1931,7 @@
             els.nudgeText.textContent = fillTemplate(CONFIG.copy.noLocation, { dog: dog });
             els.forecastMeta.textContent = '';
             els.cacheAge.textContent = 'Timer only';
+            updateSceneState(null);
             return;
           }
 
@@ -1055,6 +1953,7 @@
               els.forecastMeta.textContent = '';
               els.cacheAge.textContent = 'No cache';
             }
+            updateSceneState(null);
             return;
           }
 
@@ -1064,8 +1963,11 @@
             els.nudgeText.textContent = CONFIG.copy.offline;
             els.forecastMeta.textContent = '';
             els.cacheAge.textContent = '';
+            updateSceneState(null);
             return;
           }
+
+          updateSceneState(scored);
 
           var now = scored.now;
           var best = scored.best;
@@ -1142,6 +2044,8 @@
 
           renderWeatherAndNudge();
           updateBadge();
+          recalculateViewport(false);
+          drawScene(isSleepingNow());
         }
 
         function syncSettingsFields() {
@@ -1276,8 +2180,10 @@
               fetchWeather(false);
             }
             startTimers();
+            startCanvasLoop();
           } else {
             stopTimers();
+            stopCanvasLoop(true);
           }
         }
 
@@ -1358,6 +2264,26 @@
 
         // Event wiring
         els.walkBtn.addEventListener('click', recordWalk);
+
+        if (els.canvas) {
+          els.canvas.addEventListener('click', triggerDogHop);
+          els.canvas.addEventListener('keydown', function (event) {
+            if (event.key === 'Enter' || event.key === ' ') {
+              event.preventDefault();
+              triggerDogHop();
+            }
+          });
+        }
+
+        if (typeof ResizeObserver === 'function' && els.stage) {
+          var stageResizeObserver = new ResizeObserver(function () {
+            recalculateViewport(true);
+          });
+          stageResizeObserver.observe(els.stage);
+        }
+        window.addEventListener('resize', function () {
+          recalculateViewport(true);
+        });
 
         els.refreshBtn.addEventListener('click', function () {
           if (data.location) {
@@ -1497,12 +2423,16 @@
         });
 
         // Initial render & optional fetch
+        recalculateViewport(false);
         render();
         if (!isSleepingNow()) {
           startTimers();
+          startCanvasLoop();
           if (data.location && !isCacheFresh()) {
             fetchWeather(false);
           }
+        } else {
+          stopCanvasLoop(true);
         }
       })();
     </script>
