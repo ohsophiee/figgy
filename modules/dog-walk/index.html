@@ -245,6 +245,77 @@
         display: none;
       }
 
+      /* 6-hour compact weather forecast strip */
+      .dw-forecast-strip {
+        flex: 0 0 auto;
+        display: grid;
+        grid-template-columns: repeat(6, minmax(0, 1fr));
+        gap: 4px;
+        pointer-events: none;
+      }
+
+      .dw-forecast-strip[hidden] {
+        display: none;
+      }
+
+      .dw-hour-cell {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 2px;
+        min-width: 0;
+        padding: 4px 2px;
+        border-radius: 7px;
+        border: 1px solid rgba(255, 255, 255, 0.14);
+        background: rgba(11, 15, 22, 0.78);
+        box-shadow: 0 2px 6px rgba(0, 0, 0, 0.24);
+        backdrop-filter: blur(4px);
+        -webkit-backdrop-filter: blur(4px);
+        pointer-events: auto;
+        cursor: default;
+      }
+
+      .dw-hour-cell.is-best {
+        border-color: rgba(242, 204, 96, 0.62);
+        background: rgba(44, 34, 14, 0.82);
+        box-shadow: 0 0 0 1px rgba(242, 204, 96, 0.18), 0 2px 6px rgba(0, 0, 0, 0.28);
+      }
+
+      .dw-hour-time {
+        font-family: var(--font-mono);
+        font-size: 9.5px;
+        line-height: 1.1;
+        color: #b8c2ce;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        max-width: 100%;
+      }
+
+      .dw-hour-cell.is-best .dw-hour-time {
+        color: #f5d87e;
+        font-weight: 600;
+      }
+
+      .dw-hour-icon {
+        width: 18px;
+        height: 18px;
+        display: block;
+        flex: 0 0 auto;
+        image-rendering: pixelated;
+        image-rendering: crisp-edges;
+      }
+
+      .dw-hour-temp {
+        font-family: var(--font-mono);
+        font-size: 11px;
+        font-weight: 600;
+        line-height: 1.1;
+        color: #f0f6fc;
+        white-space: nowrap;
+      }
+
       /* Bottom floating action bar & status */
       .dw-tracker {
         display: flex;
@@ -677,6 +748,24 @@
         .dw-forecast-meta {
           font-size: 9.5px;
         }
+        .dw-forecast-strip {
+          gap: 3px;
+        }
+        .dw-hour-cell {
+          padding: 3px 1px;
+          gap: 1px;
+          border-radius: 6px;
+        }
+        .dw-hour-time {
+          font-size: 9px;
+        }
+        .dw-hour-icon {
+          width: 16px;
+          height: 16px;
+        }
+        .dw-hour-temp {
+          font-size: 10px;
+        }
         .dw-tracker {
           gap: 4px;
         }
@@ -718,6 +807,24 @@
         }
         .dw-forecast-meta {
           display: none;
+        }
+        .dw-forecast-strip {
+          gap: 2px;
+        }
+        .dw-hour-cell {
+          padding: 2px 1px;
+          gap: 1px;
+          border-radius: 5px;
+        }
+        .dw-hour-time {
+          font-size: 8.5px;
+        }
+        .dw-hour-icon {
+          width: 14px;
+          height: 14px;
+        }
+        .dw-hour-temp {
+          font-size: 9.5px;
         }
         .dw-tracker {
           gap: 3px;
@@ -775,6 +882,8 @@
             <p id="dw-nudge-text" class="dw-nudge-text"></p>
             <p id="dw-forecast-meta" class="dw-forecast-meta"></p>
           </section>
+
+          <section id="dw-forecast-strip" class="dw-forecast-strip" aria-label="6-hour weather forecast" hidden></section>
         </div>
 
         <div id="dw-bottom" class="dw-bottom">
@@ -1199,7 +1308,8 @@
             skySafeTopY: 28,
             bottomSafeY: 112,
             groundY: 96
-          }
+          },
+          lastCompactForecast: null
         };
 
         var data = loadValidatedState();
@@ -1216,6 +1326,7 @@
           nudgeCard: document.getElementById('dw-nudge-card'),
           nudgeText: document.getElementById('dw-nudge-text'),
           forecastMeta: document.getElementById('dw-forecast-meta'),
+          forecastStrip: document.getElementById('dw-forecast-strip'),
           walkBtn: document.getElementById('dw-walk-btn'),
           lastWalk: document.getElementById('dw-last-walk'),
           todayCount: document.getElementById('dw-today-count'),
@@ -1519,15 +1630,326 @@
             : hour12 + ':' + mm + ' ' + suffix;
         }
 
-        function formatTemp(tempC, unit) {
+        function formatTemp(tempC, unit, compact) {
           var resolvedUnit = sanitizeTempUnit(unit !== undefined ? unit : data.tempUnit);
+          var suffix = compact ? '°' : ('°' + resolvedUnit);
           if (tempC === null || tempC === undefined || !Number.isFinite(Number(tempC))) {
-            return '--°' + resolvedUnit;
+            return '--' + suffix;
           }
           var valC = Number(tempC);
-          return resolvedUnit === 'C'
-            ? Math.round(valC) + '°C'
-            : Math.round((valC * 9) / 5 + 32) + '°F';
+          var num = resolvedUnit === 'C'
+            ? Math.round(valC)
+            : Math.round((valC * 9) / 5 + 32);
+          return num + suffix;
+        }
+
+        function formatForecastHourLabel(dateOrIso, isCurrentHour, timeFormat, compact) {
+          if (isCurrentHour) {
+            return 'Now';
+          }
+          var resolvedFormat = sanitizeTimeFormat(timeFormat !== undefined ? timeFormat : data.timeFormat);
+          var date = dateOrIso instanceof Date ? dateOrIso : new Date(dateOrIso);
+          if (Number.isNaN(date.getTime())) {
+            return '';
+          }
+          var hours = date.getHours();
+          if (resolvedFormat === '24h') {
+            return (hours < 10 ? '0' : '') + hours + ':00';
+          }
+          var hour12 = hours % 12;
+          if (hour12 === 0) {
+            hour12 = 12;
+          }
+          if (compact) {
+            return hour12 + (hours >= 12 ? 'p' : 'a');
+          }
+          return hour12 + ' ' + (hours >= 12 ? 'PM' : 'AM');
+        }
+
+        var WEATHER_ICON_RECTS = {
+          'clear-day': [
+            [7, 1, 2, 2, '#e0a44c'],
+            [7, 13, 2, 2, '#e0a44c'],
+            [1, 7, 2, 2, '#e0a44c'],
+            [13, 7, 2, 2, '#e0a44c'],
+            [3, 3, 1, 1, '#e0a44c'],
+            [12, 3, 1, 1, '#e0a44c'],
+            [3, 12, 1, 1, '#e0a44c'],
+            [12, 12, 1, 1, '#e0a44c'],
+            [6, 4, 4, 8, '#f2c86b'],
+            [4, 6, 8, 4, '#f2c86b'],
+            [5, 5, 6, 6, '#f2c86b'],
+            [6, 6, 4, 4, '#fff1b8']
+          ],
+          'clear-night': [
+            [5, 3, 4, 1, '#edf3fc'],
+            [4, 4, 3, 2, '#edf3fc'],
+            [3, 6, 3, 4, '#edf3fc'],
+            [4, 10, 3, 2, '#edf3fc'],
+            [5, 12, 5, 1, '#b8cae3'],
+            [7, 11, 3, 1, '#edf3fc'],
+            [9, 10, 2, 1, '#b8cae3'],
+            [11, 3, 1, 3, '#fff1b8'],
+            [10, 4, 3, 1, '#fff1b8'],
+            [13, 7, 1, 1, '#9eb6d6'],
+            [12, 12, 1, 1, '#9eb6d6']
+          ],
+          'partly-cloudy-day': [
+            [4, 2, 2, 1, '#e0a44c'],
+            [1, 5, 1, 2, '#e0a44c'],
+            [2, 3, 1, 1, '#e0a44c'],
+            [8, 3, 1, 1, '#e0a44c'],
+            [3, 4, 4, 4, '#f2c86b'],
+            [4, 5, 2, 2, '#fff1b8'],
+            [7, 6, 4, 1, '#e6eef7'],
+            [5, 7, 7, 2, '#e6eef7'],
+            [4, 9, 10, 2, '#c3d5e8'],
+            [5, 11, 8, 1, '#95adc7']
+          ],
+          'partly-cloudy-night': [
+            [3, 2, 3, 1, '#edf3fc'],
+            [2, 3, 2, 3, '#edf3fc'],
+            [3, 6, 3, 1, '#b8cae3'],
+            [9, 2, 1, 1, '#fff1b8'],
+            [12, 4, 1, 1, '#9eb6d6'],
+            [7, 6, 4, 1, '#c5d4e6'],
+            [5, 7, 7, 2, '#c5d4e6'],
+            [4, 9, 10, 2, '#8da4bf'],
+            [5, 11, 8, 1, '#687f99']
+          ],
+          'cloudy': [
+            [5, 4, 5, 1, '#cfdbe8'],
+            [4, 5, 8, 2, '#cfdbe8'],
+            [2, 7, 12, 3, '#9bb0c7'],
+            [3, 10, 10, 2, '#6c8099']
+          ],
+          'fog': [
+            [5, 3, 6, 1, '#cfdbe8'],
+            [3, 4, 10, 2, '#a8bcd1'],
+            [2, 6, 12, 1, '#8297b0'],
+            [2, 9, 10, 1, '#c7d5e6'],
+            [4, 11, 10, 1, '#9eb3cc'],
+            [2, 13, 9, 1, '#798fa8']
+          ],
+          'rain': [
+            [5, 2, 5, 1, '#b8c8db'],
+            [3, 3, 9, 2, '#b8c8db'],
+            [2, 5, 12, 3, '#7d93ad'],
+            [3, 8, 10, 1, '#5d728a'],
+            [4, 10, 1, 2, '#79c0ff'],
+            [3, 12, 1, 1, '#79c0ff'],
+            [8, 10, 1, 2, '#79c0ff'],
+            [7, 12, 1, 1, '#79c0ff'],
+            [12, 10, 1, 2, '#79c0ff'],
+            [11, 12, 1, 1, '#79c0ff']
+          ],
+          'heavy-rain': [
+            [5, 2, 5, 1, '#a2b5cc'],
+            [3, 3, 9, 2, '#a2b5cc'],
+            [2, 5, 12, 3, '#687d96'],
+            [3, 8, 10, 1, '#4c5f75'],
+            [3, 10, 1, 2, '#58a6ff'],
+            [2, 12, 1, 2, '#a5d6ff'],
+            [6, 10, 1, 3, '#a5d6ff'],
+            [5, 13, 1, 1, '#58a6ff'],
+            [9, 10, 1, 2, '#58a6ff'],
+            [8, 12, 1, 2, '#a5d6ff'],
+            [12, 10, 1, 3, '#a5d6ff'],
+            [11, 13, 1, 1, '#58a6ff']
+          ],
+          'snow': [
+            [5, 2, 5, 1, '#dde8f5'],
+            [3, 3, 9, 2, '#dde8f5'],
+            [2, 5, 12, 3, '#9fb5cf'],
+            [3, 8, 10, 1, '#788fa8'],
+            [4, 10, 1, 1, '#ffffff'],
+            [3, 11, 3, 1, '#b8d8f8'],
+            [4, 12, 1, 1, '#ffffff'],
+            [8, 11, 1, 1, '#ffffff'],
+            [7, 12, 3, 1, '#b8d8f8'],
+            [8, 13, 1, 1, '#ffffff'],
+            [12, 10, 1, 1, '#ffffff'],
+            [11, 11, 3, 1, '#b8d8f8'],
+            [12, 12, 1, 1, '#ffffff']
+          ],
+          'thunderstorm': [
+            [5, 2, 5, 1, '#98aabf'],
+            [3, 3, 9, 2, '#98aabf'],
+            [2, 5, 12, 3, '#5d7087'],
+            [3, 8, 10, 1, '#445469'],
+            [8, 9, 2, 1, '#fff1b8'],
+            [7, 10, 2, 1, '#f2cc60'],
+            [6, 11, 4, 1, '#fff1b8'],
+            [8, 12, 2, 1, '#f2cc60'],
+            [7, 13, 2, 1, '#fff1b8'],
+            [6, 14, 1, 1, '#f2cc60'],
+            [3, 10, 1, 2, '#79c0ff'],
+            [12, 10, 1, 2, '#79c0ff']
+          ]
+        };
+
+        function getWeatherIconKey(code, isDay) {
+          var c = Number(code);
+          if (c === 0 || c === 1) {
+            return isDay ? 'clear-day' : 'clear-night';
+          }
+          if (c === 2) {
+            return isDay ? 'partly-cloudy-day' : 'partly-cloudy-night';
+          }
+          if (c === 3) {
+            return 'cloudy';
+          }
+          if (c === 45 || c === 48) {
+            return 'fog';
+          }
+          if (c === 56 || c === 57 || c === 65 || c === 66 || c === 67 || c === 81 || c === 82) {
+            return 'heavy-rain';
+          }
+          if ((c >= 51 && c <= 64) || c === 80) {
+            return 'rain';
+          }
+          if ((c >= 71 && c <= 77) || c === 85 || c === 86) {
+            return 'snow';
+          }
+          if (c >= 95 && c <= 99) {
+            return 'thunderstorm';
+          }
+          return 'cloudy';
+        }
+
+        function createPixelWeatherIcon(iconKey) {
+          var svgNS = 'http://www.w3.org/2000/svg';
+          var svg = document.createElementNS(svgNS, 'svg');
+          svg.setAttribute('viewBox', '0 0 16 16');
+          svg.setAttribute('width', '18');
+          svg.setAttribute('height', '18');
+          svg.setAttribute('shape-rendering', 'crispEdges');
+          svg.setAttribute('aria-hidden', 'true');
+          svg.setAttribute('class', 'dw-hour-icon');
+          var rects = WEATHER_ICON_RECTS[iconKey] || WEATHER_ICON_RECTS.cloudy;
+          for (var i = 0; i < rects.length; i += 1) {
+            var r = rects[i];
+            var el = document.createElementNS(svgNS, 'rect');
+            el.setAttribute('x', String(r[0]));
+            el.setAttribute('y', String(r[1]));
+            el.setAttribute('width', String(r[2]));
+            el.setAttribute('height', String(r[3]));
+            el.setAttribute('fill', r[4]);
+            svg.appendChild(el);
+          }
+          return svg;
+        }
+
+        function selectSixHourSlice(payload) {
+          if (!payload || !payload.hourly || !Array.isArray(payload.hourly.time) || payload.hourly.time.length === 0) {
+            return [];
+          }
+          var hourly = payload.hourly;
+          var total = hourly.time.length;
+          var now = new Date();
+          var currentHourStart = new Date(
+            now.getFullYear(),
+            now.getMonth(),
+            now.getDate(),
+            now.getHours(),
+            0,
+            0,
+            0
+          ).getTime();
+
+          var startIdx = 0;
+          var foundCurrentOrNext = false;
+          for (var i = 0; i < total; i += 1) {
+            var ts = new Date(hourly.time[i]).getTime();
+            if (!Number.isNaN(ts) && ts >= currentHourStart) {
+              startIdx = i;
+              foundCurrentOrNext = true;
+              break;
+            }
+          }
+          if (!foundCurrentOrNext) {
+            startIdx = Math.max(0, total - 6);
+          } else if (total - startIdx < 6) {
+            startIdx = Math.max(0, total - 6);
+          }
+
+          var count = Math.min(6, total - startIdx);
+          var slice = [];
+          for (var j = 0; j < count; j += 1) {
+            var idx = startIdx + j;
+            var timeIso = String(hourly.time[idx]);
+            var dt = new Date(timeIso);
+            var isCurrentHour = !Number.isNaN(dt.getTime()) &&
+              dt.getFullYear() === now.getFullYear() &&
+              dt.getMonth() === now.getMonth() &&
+              dt.getDate() === now.getDate() &&
+              dt.getHours() === now.getHours();
+            var temp = Number(hourly.temperature_2m && hourly.temperature_2m[idx]);
+            var code = Number(hourly.weather_code && hourly.weather_code[idx]);
+            var isDay = Number(hourly.is_day && hourly.is_day[idx]) === 1;
+            var precip = Number(hourly.precipitation_probability && hourly.precipitation_probability[idx]);
+            slice.push({
+              timeIso: timeIso,
+              isCurrentHour: isCurrentHour,
+              temp: Number.isFinite(temp) ? temp : null,
+              code: Number.isFinite(code) ? code : 3,
+              isDay: isDay,
+              precip: Number.isFinite(precip) ? Math.max(0, Math.round(precip)) : 0,
+              wmo: describeWmo(code)
+            });
+          }
+          return slice;
+        }
+
+        function renderForecastStrip(payload, scored) {
+          if (!els.forecastStrip) {
+            return;
+          }
+          while (els.forecastStrip.firstChild) {
+            els.forecastStrip.removeChild(els.forecastStrip.firstChild);
+          }
+          var slice = selectSixHourSlice(payload);
+          if (!slice.length) {
+            els.forecastStrip.hidden = true;
+            return;
+          }
+
+          var stageW = runtime.viewport.cssWidth || (els.stage ? els.stage.clientWidth : 320) || 320;
+          var compactTime = stageW < 360;
+          runtime.lastCompactForecast = compactTime;
+          var bestIso = scored && scored.best ? scored.best.timeIso : null;
+
+          for (var i = 0; i < slice.length; i += 1) {
+            var slot = slice[i];
+            var isBest = Boolean(bestIso && slot.timeIso === bestIso);
+
+            var cell = document.createElement('div');
+            cell.className = isBest ? 'dw-hour-cell is-best' : 'dw-hour-cell';
+
+            var tooltip = formatClockTime(slot.timeIso, data.timeFormat) +
+              ' · ' + slot.wmo.shortLabel +
+              ' · ' + formatTemp(slot.temp, data.tempUnit) +
+              ' · ' + slot.precip + '% rain' +
+              (isBest ? ' · Best walk window' : '');
+            cell.setAttribute('title', tooltip);
+
+            var timeEl = document.createElement('span');
+            timeEl.className = 'dw-hour-time';
+            timeEl.textContent = formatForecastHourLabel(slot.timeIso, slot.isCurrentHour, data.timeFormat, compactTime);
+
+            var iconEl = createPixelWeatherIcon(getWeatherIconKey(slot.code, slot.isDay));
+
+            var tempEl = document.createElement('span');
+            tempEl.className = 'dw-hour-temp';
+            tempEl.textContent = formatTemp(slot.temp, data.tempUnit, true);
+
+            cell.appendChild(timeEl);
+            cell.appendChild(iconEl);
+            cell.appendChild(tempEl);
+            els.forecastStrip.appendChild(cell);
+          }
+
+          els.forecastStrip.hidden = false;
         }
 
         function formatElapsed(ms) {
@@ -1908,13 +2330,13 @@
             ? Math.max(0, Math.round(stageRect.bottom - els.bottomOverlay.getBoundingClientRect().top))
             : 84;
 
-          var skySafeTopY = Math.min(Math.floor(logicalH * 0.44), Math.ceil((topH + 4) / scale));
-          var bottomSafeY = Math.max(skySafeTopY + 34, logicalH - Math.ceil((bottomH + 4) / scale));
-          var openH = Math.max(30, bottomSafeY - skySafeTopY);
+          var skySafeTopY = Math.min(Math.floor(logicalH * 0.52), Math.ceil((topH + 4) / scale));
+          var bottomSafeY = Math.max(skySafeTopY + 30, logicalH - Math.ceil((bottomH + 4) / scale));
+          var openH = Math.max(28, bottomSafeY - skySafeTopY);
 
           var preferredGroundY = Math.round(skySafeTopY + openH * 0.74);
           var maxSafeGroundY = bottomSafeY - 9;
-          var minSafeGroundY = Math.min(maxSafeGroundY, skySafeTopY + 26);
+          var minSafeGroundY = Math.min(maxSafeGroundY, skySafeTopY + 22);
           var groundY = Math.max(minSafeGroundY, Math.min(maxSafeGroundY, preferredGroundY));
 
           runtime.viewport.cssWidth = vw;
@@ -1925,6 +2347,18 @@
           runtime.viewport.skySafeTopY = skySafeTopY;
           runtime.viewport.bottomSafeY = bottomSafeY;
           runtime.viewport.groundY = groundY;
+
+          var nextCompactForecast = vw < 360;
+          if (
+            els.forecastStrip &&
+            !els.forecastStrip.hidden &&
+            runtime.lastCompactForecast !== null &&
+            nextCompactForecast !== runtime.lastCompactForecast &&
+            data.weatherCache &&
+            data.weatherCache.payload
+          ) {
+            renderForecastStrip(data.weatherCache.payload, scoreWindow(data.weatherCache.payload));
+          }
 
           if (els.canvas.width !== logicalW) {
             els.canvas.width = logicalW;
@@ -3949,6 +4383,7 @@
             els.nudgeText.textContent = fillTemplate(CONFIG.copy.noLocation, { dog: dog });
             els.forecastMeta.textContent = '';
             els.cacheAge.textContent = 'Timer only';
+            renderForecastStrip(null, null);
             updateSceneState(null);
             return;
           }
@@ -3971,6 +4406,7 @@
               els.forecastMeta.textContent = '';
               els.cacheAge.textContent = 'No cache';
             }
+            renderForecastStrip(null, null);
             updateSceneState(null);
             return;
           }
@@ -3981,10 +4417,12 @@
             els.nudgeText.textContent = CONFIG.copy.offline;
             els.forecastMeta.textContent = '';
             els.cacheAge.textContent = '';
+            renderForecastStrip(null, null);
             updateSceneState(null);
             return;
           }
 
+          renderForecastStrip(cache.payload, scored);
           updateSceneState(scored);
 
           var now = scored.now;

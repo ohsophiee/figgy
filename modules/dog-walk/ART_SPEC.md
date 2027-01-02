@@ -3,10 +3,10 @@
 ## 1. Canvas, Scaling & Overlay Rules
 - **Full-Bleed Viewport Lock:** The stage container (`.dw-stage`) is locked to `position: fixed; inset: 0; width: 100vw; height: 100vh; overflow: hidden;`, and `<canvas>` is locked to `position: absolute; inset: 0; width: 100%; height: 100%; display: block;` so maximizing and shrinking never traps layout dimensions or introduces scrollbars.
 - **Crisp Higher-Density Pixel Scale (No Letterboxing):** A `ResizeObserver` on `.dw-stage` (plus `window` `resize`) computes a crisp integer pixel scale (`2×` to `4×`: `2×` below `540px` wide or `300px` tall, `3×` from `540px–1039px`, and `4×` at `1040px+` wide & `420px+` tall) and logical canvas dimensions (`Math.ceil(vw / scale) × Math.ceil(vh / scale)`, minimum `120 × 104`). On desktop/maximized viewports, logical width lands around `~260–360px` (`3–4px` per art pixel), scaling smoothly down on `3×3` tiles without chunky blocks or seams.
-- **HUD-Safe Horizon & Celestial Layout:** `recalculateViewport` measures both `#dw-top` (header + weather nudge pill) and `#dw-bottom` (action button + stats + footer) to compute `skySafeTopY` and `bottomSafeY` in logical coordinates:
-  - Sun and crescent moon are placed cleanly inside the open sky below `skySafeTopY` so they are never clipped behind the top bar or weather nudge banner.
-  - `groundY` sits in the lower-middle of the open band (`~74%` of open height, clamped between `skySafeTopY + 26` and `bottomSafeY - 9`) so the storybook doghouse, fence, stepping stones, and dog walking strip stay framed cleanly between the top nudge pill and bottom action bar at both `3×3` and maximized sizes.
-- **Floating HUD Overlay:** All controls sit inside a `pointer-events: none` overlay layer with high-contrast translucent dark-glass pills (`rgba(11, 15, 22, 0.80)` + subtle drop shadow, blur, and crisp borders) and `pointer-events: auto` only on interactive buttons, pills, and the settings drawer, leaving open sky, grass, and the dog clickable.
+- **HUD-Safe Horizon & Celestial Layout:** `recalculateViewport` measures both `#dw-top` (header + weather nudge pill + 6-hour forecast strip when visible) and `#dw-bottom` (action button + stats + footer) to compute `skySafeTopY` and `bottomSafeY` in logical coordinates:
+  - Sun and crescent moon are placed cleanly inside the open sky below `skySafeTopY` so they are never clipped behind the top bar, weather nudge banner, or 6-hour forecast strip.
+  - `groundY` sits in the lower-middle of the open band (`~74%` of open height, clamped between `skySafeTopY + 22` and `bottomSafeY - 9`) so the storybook doghouse, fence, stepping stones, and dog walking strip stay framed cleanly between the top stack and bottom action bar at both `3×3` and maximized sizes.
+- **Floating HUD Overlay:** All controls sit inside a `pointer-events: none` overlay layer with high-contrast translucent dark-glass pills (`rgba(11, 15, 22, 0.80)` + subtle drop shadow, blur, and crisp borders) and `pointer-events: auto` only on interactive buttons, pills, individual forecast panels (leaving gaps click-through), and the settings drawer, leaving open sky, grass, and the dog clickable.
 - **Rendering:** Procedural Canvas 2D with `ctx.imageSmoothingEnabled = false` and CSS `image-rendering: pixelated` / `crisp-edges`. Static Bayer-dithered sky gradients are cached in an offscreen canvas keyed by `(W, G, skyKey)` and blitted in a single draw call per frame.
 - **Coordinates & Camera:** Integer-snapped coordinates (`Math.round`) on every `fillRect`. Static side-view diorama framing (no zoom, no pan, zero soft blurs on pixel layers, no external sprite URLs).
 - **Frame Rate & Sleep Etiquette:** Capped at `10 FPS` (`100 ms` per frame). Cancels `requestAnimationFrame` completely when `sleeping === true` or `document.hidden === true`, drawing one static resting frame (and repainting once on resize without resuming animation).
@@ -108,3 +108,18 @@ Priority order evaluated from existing walk timer (`lastWalkAt`, `intervalHours`
    - `requestAnimationFrame` is cancelled; one static `happy` resting frame is rendered.
 5. **Click / Keyboard Interaction:**
    - Clicking the canvas (or pressing `Enter`/`Space` when focused) triggers a 9-frame parabolic hop (`7 px` peak) with ear/tail perk and a burst of 3 rising `#14161f`-outlined pixel hearts (silent, zero audio).
+
+## 5. 6-Hour Weather Forecast Strip & WMO Pixel SVG Icon Set
+- **Placement & Responsive Layout:** Tucked inside `#dw-top` directly below `#dw-nudge-card` as a 6-column CSS grid (`grid-template-columns: repeat(6, minmax(0, 1fr))`) with `pointer-events: none` on the strip container and `pointer-events: auto` on each `.dw-hour-cell` panel for native `title` tooltips (`"3 PM · Partly cloudy · 72°F · 10% rain"`). Compacts padding, icon size (`18px` → `16px` → `14px`), and typography (`2p` below `360px` width, `2 PM` at `360px+`, or `14:00` in `24h`) at narrow/short `3×3` sizes so zero scrollbars or canvas overlap occur. Hides cleanly (`hidden`) when offline without cache or before a location is configured.
+- **Best Walk Window Highlight:** When the walk-window scorer's `best` hour falls inside the 6 displayed slots, that panel receives `.is-best` (`border-color: rgba(242, 204, 96, 0.62)`, warm dark-amber glass tint `rgba(44, 34, 14, 0.82)`, and `#f5d87e` time label).
+- **Pixel-Styled Inline SVG Icons (`16×16` viewBox, `shape-rendering="crispEdges"`):** Built via `document.createElementNS` (zero `innerHTML`, zero external icon packs) from WMO `weather_code` + `is_day`:
+  - `clear-day` (`0`, `1`, day): Warm stepped sun (`#fff1b8` / `#f2c86b` / `#e0a44c` rays).
+  - `clear-night` (`0`, `1`, night): Crisp crescent moon (`#edf3fc` / `#b8cae3`) + pixel stars (`#fff1b8` / `#9eb6d6`).
+  - `partly-cloudy-day` (`2`, day): Peeking warm sun behind 3-tone cloud (`#e6eef7` / `#c3d5e8` / `#95adc7`).
+  - `partly-cloudy-night` (`2`, night): Peeking crescent moon & stars behind cool cloud (`#c5d4e6` / `#8da4bf` / `#687f99`).
+  - `cloudy` (`3` / fallback): Layered 3-tone overcast cloud (`#cfdbe8` / `#9bb0c7` / `#6c8099`).
+  - `fog` (`45`, `48`): Soft cloud cap over 3 stepped horizontal mist bars (`#c7d5e6` / `#9eb3cc` / `#798fa8`).
+  - `rain` (`51–55`, `61–64`, `80`): Rain cloud + 3 angled light-blue pixel drops (`#79c0ff`).
+  - `heavy-rain` (`56–57`, `65–67`, `81–82`): Deeper rain cloud + 4 dense multi-tone cyan/blue rain streaks (`#58a6ff` / `#a5d6ff`).
+  - `snow` (`71–77`, `85–86`): Pale snow cloud + 3 stepped pixel snowflakes (`#ffffff` / `#b8d8f8`).
+  - `thunderstorm` (`95–99`): Dark storm cloud + jagged warm-gold lightning bolt (`#fff1b8` / `#f2cc60`) + 2 rain ticks (`#79c0ff`).
