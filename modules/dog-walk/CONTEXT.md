@@ -25,6 +25,8 @@ Wrapped in the standard Figgy envelope:
     "dogColor": "golden",
     "location": { "lat": 45.52, "lon": -122.68, "label": "45.52, -122.68" },
     "intervalHours": 4,
+    "tempUnit": "F",
+    "timeFormat": "12h",
     "lastWalkAt": "2027-01-01T15:30:00.000Z",
     "walkLog": ["2027-01-01T15:30:00.000Z"],
     "lastSavedAt": "2027-01-01T18:48:21.000Z",
@@ -40,7 +42,9 @@ Wrapped in the standard Figgy envelope:
 
 - `dogBreed` (optional, default `"classic"`): `"classic"`, `"labrador"`, `"golden"`, `"husky"`, or `"corgi"`.
 - `dogColor` (optional, default `"golden"`): `"golden"`, `"chocolate"`, `"black"`, `"cream"`, `"red"`, `"grey"`, or `"tricolor"`.
-- Missing or unrecognized `dogBreed`/`dogColor` values in existing v1 saves or imported JSON backups fall back cleanly to `"classic"` and `"golden"`.
+- `tempUnit` (optional, default `"F"`): `"F"` or `"C"` (Open-Meteo forecast values stay cached in °C internally and convert at display time).
+- `timeFormat` (optional, default `"12h"`): `"12h"` or `"24h"`.
+- Missing or unrecognized `dogBreed`, `dogColor`, `tempUnit`, or `timeFormat` values in existing v1 saves or imported JSON backups fall back cleanly to `"classic"`, `"golden"`, `"F"`, and `"12h"`.
 - `walkLog` is capped at the 50 most recent ISO timestamps (newest first).
 - Export/Import JSON rejects envelopes whose `moduleId` is not `"dog-walk"` or whose `schemaVersion` is not `1`.
 - Corrupt `localStorage` entries fall back cleanly via `try/catch`.

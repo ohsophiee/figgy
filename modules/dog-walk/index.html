@@ -595,6 +595,54 @@
         transform: scale(1.08);
       }
 
+      /* Segmented pill toggles */
+      .dw-segmented {
+        display: flex;
+        align-items: center;
+        gap: 4px;
+        padding: 2px;
+        border-radius: 8px;
+        border: 1px solid var(--border);
+        background: var(--surface);
+      }
+
+      .dw-seg-btn {
+        appearance: none;
+        flex: 1 1 0;
+        min-width: 0;
+        height: 24px;
+        padding: 0 8px;
+        border-radius: 6px;
+        border: 1px solid transparent;
+        background: transparent;
+        color: var(--text-muted);
+        font-family: var(--font-ui);
+        font-size: 11.5px;
+        font-weight: 500;
+        cursor: pointer;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        transition: background-color 120ms ease, border-color 120ms ease, color 120ms ease;
+      }
+
+      .dw-seg-btn:hover {
+        color: var(--text);
+        background: rgba(255, 255, 255, 0.04);
+      }
+
+      .dw-seg-btn:focus-visible {
+        outline: 2px solid var(--accent);
+        outline-offset: 1px;
+      }
+
+      .dw-seg-btn.is-active {
+        border-color: rgba(88, 166, 255, 0.35);
+        background: var(--accent-soft);
+        color: var(--accent);
+        font-weight: 600;
+      }
+
       /* Compact adjustments for narrow 3x3 tiles */
       @media (max-height: 290px) {
         .dw-overlay {
@@ -783,6 +831,22 @@
             </select>
           </div>
 
+          <div class="dw-field">
+            <span class="dw-label">Temperature</span>
+            <div id="dw-temp-unit-group" class="dw-segmented" role="radiogroup" aria-label="Temperature unit">
+              <button type="button" class="dw-seg-btn" role="radio" data-temp-unit="F" aria-checked="true">&deg;F</button>
+              <button type="button" class="dw-seg-btn" role="radio" data-temp-unit="C" aria-checked="false">&deg;C</button>
+            </div>
+          </div>
+
+          <div class="dw-field">
+            <span class="dw-label">Time Format</span>
+            <div id="dw-time-format-group" class="dw-segmented" role="radiogroup" aria-label="Time format">
+              <button type="button" class="dw-seg-btn" role="radio" data-time-format="12h" aria-checked="true">12-hour</button>
+              <button type="button" class="dw-seg-btn" role="radio" data-time-format="24h" aria-checked="false">24-hour</button>
+            </div>
+          </div>
+
           <hr class="dw-divider" />
 
           <div class="dw-field">
@@ -936,6 +1000,8 @@
           ],
           defaultIntervalHours: 4,
           intervalOptions: [2, 3, 4, 6],
+          defaultTempUnit: 'F',
+          defaultTimeFormat: '12h',
           refreshIntervalMs: 30 * 60 * 1000,
           timerTickMs: 30 * 1000,
           forecastHours: 12,
@@ -1094,6 +1160,8 @@
           dogColor: CONFIG.defaultDogColor,
           location: null,
           intervalHours: CONFIG.defaultIntervalHours,
+          tempUnit: CONFIG.defaultTempUnit,
+          timeFormat: CONFIG.defaultTimeFormat,
           lastWalkAt: null,
           walkLog: [],
           lastSavedAt: null,
@@ -1159,6 +1227,8 @@
           dogBreedSelect: document.getElementById('dw-dog-breed'),
           dogColorsWrap: document.getElementById('dw-dog-colors'),
           intervalSelect: document.getElementById('dw-interval'),
+          tempUnitGroup: document.getElementById('dw-temp-unit-group'),
+          timeFormatGroup: document.getElementById('dw-time-format-group'),
           geoBtn: document.getElementById('dw-geo-btn'),
           latInput: document.getElementById('dw-lat'),
           lonInput: document.getElementById('dw-lon'),
@@ -1210,6 +1280,14 @@
         function sanitizeInterval(value) {
           var num = Number(value);
           return CONFIG.intervalOptions.indexOf(num) !== -1 ? num : CONFIG.defaultIntervalHours;
+        }
+
+        function sanitizeTempUnit(value) {
+          return value === 'C' || value === 'F' ? value : CONFIG.defaultTempUnit;
+        }
+
+        function sanitizeTimeFormat(value) {
+          return value === '24h' || value === '12h' ? value : CONFIG.defaultTimeFormat;
         }
 
         function sanitizeLocation(loc) {
@@ -1289,6 +1367,8 @@
             dogColor: sanitizeDogColor(raw.dogColor),
             location: sanitizeLocation(raw.location),
             intervalHours: sanitizeInterval(raw.intervalHours),
+            tempUnit: sanitizeTempUnit(raw.tempUnit),
+            timeFormat: sanitizeTimeFormat(raw.timeFormat),
             lastWalkAt: lastWalkAt,
             walkLog: walkLog,
             lastSavedAt: lastSavedAt,
@@ -1416,16 +1496,38 @@
           };
         }
 
-        function formatClockTime(isoOrLocal) {
-          var date = new Date(isoOrLocal);
+        function formatClockTime(dateOrIso, timeFormat) {
+          var resolvedFormat = sanitizeTimeFormat(timeFormat !== undefined ? timeFormat : data.timeFormat);
+          var date = dateOrIso instanceof Date ? dateOrIso : new Date(dateOrIso);
           if (Number.isNaN(date.getTime())) {
-            return isoOrLocal;
+            return String(dateOrIso || '');
           }
-          return date.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
+          var hours = date.getHours();
+          var minutes = date.getMinutes();
+          var mm = (minutes < 10 ? '0' : '') + minutes;
+          if (resolvedFormat === '24h') {
+            var hh = (hours < 10 ? '0' : '') + hours;
+            return hh + ':' + mm;
+          }
+          var suffix = hours >= 12 ? 'PM' : 'AM';
+          var hour12 = hours % 12;
+          if (hour12 === 0) {
+            hour12 = 12;
+          }
+          return minutes === 0
+            ? hour12 + ' ' + suffix
+            : hour12 + ':' + mm + ' ' + suffix;
         }
 
-        function formatTemp(value) {
-          return Number.isFinite(value) ? Math.round(value) + '°C' : '--°C';
+        function formatTemp(tempC, unit) {
+          var resolvedUnit = sanitizeTempUnit(unit !== undefined ? unit : data.tempUnit);
+          if (tempC === null || tempC === undefined || !Number.isFinite(Number(tempC))) {
+            return '--°' + resolvedUnit;
+          }
+          var valC = Number(tempC);
+          return resolvedUnit === 'C'
+            ? Math.round(valC) + '°C'
+            : Math.round((valC * 9) / 5 + 32) + '°F';
         }
 
         function formatElapsed(ms) {
@@ -1522,7 +1624,7 @@
           for (var i = 0; i < shown; i += 1) {
             var dt = new Date(data.walkLog[i]);
             var li = document.createElement('li');
-            li.textContent = dt.toLocaleDateString([], { month: 'short', day: 'numeric' }) + ' · ' + dt.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
+            li.textContent = dt.toLocaleDateString([], { month: 'short', day: 'numeric' }) + ' · ' + formatClockTime(dt, data.timeFormat);
             els.logList.appendChild(li);
           }
         }
@@ -3895,7 +3997,7 @@
             : now.wmo;
 
           els.weatherPill.hidden = false;
-          els.weatherPill.textContent = formatTemp(curTemp) + ' · ' + curWmo.shortLabel;
+          els.weatherPill.textContent = formatTemp(curTemp, data.tempUnit) + ' · ' + curWmo.shortLabel;
           els.weatherPill.classList.toggle('is-good', now.score >= 65 && !now.wmo.rough);
           els.weatherPill.classList.toggle('is-rough', now.score < CONFIG.roughScoreThreshold || now.wmo.rough);
 
@@ -3906,7 +4008,7 @@
             if (best.index > 0 && best.score >= CONFIG.roughScoreThreshold && !best.wmo.rough) {
               els.nudgeText.textContent = fillTemplate(CONFIG.copy.roughNow, {
                 dog: dog,
-                time: formatClockTime(best.timeIso)
+                time: formatClockTime(best.timeIso, data.timeFormat)
               });
             } else {
               els.nudgeText.textContent = fillTemplate(CONFIG.copy.roughAll, { dog: dog });
@@ -3931,8 +4033,8 @@
           }
 
           var bestLine = isNowPeak
-            ? 'Now · ' + formatTemp(curTemp) + ' · ' + Math.round(now.precip) + '% rain'
-            : 'Best: ' + formatClockTime(best.timeIso) + ' · ' + formatTemp(best.temp) + ' · ' + Math.round(best.precip) + '% rain';
+            ? 'Now · ' + formatTemp(curTemp, data.tempUnit) + ' · ' + Math.round(now.precip) + '% rain'
+            : 'Best: ' + formatClockTime(best.timeIso, data.timeFormat) + ' · ' + formatTemp(best.temp, data.tempUnit) + ' · ' + Math.round(best.precip) + '% rain';
           els.forecastMeta.textContent = bestLine + ' · Wind ' + Math.round(now.wind) + ' km/h';
 
           var cacheMs = Date.now() - Date.parse(cache.lastFetchedAt);
@@ -4016,6 +4118,27 @@
           }
         }
 
+        function syncUnitAndTimeToggles() {
+          if (els.tempUnitGroup) {
+            var tempBtns = els.tempUnitGroup.querySelectorAll('[data-temp-unit]');
+            for (var i = 0; i < tempBtns.length; i += 1) {
+              var tb = tempBtns[i];
+              var isTempActive = tb.getAttribute('data-temp-unit') === data.tempUnit;
+              tb.classList.toggle('is-active', isTempActive);
+              tb.setAttribute('aria-checked', String(isTempActive));
+            }
+          }
+          if (els.timeFormatGroup) {
+            var timeBtns = els.timeFormatGroup.querySelectorAll('[data-time-format]');
+            for (var j = 0; j < timeBtns.length; j += 1) {
+              var tm = timeBtns[j];
+              var isTimeActive = tm.getAttribute('data-time-format') === data.timeFormat;
+              tm.classList.toggle('is-active', isTimeActive);
+              tm.setAttribute('aria-checked', String(isTimeActive));
+            }
+          }
+        }
+
         function syncSettingsFields() {
           els.dogNameInput.value = data.dogName;
           if (els.dogBreedSelect) {
@@ -4023,6 +4146,7 @@
           }
           syncColorSwatches();
           els.intervalSelect.value = String(data.intervalHours);
+          syncUnitAndTimeToggles();
           if (data.location) {
             els.latInput.value = String(data.location.lat);
             els.lonInput.value = String(data.location.lon);
@@ -4290,6 +4414,41 @@
           saveState();
           render();
         });
+
+        if (els.tempUnitGroup) {
+          els.tempUnitGroup.addEventListener('click', function (event) {
+            var btn = event.target && event.target.closest ? event.target.closest('[data-temp-unit]') : null;
+            if (!btn) {
+              return;
+            }
+            var nextUnit = sanitizeTempUnit(btn.getAttribute('data-temp-unit'));
+            if (nextUnit === data.tempUnit) {
+              return;
+            }
+            data.tempUnit = nextUnit;
+            saveState();
+            syncUnitAndTimeToggles();
+            render();
+          });
+        }
+
+        if (els.timeFormatGroup) {
+          els.timeFormatGroup.addEventListener('click', function (event) {
+            var btn = event.target && event.target.closest ? event.target.closest('[data-time-format]') : null;
+            if (!btn) {
+              return;
+            }
+            var nextFormat = sanitizeTimeFormat(btn.getAttribute('data-time-format'));
+            if (nextFormat === data.timeFormat) {
+              return;
+            }
+            data.timeFormat = nextFormat;
+            saveState();
+            syncUnitAndTimeToggles();
+            render();
+            renderLogList();
+          });
+        }
 
         els.geoBtn.addEventListener('click', function () {
           if (!navigator.geolocation) {
